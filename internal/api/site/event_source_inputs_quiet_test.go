@@ -22,12 +22,12 @@ func TestNeedsAttentionTracksEveryEventSourceInputIndependently(t *testing.T) {
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.HushedOwnerEmail)
 	workspaceID := hushed()
-	website := testhelper.EID[siteapi.EntityId](fixtures.EventSourceHushedSegmentDefaultID)
+	website := testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedSegmentDefaultID)
 	key, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Backend"},
-		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: workspaceID, Platform: "segment"})
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: workspaceID, Platform: "segment"})
 	require.NoError(t, err)
-	backend := key.Resource.InputId
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{website: "Default"})
+	backend := key.Resource.InputID
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{website: "Default"})
 
 	// test writes: deliveries align the two inputs' clocks, then advance only Website's.
 	postEventSourceInput(t, env, key.Key, fmt.Sprintf(backfillCall, "backend-first"), http.StatusOK)
@@ -37,52 +37,52 @@ func TestNeedsAttentionTracksEveryEventSourceInputIndependently(t *testing.T) {
 	postToSegment(t, env, trackCall, "website-initial", http.StatusOK)
 
 	clock.Set(delivered.Add(24*time.Hour - time.Second))
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{})
 	clock.Advance(time.Second)
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{website: "Default", backend: "Backend"})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{website: "Default", backend: "Backend"})
 	clock.Advance(time.Second)
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{website: "Default", backend: "Backend"})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{website: "Default", backend: "Backend"})
 
 	_, err = owner.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Orders"},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: workspaceID, InputId: backend})
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: workspaceID, InputID: backend})
 	require.NoError(t, err)
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{website: "Default", backend: "Orders"})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{website: "Default", backend: "Orders"})
 	postToSegment(t, env, trackCall, "website-busy", http.StatusOK)
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{backend: "Orders"})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{backend: "Orders"})
 
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-		WorkspaceId: workspaceID, InputId: backend,
+		WorkspaceID: workspaceID, InputID: backend,
 	}))
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{})
 	require.NoError(t, owner.SiteEventSourcesEnable(ctx, siteapi.SiteEventSourcesEnableParams{
-		WorkspaceId: workspaceID, InputId: backend,
+		WorkspaceID: workspaceID, InputID: backend,
 	}))
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{backend: "Orders"})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{backend: "Orders"})
 
 	require.NoError(t, owner.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{
-		WorkspaceId: workspaceID, InputId: backend,
+		WorkspaceID: workspaceID, InputID: backend,
 	}))
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{})
 	require.NoError(t, owner.SiteEventSourcesUnarchive(ctx, siteapi.SiteEventSourcesUnarchiveParams{
-		WorkspaceId: workspaceID, InputId: backend,
+		WorkspaceID: workspaceID, InputID: backend,
 	}))
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{})
 	_, err = owner.SiteEventSourcesIssueKey(ctx, siteapi.SiteEventSourcesIssueKeyParams{
-		WorkspaceId: workspaceID, InputId: backend,
+		WorkspaceID: workspaceID, InputID: backend,
 	})
 	require.NoError(t, err)
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{backend: "Orders"})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{backend: "Orders"})
 
 	for _, age := range []time.Duration{7*24*time.Hour - time.Second, 7 * 24 * time.Hour} {
 		clock.Set(delivered.Add(age))
-		assertQuietInputNames(t, env, map[siteapi.EntityId]string{website: "Default", backend: "Orders"})
+		assertQuietInputNames(t, env, map[siteapi.EntityID]string{website: "Default", backend: "Orders"})
 	}
 	clock.Advance(time.Second)
-	assertQuietInputNames(t, env, map[siteapi.EntityId]string{website: "Default"})
+	assertQuietInputNames(t, env, map[siteapi.EntityID]string{website: "Default"})
 }
 
 // assertQuietInputNames checks the same inputs, names and delivery times on both HTTP surfaces.
-func assertQuietInputNames(t *testing.T, env *testhelper.TestEnv, want map[siteapi.EntityId]string) {
+func assertQuietInputNames(t *testing.T, env *testhelper.TestEnv, want map[siteapi.EntityID]string) {
 	t.Helper()
 	type input struct {
 		ID       string
@@ -94,7 +94,7 @@ func assertQuietInputNames(t *testing.T, env *testhelper.TestEnv, want map[sitea
 	siteItems := quietSources(t, env)
 	site := lo.Map(siteItems, func(it quietItem, _ int) input {
 		assert.Equal(t, siteapi.AttentionSeverityDegraded, it.Severity)
-		return input{string(it.Source.InputId), string(it.Source.ID), it.Source.Platform, it.Source.InputName, it.Since}
+		return input{string(it.Source.InputID), string(it.Source.ID), it.Source.Platform, it.Source.InputName, it.Since}
 	})
 	bearer := env.ScopedBearerFor(t, fixtures.HushedID, apitokens.ScopeAttentionRead)
 	report, err := env.ExternalWithToken(t, bearer).AttentionGet(t.Context())
@@ -106,11 +106,11 @@ func assertQuietInputNames(t *testing.T, env *testhelper.TestEnv, want map[sitea
 		subject, ok := it.Object.Value.OneOf.GetAttentionEventSourceObject()
 		assert.True(t, ok)
 		assert.Equal(t, externalapi.AttentionSeverityDegraded, it.Severity)
-		return input{string(subject.InputId), string(subject.ID), subject.Platform, subject.InputName, time.Time(it.Since.Value).UTC()}, true
+		return input{string(subject.InputID), string(subject.ID), subject.Platform, subject.InputName, time.Time(it.Since.Value).UTC()}, true
 	})
 	assert.ElementsMatch(t, site, external)
-	names := lo.SliceToMap(siteItems, func(it quietItem) (siteapi.EntityId, string) {
-		return it.Source.InputId, it.Source.InputName
+	names := lo.SliceToMap(siteItems, func(it quietItem) (siteapi.EntityID, string) {
+		return it.Source.InputID, it.Source.InputName
 	})
 	assert.Equal(t, want, names)
 }

@@ -27,7 +27,7 @@ func TestExternalAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
-	got, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: created.Response.ID})
+	got, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 
 	require.NoError(t, err)
 	draft := got.Response.Draft.Value

@@ -56,9 +56,9 @@ func (w *Workspace) ExportCSV() string {
 	w.t.Helper()
 	ctx := w.t.Context()
 	link, err := w.site.SiteContactCsvExportsCreate(ctx, &siteapi.SiteContactCsvExportInput{Columns: siteapi.ContactCsvColumn("").AllValues()},
-		siteapi.SiteContactCsvExportsCreateParams{WorkspaceId: w.workspaceID})
+		siteapi.SiteContactCsvExportsCreateParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "ask for the export's link")
-	res, err := w.site.SiteContactCsvExportsDownload(ctx, siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: w.workspaceID, Token: path.Base(link.URL)})
+	res, err := w.site.SiteContactCsvExportsDownload(ctx, siteapi.SiteContactCsvExportsDownloadParams{WorkspaceID: w.workspaceID, Token: path.Base(link.URL)})
 	require.NoError(w.t, err, "follow the export's link")
 	file, err := io.ReadAll(res.Response.Data)
 	require.NoError(w.t, err, "read the export")
@@ -71,7 +71,7 @@ func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMap
 	w.t.Helper()
 	ctx := w.t.Context()
 	uploaded, err := w.site.SiteContactImportsUpload(ctx, siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: w.workspaceID})
+		siteapi.SiteContactImportsUploadParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "upload the file")
 
 	raw, err := uploaded.Mapping.MarshalJSON()
@@ -79,14 +79,14 @@ func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMap
 	var mapping siteapi.ContactImportMappingInput
 	require.NoError(w.t, mapping.UnmarshalJSON(raw), "the proposal as a request saves it")
 	mapped(&mapping)
-	_, err = w.site.SiteContactImportsSaveMapping(ctx, &mapping, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: w.workspaceID, ImportId: uploaded.ID})
+	_, err = w.site.SiteContactImportsSaveMapping(ctx, &mapping, siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: w.workspaceID, ImportID: uploaded.ID})
 	require.NoError(w.t, err, "save the mapping")
-	_, err = w.site.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: w.workspaceID, ImportId: uploaded.ID})
+	_, err = w.site.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceID: w.workspaceID, ImportID: uploaded.ID})
 	require.NoError(w.t, err, "run the import")
 
 	var done *siteapi.SiteContactImport
 	eventually(w.t, func() (bool, error) {
-		imp, err := w.site.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: w.workspaceID, ImportId: uploaded.ID})
+		imp, err := w.site.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceID: w.workspaceID, ImportID: uploaded.ID})
 		done = imp
 		return err == nil && imp.ProgressState == siteapi.ContactImportProgressStateDone, err
 	}, "the import of %s never ended done", w)

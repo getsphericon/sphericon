@@ -29,7 +29,7 @@ func (s EmailAddress) Validate() error {
 	return nil
 }
 
-func (s EntityId) Validate() error {
+func (s EntityID) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
 		MinLength:     0,
@@ -72,7 +72,7 @@ func (s *FieldProblem) Validate() error {
 	return nil
 }
 
-func (s HoldActionUrl) Validate() error {
+func (s HoldActionURL) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
 		MinLength:     0,
@@ -145,7 +145,7 @@ func (s *HoldInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.ActionUrl.Get(); ok {
+		if value, ok := s.ActionURL.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -467,7 +467,7 @@ func (s *ServiceTrackingHostChange) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.WorkspaceId.Validate(); err != nil {
+		if err := s.WorkspaceID.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -715,7 +715,7 @@ func (s *ServiceWorkspaceOwner) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.UserId.Validate(); err != nil {
+		if err := s.UserID.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -914,7 +914,7 @@ func (s *WorkspaceUsageResource) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
-		if err := s.WorkspaceId.Validate(); err != nil {
+		if err := s.WorkspaceID.Validate(); err != nil {
 			return err
 		}
 		return nil

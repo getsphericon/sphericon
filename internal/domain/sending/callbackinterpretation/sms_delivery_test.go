@@ -33,7 +33,7 @@ func sentText(t *testing.T, env *testhelper.TestEnv) (testhelper.TwilioAccount, 
 	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundTexterSmsID)
 	text := twiliotest.Message{
 		Account: account.Account.SID, SID: lo.FromPtr(msg.ProviderMessageID), To: msg.Destination,
-		From: testhelper.TwilioNumber, StatusCallback: account.Integration.HookUrl,
+		From: testhelper.TwilioNumber, StatusCallback: account.Integration.HookURL,
 	}
 	return account, text, msg
 }

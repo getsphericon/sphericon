@@ -41,9 +41,9 @@ func TestTheReportCountsEachBranchPathsEnrollmentsAndGoals(t *testing.T) {
 	paths := pathFigures(t, env, automationID)
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{
-		{StepId: externalapi.StepId(branch.ID), PathId: externalapi.StepId(first), Enrollments: 1, GoalReached: 1},
-		{StepId: externalapi.StepId(branch.ID), PathId: externalapi.StepId(otherwise), Enrollments: 1},
-		{StepId: externalapi.StepId(branch.ID), PathId: externalapi.StepId(unknown), Enrollments: 1},
+		{StepID: externalapi.StepID(branch.ID), PathID: externalapi.StepID(first), Enrollments: 1, GoalReached: 1},
+		{StepID: externalapi.StepID(branch.ID), PathID: externalapi.StepID(otherwise), Enrollments: 1},
+		{StepID: externalapi.StepID(branch.ID), PathID: externalapi.StepID(unknown), Enrollments: 1},
 	}, paths)
 }
 
@@ -57,6 +57,6 @@ func TestASplitPathKeptAcrossVersionsKeepsItsFigures(t *testing.T) {
 	figures := pathFigures(t, env, auto)
 
 	assert.Equal(t, []externalapi.AutomationPathFigures{
-		{StepId: externalapi.StepId(pinnedSplitID), PathId: externalapi.StepId(variantPathID), Enrollments: 2},
+		{StepID: externalapi.StepID(pinnedSplitID), PathID: externalapi.StepID(variantPathID), Enrollments: 2},
 	}, figures)
 }

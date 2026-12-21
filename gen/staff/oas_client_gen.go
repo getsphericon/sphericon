@@ -5,6 +5,7 @@ package staffapi
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -22,6 +23,64 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+type requestConfig struct {
+	Client       ht.Client
+	ServerURL    *url.URL
+	EditRequest  func(req *http.Request) error
+	EditResponse func(resp *http.Response) error
+}
+
+func (cfg *requestConfig) setDefaults(c baseClient) {
+	if cfg.Client == nil {
+		cfg.Client = c.cfg.Client
+	}
+}
+
+func (cfg *requestConfig) onRequest(req *http.Request) error {
+	if fn := cfg.EditRequest; fn != nil {
+		return fn(req)
+	}
+	return nil
+}
+
+func (cfg *requestConfig) onResponse(resp *http.Response) error {
+	if fn := cfg.EditResponse; fn != nil {
+		return fn(resp)
+	}
+	return nil
+}
+
+// RequestOption defines options for request.
+type RequestOption func(cfg *requestConfig)
+
+// WithRequestClient sets client for request.
+func WithRequestClient(client ht.Client) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.Client = client
+	}
+}
+
+// WithServerURL sets client for request.
+func WithServerURL(u *url.URL) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.ServerURL = u
+	}
+}
+
+// WithEditRequest sets function to edit request.
+func WithEditRequest(fn func(req *http.Request) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditRequest = fn
+	}
+}
+
+// WithEditResponse sets function to edit response.
+func WithEditResponse(fn func(resp *http.Response) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditResponse = fn
+	}
+}
+
 func trimTrailingSlashes(u *url.URL) {
 	u.Path = strings.TrimRight(u.Path, "/")
 	u.RawPath = strings.TrimRight(u.RawPath, "/")
@@ -34,33 +93,33 @@ type Invoker interface {
 	// Confirm a current authenticator code and start a Staff session.
 	//
 	// POST /activation-confirmations
-	StaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput) (*StaffResourceHeaders, error)
+	StaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput, options ...RequestOption) (*StaffResourceHeaders, error)
 	// StaffActivationCreate invokes StaffActivation_create operation.
 	//
 	// Choose a password and receive the authenticator key to confirm.
 	//
 	// POST /activations
-	StaffActivationCreate(ctx context.Context, request *StaffActivationStartInput) (*StaffActivationStartResult, error)
+	StaffActivationCreate(ctx context.Context, request *StaffActivationStartInput, options ...RequestOption) (*StaffActivationStartResult, error)
 	// StaffActivationLookupCreate invokes StaffActivation_lookupCreate operation.
 	//
 	// Identify the fixed recipient of a valid invitation link.
 	//
 	// POST /activation-lookups
-	StaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput) (*StaffInvitationRecipient, error)
+	StaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput, options ...RequestOption) (*StaffInvitationRecipient, error)
 	// StaffInstanceAcknowledgeNotice invokes StaffInstance_acknowledgeNotice operation.
 	//
 	// Acknowledge the one-time Telemetry report notice: the first report waits for it. The first
 	// acknowledgement stands, and a repeat changes nothing.
 	//
 	// POST /instance/notice/acknowledge
-	StaffInstanceAcknowledgeNotice(ctx context.Context) error
+	StaffInstanceAcknowledgeNotice(ctx context.Context, options ...RequestOption) error
 	// StaffInstanceClearActivityDestination invokes StaffInstance_clearActivityDestination operation.
 	//
 	// Stop recording Instance activity Events. Events already recorded stay in their Workspace. A recent
 	// TOTP confirmation is required.
 	//
 	// DELETE /instance/activity-destination
-	StaffInstanceClearActivityDestination(ctx context.Context) error
+	StaffInstanceClearActivityDestination(ctx context.Context, options ...RequestOption) error
 	// StaffInstanceClearDefaultSendCap invokes StaffInstance_clearDefaultSendCap operation.
 	//
 	// Remove the default Send cap: Workspaces created from now on get no Send cap; existing Workspaces
@@ -68,78 +127,78 @@ type Invoker interface {
 	// Send caps.
 	//
 	// DELETE /instance/default-send-cap
-	StaffInstanceClearDefaultSendCap(ctx context.Context) (*StaffDefaultSendCapChange, error)
+	StaffInstanceClearDefaultSendCap(ctx context.Context, options ...RequestOption) (*StaffDefaultSendCapChange, error)
 	// StaffInstanceGetActivityDestination invokes StaffInstance_getActivityDestination operation.
 	//
 	// Read the Workspace receiving Instance activity Events.
 	//
 	// GET /instance/activity-destination
-	StaffInstanceGetActivityDestination(ctx context.Context) (*StaffActivityDestination, error)
+	StaffInstanceGetActivityDestination(ctx context.Context, options ...RequestOption) (*StaffActivityDestination, error)
 	// StaffInstanceGetEmailFigures invokes StaffInstance_getEmailFigures operation.
 	//
 	// How many email messages of the last 30 days a provider accepted and how many ended Unconfirmed:
 	// exact counts for the Instance, read-only.
 	//
 	// GET /instance/email-figures
-	StaffInstanceGetEmailFigures(ctx context.Context) (*StaffInstanceEmailFigures, error)
+	StaffInstanceGetEmailFigures(ctx context.Context, options ...RequestOption) (*StaffInstanceEmailFigures, error)
 	// StaffInstanceGetLicense invokes StaffInstance_getLicense operation.
 	//
 	// The Instance's License: the features in effect and when the key lapsed. Open to every signed-in
 	// Staff member, with no permission (ADR 0226).
 	//
 	// GET /instance/license
-	StaffInstanceGetLicense(ctx context.Context) (*StaffLicense, error)
+	StaffInstanceGetLicense(ctx context.Context, options ...RequestOption) (*StaffLicense, error)
 	// StaffInstanceGetSignUp invokes StaffInstance_getSignUp operation.
 	//
 	// Whether sign-up is open for the whole Instance now (ADR 0237).
 	//
 	// GET /instance/sign-up
-	StaffInstanceGetSignUp(ctx context.Context) (*StaffInstanceSignUp, error)
+	StaffInstanceGetSignUp(ctx context.Context, options ...RequestOption) (*StaffInstanceSignUp, error)
 	// StaffInstanceGetState invokes StaffInstance_getState operation.
 	//
 	// The Instance's own settings and state.
 	//
 	// GET /instance
-	StaffInstanceGetState(ctx context.Context) (*StaffInstanceState, error)
+	StaffInstanceGetState(ctx context.Context, options ...RequestOption) (*StaffInstanceState, error)
 	// StaffInstanceGetTelemetry invokes StaffInstance_getTelemetry operation.
 	//
 	// The Telemetry report setting as it applies right now.
 	//
 	// GET /instance/telemetry
-	StaffInstanceGetTelemetry(ctx context.Context) (*StaffInstanceTelemetry, error)
+	StaffInstanceGetTelemetry(ctx context.Context, options ...RequestOption) (*StaffInstanceTelemetry, error)
 	// StaffInstanceGetWriteOptions invokes StaffInstance_getWriteOptions operation.
 	//
 	// Which write controls the deployment supports.
 	//
 	// GET /instance/write-options
-	StaffInstanceGetWriteOptions(ctx context.Context) (*StaffInstanceWriteOptions, error)
+	StaffInstanceGetWriteOptions(ctx context.Context, options ...RequestOption) (*StaffInstanceWriteOptions, error)
 	// StaffInstanceListActivityWorkspaces invokes StaffInstance_listActivityWorkspaces operation.
 	//
 	// Find live Workspaces by name or identifier for the Instance activity setting.
 	//
 	// GET /instance/activity-workspaces
-	StaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams) (*StaffActivityWorkspaceList, error)
+	StaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams, options ...RequestOption) (*StaffActivityWorkspaceList, error)
 	// StaffInstanceListAuditEntries invokes StaffInstance_listAuditEntries operation.
 	//
 	// The Instance audit log (ADR 0070), newest first: the changes Staff members made to the Instance's
 	// own settings.
 	//
 	// GET /instance/audit-entries
-	StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams) (*StaffInstanceAuditEntryList, error)
+	StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, options ...RequestOption) (*StaffInstanceAuditEntryList, error)
 	// StaffInstancePreviewTelemetryReport invokes StaffInstance_previewTelemetryReport operation.
 	//
 	// The Telemetry report exactly as the Instance would send it now (ADR 0032): the body the published
 	// schema describes, built by the code that sends it. Works whether or not sending is on.
 	//
 	// GET /instance/telemetry/preview
-	StaffInstancePreviewTelemetryReport(ctx context.Context) (JsonObject, error)
+	StaffInstancePreviewTelemetryReport(ctx context.Context, options ...RequestOption) (JSONObject, error)
 	// StaffInstanceSetActivityDestination invokes StaffInstance_setActivityDestination operation.
 	//
 	// Record new Instance activity Events in the selected live Workspace. A recent TOTP confirmation is
 	// required.
 	//
 	// PUT /instance/activity-destination
-	StaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput) error
+	StaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput, options ...RequestOption) error
 	// StaffInstanceSetDefaultSendCap invokes StaffInstance_setDefaultSendCap operation.
 	//
 	// Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created from now
@@ -147,7 +206,7 @@ type Invoker interface {
 	// Not found on an Instance that has no Send caps.
 	//
 	// PUT /instance/default-send-cap
-	StaffInstanceSetDefaultSendCap(ctx context.Context, request *StaffDefaultSendCapInput) (*StaffDefaultSendCapChange, error)
+	StaffInstanceSetDefaultSendCap(ctx context.Context, request *StaffDefaultSendCapInput, options ...RequestOption) (*StaffDefaultSendCapChange, error)
 	// StaffInstanceSetSignUp invokes StaffInstance_setSignUp operation.
 	//
 	// Open or close sign-up for the whole Instance (ADR 0237) as the signed-in Staff member. Recorded in
@@ -155,133 +214,133 @@ type Invoker interface {
 	// switch as it now stands.
 	//
 	// PUT /instance/sign-up
-	StaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput) (*StaffInstanceSignUp, error)
+	StaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput, options ...RequestOption) (*StaffInstanceSignUp, error)
 	// StaffInstanceSetTelemetry invokes StaffInstance_setTelemetry operation.
 	//
 	// Switch the Telemetry report on or off. Answers 409 while the environment decides.
 	//
 	// PUT /instance/telemetry
-	StaffInstanceSetTelemetry(ctx context.Context, request *StaffInstanceTelemetryInput) error
+	StaffInstanceSetTelemetry(ctx context.Context, request *StaffInstanceTelemetryInput, options ...RequestOption) error
 	// StaffInvitationsCancel invokes StaffInvitations_cancel operation.
 	//
 	// Invalidate an invitation and any activation in progress.
 	//
 	// DELETE /invitations/{invitationId}
-	StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) error
+	StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams, options ...RequestOption) error
 	// StaffInvitationsCreate invokes StaffInvitations_create operation.
 	//
 	// Invite a Staff member. An active invitation for this address must be reissued or canceled.
 	//
 	// POST /invitations
-	StaffInvitationsCreate(ctx context.Context, request *StaffInvitationInput) (*StaffInvitationIssued, error)
+	StaffInvitationsCreate(ctx context.Context, request *StaffInvitationInput, options ...RequestOption) (*StaffInvitationIssued, error)
 	// StaffInvitationsList invokes StaffInvitations_list operation.
 	//
 	// List pending invitations without their activation links.
 	//
 	// GET /invitations
-	StaffInvitationsList(ctx context.Context) (*StaffInvitationList, error)
+	StaffInvitationsList(ctx context.Context, options ...RequestOption) (*StaffInvitationList, error)
 	// StaffInvitationsReissue invokes StaffInvitations_reissue operation.
 	//
 	// Replace an unconsumed invitation's link, keeping the address and initial permissions.
 	//
 	// POST /invitations/{invitationId}/reissue
-	StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (*StaffInvitationIssued, error)
+	StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams, options ...RequestOption) (*StaffInvitationIssued, error)
 	// StaffJobsCancel invokes StaffJobs_cancel operation.
 	//
 	// POST /job-queue/jobs/{jobId}/cancel
-	StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) error
+	StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams, options ...RequestOption) error
 	// StaffJobsDelete invokes StaffJobs_delete operation.
 	//
 	// DELETE /job-queue/jobs/{jobId}
-	StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) error
+	StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams, options ...RequestOption) error
 	// StaffJobsGet invokes StaffJobs_get operation.
 	//
 	// GET /job-queue/jobs/{jobId}
-	StaffJobsGet(ctx context.Context, params StaffJobsGetParams) (*StaffJob, error)
+	StaffJobsGet(ctx context.Context, params StaffJobsGetParams, options ...RequestOption) (*StaffJob, error)
 	// StaffJobsList invokes StaffJobs_list operation.
 	//
 	// List jobs in the Instance queue, newest first.
 	//
 	// GET /job-queue/jobs
-	StaffJobsList(ctx context.Context, params StaffJobsListParams) (*StaffJobList, error)
+	StaffJobsList(ctx context.Context, params StaffJobsListParams, options ...RequestOption) (*StaffJobList, error)
 	// StaffJobsListQueues invokes StaffJobs_listQueues operation.
 	//
 	// GET /job-queue/queues
-	StaffJobsListQueues(ctx context.Context) (*StaffJobQueueList, error)
+	StaffJobsListQueues(ctx context.Context, options ...RequestOption) (*StaffJobQueueList, error)
 	// StaffJobsPauseQueue invokes StaffJobs_pauseQueue operation.
 	//
 	// POST /job-queue/queues/{queueName}/pause
-	StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error
+	StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams, options ...RequestOption) error
 	// StaffJobsResumeQueue invokes StaffJobs_resumeQueue operation.
 	//
 	// POST /job-queue/queues/{queueName}/resume
-	StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error
+	StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams, options ...RequestOption) error
 	// StaffJobsRetry invokes StaffJobs_retry operation.
 	//
 	// POST /job-queue/jobs/{jobId}/retry
-	StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) error
+	StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams, options ...RequestOption) error
 	// StaffMeChangePassword invokes StaffMe_changePassword operation.
 	//
 	// Change the current Staff member's password and end all their sessions.
 	//
 	// PUT /me/password
-	StaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput) (*StaffMeChangePasswordNoContent, error)
+	StaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput, options ...RequestOption) (*StaffMeChangePasswordNoContent, error)
 	// StaffMeGet invokes StaffMe_get operation.
 	//
 	// The authenticated Staff member.
 	//
 	// GET /me
-	StaffMeGet(ctx context.Context) (*StaffMeResource, error)
+	StaffMeGet(ctx context.Context, options ...RequestOption) (*StaffMeResource, error)
 	// StaffMeReplaceAuthenticator invokes StaffMe_replaceAuthenticator operation.
 	//
 	// Confirm both authenticators, replace the existing key and end all sessions.
 	//
 	// POST /me/authenticator
-	StaffMeReplaceAuthenticator(ctx context.Context, request *StaffReplaceAuthenticatorInput) (*StaffMeReplaceAuthenticatorNoContent, error)
+	StaffMeReplaceAuthenticator(ctx context.Context, request *StaffReplaceAuthenticatorInput, options ...RequestOption) (*StaffMeReplaceAuthenticatorNoContent, error)
 	// StaffMeStartAuthenticatorReplacement invokes StaffMe_startAuthenticatorReplacement operation.
 	//
 	// Generate a replacement key. The existing authenticator stays active until confirmation.
 	//
 	// POST /me/authenticator/replacement
-	StaffMeStartAuthenticatorReplacement(ctx context.Context) (*StaffAuthenticatorReplacementHeaders, error)
+	StaffMeStartAuthenticatorReplacement(ctx context.Context, options ...RequestOption) (*StaffAuthenticatorReplacementHeaders, error)
 	// StaffMembersDisable invokes StaffMembers_disable operation.
 	//
 	// Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
 	//
 	// POST /members/{memberId}/disable
-	StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) error
+	StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams, options ...RequestOption) error
 	// StaffMembersGrant invokes StaffMembers_grant operation.
 	//
 	// Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
 	//
 	// PUT /members/{memberId}/grants/{permission}
-	StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) error
+	StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams, options ...RequestOption) error
 	// StaffMembersList invokes StaffMembers_list operation.
 	//
 	// List Staff accounts and their grants, including disabled accounts.
 	//
 	// GET /members
-	StaffMembersList(ctx context.Context) (*StaffMemberList, error)
+	StaffMembersList(ctx context.Context, options ...RequestOption) (*StaffMemberList, error)
 	// StaffMembersRevoke invokes StaffMembers_revoke operation.
 	//
 	// Revoke a permission. Existing sessions lose it on their next request.
 	//
 	// DELETE /members/{memberId}/grants/{permission}
-	StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error
+	StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams, options ...RequestOption) error
 	// StaffSessionCreate invokes StaffSession_create operation.
 	//
 	// Check the password. Answers a challenge (or, at first login, a TOTP enrolment) and never a session.
 	// Unknown email and wrong password answer the same 401.
 	//
 	// POST /session
-	StaffSessionCreate(ctx context.Context, request *StaffLoginInput) (*StaffLoginResult, error)
+	StaffSessionCreate(ctx context.Context, request *StaffLoginInput, options ...RequestOption) (*StaffLoginResult, error)
 	// StaffSessionDelete invokes StaffSession_delete operation.
 	//
 	// End the session: bumps the Staff member's session epoch, so every session token of the Staff member
 	// (a copied one too) stops verifying, and clears the session cookie.
 	//
 	// DELETE /session
-	StaffSessionDelete(ctx context.Context) (*StaffSessionDeleteNoContent, error)
+	StaffSessionDelete(ctx context.Context, options ...RequestOption) (*StaffSessionDeleteNoContent, error)
 	// StaffSessionSecondFactorCreate invokes StaffSession_secondFactorCreate operation.
 	//
 	// The second login step: verify the challenge and a TOTP code, then start the session (the cookie is
@@ -289,28 +348,28 @@ type Invoker interface {
 	// challenge and a wrong code answer the same 401.
 	//
 	// POST /session/second-factor
-	StaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput) (*StaffResourceHeaders, error)
+	StaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput, options ...RequestOption) (*StaffResourceHeaders, error)
 	// StaffSessionTotpConfirmationCreate invokes StaffSession_totpConfirmationCreate operation.
 	//
 	// Confirm the current session with a fresh TOTP code. A successful confirmation lasts five minutes and
 	// keeps the session's original expiry. Invalid and replayed codes are refused.
 	//
 	// POST /session/totp-confirmations
-	StaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput) (*StaffSessionTotpConfirmationCreateNoContent, error)
+	StaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput, options ...RequestOption) (*StaffSessionTotpConfirmationCreateNoContent, error)
 	// StaffSignupItemOrderingReplace invokes StaffSignupItemOrdering_replace operation.
 	//
 	// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
 	// the id of every item that is not deleted, exactly once, is refused (400).
 	//
 	// PUT /sign-up-item-order
-	StaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder) (*StaffSignupItemList, error)
+	StaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder, options ...RequestOption) (*StaffSignupItemList, error)
 	// StaffSignupItemsCreate invokes StaffSignupItems_create operation.
 	//
 	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 	// taken key and a second mailings consent are refused (409).
 	//
 	// POST /sign-up-items
-	StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput) (*StaffSignupItemResource, error)
+	StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput, options ...RequestOption) (*StaffSignupItemResource, error)
 	// StaffSignupItemsDelete invokes StaffSignupItems_delete operation.
 	//
 	// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
@@ -319,26 +378,26 @@ type Invoker interface {
 	// unmarked.
 	//
 	// DELETE /sign-up-items/{signupItemId}
-	StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error
+	StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams, options ...RequestOption) error
 	// StaffSignupItemsGet invokes StaffSignupItems_get operation.
 	//
 	// One Sign-up item, a deleted one too.
 	//
 	// GET /sign-up-items/{signupItemId}
-	StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (*StaffSignupItemResource, error)
+	StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams, options ...RequestOption) (*StaffSignupItemResource, error)
 	// StaffSignupItemsList invokes StaffSignupItems_list operation.
 	//
 	// The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 	//
 	// GET /sign-up-items
-	StaffSignupItemsList(ctx context.Context) (*StaffSignupItemList, error)
+	StaffSignupItemsList(ctx context.Context, options ...RequestOption) (*StaffSignupItemList, error)
 	// StaffSignupItemsListVersions invokes StaffSignupItems_listVersions operation.
 	//
 	// Every published version of the item's Legal document with who published it and when, the latest
 	// first.
 	//
 	// GET /sign-up-items/{signupItemId}/versions
-	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error)
+	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams, options ...RequestOption) (*StaffLegalDocumentVersionList, error)
 	// StaffSignupItemsPublish invokes StaffSignupItems_publish operation.
 	//
 	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
@@ -346,21 +405,21 @@ type Invoker interface {
 	// blank is refused (400), a label the item already has (409); a deleted item is not found.
 	//
 	// POST /sign-up-items/{signupItemId}/versions
-	StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error)
+	StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams, options ...RequestOption) (*StaffSignupItemResource, error)
 	// StaffSignupItemsSaveDraft invokes StaffSignupItems_saveDraft operation.
 	//
 	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 	// until it is published. A deleted item is not found.
 	//
 	// PUT /sign-up-items/{signupItemId}/draft
-	StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (*StaffSignupItemResource, error)
+	StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams, options ...RequestOption) (*StaffSignupItemResource, error)
 	// StaffSignupItemsUpdate invokes StaffSignupItems_update operation.
 	//
 	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 	//
 	// PATCH /sign-up-items/{signupItemId}
-	StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error)
+	StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams, options ...RequestOption) (*StaffSignupItemResource, error)
 }
 
 // Client implements OAS client.
@@ -388,20 +447,22 @@ func NewClient(serverURL string, sec SecuritySource, opts ...ClientOption) (*Cli
 		baseClient: c,
 	}, nil
 }
-
-type serverURLKey struct{}
-
-// WithServerURL sets context key to override server URL.
-func WithServerURL(ctx context.Context, u *url.URL) context.Context {
-	return context.WithValue(ctx, serverURLKey{}, u)
+func (c *Client) onRequest(ctx context.Context, req *http.Request) error {
+	for _, fn := range c.cfg.RequestEditors {
+		if err := fn(ctx, req); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (c *Client) requestURL(ctx context.Context) *url.URL {
-	u, ok := ctx.Value(serverURLKey{}).(*url.URL)
-	if !ok {
-		return c.serverURL
+func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
+	for _, fn := range c.cfg.ResponseEditors {
+		if err := fn(ctx, resp); err != nil {
+			return err
+		}
 	}
-	return u
+	return nil
 }
 
 // StaffActivationConfirmationCreate invokes StaffActivation_confirmationCreate operation.
@@ -409,12 +470,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // Confirm a current authenticator code and start a Staff session.
 //
 // POST /activation-confirmations
-func (c *Client) StaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput) (*StaffResourceHeaders, error) {
-	res, err := c.sendStaffActivationConfirmationCreate(ctx, request)
+func (c *Client) StaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput, options ...RequestOption) (*StaffResourceHeaders, error) {
+	res, err := c.sendStaffActivationConfirmationCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput) (res *StaffResourceHeaders, err error) {
+func (c *Client) sendStaffActivationConfirmationCreate(ctx context.Context, request *StaffActivationConfirmInput, requestOptions ...RequestOption) (res *StaffResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffActivation_confirmationCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -449,8 +510,18 @@ func (c *Client) sendStaffActivationConfirmationCreate(ctx context.Context, requ
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/activation-confirmations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -464,8 +535,16 @@ func (c *Client) sendStaffActivationConfirmationCreate(ctx context.Context, requ
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -477,6 +556,14 @@ func (c *Client) sendStaffActivationConfirmationCreate(ctx context.Context, requ
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffActivationConfirmationCreateResponse(resp)
@@ -492,12 +579,12 @@ func (c *Client) sendStaffActivationConfirmationCreate(ctx context.Context, requ
 // Choose a password and receive the authenticator key to confirm.
 //
 // POST /activations
-func (c *Client) StaffActivationCreate(ctx context.Context, request *StaffActivationStartInput) (*StaffActivationStartResult, error) {
-	res, err := c.sendStaffActivationCreate(ctx, request)
+func (c *Client) StaffActivationCreate(ctx context.Context, request *StaffActivationStartInput, options ...RequestOption) (*StaffActivationStartResult, error) {
+	res, err := c.sendStaffActivationCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffActivationCreate(ctx context.Context, request *StaffActivationStartInput) (res *StaffActivationStartResult, err error) {
+func (c *Client) sendStaffActivationCreate(ctx context.Context, request *StaffActivationStartInput, requestOptions ...RequestOption) (res *StaffActivationStartResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffActivation_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -532,8 +619,18 @@ func (c *Client) sendStaffActivationCreate(ctx context.Context, request *StaffAc
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/activations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -547,8 +644,16 @@ func (c *Client) sendStaffActivationCreate(ctx context.Context, request *StaffAc
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -560,6 +665,14 @@ func (c *Client) sendStaffActivationCreate(ctx context.Context, request *StaffAc
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffActivationCreateResponse(resp)
@@ -575,12 +688,12 @@ func (c *Client) sendStaffActivationCreate(ctx context.Context, request *StaffAc
 // Identify the fixed recipient of a valid invitation link.
 //
 // POST /activation-lookups
-func (c *Client) StaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput) (*StaffInvitationRecipient, error) {
-	res, err := c.sendStaffActivationLookupCreate(ctx, request)
+func (c *Client) StaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput, options ...RequestOption) (*StaffInvitationRecipient, error) {
+	res, err := c.sendStaffActivationLookupCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput) (res *StaffInvitationRecipient, err error) {
+func (c *Client) sendStaffActivationLookupCreate(ctx context.Context, request *StaffInvitationLinkInput, requestOptions ...RequestOption) (res *StaffInvitationRecipient, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffActivation_lookupCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -615,8 +728,18 @@ func (c *Client) sendStaffActivationLookupCreate(ctx context.Context, request *S
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/activation-lookups"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -630,8 +753,16 @@ func (c *Client) sendStaffActivationLookupCreate(ctx context.Context, request *S
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -643,6 +774,14 @@ func (c *Client) sendStaffActivationLookupCreate(ctx context.Context, request *S
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffActivationLookupCreateResponse(resp)
@@ -659,12 +798,12 @@ func (c *Client) sendStaffActivationLookupCreate(ctx context.Context, request *S
 // acknowledgement stands, and a repeat changes nothing.
 //
 // POST /instance/notice/acknowledge
-func (c *Client) StaffInstanceAcknowledgeNotice(ctx context.Context) error {
-	_, err := c.sendStaffInstanceAcknowledgeNotice(ctx)
+func (c *Client) StaffInstanceAcknowledgeNotice(ctx context.Context, options ...RequestOption) error {
+	_, err := c.sendStaffInstanceAcknowledgeNotice(ctx, options...)
 	return err
 }
 
-func (c *Client) sendStaffInstanceAcknowledgeNotice(ctx context.Context) (res *StaffInstanceAcknowledgeNoticeNoContent, err error) {
+func (c *Client) sendStaffInstanceAcknowledgeNotice(ctx context.Context, requestOptions ...RequestOption) (res *StaffInstanceAcknowledgeNoticeNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_acknowledgeNotice"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -699,8 +838,18 @@ func (c *Client) sendStaffInstanceAcknowledgeNotice(ctx context.Context) (res *S
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/notice/acknowledge"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -715,14 +864,14 @@ func (c *Client) sendStaffInstanceAcknowledgeNotice(ctx context.Context) (res *S
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceAcknowledgeNoticeOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceAcknowledgeNoticeOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -744,8 +893,16 @@ func (c *Client) sendStaffInstanceAcknowledgeNotice(ctx context.Context) (res *S
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -757,6 +914,14 @@ func (c *Client) sendStaffInstanceAcknowledgeNotice(ctx context.Context) (res *S
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceAcknowledgeNoticeResponse(resp)
@@ -773,12 +938,12 @@ func (c *Client) sendStaffInstanceAcknowledgeNotice(ctx context.Context) (res *S
 // TOTP confirmation is required.
 //
 // DELETE /instance/activity-destination
-func (c *Client) StaffInstanceClearActivityDestination(ctx context.Context) error {
-	_, err := c.sendStaffInstanceClearActivityDestination(ctx)
+func (c *Client) StaffInstanceClearActivityDestination(ctx context.Context, options ...RequestOption) error {
+	_, err := c.sendStaffInstanceClearActivityDestination(ctx, options...)
 	return err
 }
 
-func (c *Client) sendStaffInstanceClearActivityDestination(ctx context.Context) (res *StaffInstanceClearActivityDestinationNoContent, err error) {
+func (c *Client) sendStaffInstanceClearActivityDestination(ctx context.Context, requestOptions ...RequestOption) (res *StaffInstanceClearActivityDestinationNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_clearActivityDestination"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -813,8 +978,18 @@ func (c *Client) sendStaffInstanceClearActivityDestination(ctx context.Context) 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/activity-destination"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -829,14 +1004,14 @@ func (c *Client) sendStaffInstanceClearActivityDestination(ctx context.Context) 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceClearActivityDestinationOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceClearActivityDestinationOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -858,8 +1033,16 @@ func (c *Client) sendStaffInstanceClearActivityDestination(ctx context.Context) 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -871,6 +1054,14 @@ func (c *Client) sendStaffInstanceClearActivityDestination(ctx context.Context) 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceClearActivityDestinationResponse(resp)
@@ -888,12 +1079,12 @@ func (c *Client) sendStaffInstanceClearActivityDestination(ctx context.Context) 
 // Send caps.
 //
 // DELETE /instance/default-send-cap
-func (c *Client) StaffInstanceClearDefaultSendCap(ctx context.Context) (*StaffDefaultSendCapChange, error) {
-	res, err := c.sendStaffInstanceClearDefaultSendCap(ctx)
+func (c *Client) StaffInstanceClearDefaultSendCap(ctx context.Context, options ...RequestOption) (*StaffDefaultSendCapChange, error) {
+	res, err := c.sendStaffInstanceClearDefaultSendCap(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceClearDefaultSendCap(ctx context.Context) (res *StaffDefaultSendCapChange, err error) {
+func (c *Client) sendStaffInstanceClearDefaultSendCap(ctx context.Context, requestOptions ...RequestOption) (res *StaffDefaultSendCapChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_clearDefaultSendCap"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -928,8 +1119,18 @@ func (c *Client) sendStaffInstanceClearDefaultSendCap(ctx context.Context) (res 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/default-send-cap"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -944,14 +1145,14 @@ func (c *Client) sendStaffInstanceClearDefaultSendCap(ctx context.Context) (res 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceClearDefaultSendCapOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceClearDefaultSendCapOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -973,8 +1174,16 @@ func (c *Client) sendStaffInstanceClearDefaultSendCap(ctx context.Context) (res 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -986,6 +1195,14 @@ func (c *Client) sendStaffInstanceClearDefaultSendCap(ctx context.Context) (res 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceClearDefaultSendCapResponse(resp)
@@ -1001,12 +1218,12 @@ func (c *Client) sendStaffInstanceClearDefaultSendCap(ctx context.Context) (res 
 // Read the Workspace receiving Instance activity Events.
 //
 // GET /instance/activity-destination
-func (c *Client) StaffInstanceGetActivityDestination(ctx context.Context) (*StaffActivityDestination, error) {
-	res, err := c.sendStaffInstanceGetActivityDestination(ctx)
+func (c *Client) StaffInstanceGetActivityDestination(ctx context.Context, options ...RequestOption) (*StaffActivityDestination, error) {
+	res, err := c.sendStaffInstanceGetActivityDestination(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceGetActivityDestination(ctx context.Context) (res *StaffActivityDestination, err error) {
+func (c *Client) sendStaffInstanceGetActivityDestination(ctx context.Context, requestOptions ...RequestOption) (res *StaffActivityDestination, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_getActivityDestination"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1041,8 +1258,18 @@ func (c *Client) sendStaffInstanceGetActivityDestination(ctx context.Context) (r
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/activity-destination"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1057,14 +1284,14 @@ func (c *Client) sendStaffInstanceGetActivityDestination(ctx context.Context) (r
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetActivityDestinationOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceGetActivityDestinationOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1086,8 +1313,16 @@ func (c *Client) sendStaffInstanceGetActivityDestination(ctx context.Context) (r
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1099,6 +1334,14 @@ func (c *Client) sendStaffInstanceGetActivityDestination(ctx context.Context) (r
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetActivityDestinationResponse(resp)
@@ -1115,12 +1358,12 @@ func (c *Client) sendStaffInstanceGetActivityDestination(ctx context.Context) (r
 // exact counts for the Instance, read-only.
 //
 // GET /instance/email-figures
-func (c *Client) StaffInstanceGetEmailFigures(ctx context.Context) (*StaffInstanceEmailFigures, error) {
-	res, err := c.sendStaffInstanceGetEmailFigures(ctx)
+func (c *Client) StaffInstanceGetEmailFigures(ctx context.Context, options ...RequestOption) (*StaffInstanceEmailFigures, error) {
+	res, err := c.sendStaffInstanceGetEmailFigures(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceGetEmailFigures(ctx context.Context) (res *StaffInstanceEmailFigures, err error) {
+func (c *Client) sendStaffInstanceGetEmailFigures(ctx context.Context, requestOptions ...RequestOption) (res *StaffInstanceEmailFigures, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_getEmailFigures"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1155,8 +1398,18 @@ func (c *Client) sendStaffInstanceGetEmailFigures(ctx context.Context) (res *Sta
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/email-figures"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1171,14 +1424,14 @@ func (c *Client) sendStaffInstanceGetEmailFigures(ctx context.Context) (res *Sta
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetEmailFiguresOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceGetEmailFiguresOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1200,8 +1453,16 @@ func (c *Client) sendStaffInstanceGetEmailFigures(ctx context.Context) (res *Sta
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1213,6 +1474,14 @@ func (c *Client) sendStaffInstanceGetEmailFigures(ctx context.Context) (res *Sta
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetEmailFiguresResponse(resp)
@@ -1229,12 +1498,12 @@ func (c *Client) sendStaffInstanceGetEmailFigures(ctx context.Context) (res *Sta
 // Staff member, with no permission (ADR 0226).
 //
 // GET /instance/license
-func (c *Client) StaffInstanceGetLicense(ctx context.Context) (*StaffLicense, error) {
-	res, err := c.sendStaffInstanceGetLicense(ctx)
+func (c *Client) StaffInstanceGetLicense(ctx context.Context, options ...RequestOption) (*StaffLicense, error) {
+	res, err := c.sendStaffInstanceGetLicense(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceGetLicense(ctx context.Context) (res *StaffLicense, err error) {
+func (c *Client) sendStaffInstanceGetLicense(ctx context.Context, requestOptions ...RequestOption) (res *StaffLicense, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_getLicense"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1269,8 +1538,18 @@ func (c *Client) sendStaffInstanceGetLicense(ctx context.Context) (res *StaffLic
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/license"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1285,14 +1564,14 @@ func (c *Client) sendStaffInstanceGetLicense(ctx context.Context) (res *StaffLic
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetLicenseOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceGetLicenseOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1314,8 +1593,16 @@ func (c *Client) sendStaffInstanceGetLicense(ctx context.Context) (res *StaffLic
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1327,6 +1614,14 @@ func (c *Client) sendStaffInstanceGetLicense(ctx context.Context) (res *StaffLic
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetLicenseResponse(resp)
@@ -1342,12 +1637,12 @@ func (c *Client) sendStaffInstanceGetLicense(ctx context.Context) (res *StaffLic
 // Whether sign-up is open for the whole Instance now (ADR 0237).
 //
 // GET /instance/sign-up
-func (c *Client) StaffInstanceGetSignUp(ctx context.Context) (*StaffInstanceSignUp, error) {
-	res, err := c.sendStaffInstanceGetSignUp(ctx)
+func (c *Client) StaffInstanceGetSignUp(ctx context.Context, options ...RequestOption) (*StaffInstanceSignUp, error) {
+	res, err := c.sendStaffInstanceGetSignUp(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceGetSignUp(ctx context.Context) (res *StaffInstanceSignUp, err error) {
+func (c *Client) sendStaffInstanceGetSignUp(ctx context.Context, requestOptions ...RequestOption) (res *StaffInstanceSignUp, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_getSignUp"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1382,8 +1677,18 @@ func (c *Client) sendStaffInstanceGetSignUp(ctx context.Context) (res *StaffInst
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/sign-up"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1398,14 +1703,14 @@ func (c *Client) sendStaffInstanceGetSignUp(ctx context.Context) (res *StaffInst
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetSignUpOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceGetSignUpOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1427,8 +1732,16 @@ func (c *Client) sendStaffInstanceGetSignUp(ctx context.Context) (res *StaffInst
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1440,6 +1753,14 @@ func (c *Client) sendStaffInstanceGetSignUp(ctx context.Context) (res *StaffInst
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetSignUpResponse(resp)
@@ -1455,12 +1776,12 @@ func (c *Client) sendStaffInstanceGetSignUp(ctx context.Context) (res *StaffInst
 // The Instance's own settings and state.
 //
 // GET /instance
-func (c *Client) StaffInstanceGetState(ctx context.Context) (*StaffInstanceState, error) {
-	res, err := c.sendStaffInstanceGetState(ctx)
+func (c *Client) StaffInstanceGetState(ctx context.Context, options ...RequestOption) (*StaffInstanceState, error) {
+	res, err := c.sendStaffInstanceGetState(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceGetState(ctx context.Context) (res *StaffInstanceState, err error) {
+func (c *Client) sendStaffInstanceGetState(ctx context.Context, requestOptions ...RequestOption) (res *StaffInstanceState, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_getState"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1495,8 +1816,18 @@ func (c *Client) sendStaffInstanceGetState(ctx context.Context) (res *StaffInsta
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1511,14 +1842,14 @@ func (c *Client) sendStaffInstanceGetState(ctx context.Context) (res *StaffInsta
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetStateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceGetStateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1540,8 +1871,16 @@ func (c *Client) sendStaffInstanceGetState(ctx context.Context) (res *StaffInsta
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1553,6 +1892,14 @@ func (c *Client) sendStaffInstanceGetState(ctx context.Context) (res *StaffInsta
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetStateResponse(resp)
@@ -1568,12 +1915,12 @@ func (c *Client) sendStaffInstanceGetState(ctx context.Context) (res *StaffInsta
 // The Telemetry report setting as it applies right now.
 //
 // GET /instance/telemetry
-func (c *Client) StaffInstanceGetTelemetry(ctx context.Context) (*StaffInstanceTelemetry, error) {
-	res, err := c.sendStaffInstanceGetTelemetry(ctx)
+func (c *Client) StaffInstanceGetTelemetry(ctx context.Context, options ...RequestOption) (*StaffInstanceTelemetry, error) {
+	res, err := c.sendStaffInstanceGetTelemetry(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceGetTelemetry(ctx context.Context) (res *StaffInstanceTelemetry, err error) {
+func (c *Client) sendStaffInstanceGetTelemetry(ctx context.Context, requestOptions ...RequestOption) (res *StaffInstanceTelemetry, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_getTelemetry"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1608,8 +1955,18 @@ func (c *Client) sendStaffInstanceGetTelemetry(ctx context.Context) (res *StaffI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/telemetry"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1624,14 +1981,14 @@ func (c *Client) sendStaffInstanceGetTelemetry(ctx context.Context) (res *StaffI
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetTelemetryOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceGetTelemetryOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1653,8 +2010,16 @@ func (c *Client) sendStaffInstanceGetTelemetry(ctx context.Context) (res *StaffI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1666,6 +2031,14 @@ func (c *Client) sendStaffInstanceGetTelemetry(ctx context.Context) (res *StaffI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetTelemetryResponse(resp)
@@ -1681,12 +2054,12 @@ func (c *Client) sendStaffInstanceGetTelemetry(ctx context.Context) (res *StaffI
 // Which write controls the deployment supports.
 //
 // GET /instance/write-options
-func (c *Client) StaffInstanceGetWriteOptions(ctx context.Context) (*StaffInstanceWriteOptions, error) {
-	res, err := c.sendStaffInstanceGetWriteOptions(ctx)
+func (c *Client) StaffInstanceGetWriteOptions(ctx context.Context, options ...RequestOption) (*StaffInstanceWriteOptions, error) {
+	res, err := c.sendStaffInstanceGetWriteOptions(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceGetWriteOptions(ctx context.Context) (res *StaffInstanceWriteOptions, err error) {
+func (c *Client) sendStaffInstanceGetWriteOptions(ctx context.Context, requestOptions ...RequestOption) (res *StaffInstanceWriteOptions, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_getWriteOptions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1721,8 +2094,18 @@ func (c *Client) sendStaffInstanceGetWriteOptions(ctx context.Context) (res *Sta
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/write-options"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1737,14 +2120,14 @@ func (c *Client) sendStaffInstanceGetWriteOptions(ctx context.Context) (res *Sta
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceGetWriteOptionsOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceGetWriteOptionsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1766,8 +2149,16 @@ func (c *Client) sendStaffInstanceGetWriteOptions(ctx context.Context) (res *Sta
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1779,6 +2170,14 @@ func (c *Client) sendStaffInstanceGetWriteOptions(ctx context.Context) (res *Sta
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetWriteOptionsResponse(resp)
@@ -1794,12 +2193,12 @@ func (c *Client) sendStaffInstanceGetWriteOptions(ctx context.Context) (res *Sta
 // Find live Workspaces by name or identifier for the Instance activity setting.
 //
 // GET /instance/activity-workspaces
-func (c *Client) StaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams) (*StaffActivityWorkspaceList, error) {
-	res, err := c.sendStaffInstanceListActivityWorkspaces(ctx, params)
+func (c *Client) StaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams, options ...RequestOption) (*StaffActivityWorkspaceList, error) {
+	res, err := c.sendStaffInstanceListActivityWorkspaces(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams) (res *StaffActivityWorkspaceList, err error) {
+func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, params StaffInstanceListActivityWorkspacesParams, requestOptions ...RequestOption) (res *StaffActivityWorkspaceList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_listActivityWorkspaces"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1834,8 +2233,18 @@ func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, pa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/activity-workspaces"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1871,14 +2280,14 @@ func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, pa
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceListActivityWorkspacesOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceListActivityWorkspacesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -1900,8 +2309,16 @@ func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, pa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1913,6 +2330,14 @@ func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, pa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceListActivityWorkspacesResponse(resp)
@@ -1929,12 +2354,12 @@ func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, pa
 // own settings.
 //
 // GET /instance/audit-entries
-func (c *Client) StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams) (*StaffInstanceAuditEntryList, error) {
-	res, err := c.sendStaffInstanceListAuditEntries(ctx, params)
+func (c *Client) StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, options ...RequestOption) (*StaffInstanceAuditEntryList, error) {
+	res, err := c.sendStaffInstanceListAuditEntries(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams) (res *StaffInstanceAuditEntryList, err error) {
+func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, requestOptions ...RequestOption) (res *StaffInstanceAuditEntryList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_listAuditEntries"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1969,8 +2394,18 @@ func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params S
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/audit-entries"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2040,14 +2475,14 @@ func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params S
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceListAuditEntriesOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceListAuditEntriesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2069,8 +2504,16 @@ func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params S
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2082,6 +2525,14 @@ func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params S
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceListAuditEntriesResponse(resp)
@@ -2098,12 +2549,12 @@ func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params S
 // schema describes, built by the code that sends it. Works whether or not sending is on.
 //
 // GET /instance/telemetry/preview
-func (c *Client) StaffInstancePreviewTelemetryReport(ctx context.Context) (JsonObject, error) {
-	res, err := c.sendStaffInstancePreviewTelemetryReport(ctx)
+func (c *Client) StaffInstancePreviewTelemetryReport(ctx context.Context, options ...RequestOption) (JSONObject, error) {
+	res, err := c.sendStaffInstancePreviewTelemetryReport(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstancePreviewTelemetryReport(ctx context.Context) (res JsonObject, err error) {
+func (c *Client) sendStaffInstancePreviewTelemetryReport(ctx context.Context, requestOptions ...RequestOption) (res JSONObject, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_previewTelemetryReport"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -2138,8 +2589,18 @@ func (c *Client) sendStaffInstancePreviewTelemetryReport(ctx context.Context) (r
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/telemetry/preview"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2154,14 +2615,14 @@ func (c *Client) sendStaffInstancePreviewTelemetryReport(ctx context.Context) (r
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstancePreviewTelemetryReportOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstancePreviewTelemetryReportOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2183,8 +2644,16 @@ func (c *Client) sendStaffInstancePreviewTelemetryReport(ctx context.Context) (r
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2196,6 +2665,14 @@ func (c *Client) sendStaffInstancePreviewTelemetryReport(ctx context.Context) (r
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstancePreviewTelemetryReportResponse(resp)
@@ -2212,12 +2689,12 @@ func (c *Client) sendStaffInstancePreviewTelemetryReport(ctx context.Context) (r
 // required.
 //
 // PUT /instance/activity-destination
-func (c *Client) StaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput) error {
-	_, err := c.sendStaffInstanceSetActivityDestination(ctx, request)
+func (c *Client) StaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput, options ...RequestOption) error {
+	_, err := c.sendStaffInstanceSetActivityDestination(ctx, request, options...)
 	return err
 }
 
-func (c *Client) sendStaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput) (res *StaffInstanceSetActivityDestinationNoContent, err error) {
+func (c *Client) sendStaffInstanceSetActivityDestination(ctx context.Context, request *StaffActivityDestinationInput, requestOptions ...RequestOption) (res *StaffInstanceSetActivityDestinationNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_setActivityDestination"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -2252,8 +2729,18 @@ func (c *Client) sendStaffInstanceSetActivityDestination(ctx context.Context, re
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/activity-destination"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2271,14 +2758,14 @@ func (c *Client) sendStaffInstanceSetActivityDestination(ctx context.Context, re
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceSetActivityDestinationOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceSetActivityDestinationOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2300,8 +2787,16 @@ func (c *Client) sendStaffInstanceSetActivityDestination(ctx context.Context, re
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2313,6 +2808,14 @@ func (c *Client) sendStaffInstanceSetActivityDestination(ctx context.Context, re
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceSetActivityDestinationResponse(resp)
@@ -2330,12 +2833,12 @@ func (c *Client) sendStaffInstanceSetActivityDestination(ctx context.Context, re
 // Not found on an Instance that has no Send caps.
 //
 // PUT /instance/default-send-cap
-func (c *Client) StaffInstanceSetDefaultSendCap(ctx context.Context, request *StaffDefaultSendCapInput) (*StaffDefaultSendCapChange, error) {
-	res, err := c.sendStaffInstanceSetDefaultSendCap(ctx, request)
+func (c *Client) StaffInstanceSetDefaultSendCap(ctx context.Context, request *StaffDefaultSendCapInput, options ...RequestOption) (*StaffDefaultSendCapChange, error) {
+	res, err := c.sendStaffInstanceSetDefaultSendCap(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceSetDefaultSendCap(ctx context.Context, request *StaffDefaultSendCapInput) (res *StaffDefaultSendCapChange, err error) {
+func (c *Client) sendStaffInstanceSetDefaultSendCap(ctx context.Context, request *StaffDefaultSendCapInput, requestOptions ...RequestOption) (res *StaffDefaultSendCapChange, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_setDefaultSendCap"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -2370,8 +2873,18 @@ func (c *Client) sendStaffInstanceSetDefaultSendCap(ctx context.Context, request
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/default-send-cap"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2389,14 +2902,14 @@ func (c *Client) sendStaffInstanceSetDefaultSendCap(ctx context.Context, request
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceSetDefaultSendCapOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceSetDefaultSendCapOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2418,8 +2931,16 @@ func (c *Client) sendStaffInstanceSetDefaultSendCap(ctx context.Context, request
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2431,6 +2952,14 @@ func (c *Client) sendStaffInstanceSetDefaultSendCap(ctx context.Context, request
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceSetDefaultSendCapResponse(resp)
@@ -2448,12 +2977,12 @@ func (c *Client) sendStaffInstanceSetDefaultSendCap(ctx context.Context, request
 // switch as it now stands.
 //
 // PUT /instance/sign-up
-func (c *Client) StaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput) (*StaffInstanceSignUp, error) {
-	res, err := c.sendStaffInstanceSetSignUp(ctx, request)
+func (c *Client) StaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput, options ...RequestOption) (*StaffInstanceSignUp, error) {
+	res, err := c.sendStaffInstanceSetSignUp(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput) (res *StaffInstanceSignUp, err error) {
+func (c *Client) sendStaffInstanceSetSignUp(ctx context.Context, request *StaffInstanceSignUpInput, requestOptions ...RequestOption) (res *StaffInstanceSignUp, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_setSignUp"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -2488,8 +3017,18 @@ func (c *Client) sendStaffInstanceSetSignUp(ctx context.Context, request *StaffI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/sign-up"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2507,14 +3046,14 @@ func (c *Client) sendStaffInstanceSetSignUp(ctx context.Context, request *StaffI
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceSetSignUpOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceSetSignUpOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2536,8 +3075,16 @@ func (c *Client) sendStaffInstanceSetSignUp(ctx context.Context, request *StaffI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2549,6 +3096,14 @@ func (c *Client) sendStaffInstanceSetSignUp(ctx context.Context, request *StaffI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceSetSignUpResponse(resp)
@@ -2564,12 +3119,12 @@ func (c *Client) sendStaffInstanceSetSignUp(ctx context.Context, request *StaffI
 // Switch the Telemetry report on or off. Answers 409 while the environment decides.
 //
 // PUT /instance/telemetry
-func (c *Client) StaffInstanceSetTelemetry(ctx context.Context, request *StaffInstanceTelemetryInput) error {
-	_, err := c.sendStaffInstanceSetTelemetry(ctx, request)
+func (c *Client) StaffInstanceSetTelemetry(ctx context.Context, request *StaffInstanceTelemetryInput, options ...RequestOption) error {
+	_, err := c.sendStaffInstanceSetTelemetry(ctx, request, options...)
 	return err
 }
 
-func (c *Client) sendStaffInstanceSetTelemetry(ctx context.Context, request *StaffInstanceTelemetryInput) (res *StaffInstanceSetTelemetryNoContent, err error) {
+func (c *Client) sendStaffInstanceSetTelemetry(ctx context.Context, request *StaffInstanceTelemetryInput, requestOptions ...RequestOption) (res *StaffInstanceSetTelemetryNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_setTelemetry"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -2604,8 +3159,18 @@ func (c *Client) sendStaffInstanceSetTelemetry(ctx context.Context, request *Sta
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/instance/telemetry"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2623,14 +3188,14 @@ func (c *Client) sendStaffInstanceSetTelemetry(ctx context.Context, request *Sta
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInstanceSetTelemetryOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceSetTelemetryOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2652,8 +3217,16 @@ func (c *Client) sendStaffInstanceSetTelemetry(ctx context.Context, request *Sta
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2665,6 +3238,14 @@ func (c *Client) sendStaffInstanceSetTelemetry(ctx context.Context, request *Sta
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceSetTelemetryResponse(resp)
@@ -2680,12 +3261,12 @@ func (c *Client) sendStaffInstanceSetTelemetry(ctx context.Context, request *Sta
 // Invalidate an invitation and any activation in progress.
 //
 // DELETE /invitations/{invitationId}
-func (c *Client) StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) error {
-	_, err := c.sendStaffInvitationsCancel(ctx, params)
+func (c *Client) StaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams, options ...RequestOption) error {
+	_, err := c.sendStaffInvitationsCancel(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams) (res *StaffInvitationsCancelNoContent, err error) {
+func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInvitationsCancelParams, requestOptions ...RequestOption) (res *StaffInvitationsCancelNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInvitations_cancel"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -2720,8 +3301,18 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/invitations/"
 	{
@@ -2732,7 +3323,7 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.InvitationId); true {
+			if unwrapped := string(params.InvitationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -2757,14 +3348,14 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInvitationsCancelOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInvitationsCancelOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2786,8 +3377,16 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2799,6 +3398,14 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInvitationsCancelResponse(resp)
@@ -2814,12 +3421,12 @@ func (c *Client) sendStaffInvitationsCancel(ctx context.Context, params StaffInv
 // Invite a Staff member. An active invitation for this address must be reissued or canceled.
 //
 // POST /invitations
-func (c *Client) StaffInvitationsCreate(ctx context.Context, request *StaffInvitationInput) (*StaffInvitationIssued, error) {
-	res, err := c.sendStaffInvitationsCreate(ctx, request)
+func (c *Client) StaffInvitationsCreate(ctx context.Context, request *StaffInvitationInput, options ...RequestOption) (*StaffInvitationIssued, error) {
+	res, err := c.sendStaffInvitationsCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInvitationsCreate(ctx context.Context, request *StaffInvitationInput) (res *StaffInvitationIssued, err error) {
+func (c *Client) sendStaffInvitationsCreate(ctx context.Context, request *StaffInvitationInput, requestOptions ...RequestOption) (res *StaffInvitationIssued, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInvitations_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -2854,8 +3461,18 @@ func (c *Client) sendStaffInvitationsCreate(ctx context.Context, request *StaffI
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/invitations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2873,14 +3490,14 @@ func (c *Client) sendStaffInvitationsCreate(ctx context.Context, request *StaffI
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInvitationsCreateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInvitationsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -2902,8 +3519,16 @@ func (c *Client) sendStaffInvitationsCreate(ctx context.Context, request *StaffI
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -2915,6 +3540,14 @@ func (c *Client) sendStaffInvitationsCreate(ctx context.Context, request *StaffI
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInvitationsCreateResponse(resp)
@@ -2930,12 +3563,12 @@ func (c *Client) sendStaffInvitationsCreate(ctx context.Context, request *StaffI
 // List pending invitations without their activation links.
 //
 // GET /invitations
-func (c *Client) StaffInvitationsList(ctx context.Context) (*StaffInvitationList, error) {
-	res, err := c.sendStaffInvitationsList(ctx)
+func (c *Client) StaffInvitationsList(ctx context.Context, options ...RequestOption) (*StaffInvitationList, error) {
+	res, err := c.sendStaffInvitationsList(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInvitationsList(ctx context.Context) (res *StaffInvitationList, err error) {
+func (c *Client) sendStaffInvitationsList(ctx context.Context, requestOptions ...RequestOption) (res *StaffInvitationList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInvitations_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -2970,8 +3603,18 @@ func (c *Client) sendStaffInvitationsList(ctx context.Context) (res *StaffInvita
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/invitations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -2986,14 +3629,14 @@ func (c *Client) sendStaffInvitationsList(ctx context.Context) (res *StaffInvita
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInvitationsListOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInvitationsListOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -3015,8 +3658,16 @@ func (c *Client) sendStaffInvitationsList(ctx context.Context) (res *StaffInvita
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3028,6 +3679,14 @@ func (c *Client) sendStaffInvitationsList(ctx context.Context) (res *StaffInvita
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInvitationsListResponse(resp)
@@ -3043,12 +3702,12 @@ func (c *Client) sendStaffInvitationsList(ctx context.Context) (res *StaffInvita
 // Replace an unconsumed invitation's link, keeping the address and initial permissions.
 //
 // POST /invitations/{invitationId}/reissue
-func (c *Client) StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (*StaffInvitationIssued, error) {
-	res, err := c.sendStaffInvitationsReissue(ctx, params)
+func (c *Client) StaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams, options ...RequestOption) (*StaffInvitationIssued, error) {
+	res, err := c.sendStaffInvitationsReissue(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams) (res *StaffInvitationIssued, err error) {
+func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffInvitationsReissueParams, requestOptions ...RequestOption) (res *StaffInvitationIssued, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInvitations_reissue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3083,8 +3742,18 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/invitations/"
 	{
@@ -3095,7 +3764,7 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.InvitationId); true {
+			if unwrapped := string(params.InvitationID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3121,14 +3790,14 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffInvitationsReissueOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInvitationsReissueOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -3150,8 +3819,16 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3163,6 +3840,14 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInvitationsReissueResponse(resp)
@@ -3176,12 +3861,12 @@ func (c *Client) sendStaffInvitationsReissue(ctx context.Context, params StaffIn
 // StaffJobsCancel invokes StaffJobs_cancel operation.
 //
 // POST /job-queue/jobs/{jobId}/cancel
-func (c *Client) StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) error {
-	_, err := c.sendStaffJobsCancel(ctx, params)
+func (c *Client) StaffJobsCancel(ctx context.Context, params StaffJobsCancelParams, options ...RequestOption) error {
+	_, err := c.sendStaffJobsCancel(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancelParams) (res *StaffJobsCancelNoContent, err error) {
+func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancelParams, requestOptions ...RequestOption) (res *StaffJobsCancelNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_cancel"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3216,8 +3901,18 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/job-queue/jobs/"
 	{
@@ -3228,7 +3923,7 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.JobId); true {
+			if unwrapped := string(params.JobID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3254,14 +3949,14 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffJobsCancelOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffJobsCancelOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -3283,8 +3978,16 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3296,6 +3999,14 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffJobsCancelResponse(resp)
@@ -3309,12 +4020,12 @@ func (c *Client) sendStaffJobsCancel(ctx context.Context, params StaffJobsCancel
 // StaffJobsDelete invokes StaffJobs_delete operation.
 //
 // DELETE /job-queue/jobs/{jobId}
-func (c *Client) StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) error {
-	_, err := c.sendStaffJobsDelete(ctx, params)
+func (c *Client) StaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendStaffJobsDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams) (res *StaffJobsDeleteNoContent, err error) {
+func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDeleteParams, requestOptions ...RequestOption) (res *StaffJobsDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -3349,8 +4060,18 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/job-queue/jobs/"
 	{
@@ -3361,7 +4082,7 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.JobId); true {
+			if unwrapped := string(params.JobID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3386,14 +4107,14 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffJobsDeleteOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffJobsDeleteOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -3415,8 +4136,16 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3428,6 +4157,14 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffJobsDeleteResponse(resp)
@@ -3441,12 +4178,12 @@ func (c *Client) sendStaffJobsDelete(ctx context.Context, params StaffJobsDelete
 // StaffJobsGet invokes StaffJobs_get operation.
 //
 // GET /job-queue/jobs/{jobId}
-func (c *Client) StaffJobsGet(ctx context.Context, params StaffJobsGetParams) (*StaffJob, error) {
-	res, err := c.sendStaffJobsGet(ctx, params)
+func (c *Client) StaffJobsGet(ctx context.Context, params StaffJobsGetParams, options ...RequestOption) (*StaffJob, error) {
+	res, err := c.sendStaffJobsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams) (res *StaffJob, err error) {
+func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams, requestOptions ...RequestOption) (res *StaffJob, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3481,8 +4218,18 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/job-queue/jobs/"
 	{
@@ -3493,7 +4240,7 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.JobId); true {
+			if unwrapped := string(params.JobID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -3518,14 +4265,14 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffJobsGetOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffJobsGetOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -3547,8 +4294,16 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3560,6 +4315,14 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffJobsGetResponse(resp)
@@ -3575,12 +4338,12 @@ func (c *Client) sendStaffJobsGet(ctx context.Context, params StaffJobsGetParams
 // List jobs in the Instance queue, newest first.
 //
 // GET /job-queue/jobs
-func (c *Client) StaffJobsList(ctx context.Context, params StaffJobsListParams) (*StaffJobList, error) {
-	res, err := c.sendStaffJobsList(ctx, params)
+func (c *Client) StaffJobsList(ctx context.Context, params StaffJobsListParams, options ...RequestOption) (*StaffJobList, error) {
+	res, err := c.sendStaffJobsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffJobsList(ctx context.Context, params StaffJobsListParams) (res *StaffJobList, err error) {
+func (c *Client) sendStaffJobsList(ctx context.Context, params StaffJobsListParams, requestOptions ...RequestOption) (res *StaffJobList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3615,8 +4378,18 @@ func (c *Client) sendStaffJobsList(ctx context.Context, params StaffJobsListPara
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/job-queue/jobs"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -3686,14 +4459,14 @@ func (c *Client) sendStaffJobsList(ctx context.Context, params StaffJobsListPara
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffJobsListOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffJobsListOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -3715,8 +4488,16 @@ func (c *Client) sendStaffJobsList(ctx context.Context, params StaffJobsListPara
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3728,6 +4509,14 @@ func (c *Client) sendStaffJobsList(ctx context.Context, params StaffJobsListPara
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffJobsListResponse(resp)
@@ -3741,12 +4530,12 @@ func (c *Client) sendStaffJobsList(ctx context.Context, params StaffJobsListPara
 // StaffJobsListQueues invokes StaffJobs_listQueues operation.
 //
 // GET /job-queue/queues
-func (c *Client) StaffJobsListQueues(ctx context.Context) (*StaffJobQueueList, error) {
-	res, err := c.sendStaffJobsListQueues(ctx)
+func (c *Client) StaffJobsListQueues(ctx context.Context, options ...RequestOption) (*StaffJobQueueList, error) {
+	res, err := c.sendStaffJobsListQueues(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffJobsListQueues(ctx context.Context) (res *StaffJobQueueList, err error) {
+func (c *Client) sendStaffJobsListQueues(ctx context.Context, requestOptions ...RequestOption) (res *StaffJobQueueList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_listQueues"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -3781,8 +4570,18 @@ func (c *Client) sendStaffJobsListQueues(ctx context.Context) (res *StaffJobQueu
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/job-queue/queues"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -3797,14 +4596,14 @@ func (c *Client) sendStaffJobsListQueues(ctx context.Context) (res *StaffJobQueu
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffJobsListQueuesOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffJobsListQueuesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -3826,8 +4625,16 @@ func (c *Client) sendStaffJobsListQueues(ctx context.Context) (res *StaffJobQueu
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3839,6 +4646,14 @@ func (c *Client) sendStaffJobsListQueues(ctx context.Context) (res *StaffJobQueu
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffJobsListQueuesResponse(resp)
@@ -3852,12 +4667,12 @@ func (c *Client) sendStaffJobsListQueues(ctx context.Context) (res *StaffJobQueu
 // StaffJobsPauseQueue invokes StaffJobs_pauseQueue operation.
 //
 // POST /job-queue/queues/{queueName}/pause
-func (c *Client) StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) error {
-	_, err := c.sendStaffJobsPauseQueue(ctx, params)
+func (c *Client) StaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams, options ...RequestOption) error {
+	_, err := c.sendStaffJobsPauseQueue(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams) (res *StaffJobsPauseQueueNoContent, err error) {
+func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPauseQueueParams, requestOptions ...RequestOption) (res *StaffJobsPauseQueueNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_pauseQueue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -3892,8 +4707,18 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/job-queue/queues/"
 	{
@@ -3927,14 +4752,14 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffJobsPauseQueueOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffJobsPauseQueueOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -3956,8 +4781,16 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -3969,6 +4802,14 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffJobsPauseQueueResponse(resp)
@@ -3982,12 +4823,12 @@ func (c *Client) sendStaffJobsPauseQueue(ctx context.Context, params StaffJobsPa
 // StaffJobsResumeQueue invokes StaffJobs_resumeQueue operation.
 //
 // POST /job-queue/queues/{queueName}/resume
-func (c *Client) StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) error {
-	_, err := c.sendStaffJobsResumeQueue(ctx, params)
+func (c *Client) StaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams, options ...RequestOption) error {
+	_, err := c.sendStaffJobsResumeQueue(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams) (res *StaffJobsResumeQueueNoContent, err error) {
+func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsResumeQueueParams, requestOptions ...RequestOption) (res *StaffJobsResumeQueueNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_resumeQueue"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4022,8 +4863,18 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/job-queue/queues/"
 	{
@@ -4057,14 +4908,14 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffJobsResumeQueueOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffJobsResumeQueueOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -4086,8 +4937,16 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4099,6 +4958,14 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffJobsResumeQueueResponse(resp)
@@ -4112,12 +4979,12 @@ func (c *Client) sendStaffJobsResumeQueue(ctx context.Context, params StaffJobsR
 // StaffJobsRetry invokes StaffJobs_retry operation.
 //
 // POST /job-queue/jobs/{jobId}/retry
-func (c *Client) StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) error {
-	_, err := c.sendStaffJobsRetry(ctx, params)
+func (c *Client) StaffJobsRetry(ctx context.Context, params StaffJobsRetryParams, options ...RequestOption) error {
+	_, err := c.sendStaffJobsRetry(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryParams) (res *StaffJobsRetryNoContent, err error) {
+func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryParams, requestOptions ...RequestOption) (res *StaffJobsRetryNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffJobs_retry"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4152,8 +5019,18 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/job-queue/jobs/"
 	{
@@ -4164,7 +5041,7 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.JobId); true {
+			if unwrapped := string(params.JobID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4190,14 +5067,14 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffJobsRetryOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffJobsRetryOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -4219,8 +5096,16 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4232,6 +5117,14 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffJobsRetryResponse(resp)
@@ -4247,12 +5140,12 @@ func (c *Client) sendStaffJobsRetry(ctx context.Context, params StaffJobsRetryPa
 // Change the current Staff member's password and end all their sessions.
 //
 // PUT /me/password
-func (c *Client) StaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput) (*StaffMeChangePasswordNoContent, error) {
-	res, err := c.sendStaffMeChangePassword(ctx, request)
+func (c *Client) StaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput, options ...RequestOption) (*StaffMeChangePasswordNoContent, error) {
+	res, err := c.sendStaffMeChangePassword(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput) (res *StaffMeChangePasswordNoContent, err error) {
+func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffChangePasswordInput, requestOptions ...RequestOption) (res *StaffMeChangePasswordNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMe_changePassword"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -4287,8 +5180,18 @@ func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffCh
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/me/password"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -4306,14 +5209,14 @@ func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffCh
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffMeChangePasswordOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffMeChangePasswordOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -4335,8 +5238,16 @@ func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffCh
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4348,6 +5259,14 @@ func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffCh
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffMeChangePasswordResponse(resp)
@@ -4363,12 +5282,12 @@ func (c *Client) sendStaffMeChangePassword(ctx context.Context, request *StaffCh
 // The authenticated Staff member.
 //
 // GET /me
-func (c *Client) StaffMeGet(ctx context.Context) (*StaffMeResource, error) {
-	res, err := c.sendStaffMeGet(ctx)
+func (c *Client) StaffMeGet(ctx context.Context, options ...RequestOption) (*StaffMeResource, error) {
+	res, err := c.sendStaffMeGet(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffMeGet(ctx context.Context) (res *StaffMeResource, err error) {
+func (c *Client) sendStaffMeGet(ctx context.Context, requestOptions ...RequestOption) (res *StaffMeResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMe_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -4403,8 +5322,18 @@ func (c *Client) sendStaffMeGet(ctx context.Context) (res *StaffMeResource, err 
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/me"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -4419,14 +5348,14 @@ func (c *Client) sendStaffMeGet(ctx context.Context) (res *StaffMeResource, err 
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffMeGetOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffMeGetOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -4448,8 +5377,16 @@ func (c *Client) sendStaffMeGet(ctx context.Context) (res *StaffMeResource, err 
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4461,6 +5398,14 @@ func (c *Client) sendStaffMeGet(ctx context.Context) (res *StaffMeResource, err 
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffMeGetResponse(resp)
@@ -4476,12 +5421,12 @@ func (c *Client) sendStaffMeGet(ctx context.Context) (res *StaffMeResource, err 
 // Confirm both authenticators, replace the existing key and end all sessions.
 //
 // POST /me/authenticator
-func (c *Client) StaffMeReplaceAuthenticator(ctx context.Context, request *StaffReplaceAuthenticatorInput) (*StaffMeReplaceAuthenticatorNoContent, error) {
-	res, err := c.sendStaffMeReplaceAuthenticator(ctx, request)
+func (c *Client) StaffMeReplaceAuthenticator(ctx context.Context, request *StaffReplaceAuthenticatorInput, options ...RequestOption) (*StaffMeReplaceAuthenticatorNoContent, error) {
+	res, err := c.sendStaffMeReplaceAuthenticator(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffMeReplaceAuthenticator(ctx context.Context, request *StaffReplaceAuthenticatorInput) (res *StaffMeReplaceAuthenticatorNoContent, err error) {
+func (c *Client) sendStaffMeReplaceAuthenticator(ctx context.Context, request *StaffReplaceAuthenticatorInput, requestOptions ...RequestOption) (res *StaffMeReplaceAuthenticatorNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMe_replaceAuthenticator"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4516,8 +5461,18 @@ func (c *Client) sendStaffMeReplaceAuthenticator(ctx context.Context, request *S
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/me/authenticator"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -4535,14 +5490,14 @@ func (c *Client) sendStaffMeReplaceAuthenticator(ctx context.Context, request *S
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffMeReplaceAuthenticatorOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffMeReplaceAuthenticatorOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -4564,8 +5519,16 @@ func (c *Client) sendStaffMeReplaceAuthenticator(ctx context.Context, request *S
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4577,6 +5540,14 @@ func (c *Client) sendStaffMeReplaceAuthenticator(ctx context.Context, request *S
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffMeReplaceAuthenticatorResponse(resp)
@@ -4592,12 +5563,12 @@ func (c *Client) sendStaffMeReplaceAuthenticator(ctx context.Context, request *S
 // Generate a replacement key. The existing authenticator stays active until confirmation.
 //
 // POST /me/authenticator/replacement
-func (c *Client) StaffMeStartAuthenticatorReplacement(ctx context.Context) (*StaffAuthenticatorReplacementHeaders, error) {
-	res, err := c.sendStaffMeStartAuthenticatorReplacement(ctx)
+func (c *Client) StaffMeStartAuthenticatorReplacement(ctx context.Context, options ...RequestOption) (*StaffAuthenticatorReplacementHeaders, error) {
+	res, err := c.sendStaffMeStartAuthenticatorReplacement(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffMeStartAuthenticatorReplacement(ctx context.Context) (res *StaffAuthenticatorReplacementHeaders, err error) {
+func (c *Client) sendStaffMeStartAuthenticatorReplacement(ctx context.Context, requestOptions ...RequestOption) (res *StaffAuthenticatorReplacementHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMe_startAuthenticatorReplacement"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4632,8 +5603,18 @@ func (c *Client) sendStaffMeStartAuthenticatorReplacement(ctx context.Context) (
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/me/authenticator/replacement"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -4648,14 +5629,14 @@ func (c *Client) sendStaffMeStartAuthenticatorReplacement(ctx context.Context) (
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffMeStartAuthenticatorReplacementOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffMeStartAuthenticatorReplacementOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -4677,8 +5658,16 @@ func (c *Client) sendStaffMeStartAuthenticatorReplacement(ctx context.Context) (
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4690,6 +5679,14 @@ func (c *Client) sendStaffMeStartAuthenticatorReplacement(ctx context.Context) (
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffMeStartAuthenticatorReplacementResponse(resp)
@@ -4705,12 +5702,12 @@ func (c *Client) sendStaffMeStartAuthenticatorReplacement(ctx context.Context) (
 // Disable an account and end its sessions and login challenges. Requires a recent TOTP confirmation.
 //
 // POST /members/{memberId}/disable
-func (c *Client) StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) error {
-	_, err := c.sendStaffMembersDisable(ctx, params)
+func (c *Client) StaffMembersDisable(ctx context.Context, params StaffMembersDisableParams, options ...RequestOption) error {
+	_, err := c.sendStaffMembersDisable(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMembersDisableParams) (res *StaffMembersDisableNoContent, err error) {
+func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMembersDisableParams, requestOptions ...RequestOption) (res *StaffMembersDisableNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_disable"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -4745,8 +5742,18 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/members/"
 	{
@@ -4757,7 +5764,7 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.MemberId); true {
+			if unwrapped := string(params.MemberID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4783,14 +5790,14 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffMembersDisableOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffMembersDisableOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -4812,8 +5819,16 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4825,6 +5840,14 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffMembersDisableResponse(resp)
@@ -4840,12 +5863,12 @@ func (c *Client) sendStaffMembersDisable(ctx context.Context, params StaffMember
 // Grant a permission the actor currently holds. Requires a recent TOTP confirmation.
 //
 // PUT /members/{memberId}/grants/{permission}
-func (c *Client) StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) error {
-	_, err := c.sendStaffMembersGrant(ctx, params)
+func (c *Client) StaffMembersGrant(ctx context.Context, params StaffMembersGrantParams, options ...RequestOption) error {
+	_, err := c.sendStaffMembersGrant(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersGrantParams) (res *StaffMembersGrantNoContent, err error) {
+func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersGrantParams, requestOptions ...RequestOption) (res *StaffMembersGrantNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_grant"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -4880,8 +5903,18 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [4]string
 	pathParts[0] = "/members/"
 	{
@@ -4892,7 +5925,7 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.MemberId); true {
+			if unwrapped := string(params.MemberID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -4936,14 +5969,14 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffMembersGrantOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffMembersGrantOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -4965,8 +5998,16 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -4978,6 +6019,14 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffMembersGrantResponse(resp)
@@ -4993,12 +6042,12 @@ func (c *Client) sendStaffMembersGrant(ctx context.Context, params StaffMembersG
 // List Staff accounts and their grants, including disabled accounts.
 //
 // GET /members
-func (c *Client) StaffMembersList(ctx context.Context) (*StaffMemberList, error) {
-	res, err := c.sendStaffMembersList(ctx)
+func (c *Client) StaffMembersList(ctx context.Context, options ...RequestOption) (*StaffMemberList, error) {
+	res, err := c.sendStaffMembersList(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffMembersList(ctx context.Context) (res *StaffMemberList, err error) {
+func (c *Client) sendStaffMembersList(ctx context.Context, requestOptions ...RequestOption) (res *StaffMemberList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -5033,8 +6082,18 @@ func (c *Client) sendStaffMembersList(ctx context.Context) (res *StaffMemberList
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/members"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -5049,14 +6108,14 @@ func (c *Client) sendStaffMembersList(ctx context.Context) (res *StaffMemberList
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffMembersListOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffMembersListOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -5078,8 +6137,16 @@ func (c *Client) sendStaffMembersList(ctx context.Context) (res *StaffMemberList
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5091,6 +6158,14 @@ func (c *Client) sendStaffMembersList(ctx context.Context) (res *StaffMemberList
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffMembersListResponse(resp)
@@ -5106,12 +6181,12 @@ func (c *Client) sendStaffMembersList(ctx context.Context) (res *StaffMemberList
 // Revoke a permission. Existing sessions lose it on their next request.
 //
 // DELETE /members/{memberId}/grants/{permission}
-func (c *Client) StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) error {
-	_, err := c.sendStaffMembersRevoke(ctx, params)
+func (c *Client) StaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams, options ...RequestOption) error {
+	_, err := c.sendStaffMembersRevoke(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams) (res *StaffMembersRevokeNoContent, err error) {
+func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembersRevokeParams, requestOptions ...RequestOption) (res *StaffMembersRevokeNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffMembers_revoke"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -5146,8 +6221,18 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [4]string
 	pathParts[0] = "/members/"
 	{
@@ -5158,7 +6243,7 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.MemberId); true {
+			if unwrapped := string(params.MemberID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5202,14 +6287,14 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffMembersRevokeOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffMembersRevokeOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -5231,8 +6316,16 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5244,6 +6337,14 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffMembersRevokeResponse(resp)
@@ -5260,12 +6361,12 @@ func (c *Client) sendStaffMembersRevoke(ctx context.Context, params StaffMembers
 // Unknown email and wrong password answer the same 401.
 //
 // POST /session
-func (c *Client) StaffSessionCreate(ctx context.Context, request *StaffLoginInput) (*StaffLoginResult, error) {
-	res, err := c.sendStaffSessionCreate(ctx, request)
+func (c *Client) StaffSessionCreate(ctx context.Context, request *StaffLoginInput, options ...RequestOption) (*StaffLoginResult, error) {
+	res, err := c.sendStaffSessionCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSessionCreate(ctx context.Context, request *StaffLoginInput) (res *StaffLoginResult, err error) {
+func (c *Client) sendStaffSessionCreate(ctx context.Context, request *StaffLoginInput, requestOptions ...RequestOption) (res *StaffLoginResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSession_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5300,8 +6401,18 @@ func (c *Client) sendStaffSessionCreate(ctx context.Context, request *StaffLogin
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/session"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -5315,8 +6426,16 @@ func (c *Client) sendStaffSessionCreate(ctx context.Context, request *StaffLogin
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5328,6 +6447,14 @@ func (c *Client) sendStaffSessionCreate(ctx context.Context, request *StaffLogin
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSessionCreateResponse(resp)
@@ -5344,12 +6471,12 @@ func (c *Client) sendStaffSessionCreate(ctx context.Context, request *StaffLogin
 // (a copied one too) stops verifying, and clears the session cookie.
 //
 // DELETE /session
-func (c *Client) StaffSessionDelete(ctx context.Context) (*StaffSessionDeleteNoContent, error) {
-	res, err := c.sendStaffSessionDelete(ctx)
+func (c *Client) StaffSessionDelete(ctx context.Context, options ...RequestOption) (*StaffSessionDeleteNoContent, error) {
+	res, err := c.sendStaffSessionDelete(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSessionDelete(ctx context.Context) (res *StaffSessionDeleteNoContent, err error) {
+func (c *Client) sendStaffSessionDelete(ctx context.Context, requestOptions ...RequestOption) (res *StaffSessionDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSession_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -5384,8 +6511,18 @@ func (c *Client) sendStaffSessionDelete(ctx context.Context) (res *StaffSessionD
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/session"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -5400,14 +6537,14 @@ func (c *Client) sendStaffSessionDelete(ctx context.Context) (res *StaffSessionD
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSessionDeleteOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSessionDeleteOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -5429,8 +6566,16 @@ func (c *Client) sendStaffSessionDelete(ctx context.Context) (res *StaffSessionD
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5442,6 +6587,14 @@ func (c *Client) sendStaffSessionDelete(ctx context.Context) (res *StaffSessionD
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSessionDeleteResponse(resp)
@@ -5459,12 +6612,12 @@ func (c *Client) sendStaffSessionDelete(ctx context.Context) (res *StaffSessionD
 // challenge and a wrong code answer the same 401.
 //
 // POST /session/second-factor
-func (c *Client) StaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput) (*StaffResourceHeaders, error) {
-	res, err := c.sendStaffSessionSecondFactorCreate(ctx, request)
+func (c *Client) StaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput, options ...RequestOption) (*StaffResourceHeaders, error) {
+	res, err := c.sendStaffSessionSecondFactorCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput) (res *StaffResourceHeaders, err error) {
+func (c *Client) sendStaffSessionSecondFactorCreate(ctx context.Context, request *StaffSecondFactorInput, requestOptions ...RequestOption) (res *StaffResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSession_secondFactorCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5499,8 +6652,18 @@ func (c *Client) sendStaffSessionSecondFactorCreate(ctx context.Context, request
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/session/second-factor"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -5514,8 +6677,16 @@ func (c *Client) sendStaffSessionSecondFactorCreate(ctx context.Context, request
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5527,6 +6698,14 @@ func (c *Client) sendStaffSessionSecondFactorCreate(ctx context.Context, request
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSessionSecondFactorCreateResponse(resp)
@@ -5543,12 +6722,12 @@ func (c *Client) sendStaffSessionSecondFactorCreate(ctx context.Context, request
 // keeps the session's original expiry. Invalid and replayed codes are refused.
 //
 // POST /session/totp-confirmations
-func (c *Client) StaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput) (*StaffSessionTotpConfirmationCreateNoContent, error) {
-	res, err := c.sendStaffSessionTotpConfirmationCreate(ctx, request)
+func (c *Client) StaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput, options ...RequestOption) (*StaffSessionTotpConfirmationCreateNoContent, error) {
+	res, err := c.sendStaffSessionTotpConfirmationCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput) (res *StaffSessionTotpConfirmationCreateNoContent, err error) {
+func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput, requestOptions ...RequestOption) (res *StaffSessionTotpConfirmationCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSession_totpConfirmationCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5583,8 +6762,18 @@ func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, req
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/session/totp-confirmations"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -5602,14 +6791,14 @@ func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, req
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSessionTotpConfirmationCreateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSessionTotpConfirmationCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -5631,8 +6820,16 @@ func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, req
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5644,6 +6841,14 @@ func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, req
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSessionTotpConfirmationCreateResponse(resp)
@@ -5660,12 +6865,12 @@ func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, req
 // the id of every item that is not deleted, exactly once, is refused (400).
 //
 // PUT /sign-up-item-order
-func (c *Client) StaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder) (*StaffSignupItemList, error) {
-	res, err := c.sendStaffSignupItemOrderingReplace(ctx, request)
+func (c *Client) StaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder, options ...RequestOption) (*StaffSignupItemList, error) {
+	res, err := c.sendStaffSignupItemOrderingReplace(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder) (res *StaffSignupItemList, err error) {
+func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder, requestOptions ...RequestOption) (res *StaffSignupItemList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItemOrdering_replace"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -5700,8 +6905,18 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/sign-up-item-order"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -5719,14 +6934,14 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemOrderingReplaceOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemOrderingReplaceOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -5748,8 +6963,16 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5761,6 +6984,14 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemOrderingReplaceResponse(resp)
@@ -5777,12 +7008,12 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 // taken key and a second mailings consent are refused (409).
 //
 // POST /sign-up-items
-func (c *Client) StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsCreate(ctx, request)
+func (c *Client) StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignupItemsCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -5817,8 +7048,18 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/sign-up-items"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -5836,14 +7077,14 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsCreateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -5865,8 +7106,16 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -5878,6 +7127,14 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemsCreateResponse(resp)
@@ -5896,12 +7153,12 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 // unmarked.
 //
 // DELETE /sign-up-items/{signupItemId}
-func (c *Client) StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error {
-	_, err := c.sendStaffSignupItemsDelete(ctx, params)
+func (c *Client) StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendStaffSignupItemsDelete(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) (res *StaffSignupItemsDeleteNoContent, err error) {
+func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams, requestOptions ...RequestOption) (res *StaffSignupItemsDeleteNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -5936,8 +7193,18 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/sign-up-items/"
 	{
@@ -5948,7 +7215,7 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemId); true {
+			if unwrapped := string(params.SignupItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -5973,14 +7240,14 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsDeleteOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsDeleteOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -6002,8 +7269,16 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6015,6 +7290,14 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemsDeleteResponse(resp)
@@ -6030,12 +7313,12 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 // One Sign-up item, a deleted one too.
 //
 // GET /sign-up-items/{signupItemId}
-func (c *Client) StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsGet(ctx, params)
+func (c *Client) StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignupItemsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -6070,8 +7353,18 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/sign-up-items/"
 	{
@@ -6082,7 +7375,7 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemId); true {
+			if unwrapped := string(params.SignupItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6107,14 +7400,14 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsGetOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsGetOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -6136,8 +7429,16 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6149,6 +7450,14 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemsGetResponse(resp)
@@ -6164,12 +7473,12 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 // The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 //
 // GET /sign-up-items
-func (c *Client) StaffSignupItemsList(ctx context.Context) (*StaffSignupItemList, error) {
-	res, err := c.sendStaffSignupItemsList(ctx)
+func (c *Client) StaffSignupItemsList(ctx context.Context, options ...RequestOption) (*StaffSignupItemList, error) {
+	res, err := c.sendStaffSignupItemsList(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignupItemList, err error) {
+func (c *Client) sendStaffSignupItemsList(ctx context.Context, requestOptions ...RequestOption) (res *StaffSignupItemList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -6204,8 +7513,18 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/sign-up-items"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -6220,14 +7539,14 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsListOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsListOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -6249,8 +7568,16 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6262,6 +7589,14 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemsListResponse(resp)
@@ -6278,12 +7613,12 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context) (res *StaffSignup
 // first.
 //
 // GET /sign-up-items/{signupItemId}/versions
-func (c *Client) StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (*StaffLegalDocumentVersionList, error) {
-	res, err := c.sendStaffSignupItemsListVersions(ctx, params)
+func (c *Client) StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams, options ...RequestOption) (*StaffLegalDocumentVersionList, error) {
+	res, err := c.sendStaffSignupItemsListVersions(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (res *StaffLegalDocumentVersionList, err error) {
+func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams, requestOptions ...RequestOption) (res *StaffLegalDocumentVersionList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_listVersions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -6318,8 +7653,18 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/sign-up-items/"
 	{
@@ -6330,7 +7675,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemId); true {
+			if unwrapped := string(params.SignupItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6356,14 +7701,14 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsListVersionsOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsListVersionsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -6385,8 +7730,16 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6398,6 +7751,14 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemsListVersionsResponse(resp)
@@ -6415,12 +7776,12 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 // blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
 // POST /sign-up-items/{signupItemId}/versions
-func (c *Client) StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsPublish(ctx, request, params)
+func (c *Client) StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignupItemsPublish(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -6455,8 +7816,18 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/sign-up-items/"
 	{
@@ -6467,7 +7838,7 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemId); true {
+			if unwrapped := string(params.SignupItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6496,14 +7867,14 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsPublishOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsPublishOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -6525,8 +7896,16 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6538,6 +7917,14 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemsPublishResponse(resp)
@@ -6554,12 +7941,12 @@ func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *Staff
 // until it is published. A deleted item is not found.
 //
 // PUT /sign-up-items/{signupItemId}/draft
-func (c *Client) StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsSaveDraft(ctx, request, params)
+func (c *Client) StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignupItemsSaveDraft(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_saveDraft"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -6594,8 +7981,18 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/sign-up-items/"
 	{
@@ -6606,7 +8003,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemId); true {
+			if unwrapped := string(params.SignupItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6635,14 +8032,14 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsSaveDraftOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsSaveDraftOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -6664,8 +8061,16 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6677,6 +8082,14 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemsSaveDraftResponse(resp)
@@ -6693,12 +8106,12 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
 // PATCH /sign-up-items/{signupItemId}
-func (c *Client) StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsUpdate(ctx, request, params)
+func (c *Client) StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignupItemsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffSignupItems_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
@@ -6733,8 +8146,18 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [2]string
 	pathParts[0] = "/sign-up-items/"
 	{
@@ -6745,7 +8168,7 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemId); true {
+			if unwrapped := string(params.SignupItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -6773,14 +8196,14 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			stage = "Security:ApiKeyAuth"
-			switch err := c.securityApiKeyAuth(ctx, StaffSignupItemsUpdateOperation, r); {
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsUpdateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
 				// Skip this security.
 			default:
-				return res, errors.Wrap(err, "security \"ApiKeyAuth\"")
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
 			}
 		}
 
@@ -6802,8 +8225,16 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -6815,6 +8246,14 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffSignupItemsUpdateResponse(resp)

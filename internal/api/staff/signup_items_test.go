@@ -37,23 +37,23 @@ func addItem(t *testing.T, c *staffapi.Client, in staffapi.StaffSignupItemInput)
 }
 
 // saveDraft writes the item's draft through the console.
-func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityId, markdown string) *staffapi.StaffSignupItemResource {
+func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityID, markdown string) *staffapi.StaffSignupItemResource {
 	t.Helper()
 	// test writes: saving the draft is the operation under test: every caller asserts the document it holds or its refusal
-	item, err := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignupItemsSaveDraftParams{SignupItemId: id})
+	item, err := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignupItemsSaveDraftParams{SignupItemID: id})
 	require.NoError(t, err)
 	return item
 }
 
 // publish publishes the item's draft under label and returns the answer.
-func publish(t *testing.T, c *staffapi.Client, id staffapi.EntityId, label string) (*staffapi.StaffSignupItemResource, error) {
+func publish(t *testing.T, c *staffapi.Client, id staffapi.EntityID, label string) (*staffapi.StaffSignupItemResource, error) {
 	t.Helper()
 	// test writes: publishing the item version is the operation under test: every caller asserts what it publishes or its refusal
-	return c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignupItemsPublishParams{SignupItemId: id})
+	return c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignupItemsPublishParams{SignupItemID: id})
 }
 
 // published publishes the item's draft under label, which must succeed.
-func published(t *testing.T, c *staffapi.Client, id staffapi.EntityId, label string) *staffapi.StaffSignupItemResource {
+func published(t *testing.T, c *staffapi.Client, id staffapi.EntityID, label string) *staffapi.StaffSignupItemResource {
 	t.Helper()
 	item, err := publish(t, c, id, label)
 	require.NoError(t, err)
@@ -206,7 +206,7 @@ func TestEditingTheDraftChangesNothingAVisitorSeesUntilItIsPublished(t *testing.
 	c := h.console(t)
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
 
-	edited := saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "third text")
+	edited := saveDraft(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "third text")
 
 	assert.EqualValues(t, "third text", edited.Draft)
 	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, edited.CurrentVersion.Value.Label)
@@ -215,7 +215,7 @@ func TestEditingTheDraftChangesNothingAVisitorSeesUntilItIsPublished(t *testing.
 	version := h.termsVersion(t)
 	assert.EqualValues(t, fixtures.ServiceTermsCurrentLabel, version)
 
-	published(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "2026-03")
+	published(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "2026-03")
 
 	after := h.readDocument(t, fixtures.ServiceTermsKey)
 	assert.EqualValues(t, "third text", after.Markdown)
@@ -228,9 +228,9 @@ func TestAPublishedVersionCannotBeRepublishedUnderItsLabel(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 	before := h.readDocument(t, fixtures.ServiceTermsKey)
-	saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "a new text")
+	saveDraft(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "a new text")
 
-	_, err := publish(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), fixtures.ServiceTermsCurrentLabel)
+	_, err := publish(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), fixtures.ServiceTermsCurrentLabel)
 
 	conflicting := conflictFields(t, err)
 	assert.Equal(t, []string{"/label"}, conflicting)
@@ -255,9 +255,9 @@ func TestThereIsNoOperationThatChangesOrRemovesAPublishedVersion(t *testing.T) {
 func TestAPublishedLabelIsStoredWithoutTheSpacesAroundIt(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "a new text")
+	saveDraft(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "a new text")
 
-	item := published(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "  2026-03 ")
+	item := published(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "  2026-03 ")
 
 	assert.EqualValues(t, "2026-03", item.CurrentVersion.Value.Label)
 }
@@ -265,9 +265,9 @@ func TestAPublishedLabelIsStoredWithoutTheSpacesAroundIt(t *testing.T) {
 func TestABlankLabelIsRefusedOnItsField(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "a new text")
+	saveDraft(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "a new text")
 
-	_, err := publish(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "   ")
+	_, err := publish(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "   ")
 
 	refused := refusedFields(t, err)
 	assert.Equal(t, []string{"/label"}, refused)
@@ -279,7 +279,7 @@ func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	_, err := publish(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "2026-03")
+	_, err := publish(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "2026-03")
 
 	refused(t, err)
 	version := h.termsVersion(t)
@@ -291,12 +291,12 @@ func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 func TestABlankDraftIsNoDraftToPublish(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	read, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemId: testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID)})
+	read, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemID: testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID)})
 	require.NoError(t, err)
 	assert.Empty(t, read.Draft, "no draft is written yet")
 
-	saveDraft(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "  ")
-	_, err = publish(t, c, testhelper.EID[staffapi.EntityId](fixtures.ServiceTermsID), "2026-03")
+	saveDraft(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "  ")
+	_, err = publish(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID), "2026-03")
 
 	refused(t, err)
 	version := h.termsVersion(t)
@@ -330,7 +330,7 @@ func TestMarkingAnItemOfAnotherKindAsTheMailingsConsentIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.DataNoticeID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
+	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.DataNoticeID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
 	refused := refusedFields(t, marked)
 	assert.Equal(t, []string{"/mailingsConsent"}, refused)
@@ -341,13 +341,13 @@ func TestASecondMailingsConsentIsRefused(t *testing.T) {
 	c := h.console(t)
 
 	_, added := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: "events", Title: "Events", Kind: staffapi.SignupItemKindOptionalConsent, MailingsConsent: staffapi.NewOptBool(true)})
-	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityId](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
+	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
 	conflictingCreate := conflictFields(t, added)
 	assert.Equal(t, []string{"/mailingsConsent"}, conflictingCreate)
 	conflictingUpdate := conflictFields(t, marked)
 	assert.Equal(t, []string{"/mailingsConsent"}, conflictingUpdate)
-	news := getItem(t, c, testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID))
+	news := getItem(t, c, testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID))
 	assert.True(t, news.MailingsConsent, "the first item keeps the mark")
 }
 
@@ -355,8 +355,8 @@ func TestTheMailingsConsentMovesOnceItIsUnmarked(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	update(t, c, testhelper.EID[staffapi.EntityId](fixtures.OperatorNewsID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(false)})
-	moved := update(t, c, testhelper.EID[staffapi.EntityId](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
+	update(t, c, testhelper.EID[staffapi.EntityID](fixtures.OperatorNewsID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(false)})
+	moved := update(t, c, testhelper.EID[staffapi.EntityID](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
 	assert.True(t, moved.MailingsConsent)
 }
@@ -365,7 +365,7 @@ func TestAnUnknownItemIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	_, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemId: testhelper.EID[staffapi.EntityId](999999)})
+	_, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemID: testhelper.EID[staffapi.EntityID](999999)})
 
 	testhelper.StaffRefusal(t, err, http.StatusNotFound)
 }

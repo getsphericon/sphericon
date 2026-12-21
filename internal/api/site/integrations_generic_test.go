@@ -17,9 +17,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func genericSender(connection siteapi.EntityId, channel siteapi.IntegrationChannel, values siteapi.SiteSenderValues) siteapi.SiteGenericConfigInput {
+func genericSender(connection siteapi.EntityID, channel siteapi.IntegrationChannel, values siteapi.SiteSenderValues) siteapi.SiteGenericConfigInput {
 	return siteapi.SiteGenericConfigInput{
-		ProviderId: testhelper.FixtureSendingProviderID, ConnectionId: siteapi.NewOptEntityId(connection),
+		ProviderID: testhelper.FixtureSendingProviderID, ConnectionID: siteapi.NewOptEntityID(connection),
 		Channel: channel, Values: values,
 	}
 }
@@ -31,18 +31,18 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace}
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace}
 	accounts := 0
 	// The Provider takes one sender per account, so each sender is saved with an account of its own.
 	create := func(channel siteapi.IntegrationChannel, values siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {
 		accounts++
 		// test writes: an account of the made-up Provider with its first sender is the operation under test.
 		account, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-			Name: siteapi.Name(fmt.Sprintf("Fixture account %d", accounts)), ProviderId: testhelper.FixtureSendingProviderID,
+			Name: siteapi.Name(fmt.Sprintf("Fixture account %d", accounts)), ProviderID: testhelper.FixtureSendingProviderID,
 			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key"},
 			Sender:        firstSenderOf(testhelper.FixtureSendingProviderID, channel, values),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 		if err != nil {
 			return nil, err
 		}
@@ -59,10 +59,10 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, "hello@example.com", config.Address, "the address is the x-identity field")
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "hello@example.com"}, config.Values)
-	connection := config.ConnectionId.Or("")
+	connection := config.ConnectionID.Or("")
 	require.NotEmpty(t, connection)
 
-	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: created.ID})
+	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, created.Config, read.Config)
 	editable, ok := read.EditableSettings.Get()
@@ -74,7 +74,7 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 			genericSender(connection, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "news@example.com"}),
 		)},
-	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: created.ID})
+	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: created.ID})
 	require.NoError(t, err)
 	updatedConfig, ok := updated.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
@@ -98,14 +98,14 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 			Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 				genericSender(connection, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "+15555550100"}),
 			)},
-		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: created.ID})
+		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: created.ID})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	})
 
 	t.Run("a Provider without a use schema for the Channel is refused", func(t *testing.T) {
 		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.SiteGenericConfigInput{ProviderId: "unknown-provider", ConnectionId: siteapi.NewOptEntityId(connection), Channel: siteapi.IntegrationChannelEmail, Values: siteapi.SiteSenderValues{"from": "a@example.com"}},
+				siteapi.SiteGenericConfigInput{ProviderID: "unknown-provider", ConnectionID: siteapi.NewOptEntityID(connection), Channel: siteapi.IntegrationChannelEmail, Values: siteapi.SiteSenderValues{"from": "a@example.com"}},
 			)},
 		}, params)
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -118,7 +118,7 @@ func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testin
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	connection := siteEmailAccount(t, c, workspace, testhelper.FixtureSendingProviderID, siteapi.ConnectionSettings{"apiKey": "fixture-key"})
 	first := senderOfAccount(t.Context(), t, c, workspace, connection)
 	const secret = "fixture-hook-secret"
@@ -126,7 +126,7 @@ func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testin
 	// test writes: the Inbound adapter is set on the account's own sender.
 	created, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: first.ID})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: first.ID})
 
 	require.NoError(t, err)
 	require.False(t, created.Inbound.Null)
@@ -138,7 +138,7 @@ func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testin
 	secretSchemas := lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.SecretSchema })
 	assert.Contains(t, secretSchemas, `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`)
 
-	hookPath := strings.TrimPrefix(created.HookUrl, "https://"+strings.SplitN(strings.TrimPrefix(created.HookUrl, "https://"), "/", 2)[0])
+	hookPath := strings.TrimPrefix(created.HookURL, "https://"+strings.SplitN(strings.TrimPrefix(created.HookURL, "https://"), "/", 2)[0])
 	post := func(signature string) int {
 		req := httptest.NewRequestWithContext(ctx, http.MethodPost, hookPath, strings.NewReader(`{}`))
 		req.Header.Set("Content-Type", "application/json")

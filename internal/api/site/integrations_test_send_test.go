@@ -16,8 +16,8 @@ func TestSiteSenderSetupTestSendsToTheUserThroughTheSelectedIntegration(t *testi
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteIntegrationsTestSend(t.Context(), siteapi.SiteIntegrationsTestSendParams{
-		WorkspaceId:   acme(),
-		IntegrationId: idStr(fixtures.IntegrationAcmeGenericAID),
+		WorkspaceID:   acme(),
+		IntegrationID: idStr(fixtures.IntegrationAcmeGenericAID),
 	})
 
 	require.NoError(t, err)
@@ -36,8 +36,8 @@ func TestSiteSenderSetupTestIdentifiesTheSystemSenderWithoutVerifiedDNS(t *testi
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
 	res, err := c.SiteIntegrationsTestSend(t.Context(), siteapi.SiteIntegrationsTestSendParams{
-		WorkspaceId:   testhelper.EID[siteapi.EntityId](fixtures.GlobexID),
-		IntegrationId: idStr(fixtures.IntegrationGlobexID),
+		WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.GlobexID),
+		IntegrationID: idStr(fixtures.IntegrationGlobexID),
 	})
 
 	require.NoError(t, err)

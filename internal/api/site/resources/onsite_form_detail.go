@@ -27,8 +27,8 @@ func editableOnsiteForm(c Converter, form *ent.OnsiteForm) siteapi.OptSiteOnsite
 		CloseFrequency:     convert.OptVia[siteapi.OptSiteOnsiteFormCloseFrequency](lo.EmptyableToPtr(rules.CloseFrequency), c.OnsiteFormCloseFrequency),
 		CloseFrequencyDays: convert.OptNonZero[siteapi.OptInt32](rules.CloseFrequencyDays),
 		DelaySeconds:       convert.OptNonZero[siteapi.OptInt32](rules.DelaySeconds),
-		UrlInclude:         editableFormURLRule(c, rules.URLInclude),
-		UrlExclude:         editableFormURLRule(c, rules.URLExclude),
+		URLInclude:         editableFormURLRule(c, rules.URLInclude),
+		URLExclude:         editableFormURLRule(c, rules.URLExclude),
 		Device:             convert.OptVia[siteapi.OptSiteOnsiteFormDevice](lo.EmptyableToPtr(rules.Device), c.OnsiteFormDevice),
 		Visitor:            convert.OptVia[siteapi.OptFormVisitKind](lo.EmptyableToPtr(rules.Visitor), c.OnsiteFormVisit),
 		EntryReferrer:      editableFormURLRule(c, rules.EntryReferrer),
@@ -42,7 +42,7 @@ func editableOnsiteForm(c Converter, form *ent.OnsiteForm) siteapi.OptSiteOnsite
 		SegmentVersion:     nilVersionNumber(version.SegmentVersion),
 	}
 	if segment := version.SegmentID; segment != nil {
-		def.SegmentId.SetTo(convert.ID[siteapi.EntityId](*segment))
+		def.SegmentID.SetTo(convert.ID[siteapi.EntityID](*segment))
 	}
 	if schedule := rules.Schedule; schedule != (onsiteformdef.Schedule{}) {
 		def.Schedule.SetTo(siteapi.SiteOnsiteFormReadSchedule{StartsAt: schedule.StartsAt, EndsAt: schedule.EndsAt})
@@ -67,7 +67,7 @@ func nilLiveSegment(form *ent.OnsiteForm) siteapi.NilSiteOnsiteFormLiveSegment {
 		return siteapi.NilSiteOnsiteFormLiveSegment{Null: true}
 	}
 	return siteapi.NewNilSiteOnsiteFormLiveSegment(siteapi.SiteOnsiteFormLiveSegment{
-		SegmentId:      convert.ID[siteapi.EntityId](*live.SegmentID),
+		SegmentID:      convert.ID[siteapi.EntityID](*live.SegmentID),
 		SegmentVersion: siteapi.VersionNumber(*live.SegmentVersion),
 	})
 }

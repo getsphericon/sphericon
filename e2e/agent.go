@@ -39,7 +39,7 @@ func (w *Workspace) SaveBrandKit() {
 			"type":    jx.Raw(`"paragraph"`),
 			"content": jx.Raw(`[{"type":"text","text":"E2E Inc, 1 Test Street","styles":{}}]`),
 		}},
-	}, siteapi.SiteBrandKitSaveParams{WorkspaceId: w.workspaceID})
+	}, siteapi.SiteBrandKitSaveParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "save the Brand kit")
 }
 
@@ -47,9 +47,9 @@ func (w *Workspace) SaveBrandKit() {
 const StarterWelcomeName = "Welcome"
 
 // agentScopes are what an agent that only drafts holds: no send scope and no mcp:send.
-var agentScopes = []siteapi.ApiTokenScope{
-	siteapi.ApiTokenScopeTemplatesRead, siteapi.ApiTokenScopeTemplatesWrite,
-	siteapi.ApiTokenScopeBroadcastsRead, siteapi.ApiTokenScopeBroadcastsWrite,
+var agentScopes = []siteapi.APITokenScope{
+	siteapi.APITokenScopeTemplatesRead, siteapi.APITokenScopeTemplatesWrite,
+	siteapi.APITokenScopeBroadcastsRead, siteapi.APITokenScopeBroadcastsWrite,
 }
 
 // Agent is an AI agent connected to the Workspace over MCP with a token that can draft but not
@@ -65,7 +65,7 @@ func (w *Workspace) Agent() *Agent {
 	w.t.Helper()
 	ctx := w.t.Context()
 	minted, err := w.site.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: "e2e agent", Scopes: agentScopes},
-		siteapi.SiteTokensCreateParams{WorkspaceId: w.workspaceID})
+		siteapi.SiteTokensCreateParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "create the agent's token")
 
 	transport := &mcp.StreamableClientTransport{
@@ -230,7 +230,7 @@ func codesOf(tb testing.TB, v any) []string {
 // SaveBroadcast writes the draft as an email Broadcast, its subject, style and document of Email
 // blocks, from the Workspace's sender and returns its id. It is a draft: sending is a person's
 // activation.
-func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
+func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityID {
 	a.w.t.Helper()
 	out := a.mustCall("email_broadcasts_create", map[string]any{
 		// The audience is chosen later (ADR 0202): the person's activation sets it.
@@ -243,11 +243,11 @@ func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityId {
 	require.Equal(a.w.t, "draft", out["sendState"])
 	id, err := strconv.ParseInt(jsonID(out["id"]), 10, 64)
 	require.NoError(a.w.t, err)
-	return convert.ID[externalapi.EntityId](id)
+	return convert.ID[externalapi.EntityID](id)
 }
 
 // TrySchedule tries to schedule the Broadcast and returns why the tool refused, or "" when it ran.
-func (a *Agent) TrySchedule(id externalapi.EntityId) string {
+func (a *Agent) TrySchedule(id externalapi.EntityID) string {
 	a.w.t.Helper()
 	_, failure := a.call("broadcasts_schedule", map[string]any{"broadcastId": jsonID(string(id)), "schedule": map[string]any{kindKey: "moment", "at": "2099-01-01T00:00:00Z"}})
 	return failure

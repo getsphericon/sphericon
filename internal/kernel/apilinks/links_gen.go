@@ -287,8 +287,8 @@ func SkippedEntriesList(automationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/automations/{automationId}/skipped-entries").Link(automationId)
 }
 
-// SmsBroadcastsGet is the link of GET /api/sms-broadcasts/{broadcastId} (SmsBroadcasts_get).
-func SmsBroadcastsGet(broadcastId string) applink.Link {
+// SMSBroadcastsGet is the link of GET /api/sms-broadcasts/{broadcastId} (SmsBroadcasts_get).
+func SMSBroadcastsGet(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}").Link(broadcastId)
 }
 

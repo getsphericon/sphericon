@@ -18,7 +18,7 @@ func setLinkIdentity(t *testing.T, c *siteapi.Client, enabled bool, hosts ...str
 	// test writes: the Link identity switch is the operation under test: every caller asserts what it sets, keeps or refuses
 	return c.SiteWorkspacesSetLinkIdentity(t.Context(),
 		&siteapi.SiteSetLinkIdentityInput{LinkIdentityEnabled: enabled, LinkIdentityHosts: toLinkIdentityHosts(hosts)},
-		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 func toLinkIdentityHosts(hosts []string) []siteapi.LinkIdentityHost {
@@ -33,7 +33,7 @@ func toLinkIdentityHosts(hosts []string) []siteapi.LinkIdentityHost {
 func TestLinkIdentityTokensAreOffUntilTurnedOn(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.False(t, got.LinkIdentityEnabled)

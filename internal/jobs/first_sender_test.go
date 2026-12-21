@@ -15,7 +15,7 @@ import (
 func firstSenderOf(provider string, channel siteapi.IntegrationChannel, values siteapi.SiteSenderValues) siteapi.OptFirstSenderInput {
 	return siteapi.NewOptFirstSenderInput(siteapi.FirstSenderInput{
 		Config: siteapi.FirstSenderConfigInput{OneOf: siteapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
-			siteapi.FirstSenderGenericConfig{Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderId: provider, Channel: channel, Values: values},
+			siteapi.FirstSenderGenericConfig{Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderID: provider, Channel: channel, Values: values},
 		)},
 	})
 }
@@ -26,13 +26,13 @@ func smsFirstSender(provider, from string) siteapi.OptFirstSenderInput {
 }
 
 // senderOfAccount is the sender the account was saved with.
-func senderOfAccount(ctx context.Context, t *testing.T, c *siteapi.Client, workspace, account siteapi.EntityId) *siteapi.SiteIntegrationResource {
+func senderOfAccount(ctx context.Context, t *testing.T, c *siteapi.Client, workspace, account siteapi.EntityID) *siteapi.SiteIntegrationResource {
 	t.Helper()
-	rows, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+	rows, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	row, ok := lo.Find(rows, func(r siteapi.SiteIntegrationResource) bool {
 		cfg, isGeneric := r.Config.OneOf.GetSiteGenericConfig()
-		return isGeneric && cfg.ConnectionId.Or("") == account
+		return isGeneric && cfg.ConnectionID.Or("") == account
 	})
 	require.True(t, ok)
 	return &row

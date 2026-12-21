@@ -47,7 +47,7 @@ func TestCallbacksThatArriveDuringErasureSeeAnUnknownDestination(t *testing.T) {
 	done := make(chan error, 1)
 	go func() {
 		// test writes: the Contact erasure is the operation under test: callbacks arriving during it must see an unknown destination
-		done <- client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactTexterID)})
+		done <- client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactTexterID)})
 	}()
 	testhelper.Receive(t, entered, "the Contact has been erased in the open transaction")
 

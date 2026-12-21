@@ -167,7 +167,7 @@ func TestThePreferencePageOffersTheMessagesTopicFirst(t *testing.T) {
 	first, ok := page.FirstAction.Get()
 	require.True(t, ok, "the message's source is offered first")
 	require.Equal(t, siteapi.SendingSourceKindTopic, first.Kind)
-	require.Equal(t, siteapi.NewOptEntityId(siteapi.EntityId(topic)), first.TopicId)
+	require.Equal(t, siteapi.NewOptEntityID(siteapi.EntityID(topic)), first.TopicID)
 
 	w.UnsubscribeFromFooter(message)
 	w.RecordEvent(address, "e2e.topic_second")

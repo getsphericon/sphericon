@@ -20,10 +20,10 @@ func TestAutomationChannelReportAgreesAcrossSurfaces(t *testing.T) {
 	token := env.ScopedBearerFor(t, fixtures.LedgerID, apitokens.ScopeAutomationsRead)
 
 	site, err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LedgerID), AutomationId: siteapi.EntityId(id),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LedgerID), AutomationID: siteapi.EntityID(id),
 	})
 	require.NoError(t, err)
-	external, err := env.ExternalWithToken(t, token).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: externalapi.EntityId(id)})
+	external, err := env.ExternalWithToken(t, token).AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: externalapi.EntityID(id)})
 	require.NoError(t, err)
 	mcp := call(t, env.MCPClient(t, token), "automations_report", map[string]any{"automationId": id})
 	require.False(t, mcp.IsError, mcp.Text)

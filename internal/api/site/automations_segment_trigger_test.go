@@ -26,17 +26,17 @@ func TestSiteSegmentTriggerFollowsTheLatestVersionInADraftAndPinsItAtPublish(t *
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	source, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "Initial audience",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	selected := testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
 		fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID))
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Buyer follow-up", Trigger: selected,
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	draft := segmentTriggerOf(t, &created.Draft)
 	assert.Equal(t, source.ID, draft.Segment.ID)
@@ -46,7 +46,7 @@ func TestSiteSegmentTriggerFollowsTheLatestVersionInADraftAndPinsItAtPublish(t *
 	assert.NotContains(t, draftJSON, "condition")
 
 	published, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	live := segmentTriggerOf(t, &published.Live)
 	assert.Equal(t, siteapi.NewNilVersionNumber(1), live.SegmentVersion)
@@ -57,9 +57,9 @@ func TestSiteSegmentTriggerFollowsTheLatestVersionInADraftAndPinsItAtPublish(t *
 		Name: siteapi.NewOptName("Updated audience"),
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: source.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: ws, SegmentID: source.ID})
 	require.NoError(t, err)
-	reloaded, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: created.ID})
+	reloaded, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	live = segmentTriggerOf(t, &reloaded.Live)
 	assert.Equal(t, "Updated audience", string(live.Segment.Name))
@@ -68,27 +68,27 @@ func TestSiteSegmentTriggerFollowsTheLatestVersionInADraftAndPinsItAtPublish(t *
 	// Saving a draft follows the latest version; publishing it adopts that version.
 	edited, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Revision: asRead(reloaded.Revision), Trigger: siteapi.NewOptAutomationTriggerInput(selected),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	followed := segmentTriggerOf(t, &edited.Draft)
 	assert.True(t, followed.SegmentVersion.Null)
 	stayed := segmentTriggerOf(t, &edited.Live)
 	assert.Equal(t, siteapi.NewNilVersionNumber(1), stayed.SegmentVersion)
 	adopted, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: edited.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	pinned := segmentTriggerOf(t, &adopted.Live)
 	assert.Equal(t, siteapi.NewNilVersionNumber(2), pinned.SegmentVersion)
 
 	// An archived Segment cannot be chosen anew, and the Trigger that pinned it keeps naming it.
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: ws, SegmentId: source.ID})
+	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: ws, SegmentID: source.ID})
 	require.NoError(t, err)
 	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Cannot select archived audience", Trigger: selected,
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"the Segment is unavailable in this Workspace"}, testhelper.FieldDetails(refused.Errors)["/trigger/segmentId"])
-	kept, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: created.ID})
+	kept, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: ws, AutomationID: created.ID})
 	require.NoError(t, err)
 	live = segmentTriggerOf(t, &kept.Live)
 	assert.False(t, live.Segment.ArchivedAt.Null)
@@ -102,32 +102,32 @@ func TestSiteSegmentTriggerRefusesAFollowedVersionItCannotObserve(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	source, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "Initial audience",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	selected := testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
 		fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID))
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Buyer follow-up", Trigger: selected,
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"no-contact@example.com"}}]}`)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: source.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: ws, SegmentID: source.ID})
 	require.NoError(t, err)
 
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Revision: asRead(created.Revision), Trigger: siteapi.NewOptAutomationTriggerInput(selected),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: ws, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: ws, AutomationID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{`the "attribute" condition is unavailable for Segment entry`},
 		testhelper.FieldDetails(refused.Errors)["/trigger/condition/entries/0"])
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: created.ID})
 	refused = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/trigger/condition/entries/0")
 	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")
@@ -138,13 +138,13 @@ func TestSiteSegmentTriggerRejectsNestedEventThatOnlyPermitsCount(t *testing.T) 
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	source := testhelper.EID[siteapi.EntityId](fixtures.SegmentMessageSentAudienceID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	source := testhelper.EID[siteapi.EntityID](fixtures.SegmentMessageSentAudienceID)
 	_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Cannot start from sends",
 		Trigger: testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
 			fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source)),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/trigger/condition/entries/0/entries/0/selection")

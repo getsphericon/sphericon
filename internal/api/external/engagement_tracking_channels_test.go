@@ -106,7 +106,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
 	assert.Equal(t, "the contact has no phone", out.Results[1].Error.Value.Detail.Or(""))
-	read := trackingOn(t, c, testhelper.Key(out.Results[0].ContactId.Value), externalapi.EngagementTrackingChannelSMS)
+	read := trackingOn(t, c, testhelper.Key(out.Results[0].ContactID.Value), externalapi.EngagementTrackingChannelSMS)
 	assert.Equal(t, "+14155550833", read.Destination)
 	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, read.State)
 	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, read.Provenance.Value)

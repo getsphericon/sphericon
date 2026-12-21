@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 )
 
 // personalName matches a parameter or path-variable name that carries an email address or a phone
@@ -83,7 +83,7 @@ func urlInputs(t *testing.T, raw []byte) []urlInput {
 // No operation of the external API takes an email address or a phone number in its path or query
 // (ADR 0222): a URL is logged by proxies and traces, so personal data goes in a body.
 func TestExternalContractTakesNoEmailOrPhoneInAURL(t *testing.T) {
-	inputs := urlInputs(t, sphericon.ExternalOpenAPI)
+	inputs := urlInputs(t, externalapi.SpecJSON())
 	require.NotEmpty(t, inputs)
 
 	for _, in := range inputs {

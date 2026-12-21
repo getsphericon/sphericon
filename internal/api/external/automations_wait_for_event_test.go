@@ -192,9 +192,9 @@ func TestExternalAutomationRefusesAWaitForEventOutsideTheContract(t *testing.T) 
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				tc.edit(body["steps"].(map[string]any)["steps"].([]any)[0].(map[string]any))
-			}))
+			})))
 
 			_, err := saveWaitForEvent(t, edited, nil, purchaseWait(waitForEventID, "purchase"))
 
@@ -223,7 +223,7 @@ func openWait(unknown string) string {
 // open as the Wait for event written as doc.
 func saveOpenWait(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
 	t.Helper()
-	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(welcomeID)), Subject: "Welcome", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))}
+	welcome := externalapi.EmailStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(welcomeID)), Subject: "Welcome", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))}
 	// test writes: saving the wait on an open through /api is the operation under test: both callers assert the unknown path the save keeps or the refusal at publish
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Waits for an open", Trigger: testhelper.ExternalTrigger("signup"),

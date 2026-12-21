@@ -12,9 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func membersOf(t *testing.T, env *testhelper.TestEnv, asEmail string, workspace siteapi.EntityId) []siteapi.SiteMembershipResource {
+func membersOf(t *testing.T, env *testhelper.TestEnv, asEmail string, workspace siteapi.EntityID) []siteapi.SiteMembershipResource {
 	t.Helper()
-	list, err := env.SiteActor(t, asEmail).SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceId: workspace})
+	list, err := env.SiteActor(t, asEmail).SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	return list
 }
@@ -46,7 +46,7 @@ func TestAnAcceptedInvitationIsRecordedAsTheMembershipsSource(t *testing.T) {
 	acceptErr := acceptInvitation(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), token, &siteapi.SiteAcceptInvitationInput{})
 	require.NoError(t, acceptErr)
 
-	members := membersOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	members := membersOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	oscar := memberWithEmail(t, members, fixtures.OutsiderOscarEmail)
 	assert.Equal(t, siteapi.SiteMembershipSourceInvitation, oscar.Source)
 }
@@ -57,7 +57,7 @@ func TestAnAdminInvitationRaisesAnExistingMemberToAdmin(t *testing.T) {
 	acceptErr := acceptInvitation(t, env.SiteActor(t, fixtures.MemberMaryEmail), "inv_fixture_token_acme_mary_admin", &siteapi.SiteAcceptInvitationInput{})
 	require.NoError(t, acceptErr)
 
-	members := membersOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	members := membersOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	mary := memberWithEmail(t, members, fixtures.MemberMaryEmail)
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, mary.Role)
 	assert.Equal(t, siteapi.SiteMembershipSourceInvitation, mary.Source, "a raised Role keeps how the person got in")
@@ -69,7 +69,7 @@ func TestAnInvitationNeverLowersAnAdmin(t *testing.T) {
 	acceptErr := acceptInvitation(t, env.SiteActor(t, fixtures.AdminAliceEmail), "inv_fixture_token_acme_alice_member", &siteapi.SiteAcceptInvitationInput{})
 	require.NoError(t, acceptErr)
 
-	members := membersOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	members := membersOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	alice := memberWithEmail(t, members, fixtures.AdminAliceEmail)
 	assert.Equal(t, siteapi.SiteMembershipRoleAdmin, alice.Role)
 }
@@ -80,7 +80,7 @@ func TestAnInvitationNeverLowersAnOwner(t *testing.T) {
 	acceptErr := acceptInvitation(t, env.SiteActor(t, fixtures.OwnerJohnEmail), "inv_fixture_token_acme_john_admin", &siteapi.SiteAcceptInvitationInput{})
 	require.NoError(t, acceptErr)
 
-	members := membersOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	members := membersOf(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	john := memberWithEmail(t, members, fixtures.OwnerJohnEmail)
 	assert.Equal(t, siteapi.SiteMembershipRoleOwner, john.Role)
 }

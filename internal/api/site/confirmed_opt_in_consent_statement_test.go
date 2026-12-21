@@ -21,7 +21,7 @@ func turnOffConfirmedOptIn(t *testing.T, c *siteapi.Client, workspaceID int64, s
 	// test writes: the switch is the operation under test: every caller asserts what it refuses or records
 	return c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
 		&siteapi.SiteSetConfirmedOptInInput{Enabled: false, StatesConsent: siteapi.NewOptBool(statesConsent)},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
 }
 
 // The Workspace says whether turning confirmed opt-in off would ask for the statement, which the
@@ -30,7 +30,7 @@ func TestTheWorkspaceSaysWhetherTurningConfirmedOptInOffAsksForTheConsentStateme
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
 	read := func() *siteapi.SiteWorkspaceResource {
-		got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID)})
+		got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)})
 		require.NoError(t, err)
 		return got
 	}
@@ -64,7 +64,7 @@ func TestTurningConfirmedOptInOffStatingTheConsentStatementWritesBothAndTheAudit
 
 	switched, err := turnOffConfirmedOptIn(t, owner, fixtures.UnstatedConfirmingID, true)
 	require.NoError(t, err)
-	got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID)})
+	got, err := owner.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)})
 
 	require.NoError(t, err)
 	assert.False(t, switched.Enabled)

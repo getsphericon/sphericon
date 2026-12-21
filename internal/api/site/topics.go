@@ -27,7 +27,7 @@ func (h *Handlers) SiteTopicsCreate(ctx context.Context, req *siteapi.CreateTopi
 }
 
 func (h *Handlers) SiteTopicsGet(ctx context.Context, params siteapi.SiteTopicsGetParams) (*siteapi.SiteTopicResource, error) {
-	t, err := h.TopicReading.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicId))
+	t, err := h.TopicReading.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicID))
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handlers) SiteTopicsGet(ctx context.Context, params siteapi.SiteTopicsG
 }
 
 func (h *Handlers) SiteTopicsUpdate(ctx context.Context, req *siteapi.SiteUpdateTopicInput, params siteapi.SiteTopicsUpdateParams) (*siteapi.SiteTopicResource, error) {
-	t, err := h.Topics.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicId), inputs.TopicUpdate(req))
+	t, err := h.Topics.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicID), inputs.TopicUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (h *Handlers) SiteTopicsUpdate(ctx context.Context, req *siteapi.SiteUpdate
 // SiteTopicsArchive archives a topic (ADR 0276): it takes no new sender and leaves the Preference
 // page, and its opt-outs go on stopping messages.
 func (h *Handlers) SiteTopicsArchive(ctx context.Context, params siteapi.SiteTopicsArchiveParams) (*siteapi.SiteTopicResource, error) {
-	t, err := h.TopicArchiving.Archive(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicId))
+	t, err := h.TopicArchiving.Archive(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicID))
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +54,7 @@ func (h *Handlers) SiteTopicsArchive(ctx context.Context, params siteapi.SiteTop
 
 // SiteTopicsUnarchive restores an archived topic to the list; a name taken since refuses it with 409.
 func (h *Handlers) SiteTopicsUnarchive(ctx context.Context, params siteapi.SiteTopicsUnarchiveParams) (*siteapi.SiteTopicResource, error) {
-	t, err := h.Topics.Unarchive(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicId))
+	t, err := h.Topics.Unarchive(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicID))
 	if err != nil {
 		return nil, err
 	}

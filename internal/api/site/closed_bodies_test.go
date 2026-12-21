@@ -34,13 +34,13 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(tc.edit))
+			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(tc.edit)))
 
 			_, err := edited.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 				Name:      "Typo",
 				Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
-				SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
-			}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+				SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
+			}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 			stored, existsErr := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Typo")).Exist(ctx)
 
 			require.NoError(t, existsErr)
@@ -55,15 +55,15 @@ func TestSiteBroadcastRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 // A value of the wrong type gets the same answer, under its own path, with the decoder's reason.
 func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+	c := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["content"].(map[string]any)["subject"] = 3
-	}))
+	})))
 
 	_, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Wrong type",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello")}),
-		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/content/subject")
@@ -74,15 +74,15 @@ func TestSiteBroadcastRefusesAValueOfTheWrongTypeByItsPath(t *testing.T) {
 func TestSiteSegmentRefusesAnUnknownPropertyOfAnEntryOfItsCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+	edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		entries := body["condition"].(map[string]any)["entries"].([]any)
 		entries[0].(map[string]any)["bogus"] = true
-	}))
+	})))
 
 	_, err := edited.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "Pros",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	stored, existsErr := env.DB.Scoped(fixtures.AcmeID).Segment().Query().Where(segment.Name("Pros")).Exist(ctx)
 
 	require.NoError(t, existsErr)

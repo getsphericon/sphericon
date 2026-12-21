@@ -52,13 +52,13 @@ func TestSiteTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, eventFilterOfEveryTest)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Paid orders", Trigger: testhelper.SiteTrigger("order.completed", filter)},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: created.ID})
 	require.NoError(t, err)
 	unfiltered, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.refunded"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: created.ID})
 	require.NoError(t, err)
 
 	want := `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":` + eventFilterOfEveryTest + `,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`
@@ -83,12 +83,12 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				body["trigger"].(map[string]any)["filter"] = filterNesting(t, tc.leaf)
-			}))
+			})))
 
 			_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Misplaced", Trigger: testhelper.SiteTrigger("order.completed")},
-				siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+				siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
@@ -97,12 +97,12 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 
 	t.Run("an unknown field of the Trigger", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+		edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 			body["trigger"].(map[string]any)["event"] = "order.completed"
-		}))
+		})))
 
 		_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Typo", Trigger: testhelper.SiteTrigger("order.completed")},
-			siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+			siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		assert.Equal(t, []string{unknownProperty}, testhelper.FieldDetails(refused.Errors)["/trigger/event"])
@@ -121,7 +121,7 @@ func TestSiteTriggerFilterRefusesAnUnknownTagOrCustomField(t *testing.T) {
 	}
 	create := func(trigger siteapi.AutomationTriggerInput) error {
 		_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Named", Trigger: trigger},
-			siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+			siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 		return err
 	}
 
@@ -152,21 +152,21 @@ func filterNesting(t *testing.T, leaf string) map[string]any {
 func TestSiteTriggerRefusesNestedAndOversizedListFiltersWithoutReplacingTheSavedFilter(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	client := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, eventFilterOfEveryTest)
 	created, err := client.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Product purchases", Trigger: testhelper.SiteTrigger("order.completed", filter),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspace, AutomationId: created.ID}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspace, AutomationID: created.ID}
 	replacement := &siteapi.SiteUpdateAutomationInput{
 		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed")),
 	}
 
-	nested := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+	nested := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["trigger"].(map[string]any)["filter"] = filterNesting(t, nestedListTest)
-	}))
+	})))
 	_, err = nested.SiteAutomationsUpdate(ctx, replacement, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/trigger/filter/entries/1/entries/0/test/filter/entries/0/entries/0/test")
@@ -182,7 +182,7 @@ func TestSiteTriggerRefusesNestedAndOversizedListFiltersWithoutReplacingTheSaved
 	tooLarge := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(tooLarge.Errors), "/trigger/filter")
 
-	read, err := client.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspace, AutomationId: created.ID})
+	read, err := client.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspace, AutomationID: created.ID})
 	require.NoError(t, err)
 	savedTrigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
 	readTrigger := testhelper.JSONOf(t, &read.Draft.Value.Trigger)

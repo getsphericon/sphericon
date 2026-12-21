@@ -29,7 +29,7 @@ func requireDomainJoined(t *testing.T, env *testhelper.TestEnv, email string) {
 	joined := membershipFacts(acmeMembersNamed(members, email))
 	require.Equal(t, []memberFacts{domainJoiner(email)}, joined, "%s is a member of Acme", email)
 	joiner := userByEmail(t, env, email)
-	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionMembershipDomainJoin)
+	got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDomainJoin)
 	targets := auditTargetIDs(got)
 	require.Equal(t, []string{testhelper.ID(joiner.ID)}, targets)
 	assert.Equal(t, "system", string(got[0].Actor.Kind))
@@ -153,7 +153,7 @@ func TestADeactivatedMemberDoesNotRejoinByConfirmingAnotherAddressOnTheDomain(t 
 	changeEmail(t, env, env.SiteActor(t, fixtures.AcmeDomainJoinerDeactivatedEmail), "again@acme.com")
 	// The one Membership is the old one, still deactivated: the proof made no second.
 	members := acmeMembersNamed(acmeMembers(t, owner), "again@acme.com")
-	assert.Equal(t, []siteapi.EntityId{deactivated[0].ID}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) siteapi.EntityId { return m.ID }))
+	assert.Equal(t, []siteapi.EntityID{deactivated[0].ID}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) siteapi.EntityID { return m.ID }))
 	assert.Equal(t, []bool{false}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) bool { return m.DeactivatedAt.IsNull() }))
 }
 
@@ -187,13 +187,13 @@ func TestAnInviterWhoAcceptsTheirOwnCopyLinkJoinsNoDomainWorkspace(t *testing.T)
 	enableAcmeJoin(t, env)
 	created, err := env.SiteActor(t, fixtures.OwnerJaneEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"someone@acme.com"}, Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
 
-	acceptAnonymously(t, env, created.Invitations[0].InviteUrl[strings.LastIndex(created.Invitations[0].InviteUrl, "/")+1:])
+	acceptAnonymously(t, env, created.Invitations[0].InviteURL[strings.LastIndex(created.Invitations[0].InviteURL, "/")+1:])
 
 	requireNotInAcme(t, env, "someone@acme.com")
-	joins := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionMembershipDomainJoin)
+	joins := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDomainJoin)
 	assert.Empty(t, joins)
 }
 
@@ -220,7 +220,7 @@ func TestAnAdminInvitationToTheDomainWorkspaceMakesAnAdminAndNoDomainJoin(t *tes
 	got := acmeMembersNamed(acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail)), colleague.Email)
 	roles := lo.Map(got, func(m siteapi.SiteMembershipResource, _ int) siteapi.SiteMembershipRole { return m.Role })
 	require.Equal(t, []siteapi.SiteMembershipRole{siteapi.SiteMembershipRoleAdmin}, roles, "the domain rule never lowers an explicit Role")
-	joins := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionMembershipDomainJoin)
+	joins := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionMembershipDomainJoin)
 	assert.Empty(t, joins)
 }
 

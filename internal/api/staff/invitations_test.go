@@ -25,8 +25,8 @@ import (
 
 func staffInvitationToken(t *testing.T, issued *staffapi.StaffInvitationIssued) string {
 	t.Helper()
-	require.True(t, issued.ActivationUrl.IsSet())
-	link, err := url.Parse(issued.ActivationUrl.Value)
+	require.True(t, issued.ActivationURL.IsSet())
+	link, err := url.Parse(issued.ActivationURL.Value)
 	require.NoError(t, err)
 	assert.Equal(t, "/console/activate", link.Path)
 	assert.NotEmpty(t, link.Fragment)
@@ -91,7 +91,7 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 		Action: staffapi.NewOptString(string(staffapi.InstanceAuditActionInstanceStaffInvitationCreate)),
 	})
 	entry := auditEntryWithDiff(t, entries.Items, `{"id":{"to":`+strconv.FormatInt(testhelper.Key(issued.Invitation.ID), 10)+`},"email":{"to":"invitee@example.com"},"permissions":{"to":[]}}`)
-	assert.Equal(t, testhelper.EID[staffapi.EntityId](fixtures.StaffEnrolledID), entry.Actor.Value.ID)
+	assert.Equal(t, testhelper.EID[staffapi.EntityID](fixtures.StaffEnrolledID), entry.Actor.Value.ID)
 	assert.Equal(t, staffapi.InstanceAuditActionInstanceStaffInvitationCreate, entry.Action)
 }
 
@@ -166,7 +166,7 @@ func TestStaffInvitationReissueAndCancellationInvalidateActivation(t *testing.T)
 	first, err := anonymous.StaffActivationCreate(t.Context(), &start)
 	require.NoError(t, err)
 
-	reissued, err := inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationId: issued.Invitation.ID})
+	reissued, err := inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationID: issued.Invitation.ID})
 	require.NoError(t, err)
 	assert.Equal(t, issued.Invitation.ID, reissued.Invitation.ID)
 	assert.Equal(t, issued.Invitation.Email, reissued.Invitation.Email)
@@ -179,7 +179,7 @@ func TestStaffInvitationReissueAndCancellationInvalidateActivation(t *testing.T)
 	start.Token = staffInvitationToken(t, reissued)
 	second, err := anonymous.StaffActivationCreate(t.Context(), &start)
 	require.NoError(t, err)
-	err = inviter.StaffInvitationsCancel(t.Context(), staffapi.StaffInvitationsCancelParams{InvitationId: issued.Invitation.ID})
+	err = inviter.StaffInvitationsCancel(t.Context(), staffapi.StaffInvitationsCancelParams{InvitationID: issued.Invitation.ID})
 	require.NoError(t, err)
 	secondCode := h.code(t, second.Enrolment.Secret)
 	canceled := &staffapi.StaffActivationConfirmInput{Challenge: second.Challenge, Code: secondCode}
@@ -188,7 +188,7 @@ func TestStaffInvitationReissueAndCancellationInvalidateActivation(t *testing.T)
 	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, email, start.Password)), http.StatusUnauthorized)
 	list, err := inviter.StaffInvitationsList(t.Context())
 	require.NoError(t, err)
-	assert.NotContains(t, lo.Map(list.Items, func(i staffapi.StaffInvitationResource, _ int) staffapi.EntityId { return i.ID }), issued.Invitation.ID, "the canceled invitation is not pending")
+	assert.NotContains(t, lo.Map(list.Items, func(i staffapi.StaffInvitationResource, _ int) staffapi.EntityID { return i.ID }), issued.Invitation.ID, "the canceled invitation is not pending")
 }
 
 func TestStaffReissuingAnInvitationChecksFreshTOTPAfterWaitingForDelivery(t *testing.T) {
@@ -206,7 +206,7 @@ func TestStaffReissuingAnInvitationChecksFreshTOTPAfterWaitingForDelivery(t *tes
 		h.clock.Advance(6 * time.Minute)
 		require.NoError(t, tx.Commit())
 	}, testhelper.Writer{Name: "reissue", Run: func() error {
-		return testhelper.ErrOf(inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationId: issued.Invitation.ID}))
+		return testhelper.ErrOf(inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationID: issued.Invitation.ID}))
 	}})
 	requireActivityReconfirmation(t, errs["reissue"])
 	list, err := inviter.StaffInvitationsList(t.Context())
@@ -266,8 +266,8 @@ func TestStaffInvitationActionsAndInitialGrantsAreIndependentlyAuthorized(t *tes
 	invited, err := inviter.StaffInvitationsCreate(t.Context(), req)
 	require.NoError(t, err)
 	requireProblem(t, testhelper.ErrOf(reader.StaffInvitationsList(t.Context())), http.StatusForbidden)
-	requireProblem(t, reader.StaffInvitationsCancel(t.Context(), staffapi.StaffInvitationsCancelParams{InvitationId: invited.Invitation.ID}), http.StatusForbidden)
-	requireProblem(t, testhelper.ErrOf(reader.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationId: invited.Invitation.ID})), http.StatusForbidden)
+	requireProblem(t, reader.StaffInvitationsCancel(t.Context(), staffapi.StaffInvitationsCancelParams{InvitationID: invited.Invitation.ID}), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(reader.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationID: invited.Invitation.ID})), http.StatusForbidden)
 	cookie := h.activate(t, staffInvitationToken(t, invited), "an activation password")
 	limited := h.env.StaffWithToken(t, cookie.Value)
 	outsideGrants := &staffapi.StaffInvitationInput{Email: "outside-grants@example.com", Permissions: []staffapi.StaffPermission{staffapi.StaffPermissionJobsRead}}
@@ -291,14 +291,14 @@ func TestStaffInvitationsMailOnlyTheCurrentLink(t *testing.T) {
 	issued := invite(t, inviter, email)
 	assert.Equal(t, staffapi.StaffInvitationDeliveryEmail, issued.Delivery)
 	assert.Equal(t, staffapi.StaffInvitationDeliveryStateQueued, issued.Invitation.DeliveryState)
-	assert.False(t, issued.ActivationUrl.IsSet())
+	assert.False(t, issued.ActivationURL.IsSet())
 	first := staffInvitationMailToken(t, h, email)
 
-	second, err := inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationId: issued.Invitation.ID})
+	second, err := inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationID: issued.Invitation.ID})
 	require.NoError(t, err)
 	assert.Equal(t, staffapi.StaffInvitationDeliveryEmail, second.Delivery)
-	assert.False(t, second.ActivationUrl.IsSet())
-	latest, err := inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationId: issued.Invitation.ID})
+	assert.False(t, second.ActivationURL.IsSet())
+	latest, err := inviter.StaffInvitationsReissue(t.Context(), staffapi.StaffInvitationsReissueParams{InvitationID: issued.Invitation.ID})
 	require.NoError(t, err)
 	assert.Equal(t, issued.Invitation.ID, latest.Invitation.ID)
 	assert.Equal(t, staffapi.StaffInvitationDeliveryEmail, latest.Delivery)
@@ -370,7 +370,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	index := slices.IndexFunc(list.Items, func(row staffapi.StaffJob) bool { return row.Kind == (staffmembers.DeliverInvitationArgs{}).Kind() })
 	require.NotEqual(t, -1, index, "the job queue lists the failed invitation send")
 	id := list.Items[index].ID
-	detail, err := operator.StaffJobsGet(t.Context(), staffapi.StaffJobsGetParams{JobId: id})
+	detail, err := operator.StaffJobsGet(t.Context(), staffapi.StaffJobsGetParams{JobID: id})
 	require.NoError(t, err)
 	diagnostic, err := json.Marshal(detail)
 	require.NoError(t, err)
@@ -379,7 +379,7 @@ func TestStaffInvitationDeliveryFailureIsVisibleAndRetriesTheSameInvitation(t *t
 	assert.NotContains(t, string(diagnostic), "/console/activate")
 
 	h.env.SystemMail.SetErr(nil)
-	require.NoError(t, operator.StaffJobsRetry(t.Context(), staffapi.StaffJobsRetryParams{JobId: id}))
+	require.NoError(t, operator.StaffJobsRetry(t.Context(), staffapi.StaffJobsRetryParams{JobID: id}))
 	token := staffInvitationMailToken(t, h, email)
 	assert.NotContains(t, string(diagnostic), token)
 	recipient, err := h.env.StaffAnonymous(t).StaffActivationLookupCreate(t.Context(), &staffapi.StaffInvitationLinkInput{Token: token})
@@ -398,7 +398,7 @@ func TestStaffInvitationDeliverySkipsCanceledAndExpiredLinks(t *testing.T) {
 	const canceled = "invite-mail-canceled@example.com"
 	const expired = "invite-mail-expired@example.com"
 	cancelling := invite(t, inviter, canceled)
-	err := inviter.StaffInvitationsCancel(t.Context(), staffapi.StaffInvitationsCancelParams{InvitationId: cancelling.Invitation.ID})
+	err := inviter.StaffInvitationsCancel(t.Context(), staffapi.StaffInvitationsCancelParams{InvitationID: cancelling.Invitation.ID})
 	require.NoError(t, err)
 	assert.Empty(t, h.env.SystemMail.To(canceled))
 	invite(t, inviter, expired)

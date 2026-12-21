@@ -39,15 +39,15 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	ctx := t.Context()
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	// test writes: check the saved authorization and confirm its active SMS sender stays enabled.
 	created, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "Health check account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
@@ -55,13 +55,13 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 			smsSender("vonage", created.ID, siteapi.SiteSenderValues{"from": "Example"}),
 		)},
 		Enabled: siteapi.NewOptBool(true),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: acme})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	require.True(t, sender.Enabled)
 
-	_, err = other.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: globex, ConnectionId: created.ID})
+	_, err = other.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: globex, ConnectionID: created.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ConnectionId: created.ID})
+	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 	assert.Contains(t, report.Features, siteapi.ConnectionFeatureCheck{
@@ -72,7 +72,7 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetup(t *testing.T) {
 	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{
 		Permission: "accountBalanceRead", Availability: siteapi.ConnectionCheckStateAvailable,
 	})
-	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: acme, IntegrationId: sender.ID})
+	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: acme, IntegrationID: sender.ID})
 	require.NoError(t, err)
 	assert.True(t, reread.Enabled)
 	// One check when the account was saved, and the one just asked for.
@@ -92,26 +92,26 @@ func (f connectionCheckTransport) RoundTrip(req *http.Request) (*http.Response, 
 func TestSiteConnectionRejectsAnotherAccountWhenReplacingCredentials(t *testing.T) {
 	env := testhelper.Setup(t)
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: try to change the account on the Connection being tested.
 	account, err := actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "original-account", "apiSecret": "original-secret"},
 		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
 	_, err = actor.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
 		Name:          "Other account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "other-account", "apiSecret": "other-secret"}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ConnectionId: account.ID})
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	row, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: account.ID})
+	row, err := actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	require.NoError(t, err)
 	assert.Equal(t, account.ID, row.ID)
 	assert.Equal(t, account.Name, row.Name)
-	assert.Equal(t, account.ProviderId, row.ProviderId)
+	assert.Equal(t, account.ProviderID, row.ProviderID)
 	assert.Equal(t, account.SettingsVersion, row.SettingsVersion)
 }
 
@@ -146,16 +146,16 @@ func checkRotationRegistry(t *testing.T) *providerexec.Registry {
 func TestSiteConnectionAuditShowsSafeSetupFailureAndPause(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
 	ctx := t.Context()
 
-	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ConnectionId: id})
+	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
 	require.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
 
 	// test writes: pause is a configuration change the audit log records.
-	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: workspace, ConnectionId: id})
+	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
 
 	failures := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.setup_failed")
@@ -180,11 +180,11 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
-	update := siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ConnectionId: id}
-	check := siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ConnectionId: id}
-	account, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: id})
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
+	update := siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: id}
+	check := siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: id}
+	account, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
 	before, err := owner.SiteConnectionsCheck(ctx, check)
 	require.NoError(t, err)
@@ -196,7 +196,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 			smsSender("vonage", id, siteapi.SiteSenderValues{"from": "Example"}),
 		)},
 		Enabled: siteapi.NewOptBool(true),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
 	second, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
@@ -204,12 +204,12 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 			smsSender("vonage", id, siteapi.SiteSenderValues{"from": "Updates"}),
 		)},
 		Enabled: siteapi.NewOptBool(false),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
 	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	foreign := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-	_, err = other.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceId: foreign, ConnectionId: id})
+	foreign := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	_, err = other.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceID: foreign, ConnectionID: id})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	const replacement = "rotated-fixture-secret"
@@ -220,7 +220,7 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, account.ID, rotated.ID)
 	assert.Equal(t, account.Name, rotated.Name)
-	assert.Equal(t, account.ProviderId, rotated.ProviderId)
+	assert.Equal(t, account.ProviderID, rotated.ProviderID)
 	assert.Equal(t, account.SettingsVersion, rotated.SettingsVersion)
 	encoded, err := json.Marshal(rotated)
 	require.NoError(t, err)
@@ -237,13 +237,13 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	after, err := owner.SiteConnectionsCheck(ctx, check)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, after.Access)
-	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: sender.ID})
+	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: sender.ID})
 	require.NoError(t, err)
 	assert.Equal(t, sender, reread)
-	rereadSecond, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: second.ID})
+	rereadSecond, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: second.ID})
 	require.NoError(t, err)
 	assert.Equal(t, second, rereadSecond)
-	uses, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ConnectionId: id})
+	uses, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
 	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: sender.ID, Name: siteapi.Name(sender.Name)})
 	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: second.ID, Name: siteapi.Name(second.Name)})

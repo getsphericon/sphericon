@@ -123,7 +123,7 @@ func (c *ConverterImpl) InstanceStateToResource(source instancestates.State) sta
 	staffapiStaffInstanceState.Telemetry = c.instancestatesSettingToStaffapiStaffInstanceTelemetry(source.Telemetry)
 	staffapiStaffInstanceState.NoticeAcknowledged = source.NoticeAcknowledged
 	staffapiStaffInstanceState.LatestRelease = staff.NewOptStringFromPtr(source.LatestRelease)
-	staffapiStaffInstanceState.TelemetrySchemaUrl = source.TelemetrySchemaURL
+	staffapiStaffInstanceState.TelemetrySchemaURL = source.TelemetrySchemaURL
 	staffapiStaffInstanceState.DefaultSendCap = optDefaultSendCap(c, source.DefaultSendCap)
 	staffapiStaffInstanceState.SignUp = c.InstanceSignUpToResource(source.SignUp)
 	return staffapiStaffInstanceState
@@ -153,7 +153,7 @@ func (c *ConverterImpl) IssuedInvitationToResource(source staffmembers.IssuedInv
 	var staffapiStaffInvitationIssued staff.StaffInvitationIssued
 	staffapiStaffInvitationIssued.Invitation = c.StaffInvitationToResource(source.Invitation)
 	staffapiStaffInvitationIssued.Delivery = invitationDelivery(source)
-	staffapiStaffInvitationIssued.ActivationUrl = staff.NewOptStringFromPtr(source.ActivationURL)
+	staffapiStaffInvitationIssued.ActivationURL = staff.NewOptStringFromPtr(source.ActivationURL)
 	return staffapiStaffInvitationIssued
 }
 func (c *ConverterImpl) JobListPage(source pagination.CursorPage[*rivertype.JobRow]) *staff.StaffJobList {

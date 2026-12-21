@@ -26,7 +26,7 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 	const sameID = fixtures.EventVisitorNamespacesPlatformViewedVisitorID
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VisitorNamespacesID, apitokens.ScopeContactsErase))
 	erase := func(namespace string) error {
-		params := externalapi.VisitorsDeleteParams{VisitorId: sameID}
+		params := externalapi.VisitorsDeleteParams{VisitorID: sameID}
 		if namespace != "" {
 			params.VisitorNamespace = externalapi.NewOptString(namespace)
 		}

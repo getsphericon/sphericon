@@ -73,7 +73,7 @@ func (c *InputsImpl) SignupItemKind(source staff.SignupItemKind) signupitemkind.
 	}
 	return signupitemkindKind
 }
-func (c *InputsImpl) SignupItemOrder(source []staff.EntityId) []int64 {
+func (c *InputsImpl) SignupItemOrder(source []staff.EntityID) []int64 {
 	var int64List []int64
 	if source != nil {
 		int64List = make([]int64, len(source))

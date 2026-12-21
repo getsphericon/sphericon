@@ -22,7 +22,7 @@ func createWaitUntil(t *testing.T, c *siteapi.Client, doc string) (*siteapi.Site
 	return c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "Mornings", Trigger: testhelper.SiteTrigger("signup"),
 		Steps: testhelper.SitePathEdit(testhelper.SiteWaitUntil(t, doc)),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 // A Wait until round-trips through /site (ADR 0126): read, sent back as read and read again, it is
@@ -31,7 +31,7 @@ func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	written := `{"id":"` + waitUntilStepID + `","type":"wait_until",` +
 		`"until":{"form":"time_of_day","localTime":"10:00","weekdays":["tuesday"]}}`
 	created, err := createWaitUntil(t, c, written)
@@ -39,9 +39,9 @@ func TestSiteAutomationKeepsAWaitUntilThroughASaveOfWhatWasRead(t *testing.T) {
 
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 
 	steps := got.Draft.Value.Steps.Steps
@@ -76,7 +76,7 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	written := `{"id":"` + waitUntilStepID + `","type":"wait_until",` +
 		`"until":{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"yearly","offsetDays":-3,"localTime":"10:00"}}`
 	created, err := createWaitUntil(t, c, written)
@@ -84,9 +84,9 @@ func TestSiteAutomationKeepsAWaitUntilOnADateAndRefusesAnUnknownField(t *testing
 
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: siteapi.NewOptAutomationPathInput(testhelper.Resend[siteapi.AutomationPathInput](t, &created.Draft.Value.Steps)),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 	_, unknown := createWaitUntil(t, c, `{"id":"`+waitUntilStepID+`","type":"wait_until",`+
 		`"until":{"form":"date","field":{"kind":"customField","key":"renews_on"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}}`)

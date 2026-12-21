@@ -35,7 +35,7 @@ func TestExternalUnsubscribesCreateRecordsATopicAndRepeatingItRecordsNothing(t *
 	first, err := c.UnsubscribesCreate(ctx, input(fixtures.TopicPromotionsID), externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.SendingSourceKindTopic, first.Response.SendingSource.Kind)
-	assert.Equal(t, entityIDString(fixtures.TopicPromotionsID), first.Response.SendingSource.TopicId.Value)
+	assert.Equal(t, entityIDString(fixtures.TopicPromotionsID), first.Response.SendingSource.TopicID.Value)
 	_, err = c.UnsubscribesCreate(ctx, input(fixtures.TopicPromotionsID), externalapi.UnsubscribesCreateParams{})
 	require.NoError(t, err)
 	_, err = c.UnsubscribesCreate(ctx, input(fixtures.TopicArchivedID), externalapi.UnsubscribesCreateParams{})

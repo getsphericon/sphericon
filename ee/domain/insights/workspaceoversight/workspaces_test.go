@@ -55,7 +55,7 @@ func (h *harness) listWorkspaces(t *testing.T, c *staffeeapi.Client, params staf
 
 func (h *harness) getWorkspace(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffWorkspaceDetailResource, error) {
 	t.Helper()
-	return c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceId: testhelper.EID[staffeeapi.EntityId](id)})
+	return c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](id)})
 }
 
 func names(items []staffeeapi.StaffWorkspaceResource) []string {
@@ -136,7 +136,7 @@ func TestASuspendedWorkspaceShowsItsActorReasonAndTime(t *testing.T) {
 	page := h.listWorkspaces(t, c, staffeeapi.StaffWorkspacesListParams{Search: staffeeapi.NewOptString("hooli")})
 
 	hooli, ok := lo.Find(page.Items, func(w staffeeapi.StaffWorkspaceResource) bool {
-		return w.ID == testhelper.EID[staffeeapi.EntityId](fixtures.HooliID)
+		return w.ID == testhelper.EID[staffeeapi.EntityID](fixtures.HooliID)
 	})
 	require.True(t, ok)
 	assert.Equal(t, fixtures.HooliName, hooli.Name)
@@ -155,7 +155,7 @@ func TestTheDetailShowsMetadataAndTheSuspensionState(t *testing.T) {
 
 	acme, err := h.getWorkspace(t, c, fixtures.AcmeID)
 	require.NoError(t, err)
-	assert.Equal(t, testhelper.EID[staffeeapi.EntityId](fixtures.AcmeID), acme.ID)
+	assert.Equal(t, testhelper.EID[staffeeapi.EntityID](fixtures.AcmeID), acme.ID)
 	assert.Equal(t, fixtures.AcmeName, acme.Name)
 	assert.True(t, acme.Suspension.Null, "an active Workspace has no suspension")
 
@@ -347,7 +347,7 @@ func TestTheStaffConsoleShowsTheComplaintRateAndShareOfAPIAndSite(t *testing.T) 
 		externalapi.SendingDomainRatesListParams{WindowDays: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
 	site, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsDeliverability(t.Context(),
-		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	staff := domainRates(t, acme.Deliverability, fixtures.SendingDomainLaunchDomain)

@@ -85,7 +85,7 @@ func TestMetadataDocumentClientCompletesTheAuthorizationCodeFlow(t *testing.T) {
 	require.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
 
 	decision := approval("contacts:read", false)
-	decision.ClientId, decision.RedirectUri = m.ClientID, metadataRedirectURI
+	decision.ClientID, decision.RedirectURI = m.ClientID, metadataRedirectURI
 	code := consent(t, env, decision).Query().Get("code")
 	require.NotEmpty(t, code)
 
@@ -179,11 +179,11 @@ func TestConsentScreenRefusesAMetadataClientWithAWrongDocument(t *testing.T) {
 	env := setupWithFetcher(t, m)
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := actor.SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{ClientId: m.ClientID, RedirectUri: metadataRedirectURI})
+	_, err := actor.SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{ClientID: m.ClientID, RedirectURI: metadataRedirectURI})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	decision := approval("contacts:read", false)
-	decision.ClientId, decision.RedirectUri = m.ClientID, metadataRedirectURI
+	decision.ClientID, decision.RedirectURI = m.ClientID, metadataRedirectURI
 	// test writes: the consent decision for a metadata client with a wrong document is the operation whose refusal is asserted
 	_, err = actor.SiteOAuthDecide(t.Context(), &decision)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -254,7 +254,7 @@ func TestConsentScreenNamesTheMetadataClientHostAndWarnsAboutLocalhost(t *testin
 
 	for redirect, local := range map[string]bool{"http://localhost:3000/cb": true, metadataRedirectURI: false} {
 		got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{
-			ClientId: m.ClientID, RedirectUri: redirect,
+			ClientID: m.ClientID, RedirectURI: redirect,
 		})
 		require.NoError(t, err)
 		assert.Equal(t, "Local tool", got.ClientName)
@@ -263,7 +263,7 @@ func TestConsentScreenNamesTheMetadataClientHostAndWarnsAboutLocalhost(t *testin
 	}
 
 	registered, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{
-		ClientId: fixtureClientID, RedirectUri: fixtureRedirectURI,
+		ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI,
 	})
 	require.NoError(t, err)
 	assert.False(t, registered.ClientHost.Set, "a registered client has no host to show")

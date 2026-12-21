@@ -45,11 +45,11 @@ func TestExternalSegmentVersions(t *testing.T) {
 	_, stale := c.SegmentsUpdate(ctx, &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Stale")},
 		externalapi.SegmentsUpdateParams{SegmentId: segment.ID, IfMatch: testhelper.ETag(int64(segment.Revision))})
 
-	list, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentId: segment.ID, Limit: externalapi.NewOptInt32(1)})
+	list, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, Limit: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	next, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentId: segment.ID, Limit: externalapi.NewOptInt32(1), Cursor: externalapi.NewOptString(list.NextCursor.Value)})
+	next, err := c.SegmentVersionsList(ctx, externalapi.SegmentVersionsListParams{SegmentID: segment.ID, Limit: externalapi.NewOptInt32(1), Cursor: externalapi.NewOptString(list.NextCursor.Value)})
 	require.NoError(t, err)
-	one, err := c.SegmentVersionsGet(ctx, externalapi.SegmentVersionsGetParams{SegmentId: segment.ID, Number: 1})
+	one, err := c.SegmentVersionsGet(ctx, externalapi.SegmentVersionsGetParams{SegmentID: segment.ID, Number: 1})
 	require.NoError(t, err)
 
 	assert.EqualValues(t, 1, segment.Version)
@@ -69,10 +69,10 @@ func TestExternalSegmentVersionOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
 
-	_, err := c.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentId: entityIDString(fixtures.SegmentGlobexID), Number: 1})
+	_, err := c.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentGlobexID), Number: 1})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
 	noScope := env.ExternalScoped(t, apitokens.ScopeContactsRead)
-	_, err = noScope.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentId: entityIDString(fixtures.SegmentProPlanID), Number: 1})
+	_, err = noScope.SegmentVersionsGet(t.Context(), externalapi.SegmentVersionsGetParams{SegmentID: entityIDString(fixtures.SegmentProPlanID), Number: 1})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

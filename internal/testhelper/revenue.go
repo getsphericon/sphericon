@@ -73,7 +73,7 @@ func (env *TestEnv) ShopOrder(t *testing.T, workspaceID int64, phone, action str
 // ShopEmailOrder is ShopOrder for the person at the email address.
 func (env *TestEnv) ShopEmailOrder(t *testing.T, workspaceID int64, email, action string, properties map[string]string) {
 	t.Helper()
-	env.shopEventOf(t, workspaceID, externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action}, properties)
+	env.shopEventOf(t, workspaceID, externalapi.EventInput{SubjectID: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action}, properties)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 }
 
@@ -89,7 +89,7 @@ func (env *TestEnv) ShopEmailEvents(t *testing.T, workspaceID int64, emails []st
 	t.Helper()
 	events := make([]externalapi.EventInput, len(emails))
 	for i, email := range emails {
-		events[i] = externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action}
+		events[i] = externalapi.EventInput{SubjectID: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action}
 	}
 	shop := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeEventsWrite))
 	require.NoError(t, RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: events}))
@@ -110,18 +110,18 @@ func (env *TestEnv) ShopEvent(t *testing.T, workspaceID int64, phone, action str
 // as raw JSON.
 func (env *TestEnv) shopEvent(t *testing.T, workspaceID int64, phone, action string, properties map[string]string) {
 	t.Helper()
-	env.shopEventOf(t, workspaceID, externalapi.EventInput{SubjectId: "shopper-" + phone, Phone: externalapi.NewOptNilString(phone), Action: action}, properties)
+	env.shopEventOf(t, workspaceID, externalapi.EventInput{SubjectID: "shopper-" + phone, Phone: externalapi.NewOptNilString(phone), Action: action}, properties)
 }
 
 // shopEventOf sends the Event to the Workspace through /api as its shop does, with the properties as
 // raw JSON.
 func (env *TestEnv) shopEventOf(t *testing.T, workspaceID int64, ev externalapi.EventInput, properties map[string]string) {
 	t.Helper()
-	raw := make(externalapi.JsonObject, len(properties))
+	raw := make(externalapi.JSONObject, len(properties))
 	for k, v := range properties {
 		raw[k] = jx.Raw(v)
 	}
-	ev.Properties = externalapi.NewOptNilJsonObject(raw)
+	ev.Properties = externalapi.NewOptNilJSONObject(raw)
 	shop := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeEventsWrite))
 	require.NoError(t, RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{ev}}))
 }
@@ -135,7 +135,7 @@ func (env *TestEnv) TurnTrackingDefaultOff(t *testing.T, ownerEmail string, work
 	// test writes: the helper is the Owner's default switch whose withdrawal callers assert
 	_, err := owner.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: EID[siteapi.EntityId](workspaceID)})
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceID: EID[siteapi.EntityID](workspaceID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
 }

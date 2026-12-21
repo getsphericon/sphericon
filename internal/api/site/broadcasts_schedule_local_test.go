@@ -20,7 +20,7 @@ func TestSiteScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: the Workspace's time zone is the clock the schedule is read on: the test sets it before scheduling
-	_, err := testhelper.SetTimezone(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "America/New_York")
+	_, err := testhelper.SetTimezone(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "America/New_York")
 	require.NoError(t, err)
 
 	scheduled, err := scheduleAcmeDraftAt(t, env, john, "2027-01-15T09:30")
@@ -41,7 +41,7 @@ func TestSiteScheduleTakesALocalTimeAndReadsItsSpanBack(t *testing.T) {
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
 		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(
 			siteapi.LocalTimeScheduleInput{Kind: siteapi.LocalTimeScheduleInputKindLocalTime, Date: time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), Time: "10:00"})},
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
 
 	require.NoError(t, err)
 	local := scheduled.Schedule.Value.OneOf.LocalTimeSchedule
@@ -68,7 +68,7 @@ func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Clien
 		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
 		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(
 			siteapi.SiteMomentScheduleInput{Kind: siteapi.SiteMomentScheduleInputKindMoment, At: at})},
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastDraftID)})
+	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)})
 }
 
 // A date its month does not have names no moment: the Schedule is refused at its field, and the
@@ -93,10 +93,10 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 
 	got, err := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail).SiteSendingWindowForecastsCreate(t.Context(), &siteapi.SiteSendingWindowForecastInput{
-		SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
+		SegmentID:      testhelper.EID[siteapi.EntityID](fixtures.SegmentWindowedAllID),
 		SegmentVersion: siteapi.NewOptVersionNumber(1),
 		Channel:        siteapi.BroadcastChannelSMS,
-	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
+	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.WindowedID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, int32(4), got.Held)
@@ -110,7 +110,7 @@ func TestSiteSendNowOfAScheduledLocalTimeBroadcastSendsAtOnce(t *testing.T) {
 	ctx := t.Context()
 
 	sent, err := env.SiteActor(t, fixtures.BcZonedOwnerEmail).SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastBcZonedLocalID))},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), BroadcastId: idStr(fixtures.BroadcastBcZonedLocalID)})
+		siteapi.SiteBroadcastsSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.BcZonedID), BroadcastID: idStr(fixtures.BroadcastBcZonedLocalID)})
 
 	require.NoError(t, err)
 	assert.NotEqual(t, siteapi.BroadcastSendStateScheduled, sent.SendState, "it is sent, not waiting for the local time")
@@ -124,7 +124,7 @@ func TestSiteBroadcastUnderALocalTimeReportsItsSpreadAndLimit(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.BcZonedOwnerEmail).SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcZonedID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastBcZonedBacklogID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.BcZonedID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastBcZonedBacklogID),
 	})
 
 	require.NoError(t, err)

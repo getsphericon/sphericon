@@ -29,7 +29,7 @@ func (s EmailAddress) Validate() error {
 	return nil
 }
 
-func (s EntityId) Validate() error {
+func (s EntityID) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
 		MinLength:     0,
@@ -210,7 +210,7 @@ func (s *FormDisplayRules) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.UrlInclude.Get(); ok {
+		if value, ok := s.URLInclude.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err
@@ -228,7 +228,7 @@ func (s *FormDisplayRules) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.UrlExclude.Get(); ok {
+		if value, ok := s.URLExclude.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
 					return err

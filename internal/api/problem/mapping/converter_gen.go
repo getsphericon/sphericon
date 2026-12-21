@@ -1227,7 +1227,7 @@ func (c *ConverterImpl) siteapiProblemDebugToCollectapiProblemDebug(source site.
 	var collectapiProblemDebug collect.ProblemDebug
 	collectapiProblemDebug.Error = source.Error
 	collectapiProblemDebug.Stack = c.siteapiOptStringToCollectapiOptString(source.Stack)
-	collectapiProblemDebug.RequestId = c.siteapiOptStringToCollectapiOptString(source.RequestId)
+	collectapiProblemDebug.RequestID = c.siteapiOptStringToCollectapiOptString(source.RequestID)
 	collectapiProblemDebug.Method = source.Method
 	collectapiProblemDebug.Path = source.Path
 	return collectapiProblemDebug
@@ -1236,7 +1236,7 @@ func (c *ConverterImpl) siteapiProblemDebugToExternalapiProblemDebug(source site
 	var externalapiProblemDebug external.ProblemDebug
 	externalapiProblemDebug.Error = source.Error
 	externalapiProblemDebug.Stack = c.siteapiOptStringToExternalapiOptString(source.Stack)
-	externalapiProblemDebug.RequestId = c.siteapiOptStringToExternalapiOptString(source.RequestId)
+	externalapiProblemDebug.RequestID = c.siteapiOptStringToExternalapiOptString(source.RequestID)
 	externalapiProblemDebug.Method = source.Method
 	externalapiProblemDebug.Path = source.Path
 	return externalapiProblemDebug
@@ -1245,7 +1245,7 @@ func (c *ConverterImpl) siteapiProblemDebugToFormsapiProblemDebug(source site.Pr
 	var formsapiProblemDebug forms.ProblemDebug
 	formsapiProblemDebug.Error = source.Error
 	formsapiProblemDebug.Stack = c.siteapiOptStringToFormsapiOptString(source.Stack)
-	formsapiProblemDebug.RequestId = c.siteapiOptStringToFormsapiOptString(source.RequestId)
+	formsapiProblemDebug.RequestID = c.siteapiOptStringToFormsapiOptString(source.RequestID)
 	formsapiProblemDebug.Method = source.Method
 	formsapiProblemDebug.Path = source.Path
 	return formsapiProblemDebug
@@ -1254,7 +1254,7 @@ func (c *ConverterImpl) siteapiProblemDebugToServiceapiProblemDebug(source site.
 	var serviceapiProblemDebug service.ProblemDebug
 	serviceapiProblemDebug.Error = source.Error
 	serviceapiProblemDebug.Stack = c.siteapiOptStringToServiceapiOptString(source.Stack)
-	serviceapiProblemDebug.RequestId = c.siteapiOptStringToServiceapiOptString(source.RequestId)
+	serviceapiProblemDebug.RequestID = c.siteapiOptStringToServiceapiOptString(source.RequestID)
 	serviceapiProblemDebug.Method = source.Method
 	serviceapiProblemDebug.Path = source.Path
 	return serviceapiProblemDebug
@@ -1263,7 +1263,7 @@ func (c *ConverterImpl) siteapiProblemDebugToStaffapiProblemDebug(source site.Pr
 	var staffapiProblemDebug staff.ProblemDebug
 	staffapiProblemDebug.Error = source.Error
 	staffapiProblemDebug.Stack = c.siteapiOptStringToStaffapiOptString(source.Stack)
-	staffapiProblemDebug.RequestId = c.siteapiOptStringToStaffapiOptString(source.RequestId)
+	staffapiProblemDebug.RequestID = c.siteapiOptStringToStaffapiOptString(source.RequestID)
 	staffapiProblemDebug.Method = source.Method
 	staffapiProblemDebug.Path = source.Path
 	return staffapiProblemDebug
@@ -1272,51 +1272,51 @@ func (c *ConverterImpl) siteapiProblemDebugToStaffeeapiProblemDebug(source site.
 	var staffeeapiProblemDebug staffee.ProblemDebug
 	staffeeapiProblemDebug.Error = source.Error
 	staffeeapiProblemDebug.Stack = c.siteapiOptStringToStaffeeapiOptString(source.Stack)
-	staffeeapiProblemDebug.RequestId = c.siteapiOptStringToStaffeeapiOptString(source.RequestId)
+	staffeeapiProblemDebug.RequestID = c.siteapiOptStringToStaffeeapiOptString(source.RequestID)
 	staffeeapiProblemDebug.Method = source.Method
 	staffeeapiProblemDebug.Path = source.Path
 	return staffeeapiProblemDebug
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToCollectapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) collect.SoleOwnedWorkspace {
 	var collectapiSoleOwnedWorkspace collect.SoleOwnedWorkspace
-	collectapiSoleOwnedWorkspace.ID = collect.EntityId(source.ID)
+	collectapiSoleOwnedWorkspace.ID = collect.EntityID(source.ID)
 	collectapiSoleOwnedWorkspace.Name = source.Name
 	return collectapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToExternalapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) external.SoleOwnedWorkspace {
 	var externalapiSoleOwnedWorkspace external.SoleOwnedWorkspace
-	externalapiSoleOwnedWorkspace.ID = external.EntityId(source.ID)
+	externalapiSoleOwnedWorkspace.ID = external.EntityID(source.ID)
 	externalapiSoleOwnedWorkspace.Name = source.Name
 	return externalapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToFormsapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) forms.SoleOwnedWorkspace {
 	var formsapiSoleOwnedWorkspace forms.SoleOwnedWorkspace
-	formsapiSoleOwnedWorkspace.ID = forms.EntityId(source.ID)
+	formsapiSoleOwnedWorkspace.ID = forms.EntityID(source.ID)
 	formsapiSoleOwnedWorkspace.Name = source.Name
 	return formsapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToServiceapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) service.SoleOwnedWorkspace {
 	var serviceapiSoleOwnedWorkspace service.SoleOwnedWorkspace
-	serviceapiSoleOwnedWorkspace.ID = service.EntityId(source.ID)
+	serviceapiSoleOwnedWorkspace.ID = service.EntityID(source.ID)
 	serviceapiSoleOwnedWorkspace.Name = source.Name
 	return serviceapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToStaffapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) staff.SoleOwnedWorkspace {
 	var staffapiSoleOwnedWorkspace staff.SoleOwnedWorkspace
-	staffapiSoleOwnedWorkspace.ID = staff.EntityId(source.ID)
+	staffapiSoleOwnedWorkspace.ID = staff.EntityID(source.ID)
 	staffapiSoleOwnedWorkspace.Name = source.Name
 	return staffapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToStaffeeapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) staffee.SoleOwnedWorkspace {
 	var staffeeapiSoleOwnedWorkspace staffee.SoleOwnedWorkspace
-	staffeeapiSoleOwnedWorkspace.ID = staffee.EntityId(source.ID)
+	staffeeapiSoleOwnedWorkspace.ID = staffee.EntityID(source.ID)
 	staffeeapiSoleOwnedWorkspace.Name = source.Name
 	return staffeeapiSoleOwnedWorkspace
 }
 func (c *ConverterImpl) siteapiUsedByToCollectapiUsedBy(source site.UsedBy) collect.UsedBy {
 	var collectapiUsedBy collect.UsedBy
 	collectapiUsedBy.Kind = c.CollectUsedByKind(source.Kind)
-	collectapiUsedBy.ID = collect.EntityId(source.ID)
+	collectapiUsedBy.ID = collect.EntityID(source.ID)
 	collectapiUsedBy.Name = source.Name
 	collectapiUsedBy.Count = c.siteapiOptInt32ToCollectapiOptInt32(source.Count)
 	return collectapiUsedBy
@@ -1324,7 +1324,7 @@ func (c *ConverterImpl) siteapiUsedByToCollectapiUsedBy(source site.UsedBy) coll
 func (c *ConverterImpl) siteapiUsedByToExternalapiUsedBy(source site.UsedBy) external.UsedBy {
 	var externalapiUsedBy external.UsedBy
 	externalapiUsedBy.Kind = c.ExternalUsedByKind(source.Kind)
-	externalapiUsedBy.ID = external.EntityId(source.ID)
+	externalapiUsedBy.ID = external.EntityID(source.ID)
 	externalapiUsedBy.Name = source.Name
 	externalapiUsedBy.Count = c.siteapiOptInt32ToExternalapiOptInt32(source.Count)
 	return externalapiUsedBy
@@ -1332,7 +1332,7 @@ func (c *ConverterImpl) siteapiUsedByToExternalapiUsedBy(source site.UsedBy) ext
 func (c *ConverterImpl) siteapiUsedByToFormsapiUsedBy(source site.UsedBy) forms.UsedBy {
 	var formsapiUsedBy forms.UsedBy
 	formsapiUsedBy.Kind = c.FormsUsedByKind(source.Kind)
-	formsapiUsedBy.ID = forms.EntityId(source.ID)
+	formsapiUsedBy.ID = forms.EntityID(source.ID)
 	formsapiUsedBy.Name = source.Name
 	formsapiUsedBy.Count = c.siteapiOptInt32ToFormsapiOptInt32(source.Count)
 	return formsapiUsedBy
@@ -1340,7 +1340,7 @@ func (c *ConverterImpl) siteapiUsedByToFormsapiUsedBy(source site.UsedBy) forms.
 func (c *ConverterImpl) siteapiUsedByToServiceapiUsedBy(source site.UsedBy) service.UsedBy {
 	var serviceapiUsedBy service.UsedBy
 	serviceapiUsedBy.Kind = c.ServiceUsedByKind(source.Kind)
-	serviceapiUsedBy.ID = service.EntityId(source.ID)
+	serviceapiUsedBy.ID = service.EntityID(source.ID)
 	serviceapiUsedBy.Name = source.Name
 	serviceapiUsedBy.Count = c.siteapiOptInt32ToServiceapiOptInt32(source.Count)
 	return serviceapiUsedBy
@@ -1348,7 +1348,7 @@ func (c *ConverterImpl) siteapiUsedByToServiceapiUsedBy(source site.UsedBy) serv
 func (c *ConverterImpl) siteapiUsedByToStaffapiUsedBy(source site.UsedBy) staff.UsedBy {
 	var staffapiUsedBy staff.UsedBy
 	staffapiUsedBy.Kind = c.StaffUsedByKind(source.Kind)
-	staffapiUsedBy.ID = staff.EntityId(source.ID)
+	staffapiUsedBy.ID = staff.EntityID(source.ID)
 	staffapiUsedBy.Name = source.Name
 	staffapiUsedBy.Count = c.siteapiOptInt32ToStaffapiOptInt32(source.Count)
 	return staffapiUsedBy
@@ -1356,7 +1356,7 @@ func (c *ConverterImpl) siteapiUsedByToStaffapiUsedBy(source site.UsedBy) staff.
 func (c *ConverterImpl) siteapiUsedByToStaffeeapiUsedBy(source site.UsedBy) staffee.UsedBy {
 	var staffeeapiUsedBy staffee.UsedBy
 	staffeeapiUsedBy.Kind = c.StaffeeUsedByKind(source.Kind)
-	staffeeapiUsedBy.ID = staffee.EntityId(source.ID)
+	staffeeapiUsedBy.ID = staffee.EntityID(source.ID)
 	staffeeapiUsedBy.Name = source.Name
 	staffeeapiUsedBy.Count = c.siteapiOptInt32ToStaffeeapiOptInt32(source.Count)
 	return staffeeapiUsedBy

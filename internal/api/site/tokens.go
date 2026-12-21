@@ -10,7 +10,7 @@ import (
 
 // SiteTokensList returns the workspace's API tokens (Agent connections are listed apart, ADR 0061); a
 // revoked one stays listed, marked by its revoked_at.
-func (h *Handlers) SiteTokensList(ctx context.Context, _ siteapi.SiteTokensListParams) ([]siteapi.SiteApiTokenResource, error) {
+func (h *Handlers) SiteTokensList(ctx context.Context, _ siteapi.SiteTokensListParams) ([]siteapi.SiteAPITokenResource, error) {
 	scoped := workspaceScope(ctx)
 
 	tokens, err := h.APITokens.List(ctx, scoped)
@@ -36,10 +36,10 @@ func (h *Handlers) SiteTokensCreate(ctx context.Context, req *siteapi.SiteCreate
 }
 
 // SiteTokensUpdate renames an active workspace API token.
-func (h *Handlers) SiteTokensUpdate(ctx context.Context, req *siteapi.SiteUpdateTokenInput, params siteapi.SiteTokensUpdateParams) (*siteapi.SiteApiTokenResource, error) {
+func (h *Handlers) SiteTokensUpdate(ctx context.Context, req *siteapi.SiteUpdateTokenInput, params siteapi.SiteTokensUpdateParams) (*siteapi.SiteAPITokenResource, error) {
 	scoped := workspaceScope(ctx)
 
-	row, err := h.APITokens.Rename(ctx, scoped, resources.EntityKey(params.TokenId), string(req.Name))
+	row, err := h.APITokens.Rename(ctx, scoped, resources.EntityKey(params.TokenID), string(req.Name))
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +50,7 @@ func (h *Handlers) SiteTokensUpdate(ctx context.Context, req *siteapi.SiteUpdate
 func (h *Handlers) SiteTokensDelete(ctx context.Context, params siteapi.SiteTokensDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.TokenId)
+	id := resources.EntityKey(params.TokenID)
 
 	// An unknown, foreign or already-revoked id is a 404.
 	return h.APITokens.Revoke(ctx, scoped, id)

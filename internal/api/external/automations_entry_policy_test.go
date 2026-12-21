@@ -30,7 +30,7 @@ func TestExternalEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger(30 * 24)}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: created.Response.ID})
+	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 	require.NoError(t, err)
 	_, refused := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Too often", Trigger: trigger(0)}, externalapi.AutomationsCreateParams{})
 
@@ -47,18 +47,18 @@ func TestExternalEnrollmentsShowTheirOrdinal(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
 
-	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(fixtures.AutomationRepeatPurchaseID)})
+	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationRepeatPurchaseID)})
 	require.NoError(t, err)
 	second, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentId: entityIDString(fixtures.AutomationRunRepeatPurchaseSecondID),
+		EnrollmentID: entityIDString(fixtures.AutomationRunRepeatPurchaseSecondID),
 	})
 	require.NoError(t, err)
 
-	ordinals := lo.SliceToMap(listed.Items, func(e externalapi.EnrollmentResource) (externalapi.EntityId, int32) { return e.ID, e.Ordinal })
-	assert.Equal(t, map[externalapi.EntityId]int32{
+	ordinals := lo.SliceToMap(listed.Items, func(e externalapi.EnrollmentResource) (externalapi.EntityID, int32) { return e.ID, e.Ordinal })
+	assert.Equal(t, map[externalapi.EntityID]int32{
 		entityIDString(fixtures.AutomationRunRepeatPurchaseFirstID):  1,
 		entityIDString(fixtures.AutomationRunRepeatPurchaseSecondID): 2,
 	}, ordinals)
 	assert.EqualValues(t, 2, second.Ordinal)
-	assert.Equal(t, testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID), second.ContactId)
+	assert.Equal(t, testhelper.EID[externalapi.EntityID](fixtures.ContactAliceID), second.ContactID)
 }

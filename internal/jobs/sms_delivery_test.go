@@ -38,7 +38,7 @@ func textOf(t *testing.T, env *testhelper.TestEnv, number string) twiliotest.Mes
 // acceptedText is the text Twilio accepted for the number as the fixture message records it: the
 // SID it was given, and the hook of the account it asked its delivery reports to be posted to.
 func acceptedText(account testhelper.TwilioAccount, messageID int, number string) twiliotest.Message {
-	return twiliotest.Message{SID: fmt.Sprintf("SM0000000000000000000000000%d", messageID), To: number, StatusCallback: account.Integration.HookUrl}
+	return twiliotest.Message{SID: fmt.Sprintf("SM0000000000000000000000000%d", messageID), To: number, StatusCallback: account.Integration.HookURL}
 }
 
 func reportStatus(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, msg twiliotest.Message, status, code string) {
@@ -77,7 +77,7 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	assert.Nil(t, figures.DeliveryRate)
 
 	// The SMS report's delivery rate is over the texts sent: one of the four is delivered.
-	read, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+	read, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteSMSBroadcastsGet(ctx, siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LacunaID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	assert.InDelta(t, 0.25, read.Stats.DeliveryRate, 1e-6)
 }

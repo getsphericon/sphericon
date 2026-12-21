@@ -100,31 +100,31 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
 	owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.CappedID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.CappedID)
 	ctx := t.Context()
 
 	// test writes: establish the OAuth state for the store whose events this test subscribes to.
 	start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderId: "shopify", Name: "Purchase source", Account: shopifyFixtureShop,
-	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: workspace})
+		ProviderID: "shopify", Name: "Purchase source", Account: shopifyFixtureShop,
+	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
 	require.NoError(t, err)
-	startURL, err := url.Parse(start.AuthorizationUrl)
+	startURL, err := url.Parse(start.AuthorizationURL)
 	require.NoError(t, err)
 	// test writes: the OAuth flow creates the Connection on which this test activates and releases the paid order subscription.
 	row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 		CallbackQuery: shopifyCallback(t, shopifyFixtureShop, startURL.Query().Get("state")),
-	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
 	require.NoError(t, err)
-	params := siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceId: workspace, ConnectionId: row.ID}
+	params := siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: workspace, ConnectionID: row.ID}
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	// test writes: a Connection in another Workspace cannot subscribe to order deliveries.
 	_, err = jane.SiteConnectionsPutOrderSubscription(ctx,
-		siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ConnectionId: row.ID})
+		siteapi.SiteConnectionsPutOrderSubscriptionParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	// test writes: Shopify creates the subscription but the response is lost before the Connection can confirm it.
 	_, err = owner.SiteConnectionsPutOrderSubscription(ctx, params)
 	require.Error(t, err)
-	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceId: workspace, ConnectionId: row.ID}
+	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: row.ID}
 	require.NotEmpty(t, target)
 	assertPendingSubscription(t, owner, dependencyParams)
 	// test writes: retry the activation and all test requests below drive its financial acceptance.
@@ -152,15 +152,15 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "50.00", true))
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	enrolled := shopifyEnrollments(t, owner, workspace)
-	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.ContactCappedDanID)}, enrolled)
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID)}, enrolled)
 	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 1900, got.Current.Total)
 	assert.EqualValues(t, 1, got.Current.Orders)
-	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: row.ID})
+	read, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: row.ID})
 	require.NoError(t, err)
 	assert.True(t, read.LastOrderConflictAt.IsSet())
 
-	historyParams := siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceId: workspace, ConnectionId: row.ID}
+	historyParams := siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: workspace, ConnectionID: row.ID}
 	assertStoreOrderHistory(t, owner, jane, historyParams)
 
 	// test writes: an interruption after inserting effect jobs must roll the fact and jobs back.
@@ -188,7 +188,7 @@ func exerciseStoreOrderRecovery(t *testing.T) []string {
 		AuthoritativeOrderFeeds: []siteapi.SiteOrderFeedRuleInput{{
 			System: "shopify", Store: shopifyFixtureShop, Feed: siteapi.OrderFeedForwarded,
 		}},
-	}, siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceId: workspace})
+	}, siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusOK, post("43", shopifyFixtureShop, "12.00", true))
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
@@ -228,13 +228,13 @@ func assertStoreOrderHistory(t *testing.T, owner, other *siteapi.Client, history
 	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeConflict, siteapi.StoreOrderEventOutcomeApplied}, storeOrderOutcomes(history))
 	assert.Equal(t, "order.paid", history.Items[0].Kind)
 	olderParams := historyParams
-	olderParams.Before = siteapi.NewOptEntityId(history.Items[0].ID)
+	olderParams.Before = siteapi.NewOptEntityID(history.Items[0].ID)
 	older, err := owner.SiteConnectionsListStoreOrderEvents(ctx, olderParams)
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.EntityId{history.Items[1].ID}, lo.Map(older.Items,
-		func(item siteapi.StoreOrderEvent, _ int) siteapi.EntityId { return item.ID }))
+	assert.Equal(t, []siteapi.EntityID{history.Items[1].ID}, lo.Map(older.Items,
+		func(item siteapi.StoreOrderEvent, _ int) siteapi.EntityID { return item.ID }))
 	_, err = other.SiteConnectionsListStoreOrderEvents(ctx, siteapi.SiteConnectionsListStoreOrderEventsParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), ConnectionId: historyParams.ConnectionId,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: historyParams.ConnectionID,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	encoded, err := json.Marshal(history)
@@ -265,10 +265,10 @@ func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *site
 		siteapi.StoreOrderEventOutcomeFailed, siteapi.StoreOrderEventOutcomeConflict, siteapi.StoreOrderEventOutcomeApplied,
 	}, storeOrderOutcomes(history))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	got := revenueOf(t, owner, historyParams.WorkspaceId, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
+	got := revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.Equal(t, int64(1900), got.Current.Total)
 
-	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceId: historyParams.WorkspaceId, OrderEventId: history.Items[0].ID}
+	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceID: historyParams.WorkspaceID, OrderEventID: history.Items[0].ID}
 	// test writes: only one retry is queued when the same request is sent twice.
 	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
 	// test writes: the same request while the delivery is pending.
@@ -278,7 +278,7 @@ func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *site
 	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
 	env.RetryJobs(t, jobs.ProcessStoreOrderArgs{})
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	got = revenueOf(t, owner, historyParams.WorkspaceId, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
+	got = revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.Equal(t, int64(2900), got.Current.Total)
 }
 
@@ -315,11 +315,11 @@ func postShopifyPurchase(t *testing.T, env *testhelper.TestEnv, path, orderID, s
 	return env.Serve(req).Code
 }
 
-func shopifyEnrollments(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityId) []siteapi.EntityId {
+func shopifyEnrollments(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) []siteapi.EntityID {
 	t.Helper()
 	enrollments, err := owner.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: workspace, AutomationId: testhelper.EID[siteapi.EntityId](fixtures.AutomationCappedShopifyOrdersID),
+		WorkspaceID: workspace, AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationCappedShopifyOrdersID),
 	})
 	require.NoError(t, err)
-	return lo.Map(enrollments.Items, func(item siteapi.EnrollmentResource, _ int) siteapi.EntityId { return item.ContactId })
+	return lo.Map(enrollments.Items, func(item siteapi.EnrollmentResource, _ int) siteapi.EntityID { return item.ContactID })
 }

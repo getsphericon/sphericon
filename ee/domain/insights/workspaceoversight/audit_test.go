@@ -15,7 +15,7 @@ import (
 
 func (h *harness) auditEntries(t *testing.T, c *staffeeapi.Client, workspaceID int64, params staffeeapi.StaffWorkspaceAuditListParams) (*staffeeapi.StaffAuditEntryList, error) {
 	t.Helper()
-	params.WorkspaceId = testhelper.EID[staffeeapi.EntityId](workspaceID)
+	params.WorkspaceID = testhelper.EID[staffeeapi.EntityID](workspaceID)
 	return c.StaffWorkspaceAuditList(t.Context(), params)
 }
 
@@ -27,8 +27,8 @@ func (h *harness) auditPage(t *testing.T, c *staffeeapi.Client, workspaceID int6
 }
 
 // auditEntryIDs is the ids of a page of audit entries, in the page's order.
-func auditEntryIDs(items []staffeeapi.StaffAuditEntryResource) []staffeeapi.EntityId {
-	return lo.Map(items, func(e staffeeapi.StaffAuditEntryResource, _ int) staffeeapi.EntityId { return e.ID })
+func auditEntryIDs(items []staffeeapi.StaffAuditEntryResource) []staffeeapi.EntityID {
+	return lo.Map(items, func(e staffeeapi.StaffAuditEntryResource, _ int) staffeeapi.EntityID { return e.ID })
 }
 
 // globexNewestFirst are the fixture audit entries of Globex, newest first: the Workspace holds
@@ -54,7 +54,7 @@ func TestTheWorkspaceAuditLogFiltersBeforePaging(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 	page := h.auditPage(t, c, fixtures.InitechID, staffeeapi.StaffWorkspaceAuditListParams{Limit: staffeeapi.NewOptInt32(1), Action: staffeeapi.NewOptString(string(staffeeapi.AuditActionWorkspaceSuspend))})
-	require.Equal(t, []staffeeapi.EntityId{testhelper.EID[staffeeapi.EntityId](fixtures.InitechAuditStaffSuspendID)}, auditEntryIDs(page.Items))
+	require.Equal(t, []staffeeapi.EntityID{testhelper.EID[staffeeapi.EntityID](fixtures.InitechAuditStaffSuspendID)}, auditEntryIDs(page.Items))
 	require.True(t, page.NextCursor.IsNull())
 }
 
@@ -63,7 +63,7 @@ func TestTheWorkspaceAuditLogIsPaginatedByCursor(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	first := h.auditPage(t, c, fixtures.GlobexID, staffeeapi.StaffWorkspaceAuditListParams{Limit: staffeeapi.NewOptInt32(2)})
-	require.Equal(t, []staffeeapi.EntityId{testhelper.EID[staffeeapi.EntityId](globexNewestFirst[0]), testhelper.EID[staffeeapi.EntityId](globexNewestFirst[1])}, auditEntryIDs(first.Items))
+	require.Equal(t, []staffeeapi.EntityID{testhelper.EID[staffeeapi.EntityID](globexNewestFirst[0]), testhelper.EID[staffeeapi.EntityID](globexNewestFirst[1])}, auditEntryIDs(first.Items))
 	cursor, ok := first.NextCursor.Get()
 	require.True(t, ok)
 
@@ -71,7 +71,7 @@ func TestTheWorkspaceAuditLogIsPaginatedByCursor(t *testing.T) {
 		Limit: staffeeapi.NewOptInt32(2), Cursor: staffeeapi.NewOptString(cursor),
 	})
 
-	assert.Equal(t, []staffeeapi.EntityId{testhelper.EID[staffeeapi.EntityId](globexNewestFirst[2]), testhelper.EID[staffeeapi.EntityId](globexNewestFirst[3])}, auditEntryIDs(second.Items))
+	assert.Equal(t, []staffeeapi.EntityID{testhelper.EID[staffeeapi.EntityID](globexNewestFirst[2]), testhelper.EID[staffeeapi.EntityID](globexNewestFirst[3])}, auditEntryIDs(second.Items))
 }
 
 func TestAStaffMembersEntryShowsAsSphericonStaffWithoutTheStaffId(t *testing.T) {
@@ -81,7 +81,7 @@ func TestAStaffMembersEntryShowsAsSphericonStaffWithoutTheStaffId(t *testing.T) 
 	page := h.auditPage(t, c, fixtures.InitechID, staffeeapi.StaffWorkspaceAuditListParams{})
 
 	ids := auditEntryIDs(page.Items)
-	require.Equal(t, []staffeeapi.EntityId{testhelper.EID[staffeeapi.EntityId](fixtures.InitechAuditUserTagID), testhelper.EID[staffeeapi.EntityId](fixtures.InitechAuditStaffSuspendID)}, ids)
+	require.Equal(t, []staffeeapi.EntityID{testhelper.EID[staffeeapi.EntityID](fixtures.InitechAuditUserTagID), testhelper.EID[staffeeapi.EntityID](fixtures.InitechAuditStaffSuspendID)}, ids)
 	staff := page.Items[1]
 	assert.Equal(t, staffeeapi.StaffAuditActorKindStaff, staff.Actor.Kind)
 	assert.Equal(t, "Sphericon staff", staff.Actor.Name.Value)

@@ -25,19 +25,19 @@ import (
 
 // tokenScopes are everything the scenario steps need; a test's token carries them all.
 var tokenScopes = scopeStrings(
-	externalapi.ApiTokenScopeIntegrationsRead, externalapi.ApiTokenScopeIntegrationsWrite,
-	externalapi.ApiTokenScopeSendingDomainsRead, externalapi.ApiTokenScopeSendingDomainsWrite,
-	externalapi.ApiTokenScopeContactsRead, externalapi.ApiTokenScopeContactsWrite, externalapi.ApiTokenScopeContactsExport,
-	externalapi.ApiTokenScopeBroadcastsRead, externalapi.ApiTokenScopeBroadcastsWrite, externalapi.ApiTokenScopeBroadcastsSend,
-	externalapi.ApiTokenScopeAutomationsRead, externalapi.ApiTokenScopeAutomationsWrite, externalapi.ApiTokenScopeAutomationsPublish,
-	externalapi.ApiTokenScopeEnrollmentsRead, externalapi.ApiTokenScopeMessagesRead,
-	externalapi.ApiTokenScopeEventsWrite, externalapi.ApiTokenScopeWebhooksWrite,
-	externalapi.ApiTokenScopeConfirmationsSend,
+	externalapi.APITokenScopeIntegrationsRead, externalapi.APITokenScopeIntegrationsWrite,
+	externalapi.APITokenScopeSendingDomainsRead, externalapi.APITokenScopeSendingDomainsWrite,
+	externalapi.APITokenScopeContactsRead, externalapi.APITokenScopeContactsWrite, externalapi.APITokenScopeContactsExport,
+	externalapi.APITokenScopeBroadcastsRead, externalapi.APITokenScopeBroadcastsWrite, externalapi.APITokenScopeBroadcastsSend,
+	externalapi.APITokenScopeAutomationsRead, externalapi.APITokenScopeAutomationsWrite, externalapi.APITokenScopeAutomationsPublish,
+	externalapi.APITokenScopeEnrollmentsRead, externalapi.APITokenScopeMessagesRead,
+	externalapi.APITokenScopeEventsWrite, externalapi.APITokenScopeWebhooksWrite,
+	externalapi.APITokenScopeConfirmationsSend,
 )
 
 // scopeStrings names scopes by the contract's generated constants; the token store takes strings.
-func scopeStrings(scopes ...externalapi.ApiTokenScope) []string {
-	return lo.Map(scopes, func(s externalapi.ApiTokenScope, _ int) string { return string(s) })
+func scopeStrings(scopes ...externalapi.APITokenScope) []string {
+	return lo.Map(scopes, func(s externalapi.APITokenScope, _ int) string { return string(s) })
 }
 
 // Workspace is one test's own tenant: a fresh User, Workspace and API token made with
@@ -52,7 +52,7 @@ type Workspace struct {
 	collect *collectapi.Client
 	// site is the SPA's API, signed in as the owner.
 	site        *siteapi.Client
-	workspaceID siteapi.EntityId
+	workspaceID siteapi.EntityID
 
 	// Domain is this Workspace's unique Sending domain: its records are published in the suite's
 	// one DNS, so no two tests may share one.
@@ -93,8 +93,8 @@ func (b bearer) BootstrapTokenAuth(context.Context, externalapi.OperationName) (
 // collectKey is the x-collect-key of a Workspace, the credential of the tracking snippet.
 type collectKey string
 
-func (k collectKey) ApiKeyAuth(context.Context, collectapi.OperationName) (collectapi.ApiKeyAuth, error) {
-	return collectapi.ApiKeyAuth{APIKey: string(k)}, nil
+func (k collectKey) APIKeyAuth(context.Context, collectapi.OperationName) (collectapi.APIKeyAuth, error) {
+	return collectapi.APIKeyAuth{APIKey: string(k)}, nil
 }
 
 // NewWorkspace is the arrange step: a User, a Workspace and its first API token, made
@@ -127,7 +127,7 @@ func (e *Env) NewWorkspace(tb testing.TB) *Workspace {
 	domain := id + "." + ownersDomain
 	w := &Workspace{
 		t: tb, env: e, api: api, collect: collect, site: newSite(tb, e.BaseURL, cookie.Value),
-		workspaceID: convert.ID[siteapi.EntityId](ws.ID), Name: ws.Name, OwnerEmail: user.Email.String(),
+		workspaceID: convert.ID[siteapi.EntityID](ws.ID), Name: ws.Name, OwnerEmail: user.Email.String(),
 		Domain:    domain,
 		FromEmail: "news@" + domain,
 		FromName:  "E2E News",
@@ -156,7 +156,7 @@ func testPostalAddress() siteapi.PostalAddressInput {
 // agreed to receive its marketing (ADR 0268): only a person states it, so the step goes through the SPA's API.
 func (w *Workspace) StateConsent() {
 	w.t.Helper()
-	_, err := w.site.SiteWorkspacesStateConsent(w.t.Context(), siteapi.SiteWorkspacesStateConsentParams{WorkspaceId: w.workspaceID})
+	_, err := w.site.SiteWorkspacesStateConsent(w.t.Context(), siteapi.SiteWorkspacesStateConsentParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "state the consent")
 }
 
@@ -167,14 +167,14 @@ func (w *Workspace) SetPostalAddress(address siteapi.PostalAddressInput) {
 	read := w.readWorkspace()
 	_, err := w.site.SiteWorkspacesUpdate(w.t.Context(), &siteapi.SiteUpdateWorkspaceInput{
 		Name: siteapi.Name(read.Name), PostalAddress: siteapi.NewOptNilPostalAddressInput(address),
-	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceId: w.workspaceID})
+	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "set the postal address")
 }
 
 // readWorkspace reads the Workspace as its settings show it.
 func (w *Workspace) readWorkspace() *siteapi.SiteWorkspaceResource {
 	w.t.Helper()
-	read, err := w.site.SiteWorkspacesGet(w.t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: w.workspaceID})
+	read, err := w.site.SiteWorkspacesGet(w.t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "read the workspace")
 	return read
 }

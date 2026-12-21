@@ -38,7 +38,7 @@ func cartwheelAutomationPerRecipient(t *testing.T, env *testhelper.TestEnv, id i
 func cartwheelAutomationFigures(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) (siteapi.RevenuePerRecipient, siteapi.MessageRevenue) {
 	t.Helper()
 	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
-	report, err := cleo.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), AutomationId: idStr(id)})
+	report, err := cleo.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), AutomationID: idStr(id)})
 	require.NoError(t, err)
 	return report.RevenuePerRecipient, report.Revenue
 }

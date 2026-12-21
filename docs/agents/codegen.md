@@ -7,7 +7,7 @@ never edited by hand, is [`.gitattributes`](../../.gitattributes) (`linguist-gen
 typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──tsp compile──▶  openapi/*.openapi.json
   openapi/site      ──ogen──▶ gen/site       (Go server)   ──openapi-ts──▶ src/generated/site (TS client + react-query + zod)
   openapi/site      ──openapi-ts──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
-  openapi/external  ──ogen──▶ gen/external    (Go server)  ──openapi-ts──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
+  openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)  ──openapi-ts──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
   openapi/external  ──ogen (client only)──▶ sdks/go/generated
   openapi/external  ──Kiota──▶ SDKs in sdks/{php,java,csharp,python,ruby}
   openapi/collect   ──ogen──▶ gen/collect     (Go server)  ──openapi-ts──▶ packages/analytics/src/generated/collect (types only)
@@ -15,7 +15,7 @@ typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──t
   openapi/staff  ──ogen──▶ gen/staff    (Go server, core)  ──openapi-ts──▶ src/generated/staff (TS client + react-query + zod)
   openapi/staffee ──ogen──▶ gen/staffee (Go server, the console's Enterprise sections)  ──openapi-ts──▶ src/generated/staffee (TS client + react-query + zod)
   openapi/service   ──ogen──▶ gen/service     (Go server, internal listener only, with the `staff` license)
-  openapi/telemetry ──ogen──▶ gen/telemetry   (Go client only, `ogen.telemetry.yml`; embedded in `spec.go`, checked by `internal/telemetryschema`)
+  openapi/telemetry ──ogen──▶ gen/telemetry   (Go client only, `ogen.telemetry.yml`; its document embedded as `telemetryapi.SpecJSON`, checked by `internal/telemetryschema`)
 src/routes/**       ──tsr generate──▶ src/routeTree.gen.ts   (TanStack Router file-based route tree)
 src/routeTree.gen.ts (`FileRoutesByTo`)  ──tools/pagegen──▶ internal/kernel/pagelinks/pages_gen.go (a link function per page of the app, named after its path, which the Instance's mails and redirects call)
 internal/kernel/paths (server-rendered pages linked from the SPA) ──tools/pagegen──▶ src/generated/serverPages.ts
@@ -144,6 +144,20 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   in `internal/api/problem` (the refusals), generated or hand-written; an optional enum goes through `convert.OptVia` (response) or
   `convert.PtrVia` (request) and the enum method.
 
+- **ogen's options are its features, each with its reason in the config** (`ogen.yml` for the
+  server surfaces, `ogen.external.yml` for /api, `ogen.telemetry.yml`, `sdks/go/ogen.yml`).
+  `naming/camel_initialisms` gives a camelCase name Go's initialisms (`workspaceId` is
+  `WorkspaceID`, `Automations_dryRunHttpStep` is `AutomationsDryRunHTTPStepOperation`);
+  `internal/scopegen` names an operation's constant by the same rule (`scopegen.OgenName`), and the
+  build fails where the two disagree. `server/response/validation` checks every answer against the
+  contract before it is written, so a handler cannot answer what the contract forbids; the error
+  goes through the Handler's `NewError` like any other. `client/request/options` and
+  `client/editors` give a client per-request options and request and response editors, which the
+  tests edit the wire through and the Go SDK sets `Sphericon-Version` through. The SDK and the
+  Telemetry client also check a request against the contract before sending it; the surfaces'
+  clients do not, since they are the tests', which send what the server must refuse.
+  `server/spec` (`spec_source: raw`) embeds /api's and the Telemetry document as written.
+
 - **An error is the `default` response, never a status of its own.** Every operation of a
   surface returns its success type `| Problem` (`common/errors.tsp`): one `@error` model with no
   status code, which the OpenAPI emitter writes as the operation's `default` response, its body the
@@ -168,7 +182,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **An opaque JSON object is a shared model, never an inline `Record<unknown>`.** A field whose
   members the contract leaves open is `JsonObject` (custom fields, properties, params, a diff), in
   `common/scalars.tsp`. ogen then emits one
-  Go type per surface (`JsonObject`, `OptNilJsonObject`, …), so one converter extend per type
+  Go type per surface (`JSONObject`, `OptNilJSONObject`, …), so one converter extend per type
   serves every field; an inline record would get a type, and an extend, of its own per field.
 
 - **A model /site and /api show or take the same way is declared once** (ADR 0111), in

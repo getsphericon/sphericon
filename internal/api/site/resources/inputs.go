@@ -212,14 +212,13 @@ type Inputs interface {
 	CustomerImportMode(source siteapi.CustomerImportMode) customerimportmode.Mode
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
-	// goverter:map ProviderId ProviderID
 	ConnectionCreate(input *siteapi.SiteCreateConnectionInput) connections.CreateInput
 
 	// The first sender's Inbound adapter is set on the account's page, after the account exists.
 	// goverter:ignore Inbound
 	FirstSenderCreate(source siteapi.FirstSenderInput) (integrations.CreateInput, error)
 
-	// goverter:map ProviderId Provider
+	// goverter:map ProviderID Provider
 	// goverter:map Lookup.Dependencies.Value Dependencies
 	// goverter:map Lookup.Search Search
 	// goverter:map Lookup.PageToken PageToken
@@ -227,8 +226,7 @@ type Inputs interface {
 
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
-	// goverter:map ProviderId ProviderID
-	// goverter:map ConnectionId ConnectionID | oauthConnectionID
+	// goverter:map ConnectionID ConnectionID | oauthConnectionID
 	ConnectionOAuth(input *siteapi.SiteStartConnectionOAuthInput) connections.OAuthStartInput
 
 	// goverter:map Authorization.Value Authorization
@@ -247,7 +245,7 @@ type Inputs interface {
 	PasskeyRename(source *siteapi.SitePasskeyRenameInput) passkeys.RenameInput
 	// The proof of identity comes from the session and the password typed, which the handler
 	// assigns.
-	// goverter:map PasskeyId ID
+	// goverter:map PasskeyID ID
 	// goverter:ignore Proof
 	PasskeyRemove(source siteapi.SitePasskeysRemoveParams) passkeys.RemoveInput
 	// The proof of identity comes from the session and the password typed, which the handler
@@ -257,7 +255,6 @@ type Inputs interface {
 
 	// The restoring User, the actor the Audit log records and whether the session is strong come
 	// from the session, which the handler assigns.
-	// goverter:map WorkspaceId WorkspaceID
 	// goverter:ignore UserID Actor StrongSession
 	WorkspaceRestore(source siteapi.SiteWorkspaceDeletionsRestoreParams) workspaceview.RestoreInput
 	// The creating User and whether the session is strong come from the session, which the
@@ -384,26 +381,26 @@ type Inputs interface {
 	// reference.
 	// goverter:map Name | nameSet
 	// goverter:map Content | emailContentPatch
-	// goverter:map SegmentId SegmentID | nilEntityIDSet
-	// goverter:map TopicId TopicID | nilEntityIDSet
-	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
+	// goverter:map SegmentID SegmentID | nilEntityIDSet
+	// goverter:map TopicID TopicID | nilEntityIDSet
+	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	EmailBroadcastUpdate(source *siteapi.SiteUpdateEmailBroadcastInput) broadcasts.UpdateInput
 
 	// Where an SMS Broadcast's Test send goes. EmailOnly is an Agent connection's (ADR 0132), which /site
 	// has none of.
 	// goverter:ignore EmailOnly
-	SMSTestAddress(source *siteapi.SiteTestSendSmsBroadcastInput) outboundmessages.SMSTestAddress
+	SMSTestAddress(source *siteapi.SiteTestSendSMSBroadcastInput) outboundmessages.SMSTestAddress
 	// A new SMS Broadcast (ADR 0210): its content is SMS's, an omitted one an empty text with link
 	// tracking on.
 	// goverter:map Content | smsCreateContent
-	SmsBroadcastCreate(source *siteapi.SiteCreateSmsBroadcastInput) broadcasts.CreateInput
+	SmsBroadcastCreate(source *siteapi.SiteCreateSMSBroadcastInput) broadcasts.CreateInput
 	// An SMS Broadcast's update writes it whole (ADR 0203), as email's.
 	// goverter:map Name | nameSet
 	// goverter:map Content | smsContentPatch
-	// goverter:map SegmentId SegmentID | nilEntityIDSet
-	// goverter:map TopicId TopicID | nilEntityIDSet
-	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
-	SmsBroadcastUpdate(source *siteapi.SiteUpdateSmsBroadcastInput) broadcasts.UpdateInput
+	// goverter:map SegmentID SegmentID | nilEntityIDSet
+	// goverter:map TopicID TopicID | nilEntityIDSet
+	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
+	SmsBroadcastUpdate(source *siteapi.SiteUpdateSMSBroadcastInput) broadcasts.UpdateInput
 	// A new Telegram Broadcast (ADR 0210): its content is Telegram's, an omitted one an empty text
 	// with no image, no buttons, the link preview on and no unsubscribe button.
 	// goverter:map Content | telegramCreateContent
@@ -411,9 +408,9 @@ type Inputs interface {
 	// A Telegram Broadcast's update writes it whole (ADR 0203), as email's.
 	// goverter:map Name | nameSet
 	// goverter:map Content | telegramContentPatch
-	// goverter:map SegmentId SegmentID | nilEntityIDSet
-	// goverter:map TopicId TopicID | nilEntityIDSet
-	// goverter:map IntegrationId IntegrationID | nilEntityIDSet
+	// goverter:map SegmentID SegmentID | nilEntityIDSet
+	// goverter:map TopicID TopicID | nilEntityIDSet
+	// goverter:map IntegrationID IntegrationID | nilEntityIDSet
 	TelegramBroadcastUpdate(source *siteapi.SiteUpdateTelegramBroadcastInput) broadcasts.UpdateInput
 
 	// The content of each Channel's update, written whole: each field is set, an empty sender clears
@@ -427,21 +424,21 @@ type Inputs interface {
 	// goverter:map FromEmail | emptyClears
 	SiteEmailBroadcastContentPatch(source siteapi.SiteEmailBroadcastContentInput) broadcasts.EmailContentPatch
 	// goverter:map Text | stringSet
-	// goverter:map ImageUrl ImageURL | stringSet
+	// goverter:map ImageURL ImageURL | stringSet
 	// goverter:map Buttons | buttonsSet
 	// goverter:map LinkPreview | boolSet
 	// goverter:map UnsubscribeButton | stringSet
 	SiteTelegramBroadcastContentPatch(source siteapi.SiteTelegramBroadcastContentInput) broadcasts.TelegramContentPatch
 	// goverter:map Text | stringSet
 	// goverter:map LinkTracking | boolSet
-	SiteSmsBroadcastContentPatch(source siteapi.SiteSmsBroadcastContentInput) broadcasts.SMSContentPatch
+	SiteSmsBroadcastContentPatch(source siteapi.SiteSMSBroadcastContentInput) broadcasts.SMSContentPatch
 	// The content of each Channel's create; an email one without a style takes the Brand kit's.
 	// goverter:map Doc | emailBlocksIn
 	// goverter:map Style | styleIn
 	// goverter:map PreviewText | previewTextIn
 	EmailBroadcastContentIn(source siteapi.EmailBroadcastContentInput) broadcasts.EmailContentInput
 	TelegramBroadcastContentIn(source siteapi.TelegramBroadcastContentInput) broadcasts.TelegramContentInput
-	SmsBroadcastContentIn(source siteapi.SmsBroadcastContentInput) broadcasts.SMSContentInput
+	SmsBroadcastContentIn(source siteapi.SMSBroadcastContentInput) broadcasts.SMSContentInput
 	// The list's filter; the send states go member by member (BroadcastSendStates), the order by BroadcastsOrder
 	// (the contract declares its default).
 	// goverter:map SendState SendStates
@@ -475,7 +472,7 @@ type Inputs interface {
 	// goverter:map Source | trackingSourceIn
 	// goverter:map Call | trackingCallIn
 	// goverter:map Outcome | trackingOutcomeIn
-	// goverter:map InputId InputID | entityIDIn
+	// goverter:map InputID InputID | entityIDIn
 	LiveEventsFilter(source siteapi.SiteLiveEventsListParams) eventlogpage.AttemptFilter
 	// Schedule's time is a local date and time, which the module reads on the Workspace's clock
 	// (ADR 0206). The Workspace time zone is the caller's Workspace's, which the handler assigns.
@@ -483,9 +480,7 @@ type Inputs interface {
 	// goverter:ignore WorkspaceZone
 	BroadcastSchedule(source *siteapi.SiteScheduleBroadcastInput) broadcasts.LocalScheduleInput
 	// The Workspace time zone is the caller's Workspace's, which the handler assigns.
-	// goverter:map SegmentId SegmentID
 	// goverter:map SegmentVersion | optVersionIn
-	// goverter:map IntegrationId IntegrationID
 	// goverter:map Schedule | optLocalScheduleIn
 	// goverter:ignore WorkspaceZone
 	BroadcastOutsideWindow(source *siteapi.SiteSendingWindowForecastInput) (broadcasts.WindowInput, error)
@@ -500,34 +495,28 @@ type Inputs interface {
 	TransactionalListFilter(source siteapi.SiteTransactionalEmailsListParams) outboundmessages.TransactionalListFilter
 	// goverter:map State States
 	AutomationsListFilter(source siteapi.SiteAutomationsListParams) automations.ListFilter
-	// goverter:map SourceAutomationId SourceAutomationID
 	EnrollmentTargetFilter(source siteapi.SiteAutomationEnrollmentTargetsListParams) automations.EnrollmentTargetFilter
 	// goverter:map State States
 	RulesListFilter(source siteapi.SiteRulesListParams) rules.ListFilter
-	// goverter:map AutomationId AutomationID
 	EnrollmentsFilter(source siteapi.SiteEnrollmentsListParams) automations.EnrollmentsFilter
-	// goverter:map RuleId RuleID
 	// goverter:map Action Event
 	FiringsFilter(source siteapi.SiteRuleFiringsListParams) rules.FiringsFilter
-	// goverter:map AutomationId AutomationID
-	// goverter:map ContactId ContactID | entityIDIn
+	// goverter:map ContactID ContactID | entityIDIn
 	SkippedEntriesFilter(source siteapi.SiteSkippedEntriesListParams) automations.SkippedEntriesFilter
 	// The Contact a Data export names by its id.
-	// goverter:map ContactId ID | entityKeyPtrIn
+	// goverter:map ContactID ID | entityKeyPtrIn
 	// goverter:ignore Email
 	ContactDataExport(source siteapi.SiteContactDataExportsCreateParams) dataexport.OpenInput
 	// The Contact a Data export names by the email address it holds.
 	// goverter:ignore ID
 	PrivacyDataExport(source *siteapi.SitePrivacyRequestInput) dataexport.OpenInput
 	// The page of a Segment's Contacts a list reads after its cursor (ADR 0138).
-	// goverter:map SegmentId SegmentID
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn
 	SegmentContactsPage(source siteapi.SiteSegmentContactsListParams) segments.PageInput
 	// The Contacts a CSV export takes and its columns (ADR 0138). The filter is the request's query,
 	// the Contacts list's own (ContactsExportFilter), and the session the request's, which the
 	// handler assigns.
-	// goverter:map SegmentId SegmentID
 	// goverter:ignore Filter Session
 	ContactCsvExport(source *siteapi.SiteContactCsvExportInput) contactsexport.LinkInput
 	// The Contacts list's filter: the Channel states member by member (ChannelStateIn).
@@ -656,7 +645,7 @@ type Inputs interface {
 	// goverter:map PreviewText | previewTextIn
 	EmailStepIn(source siteapi.EmailStepInput) automationstep.Email
 	TelegramStepIn(source siteapi.TelegramStepInput) automationstep.Telegram
-	SmsStepIn(source siteapi.SmsStepInput) automationstep.SMS
+	SmsStepIn(source siteapi.SMSStepInput) automationstep.SMS
 	WaitStepIn(source siteapi.WaitStepInput) automationstep.Wait
 	// goverter:map Until | waitUntilMomentIn
 	WaitUntilStepIn(source siteapi.WaitUntilStepInput) (automationstep.WaitUntil, error)
@@ -667,7 +656,7 @@ type Inputs interface {
 	RemoveTagStepIn(source siteapi.RemoveTagStepInput) automationstep.RemoveTag
 	EnrollStepIn(source siteapi.EnrollStepInput) automationstep.Enroll
 	// goverter:map . Call
-	HttpStepIn(source siteapi.HttpStepInput) automationstep.HTTP
+	HttpStepIn(source siteapi.HTTPStepInput) automationstep.HTTP
 	TelegramButton(source siteapi.TelegramButtonInput) telegram.Button
 	// goverter:map Trigger | automationTriggerIn
 	// goverter:map Trigger Entry | automationEntryIn
@@ -678,7 +667,7 @@ type Inputs interface {
 	// goverter:map Trigger Entry | automationEntryPtrIn
 	// goverter:map ExitEvents | automationExitsPtrIn
 	// goverter:map GoalEvent | automationGoalPatch
-	// goverter:map TopicId Topic | nilEntityIDPatch
+	// goverter:map TopicID Topic | nilEntityIDPatch
 	// goverter:map PublicName | nilNamePatch
 	AutomationUpdate(source *siteapi.SiteUpdateAutomationInput) (automations.UpdateInput, error)
 
@@ -845,11 +834,11 @@ func maxPerSecondPatch(o siteapi.OptNilMaxPerSecond) patch.Field[int] { return c
 func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
-func entityKeyPtrIn(id siteapi.EntityId) *int64 {
+func entityKeyPtrIn(id siteapi.EntityID) *int64 {
 	key := convert.Key(id)
 	return &key
 }
-func entityIDPtrIn(o siteapi.OptEntityId) *int64                     { return convert.KeyPtr[siteapi.EntityId](o) }
+func entityIDPtrIn(o siteapi.OptEntityID) *int64                     { return convert.KeyPtr[siteapi.EntityID](o) }
 func nilStringPtrIn(o siteapi.OptNilString) *string                  { return o.Ptr() }
 func nilEmailPatch(o siteapi.OptNilEmailAddress) patch.Field[string] { return convert.StringPatch(o) }
 func nilEmailPtrIn(o siteapi.OptNilEmailAddress) *string             { return (*string)(o.Ptr()) }
@@ -858,18 +847,18 @@ func nilCountryPtrIn(o siteapi.OptNilCountryCode) *string            { return (*
 func nilTimeZonePtrIn(o siteapi.OptNilTimeZoneName) *string          { return (*string)(o.Ptr()) }
 
 // leftTopicsIn is the Topics the Contacts list keeps the contacts that left, none for no narrowing.
-func leftTopicsIn(ids []siteapi.EntityId) []int64 {
+func leftTopicsIn(ids []siteapi.EntityID) []int64 {
 	return convert.Keys(ids)
 }
 
 // listStatesIn is the Channel states the Contacts list keeps on each Channel it names states of.
 func listStatesIn(c Inputs, p siteapi.SiteContactsListParams) map[channels.Channel][]eligibility.State {
-	return statesIn(c, p.EmailState, p.SmsState, p.TelegramState)
+	return statesIn(c, p.EmailState, p.SMSState, p.TelegramState)
 }
 
 // exportStatesIn is listStatesIn of a CSV export's query.
 func exportStatesIn(c Inputs, p siteapi.SiteContactCsvExportsCreateParams) map[channels.Channel][]eligibility.State {
-	return statesIn(c, p.EmailState, p.SmsState, p.TelegramState)
+	return statesIn(c, p.EmailState, p.SMSState, p.TelegramState)
 }
 
 // statesIn is the Channel states of each Channel that names some, member by member.
@@ -889,16 +878,16 @@ func frequencyCapMaxMessagesIn(o siteapi.NilFrequencyCapMaxMessages) *int {
 func frequencyCapPeriodMinutesIn(o siteapi.NilFrequencyCapPeriodMinutes) *int {
 	return intPtr(o)
 }
-func nilEntityIDPtrIn(o siteapi.OptNilEntityId) *int64 { return convert.KeyPtr[siteapi.EntityId](o) }
+func nilEntityIDPtrIn(o siteapi.OptNilEntityID) *int64 { return convert.KeyPtr[siteapi.EntityID](o) }
 
 // nilEntityIDPatch is a reference of an update that may leave it, set it or clear it.
-func nilEntityIDPatch(o siteapi.OptNilEntityId) patch.Field[int64] {
-	return convert.KeyPatch[siteapi.EntityId](o)
+func nilEntityIDPatch(o siteapi.OptNilEntityID) patch.Field[int64] {
+	return convert.KeyPatch[siteapi.EntityID](o)
 }
 
 func boolIn(o siteapi.OptBool) bool                       { return o.Or(false) }
 func boolPtrIn(o siteapi.OptBool) *bool                   { return o.Ptr() }
-func entityIDIn(o siteapi.OptEntityId) int64              { return convert.OptKey[siteapi.EntityId](o) }
+func entityIDIn(o siteapi.OptEntityID) int64              { return convert.OptKey[siteapi.EntityID](o) }
 func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int { return intPtr(o) }
 func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int       { return intPtr(o) }
 
@@ -955,8 +944,8 @@ func automationPathPtrIn(c Inputs, o siteapi.OptAutomationPathInput) (*automatio
 
 // stepIDIn is the id a Step or a path is written with, the zero id when the request leaves it to
 // the server.
-func stepIDIn(o siteapi.OptStepId) automationstep.ID {
-	return automationstep.ID(o.Or(siteapi.StepId{}))
+func stepIDIn(o siteapi.OptStepID) automationstep.ID {
+	return automationstep.ID(o.Or(siteapi.StepID{}))
 }
 
 // automationStepsIn maps a path's Steps onto the module's, each by automationStepIn.
@@ -1010,8 +999,8 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return automationstep.Step{ID: stepIDIn(s.EmailStepInput.ID), Payload: c.EmailStepIn(s.EmailStepInput)}, nil
 	case siteapi.TelegramStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.TelegramStepInput.ID), Payload: c.TelegramStepIn(s.TelegramStepInput)}, nil
-	case siteapi.SmsStepInputAutomationStepInputSum:
-		return automationstep.Step{ID: stepIDIn(s.SmsStepInput.ID), Payload: c.SmsStepIn(s.SmsStepInput)}, nil
+	case siteapi.SMSStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.SMSStepInput.ID), Payload: c.SmsStepIn(s.SMSStepInput)}, nil
 	case siteapi.WaitStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.WaitStepInput.ID), Payload: c.WaitStepIn(s.WaitStepInput)}, nil
 	case siteapi.WaitUntilStepInputAutomationStepInputSum:
@@ -1021,8 +1010,8 @@ func automationStepIn(c Inputs, s *siteapi.AutomationStepInputSum) (automationst
 		return automationstep.Step{ID: stepIDIn(s.ApplyTagStepInput.ID), Payload: c.ApplyTagStepIn(s.ApplyTagStepInput)}, nil
 	case siteapi.RemoveTagStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.RemoveTagStepInput.ID), Payload: c.RemoveTagStepIn(s.RemoveTagStepInput)}, nil
-	case siteapi.HttpStepInputAutomationStepInputSum:
-		return automationstep.Step{ID: stepIDIn(s.HttpStepInput.ID), Payload: c.HttpStepIn(s.HttpStepInput)}, nil
+	case siteapi.HTTPStepInputAutomationStepInputSum:
+		return automationstep.Step{ID: stepIDIn(s.HTTPStepInput.ID), Payload: c.HttpStepIn(s.HTTPStepInput)}, nil
 	case siteapi.EnrollStepInputAutomationStepInputSum:
 		return automationstep.Step{ID: stepIDIn(s.EnrollStepInput.ID), Payload: c.EnrollStepIn(s.EnrollStepInput)}, nil
 	case siteapi.SetFieldStepInputAutomationStepInputSum:
@@ -1173,12 +1162,12 @@ func awaitedEventIn(in siteapi.AwaitedEventInput) (automationstep.Awaits, error)
 // ruleEnrollIn is what an enroll Action of a request does: the Automation it names, 0, none, while the
 // request names none, which the rules module refuses for an enroll Action and ignores for another kind.
 func ruleEnrollIn(a siteapi.SiteRuleActionInput) ruleaction.EnrollMember {
-	return ruleaction.EnrollMember{AutomationID: ruleAutomationIn(a.AutomationId)}
+	return ruleaction.EnrollMember{AutomationID: ruleAutomationIn(a.AutomationID)}
 }
 
 // ruleEnrollEditIn is ruleEnrollIn for an update, which gives every field: null names none.
 func ruleEnrollEditIn(a siteapi.SiteRuleActionEdit) ruleaction.EnrollMember {
-	return ruleaction.EnrollMember{AutomationID: ruleAutomationEditIn(a.AutomationId)}
+	return ruleaction.EnrollMember{AutomationID: ruleAutomationEditIn(a.AutomationID)}
 }
 
 // ruleNotifyIn is what a notify Action of a request does.
@@ -1208,14 +1197,14 @@ func ruleSetFieldEditIn(a siteapi.SiteRuleActionEdit) ruleaction.SetFieldMember 
 func ruleOptOutIn(c Inputs, a siteapi.SiteRuleActionInput) ruleaction.OptOutMember {
 	return ruleaction.OptOutMember{
 		Channel:       c.ChannelStateChannelIn(a.OptOutChannel.Or(siteapi.ChannelStateChannelEmail)),
-		SendingSource: optOutSourceIn(c, a.OptOutSourceKind.Or(siteapi.SendingSourceKindEverything), ruleAutomationIn(a.OptOutAutomationId), ruleAutomationIn(a.OptOutTopicId)),
+		SendingSource: optOutSourceIn(c, a.OptOutSourceKind.Or(siteapi.SendingSourceKindEverything), ruleAutomationIn(a.OptOutAutomationID), ruleAutomationIn(a.OptOutTopicID)),
 	}
 }
 
 // ruleOptOutEditIn is ruleOptOutIn for an update, which gives every field: null names no Automation.
 func ruleOptOutEditIn(c Inputs, a siteapi.SiteRuleActionEdit) ruleaction.OptOutMember {
 	return ruleaction.OptOutMember{
-		Channel: c.ChannelStateChannelIn(a.OptOutChannel), SendingSource: optOutSourceIn(c, a.OptOutSourceKind, ruleAutomationEditIn(a.OptOutAutomationId), ruleAutomationEditIn(a.OptOutTopicId)),
+		Channel: c.ChannelStateChannelIn(a.OptOutChannel), SendingSource: optOutSourceIn(c, a.OptOutSourceKind, ruleAutomationEditIn(a.OptOutAutomationID), ruleAutomationEditIn(a.OptOutTopicID)),
 	}
 }
 
@@ -1265,10 +1254,10 @@ func ruleActionsPtrIn(c Inputs, actions []siteapi.SiteRuleActionEdit) *[]ruleact
 
 // ruleAutomationIn is the Automation an enroll Action names; 0, none, while the request names
 // none, which the rules module refuses for an enroll Action and ignores for another kind.
-func ruleAutomationIn(o siteapi.OptNilEntityId) int64 { return convert.OptKey[siteapi.EntityId](o) }
+func ruleAutomationIn(o siteapi.OptNilEntityID) int64 { return convert.OptKey[siteapi.EntityID](o) }
 
 // ruleAutomationEditIn is the Automation an updated enroll Action names; 0, none, while it is null.
-func ruleAutomationEditIn(o siteapi.NilEntityId) int64 { return convert.OptKey[siteapi.EntityId](o) }
+func ruleAutomationEditIn(o siteapi.NilEntityID) int64 { return convert.OptKey[siteapi.EntityID](o) }
 
 // segmentConditionIn is a Segment's Condition the request may leave out; nil when it is absent.
 // branchConditionIn is a Branch path's Condition as the place's typed tree.
@@ -1312,7 +1301,7 @@ func automationTriggerIn(c Inputs, t siteapi.AutomationTriggerInput) (automation
 		return automations.EventTrigger{Matcher: matcher}, nil
 	case siteapi.SegmentTriggerInputAutomationTriggerInputSum:
 		seg := t.OneOf.SegmentTriggerInput
-		return automations.SegmentTrigger{SegmentID: EntityKey(seg.SegmentId)}, nil
+		return automations.SegmentTrigger{SegmentID: EntityKey(seg.SegmentID)}, nil
 	case siteapi.DateTriggerInputAutomationTriggerInputSum:
 		return automations.DateTrigger{Date: c.DateTriggerIn(t.OneOf.DateTriggerInput)}, nil
 	}
@@ -1499,11 +1488,11 @@ func integrationCreateConfigIn(c Inputs, in siteapi.SiteCreateIntegrationConfigI
 // values the Provider's use schema checks.
 func genericConfigIn(c Inputs, cfg siteapi.SiteGenericConfigInput) integrations.ConfigInput {
 	var connection *int64
-	if id, ok := cfg.ConnectionId.Get(); ok {
+	if id, ok := cfg.ConnectionID.Get(); ok {
 		connection = new(convert.Key(id))
 	}
 	return integrations.ConfigInput{Generic: &integrations.GenericConfig{
-		ProviderID: providers.ID(cfg.ProviderId), ConnectionID: connection,
+		ProviderID: providers.ID(cfg.ProviderID), ConnectionID: connection,
 		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
 	}}
 }
@@ -1513,7 +1502,7 @@ func firstSenderConfigIn(c Inputs, in siteapi.FirstSenderConfigInput) (integrati
 	if in.OneOf.Type == siteapi.FirstSenderGenericConfigFirstSenderConfigInputSum {
 		cfg := in.OneOf.FirstSenderGenericConfig
 		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
-			ProviderID: providers.ID(cfg.ProviderId), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+			ProviderID: providers.ID(cfg.ProviderID), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
 		}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
@@ -1547,12 +1536,12 @@ func emailContentPatch(c Inputs, in siteapi.SiteEmailBroadcastContentInput) broa
 
 // smsCreateContent is the content of a new SMS Broadcast (ADR 0210): an omitted one takes SMS's
 // defaults.
-func smsCreateContent(c Inputs, o siteapi.OptSmsBroadcastContentInput) broadcasts.ContentInput {
-	return c.SmsBroadcastContentIn(o.Or(siteapi.SmsBroadcastContentInput{}))
+func smsCreateContent(c Inputs, o siteapi.OptSMSBroadcastContentInput) broadcasts.ContentInput {
+	return c.SmsBroadcastContentIn(o.Or(siteapi.SMSBroadcastContentInput{}))
 }
 
 // smsContentPatch is the content of an SMS Broadcast's update, written whole (ADR 0203).
-func smsContentPatch(c Inputs, in siteapi.SiteSmsBroadcastContentInput) broadcasts.ContentPatch {
+func smsContentPatch(c Inputs, in siteapi.SiteSMSBroadcastContentInput) broadcasts.ContentPatch {
 	return c.SiteSmsBroadcastContentPatch(in)
 }
 
@@ -1651,8 +1640,8 @@ func previewTextSet(v siteapi.PreviewText) patch.Field[string] { return patch.Se
 func nameSet(n siteapi.Name) patch.Field[string] { return patch.Set(string(n)) }
 
 // nilEntityIDSet is a reference of a write that takes it whole: null clears it.
-func nilEntityIDSet(n siteapi.NilEntityId) patch.Field[int64] {
-	return patch.Of(convert.OptKey[siteapi.EntityId](n), true, n.Null)
+func nilEntityIDSet(n siteapi.NilEntityID) patch.Field[int64] {
+	return patch.Of(convert.OptKey[siteapi.EntityID](n), true, n.Null)
 }
 
 // localScheduleIn is what a console schedule names (ADR 0157): a moment's local date and time, or a
@@ -1771,7 +1760,7 @@ func postalAddressPatch(c Inputs, in siteapi.OptNilPostalAddressInput) patch.Fie
 // requiredSendingSourceIn is the Sending source a request must name: its kind and, for an
 // Automation or a Topic, its id; sendingsource.Of refuses a kind and an id that do not go together.
 func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsource.Source, error) {
-	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationId), entityIDPtrIn(v.TopicId))
+	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationID), entityIDPtrIn(v.TopicID))
 }
 
 // reportVersionIn is the version number a report names, nil for the live version.
@@ -1794,15 +1783,15 @@ func PreferenceSourceInput(c Inputs, source siteapi.OptSendingSourceInput) (send
 // PreviewAutomation translates the scoped Contact and the author's sample data.
 func PreviewAutomation(c Inputs, req *siteapi.PathPreviewInput) automations.PathPreviewInput {
 	return automations.PathPreviewInput{
-		ContactID:       EntityKey(req.ContactId),
+		ContactID:       EntityKey(req.ContactID),
 		Draft:           req.Version == siteapi.PathPreviewVersionDraft,
 		WaitOutcomes:    lo.MapValues(req.WaitOutcomes.Or(nil), func(v siteapi.PreviewWaitOutcome, _ string) automations.WaitOutcome { return c.PreviewWaitOutcome(v) }),
-		HTTPSamples:     lo.MapValues(req.HttpSamples.Or(nil), func(v siteapi.JsonObject, _ string) map[string]any { return convert.NumberMap(v) }),
+		HTTPSamples:     lo.MapValues(req.HTTPSamples.Or(nil), func(v siteapi.JSONObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}
 }
 
-func oauthConnectionID(id siteapi.OptEntityId) int64 {
+func oauthConnectionID(id siteapi.OptEntityID) int64 {
 	if value, ok := id.Get(); ok {
 		return EntityKey(value)
 	}
@@ -1833,8 +1822,8 @@ func onsiteFormDefinition(c Inputs, input *siteapi.SiteOnsiteFormDefinition) ons
 			CloseFrequency:     lo.FromPtr(convert.PtrVia(input.CloseFrequency, c.OnsiteFormCloseFrequency)),
 			CloseFrequencyDays: input.CloseFrequencyDays.Or(0),
 			DelaySeconds:       input.DelaySeconds.Or(0),
-			URLInclude:         onsiteFormURLRule(c, input.UrlInclude),
-			URLExclude:         onsiteFormURLRule(c, input.UrlExclude),
+			URLInclude:         onsiteFormURLRule(c, input.URLInclude),
+			URLExclude:         onsiteFormURLRule(c, input.URLExclude),
 			Device:             lo.FromPtr(convert.PtrVia(input.Device, c.OnsiteFormDevice)),
 			Visitor:            lo.FromPtr(convert.PtrVia(input.Visitor, c.OnsiteFormVisit)),
 			EntryCampaign: onsiteformdef.EntryCampaign{
@@ -1852,7 +1841,7 @@ func onsiteFormDefinition(c Inputs, input *siteapi.SiteOnsiteFormDefinition) ons
 			Event:             input.Event.Or(""),
 		},
 		Audience:  c.OnsiteFormAudience(input.Audience),
-		SegmentID: convert.KeyPtr[siteapi.EntityId](input.SegmentId),
+		SegmentID: convert.KeyPtr[siteapi.EntityID](input.SegmentID),
 	}
 }
 

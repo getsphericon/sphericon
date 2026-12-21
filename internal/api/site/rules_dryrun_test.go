@@ -22,9 +22,9 @@ func TestSiteRulesPreviewFiringShowsTheActionsAndWritesNothing(t *testing.T) {
 	ctx := t.Context()
 	firings := env.Unscoped.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
 	tags := contactTagPairs(t, env)
-	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)}
+	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)}
 
-	out, err := c.SiteRulesPreviewFiring(ctx, &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickLiamID)}, params)
+	out, err := c.SiteRulesPreviewFiring(ctx, &siteapi.DryRunRuleInput{EventID: testhelper.EID[siteapi.EntityID](fixtures.EventRuleClickLiamID)}, params)
 
 	require.NoError(t, err)
 	res := out
@@ -60,9 +60,9 @@ func TestSiteRulesPreviewFiringSaysWhyItWouldNotFire(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleVipOnlyID)}
+	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleVipOnlyID)}
 
-	out, err := c.SiteRulesPreviewFiring(ctx, &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventRuleVipLiamID)}, params)
+	out, err := c.SiteRulesPreviewFiring(ctx, &siteapi.DryRunRuleInput{EventID: testhelper.EID[siteapi.EntityID](fixtures.EventRuleVipLiamID)}, params)
 
 	require.NoError(t, err)
 	res := out
@@ -73,9 +73,9 @@ func TestSiteRulesPreviewFiringSaysWhyItWouldNotFire(t *testing.T) {
 func TestSiteRulesPreviewFiringRefusesAnotherWorkspacesEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleTagClickedID)}
+	params := siteapi.SiteRulesPreviewFiringParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)}
 
-	_, err := c.SiteRulesPreviewFiring(t.Context(), &siteapi.DryRunRuleInput{EventId: testhelper.EID[siteapi.EntityId](fixtures.EventGlobexID)}, params)
+	_, err := c.SiteRulesPreviewFiring(t.Context(), &siteapi.DryRunRuleInput{EventID: testhelper.EID[siteapi.EntityID](fixtures.EventGlobexID)}, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

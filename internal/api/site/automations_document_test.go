@@ -37,7 +37,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsStylePreviewTextAndBody(t *
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
 		`{"type":"paragraph","content":[{"type":"text","text":"You signed up for ","styles":{}},{"type":"variable","props":{"name":"event.properties.plan"}}]}]`
 	authored := docStep(t, "Hi {{ first_name }}", doc)
@@ -53,7 +53,7 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsStylePreviewTextAndBody(t *
 			siteapi.EmailStepInput{Subject: "Unwritten"},
 			styled,
 		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	steps := created.Draft.Value.Steps.Steps
 	require.Equal(t, []siteapi.AutomationStepSumType{
@@ -76,14 +76,14 @@ func TestSiteAutomationEmailStepsSaveADocumentWithItsStylePreviewTextAndBody(t *
 	assert.Equal(t, springStyle, spring.Style)
 	assert.Contains(t, spring.Body, "background-color:#fdf6e3")
 
-	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	read, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 	assert.Equal(t, first, read.Draft.Value.Steps.Steps[0].OneOf.EmailStep)
 
 	// Saving another document renders that step's body again.
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: testhelper.SitePathEdit(docStep(t, "Hi", testhelper.ParagraphBlocks("Second"))),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 	again := updated.Draft.Value.Steps.Steps[0].OneOf.EmailStep
 	assert.Contains(t, again.Body, "Second")
@@ -96,7 +96,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	for _, tc := range []struct {
 		name   string
@@ -110,11 +110,11 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			broken := tc.step(docStep(t, "Broken", testhelper.ParagraphBlocks("Broken")))
-			broken.ID = siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02")))
+			broken.ID = siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02")))
 			_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 				Name: "Refused", Trigger: testhelper.SiteTrigger("refused.signup"),
 				Steps: testhelper.SitePathEdit(docStep(t, "Fine", testhelper.ParagraphBlocks("Fine")), broken),
-			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+			}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refused.Detail.Value, "step 5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02 (email)")
@@ -122,7 +122,7 @@ func TestSiteAutomationInvalidDocumentRefusesTheWholeSaveNamingTheStep(t *testin
 		})
 	}
 
-	_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Probe", Trigger: testhelper.SiteTrigger("probe.signup")}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	_, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Probe", Trigger: testhelper.SiteTrigger("probe.signup")}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	stored, err := env.Unscoped.Automation.Query().
 		Where(automation.WorkspaceID(fixtures.AcmeID), automation.NameIn("Refused", "Probe")).
@@ -138,16 +138,16 @@ func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	step := docStep(t, "Hi", testhelper.ParagraphBlocks("Hello {{ first_name }}"))
 	step.PreviewText = siteapi.NewOptPreviewText("A gift inside")
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Saved twice", Trigger: testhelper.SiteTrigger("saved.twice"), Steps: testhelper.SitePathEdit(step),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	read := created.Draft.Value.Steps
 	readStep := read.Steps[0].OneOf.EmailStep
-	step.ID = siteapi.NewOptStepId(readStep.ID)
+	step.ID = siteapi.NewOptStepID(readStep.ID)
 
 	for name, again := range map[string]siteapi.EmailStepInput{
 		"as read, with its style": func() siteapi.EmailStepInput {
@@ -159,10 +159,10 @@ func TestSiteAutomationDocumentSavedAgainIsNoChange(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			path := testhelper.SitePath(again)
-			path.ID = siteapi.NewOptStepId(read.ID)
+			path.ID = siteapi.NewOptStepID(read.ID)
 
 			saved, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: siteapi.NewOptAutomationPathInput(path)},
-				siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+				siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 
 			require.NoError(t, err)
 			assert.Equal(t, created.Revision, saved.Revision)
@@ -179,14 +179,14 @@ func TestSiteAutomationStepKeepsItsStyleWhenTheBrandKitChanges(t *testing.T) {
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Branded", Trigger: testhelper.SiteTrigger("branded.signup"),
 		Steps: testhelper.SitePathEdit(docStep(t, "Hi", testhelper.ParagraphBlocks("Hello"))),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	// The Brand kit save is the transition under test: a step already written keeps the style it was saved with.
-	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	body := testhelper.Resend[siteapi.SiteSaveBrandKitInput](t, read)
 	body.AccentColor = "#00aa00"
-	_, err = c.SiteBrandKitSave(ctx, &body, siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err = c.SiteBrandKitSave(ctx, &body, siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	stored := storedEmail(t, testhelper.LatestSteps(ctx, t, env.Unscoped, testhelper.Key(created.ID)), 0)
@@ -202,21 +202,21 @@ func TestSiteAutomationStepWrittenAgainWithoutAStyleKeepsItsOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	step := docStep(t, "Hi", testhelper.ParagraphBlocks("In spring colors"))
 	step.Style = siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Spring", Trigger: testhelper.SiteTrigger("spring.signup"), Steps: testhelper.SitePathEdit(step),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	read := created.Draft.Value.Steps
 	again := docStep(t, "Hi", testhelper.ParagraphBlocks("In spring colors"))
-	again.ID = siteapi.NewOptStepId(read.Steps[0].OneOf.EmailStep.ID)
+	again.ID = siteapi.NewOptStepID(read.Steps[0].OneOf.EmailStep.ID)
 	path := testhelper.SitePath(again, docStep(t, "Later", testhelper.ParagraphBlocks("Branded")))
-	path.ID = siteapi.NewOptStepId(read.ID)
+	path.ID = siteapi.NewOptStepID(read.ID)
 
 	saved, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: siteapi.NewOptAutomationPathInput(path)},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 
 	require.NoError(t, err)
 	steps := saved.Draft.Value.Steps.Steps

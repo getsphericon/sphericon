@@ -37,7 +37,7 @@ func eraseIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64
 	t.Helper()
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsErase))
 	// test writes: the Erasure of the Contact through /api is the operation under test in every caller: no click, queued job or Event may name its number or user afterwards
-	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](contactID)}))
+	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](contactID)}))
 }
 
 // queuedNaming is the queued jobs whose args name destination: the event jobs whose event names it
@@ -59,7 +59,7 @@ func loggedDestinationsIn(t *testing.T, env *testhelper.TestEnv, workspaceID int
 	t.Helper()
 	lena := env.SiteActor(t, ownerEmail)
 	res, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), Action: siteapi.NewOptString(systemevent.MessageClicked),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), Action: siteapi.NewOptString(systemevent.MessageClicked),
 		IncludeMachine: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)

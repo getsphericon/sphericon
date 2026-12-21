@@ -31,7 +31,7 @@ func (h *Handlers) StaffSignupItemsCreate(ctx context.Context, req *staffapi.Sta
 
 // StaffSignupItemsGet is one Sign-up item.
 func (h *Handlers) StaffSignupItemsGet(ctx context.Context, params staffapi.StaffSignupItemsGetParams) (*staffapi.StaffSignupItemResource, error) {
-	it, err := h.items.Get(ctx, resources.EntityKey(params.SignupItemId))
+	it, err := h.items.Get(ctx, resources.EntityKey(params.SignupItemID))
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (h *Handlers) StaffSignupItemsGet(ctx context.Context, params staffapi.Staf
 // StaffSignupItemsUpdate changes a Sign-up item.
 func (h *Handlers) StaffSignupItemsUpdate(ctx context.Context, req *staffapi.StaffSignupItemUpdate, params staffapi.StaffSignupItemsUpdateParams) (*staffapi.StaffSignupItemResource, error) {
 	in := inputs.SignupItemUpdate(req)
-	in.ID = resources.EntityKey(params.SignupItemId)
+	in.ID = resources.EntityKey(params.SignupItemID)
 	it, err := h.items.Update(ctx, auth.StaffMember(ctx).ID, in)
 	if err != nil {
 		return nil, err
@@ -60,12 +60,12 @@ func (h *Handlers) StaffSignupItemOrderingReplace(ctx context.Context, req *staf
 
 // StaffSignupItemsDelete deletes a Sign-up item.
 func (h *Handlers) StaffSignupItemsDelete(ctx context.Context, params staffapi.StaffSignupItemsDeleteParams) error {
-	return h.items.Delete(ctx, auth.StaffMember(ctx).ID, resources.EntityKey(params.SignupItemId))
+	return h.items.Delete(ctx, auth.StaffMember(ctx).ID, resources.EntityKey(params.SignupItemID))
 }
 
 // StaffSignupItemsListVersions is every published version of the item's Legal document.
 func (h *Handlers) StaffSignupItemsListVersions(ctx context.Context, params staffapi.StaffSignupItemsListVersionsParams) (*staffapi.StaffLegalDocumentVersionList, error) {
-	versions, err := h.items.Versions(ctx, resources.EntityKey(params.SignupItemId))
+	versions, err := h.items.Versions(ctx, resources.EntityKey(params.SignupItemID))
 	if err != nil {
 		return nil, err
 	}
@@ -74,7 +74,7 @@ func (h *Handlers) StaffSignupItemsListVersions(ctx context.Context, params staf
 
 // StaffSignupItemsSaveDraft saves the draft of the item's Legal document.
 func (h *Handlers) StaffSignupItemsSaveDraft(ctx context.Context, req *staffapi.StaffLegalDocumentDraftInput, params staffapi.StaffSignupItemsSaveDraftParams) (*staffapi.StaffSignupItemResource, error) {
-	it, err := h.items.SaveDraft(ctx, resources.EntityKey(params.SignupItemId), string(req.Draft))
+	it, err := h.items.SaveDraft(ctx, resources.EntityKey(params.SignupItemID), string(req.Draft))
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (h *Handlers) StaffSignupItemsSaveDraft(ctx context.Context, req *staffapi.
 // member.
 func (h *Handlers) StaffSignupItemsPublish(ctx context.Context, req *staffapi.StaffLegalDocumentPublishInput, params staffapi.StaffSignupItemsPublishParams) (*staffapi.StaffSignupItemResource, error) {
 	in := inputs.SignupItemPublish(req)
-	in.ID = resources.EntityKey(params.SignupItemId)
+	in.ID = resources.EntityKey(params.SignupItemID)
 	it, err := h.items.Publish(ctx, auth.StaffMember(ctx).ID, in)
 	if err != nil {
 		return nil, err

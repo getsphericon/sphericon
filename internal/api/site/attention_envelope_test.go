@@ -34,7 +34,7 @@ func TestBrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
 	err = testhelper.Module[*sendingdomains.Module](env).Recheck(ctx, s, domain.ID)
 	require.NoError(t, err)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	items := attentionOf(t, john, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	items := attentionOf(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	item, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
 		return i.Kind == siteapi.AttentionKindSendingDomainEnvelopeBroken && strings.Contains(testhelper.AttentionSubjectOf(i.Subject.Value).Name, fixtures.IntegrationAcmeSesLiveName)
 	})
@@ -42,10 +42,10 @@ func TestBrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
 	assert.Equal(t, siteapi.AttentionSeverityBlocked, item.Severity)
 
 	revision := env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftOnSesID)
-	_, err = john.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(revision)}, siteapi.SiteBroadcastsSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)})
+	_, err = john.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(revision)}, siteapi.SiteBroadcastsSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftOnSesID)})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-	sent, err := john.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)})
+	sent, err := john.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftOnSesID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
 	assert.Positive(t, sent.Stats.SentCount)

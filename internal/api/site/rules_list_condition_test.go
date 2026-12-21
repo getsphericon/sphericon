@@ -25,7 +25,7 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
 	external := env.ExternalWithToken(t, bearer)
 	const condition = `{"kind":"group","combinator":"and","entries":[` + ruleCategory + `]}`
@@ -34,10 +34,10 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 		Name: siteapi.NewOptName("Outdoor categories"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "list_checkout"),
 		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "outdoors")},
 		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, condition)),
-	}, siteapi.SiteRulesCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteRulesCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
-	id := externalapi.EntityId(created.ID)
-	read, err := external.RulesGet(ctx, externalapi.RulesGetParams{RuleId: id})
+	id := externalapi.EntityID(created.ID)
+	read, err := external.RulesGet(ctx, externalapi.RulesGetParams{RuleID: id})
 	require.NoError(t, err)
 	readDraft, ok := read.Response.Draft.Get()
 	require.True(t, ok)
@@ -54,7 +54,7 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 	}
 	// test writes: the external update changes the same draft that the console reads below.
 	updated, err := external.RulesUpdate(ctx, patch, externalapi.RulesUpdateParams{
-		RuleId: id, IfMatch: testhelper.ETag(int64(read.Response.Revision)),
+		RuleID: id, IfMatch: testhelper.ETag(int64(read.Response.Revision)),
 	})
 	require.NoError(t, err)
 
@@ -69,20 +69,20 @@ func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
 	var nested map[string]any
 	require.NoError(t, json.Unmarshal([]byte(invalid), &nested))
 	corrupt := testhelper.EditBody(func(body map[string]any) { body["condition"] = nested })
-	badSite := env.SiteActorVia(t, fixtures.OwnerJohnEmail, corrupt)
-	badExternal := env.ExternalVia(t, bearer, corrupt)
+	badSite := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(corrupt))
+	badExternal := env.ExternalVia(t, bearer, externalapi.WithRequestEditor(corrupt))
 	update := ruleEdit(t, site, created.ID)
-	_, err = badSite.SiteRulesUpdate(ctx, &update, siteapi.SiteRulesUpdateParams{WorkspaceId: ws, RuleId: created.ID})
+	_, err = badSite.SiteRulesUpdate(ctx, &update, siteapi.SiteRulesUpdateParams{WorkspaceID: ws, RuleID: created.ID})
 	siteProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(siteProblem.Errors), path)
 	// test writes: the external update also refuses the nested list without overwriting the draft.
 	_, err = badExternal.RulesUpdate(ctx, patch, externalapi.RulesUpdateParams{
-		RuleId: id, IfMatch: testhelper.ETag(int64(updated.Response.Revision)),
+		RuleID: id, IfMatch: testhelper.ETag(int64(updated.Response.Revision)),
 	})
 	externalProblem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(externalProblem.Errors), path)
 
-	saved, err := site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceId: ws, RuleId: created.ID})
+	saved, err := site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: ws, RuleID: created.ID})
 	require.NoError(t, err)
 	savedDraft, ok := saved.Draft.Get()
 	require.True(t, ok)
@@ -95,18 +95,18 @@ func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	intake := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	const action = "outdoor_list_checkout"
 
 	record := func(email, body string) {
 		t.Helper()
-		var props externalapi.JsonObject
+		var props externalapi.JSONObject
 		require.NoError(t, json.Unmarshal([]byte(body), &props))
 		// test writes: each recorded purchase is evaluated for a Firing by the published Rule.
 		recorded, err := intake.EventsCreate(ctx, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-			SubjectId: "user:" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action,
-			Properties: externalapi.NewOptNilJsonObject(props),
+			SubjectID: "user:" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action,
+			Properties: externalapi.NewOptNilJSONObject(props),
 		}}}, externalapi.EventsCreateParams{})
 		require.NoError(t, err)
 		statuses := lo.Map(recorded.Results, func(result externalapi.EventResult, _ int) externalapi.EventResultStatus {
@@ -115,16 +115,16 @@ func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 		require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
 	}
 	const qualifying = `{"status":"paid","categories":["books","outdoors"],"products":[{"sku":"Y","quantity":2}]}`
-	params := siteapi.SiteRuleFiringsListParams{WorkspaceId: ws, RuleId: testhelper.EID[siteapi.EntityId](fixtures.RuleOutdoorPurchasesID)}
+	params := siteapi.SiteRuleFiringsListParams{WorkspaceID: ws, RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleOutdoorPurchasesID)}
 
 	record(fixtures.ContactAliceEmail, qualifying)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 	first, err := site.SiteRuleFiringsList(ctx, params)
 	require.NoError(t, err)
-	contacts := lo.Map(first.Items, func(firing siteapi.RuleFiringResource, _ int) siteapi.EntityId {
-		return firing.ContactId
+	contacts := lo.Map(first.Items, func(firing siteapi.RuleFiringResource, _ int) siteapi.EntityID {
+		return firing.ContactID
 	})
-	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)}, contacts)
+	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)}, contacts)
 	assert.Equal(t, action, first.Items[0].Action)
 
 	record(fixtures.ContactAliceEmail, `{"status":"paid","categories":["outdoors"],"products":[{"sku":"Y","quantity":"2"}]}`)
@@ -134,8 +134,8 @@ func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 	read, err := site.SiteRuleFiringsList(ctx, params)
 	require.NoError(t, err)
-	firings := lo.Map(read.Items, func(firing siteapi.RuleFiringResource, _ int) siteapi.EntityId {
+	firings := lo.Map(read.Items, func(firing siteapi.RuleFiringResource, _ int) siteapi.EntityID {
 		return firing.ID
 	})
-	assert.Equal(t, []siteapi.EntityId{first.Items[0].ID}, firings)
+	assert.Equal(t, []siteapi.EntityID{first.Items[0].ID}, firings)
 }

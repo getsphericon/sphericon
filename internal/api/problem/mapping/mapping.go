@@ -15,8 +15,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-// SiteEntityID is the EntityId a row's key is written as in the site's problem details.
-func SiteEntityID(key int64) siteapi.EntityId { return convert.ID[siteapi.EntityId](key) }
+// SiteEntityID is the EntityID a row's key is written as in the site's problem details.
+func SiteEntityID(key int64) siteapi.EntityID { return convert.ID[siteapi.EntityID](key) }
 
 // Converter maps what a refusal names to the problem model's members, and the site's problem,
 // which Of builds, to the same model of every other surface: each contract emits its own Go types

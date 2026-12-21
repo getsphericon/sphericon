@@ -45,10 +45,10 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	secret := fixtures.IdentitySecretAcmeSecret
 
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorId:     fixtures.VisitorLiamVisitorID,
+		VisitorID:     fixtures.VisitorLiamVisitorID,
 		Email:         collectapi.NewOptNilEmailAddress(fixtures.ContactBobEmail),
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, jwt.MapClaims{"sub": "bob-1", "email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
-		Traits:        collectapi.NewOptNilJsonObject(collectapi.JsonObject{"firstName": jx.Raw(`"Robert"`)}),
+		Traits:        collectapi.NewOptNilJSONObject(collectapi.JSONObject{"firstName": jx.Raw(`"Robert"`)}),
 	})
 	require.NoError(t, err)
 
@@ -64,7 +64,7 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 
 	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})
 	err = identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorId:     fixtures.VisitorLiamVisitorID,
+		VisitorID:     fixtures.VisitorLiamVisitorID,
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
 	})
 	require.NoError(t, err)
@@ -78,9 +78,9 @@ func TestAProvenIdentifyDropsATraitOfAnUndefinedCustomFieldAndDeclaresNone(t *te
 	env := testhelper.Setup(t)
 
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorId:     fixtures.VisitorLiamVisitorID,
+		VisitorID:     fixtures.VisitorLiamVisitorID,
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, fixtures.IdentitySecretAcmeSecret, jwt.MapClaims{"sub": "bob-1", "email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
-		Traits:        collectapi.NewOptNilJsonObject(collectapi.JsonObject{"firstName": jx.Raw(`"Robert"`), "plan_tier": jx.Raw(`"gold"`)}),
+		Traits:        collectapi.NewOptNilJSONObject(collectapi.JSONObject{"firstName": jx.Raw(`"Robert"`), "plan_tier": jx.Raw(`"gold"`)}),
 	})
 
 	require.NoError(t, err)
@@ -102,7 +102,7 @@ func TestAnIdentityTokenThatDoesNotVerifyRefusesTheIdentify(t *testing.T) {
 
 	// Kramerica has no Identity secret: no token can verify against one.
 	_, err := env.CollectWithKey(t, fixtures.KramericaCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorId: "dev-x", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, "idsec_never-generated", bob))),
+		VisitorID: "dev-x", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, "idsec_never-generated", bob))),
 	})
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest, "a Workspace with no Identity secret")
 
@@ -115,12 +115,12 @@ func TestAnIdentityTokenThatDoesNotVerifyRefusesTheIdentify(t *testing.T) {
 		"no key":         signed(t, secret, jwt.MapClaims{"exp": hour}),
 		"not a token":    "garbage",
 	} {
-		err := identifyProven(t, env, collectapi.CollectIdentifyInput{VisitorId: "dev-x", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token))})
+		err := identifyProven(t, env, collectapi.CollectIdentifyInput{VisitorID: "dev-x", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token))})
 		testhelper.CollectRefusal(t, err, http.StatusBadRequest, name)
 	}
 
 	err = identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorId:     "dev-x",
+		VisitorID:     "dev-x",
 		Email:         collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, bob))),
 	})
@@ -137,7 +137,7 @@ func TestAStartLinkWithAnIdentityTokenIsTheProvenContacts(t *testing.T) {
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
-		VisitorId:     "dev-link",
+		VisitorID:     "dev-link",
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
 	})
 	require.NoError(t, err)
@@ -155,7 +155,7 @@ func TestAStartLinkWithAnIdentityTokenThatDoesNotVerifyIsRefused(t *testing.T) {
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
-		VisitorId:     "dev-forged",
+		VisitorID:     "dev-forged",
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, "idsec_another", jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()}))),
 	})
 
@@ -173,7 +173,7 @@ func TestAStartLinkWithAnIdentityTokenOfNoContactIsTheVisitors(t *testing.T) {
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
 	_, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{
-		VisitorId:     "dev-stranger",
+		VisitorID:     "dev-stranger",
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, secret, jwt.MapClaims{"email": "stranger@example.com", "exp": time.Now().Add(time.Hour).Unix()}))),
 	})
 	require.NoError(t, err)
@@ -190,8 +190,8 @@ func TestAStartLinkWithAnIdentityTokenOfNoContactIsTheVisitors(t *testing.T) {
 func TestAWorkspaceHasNoIdentitySecretUntilOneIsGeneratedAndRegeneratingReplacesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.KramericaOwnerNewmanEmail)
-	read := siteapi.SiteIdentitySecretGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.KramericaID)}
-	regenerate := siteapi.SiteIdentitySecretRegenerateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.KramericaID)}
+	read := siteapi.SiteIdentitySecretGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.KramericaID)}
+	regenerate := siteapi.SiteIdentitySecretRegenerateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.KramericaID)}
 
 	none, err := owner.SiteIdentitySecretGet(t.Context(), read)
 	require.NoError(t, err)
@@ -218,7 +218,7 @@ func TestAWorkspaceHasNoIdentitySecretUntilOneIsGeneratedAndRegeneratingReplaces
 // The Identity secret is read by owners and admins only.
 func TestTheIdentitySecretIsReadByOwnersAndAdminsOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	params := siteapi.SiteIdentitySecretGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	params := siteapi.SiteIdentitySecretGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
 	owner, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteIdentitySecretGet(t.Context(), params)
 	require.NoError(t, err)

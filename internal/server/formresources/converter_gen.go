@@ -51,8 +51,8 @@ func (c *ConverterImpl) Device(source forms.SiteOnsiteFormDevice) onsiteformdef.
 func (c *ConverterImpl) DisplayRules(source onsiteformdef.Rules) forms.FormDisplayRules {
 	var formsapiFormDisplayRules forms.FormDisplayRules
 	formsapiFormDisplayRules.DelaySeconds = formOptInt(source.DelaySeconds)
-	formsapiFormDisplayRules.UrlInclude = formOptURLRule(c, source.URLInclude)
-	formsapiFormDisplayRules.UrlExclude = formOptURLRule(c, source.URLExclude)
+	formsapiFormDisplayRules.URLInclude = formOptURLRule(c, source.URLInclude)
+	formsapiFormDisplayRules.URLExclude = formOptURLRule(c, source.URLExclude)
 	formsapiFormDisplayRules.Device = formOptDevice(c, source.Device)
 	formsapiFormDisplayRules.Visitor = formOptVisit(c, source.Visitor)
 	formsapiFormDisplayRules.EntryCampaign = formOptCampaign(source.EntryCampaign)
@@ -103,8 +103,8 @@ func (c *ConverterImpl) Proof(source forms.FormProof) altchalibgo.Payload {
 }
 func (c *ConverterImpl) PublishedContent(source onsiteforms.PublicContent) forms.PublishedFormContent {
 	var formsapiPublishedFormContent forms.PublishedFormContent
-	formsapiPublishedFormContent.ID = forms.EntityId(source.ID)
-	formsapiPublishedFormContent.Version = forms.EntityId(source.Version)
+	formsapiPublishedFormContent.ID = forms.EntityID(source.ID)
+	formsapiPublishedFormContent.Version = forms.EntityID(source.Version)
 	formsapiPublishedFormContent.Content = formDocument(source.Content)
 	return formsapiPublishedFormContent
 }
@@ -195,7 +195,7 @@ func (c *ConverterImpl) Submission(source forms.FormSubmitInput) onsiteforms.Sub
 	var onsiteformsSubmission onsiteforms.Submission
 	onsiteformsSubmission.Filling = submittedFilling(source)
 	onsiteformsSubmission.Proof = c.Proof(source.Proof)
-	onsiteformsSubmission.VisitorID = optionalString(source.VisitorId)
+	onsiteformsSubmission.VisitorID = optionalString(source.VisitorID)
 	onsiteformsSubmission.Email = submittedEmail(source.Email)
 	onsiteformsSubmission.ReviewedEmail = submittedEmail(source.ReviewedEmail)
 	onsiteformsSubmission.FirstName = submittedFirstName(source.FirstName)
@@ -215,8 +215,8 @@ func (c *ConverterImpl) formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(so
 }
 func (c *ConverterImpl) onsiteformsPublicFormToFormsapiPublishedForm(source onsiteforms.PublicForm) forms.PublishedForm {
 	var formsapiPublishedForm forms.PublishedForm
-	formsapiPublishedForm.ID = forms.EntityId(source.ID)
-	formsapiPublishedForm.Version = forms.EntityId(source.Version)
+	formsapiPublishedForm.ID = forms.EntityID(source.ID)
+	formsapiPublishedForm.Version = forms.EntityID(source.Version)
 	formsapiPublishedForm.Format = c.Format(source.Format)
 	formsapiPublishedForm.PublishedAt = formTimestamp(source.PublishedAt)
 	formsapiPublishedForm.Audience = c.Audience(source.Audience)

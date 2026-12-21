@@ -15,6 +15,6 @@ func (h *Handlers) SiteContactOptOutsCreate(ctx context.Context, req *siteapi.Co
 	if err != nil {
 		return err
 	}
-	in.ContactID = resources.EntityKey(params.ContactId)
+	in.ContactID = resources.EntityKey(params.ContactID)
 	return h.Unsubscribe.OptOutContact(ctx, workspaceScope(ctx), in)
 }

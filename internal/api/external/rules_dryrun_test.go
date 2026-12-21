@@ -20,8 +20,8 @@ func TestExternalRulesPreviewFiringNeedsOnlyTheReadScopeAndWritesNothing(t *test
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
-	params := externalapi.RulesPreviewFiringParams{RuleId: entityIDString(fixtures.RuleTagClickedID)}
-	body := &externalapi.DryRunRuleInput{EventId: entityIDString(fixtures.EventRuleClickLiamID)}
+	params := externalapi.RulesPreviewFiringParams{RuleID: entityIDString(fixtures.RuleTagClickedID)}
+	body := &externalapi.DryRunRuleInput{EventID: entityIDString(fixtures.EventRuleClickLiamID)}
 
 	res, err := reader.RulesPreviewFiring(ctx, body, params)
 

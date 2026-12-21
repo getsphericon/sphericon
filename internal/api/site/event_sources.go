@@ -20,7 +20,7 @@ func (h *Handlers) SiteEventSourcesList(ctx context.Context, _ siteapi.SiteEvent
 
 // SiteEventSourcesListKeys lists the input's valid Keys.
 func (h *Handlers) SiteEventSourcesListKeys(ctx context.Context, params siteapi.SiteEventSourcesListKeysParams) ([]siteapi.SiteEventSourceKeyResource, error) {
-	rows, err := h.EventSources.Keys(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
+	rows, err := h.EventSources.Keys(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID))
 	if err != nil {
 		return nil, err
 	}
@@ -29,16 +29,16 @@ func (h *Handlers) SiteEventSourcesListKeys(ctx context.Context, params siteapi.
 
 // SiteEventSourcesRevokeKeys revokes all the input's Keys; the input stays.
 func (h *Handlers) SiteEventSourcesRevokeKeys(ctx context.Context, params siteapi.SiteEventSourcesRevokeKeysParams) error {
-	return h.EventSources.RevokeKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
+	return h.EventSources.RevokeKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID))
 }
 
 // SiteEventSourcesRetireKey retires one Key of the input.
 func (h *Handlers) SiteEventSourcesRetireKey(ctx context.Context, params siteapi.SiteEventSourcesRetireKeyParams) error {
-	return h.EventSources.RetireKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId), resources.EntityKey(params.KeyId))
+	return h.EventSources.RetireKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID), resources.EntityKey(params.KeyID))
 }
 
 func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.SiteEventSourcesIssueKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
-	issued, err := h.EventSources.ReissueKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputId))
+	issued, err := h.EventSources.ReissueKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID))
 	if err != nil {
 		return nil, err
 	}

@@ -19,7 +19,7 @@ import (
 func listSegments(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 	t.Helper()
 	list, err := c.SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		PageSize:    siteapi.NewOptInt32(100),
 		Archived:    siteapi.NewOptBool(archived),
 	})
@@ -29,12 +29,12 @@ func listSegments(t *testing.T, c *siteapi.Client, archived bool) []int64 {
 
 func archiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {
 	// test writes: archiving the Segment is the operation under test: every caller asserts its result, its audit entry or its effect on the Broadcasts that name it
-	return c.SiteSegmentsArchive(context.Background(), siteapi.SiteSegmentsArchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(id)})
+	return c.SiteSegmentsArchive(context.Background(), siteapi.SiteSegmentsArchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(id)})
 }
 
 func unarchiveSegment(c *siteapi.Client, id int64) (*siteapi.SiteSegmentResource, error) {
 	// test writes: restoring the Segment is the operation under test: every caller asserts its result, its audit entry or its refusal
-	return c.SiteSegmentsUnarchive(context.Background(), siteapi.SiteSegmentsUnarchiveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(id)})
+	return c.SiteSegmentsUnarchive(context.Background(), siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(id)})
 }
 
 // A draft is not Live use (ADR 0099, ADR 0100): a Segment only a draft Broadcast names is
@@ -49,11 +49,11 @@ func TestSiteSegmentOnlyADraftNamesIsArchivedAndTheDraftIsNotScheduled(t *testin
 	assert.False(t, archived.ArchivedAt.IsNull())
 
 	_, err = c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastProSegmentID)))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastProSegmentID)})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastProSegmentID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, fixtures.SegmentProPlanName)
 
-	draft, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastProSegmentID)})
+	draft, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastProSegmentID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateDraft, draft.SendState)
 }
@@ -65,11 +65,11 @@ func TestSiteArchivedSegmentIsReadOnlyUntilUnarchived(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	rename := func() (*siteapi.SiteSegmentResource, error) {
 		return c.SiteSegmentsUpdate(t.Context(), &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed")},
-			siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentArchivedID)})
+			siteapi.SiteSegmentsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentArchivedID)})
 	}
 
 	_, refused := rename()
-	kept, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentArchivedID)})
+	kept, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentArchivedID)})
 	require.NoError(t, err)
 	_, err = unarchiveSegment(c, fixtures.SegmentArchivedID)
 	require.NoError(t, err)
@@ -92,7 +92,7 @@ func TestSiteSegmentOfAScheduledBroadcastIsArchived(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, archived.ArchivedAt.IsNull())
 
-	b, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastScheduledRenewalID)})
+	b, err := c.SiteBroadcastsGet(t.Context(), siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastScheduledRenewalID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, b.SendState)
 	assert.Equal(t, idStr(fixtures.SegmentRenewalAudienceID), b.Segment.Value.ID)
@@ -119,7 +119,7 @@ func TestSiteSegmentArchiveAndRestore(t *testing.T) {
 	assert.Contains(t, shown, int64(fixtures.SegmentArchivedID))
 	assert.NotContains(t, shown, int64(fixtures.SegmentActiveID))
 
-	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(id)})
+	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(id)})
 	require.NoError(t, err, "an archived segment can still be opened")
 
 	failed, err := env.DB.Scoped(fixtures.AcmeID).Broadcast().Get(ctx, fixtures.BroadcastFailedID)
@@ -139,13 +139,13 @@ func TestSiteSentBroadcastStillNamesItsArchivedSegment(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	broadcast, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: idStr(fixtures.BroadcastArchivedID)})
+	broadcast, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastArchivedID)})
 	require.NoError(t, err)
 	segment, ok := broadcast.Segment.Get()
 	require.True(t, ok)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.SegmentArchivedID), segment.ID)
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.SegmentArchivedID), segment.ID)
 
-	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: segment.ID})
+	seg, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: segment.ID})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.SegmentArchivedName, seg.Name)
 }
@@ -158,7 +158,7 @@ func TestSiteSegmentNameIsFreeAfterArchive(t *testing.T) {
 	_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name:      fixtures.SegmentArchivedName,
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 }
 

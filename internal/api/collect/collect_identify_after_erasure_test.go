@@ -31,7 +31,7 @@ func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erasedContactID
 
 	// test writes: the Identify is the operation under test: it creates the Contact for the returning address
 	_, err := env.CollectWithKey(t, fixtures.ErasedReturnCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "returning-visitor",
+		VisitorID: "returning-visitor",
 		Email:     collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
 	})
 	require.NoError(t, err)

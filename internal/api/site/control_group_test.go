@@ -20,7 +20,7 @@ import (
 
 func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupResource {
 	t.Helper()
-	got, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	got, err := c.SiteWorkspacesGetControlGroup(t.Context(), siteapi.SiteWorkspacesGetControlGroupParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return got
 }
@@ -29,12 +29,12 @@ func controlGroup(t *testing.T, c *siteapi.Client) *siteapi.SiteControlGroupReso
 func updateControlGroup(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateControlGroupInput) (*siteapi.SiteControlGroupResource, error) {
 	t.Helper()
 	// test writes: the Control group update is the operation under test: every caller asserts the periods it opens, its refusal or that it changes nothing
-	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	return c.SiteWorkspacesUpdateControlGroup(t.Context(), &in, siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 func controlGroupReport(t *testing.T, c *siteapi.Client) []siteapi.ControlGroupPeriodReport {
 	t.Helper()
-	got, err := c.SiteWorkspacesGetControlGroupReport(t.Context(), siteapi.SiteWorkspacesGetControlGroupReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	got, err := c.SiteWorkspacesGetControlGroupReport(t.Context(), siteapi.SiteWorkspacesGetControlGroupReportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return got.Periods
 }

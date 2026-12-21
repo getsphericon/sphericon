@@ -248,8 +248,8 @@ func encodeSiteAutomationsCreateRequest(
 	return nil
 }
 
-func encodeSiteAutomationsPreviewHttpStepRequest(
-	req *DryRunHttpStepInput,
+func encodeSiteAutomationsPreviewHTTPStepRequest(
+	req *DryRunHTTPStepInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1136,6 +1136,76 @@ func encodeSiteRulesUpdateRequest(
 	return nil
 }
 
+func encodeSiteSMSBroadcastsCreateRequest(
+	req *SiteCreateSMSBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSMSBroadcastsTestSendRequest(
+	req *SiteTestSendSMSBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSMSBroadcastsUpdateRequest(
+	req *SiteUpdateSMSBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSMSConsentsConfirmRequest(
+	req *ConsentEvidence,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteSMSPreviewRenderRequest(
+	req *SitePreviewSMSInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteSecondFactorConfirmEnrollmentRequest(
 	req *SiteSecondFactorConfirmInput,
 	r *http.Request,
@@ -1292,76 +1362,6 @@ func encodeSiteSendingWindowForecastsCreateRequest(
 
 func encodeSiteSignupSurveyCreateRequest(
 	req *SiteSignupSurveyInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSmsBroadcastsCreateRequest(
-	req *SiteCreateSmsBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSmsBroadcastsTestSendRequest(
-	req *SiteTestSendSmsBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSmsBroadcastsUpdateRequest(
-	req *SiteUpdateSmsBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSmsConsentsConfirmRequest(
-	req *ConsentEvidence,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSiteSmsPreviewRenderRequest(
-	req *SitePreviewSmsInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

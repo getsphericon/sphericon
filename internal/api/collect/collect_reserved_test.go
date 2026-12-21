@@ -17,9 +17,9 @@ func TestCollectRefusesReservedActions(t *testing.T) {
 
 	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{
-			{VisitorId: "v-1", Action: "page_view"},
-			{VisitorId: "v-1", Action: systemevent.EmailOpened},
-			{VisitorId: "v-1", Action: systemevent.TelegramBound},
+			{VisitorID: "v-1", Action: "page_view"},
+			{VisitorID: "v-1", Action: systemevent.EmailOpened},
+			{VisitorID: "v-1", Action: systemevent.TelegramBound},
 		},
 	})
 	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
@@ -35,7 +35,7 @@ func TestCollectRefusesSMSActions(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{{VisitorId: "v-1", Action: systemevent.SmsReceived}},
+		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: systemevent.SmsReceived}},
 	})
 	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "reserved")

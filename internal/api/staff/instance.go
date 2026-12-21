@@ -84,7 +84,7 @@ func (h *Handlers) StaffInstanceAcknowledgeNotice(ctx context.Context) error {
 
 // StaffInstancePreviewTelemetryReport is the Telemetry report exactly as the Instance would send
 // it now, whether or not sending is on: the body of the same builder the daily send uses.
-func (h *Handlers) StaffInstancePreviewTelemetryReport(ctx context.Context) (staffapi.JsonObject, error) {
+func (h *Handlers) StaffInstancePreviewTelemetryReport(ctx context.Context) (staffapi.JSONObject, error) {
 	report, err := h.instance.TelemetryReport(ctx)
 	if err != nil {
 		return nil, err
@@ -93,7 +93,7 @@ func (h *Handlers) StaffInstancePreviewTelemetryReport(ctx context.Context) (sta
 	if err != nil {
 		return nil, err
 	}
-	var fields staffapi.JsonObject
+	var fields staffapi.JSONObject
 	if err := json.Unmarshal(body, &fields); err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func (h *Handlers) StaffInstanceGetActivityDestination(ctx context.Context) (*st
 
 // StaffInstanceSetActivityDestination selects the Workspace receiving new Instance activity.
 func (h *Handlers) StaffInstanceSetActivityDestination(ctx context.Context, req *staffapi.StaffActivityDestinationInput) error {
-	id := resources.EntityKey(req.WorkspaceId)
+	id := resources.EntityKey(req.WorkspaceID)
 	return h.instance.SetActivityDestination(ctx, auth.StaffSession(ctx), &id)
 }
 

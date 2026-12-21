@@ -233,50 +233,6 @@ linters:
     staticcheck:
       checks:
         - all
-      # The default initialisms without API and HTTP: ogen and ent spell ApiKeyAuth, ApiToken and
-      # HttpStep, and the interfaces we implement and the contract names follow them. Every other
-      # initialism (ID, URL, JSON ...) is still checked.
-      initialisms:
-        - ACL
-        - ASCII
-        - CPU
-        - CSS
-        - DNS
-        - EOF
-        - GUID
-        - HTML
-        - HTTPS
-        - ID
-        - IP
-        - JSON
-        - QPS
-        - RAM
-        - RPC
-        - SLA
-        - SMTP
-        - SQL
-        - SSH
-        - TCP
-        - TLS
-        - TTL
-        - UDP
-        - UI
-        - GID
-        - UID
-        - UUID
-        - URI
-        - URL
-        - UTF8
-        - VM
-        - XML
-        - XMPP
-        - XSRF
-        - XSS
-        - SIP
-        - RTP
-        - AMQP
-        - DB
-        - TS
     govet:
       enable-all: true
       disable:

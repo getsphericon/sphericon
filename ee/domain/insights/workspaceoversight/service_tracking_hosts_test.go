@@ -98,7 +98,7 @@ func TestAHostEnteringTheVerifiedStatesIsListedWithItsWorkspace(t *testing.T) {
 		{host: fixtures.TrackingDomainAcmeHost, state: serviceapi.ServiceTrackingHostStateDNSVerified},
 	}, hostChangesOf(entries, fixtures.TrackingDomainAcmeHost, fixtures.TrackingDomainClaimHost), "a pending claim of another Workspace is not listed")
 	acme, _ := lo.Find(entries, func(e serviceapi.ServiceTrackingHostChange) bool { return e.Host == fixtures.TrackingDomainAcmeHost })
-	assert.Equal(t, testhelper.EID[serviceapi.EntityId](fixtures.AcmeID), acme.WorkspaceId)
+	assert.Equal(t, testhelper.EID[serviceapi.EntityID](fixtures.AcmeID), acme.WorkspaceID)
 }
 
 func TestReplayingAHostFeedCursorReturnsTheSameEntries(t *testing.T) {

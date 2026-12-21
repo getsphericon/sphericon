@@ -27,7 +27,7 @@ func TestFormRequestsFromAnAddressThatSpentItsCollectBudgetAreRefused(t *testing
 		anotherAddr = "203.0.113.71"
 	)
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{CollectIP: limit}))
-	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
 	version := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, form)
 	require.NotEmpty(t, version)
 	const filling = "spent-address-filling"
@@ -58,7 +58,7 @@ func TestFormRequestsFromAnAddressThatSpentItsCollectBudgetAreRefused(t *testing
 func TestAFormSubmitUnderAWorkspaceThatSpentItsCollectBudgetIsRefused(t *testing.T) {
 	const limit = 2
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{Collect: limit}))
-	form := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
 	version := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, form)
 	require.NotEmpty(t, version)
 	answers := displayedFormAnswers("", "spent-workspace@example.com")
@@ -75,7 +75,7 @@ func TestAFormSubmitUnderAWorkspaceThatSpentItsCollectBudgetIsRefused(t *testing
 	refused := rateLimitAnswerOf(t, refusedResponse)
 	assert.Equal(t, collect, refused)
 
-	guide := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormBrightpathGuideID)
+	guide := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormBrightpathGuideID)
 	guideVersion := displayedFormVersion(t, env, fixtures.BrightpathCollectKey, guide)
 	require.NotEmpty(t, guideVersion)
 	// test writes: another Workspace's submit, which its own budget accepts

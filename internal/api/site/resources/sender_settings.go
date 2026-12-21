@@ -18,8 +18,8 @@ func editableSenderSettings(c Converter, view integrations.View, canManage bool)
 		generic := c.GenericConfigToResource(*config.Generic)
 		return siteapi.NewOptEditableSenderSettings(siteapi.EditableSenderSettings{Config: siteapi.EditableSenderConfig{
 			OneOf: siteapi.NewEditableGenericSenderSettingsEditableSenderConfigSum(siteapi.EditableGenericSenderSettings{
-				Kind: siteapi.EditableGenericSenderSettingsKindGeneric, ProviderId: generic.ProviderId,
-				ConnectionId: generic.ConnectionId, Channel: generic.Channel, Values: generic.Values,
+				Kind: siteapi.EditableGenericSenderSettingsKindGeneric, ProviderID: generic.ProviderID,
+				ConnectionID: generic.ConnectionID, Channel: generic.Channel, Values: generic.Values,
 			}),
 		}})
 	}
@@ -40,7 +40,7 @@ func senderAttachmentSettings(c Converter, view integrations.View, canManage boo
 	case config.Generic != nil:
 		generic := config.Generic
 		settings = siteapi.NewGenericAttachmentSettingsSenderAttachmentSettingsSum(siteapi.GenericAttachmentSettings{
-			Kind: siteapi.GenericAttachmentSettingsKindGeneric, ProviderId: string(generic.ProviderID), Channel: c.IntegrationChannelToResource(generic.Channel),
+			Kind: siteapi.GenericAttachmentSettingsKindGeneric, ProviderID: string(generic.ProviderID), Channel: c.IntegrationChannelToResource(generic.Channel),
 			Values: siteapi.SiteSenderValues(generic.Values),
 		})
 	default:

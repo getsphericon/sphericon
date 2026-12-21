@@ -24,7 +24,7 @@ func consentStatementItem(items []siteapi.SiteAttentionItem) (siteapi.SiteAttent
 func TestAMissingConsentStatementNeedsAttentionUntilItIsStated(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
-	id := testhelper.EID[siteapi.EntityId](fixtures.PostlessID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.PostlessID)
 
 	item, ok := consentStatementItem(attentionOf(t, owner, id))
 	require.True(t, ok, "the statement is required and not given")
@@ -45,21 +45,21 @@ func TestNoConsentStatementItemWhereNothingIsAsked(t *testing.T) {
 	t.Run("self-hosted Instance", func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
 
-		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.PostlessID)))
+		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.PostlessID)))
 
 		assert.False(t, ok)
 	})
 	t.Run("confirmed opt-in", func(t *testing.T) {
 		env := testhelper.Setup(t)
 
-		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID)))
+		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)))
 
 		assert.False(t, ok)
 	})
 	t.Run("no email Integration", func(t *testing.T) {
 		env := testhelper.Setup(t)
 
-		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.PostlessSmsOwnerEmail), testhelper.EID[siteapi.EntityId](fixtures.PostlessSmsID)))
+		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.PostlessSmsOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.PostlessSmsID)))
 
 		assert.False(t, ok)
 	})

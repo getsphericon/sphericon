@@ -20,57 +20,57 @@ func TestSiteAutomationsListFiltersByNameAndStateAndSorts(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.DuffID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.DuffID)
 	draft := idStr(fixtures.AutomationDuffDraftID)
 	active := idStr(fixtures.AutomationDuffActiveID)
 	inactive := idStr(fixtures.AutomationDuffInactiveID)
 
 	// list reads the page the filter keeps; total is how many Automations it keeps.
-	list := func(params siteapi.SiteAutomationsListParams, total int32) []siteapi.EntityId {
+	list := func(params siteapi.SiteAutomationsListParams, total int32) []siteapi.EntityID {
 		t.Helper()
-		params.WorkspaceId = workspaceID
+		params.WorkspaceID = workspaceID
 		params.Search = siteapi.NewOptString("LIST PROBE")
 		res, err := c.SiteAutomationsList(ctx, params)
 		require.NoError(t, err)
 		page := res
-		ids := lo.Map(page.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID })
+		ids := lo.Map(page.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityID { return a.ID })
 		assert.Equal(t, total, page.TotalItems, "the total counts what the filter keeps")
 		return ids
 	}
 
-	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{}, 3),
+	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{}, 3),
 		"the name filter ignores case, and the last changed comes first")
-	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
+	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
 		Sort:      siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortUpdatedAt),
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
 	}, 3))
-	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{
+	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{
 		Sort: siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortUpdatedAt),
 	}, 3), "by the last change the default is the newest first")
-	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{
+	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{
 		Sort: siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortCreatedAt),
 	}, 3), "by creation the default is the newest first")
-	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
+	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
 		Sort:      siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortCreatedAt),
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
 	}, 3))
-	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
+	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
 	}, 3))
-	assert.Equal(t, []siteapi.EntityId{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
+	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteAutomationsListParams{
 		Sort: siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortName),
 	}, 3), "by name the default is A to Z")
-	assert.Equal(t, []siteapi.EntityId{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{
+	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteAutomationsListParams{
 		Sort:      siteapi.NewOptSiteAutomationsSort(siteapi.SiteAutomationsSortName),
 		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionDesc),
 	}, 3))
 
-	for state, want := range map[siteapi.SiteAutomationState]siteapi.EntityId{
+	for state, want := range map[siteapi.SiteAutomationState]siteapi.EntityID{
 		siteapi.SiteAutomationStateDraft:    draft,
 		siteapi.SiteAutomationStateActive:   active,
 		siteapi.SiteAutomationStateInactive: inactive,
 	} {
-		assert.Equal(t, []siteapi.EntityId{want}, list(siteapi.SiteAutomationsListParams{
+		assert.Equal(t, []siteapi.EntityID{want}, list(siteapi.SiteAutomationsListParams{
 			State: []siteapi.SiteAutomationState{state},
 		}, 1), state)
 	}
@@ -83,18 +83,18 @@ func TestSiteAutomationsListOrdersByTheLastChange(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.DuffID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.DuffID)
 	draft := idStr(fixtures.AutomationDuffDraftID)
 
-	order := func(sort siteapi.SiteAutomationsSort) []siteapi.EntityId {
+	order := func(sort siteapi.SiteAutomationsSort) []siteapi.EntityID {
 		t.Helper()
 		res, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{
-			WorkspaceId: workspaceID,
+			WorkspaceID: workspaceID,
 			Search:      siteapi.NewOptString("LIST PROBE"),
 			Sort:        siteapi.NewOptSiteAutomationsSort(sort),
 		})
 		require.NoError(t, err)
-		return lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID })
+		return lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityID { return a.ID })
 	}
 	before := order(siteapi.SiteAutomationsSortUpdatedAt)
 	require.Equal(t, draft, before[2], "the oldest change is last")
@@ -109,7 +109,7 @@ func TestSiteAutomationsListOrdersByTheLastChange(t *testing.T) {
 
 	_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Name: siteapi.NewOptName("List probe alpha, edited"),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: draft})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: draft})
 	require.NoError(t, err)
 
 	assert.Equal(t, draft, order(siteapi.SiteAutomationsSortUpdatedAt)[0], "the edited one is on top")
@@ -124,23 +124,23 @@ func TestSiteAutomationsListOrdersByTheLastChange(t *testing.T) {
 func TestSiteAutomationsListKeepsThoseThatSendEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	sendersOf := func(actor string, workspaceID int64) []siteapi.EntityId {
+	sendersOf := func(actor string, workspaceID int64) []siteapi.EntityID {
 		t.Helper()
 		res, err := env.SiteActor(t, actor).SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), SendsEmail: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), SendsEmail: siteapi.NewOptBool(true), PageSize: siteapi.NewOptInt32(100),
 		})
 		require.NoError(t, err)
-		return lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID })
+		return lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityID { return a.ID })
 	}
 
 	meridian := sendersOf(fixtures.MeridianOwnerMonaEmail, fixtures.MeridianID)
 	vantage := sendersOf(fixtures.VantageOwnerVeraEmail, fixtures.VantageID)
 
-	assert.Subset(t, meridian, []siteapi.EntityId{idStr(fixtures.AutomationMeridianWelcomeID), idStr(fixtures.AutomationMeridianInactiveID)})
+	assert.Subset(t, meridian, []siteapi.EntityID{idStr(fixtures.AutomationMeridianWelcomeID), idStr(fixtures.AutomationMeridianInactiveID)})
 	for _, left := range []int64{fixtures.AutomationMeridianDraftOnlyID, fixtures.AutomationMeridianNoEmailID, fixtures.AutomationMeridianArchivedID, fixtures.AutomationMeridianEmptyID} {
 		assert.NotContains(t, meridian, idStr(left))
 	}
-	assert.Equal(t, []siteapi.EntityId{idStr(fixtures.AutomationVantageSplitEmailID)}, vantage, "the email step in a Split's path counts, a wait alone does not")
+	assert.Equal(t, []siteapi.EntityID{idStr(fixtures.AutomationVantageSplitEmailID)}, vantage, "the email step in a Split's path counts, a wait alone does not")
 }
 
 // The list counts each row's Enrollments (ADR 0209): the active ones now, those that began in the
@@ -150,12 +150,12 @@ func TestSiteAutomationsListCountsTheEnrollmentsOfEachRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.DuffID)
-	countsOf := func(archived bool) map[siteapi.EntityId]siteapi.SiteAutomationResource {
+	ws := testhelper.EID[siteapi.EntityID](fixtures.DuffID)
+	countsOf := func(archived bool) map[siteapi.EntityID]siteapi.SiteAutomationResource {
 		t.Helper()
-		res, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceId: ws, Archived: siteapi.NewOptBool(archived), PageSize: siteapi.NewOptInt32(100)})
+		res, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceID: ws, Archived: siteapi.NewOptBool(archived), PageSize: siteapi.NewOptInt32(100)})
 		require.NoError(t, err)
-		return lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityId, siteapi.SiteAutomationResource) {
+		return lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityID, siteapi.SiteAutomationResource) {
 			return a.ID, a
 		})
 	}
@@ -183,12 +183,12 @@ func TestSiteAutomationsListGivesTheHoldReasonOfAnActiveAutomationThatCannotSend
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.MeridianID)
-	holdOf := func(archived bool) map[siteapi.EntityId]siteapi.NilHoldReason {
+	ws := testhelper.EID[siteapi.EntityID](fixtures.MeridianID)
+	holdOf := func(archived bool) map[siteapi.EntityID]siteapi.NilHoldReason {
 		t.Helper()
-		res, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceId: ws, Archived: siteapi.NewOptBool(archived), PageSize: siteapi.NewOptInt32(100)})
+		res, err := c.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceID: ws, Archived: siteapi.NewOptBool(archived), PageSize: siteapi.NewOptInt32(100)})
 		require.NoError(t, err)
-		return lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityId, siteapi.NilHoldReason) {
+		return lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityID, siteapi.NilHoldReason) {
 			return a.ID, a.HoldReason
 		})
 	}
@@ -203,10 +203,10 @@ func TestSiteAutomationsListGivesTheHoldReasonOfAnActiveAutomationThatCannotSend
 	assert.True(t, holdOf(true)[idStr(fixtures.AutomationMeridianArchivedID)].Null, "an archived Automation sends nothing")
 
 	items := attentionOf(t, c, ws)
-	attention := lo.FilterMap(items, func(i siteapi.SiteAttentionItem, _ int) (siteapi.EntityId, bool) {
+	attention := lo.FilterMap(items, func(i siteapi.SiteAttentionItem, _ int) (siteapi.EntityID, bool) {
 		return testhelper.AttentionSubjectOf(i.Subject.Value).ID, i.Kind == siteapi.AttentionKindAutomationCannotSend
 	})
-	listed := lo.Filter(lo.Keys(kept), func(id siteapi.EntityId, _ int) bool { return !kept[id].Null })
+	listed := lo.Filter(lo.Keys(kept), func(id siteapi.EntityID, _ int) bool { return !kept[id].Null })
 	assert.ElementsMatch(t, attention, listed, "the rows with a hold reason are the Automations Needs attention lists")
 	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindAutomationCannotSend, fixtures.AutomationMeridianStoppedID)
 	require.True(t, ok)
@@ -219,12 +219,12 @@ func TestSiteAutomationsListFilteredByActiveKeepsAnAutomationThatCannotSend(t *t
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
 	res, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MeridianID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MeridianID),
 		State:       []siteapi.SiteAutomationState{siteapi.SiteAutomationStateActive},
 	})
 	require.NoError(t, err)
 
-	assert.Contains(t, lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityId { return a.ID }), idStr(fixtures.AutomationMeridianStoppedID))
+	assert.Contains(t, lo.Map(res.Items, func(a siteapi.SiteAutomationResource, _ int) siteapi.EntityID { return a.ID }), idStr(fixtures.AutomationMeridianStoppedID))
 }
 
 // An Automation never published has no live version to hold a send, so its row has no hold reason.
@@ -233,11 +233,11 @@ func TestSiteAutomationsListGivesNoHoldReasonToAnAutomationNeverPublished(t *tes
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
 
 	res, err := c.SiteAutomationsList(t.Context(), siteapi.SiteAutomationsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DuffID), Search: siteapi.NewOptString("LIST PROBE"),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DuffID), Search: siteapi.NewOptString("LIST PROBE"),
 		State: []siteapi.SiteAutomationState{siteapi.SiteAutomationStateDraft},
 	})
 	require.NoError(t, err)
 
-	holds := lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityId, bool) { return a.ID, a.HoldReason.Null })
-	assert.Equal(t, map[siteapi.EntityId]bool{idStr(fixtures.AutomationDuffDraftID): true}, holds)
+	holds := lo.SliceToMap(res.Items, func(a siteapi.SiteAutomationResource) (siteapi.EntityID, bool) { return a.ID, a.HoldReason.Null })
+	assert.Equal(t, map[siteapi.EntityID]bool{idStr(fixtures.AutomationDuffDraftID): true}, holds)
 }

@@ -26,7 +26,7 @@ func (h *Handlers) SiteCustomFieldsList(ctx context.Context, _ siteapi.SiteCusto
 
 // SiteCustomFieldsGet returns one Custom field of the Workspace; an unknown id is a 404.
 func (h *Handlers) SiteCustomFieldsGet(ctx context.Context, params siteapi.SiteCustomFieldsGetParams) (*siteapi.SiteCustomFieldResource, error) {
-	field, err := h.Contacts.CustomField(ctx, workspaceScope(ctx), resources.EntityKey(params.CustomFieldId))
+	field, err := h.Contacts.CustomField(ctx, workspaceScope(ctx), resources.EntityKey(params.CustomFieldID))
 	if err != nil {
 		return nil, err
 	}
@@ -36,7 +36,7 @@ func (h *Handlers) SiteCustomFieldsGet(ctx context.Context, params siteapi.SiteC
 // SiteCustomFieldsUpdate renames a Custom field or changes its type through the Custom field
 // retyping use case (owners and admins: the operation's Permission).
 func (h *Handlers) SiteCustomFieldsUpdate(ctx context.Context, req *siteapi.SiteUpdateCustomFieldInput, params siteapi.SiteCustomFieldsUpdateParams) (*siteapi.SiteCustomFieldResource, error) {
-	field, err := h.CustomFieldRetyping.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.CustomFieldId), inputs.CustomFieldUpdate(req))
+	field, err := h.CustomFieldRetyping.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.CustomFieldID), inputs.CustomFieldUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (h *Handlers) SiteCustomFieldsUpdate(ctx context.Context, req *siteapi.Site
 // SiteCustomFieldsUnreadCount counts the Contacts whose stored value for a Custom field a candidate
 // type does not read: what the retype screen shows under the type select (ADR 0247).
 func (h *Handlers) SiteCustomFieldsUnreadCount(ctx context.Context, params siteapi.SiteCustomFieldsUnreadCountParams) (*siteapi.CustomFieldUnreadCount, error) {
-	count, err := h.Contacts.UnreadCount(ctx, workspaceScope(ctx), resources.EntityKey(params.CustomFieldId), inputs.CustomFieldType(params.Type))
+	count, err := h.Contacts.UnreadCount(ctx, workspaceScope(ctx), resources.EntityKey(params.CustomFieldID), inputs.CustomFieldType(params.Type))
 	if err != nil {
 		return nil, err
 	}

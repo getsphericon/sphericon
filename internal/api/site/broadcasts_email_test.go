@@ -19,7 +19,7 @@ import (
 // emailRead reads the email Broadcast id of Acme through email's endpoint.
 func emailRead(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteEmailBroadcastResource, error) {
 	t.Helper()
-	return c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
+	return c.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: idStr(id)})
 }
 
 // A draft made through email's create is read and saved through email's endpoints, its content
@@ -33,12 +33,12 @@ func TestSiteEmailBroadcastIsCreatedReadAndSavedThroughItsOwnEndpoints(t *testin
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:      "Spring",
 		Content:   testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{Subject: siteapi.NewOptString("Hello"), Doc: hiddenEmailDocument(t)}),
-		SegmentId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme()})
+		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	saved, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
 		in.Content.Subject = "Hello again"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme(), BroadcastId: created.ID})
+	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: acme(), BroadcastID: created.ID})
 	require.NoError(t, err)
 	read, err := emailRead(t, c, testhelper.Key(created.ID))
 	require.NoError(t, err)
@@ -81,12 +81,12 @@ func TestSiteEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	created, err := c.SiteEmailBroadcastsCreate(t.Context(), &siteapi.SiteCreateEmailBroadcastInput{Name: "Spring"},
-		siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: acme()})
+		siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: acme()})
 
 	require.NoError(t, err)
 	kit := getBrandKit(t, c, acme())
 	assert.Equal(t, siteapi.SiteEmailBroadcastContent{Channel: siteapi.SiteEmailBroadcastContentChannelEmail, Style: testhelper.SiteKitStyle(kit)}, created.Content)
-	assert.True(t, created.SegmentId.Null, "the audience is chosen later (ADR 0202)")
+	assert.True(t, created.SegmentID.Null, "the audience is chosen later (ADR 0202)")
 }
 
 // A Broadcast of another Channel is not found through email's endpoints: Acme's SMS draft and its
@@ -98,12 +98,12 @@ func TestSiteEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	body := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
 	save := func(id int64) error {
-		_, err := c.SiteEmailBroadcastsUpdate(ctx, body, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
+		_, err := c.SiteEmailBroadcastsUpdate(ctx, body, siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: acme(), BroadcastID: idStr(id)})
 		return err
 	}
 	testSend := func(id int64) error {
 		_, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
-			siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: acme(), BroadcastId: idStr(id)})
+			siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: acme(), BroadcastID: idStr(id)})
 		return err
 	}
 
@@ -120,7 +120,7 @@ func TestSiteEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) { testhelper.SiteRefusal(t, tc.call(), http.StatusNotFound) })
 	}
-	sms, err := c.SiteSmsBroadcastsGet(ctx, siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: acme(), BroadcastId: idStr(fixtures.BroadcastSmsDraftID)})
+	sms, err := c.SiteSMSBroadcastsGet(ctx, siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsDraftID)})
 	require.NoError(t, err)
 	assert.Equal(t, "Hello", sms.Content.Text, "the SMS draft is left as it was")
 	mails := env.CustomerMail.Messages()

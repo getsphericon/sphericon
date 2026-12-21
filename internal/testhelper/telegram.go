@@ -20,16 +20,16 @@ import (
 // SaveTelegramToken saves a bot token on the Connection the sender sends through, as an Owner does to
 // recover a bot or to rotate its token. A bot is one account of the whole Instance, so the token
 // replaces the one of the sender's own account and never opens a second one.
-func SaveTelegramToken(t *testing.T, c *siteapi.Client, workspace, sender siteapi.EntityId, token string) (*siteapi.ConnectionResource, error) {
+func SaveTelegramToken(t *testing.T, c *siteapi.Client, workspace, sender siteapi.EntityID, token string) (*siteapi.ConnectionResource, error) {
 	t.Helper()
-	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: workspace, IntegrationId: sender})
+	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: sender})
 	require.NoError(t, err)
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	// test writes: the sender uses the newly saved credentials.
 	return c.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
 		Name: siteapi.Name(row.Name), Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"token": token}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: workspace, ConnectionId: cfg.ConnectionId.Value})
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: cfg.ConnectionID.Value})
 }
 
 // TelegramBot is a fixture Telegram Integration and its bot, as the fake Bot API
@@ -239,7 +239,7 @@ func (env *TestEnv) fixtureTelegram(t *testing.T, owner string, workspace, integ
 func (env *TestEnv) fixtureIntegration(t *testing.T, owner string, workspace, id int64) *siteapi.SiteIntegrationResource {
 	t.Helper()
 	row, err := env.SiteActor(t, owner).SiteIntegrationsGet(t.Context(),
-		siteapi.SiteIntegrationsGetParams{WorkspaceId: EID[siteapi.EntityId](workspace), IntegrationId: EID[siteapi.EntityId](id)})
+		siteapi.SiteIntegrationsGetParams{WorkspaceID: EID[siteapi.EntityID](workspace), IntegrationID: EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	return row
 }
@@ -267,11 +267,11 @@ func (env *TestEnv) BindTelegram(t *testing.T, bot TelegramBot, contactID, userI
 // issued through the fixture token of that Workspace that has exactly the scope contacts:write.
 func (env *TestEnv) BindTelegramIn(t *testing.T, workspaceID int64, bot TelegramBot, contactID, userID, updateID int64) {
 	t.Helper()
-	botID := externalapi.EntityId(bot.Integration.ID)
+	botID := externalapi.EntityID(bot.Integration.ID)
 	// test writes: the helper is the start link issue of the binding that callers assert
 	link, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite)).TelegramStartLinksIssue(t.Context(),
-		&externalapi.IssueTelegramStartLinkInput{IntegrationId: externalapi.NewOptNilEntityId(botID)},
-		externalapi.TelegramStartLinksIssueParams{ContactId: EID[externalapi.EntityId](contactID)})
+		&externalapi.IssueTelegramStartLinkInput{IntegrationID: externalapi.NewOptNilEntityID(botID)},
+		externalapi.TelegramStartLinksIssueParams{ContactID: EID[externalapi.EntityID](contactID)})
 	require.NoError(t, err)
 	env.StartTelegram(t, bot, updateID, userID, link.URL)
 }

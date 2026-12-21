@@ -21,7 +21,7 @@ import (
 // archiving work on a Broadcast of every Channel alike.
 
 // channelDrafts are one draft of Acme on each Channel, ready to go out.
-var channelDrafts = []externalapi.EntityId{entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastSmsDraftID)}
+var channelDrafts = []externalapi.EntityID{entityIDString(fixtures.BroadcastDraftID), entityIDString(fixtures.BroadcastTelegramDraftID), entityIDString(fixtures.BroadcastSmsDraftID)}
 
 func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -29,7 +29,7 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 
 	listed, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	inList := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
+	inList := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityID { return b.ID })
 
 	seen := make([]externalapi.BroadcastChannel, 0, len(channelDrafts))
 	for _, id := range channelDrafts {
@@ -60,32 +60,32 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 	c := env.ExternalScoped(t, append(authorScopes, apitokens.ScopeBroadcastsSend)...)
 
 	for _, id := range channelDrafts {
-		read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastId: id})
+		read, err := c.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastID: id})
 		require.NoError(t, err, "read %d", id)
-		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
-			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(read.Response.Revision)), BroadcastId: id})
+		targeted, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentAllContactsAcmeID)},
+			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(read.Response.Revision)), BroadcastID: id})
 		require.NoError(t, err, "segment %d", id)
 		assert.Equal(t, entityIDString(fixtures.SegmentAllContactsAcmeID), targeted.Response.Segment.Value.ID, "broadcast %d", id)
 
-		review, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{BroadcastId: id})
+		review, err := c.BroadcastsReview(ctx, externalapi.BroadcastsReviewParams{BroadcastID: id})
 		require.NoError(t, err, "review %d", id)
 
 		scheduled, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{
 			Schedule: testhelper.ExternalMoment(time.Now().Add(24 * time.Hour)),
-		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Revision)), BroadcastId: id})
+		}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(review.Revision)), BroadcastID: id})
 		require.NoError(t, err, "schedule %d", id)
 		assert.Equal(t, externalapi.BroadcastSendStateScheduled, scheduled.Response.SendState, "broadcast %d", id)
 		assert.True(t, scheduled.Response.Recipients.Set, "schedule of %d counts its recipients", id)
 
-		unscheduled, err := c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{BroadcastId: id})
+		unscheduled, err := c.BroadcastsUnschedule(ctx, externalapi.BroadcastsUnscheduleParams{BroadcastID: id})
 		require.NoError(t, err, "unschedule %d", id)
 		assert.Equal(t, externalapi.BroadcastSendStateDraft, unscheduled.Response.SendState, "broadcast %d", id)
 
-		archived, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{BroadcastId: id})
+		archived, err := c.BroadcastsArchive(ctx, externalapi.BroadcastsArchiveParams{BroadcastID: id})
 		require.NoError(t, err, "archive %d", id)
 		assert.False(t, archived.Response.ArchivedAt.IsNull(), "broadcast %d is archived", id)
 
-		restored, err := c.BroadcastsUnarchive(ctx, externalapi.BroadcastsUnarchiveParams{BroadcastId: id})
+		restored, err := c.BroadcastsUnarchive(ctx, externalapi.BroadcastsUnarchiveParams{BroadcastID: id})
 		require.NoError(t, err, "unarchive %d", id)
 		assert.True(t, restored.Response.ArchivedAt.IsNull(), "broadcast %d is kept again", id)
 		assert.Equal(t, externalapi.BroadcastSendStateDraft, restored.Response.SendState, "broadcast %d keeps its status", id)
@@ -94,20 +94,20 @@ func TestExternalSharedOperationsWorkOnEveryChannel(t *testing.T) {
 
 // readResource is the JSON fields of the Broadcast as its Channel's own address reads it, with its
 // content (ADR 0330).
-func readResource(t *testing.T, c *externalapi.Client, channel externalapi.BroadcastChannel, id externalapi.EntityId) map[string]json.RawMessage {
+func readResource(t *testing.T, c *externalapi.Client, channel externalapi.BroadcastChannel, id externalapi.EntityID) map[string]json.RawMessage {
 	t.Helper()
 	switch channel {
 	case externalapi.BroadcastChannelSMS:
-		read, err := c.SmsBroadcastsGet(t.Context(), externalapi.SmsBroadcastsGetParams{BroadcastId: id})
+		read, err := c.SMSBroadcastsGet(t.Context(), externalapi.SMSBroadcastsGetParams{BroadcastID: id})
 		require.NoError(t, err)
 		return testhelper.JSONFields(t, &read.Response)
 	case externalapi.BroadcastChannelTelegram:
-		read, err := c.TelegramBroadcastsGet(t.Context(), externalapi.TelegramBroadcastsGetParams{BroadcastId: id})
+		read, err := c.TelegramBroadcastsGet(t.Context(), externalapi.TelegramBroadcastsGetParams{BroadcastID: id})
 		require.NoError(t, err)
 		return testhelper.JSONFields(t, &read.Response)
 	case externalapi.BroadcastChannelEmail:
 	}
-	read, err := c.EmailBroadcastsGet(t.Context(), externalapi.EmailBroadcastsGetParams{BroadcastId: id})
+	read, err := c.EmailBroadcastsGet(t.Context(), externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 	require.NoError(t, err)
 	return testhelper.JSONFields(t, &read.Response)
 }
@@ -121,7 +121,7 @@ func TestExternalBroadcastListNamesTheAudience(t *testing.T) {
 
 	listed, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	byID := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityId { return b.ID })
+	byID := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityID { return b.ID })
 	targeted, ok := byID[entityIDString(fixtures.BroadcastProSegmentID)]
 	require.True(t, ok, "the Pro segment draft is listed")
 

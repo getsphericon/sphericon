@@ -22,13 +22,13 @@ func ruleReviewAndPublishRefusals(t *testing.T, env *testhelper.TestEnv, id int6
 	t.Helper()
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	ruleID := testhelper.EID[siteapi.EntityId](id)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	ruleID := testhelper.EID[siteapi.EntityID](id)
 
-	_, reviewed := c.SiteRulesReview(ctx, siteapi.SiteRulesReviewParams{WorkspaceId: workspaceID, RuleId: ruleID})
+	_, reviewed := c.SiteRulesReview(ctx, siteapi.SiteRulesReviewParams{WorkspaceID: workspaceID, RuleID: ruleID})
 	// test writes: the Rule publish is the operation under test: both callers assert its refusal and the review's
 	_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
-		siteapi.SiteRulesPublishParams{WorkspaceId: workspaceID, RuleId: ruleID})
+		siteapi.SiteRulesPublishParams{WorkspaceID: workspaceID, RuleID: ruleID})
 
 	fields := func(err error) []string {
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)

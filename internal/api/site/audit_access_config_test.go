@@ -22,25 +22,25 @@ func TestAccessAndConfigEntitiesAreAuditedWithoutSecrets(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: "audited.example.com"},
-		siteapi.SiteSendingDomainsCreateParams{WorkspaceId: workspaceID})
+		siteapi.SiteSendingDomainsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
 	_, err = c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Name:   siteapi.NewOptName("Audited SMTP"),
 		Config: smtpInputAt(t, c, workspaceID, "smtp", "smtp.example.com", "integration-pass-9"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
 	hook, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://user:pw-9@example.com/audited?token=url-secret-7#frag"},
-		siteapi.SiteWebhooksCreateParams{WorkspaceId: workspaceID})
+		siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	hookResp := hook
 
-	token, err := c.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: "audited", Scopes: []siteapi.ApiTokenScope{siteapi.ApiTokenScopeContactsRead}},
-		siteapi.SiteTokensCreateParams{WorkspaceId: workspaceID})
+	token, err := c.SiteTokensCreate(ctx, &siteapi.SiteCreateTokenInput{Name: "audited", Scopes: []siteapi.APITokenScope{siteapi.APITokenScopeContactsRead}},
+		siteapi.SiteTokensCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	tokenResp := token
 
@@ -80,7 +80,7 @@ func TestWorkspaceSettingsChangeIsAudited(t *testing.T) {
 
 	_, err := c.SiteWorkspacesUpdate(t.Context(),
 		&siteapi.SiteUpdateWorkspaceInput{Name: "Acme Renamed", PostalAddress: siteapi.NewOptNilPostalAddressInput(siteapi.PostalAddressInput{Country: siteapi.NewOptString("IS"), Line1: siteapi.NewOptString("1 Main St")})},
-		siteapi.SiteWorkspacesUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -100,7 +100,7 @@ func TestApiTokenRevocationIsAudited(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	err := c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TokenId: testhelper.EID[siteapi.EntityId](fixtures.ProductionTokenID)})
+	err := c.SiteTokensDelete(ctx, siteapi.SiteTokensDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TokenID: testhelper.EID[siteapi.EntityID](fixtures.ProductionTokenID)})
 	require.NoError(t, err)
 
 	updates := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {

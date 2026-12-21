@@ -34,7 +34,7 @@ func subjectsOf(fs *mailbox) []string {
 // Mailgun relay, through /api.
 func editGreeting(t *testing.T, c *externalapi.Client) {
 	t.Helper()
-	read, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID)})
+	read, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationJobsGreetingID)})
 	require.NoError(t, err)
 	// test writes: the draft edit through /api with only the read and write scopes is the operation under test of its one caller: it must change nothing that sends
 	_, err = c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
@@ -42,9 +42,9 @@ func editGreeting(t *testing.T, c *externalapi.Client) {
 		Steps: testhelper.ExternalPathEdit(externalapi.EmailStepInput{
 			Subject:       "Hijacked",
 			Doc:           testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hijacked")),
-			IntegrationId: externalapi.NewOptNilEntityId(testhelper.EID[externalapi.EntityId](fixtures.IntegrationAcmeMailgunID)),
+			IntegrationID: externalapi.NewOptNilEntityID(testhelper.EID[externalapi.EntityID](fixtures.IntegrationAcmeMailgunID)),
 		}),
-	}, externalapi.AutomationsUpdateParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationJobsGreetingID), IfMatch: read.ETag})
+	}, externalapi.AutomationsUpdateParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationJobsGreetingID), IfMatch: read.ETag})
 	require.NoError(t, err)
 }
 
@@ -90,7 +90,7 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 
 	publisher := env.ExternalScoped(t, apitokens.ScopeAutomationsPublish)
 	// test writes: publishing with automations:publish is the operation under test: the next Enrollment must follow the new version while the in-flight one stays on its own
-	_, err := publisher.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: testhelper.EID[externalapi.EntityId](fixtures.AutomationJeGreetingDraftedID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.AutomationJeGreetingDraftedID))))})
+	_, err := publisher.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: testhelper.EID[externalapi.EntityID](fixtures.AutomationJeGreetingDraftedID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(testhelper.EID[externalapi.EntityID](fixtures.AutomationJeGreetingDraftedID))))})
 	require.NoError(t, err)
 
 	// test writes: the new trigger Event after the publish is the entry under test: Bob enrolls on the new version

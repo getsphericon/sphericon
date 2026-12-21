@@ -215,7 +215,7 @@ func TestAWriteUnderACredentialIsAttributedToItsNameInTheAuditLog(t *testing.T) 
 	assert.Equal(t, staffeeapi.StaffAuditActorKindService, shown.Actor.Kind)
 	assert.Equal(t, fixtures.ServiceCredentialPrimaryName, shown.Actor.Name.Value)
 
-	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	res, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	customerPage := res
 	attributed := lo.Filter(customerPage.Items, func(e siteapi.AuditEntryResource, _ int) bool { return e.Target.Name.Value == "attributed-tag" })

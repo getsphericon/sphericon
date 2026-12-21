@@ -24,14 +24,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setupChecklist(t *testing.T, email string, workspaceID siteapi.EntityId) *siteapi.SiteSetupProgress {
+func setupChecklist(t *testing.T, email string, workspaceID siteapi.EntityID) *siteapi.SiteSetupProgress {
 	t.Helper()
 	return readSetupChecklist(t, testhelper.Setup(t).SiteActor(t, email), workspaceID)
 }
 
-func readSetupChecklist(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.SiteSetupProgress {
+func readSetupChecklist(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) *siteapi.SiteSetupProgress {
 	t.Helper()
-	out, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: workspaceID})
+	out, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	return out
 }
@@ -39,9 +39,9 @@ func readSetupChecklist(t *testing.T, c *siteapi.Client, workspaceID siteapi.Ent
 func TestSiteSetupChecklistRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.SiteAnonymous(t).SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := env.SiteAnonymous(t).SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.Error(t, err)
-	err = env.SiteAnonymous(t).SiteSetupChecklistDismiss(t.Context(), siteapi.SiteSetupChecklistDismissParams{WorkspaceId: acme()})
+	err = env.SiteAnonymous(t).SiteSetupChecklistDismiss(t.Context(), siteapi.SiteSetupChecklistDismissParams{WorkspaceID: acme()})
 	require.Error(t, err)
 }
 
@@ -49,9 +49,9 @@ func TestSiteSetupChecklistHidesAForeignWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID)})
+	_, err := c.SiteSetupChecklistGet(t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteSetupChecklistDismiss(t.Context(), siteapi.SiteSetupChecklistDismissParams{WorkspaceId: idStr(fixtures.GlobexID)})
+	err = c.SiteSetupChecklistDismiss(t.Context(), siteapi.SiteSetupChecklistDismissParams{WorkspaceID: idStr(fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -60,7 +60,7 @@ func TestSiteSetupChecklistDismissalBelongsToTheMember(t *testing.T) {
 	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	workspaceID := idStr(fixtures.InitechID)
-	params := siteapi.SiteSetupChecklistDismissParams{WorkspaceId: workspaceID}
+	params := siteapi.SiteSetupChecklistDismissParams{WorkspaceID: workspaceID}
 
 	before := readSetupChecklist(t, member, workspaceID)
 	require.False(t, before.Dismissed)
@@ -104,7 +104,7 @@ func TestSiteSetupChecklistStaysIncompleteWithUnverifiedEmailAndAPhoneOnlyContac
 
 	before := read()
 	beforeSender := readinessOf(t, before, idStr(fixtures.IntegrationGlobexID))
-	assert.Equal(t, siteapi.SiteSetupSenderStatusPendingDns, beforeSender.Status)
+	assert.Equal(t, siteapi.SiteSetupSenderStatusPendingDNS, beforeSender.Status)
 	assert.False(t, beforeSender.RouteReady)
 	assert.Equal(t, siteapi.HoldReasonUnverifiedDomain, beforeSender.RouteHold.Value)
 	assert.False(t, beforeSender.TransactionalReady)
@@ -112,7 +112,7 @@ func TestSiteSetupChecklistStaysIncompleteWithUnverifiedEmailAndAPhoneOnlyContac
 
 	_, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{
 		Phone: siteapi.NewOptString("+14155550123"),
-	}, siteapi.SiteContactsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteContactsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
 	after := read()
@@ -121,14 +121,14 @@ func TestSiteSetupChecklistStaysIncompleteWithUnverifiedEmailAndAPhoneOnlyContac
 }
 
 func TestSiteSetupChecklistIncludesATelegramBot(t *testing.T) {
-	got := setupChecklist(t, fixtures.SabreOwnerSueEmail, testhelper.EID[siteapi.EntityId](fixtures.SabreID))
+	got := setupChecklist(t, fixtures.SabreOwnerSueEmail, testhelper.EID[siteapi.EntityID](fixtures.SabreID))
 
 	sender := readinessOf(t, got, idStr(fixtures.IntegrationSabreTelegramID))
 	assert.Equal(t, siteapi.IntegrationChannelTelegram, sender.Channel)
 }
 
 func TestSiteSetupChecklistIgnoresTestInboxesAndArchivedIntegrations(t *testing.T) {
-	got := setupChecklist(t, fixtures.HollowOwnerEmail, testhelper.EID[siteapi.EntityId](fixtures.HollowID))
+	got := setupChecklist(t, fixtures.HollowOwnerEmail, testhelper.EID[siteapi.EntityID](fixtures.HollowID))
 
 	assert.Empty(t, got.Senders)
 	assert.True(t, got.CompletedAt.Null)
@@ -154,7 +154,7 @@ func TestSiteSetupChecklistCompletesOnTransactionalAcceptance(t *testing.T) {
 		t.Helper()
 		// test writes: the send is the operation whose acceptance completes the checklist once
 		result, err := send.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-			TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateWithVariablesID),
+			TemplateID:  testhelper.EID[externalapi.EntityID](fixtures.TemplateWithVariablesID),
 			Destination: "first@example.com",
 		}, externalapi.EmailsSendParams{IdempotencyKey: externalapi.NewOptString(key)})
 		require.NoError(t, err)
@@ -173,20 +173,20 @@ func TestSiteSetupChecklistCompletesOnTransactionalAcceptance(t *testing.T) {
 	assert.Equal(t, completed, checklist.CompletedAt)
 
 	domain, err := owner.SiteSendingDomainsVerify(t.Context(), siteapi.SiteSendingDomainsVerifyParams{
-		WorkspaceId: acme(), SendingDomainId: idStr(fixtures.SendingDomainCodebasicsID),
+		WorkspaceID: acme(), SendingDomainID: idStr(fixtures.SendingDomainCodebasicsID),
 	})
 	require.NoError(t, err)
 	assert.False(t, domain.Verified, "the sender lost verification")
 	checklist = readSetupChecklist(t, owner, acme())
 	assert.Equal(t, completed, checklist.CompletedAt)
 	readiness := readinessOf(t, checklist, idStr(fixtures.IntegrationAcmeDefaultID))
-	assert.Equal(t, siteapi.SiteSetupSenderStatusPendingDns, readiness.Status)
+	assert.Equal(t, siteapi.SiteSetupSenderStatusPendingDNS, readiness.Status)
 	assert.False(t, readiness.TransactionalReady)
 	_, found := testhelper.AttentionItemAbout(attentionOf(t, owner, acme()), siteapi.AttentionKindSendingDomainVerificationLost, fixtures.SendingDomainCodebasicsID)
 	assert.True(t, found, "a broken route is reported in Needs attention")
 }
 
-func readinessOf(t *testing.T, checklist *siteapi.SiteSetupProgress, id siteapi.EntityId) siteapi.SiteSetupSender {
+func readinessOf(t *testing.T, checklist *siteapi.SiteSetupProgress, id siteapi.EntityID) siteapi.SiteSetupSender {
 	t.Helper()
 	for _, sender := range checklist.Senders {
 		if sender.ID == id {
@@ -202,13 +202,13 @@ func TestSiteSetupChecklistStaysCompleteAfterDeliveryBounce(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	draft := idStr(fixtures.BroadcastDraftOnPostmarkID)
-	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: acme(), BroadcastId: draft}
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: draft}
 	broadcast, err := owner.SiteEmailBroadcastsGet(ctx, params)
 	require.NoError(t, err)
 	// test writes: the fixture already uses the Postmark sender. Its accepted send completes setup.
 	_, err = owner.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{
 		Revision: broadcast.Revision,
-	}, siteapi.SiteBroadcastsSendParams{WorkspaceId: acme(), BroadcastId: draft})
+	}, siteapi.SiteBroadcastsSendParams{WorkspaceID: acme(), BroadcastID: draft})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
 	completed := readSetupChecklist(t, owner, acme()).CompletedAt
@@ -236,13 +236,13 @@ func TestSiteSetupChecklistCompletesOnTelegramBroadcastAcceptance(t *testing.T) 
 	workspace := idStr(fixtures.LacunaID)
 	draft := idStr(fixtures.BroadcastLacunaTelegramHelloID)
 	before, err := owner.SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{
-		WorkspaceId: workspace, BroadcastId: draft,
+		WorkspaceID: workspace, BroadcastID: draft,
 	})
 	require.NoError(t, err)
 
 	_, err = owner.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{
 		Revision: before.Revision,
-	}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, BroadcastId: draft})
+	}, siteapi.SiteBroadcastsSendParams{WorkspaceID: workspace, BroadcastID: draft})
 	require.NoError(t, err)
 	queued := readSetupChecklist(t, owner, workspace)
 	assert.True(t, queued.CompletedAt.Null, "queued Broadcasts do not complete setup")
@@ -250,7 +250,7 @@ func TestSiteSetupChecklistCompletesOnTelegramBroadcastAcceptance(t *testing.T) 
 	env.DeliverQueuedBroadcasts(t)
 
 	sent, err := owner.SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{
-		WorkspaceId: workspace, BroadcastId: draft,
+		WorkspaceID: workspace, BroadcastID: draft,
 	})
 	require.NoError(t, err)
 	require.EqualValues(t, 4, sent.Stats.SentCount)
@@ -294,7 +294,7 @@ func TestSiteSetupChecklistIgnoresARefusedTransactionalSend(t *testing.T) {
 	send := env.ExternalScoped(t, apitokens.ScopeEmailsSend)
 	// test writes: a send the provider refuses leaves the checklist incomplete
 	_, err := send.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateWithVariablesID),
+		TemplateID:  testhelper.EID[externalapi.EntityID](fixtures.TemplateWithVariablesID),
 		Destination: "first@example.com",
 	}, externalapi.EmailsSendParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)

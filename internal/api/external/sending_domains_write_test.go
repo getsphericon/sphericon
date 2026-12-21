@@ -149,11 +149,11 @@ func TestExternalSendingDomainsSayWhenTheDMARCRecordWasFound(t *testing.T) {
 	assert.False(t, freshReady)
 }
 
-func listedSendingDomainIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityId {
+func listedSendingDomainIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityID {
 	t.Helper()
 	list, err := c.SendingDomainsList(t.Context(), externalapi.SendingDomainsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	ids := make([]externalapi.EntityId, len(list.Items))
+	ids := make([]externalapi.EntityID, len(list.Items))
 	for i := range list.Items {
 		ids[i] = list.Items[i].ID
 	}

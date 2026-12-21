@@ -20,7 +20,7 @@ import (
 func TestATokenWithoutTheScopeOfItsOperationAnswers403(t *testing.T) {
 	env := testhelper.Setup(t)
 	var got answer
-	reader := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsRead), capture(&got))
+	reader := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeContactsRead), extCapture(&got))
 
 	// test writes: the call is the request the token scope refuses
 	_, err := reader.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
@@ -38,11 +38,11 @@ func TestATokenWithoutTheScopeOfItsOperationAnswers403(t *testing.T) {
 func TestATokenWithoutEveryScopeOfItsOperationAnswers403NamingThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	var got answer
-	bare := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead), capture(&got))
+	bare := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead), extCapture(&got))
 
 	// test writes: the call is the request the token scope refuses
-	_, err := bare.AutomationsPreviewHttpStep(t.Context(), &externalapi.DryRunHttpStepInput{
-		Body: `{}`, ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID),
+	_, err := bare.AutomationsPreviewHTTPStep(t.Context(), &externalapi.DryRunHTTPStepInput{
+		Body: `{}`, ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactAliceID),
 	})
 
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
@@ -61,7 +61,7 @@ func TestAnUnusableTokenAnswers401WhateverItsScopes(t *testing.T) {
 		"expired":      credentials.APIToken.Value(fixtures.ExpiredTokenPrefix, fixtures.ExpiredTokenSecret),
 	} {
 		var got answer
-		c := env.ExternalVia(t, bearer, capture(&got))
+		c := env.ExternalVia(t, bearer, extCapture(&got))
 
 		_, err := c.ContactsList(t.Context(), externalapi.ContactsListParams{})
 

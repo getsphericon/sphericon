@@ -56,8 +56,6 @@ type Converter interface {
 	RuleURLMatch(source onsiteformdef.URLMatch) formsapi.SiteOnsiteFormURLMatch
 	// goverter:enum:transform value
 	Audience(source onsiteforms.PublicAudience) formsapi.FormPublicAudience
-	// goverter:map URLInclude UrlInclude
-	// goverter:map URLExclude UrlExclude
 	DisplayRules(source onsiteformdef.Rules) formsapi.FormDisplayRules
 	PublishedContent(source onsiteforms.PublicContent) formsapi.PublishedFormContent
 	PreviewContent(source onsiteforms.PreviewContent) formsapi.FormPreviewContent
@@ -72,7 +70,7 @@ type Converter interface {
 }
 
 func submittedFilling(source formsapi.FormSubmitInput) onsiteforms.Filling {
-	return onsiteforms.Filling{ID: convert.Key(source.ID), Version: convert.Key(source.Version), FillingID: source.SubmissionId}
+	return onsiteforms.Filling{ID: convert.Key(source.ID), Version: convert.Key(source.Version), FillingID: source.SubmissionID}
 }
 
 func submittedEmail(source formsapi.OptEmailAddress) string { return string(source.Or("")) }

@@ -59,12 +59,12 @@ func TestComplaintSampleInANewWorkspace(t *testing.T) {
 	// test writes: create the endpoint whose restricted sample must reach the receiver.
 	endpoint, err := w.site.SiteWebhooksCreate(t.Context(), &siteapi.CreateWebhookInput{
 		URL: hook.URL, EventTypes: []siteapi.WebhookEventSelectionInput{selection},
-	}, siteapi.SiteWebhooksCreateParams{WorkspaceId: w.workspaceID})
+	}, siteapi.SiteWebhooksCreateParams{WorkspaceID: w.workspaceID})
 	require.NoError(t, err)
 	hook.Secret = endpoint.Secret
 	// test writes: the delivery of the selected sample is the behavior under test.
 	result, err := w.site.SiteWebhooksTest(t.Context(), &siteapi.TestWebhookInput{EventType: selection},
-		siteapi.SiteWebhooksTestParams{WorkspaceId: w.workspaceID, WebhookId: endpoint.ID})
+		siteapi.SiteWebhooksTestParams{WorkspaceID: w.workspaceID, WebhookID: endpoint.ID})
 	require.NoError(t, err)
 	require.True(t, result.Delivered)
 	call := hook.Wait()
@@ -77,7 +77,7 @@ func TestComplaintSampleInANewWorkspace(t *testing.T) {
 	assert.Equal(t, systemevent.EmailComplained, payload.Type)
 
 	history, err := w.site.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: w.workspaceID, Action: siteapi.NewOptString(systemevent.EmailComplained),
+		WorkspaceID: w.workspaceID, Action: siteapi.NewOptString(systemevent.EmailComplained),
 	})
 	require.NoError(t, err)
 	assert.Empty(t, history.Items)

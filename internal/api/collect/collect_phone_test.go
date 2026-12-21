@@ -28,9 +28,9 @@ func TestCollectIdentifyWithALocalPhoneResolvesTheContactStoredInE164(t *testing
 	}
 	// ContactTexter's phone, +14155550810, written as a US local number.
 	identify(collectapi.CollectIdentifyInput{
-		VisitorId: "dev-phone-2",
+		VisitorID: "dev-phone-2",
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("(415) 555-0810")),
-		Traits:    collectapi.NewOptNilJsonObject(collectapi.JsonObject{"country": jx.Raw(`"US"`)}),
+		Traits:    collectapi.NewOptNilJSONObject(collectapi.JSONObject{"country": jx.Raw(`"US"`)}),
 	})
 
 	withNumber, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.PhoneContains("5550810")).IDs(ctx)
@@ -50,7 +50,7 @@ func TestCollectIdentifyReadsALocalPhoneWithTheCountryOfTheContactItFindsAndGive
 	ctx := t.Context()
 
 	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "dev-noah",
+		VisitorID: "dev-noah",
 		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactNoahEmail),
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("030 1234567")),
 	})
@@ -66,7 +66,7 @@ func TestCollectIdentifyRefusesALocalPhoneWithoutACountry(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: "dev-local",
+		VisitorID: "dev-local",
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("415 555 0107")),
 	})
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)

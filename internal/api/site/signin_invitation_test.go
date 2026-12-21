@@ -27,10 +27,10 @@ func inviteAdminToAcme(t *testing.T, env *testhelper.TestEnv, email string) stri
 	// test writes: the invitation is the operation under test: every caller asserts that an address of any case or form accepts it
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(email)}, Role: siteapi.SiteInvitableRoleAdmin},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	created := res.Invitations[0]
-	return created.InviteUrl[strings.LastIndex(created.InviteUrl, "/")+1:]
+	return created.InviteURL[strings.LastIndex(created.InviteURL, "/")+1:]
 }
 
 // signInToAcceptHolding is the round trip of a person who follows an Invitation link and chooses the

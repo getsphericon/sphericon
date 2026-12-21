@@ -3,6 +3,7 @@
 package siteapi
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 
@@ -11,6 +12,7 @@ import (
 	"github.com/ogen-go/ogen/conv"
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/ogen-go/ogen/uri"
+	"github.com/ogen-go/ogen/validate"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -22,6 +24,31 @@ func encodeSiteAgentConnectionsDeleteResponse(response *SiteAgentConnectionsDele
 }
 
 func encodeSiteAgentConnectionsListResponse(response []SiteAgentConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -39,6 +66,14 @@ func encodeSiteAgentConnectionsListResponse(response []SiteAgentConnectionResour
 }
 
 func encodeSiteAnalyticsClicksByLinkResponse(response *SiteAnalyticsClicksByLink, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -52,6 +87,14 @@ func encodeSiteAnalyticsClicksByLinkResponse(response *SiteAnalyticsClicksByLink
 }
 
 func encodeSiteAnalyticsDeliverabilityResponse(response *SiteAnalyticsDeliverabilityReport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -65,6 +108,14 @@ func encodeSiteAnalyticsDeliverabilityResponse(response *SiteAnalyticsDeliverabi
 }
 
 func encodeSiteAnalyticsEmailReportResponse(response *SiteAnalyticsEmailReport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -78,6 +129,14 @@ func encodeSiteAnalyticsEmailReportResponse(response *SiteAnalyticsEmailReport, 
 }
 
 func encodeSiteAnalyticsEventsResponse(response *SiteAnalyticsEvents, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -91,6 +150,14 @@ func encodeSiteAnalyticsEventsResponse(response *SiteAnalyticsEvents, w http.Res
 }
 
 func encodeSiteAnalyticsNewPeopleResponse(response *SiteNewPeopleReport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -104,6 +171,14 @@ func encodeSiteAnalyticsNewPeopleResponse(response *SiteNewPeopleReport, w http.
 }
 
 func encodeSiteAnalyticsOpensByHourResponse(response *SiteAnalyticsOpensByHour, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -117,6 +192,14 @@ func encodeSiteAnalyticsOpensByHourResponse(response *SiteAnalyticsOpensByHour, 
 }
 
 func encodeSiteAnalyticsOverviewResponse(response *SiteAnalyticsOverview, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -130,6 +213,14 @@ func encodeSiteAnalyticsOverviewResponse(response *SiteAnalyticsOverview, w http
 }
 
 func encodeSiteAnalyticsRecentActivityResponse(response *SiteRecentActivity, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -143,6 +234,14 @@ func encodeSiteAnalyticsRecentActivityResponse(response *SiteRecentActivity, w h
 }
 
 func encodeSiteAnalyticsRevenueResponse(response *SiteAnalyticsRevenue, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -155,7 +254,15 @@ func encodeSiteAnalyticsRevenueResponse(response *SiteAnalyticsRevenue, w http.R
 	return nil
 }
 
-func encodeSiteAnalyticsSmsReportResponse(response *SiteAnalyticsSmsReport, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAnalyticsSMSReportResponse(response *SiteAnalyticsSMSReport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -169,6 +276,14 @@ func encodeSiteAnalyticsSmsReportResponse(response *SiteAnalyticsSmsReport, w ht
 }
 
 func encodeSiteAnalyticsSubscribedPeopleResponse(response *SiteAnalyticsSubscribedPeople, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -182,6 +297,14 @@ func encodeSiteAnalyticsSubscribedPeopleResponse(response *SiteAnalyticsSubscrib
 }
 
 func encodeSiteAnalyticsTelegramReportResponse(response *SiteAnalyticsTelegramReport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -195,6 +318,14 @@ func encodeSiteAnalyticsTelegramReportResponse(response *SiteAnalyticsTelegramRe
 }
 
 func encodeSiteAttentionGetResponse(response *SiteAttentionList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -240,6 +371,14 @@ func encodeSiteAuditExportResponse(response *SiteAuditExportOKHeaders, w http.Re
 }
 
 func encodeSiteAuditFacetsResponse(response *SiteAuditFacets, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -253,6 +392,14 @@ func encodeSiteAuditFacetsResponse(response *SiteAuditFacets, w http.ResponseWri
 }
 
 func encodeSiteAuditGetRetentionResponse(response *SiteAuditRetention, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -266,6 +413,14 @@ func encodeSiteAuditGetRetentionResponse(response *SiteAuditRetention, w http.Re
 }
 
 func encodeSiteAuditListResponse(response *AuditEntryList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -279,6 +434,14 @@ func encodeSiteAuditListResponse(response *AuditEntryList, w http.ResponseWriter
 }
 
 func encodeSiteAuditSetRetentionResponse(response *SiteAuditRetention, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -324,6 +487,14 @@ func encodeSiteAuthEmailChangeReversalsCreateResponse(response *SiteAuthEmailCha
 }
 
 func encodeSiteAuthEmailVerificationsCreateResponse(response *SiteVerifyEmailResultHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -401,6 +572,14 @@ func encodeSiteAuthPendingSignUpDeclineResponse(response *SiteAuthPendingSignUpD
 }
 
 func encodeSiteAuthPendingSignUpGetResponse(response *SitePendingSignup, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -414,6 +593,14 @@ func encodeSiteAuthPendingSignUpGetResponse(response *SitePendingSignup, w http.
 }
 
 func encodeSiteAuthSessionCreateResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -470,6 +657,14 @@ func encodeSiteAuthSessionDeleteResponse(response *SiteAuthSessionDeleteNoConten
 }
 
 func encodeSiteAuthSessionPasskeyChallengeCreateResponse(response *SitePasskeyLoginBegunHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -500,6 +695,14 @@ func encodeSiteAuthSessionPasskeyChallengeCreateResponse(response *SitePasskeyLo
 }
 
 func encodeSiteAuthSessionPasskeyCreateResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -533,6 +736,14 @@ func encodeSiteAuthSessionPasskeyCreateResponse(response *SiteLoginResultHeaders
 }
 
 func encodeSiteAuthSessionSecondFactorCreateResponse(response *SiteLoginResultHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -639,6 +850,14 @@ func encodeSiteAuthSignInProviderCallbackResponse(response *SiteAuthSignInProvid
 }
 
 func encodeSiteAuthSignInProvidersListResponse(response *SiteSigninProviders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -698,6 +917,14 @@ func encodeSiteAuthVerificationEmailsCreateResponse(response *SiteVerificationRe
 }
 
 func encodeSiteAutomationEnrollmentTargetsGetResponse(response *SavedEnrollmentTarget, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -711,6 +938,14 @@ func encodeSiteAutomationEnrollmentTargetsGetResponse(response *SavedEnrollmentT
 }
 
 func encodeSiteAutomationEnrollmentTargetsListResponse(response *SiteAutomationEnrollmentTargetsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -724,6 +959,14 @@ func encodeSiteAutomationEnrollmentTargetsListResponse(response *SiteAutomationE
 }
 
 func encodeSiteAutomationPathPreviewsPreviewResponse(response *PathPreviewResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -737,6 +980,14 @@ func encodeSiteAutomationPathPreviewsPreviewResponse(response *PathPreviewResult
 }
 
 func encodeSiteAutomationReportsGetResponse(response *AutomationReport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -750,6 +1001,14 @@ func encodeSiteAutomationReportsGetResponse(response *AutomationReport, w http.R
 }
 
 func encodeSiteAutomationsArchiveResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -776,6 +1035,14 @@ func encodeSiteAutomationsCheckUnknownPathResponse(response *BranchUnknownPathRe
 }
 
 func encodeSiteAutomationsCreateResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -789,6 +1056,14 @@ func encodeSiteAutomationsCreateResponse(response *SiteAutomationResource, w htt
 }
 
 func encodeSiteAutomationsDeactivateResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -802,6 +1077,14 @@ func encodeSiteAutomationsDeactivateResponse(response *SiteAutomationResource, w
 }
 
 func encodeSiteAutomationsGetResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -815,6 +1098,14 @@ func encodeSiteAutomationsGetResponse(response *SiteAutomationResource, w http.R
 }
 
 func encodeSiteAutomationsListResponse(response *SiteAutomationsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -827,7 +1118,15 @@ func encodeSiteAutomationsListResponse(response *SiteAutomationsListOK, w http.R
 	return nil
 }
 
-func encodeSiteAutomationsPreviewHttpStepResponse(response *DryRunHttpStepResult, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAutomationsPreviewHTTPStepResponse(response *DryRunHTTPStepResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -841,6 +1140,14 @@ func encodeSiteAutomationsPreviewHttpStepResponse(response *DryRunHttpStepResult
 }
 
 func encodeSiteAutomationsPublishResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -854,6 +1161,14 @@ func encodeSiteAutomationsPublishResponse(response *SiteAutomationResource, w ht
 }
 
 func encodeSiteAutomationsRevertResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -867,6 +1182,14 @@ func encodeSiteAutomationsRevertResponse(response *SiteAutomationResource, w htt
 }
 
 func encodeSiteAutomationsReviewResponse(response *SiteAutomationDraftReview, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -880,6 +1203,14 @@ func encodeSiteAutomationsReviewResponse(response *SiteAutomationDraftReview, w 
 }
 
 func encodeSiteAutomationsUnarchiveResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -893,6 +1224,14 @@ func encodeSiteAutomationsUnarchiveResponse(response *SiteAutomationResource, w 
 }
 
 func encodeSiteAutomationsUpdateResponse(response *SiteAutomationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -906,6 +1245,14 @@ func encodeSiteAutomationsUpdateResponse(response *SiteAutomationResource, w htt
 }
 
 func encodeSiteBrandKitGetResponse(response *BrandKitResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -919,6 +1266,31 @@ func encodeSiteBrandKitGetResponse(response *BrandKitResource, w http.ResponseWr
 }
 
 func encodeSiteBrandKitRecreateStarterTemplatesResponse(response []SiteEmailTemplateResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -936,6 +1308,14 @@ func encodeSiteBrandKitRecreateStarterTemplatesResponse(response []SiteEmailTemp
 }
 
 func encodeSiteBrandKitSaveResponse(response *BrandKitResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -949,6 +1329,14 @@ func encodeSiteBrandKitSaveResponse(response *BrandKitResource, w http.ResponseW
 }
 
 func encodeSiteBroadcastLinksListResponse(response *SiteBroadcastLinkClicksList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -962,6 +1350,14 @@ func encodeSiteBroadcastLinksListResponse(response *SiteBroadcastLinkClicksList,
 }
 
 func encodeSiteBroadcastsArchiveResponse(response *SiteBroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -975,6 +1371,14 @@ func encodeSiteBroadcastsArchiveResponse(response *SiteBroadcastSummary, w http.
 }
 
 func encodeSiteBroadcastsCancelResponse(response *SiteBroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -988,6 +1392,14 @@ func encodeSiteBroadcastsCancelResponse(response *SiteBroadcastSummary, w http.R
 }
 
 func encodeSiteBroadcastsContinueResponse(response *SiteBroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1001,6 +1413,14 @@ func encodeSiteBroadcastsContinueResponse(response *SiteBroadcastSummary, w http
 }
 
 func encodeSiteBroadcastsGetResponse(response *SiteBroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1014,6 +1434,14 @@ func encodeSiteBroadcastsGetResponse(response *SiteBroadcastSummary, w http.Resp
 }
 
 func encodeSiteBroadcastsListResponse(response *SiteBroadcastsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1027,6 +1455,14 @@ func encodeSiteBroadcastsListResponse(response *SiteBroadcastsListOK, w http.Res
 }
 
 func encodeSiteBroadcastsReviewResponse(response *BroadcastReview, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1040,6 +1476,14 @@ func encodeSiteBroadcastsReviewResponse(response *BroadcastReview, w http.Respon
 }
 
 func encodeSiteBroadcastsScheduleResponse(response *SiteBroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1053,6 +1497,14 @@ func encodeSiteBroadcastsScheduleResponse(response *SiteBroadcastSummary, w http
 }
 
 func encodeSiteBroadcastsSendResponse(response *SiteBroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1066,6 +1518,14 @@ func encodeSiteBroadcastsSendResponse(response *SiteBroadcastSummary, w http.Res
 }
 
 func encodeSiteBroadcastsUnarchiveResponse(response *SiteBroadcastSummary, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1091,6 +1551,14 @@ func encodeSiteCapturedMessagesDeleteAllResponse(response *SiteCapturedMessagesD
 }
 
 func encodeSiteCapturedMessagesGetResponse(response *SiteCapturedMessageResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1104,6 +1572,14 @@ func encodeSiteCapturedMessagesGetResponse(response *SiteCapturedMessageResource
 }
 
 func encodeSiteCapturedMessagesListResponse(response *SiteCapturedMessagesListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1117,6 +1593,14 @@ func encodeSiteCapturedMessagesListResponse(response *SiteCapturedMessagesListOK
 }
 
 func encodeSiteConfirmationRequestsCreateResponse(response *ConfirmationRequestResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1130,6 +1614,31 @@ func encodeSiteConfirmationRequestsCreateResponse(response *ConfirmationRequestR
 }
 
 func encodeSiteConnectionsCatalogResponse(response []SiteProviderCatalogEntry, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1147,6 +1656,14 @@ func encodeSiteConnectionsCatalogResponse(response []SiteProviderCatalogEntry, w
 }
 
 func encodeSiteConnectionsCheckResponse(response *ConnectionCheck, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1160,6 +1677,14 @@ func encodeSiteConnectionsCheckResponse(response *ConnectionCheck, w http.Respon
 }
 
 func encodeSiteConnectionsCreateResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -1173,6 +1698,14 @@ func encodeSiteConnectionsCreateResponse(response *ConnectionResource, w http.Re
 }
 
 func encodeSiteConnectionsCreateCustomerImportPreviewResponse(response *CustomerImportPreview, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1199,6 +1732,14 @@ func encodeSiteConnectionsCreateOAuthAttemptResponse(response *SiteConnectionOAu
 }
 
 func encodeSiteConnectionsCreateOAuthAttemptCompletionResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1230,6 +1771,14 @@ func encodeSiteConnectionsDeleteOrderSubscriptionResponse(response *SiteConnecti
 }
 
 func encodeSiteConnectionsDependenciesResponse(response *SiteConnectionDependencies, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1243,6 +1792,14 @@ func encodeSiteConnectionsDependenciesResponse(response *SiteConnectionDependenc
 }
 
 func encodeSiteConnectionsGetResponse(response *ConnectionDetails, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1256,6 +1813,14 @@ func encodeSiteConnectionsGetResponse(response *ConnectionDetails, w http.Respon
 }
 
 func encodeSiteConnectionsGetCustomerImportResponse(response *CustomerImportSettings, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1282,6 +1847,14 @@ func encodeSiteConnectionsGetOrderImportResponse(response *OrderImportProgress, 
 }
 
 func encodeSiteConnectionsGetOrderSubscriptionResponse(response *OrderSubscription, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1295,6 +1868,31 @@ func encodeSiteConnectionsGetOrderSubscriptionResponse(response *OrderSubscripti
 }
 
 func encodeSiteConnectionsListResponse(response []ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1312,6 +1910,14 @@ func encodeSiteConnectionsListResponse(response []ConnectionResource, w http.Res
 }
 
 func encodeSiteConnectionsListStoreOrderEventsResponse(response *StoreOrderEventHistory, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1409,6 +2015,14 @@ func encodeSiteConnectionsLogoResponse(response SiteConnectionsLogoRes, w http.R
 }
 
 func encodeSiteConnectionsPauseResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1422,6 +2036,14 @@ func encodeSiteConnectionsPauseResponse(response *ConnectionResource, w http.Res
 }
 
 func encodeSiteConnectionsPreviewSenderOptionsResponse(response *ConnectionOptionsPage, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1435,6 +2057,14 @@ func encodeSiteConnectionsPreviewSenderOptionsResponse(response *ConnectionOptio
 }
 
 func encodeSiteConnectionsPutOrderSubscriptionResponse(response *OrderSubscription, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1448,6 +2078,14 @@ func encodeSiteConnectionsPutOrderSubscriptionResponse(response *OrderSubscripti
 }
 
 func encodeSiteConnectionsResumeResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1493,6 +2131,14 @@ func encodeSiteConnectionsRunOrderImportResponse(response *OrderImportProgress, 
 }
 
 func encodeSiteConnectionsSenderOptionsResponse(response *ConnectionOptionsPage, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1506,6 +2152,14 @@ func encodeSiteConnectionsSenderOptionsResponse(response *ConnectionOptionsPage,
 }
 
 func encodeSiteConnectionsUpdateResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1519,6 +2173,14 @@ func encodeSiteConnectionsUpdateResponse(response *ConnectionResource, w http.Re
 }
 
 func encodeSiteConnectionsUpdateCustomerImportResponse(response *CustomerImportSettings, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1532,6 +2194,14 @@ func encodeSiteConnectionsUpdateCustomerImportResponse(response *CustomerImportS
 }
 
 func encodeSiteContactConsentsGetResponse(response *ContactConsent, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1592,6 +2262,14 @@ func encodeSiteContactCsvExportsDownloadResponse(response *SiteContactCsvExports
 func encodeSiteContactDataExportsCreateResponse(response SiteContactDataExportsCreateRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
 	case *ContactExportDocumentHeaders:
+		if err := func() error {
+			if err := response.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrap(err, "validate")
+		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
 		// Encoding response headers.
@@ -1657,6 +2335,14 @@ func encodeSiteContactDataExportsCreateResponse(response SiteContactDataExportsC
 }
 
 func encodeSiteContactImportsCancelResponse(response *SiteContactImport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1670,6 +2356,14 @@ func encodeSiteContactImportsCancelResponse(response *SiteContactImport, w http.
 }
 
 func encodeSiteContactImportsGetResponse(response *SiteContactImport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1683,6 +2377,14 @@ func encodeSiteContactImportsGetResponse(response *SiteContactImport, w http.Res
 }
 
 func encodeSiteContactImportsPreviewResponse(response *SiteContactImportPreview, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1741,6 +2443,14 @@ func encodeSiteContactImportsReportLinkResponse(response *DownloadLink, w http.R
 }
 
 func encodeSiteContactImportsRunResponse(response *SiteContactImport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1754,6 +2464,14 @@ func encodeSiteContactImportsRunResponse(response *SiteContactImport, w http.Res
 }
 
 func encodeSiteContactImportsSaveMappingResponse(response *SiteContactImport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1767,6 +2485,14 @@ func encodeSiteContactImportsSaveMappingResponse(response *SiteContactImport, w 
 }
 
 func encodeSiteContactImportsUploadResponse(response *SiteContactImport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1786,6 +2512,14 @@ func encodeSiteContactOptOutsCreateResponse(response *SiteContactOptOutsCreateNo
 }
 
 func encodeSiteContactTimelinesGetResponse(response *SiteContactTimeline, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1799,6 +2533,14 @@ func encodeSiteContactTimelinesGetResponse(response *SiteContactTimeline, w http
 }
 
 func encodeSiteContactsCreateResponse(response *SiteContactResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -1818,6 +2560,14 @@ func encodeSiteContactsDeleteResponse(response *SiteContactsDeleteNoContent, w h
 }
 
 func encodeSiteContactsGetResponse(response *SiteContactResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1831,6 +2581,14 @@ func encodeSiteContactsGetResponse(response *SiteContactResource, w http.Respons
 }
 
 func encodeSiteContactsListResponse(response *SiteContactsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1844,6 +2602,14 @@ func encodeSiteContactsListResponse(response *SiteContactsListOK, w http.Respons
 }
 
 func encodeSiteContactsUpdateResponse(response *SiteContactResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1857,6 +2623,14 @@ func encodeSiteContactsUpdateResponse(response *SiteContactResource, w http.Resp
 }
 
 func encodeSiteCustomFieldsGetResponse(response *SiteCustomFieldResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1870,6 +2644,14 @@ func encodeSiteCustomFieldsGetResponse(response *SiteCustomFieldResource, w http
 }
 
 func encodeSiteCustomFieldsListResponse(response *SiteCustomFieldsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1896,6 +2678,14 @@ func encodeSiteCustomFieldsUnreadCountResponse(response *CustomFieldUnreadCount,
 }
 
 func encodeSiteCustomFieldsUpdateResponse(response *SiteCustomFieldResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1909,6 +2699,31 @@ func encodeSiteCustomFieldsUpdateResponse(response *SiteCustomFieldResource, w h
 }
 
 func encodeSiteDataSourcesListResponse(response []SiteDataSourceSummary, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1926,6 +2741,14 @@ func encodeSiteDataSourcesListResponse(response []SiteDataSourceSummary, w http.
 }
 
 func encodeSiteDomainJoinGetResponse(response *SiteDomainJoinResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1939,6 +2762,14 @@ func encodeSiteDomainJoinGetResponse(response *SiteDomainJoinResource, w http.Re
 }
 
 func encodeSiteDomainJoinSetResponse(response *SiteDomainJoinResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1952,6 +2783,14 @@ func encodeSiteDomainJoinSetResponse(response *SiteDomainJoinResource, w http.Re
 }
 
 func encodeSiteEmailBroadcastsCreateResponse(response *SiteEmailBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -1965,6 +2804,14 @@ func encodeSiteEmailBroadcastsCreateResponse(response *SiteEmailBroadcastResourc
 }
 
 func encodeSiteEmailBroadcastsGetResponse(response *SiteEmailBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1978,6 +2825,14 @@ func encodeSiteEmailBroadcastsGetResponse(response *SiteEmailBroadcastResource, 
 }
 
 func encodeSiteEmailBroadcastsTestSendResponse(response *TestSendEmailBroadcastResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1991,6 +2846,14 @@ func encodeSiteEmailBroadcastsTestSendResponse(response *TestSendEmailBroadcastR
 }
 
 func encodeSiteEmailBroadcastsUpdateResponse(response *SiteEmailBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2017,6 +2880,14 @@ func encodeSiteEmailPreviewRenderResponse(response *SitePreviewEmailResult, w ht
 }
 
 func encodeSiteEngagementTrackingGrantsCreateResponse(response *EngagementTrackingObservationResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2030,6 +2901,14 @@ func encodeSiteEngagementTrackingGrantsCreateResponse(response *EngagementTracki
 }
 
 func encodeSiteEngagementTrackingRefusalsCreateResponse(response *EngagementTrackingObservationResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2043,6 +2922,14 @@ func encodeSiteEngagementTrackingRefusalsCreateResponse(response *EngagementTrac
 }
 
 func encodeSiteEnrollmentsGetResponse(response *EnrollmentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2056,6 +2943,14 @@ func encodeSiteEnrollmentsGetResponse(response *EnrollmentResource, w http.Respo
 }
 
 func encodeSiteEnrollmentsListResponse(response *SiteEnrollmentsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2069,6 +2964,14 @@ func encodeSiteEnrollmentsListResponse(response *SiteEnrollmentsListOK, w http.R
 }
 
 func encodeSiteEventSourcesAddInputResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -2100,6 +3003,14 @@ func encodeSiteEventSourcesEnableResponse(response *SiteEventSourcesEnableNoCont
 }
 
 func encodeSiteEventSourcesIssueKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -2113,6 +3024,31 @@ func encodeSiteEventSourcesIssueKeyResponse(response *SiteEventSourceKeyResponse
 }
 
 func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2130,6 +3066,31 @@ func encodeSiteEventSourcesListResponse(response []SiteEventSourceResource, w ht
 }
 
 func encodeSiteEventSourcesListKeysResponse(response []SiteEventSourceKeyResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2159,6 +3120,14 @@ func encodeSiteEventSourcesRevokeKeysResponse(response *SiteEventSourcesRevokeKe
 }
 
 func encodeSiteEventSourcesRotateKeyResponse(response *SiteEventSourceKeyResponse, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -2178,6 +3147,14 @@ func encodeSiteEventSourcesUnarchiveResponse(response *SiteEventSourcesUnarchive
 }
 
 func encodeSiteEventSourcesUpdateResponse(response *SiteEventSourceTrustResponse, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2191,6 +3168,14 @@ func encodeSiteEventSourcesUpdateResponse(response *SiteEventSourceTrustResponse
 }
 
 func encodeSiteEventsActionsResponse(response *SiteEventActionsResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2204,6 +3189,14 @@ func encodeSiteEventsActionsResponse(response *SiteEventActionsResult, w http.Re
 }
 
 func encodeSiteEventsListResponse(response *SiteEventsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2217,6 +3210,14 @@ func encodeSiteEventsListResponse(response *SiteEventsListOK, w http.ResponseWri
 }
 
 func encodeSiteEventsPropertyKeysResponse(response *SiteEventPropertyKeysResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2260,6 +3261,14 @@ func encodeSiteIdentitiesLinksCreateResponse(response *SiteIdentityLinkStartedHe
 }
 
 func encodeSiteIdentitiesListResponse(response *SiteLinkedIdentities, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2322,6 +3331,14 @@ func encodeSiteIdentitySecretRegenerateResponse(response *SiteIdentitySecretReso
 }
 
 func encodeSiteImagesListResponse(response *SiteImagesListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2335,6 +3352,14 @@ func encodeSiteImagesListResponse(response *SiteImagesListOK, w http.ResponseWri
 }
 
 func encodeSiteImagesUploadResponse(response *SiteImage, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2361,6 +3386,14 @@ func encodeSiteInstanceGetReleaseResponse(response *SiteInstanceRelease, w http.
 }
 
 func encodeSiteIntegrationsCreateResponse(response *SiteIntegrationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -2380,6 +3413,14 @@ func encodeSiteIntegrationsDeleteResponse(response *SiteIntegrationsDeleteNoCont
 }
 
 func encodeSiteIntegrationsGetResponse(response *SiteIntegrationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2393,6 +3434,31 @@ func encodeSiteIntegrationsGetResponse(response *SiteIntegrationResource, w http
 }
 
 func encodeSiteIntegrationsListResponse(response []SiteIntegrationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2410,6 +3476,14 @@ func encodeSiteIntegrationsListResponse(response []SiteIntegrationResource, w ht
 }
 
 func encodeSiteIntegrationsRegenerateKeyResponse(response *SiteIntegrationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2423,6 +3497,14 @@ func encodeSiteIntegrationsRegenerateKeyResponse(response *SiteIntegrationResour
 }
 
 func encodeSiteIntegrationsSaveCredentialsResponse(response *SiteIntegrationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2436,6 +3518,14 @@ func encodeSiteIntegrationsSaveCredentialsResponse(response *SiteIntegrationReso
 }
 
 func encodeSiteIntegrationsTestSendResponse(response *TestSendEmailBroadcastResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2449,6 +3539,14 @@ func encodeSiteIntegrationsTestSendResponse(response *TestSendEmailBroadcastResu
 }
 
 func encodeSiteIntegrationsUpdateResponse(response *SiteIntegrationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2462,6 +3560,14 @@ func encodeSiteIntegrationsUpdateResponse(response *SiteIntegrationResource, w h
 }
 
 func encodeSiteInvitationsCreateResponse(response *SiteCreateInvitationsResponse, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -2481,6 +3587,31 @@ func encodeSiteInvitationsDeleteResponse(response *SiteInvitationsDeleteNoConten
 }
 
 func encodeSiteInvitationsListResponse(response []SiteInvitationResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2498,6 +3629,14 @@ func encodeSiteInvitationsListResponse(response []SiteInvitationResource, w http
 }
 
 func encodeSiteInvitationsResendResponse(response *SiteIssuedInvitation, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2511,6 +3650,14 @@ func encodeSiteInvitationsResendResponse(response *SiteIssuedInvitation, w http.
 }
 
 func encodeSiteJoinDomainsAddResponse(response *SiteJoinDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -2524,6 +3671,31 @@ func encodeSiteJoinDomainsAddResponse(response *SiteJoinDomainResource, w http.R
 }
 
 func encodeSiteJoinDomainsListResponse(response []SiteJoinDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2547,6 +3719,14 @@ func encodeSiteJoinDomainsRemoveResponse(response *SiteJoinDomainsRemoveNoConten
 }
 
 func encodeSiteJoinDomainsVerifyResponse(response *SiteJoinDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2592,6 +3772,14 @@ func encodeSiteJoinLinkRevokeResponse(response *SiteJoinLinkRevokeNoContent, w h
 }
 
 func encodeSiteLegalDocumentsGetResponse(response *SiteLegalDocument, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2605,6 +3793,14 @@ func encodeSiteLegalDocumentsGetResponse(response *SiteLegalDocument, w http.Res
 }
 
 func encodeSiteLegalDocumentsSignUpItemsListResponse(response *SiteSignupItemList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2618,6 +3814,14 @@ func encodeSiteLegalDocumentsSignUpItemsListResponse(response *SiteSignupItemLis
 }
 
 func encodeSiteLiveEventsListResponse(response *SiteLiveEventsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2631,6 +3835,14 @@ func encodeSiteLiveEventsListResponse(response *SiteLiveEventsListOK, w http.Res
 }
 
 func encodeSiteMembershipsDeactivateResponse(response *SiteMembershipResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2650,6 +3862,31 @@ func encodeSiteMembershipsDeleteResponse(response *SiteMembershipsDeleteNoConten
 }
 
 func encodeSiteMembershipsListResponse(response []SiteMembershipResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2667,6 +3904,14 @@ func encodeSiteMembershipsListResponse(response []SiteMembershipResource, w http
 }
 
 func encodeSiteMembershipsReactivateResponse(response *SiteMembershipResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2686,6 +3931,14 @@ func encodeSiteMembershipsResetSecondFactorResponse(response *SiteMembershipsRes
 }
 
 func encodeSiteMembershipsUpdateResponse(response *SiteMembershipResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2712,6 +3965,14 @@ func encodeSiteOAuthDecideResponse(response *SiteOAuthDecisionResult, w http.Res
 }
 
 func encodeSiteOAuthDescribeResponse(response *SiteOAuthAuthorizationRequest, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2725,6 +3986,14 @@ func encodeSiteOAuthDescribeResponse(response *SiteOAuthAuthorizationRequest, w 
 }
 
 func encodeSiteOnsiteFormReportsGetResponse(response *OnsiteFormReport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2738,6 +4007,14 @@ func encodeSiteOnsiteFormReportsGetResponse(response *OnsiteFormReport, w http.R
 }
 
 func encodeSiteOnsiteFormsArchiveResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2751,6 +4028,14 @@ func encodeSiteOnsiteFormsArchiveResponse(response *SiteOnsiteFormResource, w ht
 }
 
 func encodeSiteOnsiteFormsCreateResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2764,6 +4049,14 @@ func encodeSiteOnsiteFormsCreateResponse(response *SiteOnsiteFormResource, w htt
 }
 
 func encodeSiteOnsiteFormsDeactivateResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2777,6 +4070,14 @@ func encodeSiteOnsiteFormsDeactivateResponse(response *SiteOnsiteFormResource, w
 }
 
 func encodeSiteOnsiteFormsGetResponse(response *SiteOnsiteFormDetail, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2790,6 +4091,14 @@ func encodeSiteOnsiteFormsGetResponse(response *SiteOnsiteFormDetail, w http.Res
 }
 
 func encodeSiteOnsiteFormsListResponse(response *SiteOnsiteFormsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2816,6 +4125,14 @@ func encodeSiteOnsiteFormsPreviewResponse(response *SiteOnsiteFormPreview, w htt
 }
 
 func encodeSiteOnsiteFormsPublishResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2829,6 +4146,14 @@ func encodeSiteOnsiteFormsPublishResponse(response *SiteOnsiteFormResource, w ht
 }
 
 func encodeSiteOnsiteFormsRevertResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2842,6 +4167,14 @@ func encodeSiteOnsiteFormsRevertResponse(response *SiteOnsiteFormResource, w htt
 }
 
 func encodeSiteOnsiteFormsReviewResponse(response *SiteOnsiteFormReview, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2855,6 +4188,14 @@ func encodeSiteOnsiteFormsReviewResponse(response *SiteOnsiteFormReview, w http.
 }
 
 func encodeSiteOnsiteFormsUnarchiveResponse(response *SiteOnsiteFormResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2868,6 +4209,14 @@ func encodeSiteOnsiteFormsUnarchiveResponse(response *SiteOnsiteFormResource, w 
 }
 
 func encodeSiteOnsiteFormsUpdateResponse(response *SiteOnsiteFormDetail, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2881,6 +4230,14 @@ func encodeSiteOnsiteFormsUpdateResponse(response *SiteOnsiteFormDetail, w http.
 }
 
 func encodeSiteOptionalConsentsAcceptResponse(response *SiteOptionalConsent, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2894,6 +4251,14 @@ func encodeSiteOptionalConsentsAcceptResponse(response *SiteOptionalConsent, w h
 }
 
 func encodeSiteOptionalConsentsListResponse(response *SiteOptionalConsentList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2907,6 +4272,14 @@ func encodeSiteOptionalConsentsListResponse(response *SiteOptionalConsentList, w
 }
 
 func encodeSiteOptionalConsentsWithdrawResponse(response *SiteOptionalConsent, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -2920,6 +4293,14 @@ func encodeSiteOptionalConsentsWithdrawResponse(response *SiteOptionalConsent, w
 }
 
 func encodeSitePasskeysChallengeCreateResponse(response *SitePasskeyRegistrationBegunHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -2950,6 +4331,14 @@ func encodeSitePasskeysChallengeCreateResponse(response *SitePasskeyRegistration
 }
 
 func encodeSitePasskeysCheckChallengeCreateResponse(response *SitePasskeyCheckBegunHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -3003,6 +4392,14 @@ func encodeSitePasskeysChecksCreateResponse(response *SitePasskeysChecksCreateNo
 }
 
 func encodeSitePasskeysCreateResponse(response *SitePasskey, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3016,6 +4413,14 @@ func encodeSitePasskeysCreateResponse(response *SitePasskey, w http.ResponseWrit
 }
 
 func encodeSitePasskeysListResponse(response *SitePasskeyList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3052,6 +4457,14 @@ func encodeSitePasskeysRemoveResponse(response *SitePasskeysRemoveNoContent, w h
 }
 
 func encodeSitePasskeysRenameResponse(response *SitePasskey, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3065,6 +4478,14 @@ func encodeSitePasskeysRenameResponse(response *SitePasskey, w http.ResponseWrit
 }
 
 func encodeSitePersonalTokensCreateResponse(response *SiteCreatePersonalTokenResponse, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -3084,6 +4505,31 @@ func encodeSitePersonalTokensDeleteResponse(response *SitePersonalTokensDeleteNo
 }
 
 func encodeSitePersonalTokensGrantableScopesResponse(response []PersonalScope, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3101,6 +4547,31 @@ func encodeSitePersonalTokensGrantableScopesResponse(response []PersonalScope, w
 }
 
 func encodeSitePersonalTokensListResponse(response []SitePersonalTokenResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3118,6 +4589,14 @@ func encodeSitePersonalTokensListResponse(response []SitePersonalTokenResource, 
 }
 
 func encodeSitePostalAddressFormatsGetResponse(response *PostalAddressFormat, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3131,6 +4610,14 @@ func encodeSitePostalAddressFormatsGetResponse(response *PostalAddressFormat, w 
 }
 
 func encodeSitePostalAddressFormatsListCountriesResponse(response *PostalAddressCountries, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3146,6 +4633,14 @@ func encodeSitePostalAddressFormatsListCountriesResponse(response *PostalAddress
 func encodeSitePrivacyDataExportsCreateResponse(response SitePrivacyDataExportsCreateRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
 	case *ContactExportDocumentHeaders:
+		if err := func() error {
+			if err := response.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrap(err, "validate")
+		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
 		// Encoding response headers.
@@ -3217,6 +4712,14 @@ func encodeSitePrivacyErasuresCreateResponse(response *SitePrivacyErasuresCreate
 }
 
 func encodeSitePrivacyLookupsCreateResponse(response *SiteContactHoldings, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3249,6 +4752,14 @@ func encodeSitePublicConfirmationsReadResponse(response *SiteConfirmationPage, w
 }
 
 func encodeSitePublicConfirmationsRenewResponse(response *ConfirmationRequestResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(202)
 
@@ -3268,6 +4779,14 @@ func encodeSitePublicInvitationsAcceptResponse(response *SitePublicInvitationsAc
 }
 
 func encodeSitePublicInvitationsLookupResponse(response *SiteInvitationLookupResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3281,6 +4800,14 @@ func encodeSitePublicInvitationsLookupResponse(response *SiteInvitationLookupRes
 }
 
 func encodeSitePublicJoinLinksAcceptResponse(response *SiteJoinedWorkspace, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3333,6 +4860,14 @@ func encodeSitePublicPreferencesOptOutResponse(response *SitePreferenceResult, w
 }
 
 func encodeSitePublicPreferencesReadResponse(response *SitePreferencePage, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3398,6 +4933,14 @@ func encodeSitePublicPreferencesReturnToSourceResponse(response *SitePreferenceR
 }
 
 func encodeSiteRuleFiringsListResponse(response *SiteRuleFiringsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3411,6 +4954,14 @@ func encodeSiteRuleFiringsListResponse(response *SiteRuleFiringsListOK, w http.R
 }
 
 func encodeSiteRulesCreateResponse(response *SiteRuleResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -3424,6 +4975,14 @@ func encodeSiteRulesCreateResponse(response *SiteRuleResource, w http.ResponseWr
 }
 
 func encodeSiteRulesDeactivateResponse(response *SiteRuleResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3443,6 +5002,14 @@ func encodeSiteRulesDeleteResponse(response *SiteRulesDeleteNoContent, w http.Re
 }
 
 func encodeSiteRulesGetResponse(response *SiteRuleResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3456,6 +5023,14 @@ func encodeSiteRulesGetResponse(response *SiteRuleResource, w http.ResponseWrite
 }
 
 func encodeSiteRulesListResponse(response *SiteRulesListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3469,6 +5044,14 @@ func encodeSiteRulesListResponse(response *SiteRulesListOK, w http.ResponseWrite
 }
 
 func encodeSiteRulesPreviewFiringResponse(response *RuleDryRunResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3482,6 +5065,14 @@ func encodeSiteRulesPreviewFiringResponse(response *RuleDryRunResource, w http.R
 }
 
 func encodeSiteRulesPublishResponse(response *SiteRuleResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3495,6 +5086,14 @@ func encodeSiteRulesPublishResponse(response *SiteRuleResource, w http.ResponseW
 }
 
 func encodeSiteRulesRevertResponse(response *SiteRuleResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3508,6 +5107,14 @@ func encodeSiteRulesRevertResponse(response *SiteRuleResource, w http.ResponseWr
 }
 
 func encodeSiteRulesReviewResponse(response *SiteRuleDraftReview, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3521,6 +5128,117 @@ func encodeSiteRulesReviewResponse(response *SiteRuleDraftReview, w http.Respons
 }
 
 func encodeSiteRulesUpdateResponse(response *SiteRuleResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSMSBroadcastsCreateResponse(response *SiteSMSBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSMSBroadcastsGetResponse(response *SiteSMSBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSMSBroadcastsTestSendResponse(response *SiteSMSBroadcastsTestSendNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteSMSBroadcastsUpdateResponse(response *SiteSMSBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSMSConsentsConfirmResponse(response *SMSConsent, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteSMSPreviewRenderResponse(response *SitePreviewSMSResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3540,6 +5258,14 @@ func encodeSiteSchemaApplyMigrationsResponse(response *SiteSchemaApplyMigrations
 }
 
 func encodeSiteSecondFactorConfirmEnrollmentResponse(response *SiteRecoveryCodesHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -3606,6 +5332,14 @@ func encodeSiteSecondFactorGetStatusResponse(response *SiteSecondFactorStatus, w
 }
 
 func encodeSiteSecondFactorRegenerateRecoveryCodesResponse(response *SiteRecoveryCodesHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -3636,6 +5370,14 @@ func encodeSiteSecondFactorRegenerateRecoveryCodesResponse(response *SiteRecover
 }
 
 func encodeSiteSecondFactorStartEnrollmentResponse(response *SiteSecondFactorEnrollment, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3649,6 +5391,14 @@ func encodeSiteSecondFactorStartEnrollmentResponse(response *SiteSecondFactorEnr
 }
 
 func encodeSiteSegmentContactsListResponse(response *SiteSegmentContactList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3662,6 +5412,14 @@ func encodeSiteSegmentContactsListResponse(response *SiteSegmentContactList, w h
 }
 
 func encodeSiteSegmentErasureJobsGetResponse(response *SiteSegmentErasureJob, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3675,6 +5433,14 @@ func encodeSiteSegmentErasureJobsGetResponse(response *SiteSegmentErasureJob, w 
 }
 
 func encodeSiteSegmentErasureJobsStopResponse(response *SiteSegmentErasureJob, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3688,6 +5454,14 @@ func encodeSiteSegmentErasureJobsStopResponse(response *SiteSegmentErasureJob, w
 }
 
 func encodeSiteSegmentErasurePreviewsGetResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3701,6 +5475,14 @@ func encodeSiteSegmentErasurePreviewsGetResponse(response *SiteSegmentErasure, w
 }
 
 func encodeSiteSegmentErasuresStartResponse(response *SiteSegmentErasure, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3714,6 +5496,14 @@ func encodeSiteSegmentErasuresStartResponse(response *SiteSegmentErasure, w http
 }
 
 func encodeSiteSegmentUsesListResponse(response *SegmentUseList, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3727,6 +5517,14 @@ func encodeSiteSegmentUsesListResponse(response *SegmentUseList, w http.Response
 }
 
 func encodeSiteSegmentVersionsGetResponse(response *SegmentVersionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3740,6 +5538,14 @@ func encodeSiteSegmentVersionsGetResponse(response *SegmentVersionResource, w ht
 }
 
 func encodeSiteSegmentVersionsListResponse(response *SiteSegmentVersionsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3753,6 +5559,14 @@ func encodeSiteSegmentVersionsListResponse(response *SiteSegmentVersionsListOK, 
 }
 
 func encodeSiteSegmentsArchiveResponse(response *SiteSegmentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3766,6 +5580,14 @@ func encodeSiteSegmentsArchiveResponse(response *SiteSegmentResource, w http.Res
 }
 
 func encodeSiteSegmentsCreateResponse(response *SiteSegmentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -3779,6 +5601,14 @@ func encodeSiteSegmentsCreateResponse(response *SiteSegmentResource, w http.Resp
 }
 
 func encodeSiteSegmentsGetResponse(response *SiteSegmentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3792,6 +5622,14 @@ func encodeSiteSegmentsGetResponse(response *SiteSegmentResource, w http.Respons
 }
 
 func encodeSiteSegmentsListResponse(response *SiteSegmentsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3818,6 +5656,14 @@ func encodeSiteSegmentsPreviewResponse(response *SitePreviewSegmentResult, w htt
 }
 
 func encodeSiteSegmentsUnarchiveResponse(response *SiteSegmentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3831,6 +5677,14 @@ func encodeSiteSegmentsUnarchiveResponse(response *SiteSegmentResource, w http.R
 }
 
 func encodeSiteSegmentsUpdateResponse(response *SiteSegmentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3844,6 +5698,14 @@ func encodeSiteSegmentsUpdateResponse(response *SiteSegmentResource, w http.Resp
 }
 
 func encodeSiteSendingDomainsCreateResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -3863,6 +5725,14 @@ func encodeSiteSendingDomainsDeleteResponse(response *SiteSendingDomainsDeleteNo
 }
 
 func encodeSiteSendingDomainsGetResponse(response *SiteSendingDomainDetail, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3876,6 +5746,14 @@ func encodeSiteSendingDomainsGetResponse(response *SiteSendingDomainDetail, w ht
 }
 
 func encodeSiteSendingDomainsListResponse(response *SiteSendingDomainsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3889,6 +5767,14 @@ func encodeSiteSendingDomainsListResponse(response *SiteSendingDomainsListOK, w 
 }
 
 func encodeSiteSendingDomainsUpdateResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3902,6 +5788,14 @@ func encodeSiteSendingDomainsUpdateResponse(response *SendingDomainResource, w h
 }
 
 func encodeSiteSendingDomainsVerifyResponse(response *SendingDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3915,6 +5809,14 @@ func encodeSiteSendingDomainsVerifyResponse(response *SendingDomainResource, w h
 }
 
 func encodeSiteSendingWindowForecastsCreateResponse(response *SiteSendingWindowForecast, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3934,6 +5836,14 @@ func encodeSiteSetupChecklistDismissResponse(response *SiteSetupChecklistDismiss
 }
 
 func encodeSiteSetupChecklistGetResponse(response *SiteSetupProgress, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -3953,77 +5863,14 @@ func encodeSiteSignupSurveyCreateResponse(response *SiteSignupSurveyCreateNoCont
 }
 
 func encodeSiteSkippedEntriesListResponse(response *SiteSkippedEntriesListOK, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
 	}
-
-	return nil
-}
-
-func encodeSiteSmsBroadcastsCreateResponse(response *SiteSmsBroadcastResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteSmsBroadcastsGetResponse(response *SiteSmsBroadcastResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteSmsBroadcastsTestSendResponse(response *SiteSmsBroadcastsTestSendNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeSiteSmsBroadcastsUpdateResponse(response *SiteSmsBroadcastResource, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteSmsConsentsConfirmResponse(response *SmsConsent, w http.ResponseWriter, span trace.Span) error {
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeSiteSmsPreviewRenderResponse(response *SitePreviewSmsResult, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4037,6 +5884,14 @@ func encodeSiteSmsPreviewRenderResponse(response *SitePreviewSmsResult, w http.R
 }
 
 func encodeSiteSuppressionsCreateResponse(response *SiteSuppressionResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -4056,6 +5911,14 @@ func encodeSiteSuppressionsDeleteResponse(response *SiteSuppressionsDeleteNoCont
 }
 
 func encodeSiteSuppressionsListResponse(response *SiteSuppressionsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4069,6 +5932,14 @@ func encodeSiteSuppressionsListResponse(response *SiteSuppressionsListOK, w http
 }
 
 func encodeSiteTagsApplyResponse(response *SiteTagResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4088,6 +5959,14 @@ func encodeSiteTagsDeleteResponse(response *SiteTagsDeleteNoContent, w http.Resp
 }
 
 func encodeSiteTagsListResponse(response *SiteTagsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4101,6 +5980,14 @@ func encodeSiteTagsListResponse(response *SiteTagsListOK, w http.ResponseWriter,
 }
 
 func encodeSiteTagsListForContactResponse(response *SiteTagsListForContactOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4120,6 +6007,14 @@ func encodeSiteTagsRemoveResponse(response *SiteTagsRemoveNoContent, w http.Resp
 }
 
 func encodeSiteTelegramBroadcastsCreateResponse(response *SiteTelegramBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -4133,6 +6028,14 @@ func encodeSiteTelegramBroadcastsCreateResponse(response *SiteTelegramBroadcastR
 }
 
 func encodeSiteTelegramBroadcastsGetResponse(response *SiteTelegramBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4146,6 +6049,14 @@ func encodeSiteTelegramBroadcastsGetResponse(response *SiteTelegramBroadcastReso
 }
 
 func encodeSiteTelegramBroadcastsUpdateResponse(response *SiteTelegramBroadcastResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4172,6 +6083,31 @@ func encodeSiteTelegramIssueStartLinkResponse(response *TelegramStartLinkResourc
 }
 
 func encodeSiteTelegramListBindingsResponse(response []SiteBindingResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4202,6 +6138,14 @@ func encodeSiteTelegramPreviewRenderResponse(response *SitePreviewTelegramResult
 }
 
 func encodeSiteTemplatesCreateResponse(response *SiteEmailTemplateResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -4221,6 +6165,14 @@ func encodeSiteTemplatesDeleteResponse(response *SiteTemplatesDeleteNoContent, w
 }
 
 func encodeSiteTemplatesGetResponse(response *SiteEmailTemplateResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4234,6 +6186,14 @@ func encodeSiteTemplatesGetResponse(response *SiteEmailTemplateResource, w http.
 }
 
 func encodeSiteTemplatesListResponse(response *SiteTemplatesListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4247,6 +6207,14 @@ func encodeSiteTemplatesListResponse(response *SiteTemplatesListOK, w http.Respo
 }
 
 func encodeSiteTemplatesUpdateResponse(response *SiteEmailTemplateResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4260,6 +6228,14 @@ func encodeSiteTemplatesUpdateResponse(response *SiteEmailTemplateResource, w ht
 }
 
 func encodeSiteTokensCreateResponse(response *SiteCreateTokenResponse, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -4278,7 +6254,32 @@ func encodeSiteTokensDeleteResponse(response *SiteTokensDeleteNoContent, w http.
 	return nil
 }
 
-func encodeSiteTokensListResponse(response []SiteApiTokenResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteTokensListResponse(response []SiteAPITokenResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4295,7 +6296,15 @@ func encodeSiteTokensListResponse(response []SiteApiTokenResource, w http.Respon
 	return nil
 }
 
-func encodeSiteTokensUpdateResponse(response *SiteApiTokenResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteTokensUpdateResponse(response *SiteAPITokenResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4309,6 +6318,14 @@ func encodeSiteTokensUpdateResponse(response *SiteApiTokenResource, w http.Respo
 }
 
 func encodeSiteTopicsArchiveResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4322,6 +6339,14 @@ func encodeSiteTopicsArchiveResponse(response *SiteTopicResource, w http.Respons
 }
 
 func encodeSiteTopicsCreateResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -4335,6 +6360,14 @@ func encodeSiteTopicsCreateResponse(response *SiteTopicResource, w http.Response
 }
 
 func encodeSiteTopicsGetResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4348,6 +6381,14 @@ func encodeSiteTopicsGetResponse(response *SiteTopicResource, w http.ResponseWri
 }
 
 func encodeSiteTopicsListResponse(response *SiteTopicsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4361,6 +6402,14 @@ func encodeSiteTopicsListResponse(response *SiteTopicsListOK, w http.ResponseWri
 }
 
 func encodeSiteTopicsUnarchiveResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4374,6 +6423,14 @@ func encodeSiteTopicsUnarchiveResponse(response *SiteTopicResource, w http.Respo
 }
 
 func encodeSiteTopicsUpdateResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4387,6 +6444,31 @@ func encodeSiteTopicsUpdateResponse(response *SiteTopicResource, w http.Response
 }
 
 func encodeSiteTrackingDomainsListResponse(response []TrackingDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4410,6 +6492,14 @@ func encodeSiteTrackingDomainsRemoveResponse(response *SiteTrackingDomainsRemove
 }
 
 func encodeSiteTrackingDomainsSetResponse(response *TrackingDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4423,6 +6513,14 @@ func encodeSiteTrackingDomainsSetResponse(response *TrackingDomainResource, w ht
 }
 
 func encodeSiteTrackingDomainsVerifyResponse(response *TrackingDomainResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4436,6 +6534,14 @@ func encodeSiteTrackingDomainsVerifyResponse(response *TrackingDomainResource, w
 }
 
 func encodeSiteTransactionalEmailsListResponse(response *SiteTransactionalEmailsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4507,6 +6613,14 @@ func encodeSiteUserEmailChangesCreateResponse(response *SiteUserEmailChangesCrea
 }
 
 func encodeSiteUserGetMeResponse(response *SiteUserResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4566,6 +6680,14 @@ func encodeSiteUserSessionsDeleteResponse(response *SiteUserSessionsDeleteNoCont
 }
 
 func encodeSiteUserUpdateMeResponse(response *SiteUserResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Set-Cookie")
 	// Encoding response headers.
@@ -4599,6 +6721,14 @@ func encodeSiteUserUpdateMeResponse(response *SiteUserResourceHeaders, w http.Re
 }
 
 func encodeSiteWebhooksCreateResponse(response *SiteWebhookEndpointResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -4618,6 +6748,14 @@ func encodeSiteWebhooksDeleteResponse(response *SiteWebhooksDeleteNoContent, w h
 }
 
 func encodeSiteWebhooksGetResponse(response *SiteWebhookEndpointResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4631,6 +6769,14 @@ func encodeSiteWebhooksGetResponse(response *SiteWebhookEndpointResource, w http
 }
 
 func encodeSiteWebhooksListResponse(response *SiteWebhooksListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4644,6 +6790,14 @@ func encodeSiteWebhooksListResponse(response *SiteWebhooksListOK, w http.Respons
 }
 
 func encodeSiteWebhooksRegenerateSecretResponse(response *SiteWebhookEndpointResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4657,6 +6811,14 @@ func encodeSiteWebhooksRegenerateSecretResponse(response *SiteWebhookEndpointRes
 }
 
 func encodeSiteWebhooksTestResponse(response *WebhookTestResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4670,6 +6832,14 @@ func encodeSiteWebhooksTestResponse(response *WebhookTestResult, w http.Response
 }
 
 func encodeSiteWebhooksUpdateResponse(response *SiteWebhookEndpointResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4683,6 +6853,31 @@ func encodeSiteWebhooksUpdateResponse(response *SiteWebhookEndpointResource, w h
 }
 
 func encodeSiteWorkspaceDeletionsListResponse(response []SiteDeletedWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4700,6 +6895,14 @@ func encodeSiteWorkspaceDeletionsListResponse(response []SiteDeletedWorkspaceRes
 }
 
 func encodeSiteWorkspaceDeletionsRestoreResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4713,6 +6916,14 @@ func encodeSiteWorkspaceDeletionsRestoreResponse(response *SiteWorkspaceResource
 }
 
 func encodeSiteWorkspacesCreateResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(201)
 
@@ -4726,6 +6937,14 @@ func encodeSiteWorkspacesCreateResponse(response *SiteWorkspaceResource, w http.
 }
 
 func encodeSiteWorkspacesDeleteResponse(response *SiteDeletedWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4739,6 +6958,14 @@ func encodeSiteWorkspacesDeleteResponse(response *SiteDeletedWorkspaceResource, 
 }
 
 func encodeSiteWorkspacesGetResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4752,6 +6979,14 @@ func encodeSiteWorkspacesGetResponse(response *SiteWorkspaceResource, w http.Res
 }
 
 func encodeSiteWorkspacesGetConfirmedOptInResponse(response *SiteConfirmedOptInResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4765,6 +7000,14 @@ func encodeSiteWorkspacesGetConfirmedOptInResponse(response *SiteConfirmedOptInR
 }
 
 func encodeSiteWorkspacesGetControlGroupResponse(response *SiteControlGroupResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4778,6 +7021,14 @@ func encodeSiteWorkspacesGetControlGroupResponse(response *SiteControlGroupResou
 }
 
 func encodeSiteWorkspacesGetControlGroupReportResponse(response *ControlGroupReport, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4791,6 +7042,14 @@ func encodeSiteWorkspacesGetControlGroupReportResponse(response *ControlGroupRep
 }
 
 func encodeSiteWorkspacesGetEngagementTrackingDefaultResponse(response *SiteEngagementTrackingDefaultResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4804,6 +7063,14 @@ func encodeSiteWorkspacesGetEngagementTrackingDefaultResponse(response *SiteEnga
 }
 
 func encodeSiteWorkspacesGetLinkIdentityResponse(response *SiteLinkIdentityResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4817,6 +7084,14 @@ func encodeSiteWorkspacesGetLinkIdentityResponse(response *SiteLinkIdentityResou
 }
 
 func encodeSiteWorkspacesGetRevenueSettingsResponse(response *SiteRevenueSettingsResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4830,6 +7105,14 @@ func encodeSiteWorkspacesGetRevenueSettingsResponse(response *SiteRevenueSetting
 }
 
 func encodeSiteWorkspacesGetSecondFactorRequirementResponse(response *SiteSecondFactorRequirementResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4843,6 +7126,14 @@ func encodeSiteWorkspacesGetSecondFactorRequirementResponse(response *SiteSecond
 }
 
 func encodeSiteWorkspacesGetSendingRulesResponse(response *SiteSendingRulesResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4856,6 +7147,14 @@ func encodeSiteWorkspacesGetSendingRulesResponse(response *SiteSendingRulesResou
 }
 
 func encodeSiteWorkspacesGetTrackerConsentResponse(response *SiteTrackerConsentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4875,6 +7174,14 @@ func encodeSiteWorkspacesLeaveResponse(response *SiteWorkspacesLeaveNoContent, w
 }
 
 func encodeSiteWorkspacesLiftSecondFactorRequirementResponse(response *SiteSecondFactorRequirementResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4888,6 +7195,31 @@ func encodeSiteWorkspacesLiftSecondFactorRequirementResponse(response *SiteSecon
 }
 
 func encodeSiteWorkspacesListResponse(response []SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4918,6 +7250,14 @@ func encodeSiteWorkspacesMintAccountLinkTokenResponse(response *SiteAccountLinkR
 }
 
 func encodeSiteWorkspacesReplaceSendingRulesResponse(response *SiteSendingRulesResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4931,6 +7271,14 @@ func encodeSiteWorkspacesReplaceSendingRulesResponse(response *SiteSendingRulesR
 }
 
 func encodeSiteWorkspacesRequireSecondFactorResponse(response *SiteSecondFactorRequirementResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4944,6 +7292,14 @@ func encodeSiteWorkspacesRequireSecondFactorResponse(response *SiteSecondFactorR
 }
 
 func encodeSiteWorkspacesSetConfirmedOptInResponse(response *SiteConfirmedOptInResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4957,6 +7313,14 @@ func encodeSiteWorkspacesSetConfirmedOptInResponse(response *SiteConfirmedOptInR
 }
 
 func encodeSiteWorkspacesSetEngagementTrackingDefaultResponse(response *SiteEngagementTrackingDefaultResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4970,6 +7334,14 @@ func encodeSiteWorkspacesSetEngagementTrackingDefaultResponse(response *SiteEnga
 }
 
 func encodeSiteWorkspacesSetLinkIdentityResponse(response *SiteLinkIdentityResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4983,6 +7355,14 @@ func encodeSiteWorkspacesSetLinkIdentityResponse(response *SiteLinkIdentityResou
 }
 
 func encodeSiteWorkspacesSetTrackerConsentResponse(response *SiteTrackerConsentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -4996,6 +7376,14 @@ func encodeSiteWorkspacesSetTrackerConsentResponse(response *SiteTrackerConsentR
 }
 
 func encodeSiteWorkspacesStateConsentResponse(response *SiteConsentStatement, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -5009,6 +7397,14 @@ func encodeSiteWorkspacesStateConsentResponse(response *SiteConsentStatement, w 
 }
 
 func encodeSiteWorkspacesUpdateResponse(response *SiteWorkspaceUpdateResult, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -5022,6 +7418,14 @@ func encodeSiteWorkspacesUpdateResponse(response *SiteWorkspaceUpdateResult, w h
 }
 
 func encodeSiteWorkspacesUpdateControlGroupResponse(response *SiteControlGroupResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -5035,6 +7439,14 @@ func encodeSiteWorkspacesUpdateControlGroupResponse(response *SiteControlGroupRe
 }
 
 func encodeSiteWorkspacesUpdateRevenueSettingsResponse(response *SiteRevenueSettingsResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -5048,6 +7460,14 @@ func encodeSiteWorkspacesUpdateRevenueSettingsResponse(response *SiteRevenueSett
 }
 
 func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After")
 	// Encoding response headers.

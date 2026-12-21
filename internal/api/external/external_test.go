@@ -126,16 +126,16 @@ func TestExternalEventsCreate(t *testing.T) {
 	err := testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{
 		Events: []externalapi.EventInput{
 			{
-				SubjectId:  "user:dave@example.com",
+				SubjectID:  "user:dave@example.com",
 				Action:     "signup",
 				Email:      externalapi.NewOptNilEmailAddress("dave@example.com"),
 				OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(occurred)),
-				Properties: externalapi.NewOptNilJsonObject(externalapi.JsonObject{
+				Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
 					"plan":   jx.Raw(`"pro"`),
 					"amount": jx.Raw(`42`),
 				}),
 			},
-			{SubjectId: "user:erin@example.com", Action: "login"},
+			{SubjectID: "user:erin@example.com", Action: "login"},
 		},
 	})
 	require.NoError(t, err)
@@ -184,11 +184,11 @@ func TestExternalEventsMakeExample(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t)
 	activity, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Action:      siteapi.NewOptString("spreadsheet.row_added"),
 	})
 	require.NoError(t, err)
-	subjects := lo.Map(activity.Items, func(item siteapi.SiteEventResource, _ int) string { return item.SubjectId })
+	subjects := lo.Map(activity.Items, func(item siteapi.SiteEventResource, _ int) string { return item.SubjectID })
 	assert.Equal(t, []string{"customer-42"}, subjects)
 }
 
@@ -201,7 +201,7 @@ func TestExternalEventsScopes(t *testing.T) {
 	ro := env.ExternalScoped(t, apitokens.ScopeEventsRead)
 	// test writes: an events:read token is refused with 403
 	err := testhelper.RecordEvents(ctx, ro, &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectId: "s", Action: "a"}},
+		Events: []externalapi.EventInput{{SubjectID: "s", Action: "a"}},
 	})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
@@ -255,7 +255,7 @@ func TestExternalEventsWorkspaceIsolation(t *testing.T) {
 	// Writes land in workspace 1, not the token-agnostic global pool.
 	// test writes: recording the Events is the operation under test: what is persisted is asserted
 	err = testhelper.RecordEvents(ctx, c, &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{SubjectId: "user:fred@example.com", Action: "ws1_write"}},
+		Events: []externalapi.EventInput{{SubjectID: "user:fred@example.com", Action: "ws1_write"}},
 	})
 	require.NoError(t, err)
 	rows := queuedCollected(t, env)

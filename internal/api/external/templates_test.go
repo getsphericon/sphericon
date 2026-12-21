@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func entityIDString(id int64) externalapi.EntityId {
-	return testhelper.EID[externalapi.EntityId](id)
+func entityIDString(id int64) externalapi.EntityID {
+	return testhelper.EID[externalapi.EntityID](id)
 }
 
 func TestExternalTemplatesCRUD(t *testing.T) {
@@ -126,7 +126,7 @@ func TestExternalTemplatesListByPurpose(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	ids := lo.Map(list.Items, func(it externalapi.TemplateResource, _ int) externalapi.EntityId { return it.ID })
+	ids := lo.Map(list.Items, func(it externalapi.TemplateResource, _ int) externalapi.EntityID { return it.ID })
 	assert.Contains(t, ids, entityIDString(fixtures.TemplateWithVariablesID))
 	assert.NotContains(t, ids, entityIDString(fixtures.TemplateWelcomeID))
 }

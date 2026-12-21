@@ -216,8 +216,8 @@ func nilMaxPerDay(v *int) staffapi.NilMaxPerDay {
 }
 
 // instanceAuditDiff is an entry's stored diff as the contract's object.
-func instanceAuditDiff(d map[string]any) staffapi.JsonObject {
-	return convert.RawObject[staffapi.JsonObject](d)
+func instanceAuditDiff(d map[string]any) staffapi.JSONObject {
+	return convert.RawObject[staffapi.JSONObject](d)
 }
 
 func optVersion(c Converter, v *signupitems.Version) staffapi.OptStaffLegalDocumentVersion {
@@ -233,9 +233,9 @@ func invitationDelivery(in staffmembers.IssuedInvitation) staffapi.StaffInvitati
 
 // EntityID and EntityKey are the one place a primary key crosses the contract boundary: the
 // domain holds it as an int64 and the contract writes it as the EntityId string.
-func EntityID(key int64) staffapi.EntityId { return convert.ID[staffapi.EntityId](key) }
+func EntityID(key int64) staffapi.EntityID { return convert.ID[staffapi.EntityID](key) }
 
-func EntityKey(id staffapi.EntityId) int64 { return convert.Key(id) }
+func EntityKey(id staffapi.EntityID) int64 { return convert.Key(id) }
 
 // AuthenticatorReplacement is the pending key of a Staff member's new authenticator and the
 // challenge that confirms it.

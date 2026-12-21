@@ -24,7 +24,7 @@ type Broadcast struct {
 	// the Workspace's FromEmail is refused until its domain is verified.
 	WithoutFrom bool
 	// Topic is the Topic the Broadcast belongs to (ADR 0276); "" for none.
-	Topic externalapi.EntityId
+	Topic externalapi.EntityID
 }
 
 // SendBroadcast creates a Broadcast from the Workspace's FromEmail/FromName, sets its
@@ -38,38 +38,38 @@ func (w *Workspace) SendBroadcast(b Broadcast) {
 // SendBroadcastTo is SendBroadcast to the Contacts of a Segment instead of all of them.
 func (w *Workspace) SendBroadcastTo(segment Segment, b Broadcast) {
 	w.t.Helper()
-	w.activate(w.createBroadcast(b), externalapi.EntityId(segment.ID))
+	w.activate(w.createBroadcast(b), externalapi.EntityID(segment.ID))
 }
 
 // ActivateBroadcast is a person's activation of a draft: it saves a Segment of all Contacts (the
 // empty Condition: a Segment like any other, ADR 0202), sets it and schedules the Broadcast for now,
 // with the Workspace's own token, which carries the send scope an agent's token does not.
-func (w *Workspace) ActivateBroadcast(id externalapi.EntityId) {
+func (w *Workspace) ActivateBroadcast(id externalapi.EntityID) {
 	w.t.Helper()
 	all := w.SaveSegment(`{"kind":"group","combinator":"and","entries":[]}`)
-	w.activate(id, externalapi.EntityId(all.ID))
+	w.activate(id, externalapi.EntityID(all.ID))
 }
 
 // activate sets the draft's Segment and schedules it for now.
-func (w *Workspace) activate(id, segment externalapi.EntityId) {
+func (w *Workspace) activate(id, segment externalapi.EntityID) {
 	w.t.Helper()
 	ctx := w.t.Context()
 	// Each write names the revision it was made on (ADR 0119): the draft as read, then as the
 	// segment change left it.
-	read, err := w.api.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastId: id})
+	read, err := w.api.BroadcastsGet(ctx, externalapi.BroadcastsGetParams{BroadcastID: id})
 	draft := ok[externalapi.BroadcastSummaryHeaders](w.t, "read broadcast", read, err)
-	aud, err := w.api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentId: segment},
-		externalapi.BroadcastsSetSegmentParams{IfMatch: draft.ETag, BroadcastId: id})
+	aud, err := w.api.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: segment},
+		externalapi.BroadcastsSetSegmentParams{IfMatch: draft.ETag, BroadcastID: id})
 	targeted := ok[externalapi.BroadcastSummaryHeaders](w.t, "set segment", aud, err)
 
 	sched, err := w.api.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: externalapi.BroadcastScheduleInput{OneOf: externalapi.NewMomentScheduleInputBroadcastScheduleInputSum(externalapi.MomentScheduleInput{Kind: externalapi.MomentScheduleInputKindMoment, At: externalapi.Timestamp(w.env.now())})}},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Response.Revision)), BroadcastId: id})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(targeted.Response.Revision)), BroadcastID: id})
 	ok[externalapi.BroadcastSummaryHeaders](w.t, "schedule broadcast", sched, err)
 }
 
 // createBroadcast makes the email draft through the external API's email endpoint, from the Doc.
 // Its audience is chosen later (ADR 0202): activate sets it.
-func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
+func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityID {
 	w.t.Helper()
 	email := externalapi.EmailBroadcastContentInput{
 		Channel:     externalapi.EmailBroadcastContentInputChannelEmail,
@@ -86,7 +86,7 @@ func (w *Workspace) createBroadcast(b Broadcast) externalapi.EntityId {
 		Content: externalapi.NewOptEmailBroadcastContentInput(email),
 	}
 	if b.Topic != "" {
-		in.TopicId = externalapi.NewOptNilEntityId(b.Topic)
+		in.TopicID = externalapi.NewOptNilEntityID(b.Topic)
 	}
 	res, err := testhelper.CreateEmailBroadcast(w.t.Context(), w.api, in)
 	return ok[testhelper.Made[externalapi.EmailBroadcastResource]](w.t, "create broadcast", res, err).Response.ID

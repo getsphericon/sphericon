@@ -156,9 +156,9 @@ type SecurityHandler struct{ sessions *staffmembers.Sessions }
 
 var _ staffapi.SecurityHandler = (*SecurityHandler)(nil)
 
-// HandleApiKeyAuth authenticates the Staff member cookie and puts the Staff member in the
+// HandleAPIKeyAuth authenticates the Staff member cookie and puts the Staff member in the
 // context.
-func (h *SecurityHandler) HandleApiKeyAuth(ctx context.Context, operation staffapi.OperationName, t staffapi.ApiKeyAuth) (context.Context, error) {
+func (h *SecurityHandler) HandleAPIKeyAuth(ctx context.Context, operation staffapi.OperationName, t staffapi.APIKeyAuth) (context.Context, error) {
 	ctx, err := auth.AuthenticateStaff(ctx, h.sessions, t.APIKey)
 	if err != nil {
 		return ctx, err

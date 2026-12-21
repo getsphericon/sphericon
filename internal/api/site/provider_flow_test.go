@@ -26,18 +26,18 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureProvidersExecutor(t)))
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.InitechID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
 	senders := func() []siteapi.SiteIntegrationResource {
-		rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+		rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		return rows
 	}
 
 	t.Run("the catalog serves both Providers from their manifests", func(t *testing.T) {
-		catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceId: workspace})
+		catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		sending, ok := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool {
-			return e.ProviderId == testhelper.FixtureSendingProviderID
+			return e.ProviderID == testhelper.FixtureSendingProviderID
 		})
 		require.True(t, ok)
 		assert.Equal(t, siteapi.ProviderSendersPerAccountOne, sending.SendersPerAccount)
@@ -47,7 +47,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 			siteapi.ProviderSetupStepSendingDomain, siteapi.ProviderSetupStepDeliveryNotifications, siteapi.ProviderSetupStepBusinessDetails,
 		}, sending.SetupSteps, "setup steps come from the Channel, Capabilities and Inbound adapters")
 		builtIn, ok := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool {
-			return e.ProviderId == testhelper.FixtureBuiltInProviderID
+			return e.ProviderID == testhelper.FixtureBuiltInProviderID
 		})
 		require.True(t, ok)
 		assert.True(t, builtIn.BuiltIn)
@@ -55,23 +55,23 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 
 	t.Run("a Built-in provider's sender has no Connection and is not made the default", func(t *testing.T) {
 		created, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Config: builtInInput(testhelper.FixtureBuiltInProviderID)},
-			siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+			siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		config, ok := created.Config.OneOf.GetSiteGenericConfig()
 		require.True(t, ok)
-		assert.False(t, config.ConnectionId.IsSet())
+		assert.False(t, config.ConnectionID.IsSet())
 		assert.False(t, created.IsDefault)
 	})
 
-	var account siteapi.EntityId
+	var account siteapi.EntityID
 	t.Run("an account with its first sender is saved together, and a refusal names its field path", func(t *testing.T) {
 		input := func(authorization siteapi.ConnectionSettings, from string) *siteapi.SiteCreateConnectionInput {
 			return &siteapi.SiteCreateConnectionInput{
-				Name: "Flow account", ProviderId: testhelper.FixtureSendingProviderID, Authorization: authorization,
+				Name: "Flow account", ProviderID: testhelper.FixtureSendingProviderID, Authorization: authorization,
 				Sender: firstSender(siteapi.SiteSenderValues{"from": from}),
 			}
 		}
-		params := siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace}
+		params := siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace}
 		_, err := owner.SiteConnectionsCreate(ctx, input(siteapi.ConnectionSettings{}, "hello@example.com"), params)
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/authorization/apiKey")
@@ -101,7 +101,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 				genericSender(account, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "news@example.com"}),
 			)},
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/config/connectionId", "the Provider takes one sender per account")
 
@@ -114,7 +114,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 			Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 				genericSender(account, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": testhelper.FixtureUncheckedFrom}),
 			)},
-		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: first.ID})
+		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: first.ID})
 		require.NoError(t, err)
 		config, ok := changed.Config.OneOf.GetSiteGenericConfig()
 		require.True(t, ok)
@@ -123,7 +123,7 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 	})
 
 	t.Run("the connection check reports the account", func(t *testing.T) {
-		report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ConnectionId: account})
+		report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: account})
 		require.NoError(t, err)
 		assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 		assert.Empty(t, report.Warnings)
@@ -132,16 +132,16 @@ func TestSiteSendingProviderFlowOfAMadeUpProvider(t *testing.T) {
 	t.Run("a callback is read through the Provider's Inbound adapter", func(t *testing.T) {
 		const secret = "flow-hook-secret"
 		hookedAccount, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-			Name: "Hooked account", ProviderId: testhelper.FixtureSendingProviderID,
+			Name: "Hooked account", ProviderID: testhelper.FixtureSendingProviderID,
 			Authorization: siteapi.ConnectionSettings{"apiKey": "hooked-key"}, Sender: firstSender(siteapi.SiteSenderValues{"from": "hooked@example.com"}),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		sender := senderOfAccount(ctx, t, owner, workspace, hookedAccount.ID)
 		hooked, err := owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 			Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: sender.ID})
+		}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: sender.ID})
 		require.NoError(t, err)
-		hookPath := strings.TrimPrefix(hooked.HookUrl, "https://"+strings.SplitN(strings.TrimPrefix(hooked.HookUrl, "https://"), "/", 2)[0])
+		hookPath := strings.TrimPrefix(hooked.HookURL, "https://"+strings.SplitN(strings.TrimPrefix(hooked.HookURL, "https://"), "/", 2)[0])
 		post := func(signature string) int {
 			req := httptest.NewRequestWithContext(ctx, http.MethodPost, hookPath, strings.NewReader(`{}`))
 			req.Header.Set("Content-Type", "application/json")

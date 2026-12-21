@@ -38,9 +38,9 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	t.Cleanup(receiver.Close)
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	ctx := t.Context()
-	create := siteapi.SiteWebhooksCreateParams{WorkspaceId: ws}
+	create := siteapi.SiteWebhooksCreateParams{WorkspaceID: ws}
 
 	// test writes: one subscriber and one endpoint with the ordinary catch-all filter.
 	hook, err := owner.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{
@@ -59,7 +59,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 
 	address := "suppression-without-contact@example.com"
 	add := &siteapi.SiteCreateSuppressionInput{Destination: address}
-	params := siteapi.SiteSuppressionsCreateParams{WorkspaceId: ws}
+	params := siteapi.SiteSuppressionsCreateParams{WorkspaceID: ws}
 	// test writes: two adds before the lift are the same registry entry.
 	first, err := owner.SiteSuppressionsCreate(ctx, add, params)
 	require.NoError(t, err)
@@ -68,7 +68,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, first.ID, repeated.ID)
 
-	lookup := externalapi.SuppressionsGetParams{SuppressionId: externalapi.EntityId(first.ID)}
+	lookup := externalapi.SuppressionsGetParams{SuppressionID: externalapi.EntityID(first.ID)}
 	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRead).SuppressionsGet(ctx, lookup)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)
@@ -77,7 +77,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	assert.Equal(t, address, active.Destination)
 
 	// test writes: lifting this Suppression must notify only its explicit subscribers.
-	require.NoError(t, owner.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceId: ws, SuppressionId: first.ID}))
+	require.NoError(t, owner.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceID: ws, SuppressionID: first.ID}))
 	_, err = reader.SuppressionsGet(ctx, lookup)
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	// test writes: adding after a lift must publish a new Suppression identity.
@@ -87,9 +87,9 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 
 	activeList, err := reader.SuppressionsList(ctx, externalapi.SuppressionsListParams{})
 	require.NoError(t, err)
-	activeIDs := lo.Map(activeList.Items, func(row externalapi.SuppressionResource, _ int) externalapi.EntityId { return row.ID })
-	assert.Contains(t, activeIDs, externalapi.EntityId(second.ID))
-	assert.NotContains(t, activeIDs, externalapi.EntityId(first.ID))
+	activeIDs := lo.Map(activeList.Items, func(row externalapi.SuppressionResource, _ int) externalapi.EntityID { return row.ID })
+	assert.Contains(t, activeIDs, externalapi.EntityID(second.ID))
+	assert.NotContains(t, activeIDs, externalapi.EntityID(first.ID))
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 	env.PerformEnqueuedJobsNewestFirst(t, jobs.DeliverWebhookArgs{})
@@ -122,7 +122,7 @@ func TestSuppressionWebhookPairsAContactlessAdditionAndLift(t *testing.T) {
 	// test writes: exercise the signed sample for the selected operational subscription.
 	sample, err := owner.SiteWebhooksTest(ctx, &siteapi.TestWebhookInput{
 		EventType: testhelper.SiteOperationalWebhook("suppression.lifted"),
-	}, siteapi.SiteWebhooksTestParams{WorkspaceId: ws, WebhookId: hook.ID})
+	}, siteapi.SiteWebhooksTestParams{WorkspaceID: ws, WebhookID: hook.ID})
 	require.NoError(t, err)
 	require.True(t, sample.Delivered)
 	require.NotEmpty(t, received)

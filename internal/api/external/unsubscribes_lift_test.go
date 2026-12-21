@@ -134,9 +134,9 @@ func TestTheServerLiftRecordsTheTopicReturnedTo(t *testing.T) {
 		}))
 
 	left := channelOf(t, consentOf(t, c, fixtures.ContactAliceID), externalapi.ChannelStateChannelEmail).OptOuts
-	assert.Equal(t, []externalapi.EntityId{entityIDString(fixtures.TopicProductUpdatesID)},
-		lo.Map(left, func(optOut externalapi.StandingOptOut, _ int) externalapi.EntityId {
-			return optOut.SendingSource.TopicId.Value
+	assert.Equal(t, []externalapi.EntityID{entityIDString(fixtures.TopicProductUpdatesID)},
+		lo.Map(left, func(optOut externalapi.StandingOptOut, _ int) externalapi.EntityID {
+			return optOut.SendingSource.TopicID.Value
 		}))
 }
 

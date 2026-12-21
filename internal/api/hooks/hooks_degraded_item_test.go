@@ -80,7 +80,7 @@ const fixturesRejectionAge = 2400 * time.Hour
 func degradedItems(t *testing.T, env *testhelper.TestEnv) []siteapi.SiteAttentionItem {
 	t.Helper()
 	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAttentionGet(t.Context(),
-		siteapi.SiteAttentionGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteAttentionGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return lo.Filter(res.Items, func(i siteapi.SiteAttentionItem, _ int) bool {
 		return i.Kind == siteapi.AttentionKindMailboxProviderRejectsSendingDomain

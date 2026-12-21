@@ -71,7 +71,7 @@ type acmeSplit struct {
 	env   *testhelper.TestEnv
 	clock *testhelper.Clock
 	owner *siteapi.Client
-	id    siteapi.EntityId
+	id    siteapi.EntityID
 	spec  splitSpec
 	next  int
 }
@@ -90,7 +90,7 @@ func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithClock(clock.Now), testhelper.Committed())
 	clock.Set(env.FixturesNow())
 	w := &acmeSplit{env: env, clock: clock, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), spec: spec}
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	paths := lo.Map(spec.paths, func(p pathSpec, _ int) string { return p.json(spec.wait) })
 	in := &siteapi.CreateAutomationInput{
 		PublicName: siteapi.NewOptName("Experiment updates"),
@@ -103,7 +103,7 @@ func newAcmeSplitOf(t *testing.T, spec splitSpec) *acmeSplit {
 		in.GoalEvent = siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher(spec.goal))
 	}
 	// test writes: the Owner authoring and publishing the Split and its goal is the Automation whose report every test here reads
-	created, err := w.owner.SiteAutomationsCreate(t.Context(), in, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	created, err := w.owner.SiteAutomationsCreate(t.Context(), in, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	w.id = created.ID
 	w.publish(t)
@@ -126,7 +126,7 @@ func (w *acmeSplit) publish(t *testing.T) {
 	t.Helper()
 	// test writes: see newAcmeSplitOf
 	_, err := w.owner.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(w.env.AutomationRevision(t.Context(), t, testhelper.Key(w.id)))},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: w.id})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: w.id})
 	require.NoError(t, err)
 }
 
@@ -147,7 +147,7 @@ func (w *acmeSplit) shoppersByPath(t *testing.T, n int) [][]string {
 		w.next++
 		email := fmt.Sprintf("split-%d@example.com", w.next)
 		in.Contacts = append(in.Contacts, externalapi.UpsertContactInput{
-			SubjectId: externalapi.NewOptNilString("shopper-" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
+			SubjectID: externalapi.NewOptNilString("shopper-" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 		})
 	}
 	return w.drawn(t, in, func(c externalapi.UpsertContactInput) string { return string(c.Email.Value) })
@@ -162,7 +162,7 @@ func (w *acmeSplit) phoneOnly(t *testing.T, n int) [][]string {
 		w.next++
 		phone := fmt.Sprintf("+1415555%04d", w.next)
 		in.Contacts = append(in.Contacts, externalapi.UpsertContactInput{
-			SubjectId: externalapi.NewOptNilString("shopper-" + phone), Phone: externalapi.NewOptNilString(phone),
+			SubjectID: externalapi.NewOptNilString("shopper-" + phone), Phone: externalapi.NewOptNilString(phone),
 		})
 	}
 	return w.drawn(t, in, func(c externalapi.UpsertContactInput) string { return c.Phone.Value })
@@ -179,7 +179,7 @@ func (w *acmeSplit) drawn(t *testing.T, in *externalapi.UpsertContactsInput, nam
 	split, step := w.split(), automationstep.MustParseID(variantSplit)
 	byPath := make([][]string, len(w.spec.paths))
 	for i := range got.Results {
-		path := split.At(automationstep.Draw(testhelper.Key(got.Results[i].ContactId.Value), step, 1))
+		path := split.At(automationstep.Draw(testhelper.Key(got.Results[i].ContactID.Value), step, 1))
 		at := lo.IndexOf(lo.Map(split.Paths, func(p automationstep.SplitPath, _ int) automationstep.ID { return p.ID }), path)
 		byPath[at] = append(byPath[at], name(in.Contacts[i]))
 	}
@@ -217,7 +217,7 @@ func (w *acmeSplit) achieveFromHistory(t *testing.T, emails []string, at time.Ti
 	in := &externalapi.RecordEventsInput{Backfill: externalapi.NewOptBool(true)}
 	for _, email := range emails {
 		in.Events = append(in.Events, externalapi.EventInput{
-			SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: w.spec.goal,
+			SubjectID: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: w.spec.goal,
 			OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(at)),
 		})
 	}
@@ -260,7 +260,7 @@ func (w *acmeSplit) orderNamed(t *testing.T, name, total string, emails []string
 // reportOf reads the Automation's report on /site, the live version's Split when version is nil.
 func (w *acmeSplit) reportOf(t *testing.T, version *int32) siteapi.AutomationReport {
 	t.Helper()
-	params := siteapi.SiteAutomationReportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: w.id}
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: w.id}
 	if version != nil {
 		params.Version = siteapi.NewOptInt32(*version)
 	}
@@ -284,13 +284,13 @@ func comparisonOf(figure siteapi.ComparedFigure, split siteapi.AutomationSplitFi
 // comparisonFor is the comparison of the path with the id against the control.
 func comparisonFor(id string, split siteapi.AutomationSplitFigures) siteapi.PathComparison {
 	return lo.FindOrElse(split.Comparisons, siteapi.PathComparison{}, func(c siteapi.PathComparison) bool {
-		return c.Path.PathId == siteapi.StepId(automationstep.MustParseID(id))
+		return c.Path.PathID == siteapi.StepID(automationstep.MustParseID(id))
 	})
 }
 
 // pathOf is the figures of the path with the id in the Split.
 func pathOf(id string, split siteapi.AutomationSplitFigures) siteapi.AutomationSplitPathFigures {
 	return lo.FindOrElse(split.Paths, siteapi.AutomationSplitPathFigures{}, func(p siteapi.AutomationSplitPathFigures) bool {
-		return p.PathId == siteapi.StepId(automationstep.MustParseID(id))
+		return p.PathID == siteapi.StepID(automationstep.MustParseID(id))
 	})
 }

@@ -187,7 +187,7 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 	case automations.TelegramView:
 		return externalapi.NewTelegramStepAutomationStepSum(c.TelegramStepToResource(v)), nil
 	case automations.SMSView:
-		return externalapi.NewSmsStepAutomationStepSum(c.SmsStepToResource(v)), nil
+		return externalapi.NewSMSStepAutomationStepSum(c.SmsStepToResource(v)), nil
 	case automations.WaitView:
 		return externalapi.NewWaitStepAutomationStepSum(c.WaitStepToResource(v)), nil
 	case automations.WaitUntilView:
@@ -207,7 +207,7 @@ func stepSum(c Converter, v automations.StepView) (externalapi.AutomationStepSum
 			return externalapi.AutomationStepSum{}, fmt.Errorf("a tag step view of kind %q has no arm", v.Type)
 		}
 	case automations.HTTPView:
-		return externalapi.NewHttpStepAutomationStepSum(c.HttpStepToResource(v)), nil
+		return externalapi.NewHTTPStepAutomationStepSum(c.HttpStepToResource(v)), nil
 	case automations.EndView:
 		return externalapi.NewEndStepAutomationStepSum(c.EndStepToResource(v)), nil
 	case automations.EnrollView:
@@ -265,7 +265,7 @@ func emailStepType(automationstep.Kind) externalapi.EmailStepType {
 func telegramStepType(automationstep.Kind) externalapi.TelegramStepType {
 	return externalapi.TelegramStepTypeTelegram
 }
-func smsStepType(automationstep.Kind) externalapi.SmsStepType   { return externalapi.SmsStepTypeSMS }
+func smsStepType(automationstep.Kind) externalapi.SMSStepType   { return externalapi.SMSStepTypeSMS }
 func waitStepType(automationstep.Kind) externalapi.WaitStepType { return externalapi.WaitStepTypeWait }
 func waitUntilStepType(automationstep.Kind) externalapi.WaitUntilStepType {
 	return externalapi.WaitUntilStepTypeWaitUntil
@@ -294,7 +294,7 @@ func applyTagStepType(automationstep.Kind) externalapi.ApplyTagStepType {
 func removeTagStepType(automationstep.Kind) externalapi.RemoveTagStepType {
 	return externalapi.RemoveTagStepTypeRemoveTag
 }
-func httpStepType(automationstep.Kind) externalapi.HttpStepType { return externalapi.HttpStepTypeHTTP }
+func httpStepType(automationstep.Kind) externalapi.HTTPStepType { return externalapi.HTTPStepTypeHTTP }
 func enrollStepType(automationstep.Kind) externalapi.EnrollStepType {
 	return externalapi.EnrollStepTypeEnroll
 }
@@ -320,7 +320,7 @@ func waitForEventAwaits(c Converter, a automationstep.Awaits) (externalapi.WaitF
 		}
 		return externalapi.WaitForEventAwaits{OneOf: externalapi.NewAwaitedEventWaitForEventAwaitsSum(ev)}, nil
 	case automationstep.AwaitedMessage:
-		m := externalapi.AwaitedMessage{Kind: externalapi.AwaitedMessageKindMessage, Step: externalapi.StepId(a.Step), Engagement: c.MessageEngagementToResource(a.Engagement)}
+		m := externalapi.AwaitedMessage{Kind: externalapi.AwaitedMessageKindMessage, Step: externalapi.StepID(a.Step), Engagement: c.MessageEngagementToResource(a.Engagement)}
 		return externalapi.WaitForEventAwaits{OneOf: externalapi.NewAwaitedMessageWaitForEventAwaitsSum(m)}, nil
 	case nil:
 	}
@@ -482,7 +482,6 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend attentionWebhookEndpointType
 // goverter:extend attentionEventSourceType
 type Converter interface {
-	// goverter:map ProviderID ProviderId
 	// goverter:map LastOrderConflictAt | optTimestamp
 	ConnectionToResource(source *ent.Connection) externalapi.ConnectionResource
 	// goverter:map AccountBalance | connectionAccountBalance
@@ -535,7 +534,7 @@ type Converter interface {
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
-	// goverter:map IconURL IconUrl | optNonEmpty
+	// goverter:map IconURL IconURL | optNonEmpty
 	// goverter:map SetupInstructions SetupInstructions | optNonEmpty
 	ProviderCatalogEntryToResource(source providercatalog.Entry) externalapi.ProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []externalapi.ProviderCatalogEntry
@@ -602,9 +601,9 @@ type Converter interface {
 	// goverter:map Body | optNonEmpty
 	// goverter:map ErrorKind | optDryRunErrorKind
 	// goverter:map Detail | optNonEmpty
-	DryRunHttpStepToResult(source automations.DryRunResult) externalapi.DryRunHttpStepResult
+	DryRunHttpStepToResult(source automations.DryRunResult) externalapi.DryRunHTTPStepResult
 	// goverter:enum:transform value
-	DryRunErrorKindToResource(source httpcall.ErrorKind) externalapi.AutomationHttpErrorKind
+	DryRunErrorKindToResource(source httpcall.ErrorKind) externalapi.AutomationHTTPErrorKind
 	// What a test send answered: the status and the failure kind are left out when there are none.
 	// goverter:map Status | optStatus
 	// goverter:map Kind | optWebhookErrorKindOf
@@ -661,14 +660,14 @@ type Converter interface {
 	// The Telegram content of a Telegram Broadcast, which its resource carries.
 	TelegramBroadcastContentToResource(source *ent.Broadcast) externalapi.TelegramBroadcastContent
 	// The SMS content of an SMS Broadcast, which its resource carries.
-	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SmsBroadcastContent
+	SmsBroadcastContentToResource(source *ent.Broadcast) externalapi.SMSBroadcastContent
 	// A Broadcast as `/<channel>-broadcasts/{broadcastId}` answers it: its content is its Channel's.
 	// goverter:map . Content
 	// goverter:map . Schedule | nilSchedule
 	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource
 	// goverter:map . Content
 	// goverter:map . Schedule | nilSchedule
-	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SmsBroadcastResource
+	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SMSBroadcastResource
 	// goverter:map . Content
 	// goverter:map . Schedule | nilSchedule
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
@@ -684,12 +683,12 @@ type Converter interface {
 	// An SMS Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | smsBroadcastResource
-	SmsBroadcastETagged(source *ent.Broadcast) externalapi.SmsBroadcastsGetOKHeaders
+	SmsBroadcastETagged(source *ent.Broadcast) externalapi.SMSBroadcastsGetOKHeaders
 	// An SMS Broadcast a create answers: where it is read and its Revision as the ETag.
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Location | smsBroadcastLocation
 	// goverter:map . Response | smsBroadcastResource
-	SmsBroadcastCreated(source *ent.Broadcast) externalapi.SmsBroadcastResourceHeaders
+	SmsBroadcastCreated(source *ent.Broadcast) externalapi.SMSBroadcastResourceHeaders
 	// A Telegram Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | telegramBroadcastResource
@@ -776,10 +775,10 @@ type Converter interface {
 	// A minted token a create answers, with its secret, once, and where it is read.
 	// goverter:map Token Location | tokenLocation
 	// goverter:map . Response
-	TokenMinted(source apitokens.Minted) externalapi.CreateApiTokenResponseHeaders
+	TokenMinted(source apitokens.Minted) externalapi.CreateAPITokenResponseHeaders
 	// goverter:map Value Token
 	// goverter:map Token TokenInfo
-	MintedToResponse(source apitokens.Minted) externalapi.CreateApiTokenResponse
+	MintedToResponse(source apitokens.Minted) externalapi.CreateAPITokenResponse
 	// A Webhook a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:skipCopySameType
 	// goverter:map Revision ETag | revisionETag
@@ -917,7 +916,7 @@ type Converter interface {
 	// goverter:map Channel | automationEmailFiguresChannel
 	AutomationEmailFiguresToResource(source automations.ChannelFigures) externalapi.AutomationEmailFigures
 	// goverter:map Channel | automationSmsFiguresChannel
-	AutomationSmsFiguresToResource(source automations.ChannelFigures) externalapi.AutomationSmsFigures
+	AutomationSmsFiguresToResource(source automations.ChannelFigures) externalapi.AutomationSMSFigures
 	// goverter:map Channel | automationTelegramFiguresChannel
 	AutomationTelegramFiguresToResource(source automations.ChannelFigures) externalapi.AutomationTelegramFigures
 	// goverter:autoMap StepFigures
@@ -944,12 +943,12 @@ type Converter interface {
 	AutomationResultsPointToResource(source automations.ResultsPoint) externalapi.AutomationResultsPoint
 	// The period is the one the request named: the handler attaches it.
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
-	ApiTokenToInfo(source *ent.ApiToken) externalapi.ApiTokenInfo
+	ApiTokenToInfo(source *ent.ApiToken) externalapi.APITokenInfo
 	// goverter:useEmptyOnNil:slice
-	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.ApiTokenInfo
+	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.APITokenInfo
 	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
-	ApiTokenList(source pagination.NewestPage[*ent.ApiToken]) *externalapi.ApiTokenList
+	APITokenList(source pagination.NewestPage[*ent.ApiToken]) *externalapi.APITokenList
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | segmentAuthors
 	SegmentToResource(source *ent.Segment) (externalapi.SegmentResource, error)
@@ -1058,21 +1057,18 @@ type Converter interface {
 	// goverter:enum:transform value
 	AutomationWarningSetting(source automations.WarningSetting) externalapi.AutomationWarningSetting
 	// goverter:map Setting | structuralWarningSetting
-	// goverter:map StepID StepId | optStepID
+	// goverter:map StepID StepID | optStepID
 	AutomationStructuralWarningToResource(source automations.StructuralWarning) externalapi.AutomationStructuralWarning
 	// goverter:useEmptyOnNil:slice
 	AutomationStructuralWarningsToResources(source []automations.StructuralWarning) []externalapi.AutomationStructuralWarning
 	// goverter:map Steps | automationStepViews
 	AutomationPathToResource(source automations.PathView) (externalapi.AutomationPath, error)
 	// The arms of a Step, the module's masked view of each kind, which automationStepViews wraps.
-	// goverter:map IntegrationID IntegrationId
 	EmailStepToResource(source automations.EmailView) externalapi.EmailStep
-	// goverter:map IntegrationID IntegrationId
 	// An unsubscribe button or an image the Step has none of reads empty (ADR 0206).
 	// goverter:useZeroValueOnPointerInconsistency
 	TelegramStepToResource(source automations.TelegramView) externalapi.TelegramStep
-	// goverter:map IntegrationID IntegrationId
-	SmsStepToResource(source automations.SMSView) externalapi.SmsStep
+	SmsStepToResource(source automations.SMSView) externalapi.SMSStep
 	WaitStepToResource(source automations.WaitView) externalapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (externalapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm
@@ -1085,7 +1081,7 @@ type Converter interface {
 	// The URL and the signing secret are never read back: they read blank (ADR 0206).
 	// goverter:map URL | blank
 	// goverter:map Secret | blank
-	HttpStepToResource(source automations.HTTPView) externalapi.HttpStep
+	HttpStepToResource(source automations.HTTPView) externalapi.HTTPStep
 	EndStepToResource(source automations.EndView) externalapi.EndStep
 	EnrollStepToResource(source automations.EnrollView) externalapi.EnrollStep
 	BranchStepToResource(source automations.BranchView) (externalapi.BranchStep, error)
@@ -1106,7 +1102,7 @@ type Converter interface {
 	SplitPathToResource(source automations.SplitPathView) (externalapi.SplitPath, error)
 	// A header's value is never read back: it reads blank (ADR 0206).
 	// goverter:map Value | blank
-	AutomationHttpHeaderToResource(source automations.HeaderName) externalapi.AutomationHttpHeader
+	AutomationHttpHeaderToResource(source automations.HeaderName) externalapi.AutomationHTTPHeader
 	TelegramButtonToResource(source telegram.Button) externalapi.TelegramButton
 
 	// The Integration's View: the row by name, and beside it what the integrations module built (the
@@ -1121,22 +1117,20 @@ type Converter interface {
 
 	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.
 	// goverter:map ClaimedAt CreatedAt
-	// goverter:map TemplateID TemplateId | nilEntityID
+	// goverter:map TemplateID TemplateID | nilEntityID
 	// goverter:map . DeliveryState | messageDeliveryState
 	// goverter:map Failure Failure | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	MessageToResource(source *ent.OutboundMessage) externalapi.MessageResource
 
 	// A Captured message names its From as the contract does, and the nullable parts as null.
 	// goverter:map FromEmail From
-	// goverter:map IntegrationID IntegrationId
-	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
+	// goverter:map OutboundMessageID OutboundMessageID | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToResource(source *ent.CapturedMessage) externalapi.CapturedMessageResource
 	// The list leaves the content out.
 	// goverter:map FromEmail From
-	// goverter:map IntegrationID IntegrationId
-	// goverter:map OutboundMessageID OutboundMessageId | nilEntityID
+	// goverter:map OutboundMessageID OutboundMessageID | nilEntityID
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToSummary(source *ent.CapturedMessage) externalapi.CapturedMessageSummary
@@ -1210,7 +1204,7 @@ type Converter interface {
 	RuleVersionToResource(source *ent.RuleVersion) (externalapi.RuleVersion, error)
 
 	// The store names the Event's source id; the contract says whose it is.
-	// goverter:map SourceID EventSourceId
+	// goverter:map SourceID EventSourceID
 	RuleFiringToResource(source *ent.RuleFiring) externalapi.RuleFiringResource
 	// goverter:useEmptyOnNil:slice
 	RuleFiringsToResources(source []*ent.RuleFiring) []externalapi.RuleFiringResource
@@ -1227,17 +1221,14 @@ type Converter interface {
 	// goverter:map . Timeline | enrollmentTimeline
 	// goverter:map . Failure | enrollmentFailure
 	EnrollmentTimelineToResource(source *ent.AutomationRun) externalapi.EnrollmentTimeline
-	// goverter:map StepID StepId
-	// goverter:map PathID PathId
-	// goverter:map HTTPStatus HttpStatus | timelineHTTPStatus
+	// goverter:map HTTPStatus HTTPStatus | timelineHTTPStatus
 	// goverter:map BranchOutcomes | timelineBranchOutcomes
 	// goverter:map WentOn | optWentOn
 	// goverter:map Outcome | optStepOutcome
 	// goverter:map MessageState | optStepMessageState
 	// goverter:map SkipReason | optStepSkipReason
-	// goverter:map HTTPFailure HttpFailure | optHTTPFailure
+	// goverter:map HTTPFailure HTTPFailure | optHTTPFailure
 	// goverter:map EntryVerdict | optEntryVerdict
-	// goverter:map TargetAutomationID TargetAutomationId
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
 	TimelineStepToResource(source automations.TimelineStep) externalapi.EnrollmentTimelineStep
@@ -1246,10 +1237,6 @@ type Converter interface {
 	PathPreviewToResource(source automations.PathPreviewResult) externalapi.PathPreviewResult
 	// goverter:useEmptyOnNil:slice
 	PreviewStepsToResources(source []automations.PathPreviewStep) []externalapi.PathPreviewStep
-	// goverter:map StepID StepId
-	// goverter:map PathID PathId
-	// goverter:map HTTPHost HttpHost
-	// goverter:map TargetAutomationID TargetAutomationId
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
 	// goverter:map BranchOutcomes | previewBranchOutcomes
@@ -1274,7 +1261,6 @@ type Converter interface {
 	StepOutcomeToResource(source automationstep.Outcome) externalapi.StepOutcome
 	// goverter:enum:transform value
 	StepMessageStateToResource(source deliverystate.State) externalapi.StepMessageState
-	// goverter:map ImageURL ImageUrl
 	// goverter:map SkippedReason | optSkippedReason
 	// goverter:map HoldReason | optHoldReason
 	// goverter:map DeferralCause | optDeferralCause
@@ -1292,9 +1278,9 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	KeptResponsesToResources(source []automations.KeptResponse) []externalapi.KeptResponse
 	// goverter:enum:transform value
-	BodyDroppedToResource(source automationstep.BodyDropped) externalapi.HttpBodyDropped
+	BodyDroppedToResource(source automationstep.BodyDropped) externalapi.HTTPBodyDropped
 	// The store names the triggering Event's source id; the contract says whose it is.
-	// goverter:map SourceID EventSourceId
+	// goverter:map SourceID EventSourceID
 	SkippedEntryToResource(source *ent.AutomationSkippedEntry) externalapi.SkippedEntryResource
 	// goverter:useEmptyOnNil:slice
 	EnrollmentsToResources(source []*ent.AutomationRun) []externalapi.EnrollmentResource
@@ -1327,7 +1313,7 @@ type Converter interface {
 	// goverter:map OnMXFailure OnMxFailure
 	SendingDomainMailFromToResource(source messaging.MailFrom) externalapi.SendingDomainMailFrom
 	// goverter:map . Type | dnsRecordType
-	DnsRecordToResource(source sendingdomains.Record) externalapi.DnsRecord
+	DnsRecordToResource(source sendingdomains.Record) externalapi.DNSRecord
 
 	// The View carries the row and the records the module builds for it.
 	// goverter:autoMap Domain
@@ -1340,7 +1326,7 @@ type Converter interface {
 	// goverter:map . Type | cnameRecordType
 	CnameRecordToResource(source trackingdomains.Record) externalapi.CnameRecord
 	// goverter:map . Type | ownershipRecordType
-	OwnershipRecordToResource(source trackingdomains.OwnershipRecord) externalapi.DnsRecord
+	OwnershipRecordToResource(source trackingdomains.OwnershipRecord) externalapi.DNSRecord
 
 	// A Workspace that has not saved a Brand kit has no row to convert, so the mapper
 	// takes the module's Kit.
@@ -1522,7 +1508,7 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	SendingDomainRatesList(source pagination.NewestPage[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
 	// goverter:context windowDays
-	// goverter:map Domain.ID SendingDomainId
+	// goverter:map Domain.ID SendingDomainID
 	// goverter:map Domain.Domain Domain
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate
@@ -1591,7 +1577,7 @@ type Converter interface {
 	// goverter:enum:map SkipRenderFailed @panic
 	SkippedEntryReasonToResource(source automationstep.SkipReason) externalapi.SkippedEntryReason
 	// goverter:map . Kind | genericConfigKind
-	// goverter:map ConnectionID ConnectionId | optEntityID
+	// goverter:map ConnectionID ConnectionID | optEntityID
 	// goverter:map CallbackSetup CallbackSetup | optCallbackSetup
 	GenericConfigToResource(source integrations.RedactedGeneric) externalapi.GenericConfig
 	// goverter:enum:transform value
@@ -1702,8 +1688,8 @@ func durationSeconds(d *time.Duration) externalapi.NilInt64 {
 }
 
 // nilEntityID renders an optional reference: null when there is none.
-func nilEntityID(v *int64) externalapi.NilEntityId {
-	return externalapi.NewNilEntityIdFromPtr(convert.IDPtr[externalapi.EntityId](v))
+func nilEntityID(v *int64) externalapi.NilEntityID {
+	return externalapi.NewNilEntityIDFromPtr(convert.IDPtr[externalapi.EntityID](v))
 }
 
 const openFigureConfidence = externalapi.FigureConfidenceLow
@@ -1742,13 +1728,13 @@ func providerLimitSource(c Converter, v providerlimit.Source) externalapi.NilPro
 // goverter:context windowDays
 func windowDaysOf(windowDays int32) int32 { return windowDays }
 
-func jsonObject(m map[string]any) externalapi.NilJsonObject {
-	return convert.NilObject[externalapi.NilJsonObject](convert.RawObject[externalapi.JsonObject](m))
+func jsonObject(m map[string]any) externalapi.NilJSONObject {
+	return convert.NilObject[externalapi.NilJSONObject](convert.RawObject[externalapi.JSONObject](m))
 }
 
 // smsContentChannel is the Channel SMS's content names.
-func smsContentChannel(channels.Channel) externalapi.SmsBroadcastContentChannel {
-	return externalapi.SmsBroadcastContentChannelSMS
+func smsContentChannel(channels.Channel) externalapi.SMSBroadcastContentChannel {
+	return externalapi.SMSBroadcastContentChannelSMS
 }
 
 // telegramContentChannel is the Channel Telegram's content names.
@@ -1762,8 +1748,8 @@ func emailResourceChannel(channels.Channel) externalapi.EmailBroadcastResourceCh
 }
 
 // smsResourceChannel is the Channel an SMS Broadcast's resource names.
-func smsResourceChannel(channels.Channel) externalapi.SmsBroadcastResourceChannel {
-	return externalapi.SmsBroadcastResourceChannelSMS
+func smsResourceChannel(channels.Channel) externalapi.SMSBroadcastResourceChannel {
+	return externalapi.SMSBroadcastResourceChannelSMS
 }
 
 // telegramResourceChannel is the Channel a Telegram Broadcast's resource names.
@@ -1822,7 +1808,7 @@ func emailBroadcastResource(c Converter, b *ent.Broadcast) externalapi.EmailBroa
 	return c.EmailBroadcastToResource(b)
 }
 
-func smsBroadcastResource(c Converter, b *ent.Broadcast) externalapi.SmsBroadcastResource {
+func smsBroadcastResource(c Converter, b *ent.Broadcast) externalapi.SMSBroadcastResource {
 	return c.SmsBroadcastToResource(b)
 }
 
@@ -1837,7 +1823,7 @@ func emailBroadcastLocation(b *ent.Broadcast) string {
 }
 
 func smsBroadcastLocation(b *ent.Broadcast) string {
-	return apilinks.SmsBroadcastsGet(convert.ID[string](b.ID)).String()
+	return apilinks.SMSBroadcastsGet(convert.ID[string](b.ID)).String()
 }
 
 func telegramBroadcastLocation(b *ent.Broadcast) string {
@@ -1892,23 +1878,23 @@ func addressPtrString(a *emailaddress.Address) *string {
 }
 
 // optStepID is a Step id absent when there is none.
-func optStepID(v *automationstep.ID) externalapi.OptStepId {
-	return externalapi.NewOptStepIdFromPtr((*externalapi.StepId)(v))
+func optStepID(v *automationstep.ID) externalapi.OptStepID {
+	return externalapi.NewOptStepIDFromPtr((*externalapi.StepID)(v))
 }
 
 // nilStepID is the Step id an Automation message names, null for another kind of message.
-func nilStepID(v *automationstep.ID) externalapi.NilStepId {
-	return externalapi.NewNilStepIdFromPtr((*externalapi.StepId)(v))
+func nilStepID(v *automationstep.ID) externalapi.NilStepID {
+	return externalapi.NewNilStepIDFromPtr((*externalapi.StepID)(v))
 }
 
 // nextBefore is the id to read the next page before, absent on the last page.
-func nextBefore(key int64) externalapi.OptEntityId {
-	return convert.OptID[externalapi.OptEntityId, externalapi.EntityId](key)
+func nextBefore(key int64) externalapi.OptEntityID {
+	return convert.OptID[externalapi.OptEntityID, externalapi.EntityID](key)
 }
 
 // optEntityID is an id absent when there is none.
-func optEntityID(v *int64) externalapi.OptEntityId {
-	return externalapi.NewOptEntityIdFromPtr(convert.IDPtr[externalapi.EntityId](v))
+func optEntityID(v *int64) externalapi.OptEntityID {
+	return externalapi.NewOptEntityIDFromPtr(convert.IDPtr[externalapi.EntityID](v))
 }
 
 func nilTimeZone(v *string) externalapi.NilTimeZoneName {
@@ -1927,8 +1913,8 @@ func nilContactCity(v *string) externalapi.NilContactCity {
 	return externalapi.NewNilContactCityFromPtr((*externalapi.ContactCity)(v))
 }
 
-func nilImageURL(v *string) externalapi.NilImageUrl {
-	return externalapi.NewNilImageUrlFromPtr((*externalapi.ImageUrl)(v))
+func nilImageURL(v *string) externalapi.NilImageURL {
+	return externalapi.NewNilImageURLFromPtr((*externalapi.ImageURL)(v))
 }
 
 // nilSchedule is a Broadcast's schedule as the contract shows it (ADR 0157): its moment, or its local
@@ -2166,8 +2152,8 @@ func enrollmentAwaited(c Converter, r *ent.AutomationRun) []externalapi.KeptEven
 }
 
 // awaitedProperties is a kept Event's properties, an empty object when it kept none.
-func awaitedProperties(m map[string]any) externalapi.JsonObject {
-	return convert.RawObject[externalapi.JsonObject](m)
+func awaitedProperties(m map[string]any) externalapi.JSONObject {
+	return convert.RawObject[externalapi.JSONObject](m)
 }
 
 // enrollmentHTTP is what the enrollment keeps of the responses its HTTP steps received (ADR 0161),
@@ -2178,20 +2164,20 @@ func enrollmentHTTP(c Converter, r *ent.AutomationRun) []externalapi.KeptRespons
 
 // keptBody is the JSON object a kept response carried, absent when its body was dropped; a kept
 // empty object is present and empty.
-func keptBody(m map[string]any) externalapi.OptJsonObject {
+func keptBody(m map[string]any) externalapi.OptJSONObject {
 	if m == nil {
-		return externalapi.OptJsonObject{}
+		return externalapi.OptJSONObject{}
 	}
-	body := convert.RawObject[externalapi.JsonObject](m)
+	body := convert.RawObject[externalapi.JSONObject](m)
 	if body == nil {
-		body = externalapi.JsonObject{}
+		body = externalapi.JSONObject{}
 	}
-	return externalapi.NewOptJsonObject(body)
+	return externalapi.NewOptJSONObject(body)
 }
 
 // keptDropped is why a kept response's body was dropped, absent when it was kept.
-func keptDropped(c Converter, d *automationstep.BodyDropped) externalapi.OptHttpBodyDropped {
-	return convert.OptVia[externalapi.OptHttpBodyDropped](d, c.BodyDroppedToResource)
+func keptDropped(c Converter, d *automationstep.BodyDropped) externalapi.OptHTTPBodyDropped {
+	return convert.OptVia[externalapi.OptHTTPBodyDropped](d, c.BodyDroppedToResource)
 }
 
 // enrollmentFailure is the enrollment's failure detail; absent unless it failed.
@@ -2206,8 +2192,8 @@ func enrollmentFailure(c Converter, r *ent.AutomationRun) externalapi.OptEnrollm
 	})
 }
 
-func dnsRecordType(sendingdomains.Record) externalapi.DnsRecordType {
-	return externalapi.DnsRecordTypeTXT
+func dnsRecordType(sendingdomains.Record) externalapi.DNSRecordType {
+	return externalapi.DNSRecordTypeTXT
 }
 
 func cnameRecordType(trackingdomains.Record) externalapi.CnameRecordType {
@@ -2222,8 +2208,8 @@ func brandKitUpdatedAt(k brandkits.Kit) externalapi.NilTimestamp {
 	return externalapi.NewNilTimestamp(externalapi.Timestamp(k.UpdatedAt))
 }
 
-func auditDiff(d map[string]jx.Raw) externalapi.NilJsonObject {
-	return convert.NilObject[externalapi.NilJsonObject](externalapi.JsonObject(d))
+func auditDiff(d map[string]jx.Raw) externalapi.NilJSONObject {
+	return convert.NilObject[externalapi.NilJSONObject](externalapi.JSONObject(d))
 }
 
 // webhookFailure is the endpoint's failure state; it is absent while the endpoint is healthy.
@@ -2284,10 +2270,10 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 			return externalapi.RuleAction{OneOf: externalapi.NewRemoveTagActionRuleActionSum(externalapi.RemoveTagAction{Type: externalapi.RemoveTagActionTypeRemoveTag, Tag: a.Tag})}
 		case ruleaction.Enroll:
 			return externalapi.RuleAction{OneOf: externalapi.NewEnrollActionRuleActionSum(externalapi.EnrollAction{
-				Type: externalapi.EnrollActionTypeEnroll, AutomationId: convert.ID[externalapi.EntityId](a.AutomationID)})}
+				Type: externalapi.EnrollActionTypeEnroll, AutomationID: convert.ID[externalapi.EntityID](a.AutomationID)})}
 		case ruleaction.Notify:
 			return externalapi.RuleAction{OneOf: externalapi.NewNotifyActionRuleActionSum(externalapi.NotifyAction{
-				Type: externalapi.NotifyActionTypeNotify, MembershipIds: convert.IDs[externalapi.EntityId](a.MembershipIDs), Text: a.Text})}
+				Type: externalapi.NotifyActionTypeNotify, MembershipIds: convert.IDs[externalapi.EntityID](a.MembershipIDs), Text: a.Text})}
 		case ruleaction.RecordOptOut:
 			return externalapi.RuleAction{OneOf: externalapi.NewRecordOptOutActionRuleActionSum(externalapi.RecordOptOutAction{
 				Type: externalapi.RecordOptOutActionTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(a.Channel),
@@ -2297,10 +2283,10 @@ func ruleActions(c Converter, actions []ruleaction.Action) []externalapi.RuleAct
 				Type: externalapi.SetFieldActionTypeSetField, Field: a.Field, Value: setFieldValue(a.Value)})}
 		}
 		// Masked: the URL, header values and signing secret never leave the server.
-		return externalapi.RuleAction{OneOf: externalapi.NewHttpActionRuleActionSum(externalapi.HttpAction{
-			Type: externalapi.HttpActionTypeHTTP, ID: a.ID, Body: a.Body, HasSecret: a.Secret != "",
-			Headers: lo.Map(a.Headers, func(h httpspec.Header, _ int) externalapi.AutomationHttpHeader {
-				return externalapi.AutomationHttpHeader{Name: h.Name}
+		return externalapi.RuleAction{OneOf: externalapi.NewHTTPActionRuleActionSum(externalapi.HTTPAction{
+			Type: externalapi.HTTPActionTypeHTTP, ID: a.ID, Body: a.Body, HasSecret: a.Secret != "",
+			Headers: lo.Map(a.Headers, func(h httpspec.Header, _ int) externalapi.AutomationHTTPHeader {
+				return externalapi.AutomationHTTPHeader{Name: h.Name}
 			}),
 		})}
 	})
@@ -2346,8 +2332,8 @@ func nilHoldReason(c Converter, v *holdreason.Reason) externalapi.NilHoldReason 
 }
 
 // schemaObject is a JSON Schema of the agent schema as the contract's opaque object.
-func schemaObject(schema json.RawMessage) externalapi.JsonObject {
-	return convert.JSONObject[externalapi.JsonObject](schema)
+func schemaObject(schema json.RawMessage) externalapi.JSONObject {
+	return convert.JSONObject[externalapi.JSONObject](schema)
 }
 
 // customFieldConditionTests is what a Condition may ask of a Custom field of the type: the
@@ -2414,22 +2400,22 @@ func tokenLocation(t *ent.ApiToken) string {
 }
 
 // webhookLocation is where the Webhook is read.
-func webhookLocation(id externalapi.EntityId) string {
+func webhookLocation(id externalapi.EntityID) string {
 	return apilinks.WebhooksGet(string(id)).String()
 }
 
 // integrationLocation is where the Integration is read.
-func integrationLocation(id externalapi.EntityId) string {
+func integrationLocation(id externalapi.EntityID) string {
 	return apilinks.IntegrationsGet(string(id)).String()
 }
 
 // sendingDomainLocation is where the Sending domain is read.
-func sendingDomainLocation(id externalapi.EntityId) string {
+func sendingDomainLocation(id externalapi.EntityID) string {
 	return apilinks.SendingDomainsGet(string(id)).String()
 }
 
 // trackingDomainLocation is where the Tracking domain is read.
-func trackingDomainLocation(id externalapi.EntityId) string {
+func trackingDomainLocation(id externalapi.EntityID) string {
 	return apilinks.TrackingDomainsGet(string(id)).String()
 }
 
@@ -2460,8 +2446,8 @@ func revision(v int64) externalapi.Revision {
 }
 
 // ownershipRecordType is the type of a Tracking domain's ownership record (ADR 0173).
-func ownershipRecordType(trackingdomains.OwnershipRecord) externalapi.DnsRecordType {
-	return externalapi.DnsRecordTypeTXT
+func ownershipRecordType(trackingdomains.OwnershipRecord) externalapi.DNSRecordType {
+	return externalapi.DNSRecordTypeTXT
 }
 
 // nilFrequencyCapMaxMessages is a Frequency cap's maximum, null where the row removes the cap.
@@ -2650,7 +2636,7 @@ func workspaceAddress(c Converter, ws *ent.Workspace) externalapi.NilPostalAddre
 // sendingSource is a Sending source as the contract shows it: its kind, the Automation of an
 // `automation` source and the Topic of a `topic` one.
 func sendingSource(c Converter, kind sendingsource.Kind, automationID, topicID *int64) externalapi.SendingSource {
-	return externalapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationId: optEntityID(automationID), TopicId: optEntityID(topicID)}
+	return externalapi.SendingSource{Kind: c.SendingSourceKindToResource(kind), AutomationID: optEntityID(automationID), TopicID: optEntityID(topicID)}
 }
 
 // nilSendingSource is the Sending source of a message, null for one that carries none.
@@ -2756,9 +2742,9 @@ func nilSourceToResource(c Converter, v *sendingsource.Source) externalapi.NilSe
 
 // EntityID and EntityKey are the one place a primary key crosses the contract boundary: the
 // domain holds it as an int64 and the contract writes it as the EntityId string.
-func EntityID(key int64) externalapi.EntityId { return convert.ID[externalapi.EntityId](key) }
+func EntityID(key int64) externalapi.EntityID { return convert.ID[externalapi.EntityID](key) }
 
-func EntityKey(id externalapi.EntityId) int64 { return convert.Key(id) }
+func EntityKey(id externalapi.EntityID) int64 { return convert.Key(id) }
 
 // blank is a secret the contract never reads back: it reads blank (ADR 0206).
 func blank() string { return "" }
@@ -2791,11 +2777,11 @@ func optWebhookErrorKindOf(c Converter, kind webhookerror.Kind) externalapi.OptW
 }
 
 // optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
-func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) externalapi.OptAutomationHttpErrorKind {
+func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) externalapi.OptAutomationHTTPErrorKind {
 	if kind == "" {
-		return externalapi.OptAutomationHttpErrorKind{}
+		return externalapi.OptAutomationHTTPErrorKind{}
 	}
-	return externalapi.NewOptAutomationHttpErrorKind(c.DryRunErrorKindToResource(kind))
+	return externalapi.NewOptAutomationHTTPErrorKind(c.DryRunErrorKindToResource(kind))
 }
 
 // eventResults is the answer per Event of a batch, in the order of the request.
@@ -2833,7 +2819,7 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 			results[i].Status = externalapi.ContactBatchStatusUpdated
 		}
 		if o.Err == nil {
-			results[i].ContactId = externalapi.NewOptEntityId(convert.ID[externalapi.EntityId](o.Value.Contact.ID))
+			results[i].ContactID = externalapi.NewOptEntityID(convert.ID[externalapi.EntityID](o.Value.Contact.ID))
 			results[i].Warnings = c.ContactBatchWarnings(o.Value.Warnings)
 		}
 	}
@@ -2942,7 +2928,7 @@ func connectionAccountBalance(balance *connections.AccountBalance) externalapi.O
 
 func storeOrderEventKind(_ *ent.StoreOrderEvent) string { return "order.paid" }
 
-func connectionLocation(id externalapi.EntityId) string {
+func connectionLocation(id externalapi.EntityID) string {
 	return apilinks.ConnectionsGet(string(id)).String()
 }
 

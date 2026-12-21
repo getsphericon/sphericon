@@ -15,7 +15,7 @@ import (
 func TestSiteContactsExportShowsTheEventSourceContactSource(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	res, err := env.SiteActor(t, fixtures.GothamOwnerGusEmail).SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GothamID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactGothamEventSourceID)})
+	res, err := env.SiteActor(t, fixtures.GothamOwnerGusEmail).SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactGothamEventSourceID)})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 
@@ -29,10 +29,10 @@ func TestSiteContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *testi
 	// SqExportSource's Contact holds both Visitors of this anonymousId and an Event on each (fixtures).
 	const sameID = "same-anonymous-id"
 
-	res, err := env.SiteActor(t, fixtures.SqOwnerEmail).SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqExportSourceID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactSqExportSourceSubjectID)})
+	res, err := env.SiteActor(t, fixtures.SqOwnerEmail).SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqExportSourceID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactSqExportSourceSubjectID)})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
-	ofSameID := lo.Filter(doc.Visitors, func(v siteapi.ContactExportVisitor, _ int) bool { return v.VisitorId == sameID })
+	ofSameID := lo.Filter(doc.Visitors, func(v siteapi.ContactExportVisitor, _ int) bool { return v.VisitorID == sameID })
 	namespaces := lo.Map(ofSameID, func(v siteapi.ContactExportVisitor, _ int) string { return v.Namespace })
 	assert.ElementsMatch(t, []string{"tracker", "rudderstack"}, namespaces)
 	ofTheTest := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool {

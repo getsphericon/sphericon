@@ -3,6 +3,7 @@
 package formsapi
 
 import (
+	"fmt"
 	"net/http"
 
 	"github.com/go-faster/errors"
@@ -10,11 +11,37 @@ import (
 	"github.com/ogen-go/ogen/conv"
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/ogen-go/ogen/uri"
+	"github.com/ogen-go/ogen/validate"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeFormAudienceGrantCreateResponse(response []EntityId, w http.ResponseWriter, span trace.Span) error {
+func encodeFormAudienceGrantCreateResponse(response []EntityID, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -31,7 +58,32 @@ func encodeFormAudienceGrantCreateResponse(response []EntityId, w http.ResponseW
 	return nil
 }
 
-func encodeFormAudienceRefusalCreateResponse(response []EntityId, w http.ResponseWriter, span trace.Span) error {
+func encodeFormAudienceRefusalCreateResponse(response []EntityID, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if response == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range response {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -64,6 +116,14 @@ func encodeFormChallengeCreateResponse(response *FormChallenge, w http.ResponseW
 func encodeFormConfigReadResponse(response FormConfigReadRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
 	case *FormConfigHeaders:
+		if err := func() error {
+			if err := response.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrap(err, "validate")
+		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Access-Control-Expose-Headers", "Access-Control-Expose-Headers,Etag")
 		// Encoding response headers.
@@ -158,6 +218,14 @@ func encodeFormConfigReadResponse(response FormConfigReadRes, w http.ResponseWri
 func encodeFormContentReadResponse(response FormContentReadRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
 	case *PublishedFormContentHeaders:
+		if err := func() error {
+			if err := response.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrap(err, "validate")
+		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Access-Control-Expose-Headers", "Etag")
 		// Encoding response headers.
@@ -238,6 +306,14 @@ func encodeFormContentReadResponse(response FormContentReadRes, w http.ResponseW
 }
 
 func encodeFormPreviewReadResponse(response *FormPreviewContent, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -251,6 +327,14 @@ func encodeFormPreviewReadResponse(response *FormPreviewContent, w http.Response
 }
 
 func encodeFormSubmissionCreateResponse(response *FormSubmission, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -264,6 +348,14 @@ func encodeFormSubmissionCreateResponse(response *FormSubmission, w http.Respons
 }
 
 func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After")
 	// Encoding response headers.

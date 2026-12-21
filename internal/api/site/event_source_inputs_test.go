@@ -25,7 +25,7 @@ func TestEventSourceCreatesItsFirstNamedInputOnlyAfterValidation(t *testing.T) {
 	ctx := t.Context()
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
+	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"}
 	name := &siteapi.SiteCreateEventSourceInput{Name: "Website"}
 
 	_, err := member.SiteEventSourcesAddInput(ctx, name, create)
@@ -50,28 +50,28 @@ func TestEventSourceInputsKeepTheirIdentityWhenRenamed(t *testing.T) {
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	first := issueKey(t, admin, "segment")
-	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"}
+	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"}
 	name := &siteapi.SiteCreateEventSourceInput{Name: "Backend"}
 	_, err := member.SiteEventSourcesAddInput(ctx, name, create)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	second, err := admin.SiteEventSourcesAddInput(ctx, name, create)
 	require.NoError(t, err)
 	assert.Equal(t, first.Resource.ID, second.Resource.ID)
-	assert.NotEqual(t, first.Resource.InputId, second.Resource.InputId)
+	assert.NotEqual(t, first.Resource.InputID, second.Resource.InputID)
 	assert.NotEqual(t, first.Key, second.Key)
 	assert.False(t, second.Resource.ServerOnly)
 
-	rename := siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), InputId: first.Resource.InputId}
+	rename := siteapi.SiteEventSourcesUpdateParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
 	_, err = member.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, rename)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	otherWorkspace := rename
-	otherWorkspace.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	otherWorkspace.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	_, err = env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesUpdate(ctx,
 		&siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, otherWorkspace)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	renamed, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, rename)
 	require.NoError(t, err)
-	assert.Equal(t, first.Resource.InputId, renamed.Resource.InputId)
+	assert.Equal(t, first.Resource.InputID, renamed.Resource.InputID)
 	assert.Equal(t, first.Resource.KeyPrefix, renamed.Resource.KeyPrefix)
 	assert.Empty(t, renamed.Key, "a rename issues no Key")
 	listed := listEventSources(t, member)
@@ -89,7 +89,7 @@ func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T
 	first := issueKey(t, admin, "segment")
 	backend, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{
 		Name: "Backend", ServerOnly: siteapi.NewOptBool(true),
-	}, siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"})
+	}, siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"})
 	require.NoError(t, err)
 	assert.True(t, backend.Resource.ServerOnly)
 	assert.Equal(t, first.Resource.ID, backend.Resource.ID)
@@ -100,7 +100,7 @@ func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T
 	sendInputMessage(t, env, "segment", backend.Key, track)
 
 	_, err = admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), InputId: first.Resource.InputId})
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: acme(), InputID: first.Resource.InputID})
 	require.NoError(t, err)
 	sendInputMessage(t, env, "segment", first.Key, track)
 
@@ -120,7 +120,7 @@ func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T
 	sendInputMessage(t, env, "rudderstack", rudder.Key, named)
 	sendInputMessage(t, env, "rudderstack", rudder.Key, named)
 
-	res, err := admin.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceId: acme(), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)})
+	res, err := admin.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceID: acme(), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	tracks := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool {

@@ -40,7 +40,7 @@ func (h *Handlers) SiteIdentitiesLinksCreate(ctx context.Context, req *siteapi.S
 	}
 	return &siteapi.SiteIdentityLinkStartedHeaders{
 		SetCookie: h.Sessions.SigninFlow(sealed, signinprovider.FlowTTL).String(),
-		Response:  siteapi.SiteIdentityLinkStarted{RedirectUrl: started.AuthURL},
+		Response:  siteapi.SiteIdentityLinkStarted{RedirectURL: started.AuthURL},
 	}, nil
 }
 
@@ -48,7 +48,7 @@ func (h *Handlers) SiteIdentitiesLinksCreate(ctx context.Context, req *siteapi.S
 // way to sign in, ends the other sessions and reissues the acting one.
 func (h *Handlers) SiteIdentitiesUnlink(ctx context.Context, params siteapi.SiteIdentitiesUnlinkParams) (*siteapi.SiteIdentitiesUnlinkNoContent, error) {
 	userID := auth.GetSiteAuth(ctx).User.ID
-	u, err := h.Users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.IdentityId))
+	u, err := h.Users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.IdentityID))
 	if err != nil {
 		return nil, err
 	}

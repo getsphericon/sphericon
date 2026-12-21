@@ -47,7 +47,7 @@ func createSES(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteInboundInpu
 	// test writes: the SES Integration create with an inbound adapter is the operation under test
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("SES"), Config: sesInput(t, c, ""), Inbound: in,
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 func createSMTPWith(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteInboundInput) (*siteapi.SiteIntegrationResource, error) {
@@ -62,11 +62,11 @@ func createSMTPWith(t *testing.T, c *siteapi.Client, in siteapi.OptNilSiteInboun
 // createRelayWith creates an Integration through the SMTP Connection of the provider.
 func createRelayWith(t *testing.T, c *siteapi.Client, provider string, in siteapi.OptNilSiteInboundInput) (*siteapi.SiteIntegrationResource, error) {
 	t.Helper()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: the SMTP Integration create with an inbound adapter is the operation under test
 	return c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("Relay"), Config: smtpInputAt(t, c, workspace, provider, "relay.example.com", "pw"), Inbound: in,
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 }
 
 func inboundRead(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.InboundResource {
@@ -75,8 +75,8 @@ func inboundRead(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.Inb
 	return row.Inbound.Value
 }
 
-func updateParams(id siteapi.EntityId) siteapi.SiteIntegrationsUpdateParams {
-	return siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id}
+func updateParams(id siteapi.EntityID) siteapi.SiteIntegrationsUpdateParams {
+	return siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id}
 }
 
 func TestSiteSESIntegrationTakesTheSnsAdapter(t *testing.T) {
@@ -87,7 +87,7 @@ func TestSiteSESIntegrationTakesTheSnsAdapter(t *testing.T) {
 	require.NoError(t, err)
 
 	read, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: created.ID,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: created.ID,
 	})
 	require.NoError(t, err)
 	in := inboundRead(t, read)
@@ -142,7 +142,7 @@ func TestSiteTestInboxTakesNoAdapter(t *testing.T) {
 			OneOf: inboxInput().OneOf,
 		},
 		Inbound: snsInbound(acmeTopic),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	errFields := testhelper.FieldDetails(testhelper.SiteRefusal(t, err, http.StatusBadRequest).Errors)
 	assert.Contains(t, errFields, "/inbound/adapter")

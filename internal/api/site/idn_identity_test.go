@@ -42,7 +42,7 @@ func TestSiteAnInvitationToTheUnicodeFormIsAcceptedByTheASCIIForm(t *testing.T) 
 func TestSiteAnAddressOnTheUnicodeFormOfAVerifiedJoinDomainJoinsTheWorkspace(t *testing.T) {
 	env, zone := joinDomainsEnv(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	claim := mustAddJoinDomain(t, owner, acme, idnDomain)
 	zone.PublishTXT(t, claim.Record.Host, claim.Record.Value)
 	_, err := verifyJoinDomain(owner, acme, claim.ID)

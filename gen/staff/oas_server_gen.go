@@ -111,7 +111,7 @@ type Handler interface {
 	// schema describes, built by the code that sends it. Works whether or not sending is on.
 	//
 	// GET /instance/telemetry/preview
-	StaffInstancePreviewTelemetryReport(ctx context.Context) (JsonObject, error)
+	StaffInstancePreviewTelemetryReport(ctx context.Context) (JSONObject, error)
 	// StaffInstanceSetActivityDestination implements StaffInstance_setActivityDestination operation.
 	//
 	// Record new Instance activity Events in the selected live Workspace. A recent TOTP confirmation is

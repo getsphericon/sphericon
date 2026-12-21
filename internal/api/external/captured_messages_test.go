@@ -28,7 +28,7 @@ func TestExternalCapturedMessagesAreListedAndReadWithTheReadScope(t *testing.T) 
 
 	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
 	require.NoError(t, err)
-	one, err := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageId: entityIDString(fixtures.CapturedMessageGlobexWelcomeID)})
+	one, err := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageID: entityIDString(fixtures.CapturedMessageGlobexWelcomeID)})
 	require.NoError(t, err)
 
 	page := list
@@ -49,8 +49,8 @@ func TestExternalCapturedMessagesNeedTheirScopes(t *testing.T) {
 	id := entityIDString(fixtures.CapturedMessageGlobexWelcomeID)
 
 	_, noRead := writer.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
-	_, noReadOne := writer.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageId: id})
-	noWrite := reader.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageId: id})
+	_, noReadOne := writer.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageID: id})
+	noWrite := reader.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: id})
 	noWriteAll := reader.CapturedMessagesDeleteAll(t.Context())
 
 	testhelper.ExternalRefusal(t, noRead, http.StatusForbidden)
@@ -65,9 +65,9 @@ func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testin
 	welcome := entityIDString(fixtures.CapturedMessageGlobexWelcomeID)
 	others := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceIDNEQ(fixtures.GlobexID)).IDsX(t.Context())
 
-	one := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageId: welcome})
-	again := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageId: welcome})
-	_, foreign := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageId: testhelper.EID[externalapi.EntityId](fixtures.CapturedMessageUmbrellaID)})
+	one := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: welcome})
+	again := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: welcome})
+	_, foreign := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageID: testhelper.EID[externalapi.EntityID](fixtures.CapturedMessageUmbrellaID)})
 
 	require.NoError(t, one)
 	testhelper.ExternalRefusal(t, again, http.StatusNotFound)
@@ -89,7 +89,7 @@ func TestExternalCapturedMessageOfAnotherWorkspaceIsNeitherListedNorDeleted(t *t
 
 	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
 	require.NoError(t, err)
-	deleted := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageId: foreign})
+	deleted := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: foreign})
 
 	for _, item := range list.Items {
 		assert.NotEqual(t, testhelper.Key(foreign), testhelper.Key(item.ID), "another Workspace's message is not listed")

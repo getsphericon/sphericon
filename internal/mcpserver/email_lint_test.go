@@ -208,7 +208,7 @@ func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {
 		Purpose: siteapi.TemplatePurposeMarketing,
 		Name:    "Gift", Subject: siteapi.NewOptString("Hi"), PreviewText: siteapi.NewOptPreviewText("A gift inside"),
 		Doc: testhelper.SiteBlocks(t, doc),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	savedCodes := lo.Map(saved.Warnings, func(f siteapi.LintFinding, _ int) string { return string(f.Code) })
 

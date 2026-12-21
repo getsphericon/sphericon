@@ -124,7 +124,7 @@ func TestExternalBroadcastsSaveADocumentAndRefuseAnInvalidOne(t *testing.T) {
 			PreviewText: externalapi.NewOptPreviewText("A line for the inbox"),
 			Doc:         testhelper.Blocks[[]externalapi.EmailBlock](t, doc),
 		}),
-		SegmentId: externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
+		SegmentID: externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	assert.Contains(t, res.Response.Content.Body, "Hello {{ first_name }}")
@@ -199,7 +199,7 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 	// stays.
 	revision := env.AutomationRevision(ctx, t, testhelper.Key(res.Response.ID))
 	again := testhelper.ExternalPath(resendEmailStep(second))
-	again.ID = externalapi.NewOptStepId(upd.Response.Draft.Value.Steps.ID)
+	again.ID = externalapi.NewOptStepID(upd.Response.Draft.Value.Steps.ID)
 	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(again),
 	}, externalapi.AutomationsUpdateParams{AutomationId: res.Response.ID, IfMatch: testhelper.ETag(revision)})
@@ -225,12 +225,12 @@ func TestExternalAutomationEmailStepsCarryTheDocument(t *testing.T) {
 // (ADR 0218).
 func resendEmailStep(step externalapi.EmailStep) externalapi.EmailStepInput {
 	return externalapi.EmailStepInput{
-		ID:            externalapi.NewOptStepId(step.ID),
+		ID:            externalapi.NewOptStepID(step.ID),
 		Subject:       step.Subject,
 		PreviewText:   externalapi.NewOptPreviewText(externalapi.PreviewText(step.PreviewText)),
 		Style:         externalapi.NewOptMessageStyleInput(externalapi.MessageStyleInput(step.Style)),
 		Doc:           externalapi.NewOptNilEmailBlockArray(step.Doc),
-		IntegrationId: externalapi.OptNilEntityId{Value: step.IntegrationId.Value, Set: true, Null: step.IntegrationId.Null},
+		IntegrationID: externalapi.OptNilEntityID{Value: step.IntegrationID.Value, Set: true, Null: step.IntegrationID.Null},
 	}
 }
 

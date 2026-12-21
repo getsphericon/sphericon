@@ -26,13 +26,13 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 	website := issueKey(t, admin, "segment")
 	// test writes: the new input starts without activity and has independent delivery diagnostics.
 	backend, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Backend"},
-		siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: "segment"})
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"})
 	require.NoError(t, err)
 
-	list := func(c *siteapi.Client, workspace, input siteapi.EntityId) []siteapi.SiteTrackingAttempt {
+	list := func(c *siteapi.Client, workspace, input siteapi.EntityID) []siteapi.SiteTrackingAttempt {
 		t.Helper()
 		res, err := c.SiteLiveEventsList(ctx, siteapi.SiteLiveEventsListParams{
-			WorkspaceId: workspace, InputId: siteapi.NewOptEntityId(input),
+			WorkspaceID: workspace, InputID: siteapi.NewOptEntityID(input),
 		})
 		require.NoError(t, err)
 		return res.Items
@@ -44,10 +44,10 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 		req.Header.Set("Authorization", "Bearer "+key)
 		require.Equal(t, status, env.Serve(req).Code)
 	}
-	activity := func(input siteapi.EntityId) siteapi.SiteEventSourceResource {
+	activity := func(input siteapi.EntityID) siteapi.SiteEventSourceResource {
 		t.Helper()
 		for _, item := range listEventSources(t, member) {
-			if item.InputId == input {
+			if item.InputID == input {
 				return item
 			}
 		}
@@ -56,9 +56,9 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 	}
 	websiteTrack := fixtureInputMessage(t, "segment", "track_anonymous", map[string]any{"event": "Website viewed"})
 	sendInputMessage(t, env, "segment", website.Key, websiteTrack)
-	require.Empty(t, list(member, acme(), backend.Resource.InputId))
-	assert.True(t, activity(backend.Resource.InputId).KeyLastUsedAt.Null)
-	assert.True(t, activity(backend.Resource.InputId).LastDeliveredAt.Null)
+	require.Empty(t, list(member, acme(), backend.Resource.InputID))
+	assert.True(t, activity(backend.Resource.InputID).KeyLastUsedAt.Null)
+	assert.True(t, activity(backend.Resource.InputID).LastDeliveredAt.Null)
 
 	now = now.Add(2 * time.Hour)
 	post(backend.Key, `{"batch":[
@@ -66,7 +66,7 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 		{"type":"track","anonymousId":"backend-visitor","event":"Bad item"},
 		{"type":"group","userId":"backend-user","groupId":"backend-group"}
 	]}`, http.StatusOK)
-	backfill := activity(backend.Resource.InputId)
+	backfill := activity(backend.Resource.InputID)
 	require.False(t, backfill.LastDeliveredAt.Null)
 	assert.WithinDuration(t, now, time.Time(backfill.LastDeliveredAt.Value), 0)
 
@@ -84,19 +84,19 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 			"order_id": "order-1", "total": 59.9, "currency": "USD", "order_system": "storefront", "order_store": "event-source-diagnostics",
 		},
 	}))
-	latest := activity(backend.Resource.InputId)
+	latest := activity(backend.Resource.InputID)
 	assert.Equal(t, backfill.LastDeliveredAt, latest.LastDeliveredAt)
 	assert.WithinDuration(t, now, time.Time(latest.KeyLastUsedAt.Value), 0)
 
 	// test writes: renaming is the operation under test, and diagnostics retain the input.
 	renamed, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Backend renamed"},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceId: acme(), InputId: backend.Resource.InputId})
+		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: acme(), InputID: backend.Resource.InputID})
 	require.NoError(t, err)
-	got := list(member, acme(), renamed.Resource.InputId)
+	got := list(member, acme(), renamed.Resource.InputID)
 	outcomes := make([]siteapi.SiteTrackingOutcome, 0, len(got))
 	reasons := make([]string, 0, len(got))
 	for _, row := range got {
-		assert.Equal(t, renamed.Resource.InputId, row.InputId.Value)
+		assert.Equal(t, renamed.Resource.InputID, row.InputID.Value)
 		assert.Equal(t, "segment", row.Source)
 		outcomes = append(outcomes, row.Outcome)
 		reasons = append(reasons, row.Reason)
@@ -113,9 +113,9 @@ func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) 
 	assert.NotContains(t, string(raw), backend.Key)
 	assert.NotContains(t, logs.String(), backend.Key)
 	assert.NotContains(t, string(raw), "Website viewed")
-	websiteRows := list(member, acme(), website.Resource.InputId)
+	websiteRows := list(member, acme(), website.Resource.InputID)
 	assert.Equal(t, []string{string(siteapi.SiteTrackingOutcomeAccepted), string(siteapi.SiteTrackingOutcomeAccepted)}, attemptOutcomes(websiteRows))
 	outside := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	foreign := list(outside, testhelper.EID[siteapi.EntityId](fixtures.GlobexID), renamed.Resource.InputId)
+	foreign := list(outside, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), renamed.Resource.InputID)
 	assert.Empty(t, foreign)
 }

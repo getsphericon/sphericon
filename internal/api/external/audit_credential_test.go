@@ -23,7 +23,7 @@ func renameContact(t *testing.T, env *testhelper.TestEnv, bearer string, contact
 	// test writes: the Contact update through the credential is the operation under test: every caller asserts the audit entry it records with that credential
 	_, err := env.ExternalWithToken(t, bearer).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ContactId: entityIDString(contactID), IfMatch: testhelper.ETag(revision)})
+		externalapi.ContactsUpdateParams{ContactID: entityIDString(contactID), IfMatch: testhelper.ETag(revision)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 }
@@ -51,13 +51,13 @@ func TestTheAuditLogReadsAnAgentConnectionWithItsClient(t *testing.T) {
 	viaAPI := contactUpdateCredential(t, env, fixtures.LacunaID, fixtures.ContactLacunaAdaID)
 	assert.Equal(t, externalapi.NewNilAuditCredential(externalapi.AuditCredential{
 		Kind:       externalapi.AuditCredentialKindAgentConnection,
-		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.LacunaOwnerAgentConnectionID)),
+		TokenID:    externalapi.NewNilString(testhelper.ID(fixtures.LacunaOwnerAgentConnectionID)),
 		TokenName:  externalapi.NewNilString(fixtures.LacunaOwnerAgentConnectionName),
 		ClientName: externalapi.NewNilString("Example Agent"),
 		ClientHost: externalapi.NewNilString("agent.example"),
 	}), viaAPI)
 
-	page, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LacunaID)})
+	page, err := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LacunaID)})
 	require.NoError(t, err)
 	entry, found := lo.Find(page.Items, func(e siteapi.AuditEntryResource) bool { return e.Action == siteapi.AuditActionContactUpdate })
 	require.True(t, found)
@@ -77,7 +77,7 @@ func TestTheAuditLogReadsAnAgentConnectionOfAClientWithoutAHostWithNone(t *testi
 	got := contactUpdateCredential(t, env, fixtures.VehementID, fixtures.ContactVehementVicID)
 	assert.Equal(t, externalapi.NewNilAuditCredential(externalapi.AuditCredential{
 		Kind:       externalapi.AuditCredentialKindAgentConnection,
-		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.VehementMemberAgentConnectionID)),
+		TokenID:    externalapi.NewNilString(testhelper.ID(fixtures.VehementMemberAgentConnectionID)),
 		TokenName:  externalapi.NewNilString(fixtures.VehementMemberAgentConnectionName),
 		ClientName: externalapi.NewNilString("Fixture Connector"),
 		ClientHost: externalapi.NilString{Null: true},
@@ -94,7 +94,7 @@ func TestTheAuditLogReadsAPersonalTokenAsItself(t *testing.T) {
 	got := contactUpdateCredential(t, env, fixtures.VehementID, fixtures.ContactVehementVicID)
 	assert.Equal(t, externalapi.NewNilAuditCredential(externalapi.AuditCredential{
 		Kind:       externalapi.AuditCredentialKindPersonalToken,
-		TokenId:    externalapi.NewNilString(testhelper.ID(fixtures.VehementMemberPersonalTokenID)),
+		TokenID:    externalapi.NewNilString(testhelper.ID(fixtures.VehementMemberPersonalTokenID)),
 		TokenName:  externalapi.NewNilString(fixtures.VehementMemberPersonalTokenName),
 		ClientName: externalapi.NilString{Null: true},
 		ClientHost: externalapi.NilString{Null: true},

@@ -20,7 +20,7 @@ func TestSiteAutomationRefusesErasureAsTrigger(t *testing.T) {
 	// test writes: creating an Automation must refuse a history-only System event.
 	_, err := editor.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 		Name: "On Erasure", Trigger: forgedCustomerTrigger(systemevent.ContactErased),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme()})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: acme()})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -32,14 +32,14 @@ func TestSiteAutomationPublishFreezesConfirmationChannel(t *testing.T) {
 	// test writes: create the Trigger with the implicit all-Channels choice before Publish.
 	created, err := editor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "When email consent is confirmed", Trigger: testhelper.SiteTrigger(systemevent.EmailConfirmed),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme()})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	draft := created.Draft.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection
 	assert.Nil(t, draft.Channels)
 
 	// test writes: Publish freezes the actual selected Channel on the armed version.
 	live, err := editor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: acme(), AutomationId: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: acme(), AutomationID: created.ID})
 	require.NoError(t, err)
 	armed := live.Live.Value.Trigger.OneOf.EventTrigger.Selection.OneOf.AutomationStartSystemSelection
 	assert.Equal(t, []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, armed.Channels)

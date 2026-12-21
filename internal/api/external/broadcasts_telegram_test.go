@@ -28,8 +28,8 @@ func TestExternalTelegramBroadcastIsCreatedEditedAndReportedWithoutOpenOrDeliver
 	made, err := testhelper.CreateTelegramBroadcast(ctx, c, &externalapi.CreateTelegramBroadcastInput{
 		Name:          "News",
 		Content:       testhelper.ExternalTelegramContent("Hello <b>{{ first_name }}</b>"),
-		IntegrationId: externalapi.NewOptNilEntityId(entityIDString(testhelper.Key(bot.Integration.ID))),
-		SegmentId:     externalapi.NewOptEntityId(entityIDString(fixtures.SegmentAllContactsAcmeID)),
+		IntegrationID: externalapi.NewOptNilEntityID(entityIDString(testhelper.Key(bot.Integration.ID))),
+		SegmentID:     externalapi.NewOptEntityID(entityIDString(fixtures.SegmentAllContactsAcmeID)),
 	})
 	require.NoError(t, err)
 	// test writes: the edited text is read back

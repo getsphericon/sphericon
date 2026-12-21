@@ -13,13 +13,13 @@ type Handler interface {
 	// Resolve eligible forms for this Visitor and the versions the browser received.
 	//
 	// POST /audience-grants
-	FormAudienceGrantCreate(ctx context.Context, req *FormAudienceGrantInput) ([]EntityId, error)
+	FormAudienceGrantCreate(ctx context.Context, req *FormAudienceGrantInput) ([]EntityID, error)
 	// FormAudienceRefusalCreate implements formAudienceRefusalCreate operation.
 	//
 	// Record that the Visitor refused Tracker consent; the answer holds no personal audience.
 	//
 	// POST /audience-refusals
-	FormAudienceRefusalCreate(ctx context.Context, req *FormAudienceRefusalInput) ([]EntityId, error)
+	FormAudienceRefusalCreate(ctx context.Context, req *FormAudienceRefusalInput) ([]EntityID, error)
 	// FormChallengeCreate implements formChallengeCreate operation.
 	//
 	// Issue a signed ALTCHA challenge for a filling of one version of a form.

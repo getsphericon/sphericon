@@ -21,18 +21,18 @@ func TestExternalHTTPStepIsMaskedOnRead(t *testing.T) {
 
 	res, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Notify", Trigger: testhelper.ExternalTrigger("signup"),
-		Steps: testhelper.ExternalPathEdit(externalapi.HttpStepInput{
+		Steps: testhelper.ExternalPathEdit(externalapi.HTTPStepInput{
 			Name:    "notify",
 			Body:    `{"a":1}`,
 			URL:     externalapi.NewOptString("https://hooks.example.com/SECRETPATH"),
-			Headers: []externalapi.AutomationHttpHeaderInput{{Name: "X-Key", Value: externalapi.NewOptString("hunter2")}},
+			Headers: []externalapi.AutomationHTTPHeaderInput{{Name: "X-Key", Value: externalapi.NewOptString("hunter2")}},
 			Secret:  externalapi.NewOptString(testhelper.SigningSecret("http")),
 		}),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
-	step := res.Response.Draft.Value.Steps.Steps[0].OneOf.HttpStep
+	step := res.Response.Draft.Value.Steps.Steps[0].OneOf.HTTPStep
 	assert.True(t, step.HasSecret)
-	headers := lo.Map(step.Headers, func(h externalapi.AutomationHttpHeader, _ int) string { return h.Name })
+	headers := lo.Map(step.Headers, func(h externalapi.AutomationHTTPHeader, _ int) string { return h.Name })
 	require.Equal(t, []string{"X-Key"}, headers)
 	assert.Empty(t, step.Headers[0].Value, "a header value reads blank")
 	read := testhelper.JSONOf(t, &res.Response.Draft.Value.Steps)
@@ -43,12 +43,12 @@ func TestExternalHTTPStepIsMaskedOnRead(t *testing.T) {
 func TestExternalHTTPStepDryRunNeedsAutomationsWriteAndContactsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	in := &externalapi.DryRunHttpStepInput{Body: `{"name":"{{ first_name }}"}`, ContactId: entityIDString(fixtures.ContactAliceID)}
+	in := &externalapi.DryRunHTTPStepInput{Body: `{"name":"{{ first_name }}"}`, ContactID: entityIDString(fixtures.ContactAliceID)}
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite).AutomationsPreviewHttpStep(ctx, in)
+	_, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite).AutomationsPreviewHTTPStep(ctx, in)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	res, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead).AutomationsPreviewHttpStep(ctx, in)
+	res, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead).AutomationsPreviewHTTPStep(ctx, in)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"name":"Alice"}`, res.Body.Or(""))
 }

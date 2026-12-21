@@ -19,7 +19,7 @@ func (env *TestEnv) DemoteVehementAdmin(t *testing.T) {
 	// test writes: the helper is the Owner's demotion of Vehement's admin, whose effect on the admin's next request every caller compares with the request before it
 	_, err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: EID[siteapi.EntityId](fixtures.VehementID), MembershipId: EID[siteapi.EntityId](fixtures.VehementAdminMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceID: EID[siteapi.EntityID](fixtures.VehementID), MembershipID: EID[siteapi.EntityID](fixtures.VehementAdminMembershipID)})
 	require.NoError(t, err)
 }
 
@@ -35,7 +35,7 @@ func (env *TestEnv) IdentifyVisitor(t *testing.T, visitorID, email string) {
 	t.Helper()
 	// test writes: the helper is the claimed (public key) Identify, whose result for the Visitor's chat, binding or stitched activity every caller asserts
 	_, err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorId: visitorID, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
+		VisitorID: visitorID, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
 	})
 	require.NoError(t, err)
 }
@@ -43,14 +43,14 @@ func (env *TestEnv) IdentifyVisitor(t *testing.T, visitorID, email string) {
 // AttentionItemAbout is the item of the Needs attention report of that kind about the subject id.
 func AttentionItemAbout(items []siteapi.SiteAttentionItem, kind siteapi.AttentionKind, id int64) (siteapi.SiteAttentionItem, bool) {
 	return lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == kind && !i.Subject.Null && AttentionSubjectOf(i.Subject.Value).ID == EID[siteapi.EntityId](id)
+		return i.Kind == kind && !i.Subject.Null && AttentionSubjectOf(i.Subject.Value).ID == EID[siteapi.EntityID](id)
 	})
 }
 
 // AttentionSubjectRef is the id and the name of what a Needs attention item is about, whatever
 // its type; an Event source's name is its platform.
 type AttentionSubjectRef struct {
-	ID   siteapi.EntityId
+	ID   siteapi.EntityID
 	Name string
 }
 

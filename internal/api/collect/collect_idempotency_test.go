@@ -16,9 +16,9 @@ import (
 
 func clientEvent(id, action string) collectapi.CollectEventInput {
 	return collectapi.CollectEventInput{
-		VisitorId:     "v-idem",
+		VisitorID:     "v-idem",
 		Action:        action,
-		ClientEventId: collectapi.NewOptNilClientEventId(collectapi.ClientEventId(id)),
+		ClientEventID: collectapi.NewOptNilClientEventID(collectapi.ClientEventID(id)),
 	}
 }
 
@@ -80,7 +80,7 @@ func TestClientEventIdsAreUniquePerWorkspace(t *testing.T) {
 func TestEventsWithoutAClientEventIdAreNotDeduplicated(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.CollectAcme(t)
-	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorId: "v-idem", Action: "idem_no_id"}}}
+	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: "v-idem", Action: "idem_no_id"}}}
 
 	for range 2 {
 		err := c.CollectEventsCreate(t.Context(), batch)

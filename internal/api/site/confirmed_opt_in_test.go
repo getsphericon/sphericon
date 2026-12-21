@@ -44,7 +44,7 @@ func setUpConfirmationEmailIn(t *testing.T, c *siteapi.Client, workspaceID int64
 	// test writes: the confirmation email setup is the operation under test: every caller asserts what it saves or refuses, the Unicode sender included
 	saved, err := c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
 		&siteapi.SiteSetConfirmedOptInInput{ConfirmationEmail: siteapi.NewOptSiteUpdateConfirmationEmailInput(in)},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,7 @@ func setConfirmedOptInIn(t *testing.T, c *siteapi.Client, workspaceID int64, ena
 	// test writes: the confirmed opt-in switch is the operation under test: every caller asserts the Workspace it answers with and what it grandfathers or keeps
 	return c.SiteWorkspacesSetConfirmedOptIn(t.Context(),
 		&siteapi.SiteSetConfirmedOptInInput{Enabled: enabled},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})
+		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
 }
 
 // emailAudienceOf is the Contacts an email Broadcast of the Workspace reaches now.
@@ -79,7 +79,7 @@ func TestTheConfirmationEmailReadsAsTheDefaultsNamingTheWorkspaceUntilSetUp(t *t
 	env := testhelper.Setup(t)
 
 	read, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesGetConfirmedOptIn(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesGetConfirmedOptInParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	got := read.ConfirmationEmail
 
@@ -120,7 +120,7 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 		assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/fromEmail", from)
 	}
 	got, err := owner.SiteWorkspacesGetConfirmedOptIn(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmedOptInParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesGetConfirmedOptInParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Empty(t, got.ConfirmationEmail.FromEmail)
 }
@@ -226,7 +226,7 @@ func TestAContactCreatedAfterConfirmedOptInIsUnconfirmed(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
 
 	// test writes: a Contact created while the policy is on is the operation under test.
-	created, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)})
+	created, err := owner.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("late.comer@example.org")}, siteapi.SiteContactsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)})
 	require.NoError(t, err)
 
 	decision, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID),

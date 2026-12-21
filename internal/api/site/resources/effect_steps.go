@@ -30,19 +30,19 @@ func notifyStepIn(n siteapi.NotifyStepInput) automationstep.Step {
 // setFieldStepSum is the arm of a Set field step's view.
 func setFieldStepSum(v automations.SetFieldView) siteapi.AutomationStepSum {
 	return siteapi.NewSetFieldStepAutomationStepSum(siteapi.SetFieldStep{
-		ID: siteapi.StepId(v.ID), Type: siteapi.SetFieldStepTypeSetField, Field: v.Field, Value: stepSetFieldValue(v.Value)})
+		ID: siteapi.StepID(v.ID), Type: siteapi.SetFieldStepTypeSetField, Field: v.Field, Value: stepSetFieldValue(v.Value)})
 }
 
 // notifyStepSum is the arm of a Notify step's view.
 func notifyStepSum(v automations.NotifyView) siteapi.AutomationStepSum {
 	return siteapi.NewNotifyStepAutomationStepSum(siteapi.NotifyStep{
-		ID: siteapi.StepId(v.ID), Type: siteapi.NotifyStepTypeNotify, MembershipIds: convert.IDs[siteapi.EntityId](v.MembershipIDs), Text: v.Text})
+		ID: siteapi.StepID(v.ID), Type: siteapi.NotifyStepTypeNotify, MembershipIds: convert.IDs[siteapi.EntityID](v.MembershipIDs), Text: v.Text})
 }
 
 // optOutStepIn is a Record opt-out step (ADR 0277) as a request wrote it. A kind and an Automation that
 // do not go together name no source (the zero Source), which the save refuses, naming the Step.
 func optOutStepIn(c Inputs, o siteapi.RecordOptOutStepInput) automationstep.Step {
-	source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationId), entityIDPtrIn(o.SendingSource.TopicId))
+	source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationID), entityIDPtrIn(o.SendingSource.TopicID))
 	if err != nil {
 		source = sendingsource.Source{}
 	}
@@ -52,7 +52,7 @@ func optOutStepIn(c Inputs, o siteapi.RecordOptOutStepInput) automationstep.Step
 // optOutStepSum is the arm of a Record opt-out step's view.
 func optOutStepSum(c Converter, v automations.OptOutView) siteapi.AutomationStepSum {
 	return siteapi.NewRecordOptOutStepAutomationStepSum(siteapi.RecordOptOutStep{
-		ID: siteapi.StepId(v.ID), Type: siteapi.RecordOptOutStepTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(v.Channel),
+		ID: siteapi.StepID(v.ID), Type: siteapi.RecordOptOutStepTypeRecordOptOut, Channel: c.ChannelStateChannelToResource(v.Channel),
 		SendingSource: sendingSource(c, v.SendingSource.Kind(), v.SendingSource.AutomationRef(), v.SendingSource.TopicRef())})
 }
 
@@ -70,8 +70,8 @@ func stepSetFieldValueIn(v siteapi.SetFieldStepValueInput) ruleaction.Value {
 			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: p.Key}
 		case siteapi.AwaitedSourceInputStepPropertySourceInputSum:
 			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Name: string(p.Subject.OneOf.AwaitedSourceInput.Name), Key: p.Key}
-		case siteapi.HttpSourceInputStepPropertySourceInputSum:
-			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceHttp, Name: string(p.Subject.OneOf.HttpSourceInput.Name), Key: p.Key}
+		case siteapi.HTTPSourceInputStepPropertySourceInputSum:
+			return ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceHttp, Name: string(p.Subject.OneOf.HTTPSourceInput.Name), Key: p.Key}
 		}
 		panic(fmt.Sprintf("unexpected set field subject: %v", p.Subject.OneOf.Type))
 	}
@@ -90,7 +90,7 @@ func stepSetFieldValue(v ruleaction.Value) siteapi.SetFieldStepValue {
 		case conditiontree.SourceAwaited:
 			subject = siteapi.StepPropertySource{OneOf: siteapi.NewAwaitedSourceStepPropertySourceSum(siteapi.AwaitedSource{Kind: siteapi.AwaitedSourceKindAwaited, Name: siteapi.StepName(v.Name)})}
 		case conditiontree.SourceHttp:
-			subject = siteapi.StepPropertySource{OneOf: siteapi.NewHttpSourceStepPropertySourceSum(siteapi.HttpSource{Kind: siteapi.HttpSourceKindHTTP, Name: siteapi.StepName(v.Name)})}
+			subject = siteapi.StepPropertySource{OneOf: siteapi.NewHTTPSourceStepPropertySourceSum(siteapi.HTTPSource{Kind: siteapi.HTTPSourceKindHTTP, Name: siteapi.StepName(v.Name)})}
 		case conditiontree.SourceTrigger:
 		}
 		return siteapi.SetFieldStepValue{OneOf: siteapi.NewSetFieldStepPropertySetFieldStepValueSum(siteapi.SetFieldStepProperty{

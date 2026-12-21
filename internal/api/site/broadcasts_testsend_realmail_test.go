@@ -38,7 +38,7 @@ func TestSiteTestSendOnATestInboxCapturesTheMarketingMailWithInertTokens(t *test
 	broadcastBefore := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastGlobexReaderLinkID)
 
 	res, err := c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), BroadcastId: idStr(fixtures.BroadcastGlobexReaderLinkID)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: idStr(fixtures.BroadcastGlobexReaderLinkID)})
 	require.NoError(t, err)
 	assert.True(t, res.Captured)
 
@@ -120,27 +120,27 @@ func TestSiteEmailPreviewIsWhatATestSendOfTheSameContentCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
 		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/sale"}}]`
 	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
 		Name:          "Compared",
-		IntegrationId: siteapi.NewOptNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.IntegrationGlobexInboxID)),
+		IntegrationID: siteapi.NewOptNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.IntegrationGlobexInboxID)),
 		Content: testhelper.SiteEmailContent(siteapi.EmailBroadcastContentInput{
 			Subject: siteapi.NewOptString("Hi"),
 			Doc:     testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
 		}),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
 	preview, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	checklist := readSetupChecklist(t, c, workspaceID)
 	assert.True(t, checklist.CompletedAt.Null)
 	_, err = c.SiteEmailBroadcastsTestSend(ctx, &siteapi.SiteTestSendEmailBroadcastInput{Email: "alex@example.com"},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: workspaceID, BroadcastId: created.ID})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: workspaceID, BroadcastID: created.ID})
 	require.NoError(t, err)
 
 	mail := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.Recipient("alex@example.com")).OnlyX(ctx)

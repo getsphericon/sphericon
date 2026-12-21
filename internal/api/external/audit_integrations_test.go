@@ -30,7 +30,7 @@ func tokenActor(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Scope
 // assertTokenAudited checks the queued events hold exactly the wanted actions, in order, for one
 // target: every entry is attributed to the token, and no secret (nor any sealed value the
 // row held) reaches an entry; a sensitive field appears in a diff only as "changed".
-func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope, targetID externalapi.EntityId, targetName string, wantActions, sensitiveFields, secrets []string) {
+func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope, targetID externalapi.EntityID, targetName string, wantActions, sensitiveFields, secrets []string) {
 	t.Helper()
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
@@ -69,15 +69,15 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 	require.True(t, connected)
 	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{
 		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
-			OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(genericSender("smtp", cfg.ConnectionId.Value, "another@example.com")),
+			OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(genericSender("smtp", cfg.ConnectionID.Value, "another@example.com")),
 		}),
 	},
-		externalapi.IntegrationsUpdateParams{IntegrationId: created.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(created.ID)))})
+		externalapi.IntegrationsUpdateParams{IntegrationID: created.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(created.ID)))})
 	require.NoError(t, err)
 	updated, err := scoped.Integration().Get(ctx, row.ID)
 	require.NoError(t, err)
 	require.NotEqual(t, row.ConfigEncrypted, updated.ConfigEncrypted, "the update sealed a new config")
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationId: created.ID})
+	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: created.ID})
 	require.NoError(t, err)
 
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, created.ID, "Audited mailer",
@@ -99,14 +99,14 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")},
-		externalapi.SendingDomainsUpdateParams{SendingDomainId: created.ID})
+		externalapi.SendingDomainsUpdateParams{SendingDomainID: created.ID})
 	require.NoError(t, err)
 	updated, err := scoped.SendingDomain().Get(ctx, row.ID)
 	require.NoError(t, err)
 	// A verify only records a check result; it is not an audited edit.
-	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainId: created.ID})
+	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainID: created.ID})
 	require.NoError(t, err)
-	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainId: created.ID})
+	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainID: created.ID})
 	require.NoError(t, err)
 
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite}, created.ID, "audited.example.com",
@@ -115,7 +115,7 @@ func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
 		[]string{"PRIVATE KEY", row.DkimPrivateKeyEncrypted, updated.DkimPrivateKeyEncrypted})
 
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(ctx, siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	domainEntries := lo.Filter(page.Items, func(item siteapi.AuditEntryResource, _ int) bool {
 		return strings.HasPrefix(string(item.Action), "sending_domain.")

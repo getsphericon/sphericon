@@ -22,7 +22,7 @@ func TestSiteContactsUpdateEmptyClearsUnchangedKeeps(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: idStr(fixtures.ContactAliceID)}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactAliceID)}
 
 	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, fixtures.ContactAliceID, func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = ""
@@ -34,7 +34,7 @@ func TestSiteContactsUpdateEmptyClearsUnchangedKeeps(t *testing.T) {
 	assert.Equal(t, fixtures.ContactAliceEmail, got.Email, "unchanged email kept")
 
 	// The clear is persisted, not just echoed.
-	fetched, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: params.ContactId})
+	fetched, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: params.ContactID})
 	require.NoError(t, err)
 	assert.Empty(t, fetched.FirstName)
 	stored := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
@@ -47,12 +47,12 @@ func TestSiteContactsUpdateKeepsCustomFields(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](100)}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](100)}
 	before, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams(params))
 	require.NoError(t, err)
 	require.NotEmpty(t, before.CustomFields.Value)
 
-	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.ContactId), func(in *siteapi.SiteUpdateContactInput) {
+	body := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.ContactID), func(in *siteapi.SiteUpdateContactInput) {
 		in.City = "Lisbon"
 	})
 	got, err := c.SiteContactsUpdate(ctx, body, params)
@@ -81,7 +81,7 @@ func TestSiteContactsListSearchesByEmailAndName(t *testing.T) {
 
 	emails := func(search string) []string {
 		res, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			Search:      siteapi.NewOptString(search),
 		})
 		require.NoError(t, err)
@@ -108,7 +108,7 @@ func TestSiteContactsListFiltersByTagsAndCountry(t *testing.T) {
 	ctx := t.Context()
 
 	emails := func(params siteapi.SiteContactsListParams) []string {
-		params.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.DuffID)
+		params.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.DuffID)
 		params.Search = siteapi.NewOptString("@filter.test")
 		res, err := c.SiteContactsList(ctx, params)
 		require.NoError(t, err)
@@ -141,11 +141,11 @@ func TestSiteContactsCarryTheirTags(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("tagged@example.com"), Tags: []string{"zeta", "alpha"}}, siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	created, err := c.SiteContactsCreate(ctx, &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString("tagged@example.com"), Tags: []string{"zeta", "alpha"}}, siteapi.SiteContactsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"alpha", "zeta"}, created.Tags)
 
-	params := siteapi.SiteContactsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: created.ID}
+	params := siteapi.SiteContactsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: created.ID}
 	writeBack := testhelper.SiteContactEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(created.ID), func(in *siteapi.SiteUpdateContactInput) {
 		in.FirstName = "Tagged"
 	})
@@ -167,7 +167,7 @@ func TestSiteContactsCarryTheirTags(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, cleared.Tags, "an empty set clears the tags")
 
-	got, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: created.ID})
+	got, err := c.SiteContactsGet(ctx, siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: created.ID})
 	require.NoError(t, err)
 	assert.Empty(t, got.Tags)
 }
@@ -192,8 +192,8 @@ func TestSiteContactsListFiltersByTheTopicLeft(t *testing.T) {
 
 	listed := func(topics ...int64) []string {
 		res, err := c.SiteContactsList(ctx, siteapi.SiteContactsListParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-			LeftTopic:   lo.Map(topics, func(id int64, _ int) siteapi.EntityId { return testhelper.EID[siteapi.EntityId](id) }),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+			LeftTopic:   lo.Map(topics, func(id int64, _ int) siteapi.EntityID { return testhelper.EID[siteapi.EntityID](id) }),
 		})
 		require.NoError(t, err)
 		return lo.Map(res.Items, func(item siteapi.SiteContactListItem, _ int) string { return item.Email })

@@ -20,9 +20,9 @@ func workspaceAs(t *testing.T, env *testhelper.TestEnv, email string, id int64) 
 	list, err := env.SiteActor(t, email).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 	ids := listedWorkspaceIDs(list)
-	require.Contains(t, ids, testhelper.EID[siteapi.EntityId](id))
+	require.Contains(t, ids, testhelper.EID[siteapi.EntityID](id))
 	got, found := lo.Find(list, func(w siteapi.SiteWorkspaceResource) bool {
-		return w.ID == testhelper.EID[siteapi.EntityId](id)
+		return w.ID == testhelper.EID[siteapi.EntityID](id)
 	})
 	require.True(t, found)
 	return got

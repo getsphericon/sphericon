@@ -103,6 +103,12 @@ import (
 
 type ConverterImpl struct{}
 
+func (c *ConverterImpl) APITokenList(source pagination.NewestPage[*ent.ApiToken]) *external.APITokenList {
+	var externalapiAPITokenList external.APITokenList
+	externalapiAPITokenList.Items = c.ApiTokensToInfos(source.Items)
+	externalapiAPITokenList.NextCursor = omitEmpty(source.Next)
+	return &externalapiAPITokenList
+}
 func (c *ConverterImpl) AbsentFigureReasonToResource(source automations.AbsentReason) external.AbsentFigureReason {
 	var externalapiAbsentFigureReason external.AbsentFigureReason
 	switch source {
@@ -148,43 +154,37 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external
 	externalapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
 	return externalapiPostalAddress
 }
-func (c *ConverterImpl) ApiTokenList(source pagination.NewestPage[*ent.ApiToken]) *external.ApiTokenList {
-	var externalapiApiTokenList external.ApiTokenList
-	externalapiApiTokenList.Items = c.ApiTokensToInfos(source.Items)
-	externalapiApiTokenList.NextCursor = omitEmpty(source.Next)
-	return &externalapiApiTokenList
-}
-func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.ApiTokenInfo {
-	var externalapiApiTokenInfo external.ApiTokenInfo
+func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.APITokenInfo {
+	var externalapiAPITokenInfo external.APITokenInfo
 	if source != nil {
-		externalapiApiTokenInfo.ID = EntityID((*source).ID)
-		externalapiApiTokenInfo.Name = (*source).Name
+		externalapiAPITokenInfo.ID = EntityID((*source).ID)
+		externalapiAPITokenInfo.Name = (*source).Name
 		if (*source).Scopes != nil {
-			externalapiApiTokenInfo.Scopes = make([]external.ApiTokenScope, len((*source).Scopes))
+			externalapiAPITokenInfo.Scopes = make([]external.APITokenScope, len((*source).Scopes))
 			for i := 0; i < len((*source).Scopes); i++ {
-				externalapiApiTokenInfo.Scopes[i] = external.ApiTokenScope((*source).Scopes[i])
+				externalapiAPITokenInfo.Scopes[i] = external.APITokenScope((*source).Scopes[i])
 			}
 		}
-		externalapiApiTokenInfo.ApiVersion = external.ApiVersion((*source).APIVersion)
-		externalapiApiTokenInfo.ExpiresAt = nilTimestamp((*source).ExpiresAt)
-		externalapiApiTokenInfo.RevokedAt = nilTimestamp((*source).RevokedAt)
-		externalapiApiTokenInfo.LastUsedAt = nilTimestamp((*source).LastUsedAt)
-		externalapiApiTokenInfo.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiApiTokenInfo.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiAPITokenInfo.APIVersion = external.APIVersion((*source).APIVersion)
+		externalapiAPITokenInfo.ExpiresAt = nilTimestamp((*source).ExpiresAt)
+		externalapiAPITokenInfo.RevokedAt = nilTimestamp((*source).RevokedAt)
+		externalapiAPITokenInfo.LastUsedAt = nilTimestamp((*source).LastUsedAt)
+		externalapiAPITokenInfo.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiAPITokenInfo.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
-	return externalapiApiTokenInfo
+	return externalapiAPITokenInfo
 }
-func (c *ConverterImpl) ApiTokensToInfos(source []*ent.ApiToken) []external.ApiTokenInfo {
-	var externalapiApiTokenInfoList []external.ApiTokenInfo
-	externalapiApiTokenInfoList = make([]external.ApiTokenInfo, len(source))
+func (c *ConverterImpl) ApiTokensToInfos(source []*ent.ApiToken) []external.APITokenInfo {
+	var externalapiAPITokenInfoList []external.APITokenInfo
+	externalapiAPITokenInfoList = make([]external.APITokenInfo, len(source))
 	for i := 0; i < len(source); i++ {
-		externalapiApiTokenInfoList[i] = c.ApiTokenToInfo(source[i])
+		externalapiAPITokenInfoList[i] = c.ApiTokenToInfo(source[i])
 	}
-	return externalapiApiTokenInfoList
+	return externalapiAPITokenInfoList
 }
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) external.ApplyTagStep {
 	var externalapiApplyTagStep external.ApplyTagStep
-	externalapiApplyTagStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiApplyTagStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiApplyTagStep.Type = applyTagStepType(source.Type)
 	externalapiApplyTagStep.Tag = source.Tag
 	return externalapiApplyTagStep
@@ -221,7 +221,7 @@ func (c *ConverterImpl) AttentionEventSourceObjectToResource(source needsattenti
 	externalapiAttentionEventSourceObject.Type = attentionEventSourceType(source.Type)
 	externalapiAttentionEventSourceObject.ID = EntityID(source.ID)
 	externalapiAttentionEventSourceObject.Platform = source.Platform
-	externalapiAttentionEventSourceObject.InputId = EntityID(source.InputID)
+	externalapiAttentionEventSourceObject.InputID = EntityID(source.InputID)
 	externalapiAttentionEventSourceObject.InputName = source.InputName
 	return externalapiAttentionEventSourceObject
 }
@@ -363,7 +363,7 @@ func (c *ConverterImpl) AuditActorToResource(source auditlog.View) external.Audi
 func (c *ConverterImpl) AuditCredentialToResource(source auditlog.Credential) external.AuditCredential {
 	var externalapiAuditCredential external.AuditCredential
 	externalapiAuditCredential.Kind = external.AuditCredentialKind(source.Kind)
-	externalapiAuditCredential.TokenId = external.NewNilStringFromPtr(source.TokenID)
+	externalapiAuditCredential.TokenID = external.NewNilStringFromPtr(source.TokenID)
 	externalapiAuditCredential.TokenName = external.NewNilStringFromPtr(source.TokenName)
 	externalapiAuditCredential.ClientName = external.NewNilStringFromPtr(source.ClientName)
 	externalapiAuditCredential.ClientHost = external.NewNilStringFromPtr(source.ClientHost)
@@ -392,7 +392,7 @@ func (c *ConverterImpl) AuditEntryToResource(source auditlog.View) external.Audi
 	externalapiAuditEntryResource.Action = external.AuditAction(source.Action)
 	externalapiAuditEntryResource.Target = c.AuditTargetToResource(source)
 	externalapiAuditEntryResource.Diff = auditDiff(source.Diff)
-	externalapiAuditEntryResource.RequestId = external.NewNilStringFromPtr(source.RequestID)
+	externalapiAuditEntryResource.RequestID = external.NewNilStringFromPtr(source.RequestID)
 	externalapiAuditEntryResource.IP = external.NewNilStringFromPtr(source.IP)
 	externalapiAuditEntryResource.UserAgent = external.NewNilStringFromPtr(source.UserAgent)
 	return externalapiAuditEntryResource
@@ -509,7 +509,7 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 	if source.Automation != nil {
 		pInt642 = source.Automation.TopicID
 	}
-	externalapiAutomationResource.TopicId = nilEntityID(pInt642)
+	externalapiAutomationResource.TopicID = nilEntityID(pInt642)
 	var pString2 *string
 	if source.Automation != nil {
 		pString2 = source.Automation.PublicName
@@ -629,11 +629,11 @@ func (c *ConverterImpl) AutomationExitsToResources(source []eventmatcher.Matcher
 	}
 	return externalapiAutomationExitMatcherList, nil
 }
-func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHttpHeader {
-	var externalapiAutomationHttpHeader external.AutomationHttpHeader
-	externalapiAutomationHttpHeader.Name = source.Name
-	externalapiAutomationHttpHeader.Value = blank()
-	return externalapiAutomationHttpHeader
+func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.HeaderName) external.AutomationHTTPHeader {
+	var externalapiAutomationHTTPHeader external.AutomationHTTPHeader
+	externalapiAutomationHTTPHeader.Name = source.Name
+	externalapiAutomationHTTPHeader.Value = blank()
+	return externalapiAutomationHTTPHeader
 }
 func (c *ConverterImpl) AutomationList(source pagination.NewestPage[*ent.Automation]) (*external.AutomationList, error) {
 	var externalapiAutomationList external.AutomationList
@@ -647,7 +647,7 @@ func (c *ConverterImpl) AutomationList(source pagination.NewestPage[*ent.Automat
 }
 func (c *ConverterImpl) AutomationPathToResource(source automations.PathView) (external.AutomationPath, error) {
 	var externalapiAutomationPath external.AutomationPath
-	externalapiAutomationPath.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiAutomationPath.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiAutomationStepList, err := automationStepViews(c, source.Steps)
 	if err != nil {
 		return externalapiAutomationPath, err
@@ -783,14 +783,14 @@ func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) 
 	}
 	return externalapiAutomationResults
 }
-func (c *ConverterImpl) AutomationSmsFiguresToResource(source automations.ChannelFigures) external.AutomationSmsFigures {
-	var externalapiAutomationSmsFigures external.AutomationSmsFigures
-	externalapiAutomationSmsFigures.Clicks = count(source.Clicks)
-	externalapiAutomationSmsFigures.Unsubscribed = count(source.Unsubscribed)
-	externalapiAutomationSmsFigures.Channel = automationSmsFiguresChannel(source.Channel)
-	externalapiAutomationSmsFigures.Delivered = count(source.Delivered)
-	externalapiAutomationSmsFigures.Undelivered = count(source.Undelivered)
-	return externalapiAutomationSmsFigures
+func (c *ConverterImpl) AutomationSmsFiguresToResource(source automations.ChannelFigures) external.AutomationSMSFigures {
+	var externalapiAutomationSMSFigures external.AutomationSMSFigures
+	externalapiAutomationSMSFigures.Clicks = count(source.Clicks)
+	externalapiAutomationSMSFigures.Unsubscribed = count(source.Unsubscribed)
+	externalapiAutomationSMSFigures.Channel = automationSmsFiguresChannel(source.Channel)
+	externalapiAutomationSMSFigures.Delivered = count(source.Delivered)
+	externalapiAutomationSMSFigures.Undelivered = count(source.Undelivered)
+	return externalapiAutomationSMSFigures
 }
 func (c *ConverterImpl) AutomationStepKindToResource(source automationstep.Kind) external.AutomationStepKind {
 	var externalapiAutomationStepKind external.AutomationStepKind
@@ -836,7 +836,7 @@ func (c *ConverterImpl) AutomationStructuralWarningToResource(source automations
 	var externalapiAutomationStructuralWarning external.AutomationStructuralWarning
 	externalapiAutomationStructuralWarning.Code = c.AutomationWarningCode(source.Code)
 	externalapiAutomationStructuralWarning.Setting = structuralWarningSetting(c, source.Setting)
-	externalapiAutomationStructuralWarning.StepId = optStepID(source.StepID)
+	externalapiAutomationStructuralWarning.StepID = optStepID(source.StepID)
 	return externalapiAutomationStructuralWarning
 }
 func (c *ConverterImpl) AutomationStructuralWarningsToResources(source []automations.StructuralWarning) []external.AutomationStructuralWarning {
@@ -859,7 +859,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 	if source != nil {
 		externalapiAutomationResource.ID = EntityID((*source).ID)
 		externalapiAutomationResource.Name = (*source).Name
-		externalapiAutomationResource.TopicId = nilEntityID((*source).TopicID)
+		externalapiAutomationResource.TopicID = nilEntityID((*source).TopicID)
 		externalapiAutomationResource.PublicName = automationPublicName((*source).PublicName)
 		externalapiAutomationResource.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
 		externalapiNilAutomationVersion, err := automationVersionOrNull(c, (*source).LiveVersion())
@@ -884,7 +884,7 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) external.AutomationVersionStepFigures {
 	var externalapiAutomationVersionStepFigures external.AutomationVersionStepFigures
 	externalapiAutomationVersionStepFigures.Version = count(source.Version)
-	externalapiAutomationVersionStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepFigures.StepID)
+	externalapiAutomationVersionStepFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepFigures.StepID)
 	externalapiAutomationVersionStepFigures.Figures = automationChannelFigure(c, source.StepFigures.Figures)
 	externalapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
 	externalapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
@@ -971,23 +971,23 @@ func (c *ConverterImpl) AutomationsToResources(source []*ent.Automation) ([]exte
 	}
 	return externalapiAutomationResourceList, nil
 }
-func (c *ConverterImpl) BodyDroppedToResource(source automationstep.BodyDropped) external.HttpBodyDropped {
-	var externalapiHttpBodyDropped external.HttpBodyDropped
+func (c *ConverterImpl) BodyDroppedToResource(source automationstep.BodyDropped) external.HTTPBodyDropped {
+	var externalapiHTTPBodyDropped external.HTTPBodyDropped
 	switch source {
 	case automationstep.BodyNotJSON:
-		externalapiHttpBodyDropped = external.HttpBodyDroppedNotJSON
+		externalapiHTTPBodyDropped = external.HTTPBodyDroppedNotJSON
 	case automationstep.BodyNotObject:
-		externalapiHttpBodyDropped = external.HttpBodyDroppedNotObject
+		externalapiHTTPBodyDropped = external.HTTPBodyDroppedNotObject
 	case automationstep.BodyTooLarge:
-		externalapiHttpBodyDropped = external.HttpBodyDroppedTooLarge
+		externalapiHTTPBodyDropped = external.HTTPBodyDroppedTooLarge
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiHttpBodyDropped
+	return externalapiHTTPBodyDropped
 }
 func (c *ConverterImpl) BranchPathToResource(source automations.BranchPathView) (external.BranchPath, error) {
 	var externalapiBranchPath external.BranchPath
-	externalapiBranchPath.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiBranchPath.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiBranchCondition, err := branchCondition(source.Condition)
 	if err != nil {
 		return externalapiBranchPath, err
@@ -1002,7 +1002,7 @@ func (c *ConverterImpl) BranchPathToResource(source automations.BranchPathView) 
 }
 func (c *ConverterImpl) BranchStepToResource(source automations.BranchView) (external.BranchStep, error) {
 	var externalapiBranchStep external.BranchStep
-	externalapiBranchStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiBranchStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiBranchStep.Type = branchStepType(source.Type)
 	if source.Paths != nil {
 		externalapiBranchStep.Paths = make([]external.BranchPath, len(source.Paths))
@@ -1040,8 +1040,8 @@ func (c *ConverterImpl) BrandKitToResource(source brandkits.Kit) external.BrandK
 	externalapiBrandKitResource.BackgroundColor = source.BackgroundColor
 	externalapiBrandKitResource.HeadingFont = source.HeadingFont
 	externalapiBrandKitResource.BodyFont = source.BodyFont
-	externalapiBrandKitResource.LogoUrl = source.LogoURL
-	externalapiBrandKitResource.WebsiteUrl = source.WebsiteURL
+	externalapiBrandKitResource.LogoURL = source.LogoURL
+	externalapiBrandKitResource.WebsiteURL = source.WebsiteURL
 	externalapiBrandKitResource.ButtonTextColor = source.ButtonTextColor
 	externalapiBrandKitResource.ButtonRadius = count(source.ButtonRadius)
 	externalapiBrandKitResource.Footer = brandKitFooter(source)
@@ -1104,7 +1104,7 @@ func (c *ConverterImpl) BroadcastRecipientToExport(source *ent.BroadcastRecipien
 	var externalapiContactExportBroadcastRecipient external.ContactExportBroadcastRecipient
 	if source != nil {
 		externalapiContactExportBroadcastRecipient.ID = EntityID((*source).ID)
-		externalapiContactExportBroadcastRecipient.BroadcastId = EntityID((*source).BroadcastID)
+		externalapiContactExportBroadcastRecipient.BroadcastID = EntityID((*source).BroadcastID)
 		externalapiContactExportBroadcastRecipient.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
 		externalapiContactExportBroadcastRecipient.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -1232,7 +1232,7 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	if source.Broadcast != nil {
 		pInt642 = source.Broadcast.TopicID
 	}
-	externalapiBroadcastSummary.TopicId = nilEntityID(pInt642)
+	externalapiBroadcastSummary.TopicID = nilEntityID(pInt642)
 	var pSendstateState *sendstate.State
 	if source.Broadcast != nil {
 		pSendstateState = &source.Broadcast.SendState
@@ -1330,8 +1330,8 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) e
 	var externalapiCapturedMessageResource external.CapturedMessageResource
 	if source != nil {
 		externalapiCapturedMessageResource.ID = EntityID((*source).ID)
-		externalapiCapturedMessageResource.IntegrationId = EntityID((*source).IntegrationID)
-		externalapiCapturedMessageResource.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
+		externalapiCapturedMessageResource.IntegrationID = EntityID((*source).IntegrationID)
+		externalapiCapturedMessageResource.OutboundMessageID = nilEntityID((*source).OutboundMessageID)
 		externalapiCapturedMessageResource.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		externalapiCapturedMessageResource.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageResource.Recipient = (*source).Recipient
@@ -1361,8 +1361,8 @@ func (c *ConverterImpl) CapturedMessageToSummary(source *ent.CapturedMessage) ex
 	var externalapiCapturedMessageSummary external.CapturedMessageSummary
 	if source != nil {
 		externalapiCapturedMessageSummary.ID = EntityID((*source).ID)
-		externalapiCapturedMessageSummary.IntegrationId = EntityID((*source).IntegrationID)
-		externalapiCapturedMessageSummary.OutboundMessageId = nilEntityID((*source).OutboundMessageID)
+		externalapiCapturedMessageSummary.IntegrationID = EntityID((*source).IntegrationID)
+		externalapiCapturedMessageSummary.OutboundMessageID = nilEntityID((*source).OutboundMessageID)
 		externalapiCapturedMessageSummary.Surface = c.CapturedMessageSurfaceToResource((*source).Surface)
 		externalapiCapturedMessageSummary.SendingSource = capturedMessageSendingSource(c, source)
 		externalapiCapturedMessageSummary.Recipient = (*source).Recipient
@@ -1700,7 +1700,7 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) external.Co
 	if source != nil {
 		externalapiConnectionResource.ID = EntityID((*source).ID)
 		externalapiConnectionResource.Name = external.Name((*source).Name)
-		externalapiConnectionResource.ProviderId = providerIDOut((*source).ProviderID)
+		externalapiConnectionResource.ProviderID = providerIDOut((*source).ProviderID)
 		externalapiConnectionResource.SettingsVersion = (*source).SettingsVersion
 		externalapiConnectionResource.Paused = (*source).Paused
 		externalapiConnectionResource.Managed = (*source).Managed
@@ -1898,7 +1898,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExp
 	var externalapiContactExportContact external.ContactExportContact
 	if source != nil {
 		externalapiContactExportContact.ID = EntityID((*source).ID)
-		externalapiContactExportContact.SubjectId = external.NewNilStringFromPtr((*source).SubjectID)
+		externalapiContactExportContact.SubjectID = external.NewNilStringFromPtr((*source).SubjectID)
 		externalapiContactExportContact.Email = nilAddressString((*source).Email)
 		externalapiContactExportContact.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportContact.FirstName = external.NewNilStringFromPtr((*source).FirstName)
@@ -2178,29 +2178,29 @@ func (c *ConverterImpl) DestinationSuppressionToResource(source eligibility.Supp
 	externalapiDestinationSuppression.SuppressedAt = timestamp(source.At)
 	return externalapiDestinationSuppression
 }
-func (c *ConverterImpl) DnsRecordToResource(source sendingdomains.Record) external.DnsRecord {
-	var externalapiDnsRecord external.DnsRecord
-	externalapiDnsRecord.Type = dnsRecordType(source)
-	externalapiDnsRecord.Host = source.Host
-	externalapiDnsRecord.Value = source.Value
-	return externalapiDnsRecord
+func (c *ConverterImpl) DnsRecordToResource(source sendingdomains.Record) external.DNSRecord {
+	var externalapiDNSRecord external.DNSRecord
+	externalapiDNSRecord.Type = dnsRecordType(source)
+	externalapiDNSRecord.Host = source.Host
+	externalapiDNSRecord.Value = source.Value
+	return externalapiDNSRecord
 }
-func (c *ConverterImpl) DryRunErrorKindToResource(source httpcall.ErrorKind) external.AutomationHttpErrorKind {
-	var externalapiAutomationHttpErrorKind external.AutomationHttpErrorKind
+func (c *ConverterImpl) DryRunErrorKindToResource(source httpcall.ErrorKind) external.AutomationHTTPErrorKind {
+	var externalapiAutomationHTTPErrorKind external.AutomationHTTPErrorKind
 	switch source {
 	case httpcall.KindInvalidBody:
-		externalapiAutomationHttpErrorKind = external.AutomationHttpErrorKindInvalidBody
+		externalapiAutomationHTTPErrorKind = external.AutomationHTTPErrorKindInvalidBody
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
-	return externalapiAutomationHttpErrorKind
+	return externalapiAutomationHTTPErrorKind
 }
-func (c *ConverterImpl) DryRunHttpStepToResult(source automations.DryRunResult) external.DryRunHttpStepResult {
-	var externalapiDryRunHttpStepResult external.DryRunHttpStepResult
-	externalapiDryRunHttpStepResult.Body = optNonEmpty(source.Body)
-	externalapiDryRunHttpStepResult.ErrorKind = optDryRunErrorKind(c, source.ErrorKind)
-	externalapiDryRunHttpStepResult.Detail = optNonEmpty(source.Detail)
-	return externalapiDryRunHttpStepResult
+func (c *ConverterImpl) DryRunHttpStepToResult(source automations.DryRunResult) external.DryRunHTTPStepResult {
+	var externalapiDryRunHTTPStepResult external.DryRunHTTPStepResult
+	externalapiDryRunHTTPStepResult.Body = optNonEmpty(source.Body)
+	externalapiDryRunHTTPStepResult.ErrorKind = optDryRunErrorKind(c, source.ErrorKind)
+	externalapiDryRunHTTPStepResult.Detail = optNonEmpty(source.Detail)
+	return externalapiDryRunHTTPStepResult
 }
 func (c *ConverterImpl) EmailBroadcastContentToResource(source *ent.Broadcast) external.EmailBroadcastContent {
 	var externalapiEmailBroadcastContent external.EmailBroadcastContent
@@ -2246,8 +2246,8 @@ func (c *ConverterImpl) EmailBroadcastToResource(source *ent.Broadcast) external
 		externalapiEmailBroadcastResource.ID = EntityID((*source).ID)
 		externalapiEmailBroadcastResource.Name = (*source).Name
 		externalapiEmailBroadcastResource.Content = c.entBroadcastToExternalapiEmailBroadcastContent((*source))
-		externalapiEmailBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiEmailBroadcastResource.TopicId = nilEntityID((*source).TopicID)
+		externalapiEmailBroadcastResource.SegmentID = nilEntityID((*source).SegmentID)
+		externalapiEmailBroadcastResource.TopicID = nilEntityID((*source).TopicID)
 		externalapiEmailBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiEmailBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiEmailBroadcastResource.Schedule = nilSchedule(source)
@@ -2273,14 +2273,14 @@ func (c *ConverterImpl) EmailSchemaToResource(source emailblocksrender.AgentDesc
 }
 func (c *ConverterImpl) EmailStepToResource(source automations.EmailView) external.EmailStep {
 	var externalapiEmailStep external.EmailStep
-	externalapiEmailStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiEmailStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiEmailStep.Type = emailStepType(source.Type)
 	externalapiEmailStep.Subject = source.Subject
 	externalapiEmailStep.PreviewText = source.PreviewText
 	externalapiEmailStep.Style = c.MessageStyleToResource(source.Style)
 	externalapiEmailStep.Body = source.Body
 	externalapiEmailStep.Doc = emailBlocks(source.Doc)
-	externalapiEmailStep.IntegrationId = nilEntityID(source.IntegrationID)
+	externalapiEmailStep.IntegrationID = nilEntityID(source.IntegrationID)
 	return externalapiEmailStep
 }
 func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) external.TemplateResource {
@@ -2318,7 +2318,7 @@ func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Re
 }
 func (c *ConverterImpl) EndStepToResource(source automations.EndView) external.EndStep {
 	var externalapiEndStep external.EndStep
-	externalapiEndStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiEndStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiEndStep.Type = endStepType(source.Type)
 	return externalapiEndStep
 }
@@ -2449,9 +2449,9 @@ func (c *ConverterImpl) EngagementTrackingStateToResource(source trackingconsent
 }
 func (c *ConverterImpl) EnrollStepToResource(source automations.EnrollView) external.EnrollStep {
 	var externalapiEnrollStep external.EnrollStep
-	externalapiEnrollStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiEnrollStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiEnrollStep.Type = enrollStepType(source.Type)
-	externalapiEnrollStep.AutomationId = EntityID(source.AutomationID)
+	externalapiEnrollStep.AutomationID = EntityID(source.AutomationID)
 	return externalapiEnrollStep
 }
 func (c *ConverterImpl) EnrollmentExitReasonToResource(source runstate.ExitReason) external.EnrollmentExitReason {
@@ -2535,8 +2535,8 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external
 	var externalapiEnrollmentResource external.EnrollmentResource
 	if source != nil {
 		externalapiEnrollmentResource.ID = EntityID((*source).ID)
-		externalapiEnrollmentResource.AutomationId = EntityID((*source).AutomationID)
-		externalapiEnrollmentResource.ContactId = EntityID((*source).ContactID)
+		externalapiEnrollmentResource.AutomationID = EntityID((*source).AutomationID)
+		externalapiEnrollmentResource.ContactID = EntityID((*source).ContactID)
 		externalapiEnrollmentResource.ProgressState = c.EnrollmentProgressStateToResource((*source).ProgressState)
 		externalapiEnrollmentResource.ExitReason = optEnrollmentExitReason(c, (*source).ExitReason)
 		externalapiEnrollmentResource.DecidingAction = external.NewOptStringFromPtr((*source).DecidingAction)
@@ -2544,7 +2544,7 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external
 		externalapiEnrollmentResource.KeyValue = external.NewOptStringFromPtr((*source).KeyValue)
 		externalapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
 		externalapiEnrollmentResource.SegmentEntry = segmentEnrollmentEntry((*source).SegmentEntry)
-		externalapiEnrollmentResource.CurrentStepId = optStepID((*source).CurrentStepID)
+		externalapiEnrollmentResource.CurrentStepID = optStepID((*source).CurrentStepID)
 		externalapiEnrollmentResource.ResumeAt = optTimestamp((*source).ResumeAt)
 		externalapiEnrollmentResource.DeferredSince = optTimestamp((*source).DeferredSince)
 		externalapiEnrollmentResource.DeferralCause = optDeferralCause(c, (*source).DeferralCause)
@@ -2603,10 +2603,10 @@ func (c *ConverterImpl) EventToExport(source *ent.Event) external.ContactExportE
 	var externalapiContactExportEvent external.ContactExportEvent
 	if source != nil {
 		externalapiContactExportEvent.ID = EntityID((*source).ID)
-		externalapiContactExportEvent.SourceId = external.NewNilStringFromPtr((*source).SourceID)
-		externalapiContactExportEvent.VisitorId = external.NewNilStringFromPtr((*source).VisitorID)
+		externalapiContactExportEvent.SourceID = external.NewNilStringFromPtr((*source).SourceID)
+		externalapiContactExportEvent.VisitorID = external.NewNilStringFromPtr((*source).VisitorID)
 		externalapiContactExportEvent.VisitorNamespace = eventVisitorNamespace(c, source)
-		externalapiContactExportEvent.SubjectId = (*source).SubjectID
+		externalapiContactExportEvent.SubjectID = (*source).SubjectID
 		externalapiContactExportEvent.Email = nilAddressString((*source).Email)
 		externalapiContactExportEvent.Phone = external.NewNilStringFromPtr((*source).Phone)
 		externalapiContactExportEvent.Action = (*source).Action
@@ -2647,8 +2647,8 @@ func (c *ConverterImpl) FrequencyCapToResource(source frequencycap.Setting) exte
 func (c *ConverterImpl) GenericConfigToResource(source integrations.RedactedGeneric) external.GenericConfig {
 	var externalapiGenericConfig external.GenericConfig
 	externalapiGenericConfig.Kind = genericConfigKind(source)
-	externalapiGenericConfig.ProviderId = providerIDOut(source.ProviderID)
-	externalapiGenericConfig.ConnectionId = optEntityID(source.ConnectionID)
+	externalapiGenericConfig.ProviderID = providerIDOut(source.ProviderID)
+	externalapiGenericConfig.ConnectionID = optEntityID(source.ConnectionID)
 	externalapiGenericConfig.Channel = c.IntegrationChannelToResource(source.Channel)
 	externalapiGenericConfig.Values = c.mapStringStringToExternalapiSenderValues(source.Values)
 	externalapiGenericConfig.Address = source.Address
@@ -2695,22 +2695,22 @@ func (c *ConverterImpl) HostUseToResource(source contenthosts.Use) external.Host
 	}
 	return externalapiHostUse
 }
-func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external.HttpStep {
-	var externalapiHttpStep external.HttpStep
-	externalapiHttpStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
-	externalapiHttpStep.Type = httpStepType(source.Type)
-	externalapiHttpStep.Name = external.StepName(source.Name)
-	externalapiHttpStep.Body = source.Body
-	externalapiHttpStep.URL = blank()
+func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external.HTTPStep {
+	var externalapiHTTPStep external.HTTPStep
+	externalapiHTTPStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
+	externalapiHTTPStep.Type = httpStepType(source.Type)
+	externalapiHTTPStep.Name = external.StepName(source.Name)
+	externalapiHTTPStep.Body = source.Body
+	externalapiHTTPStep.URL = blank()
 	if source.Headers != nil {
-		externalapiHttpStep.Headers = make([]external.AutomationHttpHeader, len(source.Headers))
+		externalapiHTTPStep.Headers = make([]external.AutomationHTTPHeader, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
-			externalapiHttpStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
+			externalapiHTTPStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
 		}
 	}
-	externalapiHttpStep.Secret = blank()
-	externalapiHttpStep.HasSecret = source.HasSecret
-	return externalapiHttpStep
+	externalapiHTTPStep.Secret = blank()
+	externalapiHTTPStep.HasSecret = source.HasSecret
+	return externalapiHTTPStep
 }
 func (c *ConverterImpl) IntegrationChannelToResource(source channels.Channel) external.IntegrationChannel {
 	var externalapiIntegrationChannel external.IntegrationChannel
@@ -2814,7 +2814,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 	}
 	externalapiIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	externalapiIntegrationResource.InboundAdapters = inboundAdapterNames(source.InboundAdapters)
-	externalapiIntegrationResource.HookUrl = source.HookURL
+	externalapiIntegrationResource.HookURL = source.HookURL
 	var pTimeTime *time.Time
 	if source.Row != nil {
 		pTimeTime = source.Row.DiscardedAt
@@ -3031,7 +3031,7 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 		externalapiMessageResource.Channel = string((*source).Channel)
 		externalapiMessageResource.DeliveryState = messageDeliveryState(c, source)
 		externalapiMessageResource.Destination = omitEmpty((*source).Destination)
-		externalapiMessageResource.TemplateId = nilEntityID((*source).TemplateID)
+		externalapiMessageResource.TemplateID = nilEntityID((*source).TemplateID)
 		externalapiMessageResource.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
 		externalapiMessageResource.Failure = external.NewNilStringFromPtr((*source).Failure)
 		externalapiMessageResource.CreatedAt = timestamp((*source).ClaimedAt)
@@ -3041,11 +3041,11 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 	}
 	return externalapiMessageResource
 }
-func (c *ConverterImpl) MintedToResponse(source apitokens.Minted) external.CreateApiTokenResponse {
-	var externalapiCreateApiTokenResponse external.CreateApiTokenResponse
-	externalapiCreateApiTokenResponse.Token = source.Value
-	externalapiCreateApiTokenResponse.TokenInfo = c.ApiTokenToInfo(source.Token)
-	return externalapiCreateApiTokenResponse
+func (c *ConverterImpl) MintedToResponse(source apitokens.Minted) external.CreateAPITokenResponse {
+	var externalapiCreateAPITokenResponse external.CreateAPITokenResponse
+	externalapiCreateAPITokenResponse.Token = source.Value
+	externalapiCreateAPITokenResponse.TokenInfo = c.ApiTokenToInfo(source.Token)
+	return externalapiCreateAPITokenResponse
 }
 func (c *ConverterImpl) MomentOperatorToResource(source conditiontree.MomentOperator) external.MomentOperator {
 	var externalapiMomentOperator external.MomentOperator
@@ -3089,8 +3089,8 @@ func (c *ConverterImpl) NumberOperatorToResource(source conditiontree.NumberOper
 }
 func (c *ConverterImpl) OptOutMessageToResource(source contactconsent.Message) external.OptOutMessage {
 	var externalapiOptOutMessage external.OptOutMessage
-	externalapiOptOutMessage.BroadcastId = nilEntityID(source.BroadcastID)
-	externalapiOptOutMessage.AutomationId = nilEntityID(source.AutomationID)
+	externalapiOptOutMessage.BroadcastID = nilEntityID(source.BroadcastID)
+	externalapiOptOutMessage.AutomationID = nilEntityID(source.AutomationID)
 	return externalapiOptOutMessage
 }
 func (c *ConverterImpl) OptOutViaToResource(source unsubscribevia.Via) external.OptOutVia {
@@ -3178,7 +3178,7 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		}
 		externalapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		externalapiContactExportOutboundMessage.SendingDomain = external.NewNilStringFromPtr((*source).SendingDomain)
-		externalapiContactExportOutboundMessage.ProviderMessageId = external.NewNilStringFromPtr((*source).ProviderMessageID)
+		externalapiContactExportOutboundMessage.ProviderMessageID = external.NewNilStringFromPtr((*source).ProviderMessageID)
 		externalapiContactExportOutboundMessage.DeliveryState = string((*source).DeliveryState)
 		externalapiContactExportOutboundMessage.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
 		externalapiContactExportOutboundMessage.Failure = external.NewNilStringFromPtr((*source).Failure)
@@ -3197,20 +3197,20 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.Tracked = (*source).Tracked
 		externalapiContactExportOutboundMessage.TrackingDecidedAt = nilTimestamp((*source).TrackingDecidedAt)
 		externalapiContactExportOutboundMessage.TrackingWithdrawnAt = nilTimestamp((*source).TrackingWithdrawnAt)
-		externalapiContactExportOutboundMessage.BroadcastId = nilEntityID((*source).BroadcastID)
-		externalapiContactExportOutboundMessage.AutomationId = nilEntityID((*source).AutomationID)
-		externalapiContactExportOutboundMessage.AutomationStepId = nilStepID((*source).AutomationStepID)
-		externalapiContactExportOutboundMessage.TemplateId = nilEntityID((*source).TemplateID)
+		externalapiContactExportOutboundMessage.BroadcastID = nilEntityID((*source).BroadcastID)
+		externalapiContactExportOutboundMessage.AutomationID = nilEntityID((*source).AutomationID)
+		externalapiContactExportOutboundMessage.AutomationStepID = nilStepID((*source).AutomationStepID)
+		externalapiContactExportOutboundMessage.TemplateID = nilEntityID((*source).TemplateID)
 		externalapiContactExportOutboundMessage.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return externalapiContactExportOutboundMessage
 }
-func (c *ConverterImpl) OwnershipRecordToResource(source trackingdomains.OwnershipRecord) external.DnsRecord {
-	var externalapiDnsRecord external.DnsRecord
-	externalapiDnsRecord.Type = ownershipRecordType(source)
-	externalapiDnsRecord.Host = source.Host
-	externalapiDnsRecord.Value = source.Value
-	return externalapiDnsRecord
+func (c *ConverterImpl) OwnershipRecordToResource(source trackingdomains.OwnershipRecord) external.DNSRecord {
+	var externalapiDNSRecord external.DNSRecord
+	externalapiDNSRecord.Type = ownershipRecordType(source)
+	externalapiDNSRecord.Host = source.Host
+	externalapiDNSRecord.Value = source.Value
+	return externalapiDNSRecord
 }
 func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparison) external.PathComparison {
 	var externalapiPathComparison external.PathComparison
@@ -3236,12 +3236,12 @@ func (c *ConverterImpl) PathStepSum(source external.AutomationStepSum) external.
 	externalapiPathStepSum.Type = c.PathStepType(source.Type)
 	externalapiPathStepSum.EmailStep = source.EmailStep
 	externalapiPathStepSum.TelegramStep = source.TelegramStep
-	externalapiPathStepSum.SmsStep = source.SmsStep
+	externalapiPathStepSum.SMSStep = source.SMSStep
 	externalapiPathStepSum.WaitStep = source.WaitStep
 	externalapiPathStepSum.WaitUntilStep = source.WaitUntilStep
 	externalapiPathStepSum.ApplyTagStep = source.ApplyTagStep
 	externalapiPathStepSum.RemoveTagStep = source.RemoveTagStep
-	externalapiPathStepSum.HttpStep = source.HttpStep
+	externalapiPathStepSum.HTTPStep = source.HTTPStep
 	externalapiPathStepSum.EndStep = source.EndStep
 	externalapiPathStepSum.BranchStep = source.BranchStep
 	externalapiPathStepSum.SplitStep = source.SplitStep
@@ -3265,18 +3265,18 @@ func (c *ConverterImpl) PathStepType(source external.AutomationStepSumType) exte
 		externalapiPathStepSumType = external.EndStepPathStepSum
 	case external.EnrollStepAutomationStepSum:
 		externalapiPathStepSumType = external.EnrollStepPathStepSum
-	case external.HttpStepAutomationStepSum:
-		externalapiPathStepSumType = external.HttpStepPathStepSum
+	case external.HTTPStepAutomationStepSum:
+		externalapiPathStepSumType = external.HTTPStepPathStepSum
 	case external.NotifyStepAutomationStepSum:
 		externalapiPathStepSumType = external.NotifyStepPathStepSum
 	case external.RecordOptOutStepAutomationStepSum:
 		externalapiPathStepSumType = external.RecordOptOutStepPathStepSum
 	case external.RemoveTagStepAutomationStepSum:
 		externalapiPathStepSumType = external.RemoveTagStepPathStepSum
+	case external.SMSStepAutomationStepSum:
+		externalapiPathStepSumType = external.SMSStepPathStepSum
 	case external.SetFieldStepAutomationStepSum:
 		externalapiPathStepSumType = external.SetFieldStepPathStepSum
-	case external.SmsStepAutomationStepSum:
-		externalapiPathStepSumType = external.SmsStepPathStepSum
 	case external.SplitStepAutomationStepSum:
 		externalapiPathStepSumType = external.SplitStepPathStepSum
 	case external.TelegramStepAutomationStepSum:
@@ -3327,7 +3327,7 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 	externalapiPathPreviewSend.Subject = external.NewOptStringFromPtr(source.Subject)
 	externalapiPathPreviewSend.Text = external.NewOptStringFromPtr(source.Text)
 	externalapiPathPreviewSend.HTML = external.NewOptStringFromPtr(source.HTML)
-	externalapiPathPreviewSend.ImageUrl = external.NewOptStringFromPtr(source.ImageURL)
+	externalapiPathPreviewSend.ImageURL = external.NewOptStringFromPtr(source.ImageURL)
 	if source.Buttons != nil {
 		externalapiPathPreviewSend.Buttons = make([]external.PreviewMessageButton, len(source.Buttons))
 		for i := 0; i < len(source.Buttons); i++ {
@@ -3338,22 +3338,22 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 }
 func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep) external.PathPreviewStep {
 	var externalapiPathPreviewStep external.PathPreviewStep
-	externalapiPathPreviewStep.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiPathPreviewStep.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiPathPreviewStep.Kind = c.AutomationStepKindToResource(source.Kind)
 	externalapiPathPreviewStep.ReachedAt = timestamp(source.ReachedAt)
 	externalapiPathPreviewStep.DueAt = optTimestamp(source.DueAt)
 	externalapiPathPreviewStep.WentOn = optWentOn(c, source.WentOn)
-	externalapiPathPreviewStep.PathId = optStepID(source.PathID)
+	externalapiPathPreviewStep.PathID = optStepID(source.PathID)
 	externalapiPathPreviewStep.BranchOutcomes = previewBranchOutcomes(c, source.BranchOutcomes)
-	externalapiPathPreviewStep.HttpHost = external.NewOptStringFromPtr(source.HTTPHost)
+	externalapiPathPreviewStep.HTTPHost = external.NewOptStringFromPtr(source.HTTPHost)
 	externalapiPathPreviewStep.Send = previewSend(c, source.Send)
-	externalapiPathPreviewStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
+	externalapiPathPreviewStep.TargetAutomationID = optEntityID(source.TargetAutomationID)
 	externalapiPathPreviewStep.EntryVerdict = optEntryVerdict(c, source.EntryVerdict)
 	externalapiPathPreviewStep.Field = external.NewOptStringFromPtr(source.Field)
 	externalapiPathPreviewStep.EffectReason = optStepSkipReason(c, source.EffectReason)
 	externalapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
 	if source.RecipientIDs != nil {
-		externalapiPathPreviewStep.RecipientIds = make([]external.EntityId, len(source.RecipientIDs))
+		externalapiPathPreviewStep.RecipientIds = make([]external.EntityID, len(source.RecipientIDs))
 		for i := 0; i < len(source.RecipientIDs); i++ {
 			externalapiPathPreviewStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
 		}
@@ -3397,11 +3397,11 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 	case providercatalog.CapabilityEventSource:
 		externalapiProviderCapability = external.ProviderCapabilityEventSource
 	case providercatalog.CapabilityHTTPAPIGuide:
-		externalapiProviderCapability = external.ProviderCapabilityHttpApiGuide
+		externalapiProviderCapability = external.ProviderCapabilityHTTPAPIGuide
 	case providercatalog.CapabilitySMSCallbackSetup:
-		externalapiProviderCapability = external.ProviderCapabilitySmsCallbackSetup
+		externalapiProviderCapability = external.ProviderCapabilitySMSCallbackSetup
 	case providercatalog.CapabilitySMSSend:
-		externalapiProviderCapability = external.ProviderCapabilitySmsSend
+		externalapiProviderCapability = external.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:
 		externalapiProviderCapability = external.ProviderCapabilityTelegramBot
 	default:
@@ -3411,13 +3411,13 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 }
 func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.Entry) external.ProviderCatalogEntry {
 	var externalapiProviderCatalogEntry external.ProviderCatalogEntry
-	externalapiProviderCatalogEntry.IconUrl = optNonEmpty(source.IconURL)
+	externalapiProviderCatalogEntry.IconURL = optNonEmpty(source.IconURL)
 	externalapiProviderCatalogEntry.SetupInstructions = optNonEmpty(source.SetupInstructions)
 	externalapiProviderCatalogEntry.EventSourceAvailable = optTrue(source.EventSourceAvailable)
-	externalapiProviderCatalogEntry.ProviderId = providerIDOut(source.ProviderID)
+	externalapiProviderCatalogEntry.ProviderID = providerIDOut(source.ProviderID)
 	externalapiProviderCatalogEntry.DisplayName = source.DisplayName
 	externalapiProviderCatalogEntry.Description = source.Description
-	externalapiProviderCatalogEntry.DocumentationUrl = source.DocumentationURL
+	externalapiProviderCatalogEntry.DocumentationURL = source.DocumentationURL
 	externalapiProviderCatalogEntry.Maturity = optProviderMaturity(c, source.Maturity)
 	if source.Categories != nil {
 		externalapiProviderCatalogEntry.Categories = make([]external.ProviderCategory, len(source.Categories))
@@ -3570,7 +3570,7 @@ func (c *ConverterImpl) ProviderSetupToResource(source providercatalog.SetupStat
 	case providercatalog.SetupOAuth:
 		externalapiProviderSetup = external.ProviderSetupOAuth
 	case providercatalog.SetupOAuthNotConfigured:
-		externalapiProviderSetup = external.ProviderSetupOauthNotConfigured
+		externalapiProviderSetup = external.ProviderSetupOAuthNotConfigured
 	case providercatalog.SetupRestricted:
 		externalapiProviderSetup = external.ProviderSetupRestricted
 	case providercatalog.SetupRetired:
@@ -3603,7 +3603,7 @@ func (c *ConverterImpl) RateToTriple(source reputation.Rate) external.RateTriple
 }
 func (c *ConverterImpl) RemoveTagStepToResource(source automations.TagView) external.RemoveTagStep {
 	var externalapiRemoveTagStep external.RemoveTagStep
-	externalapiRemoveTagStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiRemoveTagStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiRemoveTagStep.Type = removeTagStepType(source.Type)
 	externalapiRemoveTagStep.Tag = source.Tag
 	return externalapiRemoveTagStep
@@ -3794,10 +3794,10 @@ func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) external.Ru
 	var externalapiRuleFiringResource external.RuleFiringResource
 	if source != nil {
 		externalapiRuleFiringResource.ID = EntityID((*source).ID)
-		externalapiRuleFiringResource.RuleId = EntityID((*source).RuleID)
-		externalapiRuleFiringResource.ContactId = EntityID((*source).ContactID)
+		externalapiRuleFiringResource.RuleID = EntityID((*source).RuleID)
+		externalapiRuleFiringResource.ContactID = EntityID((*source).ContactID)
 		externalapiRuleFiringResource.Action = (*source).Action
-		externalapiRuleFiringResource.EventSourceId = (*source).SourceID
+		externalapiRuleFiringResource.EventSourceID = (*source).SourceID
 		if (*source).Results != nil {
 			externalapiRuleFiringResource.Results = make([]external.RuleActionResult, len((*source).Results))
 			for i := 0; i < len((*source).Results); i++ {
@@ -4057,7 +4057,7 @@ func (c *ConverterImpl) SendingDomainEnvelopeStateToResource(source sendingdomai
 }
 func (c *ConverterImpl) SendingDomainEnvelopeToResource(source sendingdomains.Envelope) external.SendingDomainEnvelope {
 	var externalapiSendingDomainEnvelope external.SendingDomainEnvelope
-	externalapiSendingDomainEnvelope.IntegrationId = EntityID(source.IntegrationID)
+	externalapiSendingDomainEnvelope.IntegrationID = EntityID(source.IntegrationID)
 	externalapiSendingDomainEnvelope.IntegrationName = source.IntegrationName
 	externalapiSendingDomainEnvelope.Provider = providerIDOut(source.Provider)
 	externalapiSendingDomainEnvelope.State = c.SendingDomainEnvelopeStateToResource(source.State)
@@ -4103,7 +4103,7 @@ func (c *ConverterImpl) SendingDomainRatesToResource(source reputation.DomainRat
 		pInt64 = &source.Domain.ID
 	}
 	if pInt64 != nil {
-		externalapiSendingDomainRatesResource.SendingDomainId = EntityID(*pInt64)
+		externalapiSendingDomainRatesResource.SendingDomainID = EntityID(*pInt64)
 	}
 	var pString *string
 	if source.Domain != nil {
@@ -4325,11 +4325,11 @@ func (c *ConverterImpl) SkippedEntryToResource(source *ent.AutomationSkippedEntr
 	var externalapiSkippedEntryResource external.SkippedEntryResource
 	if source != nil {
 		externalapiSkippedEntryResource.ID = EntityID((*source).ID)
-		externalapiSkippedEntryResource.AutomationId = EntityID((*source).AutomationID)
-		externalapiSkippedEntryResource.ContactId = EntityID((*source).ContactID)
+		externalapiSkippedEntryResource.AutomationID = EntityID((*source).AutomationID)
+		externalapiSkippedEntryResource.ContactID = EntityID((*source).ContactID)
 		externalapiSkippedEntryResource.Reason = c.SkippedEntryReasonToResource((*source).Reason)
-		externalapiSkippedEntryResource.EventSourceId = external.NewOptStringFromPtr((*source).SourceID)
-		externalapiSkippedEntryResource.FiringId = optEntityID((*source).FiringID)
+		externalapiSkippedEntryResource.EventSourceID = external.NewOptStringFromPtr((*source).SourceID)
+		externalapiSkippedEntryResource.FiringID = optEntityID((*source).FiringID)
 		externalapiSkippedEntryResource.OccurredAt = timestamp((*source).OccurredAt)
 		externalapiSkippedEntryResource.CreatedAt = timestamp((*source).CreatedAt)
 	}
@@ -4367,75 +4367,75 @@ func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) extern
 	}
 	return externalapiSkippedReason
 }
-func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) external.SmsBroadcastContent {
-	var externalapiSmsBroadcastContent external.SmsBroadcastContent
+func (c *ConverterImpl) SmsBroadcastContentToResource(source *ent.Broadcast) external.SMSBroadcastContent {
+	var externalapiSMSBroadcastContent external.SMSBroadcastContent
 	if source != nil {
-		externalapiSmsBroadcastContent.Channel = smsContentChannel((*source).Channel)
+		externalapiSMSBroadcastContent.Channel = smsContentChannel((*source).Channel)
 		if (*source).Text != nil {
-			externalapiSmsBroadcastContent.Text = *(*source).Text
+			externalapiSMSBroadcastContent.Text = *(*source).Text
 		}
-		externalapiSmsBroadcastContent.LinkTracking = (*source).LinkTracking
+		externalapiSMSBroadcastContent.LinkTracking = (*source).LinkTracking
 	}
-	return externalapiSmsBroadcastContent
+	return externalapiSMSBroadcastContent
 }
-func (c *ConverterImpl) SmsBroadcastCreated(source *ent.Broadcast) external.SmsBroadcastResourceHeaders {
-	var externalapiSmsBroadcastResourceHeaders external.SmsBroadcastResourceHeaders
+func (c *ConverterImpl) SmsBroadcastCreated(source *ent.Broadcast) external.SMSBroadcastResourceHeaders {
+	var externalapiSMSBroadcastResourceHeaders external.SMSBroadcastResourceHeaders
 	if source != nil {
-		externalapiSmsBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
-		externalapiSmsBroadcastResourceHeaders.Location = smsBroadcastLocation(source)
-		externalapiSmsBroadcastResourceHeaders.Response = smsBroadcastResource(c, source)
+		externalapiSMSBroadcastResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiSMSBroadcastResourceHeaders.Location = smsBroadcastLocation(source)
+		externalapiSMSBroadcastResourceHeaders.Response = smsBroadcastResource(c, source)
 	}
-	return externalapiSmsBroadcastResourceHeaders
+	return externalapiSMSBroadcastResourceHeaders
 }
-func (c *ConverterImpl) SmsBroadcastETagged(source *ent.Broadcast) external.SmsBroadcastsGetOKHeaders {
-	var externalapiSmsBroadcastsGetOKHeaders external.SmsBroadcastsGetOKHeaders
+func (c *ConverterImpl) SmsBroadcastETagged(source *ent.Broadcast) external.SMSBroadcastsGetOKHeaders {
+	var externalapiSMSBroadcastsGetOKHeaders external.SMSBroadcastsGetOKHeaders
 	if source != nil {
-		externalapiSmsBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		externalapiSmsBroadcastsGetOKHeaders.Response = smsBroadcastResource(c, source)
+		externalapiSMSBroadcastsGetOKHeaders.ETag = etag.Of((*source).Revision)
+		externalapiSMSBroadcastsGetOKHeaders.Response = smsBroadcastResource(c, source)
 	}
-	return externalapiSmsBroadcastsGetOKHeaders
+	return externalapiSMSBroadcastsGetOKHeaders
 }
-func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.SmsBroadcastResource {
-	var externalapiSmsBroadcastResource external.SmsBroadcastResource
+func (c *ConverterImpl) SmsBroadcastToResource(source *ent.Broadcast) external.SMSBroadcastResource {
+	var externalapiSMSBroadcastResource external.SMSBroadcastResource
 	if source != nil {
-		externalapiSmsBroadcastResource.Channel = smsResourceChannel((*source).Channel)
-		externalapiSmsBroadcastResource.ID = EntityID((*source).ID)
-		externalapiSmsBroadcastResource.Name = (*source).Name
-		externalapiSmsBroadcastResource.Content = c.entBroadcastToExternalapiSmsBroadcastContent((*source))
-		externalapiSmsBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiSmsBroadcastResource.TopicId = nilEntityID((*source).TopicID)
-		externalapiSmsBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
-		externalapiSmsBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
-		externalapiSmsBroadcastResource.Schedule = nilSchedule(source)
-		externalapiSmsBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
-		externalapiSmsBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
-		externalapiSmsBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
-		externalapiSmsBroadcastResource.Revision = revision((*source).Revision)
-		externalapiSmsBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiSmsBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiSMSBroadcastResource.Channel = smsResourceChannel((*source).Channel)
+		externalapiSMSBroadcastResource.ID = EntityID((*source).ID)
+		externalapiSMSBroadcastResource.Name = (*source).Name
+		externalapiSMSBroadcastResource.Content = c.entBroadcastToExternalapiSMSBroadcastContent((*source))
+		externalapiSMSBroadcastResource.SegmentID = nilEntityID((*source).SegmentID)
+		externalapiSMSBroadcastResource.TopicID = nilEntityID((*source).TopicID)
+		externalapiSMSBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
+		externalapiSMSBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
+		externalapiSMSBroadcastResource.Schedule = nilSchedule(source)
+		externalapiSMSBroadcastResource.SentAt = nilTimestamp((*source).SentAt)
+		externalapiSMSBroadcastResource.FailedAt = nilTimestamp((*source).FailedAt)
+		externalapiSMSBroadcastResource.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiSMSBroadcastResource.Revision = revision((*source).Revision)
+		externalapiSMSBroadcastResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiSMSBroadcastResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
-	return externalapiSmsBroadcastResource
+	return externalapiSMSBroadcastResource
 }
-func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.SmsStep {
-	var externalapiSmsStep external.SmsStep
-	externalapiSmsStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
-	externalapiSmsStep.Type = smsStepType(source.Type)
-	externalapiSmsStep.Text = source.Text
-	externalapiSmsStep.LinkTracking = source.LinkTracking
-	externalapiSmsStep.IntegrationId = nilEntityID(source.IntegrationID)
-	return externalapiSmsStep
+func (c *ConverterImpl) SmsStepToResource(source automations.SMSView) external.SMSStep {
+	var externalapiSMSStep external.SMSStep
+	externalapiSMSStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
+	externalapiSMSStep.Type = smsStepType(source.Type)
+	externalapiSMSStep.Text = source.Text
+	externalapiSMSStep.LinkTracking = source.LinkTracking
+	externalapiSMSStep.IntegrationID = nilEntityID(source.IntegrationID)
+	return externalapiSMSStep
 }
 func (c *ConverterImpl) SplitPathStepSum(source external.AutomationStepSum) external.SplitPathStepSum {
 	var externalapiSplitPathStepSum external.SplitPathStepSum
 	externalapiSplitPathStepSum.Type = c.SplitPathStepType(source.Type)
 	externalapiSplitPathStepSum.EmailStep = source.EmailStep
 	externalapiSplitPathStepSum.TelegramStep = source.TelegramStep
-	externalapiSplitPathStepSum.SmsStep = source.SmsStep
+	externalapiSplitPathStepSum.SMSStep = source.SMSStep
 	externalapiSplitPathStepSum.WaitStep = source.WaitStep
 	externalapiSplitPathStepSum.WaitUntilStep = source.WaitUntilStep
 	externalapiSplitPathStepSum.ApplyTagStep = source.ApplyTagStep
 	externalapiSplitPathStepSum.RemoveTagStep = source.RemoveTagStep
-	externalapiSplitPathStepSum.HttpStep = source.HttpStep
+	externalapiSplitPathStepSum.HTTPStep = source.HTTPStep
 	externalapiSplitPathStepSum.EndStep = source.EndStep
 	externalapiSplitPathStepSum.BranchStep = source.BranchStep
 	externalapiSplitPathStepSum.SplitStep = source.SplitStep
@@ -4459,18 +4459,18 @@ func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType)
 		externalapiSplitPathStepSumType = external.EndStepSplitPathStepSum
 	case external.EnrollStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.EnrollStepSplitPathStepSum
-	case external.HttpStepAutomationStepSum:
-		externalapiSplitPathStepSumType = external.HttpStepSplitPathStepSum
+	case external.HTTPStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.HTTPStepSplitPathStepSum
 	case external.NotifyStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.NotifyStepSplitPathStepSum
 	case external.RecordOptOutStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.RecordOptOutStepSplitPathStepSum
 	case external.RemoveTagStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.RemoveTagStepSplitPathStepSum
+	case external.SMSStepAutomationStepSum:
+		externalapiSplitPathStepSumType = external.SMSStepSplitPathStepSum
 	case external.SetFieldStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.SetFieldStepSplitPathStepSum
-	case external.SmsStepAutomationStepSum:
-		externalapiSplitPathStepSumType = external.SmsStepSplitPathStepSum
 	case external.SplitStepAutomationStepSum:
 		externalapiSplitPathStepSumType = external.SplitStepSplitPathStepSum
 	case external.TelegramStepAutomationStepSum:
@@ -4488,7 +4488,7 @@ func (c *ConverterImpl) SplitPathStepType(source external.AutomationStepSumType)
 }
 func (c *ConverterImpl) SplitPathToResource(source automations.SplitPathView) (external.SplitPath, error) {
 	var externalapiSplitPath external.SplitPath
-	externalapiSplitPath.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiSplitPath.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiSplitPath.Weight = count(source.Weight)
 	externalapiSplitPathStepList, err := splitPathStepViews(c, source.Steps)
 	if err != nil {
@@ -4499,7 +4499,7 @@ func (c *ConverterImpl) SplitPathToResource(source automations.SplitPathView) (e
 }
 func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (external.SplitStep, error) {
 	var externalapiSplitStep external.SplitStep
-	externalapiSplitStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiSplitStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiSplitStep.Type = splitStepType(source.Type)
 	externalapiSplitStep.ConversionWindowDays = count(source.ConversionWindowDays)
 	if source.Paths != nil {
@@ -4769,7 +4769,7 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 		if (*source).Text != nil {
 			externalapiTelegramBroadcastContent.Text = *(*source).Text
 		}
-		externalapiTelegramBroadcastContent.ImageUrl = external.NewNilStringFromPtr((*source).ImageURL)
+		externalapiTelegramBroadcastContent.ImageURL = external.NewNilStringFromPtr((*source).ImageURL)
 		if (*source).Buttons != nil {
 			externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len((*source).Buttons))
 			for i := 0; i < len((*source).Buttons); i++ {
@@ -4805,8 +4805,8 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source *ent.Broadcast) exter
 		externalapiTelegramBroadcastResource.ID = EntityID((*source).ID)
 		externalapiTelegramBroadcastResource.Name = (*source).Name
 		externalapiTelegramBroadcastResource.Content = c.entBroadcastToExternalapiTelegramBroadcastContent((*source))
-		externalapiTelegramBroadcastResource.SegmentId = nilEntityID((*source).SegmentID)
-		externalapiTelegramBroadcastResource.TopicId = nilEntityID((*source).TopicID)
+		externalapiTelegramBroadcastResource.SegmentID = nilEntityID((*source).SegmentID)
+		externalapiTelegramBroadcastResource.TopicID = nilEntityID((*source).TopicID)
 		externalapiTelegramBroadcastResource.SendState = c.BroadcastSendStateToResource((*source).SendState)
 		externalapiTelegramBroadcastResource.SegmentVersion = nilVersionNumber((*source).SegmentVersion)
 		externalapiTelegramBroadcastResource.Schedule = nilSchedule(source)
@@ -4827,14 +4827,14 @@ func (c *ConverterImpl) TelegramButtonToResource(source telegram.Button) externa
 }
 func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) external.TelegramStep {
 	var externalapiTelegramStep external.TelegramStep
-	externalapiTelegramStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiTelegramStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiTelegramStep.Type = telegramStepType(source.Type)
 	externalapiTelegramStep.Text = source.Text
 	if source.UnsubscribeButton != nil {
 		externalapiTelegramStep.UnsubscribeButton = *source.UnsubscribeButton
 	}
 	if source.ImageURL != nil {
-		externalapiTelegramStep.ImageUrl = *source.ImageURL
+		externalapiTelegramStep.ImageURL = *source.ImageURL
 	}
 	if source.Buttons != nil {
 		externalapiTelegramStep.Buttons = make([]external.TelegramButton, len(source.Buttons))
@@ -4843,7 +4843,7 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 		}
 	}
 	externalapiTelegramStep.LinkPreview = source.LinkPreview
-	externalapiTelegramStep.IntegrationId = nilEntityID(source.IntegrationID)
+	externalapiTelegramStep.IntegrationID = nilEntityID(source.IntegrationID)
 	return externalapiTelegramStep
 }
 func (c *ConverterImpl) TemplateCreated(source *ent.EmailTemplate) external.TemplateResourceHeaders {
@@ -4911,29 +4911,29 @@ func (c *ConverterImpl) TextOperatorToResource(source conditiontree.TextOperator
 }
 func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) external.EnrollmentTimelineStep {
 	var externalapiEnrollmentTimelineStep external.EnrollmentTimelineStep
-	externalapiEnrollmentTimelineStep.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiEnrollmentTimelineStep.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiEnrollmentTimelineStep.Kind = c.AutomationStepKindToResource(source.Kind)
 	externalapiEnrollmentTimelineStep.ReachedAt = timestamp(source.ReachedAt)
 	externalapiEnrollmentTimelineStep.LeftAt = optTimestamp(source.LeftAt)
 	externalapiEnrollmentTimelineStep.DueAt = optTimestamp(source.DueAt)
 	externalapiEnrollmentTimelineStep.WentOn = optWentOn(c, source.WentOn)
-	externalapiEnrollmentTimelineStep.PathId = optStepID(source.PathID)
+	externalapiEnrollmentTimelineStep.PathID = optStepID(source.PathID)
 	externalapiEnrollmentTimelineStep.BranchOutcomes = timelineBranchOutcomes(c, source.BranchOutcomes)
 	externalapiEnrollmentTimelineStep.Outcome = optStepOutcome(c, source.Outcome)
 	externalapiEnrollmentTimelineStep.MessageState = optStepMessageState(c, source.MessageState)
 	externalapiEnrollmentTimelineStep.SkipReason = optStepSkipReason(c, source.SkipReason)
 	externalapiEnrollmentTimelineStep.Failure = external.NewOptStringFromPtr(source.Failure)
-	externalapiEnrollmentTimelineStep.HttpFailure = optHTTPFailure(c, source.HTTPFailure)
-	externalapiEnrollmentTimelineStep.HttpStatus = timelineHTTPStatus(source.HTTPStatus)
+	externalapiEnrollmentTimelineStep.HTTPFailure = optHTTPFailure(c, source.HTTPFailure)
+	externalapiEnrollmentTimelineStep.HTTPStatus = timelineHTTPStatus(source.HTTPStatus)
 	externalapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)
 	externalapiEnrollmentTimelineStep.DeferralCause = optDeferralCause(c, source.DeferralCause)
 	externalapiEnrollmentTimelineStep.RetryAt = optTimestamp(source.RetryAt)
-	externalapiEnrollmentTimelineStep.TargetAutomationId = optEntityID(source.TargetAutomationID)
+	externalapiEnrollmentTimelineStep.TargetAutomationID = optEntityID(source.TargetAutomationID)
 	externalapiEnrollmentTimelineStep.EntryVerdict = optEntryVerdict(c, source.EntryVerdict)
 	externalapiEnrollmentTimelineStep.Field = external.NewOptStringFromPtr(source.Field)
 	externalapiEnrollmentTimelineStep.FieldValue = keptBody(source.FieldValue)
 	if source.RecipientIDs != nil {
-		externalapiEnrollmentTimelineStep.RecipientIds = make([]external.EntityId, len(source.RecipientIDs))
+		externalapiEnrollmentTimelineStep.RecipientIds = make([]external.EntityID, len(source.RecipientIDs))
 		for i := 0; i < len(source.RecipientIDs); i++ {
 			externalapiEnrollmentTimelineStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
 		}
@@ -4949,11 +4949,11 @@ func (c *ConverterImpl) TimelineStepsToResources(source []automations.TimelineSt
 	}
 	return externalapiEnrollmentTimelineStepList
 }
-func (c *ConverterImpl) TokenMinted(source apitokens.Minted) external.CreateApiTokenResponseHeaders {
-	var externalapiCreateApiTokenResponseHeaders external.CreateApiTokenResponseHeaders
-	externalapiCreateApiTokenResponseHeaders.Location = tokenLocation(source.Token)
-	externalapiCreateApiTokenResponseHeaders.Response = c.MintedToResponse(source)
-	return externalapiCreateApiTokenResponseHeaders
+func (c *ConverterImpl) TokenMinted(source apitokens.Minted) external.CreateAPITokenResponseHeaders {
+	var externalapiCreateAPITokenResponseHeaders external.CreateAPITokenResponseHeaders
+	externalapiCreateAPITokenResponseHeaders.Location = tokenLocation(source.Token)
+	externalapiCreateAPITokenResponseHeaders.Response = c.MintedToResponse(source)
+	return externalapiCreateAPITokenResponseHeaders
 }
 func (c *ConverterImpl) TopicCreated(source *ent.Topic) (external.TopicResourceHeaders, error) {
 	var externalapiTopicResourceHeaders external.TopicResourceHeaders
@@ -5180,7 +5180,7 @@ func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExp
 	var externalapiContactExportVisitor external.ContactExportVisitor
 	if source != nil {
 		externalapiContactExportVisitor.ID = EntityID((*source).ID)
-		externalapiContactExportVisitor.VisitorId = (*source).VisitorID
+		externalapiContactExportVisitor.VisitorID = (*source).VisitorID
 		externalapiContactExportVisitor.Namespace = visitorNamespace(c, source)
 		externalapiContactExportVisitor.LastSeenAt = timestamp((*source).LastSeenAt)
 		externalapiContactExportVisitor.CreatedAt = timestamp((*source).CreatedAt)
@@ -5189,7 +5189,7 @@ func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) external.ContactExp
 }
 func (c *ConverterImpl) WaitForEventStepToResource(source automations.WaitForEventView) (external.WaitForEventStep, error) {
 	var externalapiWaitForEventStep external.WaitForEventStep
-	externalapiWaitForEventStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiWaitForEventStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiWaitForEventStep.Type = waitForEventStepType(source.Type)
 	externalapiWaitForEventStep.Name = external.StepName(source.Name)
 	externalapiWaitForEventStep.TimeoutSeconds = count(source.TimeoutSeconds)
@@ -5217,7 +5217,7 @@ func (c *ConverterImpl) WaitForEventStepToResource(source automations.WaitForEve
 }
 func (c *ConverterImpl) WaitStepToResource(source automations.WaitView) external.WaitStep {
 	var externalapiWaitStep external.WaitStep
-	externalapiWaitStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiWaitStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiWaitStep.Type = waitStepType(source.Type)
 	externalapiWaitStep.Seconds = count(source.Seconds)
 	return externalapiWaitStep
@@ -5233,7 +5233,7 @@ func (c *ConverterImpl) WaitUntilDateToResource(source datetrigger.Date) externa
 }
 func (c *ConverterImpl) WaitUntilStepToResource(source automations.WaitUntilView) (external.WaitUntilStep, error) {
 	var externalapiWaitUntilStep external.WaitUntilStep
-	externalapiWaitUntilStep.ID = c.automationstepIDToExternalapiStepId(source.ID)
+	externalapiWaitUntilStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiWaitUntilStep.Type = waitUntilStepType(source.Type)
 	externalapiWaitUntilMoment, err := waitUntilMoment(c, source.Until)
 	if err != nil {
@@ -5333,7 +5333,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) (external
 		}
 		externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
 		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
-		externalapiWebhookResource.ApiVersion = external.ApiVersion((*source).APIVersion)
+		externalapiWebhookResource.APIVersion = external.APIVersion((*source).APIVersion)
 		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
 		externalapiWebhookResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
 		externalapiWebhookResource.Failure = webhookFailure(c, source)
@@ -5445,7 +5445,7 @@ func (c *ConverterImpl) automationsAbsentFigureToExternalapiAbsentFigure(source 
 }
 func (c *ConverterImpl) automationsComparedPathToExternalapiComparedPath(source automations.ComparedPath) external.ComparedPath {
 	var externalapiComparedPath external.ComparedPath
-	externalapiComparedPath.PathId = c.automationstepIDToExternalapiStepId(source.PathID)
+	externalapiComparedPath.PathID = c.automationstepIDToExternalapiStepID(source.PathID)
 	externalapiComparedPath.Count = count(source.Count)
 	externalapiComparedPath.Successes = count(source.Successes)
 	externalapiComparedPath.Value = source.Value
@@ -5453,7 +5453,7 @@ func (c *ConverterImpl) automationsComparedPathToExternalapiComparedPath(source 
 }
 func (c *ConverterImpl) automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source automations.EnrollFigures) external.AutomationEnrollFigures {
 	var externalapiAutomationEnrollFigures external.AutomationEnrollFigures
-	externalapiAutomationEnrollFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationEnrollFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationEnrollFigures.Done = count(source.Done)
 	externalapiAutomationEnrollFigures.SkippedTotal = count(source.SkippedTotal)
 	externalapiAutomationEnrollFigures.Skipped = c.automationsEnrollSkippedToExternalapiAutomationEnrollSkippedCounts(source.Skipped)
@@ -5473,7 +5473,7 @@ func (c *ConverterImpl) automationsEnrollSkippedToExternalapiAutomationEnrollSki
 }
 func (c *ConverterImpl) automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source automations.NotifyFigures) external.AutomationNotifyFigures {
 	var externalapiAutomationNotifyFigures external.AutomationNotifyFigures
-	externalapiAutomationNotifyFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationNotifyFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationNotifyFigures.Done = count(source.Done)
 	externalapiAutomationNotifyFigures.SkippedTotal = count(source.SkippedTotal)
 	externalapiAutomationNotifyFigures.Skipped = c.automationsNotifySkippedToExternalapiAutomationNotifySkippedCounts(source.Skipped)
@@ -5489,7 +5489,7 @@ func (c *ConverterImpl) automationsNotifySkippedToExternalapiAutomationNotifySki
 }
 func (c *ConverterImpl) automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source automations.OptOutFigures) external.AutomationOptOutFigures {
 	var externalapiAutomationOptOutFigures external.AutomationOptOutFigures
-	externalapiAutomationOptOutFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationOptOutFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationOptOutFigures.Done = count(source.Done)
 	externalapiAutomationOptOutFigures.SkippedTotal = count(source.SkippedTotal)
 	externalapiAutomationOptOutFigures.Skipped = c.automationsOptOutSkippedToExternalapiAutomationOptOutSkippedCounts(source.Skipped)
@@ -5502,15 +5502,15 @@ func (c *ConverterImpl) automationsOptOutSkippedToExternalapiAutomationOptOutSki
 }
 func (c *ConverterImpl) automationsPathFiguresToExternalapiAutomationPathFigures(source automations.PathFigures) external.AutomationPathFigures {
 	var externalapiAutomationPathFigures external.AutomationPathFigures
-	externalapiAutomationPathFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
-	externalapiAutomationPathFigures.PathId = c.automationstepIDToExternalapiStepId(source.PathID)
+	externalapiAutomationPathFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
+	externalapiAutomationPathFigures.PathID = c.automationstepIDToExternalapiStepID(source.PathID)
 	externalapiAutomationPathFigures.Enrollments = count(source.Enrollments)
 	externalapiAutomationPathFigures.GoalReached = count(source.GoalReached)
 	return externalapiAutomationPathFigures
 }
 func (c *ConverterImpl) automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source automations.SetFieldFigures) external.AutomationSetFieldFigures {
 	var externalapiAutomationSetFieldFigures external.AutomationSetFieldFigures
-	externalapiAutomationSetFieldFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationSetFieldFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationSetFieldFigures.Done = count(source.Done)
 	externalapiAutomationSetFieldFigures.SkippedTotal = count(source.SkippedTotal)
 	externalapiAutomationSetFieldFigures.Skipped = c.automationsSetFieldSkippedToExternalapiAutomationSetFieldSkippedCounts(source.Skipped)
@@ -5537,7 +5537,7 @@ func (c *ConverterImpl) automationsSkippedCountsToExternalapiAutomationSkippedCo
 }
 func (c *ConverterImpl) automationsSplitFiguresToExternalapiAutomationSplitFigures(source automations.SplitFigures) external.AutomationSplitFigures {
 	var externalapiAutomationSplitFigures external.AutomationSplitFigures
-	externalapiAutomationSplitFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationSplitFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationSplitFigures.Version = count(source.Version)
 	externalapiAutomationSplitFigures.ConversionWindowDays = count(source.ConversionWindowDays)
 	if source.Paths != nil {
@@ -5562,7 +5562,7 @@ func (c *ConverterImpl) automationsSplitFiguresToExternalapiAutomationSplitFigur
 }
 func (c *ConverterImpl) automationsSplitPathFiguresToExternalapiAutomationSplitPathFigures(source automations.SplitPathFigures) external.AutomationSplitPathFigures {
 	var externalapiAutomationSplitPathFigures external.AutomationSplitPathFigures
-	externalapiAutomationSplitPathFigures.PathId = c.automationstepIDToExternalapiStepId(source.PathID)
+	externalapiAutomationSplitPathFigures.PathID = c.automationstepIDToExternalapiStepID(source.PathID)
 	externalapiAutomationSplitPathFigures.Enrollments = count(source.Enrollments)
 	externalapiAutomationSplitPathFigures.Counted = count(source.Counted)
 	externalapiAutomationSplitPathFigures.Conversions = optInt32(source.Conversions)
@@ -5570,7 +5570,7 @@ func (c *ConverterImpl) automationsSplitPathFiguresToExternalapiAutomationSplitP
 }
 func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures(source automations.StepFigures) external.AutomationStepFigures {
 	var externalapiAutomationStepFigures external.AutomationStepFigures
-	externalapiAutomationStepFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationStepFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationStepFigures.Figures = automationChannelFigure(c, source.Figures)
 	externalapiAutomationStepFigures.Sent = count(source.Sent)
 	externalapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
@@ -5593,18 +5593,18 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 }
 func (c *ConverterImpl) automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source automations.WaitUntilFigures) external.AutomationWaitUntilFigures {
 	var externalapiAutomationWaitUntilFigures external.AutomationWaitUntilFigures
-	externalapiAutomationWaitUntilFigures.StepId = c.automationstepIDToExternalapiStepId(source.StepID)
+	externalapiAutomationWaitUntilFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationWaitUntilFigures.Past = count(source.Past)
 	externalapiAutomationWaitUntilFigures.NoDate = count(source.NoDate)
 	externalapiAutomationWaitUntilFigures.BeyondBound = count(source.BeyondBound)
 	return externalapiAutomationWaitUntilFigures
 }
-func (c *ConverterImpl) automationstepIDToExternalapiStepId(source automationstep.ID) external.StepId {
-	var externalapiStepId external.StepId
+func (c *ConverterImpl) automationstepIDToExternalapiStepID(source automationstep.ID) external.StepID {
+	var externalapiStepID external.StepID
 	for i := 0; i < len(source); i++ {
-		externalapiStepId[i] = source[i]
+		externalapiStepID[i] = source[i]
 	}
-	return externalapiStepId
+	return externalapiStepID
 }
 func (c *ConverterImpl) capturedheaderHeaderToExternalapiCapturedMessageHeader(source capturedheader.Header) external.CapturedMessageHeader {
 	var externalapiCapturedMessageHeader external.CapturedMessageHeader
@@ -5642,14 +5642,14 @@ func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source en
 	externalapiEmailBroadcastContent.Doc = emailBlocks(source.Doc)
 	return externalapiEmailBroadcastContent
 }
-func (c *ConverterImpl) entBroadcastToExternalapiSmsBroadcastContent(source ent.Broadcast) external.SmsBroadcastContent {
-	var externalapiSmsBroadcastContent external.SmsBroadcastContent
-	externalapiSmsBroadcastContent.Channel = smsContentChannel(source.Channel)
+func (c *ConverterImpl) entBroadcastToExternalapiSMSBroadcastContent(source ent.Broadcast) external.SMSBroadcastContent {
+	var externalapiSMSBroadcastContent external.SMSBroadcastContent
+	externalapiSMSBroadcastContent.Channel = smsContentChannel(source.Channel)
 	if source.Text != nil {
-		externalapiSmsBroadcastContent.Text = *source.Text
+		externalapiSMSBroadcastContent.Text = *source.Text
 	}
-	externalapiSmsBroadcastContent.LinkTracking = source.LinkTracking
-	return externalapiSmsBroadcastContent
+	externalapiSMSBroadcastContent.LinkTracking = source.LinkTracking
+	return externalapiSMSBroadcastContent
 }
 func (c *ConverterImpl) entBroadcastToExternalapiTelegramBroadcastContent(source ent.Broadcast) external.TelegramBroadcastContent {
 	var externalapiTelegramBroadcastContent external.TelegramBroadcastContent
@@ -5657,7 +5657,7 @@ func (c *ConverterImpl) entBroadcastToExternalapiTelegramBroadcastContent(source
 	if source.Text != nil {
 		externalapiTelegramBroadcastContent.Text = *source.Text
 	}
-	externalapiTelegramBroadcastContent.ImageUrl = external.NewNilStringFromPtr(source.ImageURL)
+	externalapiTelegramBroadcastContent.ImageURL = external.NewNilStringFromPtr(source.ImageURL)
 	if source.Buttons != nil {
 		externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len(source.Buttons))
 		for i := 0; i < len(source.Buttons); i++ {
@@ -5683,7 +5683,7 @@ func (c *ConverterImpl) entConfirmationToExternalapiConfirmationResource(source 
 func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contact) external.ContactResource {
 	var externalapiContactResource external.ContactResource
 	externalapiContactResource.ID = EntityID(source.ID)
-	externalapiContactResource.SubjectId = external.NewNilStringFromPtr(source.SubjectID)
+	externalapiContactResource.SubjectID = external.NewNilStringFromPtr(source.SubjectID)
 	externalapiContactResource.Email = nilAddress(source.Email)
 	externalapiContactResource.Phone = external.NewNilStringFromPtr(source.Phone)
 	externalapiContactResource.FirstName = external.NewNilStringFromPtr(source.FirstName)

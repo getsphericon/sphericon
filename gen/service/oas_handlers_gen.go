@@ -185,7 +185,7 @@ func (s *Server) handleServiceHoldsClearRequest(args [2]string, argsEscaped bool
 				{
 					Name: "workspaceId",
 					In:   "path",
-				}: params.WorkspaceId,
+				}: params.WorkspaceID,
 				{
 					Name: "holdKey",
 					In:   "path",
@@ -394,7 +394,7 @@ func (s *Server) handleServiceHoldsListRequest(args [1]string, argsEscaped bool,
 				{
 					Name: "workspaceId",
 					In:   "path",
-				}: params.WorkspaceId,
+				}: params.WorkspaceID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -617,7 +617,7 @@ func (s *Server) handleServiceHoldsSetRequest(args [2]string, argsEscaped bool, 
 				{
 					Name: "workspaceId",
 					In:   "path",
-				}: params.WorkspaceId,
+				}: params.WorkspaceID,
 				{
 					Name: "holdKey",
 					In:   "path",
@@ -1870,7 +1870,7 @@ func (s *Server) handleServiceWorkspaceUsageGetRequest(args [1]string, argsEscap
 				{
 					Name: "workspaceId",
 					In:   "path",
-				}: params.WorkspaceId,
+				}: params.WorkspaceID,
 				{
 					Name: "period",
 					In:   "query",

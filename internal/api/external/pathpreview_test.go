@@ -32,9 +32,9 @@ func TestExternalPathPreviewShowsTheSendEligibilityVerdict(t *testing.T) {
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
 
 	got, err := reader.AutomationPathPreviewsPreview(t.Context(), &externalapi.PathPreviewInput{
-		ContactId: entityIDString(fixtures.ContactUnsubscribedEverythingID),
+		ContactID: entityIDString(fixtures.ContactUnsubscribedEverythingID),
 		Version:   externalapi.PathPreviewVersionLive,
-	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationId: entityIDString(fixtures.AutomationJobsEmailsThenTagID)})
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: entityIDString(fixtures.AutomationJobsEmailsThenTagID)})
 
 	require.NoError(t, err)
 	require.NotEmpty(t, got.Steps)
@@ -67,13 +67,13 @@ func TestExternalPathPreviewMakesNoHTTPCallAndWritesNothing(t *testing.T) {
 	require.NoError(t, err)
 
 	got, err := reader.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
-		ContactId: entityIDString(fixtures.ContactAliceID),
+		ContactID: entityIDString(fixtures.ContactAliceID),
 		Version:   externalapi.PathPreviewVersionLive,
-	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationId: entityIDString(fixtures.AutomationNotifySlackID)})
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: entityIDString(fixtures.AutomationNotifySlackID)})
 	require.NoError(t, err)
 	httpStep, found := lo.Find(got.Steps, func(step externalapi.PathPreviewStep) bool { return step.Kind == externalapi.AutomationStepKindHTTP })
 	require.True(t, found)
-	assert.Equal(t, "hooks.slack.com", httpStep.HttpHost.Or(""))
+	assert.Equal(t, "hooks.slack.com", httpStep.HTTPHost.Or(""))
 
 	afterRuns, err := runsOfContact.Clone().IDs(ctx)
 	require.NoError(t, err)
@@ -107,7 +107,7 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 		PublicName: externalapi.NewOptName("Preview parity"),
 		Trigger:    testhelper.ExternalTrigger("preview_parity"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			externalapi.EmailStepInput{ID: externalapi.NewOptStepId(externalapi.StepId(emailID)), Subject: "Hello", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hello"))},
+			externalapi.EmailStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(emailID)), Subject: "Hello", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hello"))},
 			externalapi.SetFieldStepInput{
 				Field: "plan",
 				Value: externalapi.SetFieldStepValueInput{
@@ -123,8 +123,8 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	id := draft.Response.ID
 	contact := int64(fixtures.ContactUnsubscribedEverythingID)
 	preview, err := reader.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{
-		ContactId: entityIDString(contact), Version: externalapi.PathPreviewVersionDraft,
-	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationId: id})
+		ContactID: entityIDString(contact), Version: externalapi.PathPreviewVersionDraft,
+	}, externalapi.AutomationPathPreviewsPreviewParams{AutomationID: id})
 	require.NoError(t, err)
 	previewKinds := lo.Map(preview.Steps, func(step externalapi.PathPreviewStep, _ int) externalapi.AutomationStepKind { return step.Kind })
 	require.Equal(t, []externalapi.AutomationStepKind{externalapi.AutomationStepKindEmail, externalapi.AutomationStepKindSetField, externalapi.AutomationStepKindBranch, externalapi.AutomationStepKindSplit}, previewKinds)
@@ -137,7 +137,7 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 
 	// test writes: publish and execute the same version to observe the real Branch and Split.
 	_, err = writer.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{
-		AutomationId: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id))),
+		AutomationID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id))),
 	})
 	require.NoError(t, err)
 	// Unfenced on purpose: this test rides the rolled-back env, where the real fence's second
@@ -155,21 +155,21 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	env.RunQueuedSteps(t, stepper)
 
 	enrollments := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
-	runs, err := enrollments.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: id})
+	runs, err := enrollments.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: id})
 	require.NoError(t, err)
-	run, found := lo.Find(runs.Items, func(run externalapi.EnrollmentResource) bool { return run.ContactId == entityIDString(contact) })
+	run, found := lo.Find(runs.Items, func(run externalapi.EnrollmentResource) bool { return run.ContactID == entityIDString(contact) })
 	require.True(t, found)
-	record, err := reader.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentId: run.ID})
+	record, err := reader.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentID: run.ID})
 	require.NoError(t, err)
 	timeline := record.Timeline
 	actualKinds := lo.Map(timeline, func(step externalapi.EnrollmentTimelineStep, _ int) externalapi.AutomationStepKind { return step.Kind })
 	require.Equal(t, previewKinds, actualKinds)
-	assert.Equal(t, externalapi.NewOptStepId(externalapi.StepId(unknownPath)), timeline[2].PathId)
+	assert.Equal(t, externalapi.NewOptStepID(externalapi.StepID(unknownPath)), timeline[2].PathID)
 	assert.Equal(t, externalapi.EnrollmentTimelineStepBranchOutcomes{vipPathID: externalapi.ConditionTruthFalse, otherwiseID: externalapi.ConditionTruthUnknown}, timeline[2].BranchOutcomes.Or(nil))
 	assert.Equal(t, map[string]externalapi.ConditionTruth(timeline[2].BranchOutcomes.Or(nil)), map[string]externalapi.ConditionTruth(preview.Steps[2].BranchOutcomes.Or(nil)))
-	assert.Equal(t, timeline[2].PathId, preview.Steps[2].PathId)
-	require.True(t, timeline[3].PathId.Set)
-	assert.Equal(t, timeline[3].PathId, preview.Steps[3].PathId)
+	assert.Equal(t, timeline[2].PathID, preview.Steps[2].PathID)
+	require.True(t, timeline[3].PathID.Set)
+	assert.Equal(t, timeline[3].PathID, preview.Steps[3].PathID)
 	field := timeline[1].FieldValue.Or(nil)
 	assert.JSONEq(t, `"silver"`, string(field["value"]))
 }

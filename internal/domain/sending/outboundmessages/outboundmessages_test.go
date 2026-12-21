@@ -660,7 +660,7 @@ func TestAnAcceptedSendStaysAnonymousAfterErasureDuringTheProviderCall(t *testin
 	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeContactsErase))
 	sender := &reentrantSender{EmailSender: env.CustomerMail, onSend: func() {
 		// test writes: the Erasure during the provider call is the operation under test: the accepted send must stay anonymous
-		require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)}))
+		require.NoError(t, client.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactAliceID)}))
 	}}
 	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender}, messagetoken.New(env.Cipher, "s", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	req := transactional("tx:erased", fixtures.ContactAliceEmail)

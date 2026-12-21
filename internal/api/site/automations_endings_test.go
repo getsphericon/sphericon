@@ -28,7 +28,7 @@ func TestSiteAutomationExitAndGoalEventsWriteTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: idStr(fixtures.AutomationPaymentRecoveryID)}
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: idStr(fixtures.AutomationPaymentRecoveryID)}
 	cancelled := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("cancelled"))
 	paid := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("paid"))
 
@@ -73,12 +73,12 @@ func TestSiteEndingFilterRefusesATestOfTheContactByItsPath(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				tc.edit(body, filterNesting(t, leaf))
-			}))
+			})))
 
 			_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Misplaced", Trigger: testhelper.SiteTrigger("order.placed")},
-				siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+				siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
@@ -95,7 +95,7 @@ func TestSiteGoalFilterRefusesAnUnknownTag(t *testing.T) {
 
 	_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Named", Trigger: testhelper.SiteTrigger("order.placed"),
 		GoalEvent: siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher(systemevent.ContactTagged, unknown))},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), `"no-such-tag"`)
@@ -105,12 +105,12 @@ func TestSiteGoalFilterRefusesAnUnknownTag(t *testing.T) {
 // a 400 naming its path.
 func TestSiteEndingRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 	env := testhelper.Setup(t)
-	edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+	edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		body["exitEvents"] = []any{map[string]any{"selection": map[string]any{"kind": "customer", "action": "order.closed"}, "kind": "event"}}
-	}))
+	})))
 
 	_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{Name: "Typo", Trigger: testhelper.SiteTrigger("order.placed")},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{unknownProperty}, testhelper.FieldDetails(refused.Errors)["/exitEvents/0/kind"])
@@ -119,7 +119,7 @@ func TestSiteEndingRefusesAPropertyTheContractDoesNotDeclare(t *testing.T) {
 func TestSiteScopedUnsubscribeExitRoundTrips(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	const exit = `[{"selection":{"kind":"system","action":"email.unsubscribed"},"coversAutomationEmail":true}]`
 
 	scopedExit := testhelper.SiteExitMatcher(systemevent.EmailUnsubscribed)
@@ -129,7 +129,7 @@ func TestSiteScopedUnsubscribeExitRoundTrips(t *testing.T) {
 		Name: "Scoped exit", Trigger: testhelper.SiteTrigger("order.placed"),
 		ExitEvents: []siteapi.AutomationExitMatcherInput{scopedExit},
 		Steps:      testhelper.SitePathEdit(siteapi.EndStepInput{}),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	require.False(t, created.Draft.Null)
 	draftExits := testhelper.JSONOfEach(t, created.Draft.Value.ExitEvents)
@@ -137,7 +137,7 @@ func TestSiteScopedUnsubscribeExitRoundTrips(t *testing.T) {
 
 	// test writes: publishing carries the scoped exit into the live version.
 	published, err := c.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: created.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 	require.False(t, published.Live.Null)
 	liveExits := testhelper.JSONOfEach(t, published.Live.Value.ExitEvents)

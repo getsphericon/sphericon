@@ -41,9 +41,9 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceId: acme()})
+	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
 	require.NoError(t, err)
-	entries := lo.Filter(catalog, func(entry siteapi.SiteProviderCatalogEntry, _ int) bool { return entry.ProviderId == remoteFeedID })
+	entries := lo.Filter(catalog, func(entry siteapi.SiteProviderCatalogEntry, _ int) bool { return entry.ProviderID == remoteFeedID })
 	require.Equal(t, []string{remoteFeedID}, providerCatalogIDs(entries))
 	feed := entries[0]
 	assert.Equal(t, "Example Event Feed", feed.DisplayName)
@@ -53,7 +53,7 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	require.True(t, ok)
 
 	// test writes: create two feeds and observe samples, live delivery, replay and disabled status.
-	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceId: acme(), Platform: feed.ProviderId}
+	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: feed.ProviderID}
 	input := &siteapi.SiteCreateEventSourceInput{Name: "Website"}
 	_, err = member.SiteEventSourcesAddInput(ctx, input, create)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -73,9 +73,9 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 		response := env.Serve(req)
 		require.Equal(t, status, response.Code, response.Body.String())
 	}
-	attempts := func(id siteapi.EntityId) []string {
+	attempts := func(id siteapi.EntityID) []string {
 		listed, err := member.SiteLiveEventsList(ctx, siteapi.SiteLiveEventsListParams{
-			WorkspaceId: acme(), InputId: siteapi.NewOptEntityId(id),
+			WorkspaceID: acme(), InputID: siteapi.NewOptEntityID(id),
 		})
 		require.NoError(t, err)
 		return attemptOutcomes(listed.Items)
@@ -87,7 +87,7 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	})
 	deliver(paths.TestDelivery, backend.Key, track, http.StatusOK)
 	sample := string(siteapi.SiteTrackingOutcomeTestParsed)
-	assert.Equal(t, []string{sample}, attempts(backend.Resource.InputId))
+	assert.Equal(t, []string{sample}, attempts(backend.Resource.InputID))
 	afterSample := lo.Filter(listEventSources(t, member), func(input siteapi.SiteEventSourceResource, _ int) bool {
 		return input.Platform == remoteFeedID
 	})
@@ -98,10 +98,10 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 	deliver(paths.Delivery, backend.Key, track, http.StatusOK)
 	deliver(paths.Delivery, backend.Key, identify, http.StatusOK)
 	accepted := string(siteapi.SiteTrackingOutcomeAccepted)
-	assert.Equal(t, []string{accepted}, attempts(website.Resource.InputId))
-	assert.ElementsMatch(t, []string{sample, accepted, string(siteapi.SiteTrackingOutcomeDuplicate), accepted}, attempts(backend.Resource.InputId))
+	assert.Equal(t, []string{accepted}, attempts(website.Resource.InputID))
+	assert.ElementsMatch(t, []string{sample, accepted, string(siteapi.SiteTrackingOutcomeDuplicate), accepted}, attempts(backend.Resource.InputID))
 
-	exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceId: acme(), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)})
+	exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceID: acme(), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	history := readSiteExport(t, exported)
 	tracks := lo.Filter(history.Events, func(event siteapi.ContactExportEvent, _ int) bool { return event.Action == "Pricing Viewed" })
@@ -109,15 +109,15 @@ func TestRemoteEventSourceJourneyWithNamedInputs(t *testing.T) {
 		return event.VisitorNamespace.Or("")
 	}))
 
-	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceId: acme(), InputId: website.Resource.InputId}
+	disable := siteapi.SiteEventSourcesDisableParams{WorkspaceID: acme(), InputID: website.Resource.InputID}
 	testhelper.SiteRefusal(t, member.SiteEventSourcesDisable(ctx, disable), http.StatusForbidden)
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, disable))
 	deliver(paths.Delivery, website.Key, track, http.StatusForbidden)
 	deliver(paths.TestAuth, backend.Key, "", http.StatusOK)
 
-	summaries, err := member.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: acme()})
+	summaries, err := member.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
 	require.NoError(t, err)
-	rows := lo.Filter(summaries, func(row siteapi.SiteDataSourceSummary, _ int) bool { return row.ProviderId == remoteFeedID })
+	rows := lo.Filter(summaries, func(row siteapi.SiteDataSourceSummary, _ int) bool { return row.ProviderID == remoteFeedID })
 	require.Equal(t, []string{remoteFeedID}, lo.Map(rows, dataSourceProviderID))
 	assert.EqualValues(t, 2, rows[0].ConnectionCount)
 	assert.EqualValues(t, 1, rows[0].EnabledCount)

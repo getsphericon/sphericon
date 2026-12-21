@@ -23,12 +23,12 @@ func seenHeaders(t *testing.T) (*httptest.Server, func() http.Header) {
 }
 
 func latest() string {
-	versions := generated.ApiVersion("").AllValues()
+	versions := generated.APIVersion("").AllValues()
 	return string(versions[len(versions)-1])
 }
 
 // connect is NewClient, which must not fail.
-func connect(t *testing.T, url string, options ...sphericon.Option) *generated.Client {
+func connect(t *testing.T, url string, options ...generated.ClientOption) *generated.Client {
 	t.Helper()
 	client, err := sphericon.NewClient(url, "token", options...)
 	if err != nil {
@@ -61,12 +61,24 @@ func TestACallersOwnHTTPClientStillSendsTheVersion(t *testing.T) {
 		r.Header.Set("X-Own", "yes")
 		return http.DefaultTransport.RoundTrip(r)
 	})}
-	client := connect(t, srv.URL, sphericon.WithHTTPClient(own))
+	client := connect(t, srv.URL, generated.WithClient(own))
 
 	_, _ = client.AuthMeGet(context.Background())
 
 	expect(t, "Sphericon-Version", seen().Get("Sphericon-Version"), latest())
 	expect(t, "X-Own", seen().Get("X-Own"), "yes")
+}
+
+func TestACallersEditorCannotReplaceTheVersion(t *testing.T) {
+	srv, seen := seenHeaders(t)
+	client := connect(t, srv.URL, generated.WithRequestEditor(func(_ context.Context, r *http.Request) error {
+		r.Header.Set("Sphericon-Version", "1999-01-01")
+		return nil
+	}))
+
+	_, _ = client.AuthMeGet(context.Background())
+
+	expect(t, "Sphericon-Version", seen().Get("Sphericon-Version"), latest())
 }
 
 type roundTripper func(*http.Request) (*http.Response, error)

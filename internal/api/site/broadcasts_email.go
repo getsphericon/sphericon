@@ -30,7 +30,7 @@ func (h *Handlers) SiteEmailBroadcastsCreate(ctx context.Context, req *siteapi.S
 
 // SiteEmailBroadcastsGet reads an email Broadcast.
 func (h *Handlers) SiteEmailBroadcastsGet(ctx context.Context, params siteapi.SiteEmailBroadcastsGetParams) (*siteapi.SiteEmailBroadcastResource, error) {
-	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), onChannel(channels.Email, params.BroadcastId))
+	v, err := h.BroadcastViews.GetOn(ctx, workspaceScope(ctx), onChannel(channels.Email, params.BroadcastID))
 	if err != nil {
 		return nil, err
 	}
@@ -39,7 +39,7 @@ func (h *Handlers) SiteEmailBroadcastsGet(ctx context.Context, params siteapi.Si
 
 // SiteEmailBroadcastsUpdate saves a draft email Broadcast whole (ADR 0203).
 func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.SiteUpdateEmailBroadcastInput, params siteapi.SiteEmailBroadcastsUpdateParams) (*siteapi.SiteEmailBroadcastResource, error) {
-	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), onChannel(channels.Email, params.BroadcastId), inputs.EmailBroadcastUpdate(req))
+	v, err := h.BroadcastViews.UpdateOn(ctx, workspaceScope(ctx), onChannel(channels.Email, params.BroadcastID), inputs.EmailBroadcastUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -50,7 +50,7 @@ func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.S
 // types, as the marketing send renders it with inert tokens (ADR 0256): no Outbound message, never
 // the audience.
 func (h *Handlers) SiteEmailBroadcastsTestSend(ctx context.Context, req *siteapi.SiteTestSendEmailBroadcastInput, params siteapi.SiteEmailBroadcastsTestSendParams) (*siteapi.TestSendEmailBroadcastResult, error) {
-	res, err := h.Broadcasts.SendEmailTest(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastId), inputs.EmailTestAddress(req))
+	res, err := h.Broadcasts.SendEmailTest(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID), inputs.EmailTestAddress(req))
 	if err != nil {
 		return nil, err
 	}

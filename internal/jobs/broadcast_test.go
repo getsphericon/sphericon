@@ -329,23 +329,23 @@ func TestAnEmailProviderRefusalHoldsTheBroadcastInsteadOfEndingItsRecipients(t *
 	// credentials among them.
 	sender.err = nil
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: authorize the relay that the next write uses to recover the held sender.
 	connection, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "SMTP relay", ProviderId: "smtp",
+		Name: "SMTP relay", ProviderID: "smtp",
 		Authorization: siteapi.ConnectionSettings{"host": "smtp.example.com", "port": "587"},
 		Sender:        firstSenderOf("smtp", siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "relay@codebasics.dev"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	// test writes: attaching the Connection lifts the Hold on the existing sender.
 	_, err = owner.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
 			siteapi.SiteGenericConfigInput{
-				Kind: siteapi.SiteGenericConfigInputKindGeneric, ProviderId: "smtp", Channel: siteapi.IntegrationChannelEmail,
-				ConnectionId: siteapi.NewOptEntityId(connection.ID), Values: siteapi.SiteSenderValues{"from": "hello@codebasics.dev", "fromName": "CodeBasics"},
+				Kind: siteapi.SiteGenericConfigInputKindGeneric, ProviderID: "smtp", Channel: siteapi.IntegrationChannelEmail,
+				ConnectionID: siteapi.NewOptEntityID(connection.ID), Values: siteapi.SiteSenderValues{"from": "hello@codebasics.dev", "fromName": "CodeBasics"},
 			},
 		)},
-	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceId: workspace, IntegrationId: testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeDefaultID)})
+	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
 
 	resumed := env.DeliverQueuedBroadcastsThrough(t, mod)

@@ -147,18 +147,18 @@ func TestCollectKeyResolvesTheOwningWorkspace(t *testing.T) {
 	h := auth.NewCollectSecurityHandler(testhelper.Module[*workspaces.Module](env))
 
 	for key, ws := range map[string]int64{fixtures.AcmeCollectKey: fixtures.AcmeID, fixtures.GlobexCollectKey: fixtures.GlobexID} {
-		ctx, err := h.HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: key})
+		ctx, err := h.HandleAPIKeyAuth(t.Context(), "", collectapi.APIKeyAuth{APIKey: key})
 		require.NoError(t, err)
 		assert.Equal(t, ws, collectWorkspaceID(ctx))
 	}
 
 	for name, key := range map[string]string{"empty": "", "unknown": "omck_nope", "ingest key is not a collect key": fixtures.IntegrationAcmeGenericAIngestKey} {
-		ctx, err := h.HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: key})
+		ctx, err := h.HandleAPIKeyAuth(t.Context(), "", collectapi.APIKeyAuth{APIKey: key})
 		require.ErrorIs(t, err, auth.ErrUnauthorized, name)
 		assert.Zero(t, collectWorkspaceID(ctx), name)
 	}
 
-	_, err := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now)).HandleApiKeyAuth(t.Context(), "", collectapi.ApiKeyAuth{APIKey: fixtures.AcmeCollectKey})
+	_, err := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now)).HandleAPIKeyAuth(t.Context(), "", collectapi.APIKeyAuth{APIKey: fixtures.AcmeCollectKey})
 	require.Error(t, err)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
@@ -169,7 +169,7 @@ func TestSiteAuthResolvesTheDashboardUserByTheIDInTheToken(t *testing.T) {
 	require.NoError(t, err)
 	h := auth.NewSiteSecurityHandler(cfg.JWTSecret, testhelper.Module[*users.Module](env), time.Now)
 
-	ctx, err := h.HandleApiKeyAuth(t.Context(), "", siteapi.ApiKeyAuth{
+	ctx, err := h.HandleAPIKeyAuth(t.Context(), "", siteapi.APIKeyAuth{
 		APIKey: env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
 	})
 	require.NoError(t, err)
@@ -205,12 +205,12 @@ func TestSiteAuthRejectsEveryUnusableCredential(t *testing.T) {
 		"another issuer":   {h, edited(func(c *auth.SessionClaims) { c.Issuer = "sphericon-staff" })},
 		"another audience": {h, edited(func(c *auth.SessionClaims) { c.Audience = jwt.ClaimStrings{"sphericon-staff"} })},
 	} {
-		ctx, err := tc.handler.HandleApiKeyAuth(t.Context(), "", siteapi.ApiKeyAuth{APIKey: tc.token})
+		ctx, err := tc.handler.HandleAPIKeyAuth(t.Context(), "", siteapi.APIKeyAuth{APIKey: tc.token})
 		require.ErrorIs(t, err, auth.ErrUnauthorized, name)
 		assert.Nil(t, auth.GetSiteAuth(ctx), name)
 	}
 
-	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), nil, testhelper.UsersModules(env), time.Now), time.Now).HandleApiKeyAuth(t.Context(), "", siteapi.ApiKeyAuth{APIKey: good})
+	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), nil, testhelper.UsersModules(env), time.Now), time.Now).HandleAPIKeyAuth(t.Context(), "", siteapi.APIKeyAuth{APIKey: good})
 	require.Error(t, err)
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }

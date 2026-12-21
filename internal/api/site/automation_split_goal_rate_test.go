@@ -52,9 +52,9 @@ func TestAPathCountsEnrollmentsPastTheWindowAndConvertsThemWithinIt(t *testing.T
 	got := w.report(t)
 
 	assert.EqualValues(t, 7, got.ConversionWindowDays)
-	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathId: pathOf(controlPath, got).PathId, Enrollments: 4, Counted: 3, Conversions: siteapi.NewOptInt32(1)},
+	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathID: pathOf(controlPath, got).PathID, Enrollments: 4, Counted: 3, Conversions: siteapi.NewOptInt32(1)},
 		pathOf(controlPath, got), "the fourth Enrollment is five days old; the second shopper bought on the eighth day")
-	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathId: pathOf(variantPath, got).PathId, Enrollments: 5, Counted: 4, Conversions: siteapi.NewOptInt32(2)},
+	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathID: pathOf(variantPath, got).PathID, Enrollments: 5, Counted: 4, Conversions: siteapi.NewOptInt32(2)},
 		pathOf(variantPath, got), "the shopper with no email stays on the path, converting nobody")
 	goal := comparisonOf(siteapi.ComparedFigureGoalRate, got)
 	assert.Equal(t, siteapi.ComparisonStatusCollecting, goal.Status)
@@ -104,7 +104,7 @@ func TestTheSplitIsReadPerVersionAndANewVersionStartsAtZero(t *testing.T) {
 	first := w.report(t)
 	// test writes: the Owner publishing the Automation again, its Split unchanged but for the Event that enrolls, is the new version whose figures start again
 	_, err := w.owner.SiteAutomationsUpdate(t.Context(), &siteapi.SiteUpdateAutomationInput{Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("cart_abandoned"))},
-		siteapi.SiteAutomationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: w.id})
+		siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: w.id})
 	require.NoError(t, err)
 	w.publish(t)
 
@@ -112,7 +112,7 @@ func TestTheSplitIsReadPerVersionAndANewVersionStartsAtZero(t *testing.T) {
 	earlier := w.reportOf(t, new(first.Version))
 
 	assert.Equal(t, first.Version+1, live.Version)
-	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathId: pathOf(controlPath, live).PathId, Conversions: siteapi.NewOptInt32(0)}, pathOf(controlPath, live))
+	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathID: pathOf(controlPath, live).PathID, Conversions: siteapi.NewOptInt32(0)}, pathOf(controlPath, live))
 	require.NotEmpty(t, earlier.Splits)
 	assert.Equal(t, first.Version, earlier.Splits[0].Version)
 	assert.EqualValues(t, 2, pathOf(controlPath, earlier.Splits[0]).Enrollments)
@@ -146,7 +146,7 @@ func TestLoadedHistoryConvertsNobody(t *testing.T) {
 
 	got := w.report(t)
 
-	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathId: pathOf(controlPath, got).PathId, Enrollments: 2, Counted: 2, Conversions: siteapi.NewOptInt32(1)}, pathOf(controlPath, got))
+	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathID: pathOf(controlPath, got).PathID, Enrollments: 2, Counted: 2, Conversions: siteapi.NewOptInt32(1)}, pathOf(controlPath, got))
 }
 
 // An Enrollment that exited while waiting after the Split still converts on a goal Event within
@@ -159,7 +159,7 @@ func TestAnExitedEnrollmentConvertsOnAGoalEventWithinTheWindow(t *testing.T) {
 	shop := w.env.ExternalWithToken(t, w.env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeEventsWrite))
 	in := &externalapi.RecordEventsInput{}
 	for _, email := range control {
-		in.Events = append(in.Events, externalapi.EventInput{SubjectId: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: "cart_left"})
+		in.Events = append(in.Events, externalapi.EventInput{SubjectID: "shopper-" + email, Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: "cart_left"})
 	}
 	// test writes: the Event enrolls them; only the Split's step is run, so each stands on the Wait
 	require.NoError(t, testhelper.RecordEvents(t.Context(), shop, in))
@@ -179,5 +179,5 @@ func TestAnExitedEnrollmentConvertsOnAGoalEventWithinTheWindow(t *testing.T) {
 
 	got := w.report(t)
 
-	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathId: pathOf(controlPath, got).PathId, Enrollments: 2, Counted: 2, Conversions: siteapi.NewOptInt32(1)}, pathOf(controlPath, got))
+	assert.Equal(t, siteapi.AutomationSplitPathFigures{PathID: pathOf(controlPath, got).PathID, Enrollments: 2, Counted: 2, Conversions: siteapi.NewOptInt32(1)}, pathOf(controlPath, got))
 }

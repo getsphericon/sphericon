@@ -56,17 +56,17 @@ func orderProps(id, total string, extra ...string) map[string]string {
 // byDay reads the revenue of the last 7 days as {date: amount} for the days that moved.
 func byDay(t *testing.T, env *testhelper.TestEnv) (total int64, days map[string]int64) {
 	t.Helper()
-	return byDayOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	return byDayOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 }
 
 // shopfrontByDay is byDay of Shopfront.
 func shopfrontByDay(t *testing.T, env *testhelper.TestEnv) (total int64, days map[string]int64) {
 	t.Helper()
-	return byDayOf(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), testhelper.EID[siteapi.EntityId](fixtures.ShopfrontID))
+	return byDayOf(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), testhelper.EID[siteapi.EntityID](fixtures.ShopfrontID))
 }
 
 // byDayOf is byDay of the Workspace with the public id ws, read by c.
-func byDayOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId) (total int64, days map[string]int64) {
+func byDayOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID) (total int64, days map[string]int64) {
 	t.Helper()
 	got := revenueOf(t, c, ws, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	days = map[string]int64{}
@@ -133,7 +133,7 @@ func TestRevenueIsBucketedByTheReportDayOfTheWorkspaceTimeZone(t *testing.T) {
 	s.at(lateUTC.Add(-8*time.Hour), "Order Refunded", orderProps("A-1", "10.00")) // 08:00 UTC, 17:00 Tokyo the same day
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	_, days := byDayOf(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), testhelper.EID[siteapi.EntityId](fixtures.SqShopfrontTokyoID))
+	_, days := byDayOf(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), testhelper.EID[siteapi.EntityID](fixtures.SqShopfrontTokyoID))
 	assert.Equal(t, map[string]int64{
 		lateUTC.In(tokyo).Format("2006-01-02"):                     10000,
 		lateUTC.Add(-8 * time.Hour).In(tokyo).Format("2006-01-02"): -1000,
@@ -178,7 +178,7 @@ func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.ShopfrontOwnerSheilaEmail)
 	member := env.SiteActor(t, fixtures.ShopfrontMemberSamEmail)
 	week := siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)
-	yenShop := testhelper.EID[siteapi.EntityId](fixtures.SqShopfrontYenID)
+	yenShop := testhelper.EID[siteapi.EntityID](fixtures.SqShopfrontYenID)
 	dollarDay := noonDaysAgo(4)
 	yenDay := dollarDay.AddDate(0, 0, 1)
 	refundDay := yenDay.AddDate(0, 0, 1)
@@ -246,7 +246,7 @@ func TestIdentifiedCorrectionsAtTheSameTimeAgreeInEitherDeliveryOrder(t *testing
 	fact := func(id string, daysAgo int, action, total string) externalapi.EventInput {
 		in := orderInput("alice", action, orderProps("A-1", total))
 		in.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(noonDaysAgo(daysAgo)))
-		in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(id))
+		in.ClientEventID = externalapi.NewOptNilClientEventID(externalapi.ClientEventID(id))
 		return in
 	}
 	completed := fact("purchase", 3, "Order Completed", "100")

@@ -114,12 +114,12 @@ func (UnimplementedHandler) SiteAnalyticsRevenue(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
-// SiteAnalyticsSmsReport implements SiteAnalytics_smsReport operation.
+// SiteAnalyticsSMSReport implements SiteAnalytics_smsReport operation.
 //
 // The SMS report: what the Workspace's texts did over the range.
 //
 // GET /workspaces/{workspaceId}/analytics/sms
-func (UnimplementedHandler) SiteAnalyticsSmsReport(ctx context.Context, params SiteAnalyticsSmsReportParams) (r *SiteAnalyticsSmsReport, _ error) {
+func (UnimplementedHandler) SiteAnalyticsSMSReport(ctx context.Context, params SiteAnalyticsSMSReportParams) (r *SiteAnalyticsSMSReport, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -543,12 +543,12 @@ func (UnimplementedHandler) SiteAutomationsList(ctx context.Context, params Site
 	return r, ht.ErrNotImplemented
 }
 
-// SiteAutomationsPreviewHttpStep implements SiteAutomations_previewHttpStep operation.
+// SiteAutomationsPreviewHTTPStep implements SiteAutomations_previewHttpStep operation.
 //
 // Render an HTTP step's body for a Contact and validate it, calling nothing.
 //
 // POST /workspaces/{workspaceId}/http-step-previews
-func (UnimplementedHandler) SiteAutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput, params SiteAutomationsPreviewHttpStepParams) (r *DryRunHttpStepResult, _ error) {
+func (UnimplementedHandler) SiteAutomationsPreviewHTTPStep(ctx context.Context, req *DryRunHTTPStepInput, params SiteAutomationsPreviewHTTPStepParams) (r *DryRunHTTPStepResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2529,6 +2529,67 @@ func (UnimplementedHandler) SiteRulesUpdate(ctx context.Context, req *SiteUpdate
 	return r, ht.ErrNotImplemented
 }
 
+// SiteSMSBroadcastsCreate implements SiteSmsBroadcasts_create operation.
+//
+// Create a draft SMS broadcast, which sends on SMS from then on.
+//
+// POST /workspaces/{workspaceId}/sms-broadcasts
+func (UnimplementedHandler) SiteSMSBroadcastsCreate(ctx context.Context, req *SiteCreateSMSBroadcastInput, params SiteSMSBroadcastsCreateParams) (r *SiteSMSBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSMSBroadcastsGet implements SiteSmsBroadcasts_get operation.
+//
+// Read an SMS broadcast, its progress included while it is sending.
+//
+// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
+func (UnimplementedHandler) SiteSMSBroadcastsGet(ctx context.Context, params SiteSMSBroadcastsGetParams) (r *SiteSMSBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSMSBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
+//
+// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
+// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+//
+// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
+func (UnimplementedHandler) SiteSMSBroadcastsTestSend(ctx context.Context, req *SiteTestSendSMSBroadcastInput, params SiteSMSBroadcastsTestSendParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteSMSBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
+//
+// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+// draft.
+//
+// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
+func (UnimplementedHandler) SiteSMSBroadcastsUpdate(ctx context.Context, req *SiteUpdateSMSBroadcastInput, params SiteSMSBroadcastsUpdateParams) (r *SiteSMSBroadcastResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSMSConsentsConfirm implements SiteSmsConsents_confirm operation.
+//
+// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
+// its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
+// stays. It does not lift an opt-out. 400 when the contact has no phone.
+//
+// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
+func (UnimplementedHandler) SiteSMSConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSMSConsentsConfirmParams) (r *SMSConsent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteSMSPreviewRender implements SiteSmsPreview_render operation.
+//
+// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
+// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
+// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
+// Member who may edit a message may preview it.
+//
+// POST /workspaces/{workspaceId}/sms-previews
+func (UnimplementedHandler) SiteSMSPreviewRender(ctx context.Context, req *SitePreviewSMSInput, params SiteSMSPreviewRenderParams) (r *SitePreviewSMSResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteSchemaApplyMigrations implements SiteSchema_applyMigrations operation.
 //
 // Run the migrations the database has not run, the button of the error page. Only a development build
@@ -2851,67 +2912,6 @@ func (UnimplementedHandler) SiteSkippedEntriesList(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
-// SiteSmsBroadcastsCreate implements SiteSmsBroadcasts_create operation.
-//
-// Create a draft SMS broadcast, which sends on SMS from then on.
-//
-// POST /workspaces/{workspaceId}/sms-broadcasts
-func (UnimplementedHandler) SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (r *SiteSmsBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSmsBroadcastsGet implements SiteSmsBroadcasts_get operation.
-//
-// Read an SMS broadcast, its progress included while it is sending.
-//
-// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
-func (UnimplementedHandler) SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (r *SiteSmsBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSmsBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
-//
-// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
-// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
-//
-// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
-func (UnimplementedHandler) SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error {
-	return ht.ErrNotImplemented
-}
-
-// SiteSmsBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
-//
-// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
-// draft.
-//
-// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
-func (UnimplementedHandler) SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (r *SiteSmsBroadcastResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSmsConsentsConfirm implements SiteSmsConsents_confirm operation.
-//
-// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
-// its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
-// stays. It does not lift an opt-out. 400 when the contact has no phone.
-//
-// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
-func (UnimplementedHandler) SiteSmsConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSmsConsentsConfirmParams) (r *SmsConsent, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SiteSmsPreviewRender implements SiteSmsPreview_render operation.
-//
-// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
-// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
-// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
-// Member who may edit a message may preview it.
-//
-// POST /workspaces/{workspaceId}/sms-previews
-func (UnimplementedHandler) SiteSmsPreviewRender(ctx context.Context, req *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (r *SitePreviewSmsResult, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // SiteSuppressionsCreate implements SiteSuppressions_create operation.
 //
 // Manually suppress an address (reason = manual; idempotent per address). Owners and admins only.
@@ -3111,7 +3111,7 @@ func (UnimplementedHandler) SiteTokensDelete(ctx context.Context, params SiteTok
 // List the workspace's API tokens, revoked ones included (marked by `revokedAt`).
 //
 // GET /workspaces/{workspaceId}/tokens
-func (UnimplementedHandler) SiteTokensList(ctx context.Context, params SiteTokensListParams) (r []SiteApiTokenResource, _ error) {
+func (UnimplementedHandler) SiteTokensList(ctx context.Context, params SiteTokensListParams) (r []SiteAPITokenResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -3120,7 +3120,7 @@ func (UnimplementedHandler) SiteTokensList(ctx context.Context, params SiteToken
 // Rename an active API token. Owners and admins only.
 //
 // PUT /workspaces/{workspaceId}/tokens/{tokenId}
-func (UnimplementedHandler) SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (r *SiteApiTokenResource, _ error) {
+func (UnimplementedHandler) SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (r *SiteAPITokenResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

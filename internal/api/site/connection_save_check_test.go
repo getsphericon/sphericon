@@ -57,22 +57,22 @@ func TestSiteConnectionRefusesCredentialsTheProviderRejectsAtCreation(t *testing
 	executor := newVerdictExecutor(t)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	ctx := t.Context()
-	before, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: acme})
+	before, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
 
 	_, err = owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "Refused account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "wrong-secret"},
 		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization")
 	assert.NotContains(t, problem.Detail.Value, "wrong-secret")
-	after, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: acme})
+	after, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	assert.Equal(t, before, after)
 }
@@ -92,17 +92,17 @@ func TestSiteConnectionIsSavedWhenTheCheckIsNotAnAnswerAboutTheCredentials(t *te
 			executor.verdict = verdict
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+			acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 			// test writes: the account is saved although the check could not confirm it.
 			created, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-				ProviderId:    "vonage",
+				ProviderID:    "vonage",
 				Name:          "Unconfirmed account",
 				Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 				Sender:        smsFirstSender("vonage"),
-			}, siteapi.SiteConnectionsCreateParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme})
 			require.NoError(t, err)
-			assert.Equal(t, "vonage", created.ProviderId)
+			assert.Equal(t, "vonage", created.ProviderID)
 		})
 	}
 }
@@ -111,10 +111,10 @@ func TestSiteConnectionReplacesAuthorizationOnlyWhenTheProviderAcceptsIt(t *test
 	executor := newVerdictExecutor(t)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	ctx := t.Context()
-	account := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
-	update := siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ConnectionId: account}
+	account := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
+	update := siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: account}
 
 	updated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name:          fixtures.ConnectionAcmeVonageName,
@@ -135,7 +135,7 @@ func TestSiteConnectionReplacesAuthorizationOnlyWhenTheProviderAcceptsIt(t *test
 	stored, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams(update))
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name(fixtures.ConnectionAcmeVonageName), stored.Name)
-	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ConnectionId: account})
+	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: account})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 	assert.Equal(t, []string{"rotated-secret", "wrong-secret", "rotated-secret"}, executor.checked)
@@ -151,15 +151,15 @@ func TestSiteConnectionIsUpdatedWhenTheCheckOfNewCredentialsDoesNotAnswer(t *tes
 	executor := newVerdictExecutor(t)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	ctx := t.Context()
-	account := testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
+	account := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
 	executor.verdict = func() (*integrationv1.CheckConnectionResponse, error) { return nil, errors.New("provider down") }
 
 	updated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
 		Name:          "Renamed account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-secret"}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ConnectionId: account})
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: account})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name("Renamed account"), updated.Name)
 }
@@ -170,17 +170,17 @@ func TestSiteConnectionIsRenamedWhileEveryCheckIsRefused(t *testing.T) {
 	executor.verdict = answer(integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	renamed, err := owner.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{Name: "Second name"},
-		siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)})
+		siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name("Second name"), renamed.Name)
 
 	renamed, err = owner.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
 		Name:          "Third name",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "", "apiSecret": ""}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceId: acme, ConnectionId: renamed.ID})
+	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: renamed.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name("Third name"), renamed.Name)
 	assert.Empty(t, executor.checked)

@@ -22,20 +22,20 @@ import (
 func optOutOf(ch siteapi.ChannelStateChannel, src sendingsource.Source) *siteapi.ContactOptOutInput {
 	in := siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKind(src.Kind())}
 	if id, ok := src.AutomationID(); ok {
-		in.AutomationId = siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](id))
+		in.AutomationID = siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](id))
 	}
 	return &siteapi.ContactOptOutInput{Channel: ch, SendingSource: in}
 }
 
 // optOutParams names a Contact of the Workspace for an opt-out.
 func optOutParams(workspaceID, contactID int64) siteapi.SiteContactOptOutsCreateParams {
-	return siteapi.SiteContactOptOutsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ContactId: testhelper.EID[siteapi.EntityId](contactID)}
+	return siteapi.SiteContactOptOutsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: testhelper.EID[siteapi.EntityID](contactID)}
 }
 
 // acmeChannelOf is one Channel's entry in an Acme Contact's consent read.
 func acmeChannelOf(t *testing.T, c *siteapi.Client, contactID int64, ch siteapi.ChannelStateChannel) siteapi.ChannelConsent {
 	t.Helper()
-	return siteChannelOf(t, c, siteapi.SiteContactConsentsGetParams{WorkspaceId: acme(), ContactId: testhelper.EID[siteapi.EntityId](contactID)}, ch)
+	return siteChannelOf(t, c, siteapi.SiteContactConsentsGetParams{WorkspaceID: acme(), ContactID: testhelper.EID[siteapi.EntityID](contactID)}, ch)
 }
 
 // nextSend is the Send eligibility of the next marketing send of src to the Destination on the
@@ -95,7 +95,7 @@ func TestAnOptOutOfAnAutomationFromTheContactsPageKeepsTheEnrollmentActive(t *te
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
 	enrollment := siteapi.SiteEnrollmentsGetParams{
-		WorkspaceId: acme(), EnrollmentId: testhelper.EID[siteapi.EntityId](fixtures.AutomationRunWelcomeWaitingLaterID),
+		WorkspaceID: acme(), EnrollmentID: testhelper.EID[siteapi.EntityID](fixtures.AutomationRunWelcomeWaitingLaterID),
 	}
 	before, err := member.SiteEnrollmentsGet(ctx, enrollment)
 	require.NoError(t, err)
@@ -157,7 +157,7 @@ func TestAnOptOutFromTheContactsPageRefusesAnArchivedAutomation(t *testing.T) {
 
 	err := owner.SiteContactOptOutsCreate(t.Context(), optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationMeridianArchivedID)),
 		optOutParams(fixtures.MeridianID, fixtures.ContactMeridianEnrolledID))
-	email := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MeridianID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactMeridianEnrolledID)}, siteapi.ChannelStateChannelEmail)
+	email := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MeridianID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactMeridianEnrolledID)}, siteapi.ChannelStateChannelEmail)
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "an archived automation")
 	assert.Empty(t, email.OptOuts)

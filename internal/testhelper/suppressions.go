@@ -11,10 +11,10 @@ import (
 func SendingSourceIn(src sendingsource.Source) externalapi.OptSendingSourceInput {
 	in := externalapi.SendingSourceInput{Kind: sendingSourceKindIn(src.Kind())}
 	if id, ok := src.AutomationID(); ok {
-		in.AutomationId = externalapi.NewOptEntityId(EID[externalapi.EntityId](id))
+		in.AutomationID = externalapi.NewOptEntityID(EID[externalapi.EntityID](id))
 	}
 	if id, ok := src.TopicID(); ok {
-		in.TopicId = externalapi.NewOptEntityId(EID[externalapi.EntityId](id))
+		in.TopicID = externalapi.NewOptEntityID(EID[externalapi.EntityID](id))
 	}
 	return externalapi.NewOptSendingSourceInput(in)
 }

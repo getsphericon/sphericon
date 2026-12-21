@@ -26,10 +26,10 @@ func issue(t *testing.T, c *externalapi.Client, contactID int64, integrationID *
 	t.Helper()
 	in := &externalapi.IssueTelegramStartLinkInput{}
 	if integrationID != nil {
-		in.IntegrationId = externalapi.NewOptNilEntityId(entityIDString(*integrationID))
+		in.IntegrationID = externalapi.NewOptNilEntityID(entityIDString(*integrationID))
 	}
 	// test writes: issuing the Telegram start link through /api is the operation under test: every caller asserts the link, its use, its lapse or the chat it binds
-	link, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
+	link, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactID: entityIDString(contactID)})
 	require.NoError(t, err)
 	u, err := url.Parse(link.URL)
 	require.NoError(t, err)
@@ -82,7 +82,7 @@ func TestAStartLinkUsesTheDefaultBotWhenNoneIsNamed(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeIntegrationsWrite)
 	_, err := c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{IsDefault: externalapi.NewOptBool(true)},
-		externalapi.IntegrationsUpdateParams{IntegrationId: externalapi.EntityId(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(externalapi.EntityId(bot.Integration.ID))))})
+		externalapi.IntegrationsUpdateParams{IntegrationID: externalapi.EntityID(bot.Integration.ID), IfMatch: testhelper.ETag(env.IntegrationRevision(t.Context(), t, testhelper.Key(externalapi.EntityID(bot.Integration.ID))))})
 	require.NoError(t, err)
 
 	_, link := issue(t, c, fixtures.ContactBobID, nil)
@@ -196,9 +196,9 @@ func TestStartLinkRefusals(t *testing.T) {
 	issueOn := func(contactID int64, integrationID *int64) error {
 		in := &externalapi.IssueTelegramStartLinkInput{}
 		if integrationID != nil {
-			in.IntegrationId = externalapi.NewOptNilEntityId(entityIDString(*integrationID))
+			in.IntegrationID = externalapi.NewOptNilEntityID(entityIDString(*integrationID))
 		}
-		_, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactId: entityIDString(contactID)})
+		_, err := c.TelegramStartLinksIssue(t.Context(), in, externalapi.TelegramStartLinksIssueParams{ContactID: entityIDString(contactID)})
 		return err
 	}
 	email := int64(fixtures.IntegrationNobotDefaultID)

@@ -93,14 +93,14 @@ func (env *TestEnv) StaffSessionFor(t *testing.T, email string) *http.Cookie {
 
 type staffCookieSource struct{ token string }
 
-func (s staffCookieSource) ApiKeyAuth(context.Context, staffapi.OperationName) (staffapi.ApiKeyAuth, error) {
-	return staffapi.ApiKeyAuth{APIKey: s.token}, nil
+func (s staffCookieSource) APIKeyAuth(context.Context, staffapi.OperationName) (staffapi.APIKeyAuth, error) {
+	return staffapi.APIKeyAuth{APIKey: s.token}, nil
 }
 
 type staffEnterpriseCookieSource struct{ token string }
 
-func (s staffEnterpriseCookieSource) ApiKeyAuth(context.Context, staffeeapi.OperationName) (staffeeapi.ApiKeyAuth, error) {
-	return staffeeapi.ApiKeyAuth{APIKey: s.token}, nil
+func (s staffEnterpriseCookieSource) APIKeyAuth(context.Context, staffeeapi.OperationName) (staffeeapi.APIKeyAuth, error) {
+	return staffeeapi.APIKeyAuth{APIKey: s.token}, nil
 }
 
 // JobsUIStub stands in for the job queue's UI (River UI) in tests: it answers 200 with the path it

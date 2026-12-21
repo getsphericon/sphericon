@@ -32,10 +32,10 @@ const (
 // token management, no erasure, no bulk export, no audit log (ADR 0016, ADR 0022).
 func TestScopesThatStayTokenOnlyAreNotOAuthScopes(t *testing.T) {
 	supported := oauthclients.SupportedScopes()
-	for _, scope := range []externalapi.ApiTokenScope{
-		externalapi.ApiTokenScopeTokensRead, externalapi.ApiTokenScopeTokensWrite,
-		externalapi.ApiTokenScopeContactsErase, externalapi.ApiTokenScopeAuditRead,
-		externalapi.ApiTokenScopeCapturedMessagesRead, externalapi.ApiTokenScopeCapturedMessagesWrite,
+	for _, scope := range []externalapi.APITokenScope{
+		externalapi.APITokenScopeTokensRead, externalapi.APITokenScopeTokensWrite,
+		externalapi.APITokenScopeContactsErase, externalapi.APITokenScopeAuditRead,
+		externalapi.APITokenScopeCapturedMessagesRead, externalapi.APITokenScopeCapturedMessagesWrite,
 	} {
 		assert.NotContains(t, supported, string(scope))
 	}

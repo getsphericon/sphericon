@@ -5,6 +5,7 @@ package telemetryapi
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -20,6 +21,64 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+type requestConfig struct {
+	Client       ht.Client
+	ServerURL    *url.URL
+	EditRequest  func(req *http.Request) error
+	EditResponse func(resp *http.Response) error
+}
+
+func (cfg *requestConfig) setDefaults(c baseClient) {
+	if cfg.Client == nil {
+		cfg.Client = c.cfg.Client
+	}
+}
+
+func (cfg *requestConfig) onRequest(req *http.Request) error {
+	if fn := cfg.EditRequest; fn != nil {
+		return fn(req)
+	}
+	return nil
+}
+
+func (cfg *requestConfig) onResponse(resp *http.Response) error {
+	if fn := cfg.EditResponse; fn != nil {
+		return fn(resp)
+	}
+	return nil
+}
+
+// RequestOption defines options for request.
+type RequestOption func(cfg *requestConfig)
+
+// WithRequestClient sets client for request.
+func WithRequestClient(client ht.Client) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.Client = client
+	}
+}
+
+// WithServerURL sets client for request.
+func WithServerURL(u *url.URL) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.ServerURL = u
+	}
+}
+
+// WithEditRequest sets function to edit request.
+func WithEditRequest(fn func(req *http.Request) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditRequest = fn
+	}
+}
+
+// WithEditResponse sets function to edit response.
+func WithEditResponse(fn func(resp *http.Response) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditResponse = fn
+	}
+}
+
 func trimTrailingSlashes(u *url.URL) {
 	u.Path = strings.TrimRight(u.Path, "/")
 	u.RawPath = strings.TrimRight(u.RawPath, "/")
@@ -32,7 +91,7 @@ type Invoker interface {
 	// Receives one Telemetry report. The receiver stores no source address.
 	//
 	// POST /v1/reports
-	TelemetryReportsSubmit(ctx context.Context, request *TelemetryReport) error
+	TelemetryReportsSubmit(ctx context.Context, request *TelemetryReport, options ...RequestOption) error
 }
 
 // Client implements OAS client.
@@ -58,20 +117,22 @@ func NewClient(serverURL string, opts ...ClientOption) (*Client, error) {
 		baseClient: c,
 	}, nil
 }
-
-type serverURLKey struct{}
-
-// WithServerURL sets context key to override server URL.
-func WithServerURL(ctx context.Context, u *url.URL) context.Context {
-	return context.WithValue(ctx, serverURLKey{}, u)
+func (c *Client) onRequest(ctx context.Context, req *http.Request) error {
+	for _, fn := range c.cfg.RequestEditors {
+		if err := fn(ctx, req); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (c *Client) requestURL(ctx context.Context) *url.URL {
-	u, ok := ctx.Value(serverURLKey{}).(*url.URL)
-	if !ok {
-		return c.serverURL
+func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
+	for _, fn := range c.cfg.ResponseEditors {
+		if err := fn(ctx, resp); err != nil {
+			return err
+		}
 	}
-	return u
+	return nil
 }
 
 // TelemetryReportsSubmit invokes TelemetryReports_submit operation.
@@ -79,12 +140,21 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // Receives one Telemetry report. The receiver stores no source address.
 //
 // POST /v1/reports
-func (c *Client) TelemetryReportsSubmit(ctx context.Context, request *TelemetryReport) error {
-	_, err := c.sendTelemetryReportsSubmit(ctx, request)
+func (c *Client) TelemetryReportsSubmit(ctx context.Context, request *TelemetryReport, options ...RequestOption) error {
+	_, err := c.sendTelemetryReportsSubmit(ctx, request, options...)
 	return err
 }
 
-func (c *Client) sendTelemetryReportsSubmit(ctx context.Context, request *TelemetryReport) (res *TelemetryReportsSubmitNoContent, err error) {
+func (c *Client) sendTelemetryReportsSubmit(ctx context.Context, request *TelemetryReport, requestOptions ...RequestOption) (res *TelemetryReportsSubmitNoContent, err error) {
+	// Validate request before sending.
+	if err := func() error {
+		if err := request.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return res, errors.Wrap(err, "validate")
+	}
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("TelemetryReports_submit"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -119,8 +189,18 @@ func (c *Client) sendTelemetryReportsSubmit(ctx context.Context, request *Teleme
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/v1/reports"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -134,8 +214,16 @@ func (c *Client) sendTelemetryReportsSubmit(ctx context.Context, request *Teleme
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -147,6 +235,14 @@ func (c *Client) sendTelemetryReportsSubmit(ctx context.Context, request *Teleme
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeTelemetryReportsSubmitResponse(resp)

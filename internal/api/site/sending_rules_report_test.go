@@ -35,7 +35,7 @@ func TestTheBroadcastFiguresCountTheSkippedByReasonAndTheWaitingByCause(t *testi
 	ctx := t.Context()
 
 	got, err := env.SiteActor(t, fixtures.CeilingMemberEmail).SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingACID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CeilingID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastCeilingACID),
 	})
 	require.NoError(t, err)
 
@@ -61,11 +61,11 @@ func TestAFinishedBroadcastHasNoneWaiting(t *testing.T) {
 	// Carol of BroadcastCeilingC waits for the Send cap (fixtures).
 	c := env.SiteActor(t, fixtures.CeilingOwnerEmail)
 	// test writes: the cancellation is the operation under test.
-	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingCID)})
+	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CeilingID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastCeilingCID)})
 	require.NoError(t, err)
 
 	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CeilingID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastCeilingCID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CeilingID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastCeilingCID),
 	})
 	require.NoError(t, err)
 
@@ -81,7 +81,7 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 	ctx := t.Context()
 
 	report, err := env.SiteActor(t, fixtures.HoldingOwnerEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.HoldingID), AutomationId: idStr(fixtures.AutomationHoldingID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.HoldingID), AutomationID: idStr(fixtures.AutomationHoldingID),
 	})
 	require.NoError(t, err)
 
@@ -91,7 +91,7 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 	}
 	noOpens := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
 	figures := siteapi.AutomationStepFigures{
-		StepId: siteapi.StepId(uuid.MustParse(holdingEmailStepID)), Skipped: 1,
+		StepID: siteapi.StepID(uuid.MustParse(holdingEmailStepID)), Skipped: 1,
 		Figures: siteapi.AutomationChannelFigures{OneOf: siteapi.NewAutomationEmailFiguresAutomationChannelFiguresSum(siteapi.AutomationEmailFigures{
 			Channel: siteapi.AutomationEmailFiguresChannelEmail, Opens: noOpens, MachineOpens: noOpens,
 		})},
@@ -101,7 +101,7 @@ func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t
 	}
 	assert.Equal(t, []siteapi.AutomationStepFigures{figures}, report.Steps)
 	assert.Equal(t, []siteapi.AutomationVersionStepFigures{{
-		Version: 1, StepId: figures.StepId, Figures: figures.Figures, Skipped: 1,
+		Version: 1, StepID: figures.StepID, Figures: figures.Figures, Skipped: 1,
 		SkippedByReason: figures.SkippedByReason, WaitingByCause: figures.WaitingByCause, RevenuePerRecipient: none,
 	}}, report.VersionSteps)
 }

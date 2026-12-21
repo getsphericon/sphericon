@@ -82,7 +82,7 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, email string, id int64) {
 	// test writes: scheduling in the app is the operation under test: both callers assert that the schedule makes the hosts of the review known
 	_, err := env.SiteActor(t, email).SiteBroadcastsSchedule(t.Context(),
 		&siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 }
 
@@ -136,7 +136,7 @@ func TestAScheduleByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 			// test writes: the external schedule call is the operation under test: which hosts it makes known
 			_, err := env.ExternalWithToken(t, tc.bearer(env)).BroadcastsSchedule(ctx,
 				&externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), BroadcastId: testhelper.EID[externalapi.EntityId](id)})
+				externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(ctx, t, id)))), BroadcastID: testhelper.EID[externalapi.EntityID](id)})
 			require.NoError(t, err)
 
 			review := reviewOf(t, env, id)
@@ -152,7 +152,7 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEmailBroadcastsTestSend(t.Context(),
 		&siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJohnEmail},
-		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteEmailBroadcastsTestSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
@@ -170,9 +170,9 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	ctx := t.Context()
 	// test writes: the transactional send is the operation under test: it must make no host known
 	_, err := env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateId:  testhelper.EID[externalapi.EntityId](fixtures.TemplateReviewHostsID),
+		TemplateID:  testhelper.EID[externalapi.EntityID](fixtures.TemplateReviewHostsID),
 		Destination: "customer@shop.test",
-		Variables:   externalapi.NewOptJsonObject(externalapi.JsonObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
+		Variables:   externalapi.NewOptJSONObject(externalapi.JSONObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 	sent := env.CustomerMail.Messages()
@@ -191,10 +191,10 @@ func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastSmsDraftID)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := c.SiteSmsBroadcastsUpdate(t.Context(), testhelper.SiteSMSEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateSmsBroadcastInput) {
+	_, err := c.SiteSMSBroadcastsUpdate(t.Context(), testhelper.SiteSMSEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateSMSBroadcastInput) {
 		in.Content.Text = `Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
 			`Yours: https://{{ contact.shop }}/offer`
-	}), siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+	}), siteapi.SiteSMSBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 
 	got := reviewedHosts(reviewOf(t, env, id))
@@ -214,9 +214,9 @@ func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err := c.SiteTelegramBroadcastsUpdate(t.Context(), testhelper.SiteTelegramEdit(t.Context(), t, c, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateTelegramBroadcastInput) {
 		in.Content.Text = `The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`
-		in.Content.ImageUrl = "https://cdn.shopfront.io/cover.png"
+		in.Content.ImageURL = "https://cdn.shopfront.io/cover.png"
 		in.Content.Buttons = []siteapi.TelegramButtonInput{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}
-	}), siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+	}), siteapi.SiteTelegramBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 
 	got := reviewedHosts(reviewOf(t, env, id))

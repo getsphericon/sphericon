@@ -69,10 +69,10 @@ func TestNobodyIsToldOfAJoinWhenTheMemberWhoOpenedTheWayHasLostAccess(t *testing
 	_, err := setDomainJoinAsking(env.SiteActor(t, fixtures.AdminAliceEmail), true, true)
 	require.NoError(t, err)
 	signUp(t, env, "newbie@acme.com")
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: the member losing access is the state under test: the Notice is decided when the event is handled
 	_, err = env.SiteActor(t, fixtures.OwnerJohnEmail).SiteMembershipsDeactivate(t.Context(),
-		siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: testhelper.EID[siteapi.EntityId](fixtures.AcmeAdminMembershipID)})
+		siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acme, MembershipID: testhelper.EID[siteapi.EntityID](fixtures.AcmeAdminMembershipID)})
 	require.NoError(t, err)
 
 	assert.Empty(t, joinNotices(env, fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail))
@@ -87,10 +87,10 @@ func TestNobodyIsToldOfAJoinWhoseMembershipIsGoneBeforeDelivery(t *testing.T) {
 	joined := acmeMembersNamed(acmeMembers(t, owner), "newbie@acme.com")
 	require.NotEmpty(t, joined)
 	// test writes: removing the joiner is the state under test: the Notice is decided when the event is handled
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	_, err = owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: joined[0].ID})
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	_, err = owner.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acme, MembershipID: joined[0].ID})
 	require.NoError(t, err)
-	require.NoError(t, owner.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams{WorkspaceId: acme, MembershipId: joined[0].ID}))
+	require.NoError(t, owner.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams{WorkspaceID: acme, MembershipID: joined[0].ID}))
 
 	assert.Empty(t, joinNotices(env, fixtures.OwnerJohnEmail))
 }

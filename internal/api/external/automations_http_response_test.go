@@ -23,9 +23,9 @@ const (
 )
 
 // call is an HTTP step named name, with the id given, as a client writes it.
-func call(id, name string) externalapi.HttpStepInput {
-	return externalapi.HttpStepInput{
-		ID:   externalapi.NewOptStepId(externalapi.StepId(uuid.MustParse(id))),
+func call(id, name string) externalapi.HTTPStepInput {
+	return externalapi.HTTPStepInput{
+		ID:   externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(id))),
 		Name: externalapi.StepName(name),
 		Body: "{}",
 		URL:  externalapi.NewOptString("https://hooks.example.com/coupons"),
@@ -46,7 +46,7 @@ func editCalls(t *testing.T, c *externalapi.Client, a *externalapi.AutomationRes
 	t.Helper()
 	// test writes: editing the saved Automation through /api is the operation under test: both callers assert the refusal of a step name another step holds
 	return testhelper.ResponseOf(c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{Steps: testhelper.ExternalPathEdit(steps...)},
-		externalapi.AutomationsUpdateParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
+		externalapi.AutomationsUpdateParams{AutomationID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
 }
 
 // An HTTP step's name is its Step's for the Automation's life (ADR 0161): renaming it, giving two of
@@ -63,7 +63,7 @@ func TestExternalAutomationRefusesAnHTTPStepNameThatIsNotItsOwn(t *testing.T) {
 	a, err := saveCalls(t, c, call(couponCallID, "coupon"))
 	require.NoError(t, err)
 	_, renamed := editCalls(t, c, a, call(couponCallID, "voucher"))
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationId: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
+	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
 	require.NoError(t, err)
 	_, reused := editCalls(t, c, &published.Response, call(loyaltyCallID, "coupon"))
 
@@ -125,11 +125,11 @@ func TestExternalEnrollmentsReturnTheKeptResponseWhileTheEnrollmentRuns(t *testi
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 	automationID, runID := int64(fixtures.AutomationEnrollingCouponID), int64(fixtures.AutomationRunEnrollingCouponCallingID)
-	get := externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)}
+	get := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}
 
 	running, err := c.EnrollmentsGet(ctx, get)
 	require.NoError(t, err)
-	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationId: entityIDString(automationID)})
+	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(automationID)})
 	require.NoError(t, err)
 	// test writes: the exit on subscription.cancelled is the operation under test.
 	recordFor(t, env, "subscription.cancelled", nil)
@@ -156,11 +156,11 @@ func TestExternalEnrollmentsSayWhyAnHTTPStepDroppedTheBody(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
 	runID := int64(fixtures.AutomationRunEnrollingCouponArrayID)
 
-	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{EnrollmentId: entityIDString(runID)})
+	running, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)})
 
 	require.NoError(t, err)
 	names := lo.Map(running.HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })
 	require.Equal(t, []string{"coupon"}, names)
 	assert.False(t, running.HTTP[0].Body.Set)
-	assert.Equal(t, externalapi.NewOptHttpBodyDropped(externalapi.HttpBodyDroppedNotObject), running.HTTP[0].Dropped)
+	assert.Equal(t, externalapi.NewOptHTTPBodyDropped(externalapi.HTTPBodyDroppedNotObject), running.HTTP[0].Dropped)
 }

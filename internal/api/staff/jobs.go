@@ -18,7 +18,7 @@ func (h *Handlers) StaffJobsList(ctx context.Context, params staffapi.StaffJobsL
 }
 
 func (h *Handlers) StaffJobsGet(ctx context.Context, params staffapi.StaffJobsGetParams) (*staffapi.StaffJob, error) {
-	row, err := h.jobs.Get(ctx, resources.EntityKey(params.JobId))
+	row, err := h.jobs.Get(ctx, resources.EntityKey(params.JobID))
 	if err != nil {
 		return nil, err
 	}
@@ -26,15 +26,15 @@ func (h *Handlers) StaffJobsGet(ctx context.Context, params staffapi.StaffJobsGe
 }
 
 func (h *Handlers) StaffJobsRetry(ctx context.Context, params staffapi.StaffJobsRetryParams) error {
-	return h.jobs.Retry(ctx, resources.EntityKey(params.JobId))
+	return h.jobs.Retry(ctx, resources.EntityKey(params.JobID))
 }
 
 func (h *Handlers) StaffJobsCancel(ctx context.Context, params staffapi.StaffJobsCancelParams) error {
-	return h.jobs.Cancel(ctx, resources.EntityKey(params.JobId))
+	return h.jobs.Cancel(ctx, resources.EntityKey(params.JobID))
 }
 
 func (h *Handlers) StaffJobsDelete(ctx context.Context, params staffapi.StaffJobsDeleteParams) error {
-	return h.jobs.Delete(ctx, resources.EntityKey(params.JobId))
+	return h.jobs.Delete(ctx, resources.EntityKey(params.JobID))
 }
 
 func (h *Handlers) StaffJobsListQueues(ctx context.Context) (*staffapi.StaffJobQueueList, error) {

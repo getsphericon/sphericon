@@ -76,12 +76,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/analytics/revenue
 	SiteAnalyticsRevenue(ctx context.Context, params SiteAnalyticsRevenueParams) (*SiteAnalyticsRevenue, error)
-	// SiteAnalyticsSmsReport implements SiteAnalytics_smsReport operation.
+	// SiteAnalyticsSMSReport implements SiteAnalytics_smsReport operation.
 	//
 	// The SMS report: what the Workspace's texts did over the range.
 	//
 	// GET /workspaces/{workspaceId}/analytics/sms
-	SiteAnalyticsSmsReport(ctx context.Context, params SiteAnalyticsSmsReportParams) (*SiteAnalyticsSmsReport, error)
+	SiteAnalyticsSMSReport(ctx context.Context, params SiteAnalyticsSMSReportParams) (*SiteAnalyticsSMSReport, error)
 	// SiteAnalyticsSubscribedPeople implements SiteAnalytics_subscribedPeople operation.
 	//
 	// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many
@@ -391,12 +391,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations
 	SiteAutomationsList(ctx context.Context, params SiteAutomationsListParams) (*SiteAutomationsListOK, error)
-	// SiteAutomationsPreviewHttpStep implements SiteAutomations_previewHttpStep operation.
+	// SiteAutomationsPreviewHTTPStep implements SiteAutomations_previewHttpStep operation.
 	//
 	// Render an HTTP step's body for a Contact and validate it, calling nothing.
 	//
 	// POST /workspaces/{workspaceId}/http-step-previews
-	SiteAutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput, params SiteAutomationsPreviewHttpStepParams) (*DryRunHttpStepResult, error)
+	SiteAutomationsPreviewHTTPStep(ctx context.Context, req *DryRunHTTPStepInput, params SiteAutomationsPreviewHTTPStepParams) (*DryRunHTTPStepResult, error)
 	// SiteAutomationsPublish implements SiteAutomations_publish operation.
 	//
 	// Publish an automation: the draft becomes live and the automation active, enrolling contacts; with no
@@ -1792,6 +1792,49 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesUpdate(ctx context.Context, req *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
+	// SiteSMSBroadcastsCreate implements SiteSmsBroadcasts_create operation.
+	//
+	// Create a draft SMS broadcast, which sends on SMS from then on.
+	//
+	// POST /workspaces/{workspaceId}/sms-broadcasts
+	SiteSMSBroadcastsCreate(ctx context.Context, req *SiteCreateSMSBroadcastInput, params SiteSMSBroadcastsCreateParams) (*SiteSMSBroadcastResource, error)
+	// SiteSMSBroadcastsGet implements SiteSmsBroadcasts_get operation.
+	//
+	// Read an SMS broadcast, its progress included while it is sending.
+	//
+	// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
+	SiteSMSBroadcastsGet(ctx context.Context, params SiteSMSBroadcastsGetParams) (*SiteSMSBroadcastResource, error)
+	// SiteSMSBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
+	//
+	// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
+	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
+	//
+	// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
+	SiteSMSBroadcastsTestSend(ctx context.Context, req *SiteTestSendSMSBroadcastInput, params SiteSMSBroadcastsTestSendParams) error
+	// SiteSMSBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
+	//
+	// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
+	// draft.
+	//
+	// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
+	SiteSMSBroadcastsUpdate(ctx context.Context, req *SiteUpdateSMSBroadcastInput, params SiteSMSBroadcastsUpdateParams) (*SiteSMSBroadcastResource, error)
+	// SiteSMSConsentsConfirm implements SiteSmsConsents_confirm operation.
+	//
+	// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
+	// its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
+	// stays. It does not lift an opt-out. 400 when the contact has no phone.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
+	SiteSMSConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSMSConsentsConfirmParams) (*SMSConsent, error)
+	// SiteSMSPreviewRender implements SiteSmsPreview_render operation.
+	//
+	// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
+	// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
+	// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
+	// Member who may edit a message may preview it.
+	//
+	// POST /workspaces/{workspaceId}/sms-previews
+	SiteSMSPreviewRender(ctx context.Context, req *SitePreviewSMSInput, params SiteSMSPreviewRenderParams) (*SitePreviewSMSResult, error)
 	// SiteSchemaApplyMigrations implements SiteSchema_applyMigrations operation.
 	//
 	// Run the migrations the database has not run, the button of the error page. Only a development build
@@ -2018,49 +2061,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/automations/{automationId}/skipped-entries
 	SiteSkippedEntriesList(ctx context.Context, params SiteSkippedEntriesListParams) (*SiteSkippedEntriesListOK, error)
-	// SiteSmsBroadcastsCreate implements SiteSmsBroadcasts_create operation.
-	//
-	// Create a draft SMS broadcast, which sends on SMS from then on.
-	//
-	// POST /workspaces/{workspaceId}/sms-broadcasts
-	SiteSmsBroadcastsCreate(ctx context.Context, req *SiteCreateSmsBroadcastInput, params SiteSmsBroadcastsCreateParams) (*SiteSmsBroadcastResource, error)
-	// SiteSmsBroadcastsGet implements SiteSmsBroadcasts_get operation.
-	//
-	// Read an SMS broadcast, its progress included while it is sending.
-	//
-	// GET /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
-	SiteSmsBroadcastsGet(ctx context.Context, params SiteSmsBroadcastsGetParams) (*SiteSmsBroadcastResource, error)
-	// SiteSmsBroadcastsTestSend implements SiteSmsBroadcasts_testSend operation.
-	//
-	// Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
-	// Integration, with sample merge data. It skips Send-eligibility and leaves no message and no figure.
-	//
-	// POST /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}/test-send
-	SiteSmsBroadcastsTestSend(ctx context.Context, req *SiteTestSendSmsBroadcastInput, params SiteSmsBroadcastsTestSendParams) error
-	// SiteSmsBroadcastsUpdate implements SiteSmsBroadcasts_update operation.
-	//
-	// Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past
-	// draft.
-	//
-	// PUT /workspaces/{workspaceId}/sms-broadcasts/{broadcastId}
-	SiteSmsBroadcastsUpdate(ctx context.Context, req *SiteUpdateSmsBroadcastInput, params SiteSmsBroadcastsUpdateParams) (*SiteSmsBroadcastResource, error)
-	// SiteSmsConsentsConfirm implements SiteSmsConsents_confirm operation.
-	//
-	// Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation with
-	// its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on the number
-	// stays. It does not lift an opt-out. 400 when the contact has no phone.
-	//
-	// POST /workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations
-	SiteSmsConsentsConfirm(ctx context.Context, req *ConsentEvidence, params SiteSmsConsentsConfirmParams) (*SmsConsent, error)
-	// SiteSmsPreviewRender implements SiteSmsPreview_render operation.
-	//
-	// Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would go out
-	// as to a sample Contact, from the same render, and the parts it takes. It writes nothing and sends
-	// nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
-	// Member who may edit a message may preview it.
-	//
-	// POST /workspaces/{workspaceId}/sms-previews
-	SiteSmsPreviewRender(ctx context.Context, req *SitePreviewSmsInput, params SiteSmsPreviewRenderParams) (*SitePreviewSmsResult, error)
 	// SiteSuppressionsCreate implements SiteSuppressions_create operation.
 	//
 	// Manually suppress an address (reason = manual; idempotent per address). Owners and admins only.
@@ -2197,13 +2197,13 @@ type Handler interface {
 	// List the workspace's API tokens, revoked ones included (marked by `revokedAt`).
 	//
 	// GET /workspaces/{workspaceId}/tokens
-	SiteTokensList(ctx context.Context, params SiteTokensListParams) ([]SiteApiTokenResource, error)
+	SiteTokensList(ctx context.Context, params SiteTokensListParams) ([]SiteAPITokenResource, error)
 	// SiteTokensUpdate implements SiteTokens_update operation.
 	//
 	// Rename an active API token. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/tokens/{tokenId}
-	SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (*SiteApiTokenResource, error)
+	SiteTokensUpdate(ctx context.Context, req *SiteUpdateTokenInput, params SiteTokensUpdateParams) (*SiteAPITokenResource, error)
 	// SiteTopicsArchive implements SiteTopics_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused

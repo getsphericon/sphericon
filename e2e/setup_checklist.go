@@ -14,7 +14,7 @@ import (
 
 func (w *Workspace) readSetupChecklist() *siteapi.SiteSetupProgress {
 	w.t.Helper()
-	progress, err := w.site.SiteSetupChecklistGet(w.t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: w.workspaceID})
+	progress, err := w.site.SiteSetupChecklistGet(w.t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
 	return progress
 }
@@ -23,7 +23,7 @@ func (w *Workspace) waitForSetupCompletion() siteapi.NilTimestamp {
 	w.t.Helper()
 	var completed siteapi.NilTimestamp
 	eventually(w.t, func() (bool, error) {
-		progress, err := w.site.SiteSetupChecklistGet(w.t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceId: w.workspaceID})
+		progress, err := w.site.SiteSetupChecklistGet(w.t.Context(), siteapi.SiteSetupChecklistGetParams{WorkspaceID: w.workspaceID})
 		if err != nil {
 			return false, err
 		}
@@ -33,9 +33,9 @@ func (w *Workspace) waitForSetupCompletion() siteapi.NilTimestamp {
 	return completed
 }
 
-func (w *Workspace) testSetupSender(id siteapi.EntityId) {
+func (w *Workspace) testSetupSender(id siteapi.EntityID) {
 	w.t.Helper()
-	result, err := w.site.SiteIntegrationsTestSend(w.t.Context(), siteapi.SiteIntegrationsTestSendParams{WorkspaceId: w.workspaceID, IntegrationId: id})
+	result, err := w.site.SiteIntegrationsTestSend(w.t.Context(), siteapi.SiteIntegrationsTestSendParams{WorkspaceID: w.workspaceID, IntegrationID: id})
 	require.NoError(w.t, err)
 	require.Equal(w.t, w.FromEmail, string(result.From))
 	message := w.Inbox.Wait(Match{To: w.OwnerEmail, Subject: "[Test] Sender setup"})
@@ -60,13 +60,13 @@ func (w *Workspace) setupSender(name string) siteapi.SiteSetupSender {
 func (w *Workspace) pauseSetupAccount(name string) {
 	w.t.Helper()
 	ctx := w.t.Context()
-	connections, err := w.site.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: w.workspaceID})
+	connections, err := w.site.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
 	connection, found := lo.Find(connections, func(record siteapi.ConnectionResource) bool {
 		return string(record.Name) == name
 	})
 	require.True(w.t, found, "find the sending account %q", name)
-	paused, err := w.site.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceId: w.workspaceID, ConnectionId: connection.ID})
+	paused, err := w.site.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: w.workspaceID, ConnectionID: connection.ID})
 	require.NoError(w.t, err)
 	require.True(w.t, paused.Paused)
 }

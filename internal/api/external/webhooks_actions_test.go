@@ -24,10 +24,10 @@ func TestExternalWebhookRegenerateSecretReplacesItAndNeverReturnsIt(t *testing.T
 	before, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookId: id})
+	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	hook, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookId: id})
+	hook, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: id})
 	require.NoError(t, err)
 	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.Response.URL)
 
@@ -35,7 +35,7 @@ func TestExternalWebhookRegenerateSecretReplacesItAndNeverReturnsIt(t *testing.T
 	require.NoError(t, err)
 	assert.NotEqual(t, before.SecretEncrypted, after.SecretEncrypted)
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookId: entityIDString(fixtures.WebhookGlobexID)})
+	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate).WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: entityIDString(fixtures.WebhookGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 
@@ -47,7 +47,7 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL))
 	before, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
-	params := externalapi.WebhooksTestParams{WebhookId: entityIDString(fixtures.WebhookCodebasicsFailingID)}
+	params := externalapi.WebhooksTestParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
 	input := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
 
 	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksWrite).WebhooksTest(ctx, input, params)
@@ -82,9 +82,9 @@ func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRegenerate, apitokens.ScopeWebhooksTest)
 	id := entityIDString(fixtures.WebhookCodebasicsID)
 
-	_, err := c.WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookId: id})
+	_, err := c.WebhooksRegenerateSecret(ctx, externalapi.WebhooksRegenerateSecretParams{WebhookID: id})
 	require.NoError(t, err)
-	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksTestParams{WebhookId: id})
+	_, err = c.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksTestParams{WebhookID: id})
 	require.NoError(t, err)
 
 	actions := map[string]*events.AuditEntry{}
@@ -115,15 +115,15 @@ func TestSuppressionWebhookSubscriptionAndSampleRequireSuppressionAuthority(t *t
 	require.NoError(t, err)
 	_, err = writer.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{
 		URL: externalapi.NewOptString("https://example.com/replacement"),
-	}, externalapi.WebhooksUpdateParams{WebhookId: endpoint.Response.ID, IfMatch: endpoint.ETag})
+	}, externalapi.WebhooksUpdateParams{WebhookID: endpoint.Response.ID, IfMatch: endpoint.ETag})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	unchanged, err := authorized.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookId: endpoint.Response.ID})
+	unchanged, err := authorized.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookID: endpoint.Response.ID})
 	require.NoError(t, err)
 	require.Equal(t, endpoint.Response.URL, unchanged.Response.URL)
 	require.Equal(t, endpoint.ETag, unchanged.ETag)
 
 	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
 	_, err = tester.WebhooksTest(ctx, &externalapi.TestWebhookInput{EventType: selection},
-		externalapi.WebhooksTestParams{WebhookId: endpoint.Response.ID})
+		externalapi.WebhooksTestParams{WebhookID: endpoint.Response.ID})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

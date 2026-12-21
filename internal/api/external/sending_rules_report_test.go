@@ -53,7 +53,7 @@ func TestExternalAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCa
 	noOpens := externalapi.OpenCount{Confidence: externalapi.FigureConfidenceLow}
 
 	assert.Equal(t, []externalapi.AutomationStepFigures{{
-		StepId: externalapi.StepId(uuid.MustParse(holdingEmailStepID)), Skipped: 1,
+		StepID: externalapi.StepID(uuid.MustParse(holdingEmailStepID)), Skipped: 1,
 		Figures: externalapi.AutomationChannelFigures{OneOf: externalapi.NewAutomationEmailFiguresAutomationChannelFiguresSum(externalapi.AutomationEmailFigures{
 			Channel: externalapi.AutomationEmailFiguresChannelEmail, Opens: noOpens, MachineOpens: noOpens,
 		})},

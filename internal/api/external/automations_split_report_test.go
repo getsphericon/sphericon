@@ -63,7 +63,7 @@ func TestTheAutomationReportComparesASplitsPathsOnTheGoalRate(t *testing.T) {
 	split := got.Splits[0]
 	assert.EqualValues(t, 7, split.ConversionWindowDays)
 	goal := lo.FindOrElse(split.Comparisons, externalapi.PathComparison{}, func(c externalapi.PathComparison) bool {
-		return c.Path.PathId == externalapi.StepId(automationstep.MustParseID(reportVariant))
+		return c.Path.PathID == externalapi.StepID(automationstep.MustParseID(reportVariant))
 	})
 	assert.Equal(t, externalapi.ComparedFigureGoalRate, goal.Figure)
 	assert.Equal(t, externalapi.ComparisonStatusSignificant, goal.Status)
@@ -85,7 +85,7 @@ func shoppersByPath(t *testing.T, c *externalapi.Client, n int) [][]string {
 	for i := range n {
 		email := fmt.Sprintf("report-split-%d@example.com", i)
 		in.Contacts = append(in.Contacts, externalapi.UpsertContactInput{
-			SubjectId: externalapi.NewOptNilString("shopper-" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
+			SubjectID: externalapi.NewOptNilString("shopper-" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 		})
 	}
 	// test writes: a shopper the shop reports is how a Contact comes to be; the draw of each decides the path
@@ -95,7 +95,7 @@ func shoppersByPath(t *testing.T, c *externalapi.Client, n int) [][]string {
 	split := automationstep.Split{Paths: []automationstep.SplitPath{{ID: paths[0], Weight: 50}, {ID: paths[1], Weight: 50}}}
 	byPath := make([][]string, len(paths))
 	for i := range got.Results {
-		at := lo.IndexOf(paths, split.At(automationstep.Draw(testhelper.Key(got.Results[i].ContactId.Value), automationstep.MustParseID(reportSplit), 1)))
+		at := lo.IndexOf(paths, split.At(automationstep.Draw(testhelper.Key(got.Results[i].ContactID.Value), automationstep.MustParseID(reportSplit), 1)))
 		byPath[at] = append(byPath[at], string(in.Contacts[i].Email.Value))
 	}
 	return byPath

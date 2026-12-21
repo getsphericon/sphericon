@@ -38,12 +38,12 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 		OutboundMessageID: fixtures.OutboundMessageTrackingSampleID, SendingDomain: "example.com", ProviderMessageID: "catalogue-provider",
 	}
 
-	read := func(contactID siteapi.OptEntityId) []siteapi.SiteEventResource {
+	read := func(contactID siteapi.OptEntityID) []siteapi.SiteEventResource {
 		t.Helper()
 		page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			Action:      siteapi.NewOptString(systemevent.MessageClicked),
-			ContactId:   contactID,
+			ContactID:   contactID,
 		})
 		require.NoError(t, err)
 		return lo.Filter(page.Items, func(item siteapi.SiteEventResource, _ int) bool {
@@ -59,17 +59,17 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 		return rollback
 	})
 	require.ErrorIs(t, err, rollback)
-	assert.Empty(t, read(siteapi.OptEntityId{}))
+	assert.Empty(t, read(siteapi.OptEntityID{}))
 
 	require.NoError(t, env.Bus.Publish(ctx, click))
 	require.NoError(t, env.Bus.Publish(ctx, click))
-	workspace := read(siteapi.OptEntityId{})
+	workspace := read(siteapi.OptEntityID{})
 	require.Equal(t, []string{`"` + link + `"`}, lo.Map(workspace, func(item siteapi.SiteEventResource, _ int) string {
 		return string(item.Properties.Value["url"])
 	}))
-	contactID := testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)
-	assert.Equal(t, workspace, read(siteapi.NewOptEntityId(contactID)))
-	assert.Equal(t, contactID, workspace[0].ContactId.Value)
+	contactID := testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)
+	assert.Equal(t, workspace, read(siteapi.NewOptEntityID(contactID)))
+	assert.Equal(t, contactID, workspace[0].ContactID.Value)
 	assert.Equal(t, siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelEmail), workspace[0].Channel)
 	assert.NotContains(t, workspace[0].Properties.Value, "via")
 	typed, ok := workspace[0].System.Get()
@@ -83,9 +83,9 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 		Destination: "214365879", URL: link,
 	}))
 	telegram, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Action:      siteapi.NewOptString(systemevent.MessageClicked),
-		ContactId:   siteapi.NewOptEntityId(contactID),
+		ContactID:   siteapi.NewOptEntityID(contactID),
 	})
 	require.NoError(t, err)
 	before, found := lo.Find(telegram.Items, func(item siteapi.SiteEventResource) bool {
@@ -96,23 +96,23 @@ func TestSystemClickAppearsInWorkspaceAndContactHistoryOnlyAfterCommit(t *testin
 
 	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
 	// test writes: Erasure must redact both click projections in the public history.
-	err = eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactAliceID)})
+	err = eraser.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactAliceID)})
 	require.NoError(t, err)
 	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Action:      siteapi.NewOptString(systemevent.MessageClicked),
 	})
 	require.NoError(t, err)
 	erased, found := lo.Find(page.Items, func(item siteapi.SiteEventResource) bool { return item.ID == workspace[0].ID })
 	require.True(t, found)
-	assert.True(t, erased.ContactId.Null)
+	assert.True(t, erased.ContactID.Null)
 	typed, ok = erased.System.Get()
 	require.True(t, ok)
 	data, err = typed.MarshalJSON()
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"action":"message.clicked","channel":"email","redacted":true,"properties":{"channel":"email","machine":false,"sendingDomain":"example.com"}}`, string(data))
 	telegram, err = c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Action:      siteapi.NewOptString(systemevent.MessageClicked),
 	})
 	require.NoError(t, err)
@@ -144,7 +144,7 @@ func testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations(t *testin
 	}))
 
 	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Email:       siteapi.NewOptString(email),
 	})
 	require.NoError(t, err)
@@ -165,7 +165,7 @@ func TestSiteEventsListMostRecentFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	// The page is ordered most-recent-first: each item's createdAt is >= the next.
@@ -181,7 +181,7 @@ func TestSiteEventsListFilterByAction(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Action:      siteapi.NewOptString("purchase"),
 	})
 	require.NoError(t, err)
@@ -200,7 +200,7 @@ func TestSiteEventsListFilterByEmail(t *testing.T) {
 	// Upper-cased on purpose: the match must be case-insensitive because contact
 	// emails are stored as entered while collect events are lowercased.
 	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Email:       siteapi.NewOptString("ALICE@example.com"),
 	})
 	require.NoError(t, err)
@@ -219,7 +219,7 @@ func TestSiteEventsListUnknownWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
+	_, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -232,7 +232,7 @@ func TestSiteEventsActions(t *testing.T) {
 	ctx := t.Context()
 
 	// Many fixture events are page_views: de-duplication shows it once.
-	res, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	res, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	assert.True(t, sort.StringsAreSorted(res.Actions), "actions are sorted")
@@ -250,7 +250,7 @@ func TestSiteEventsActionsNameNoRetention(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	res, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	keys := testhelper.JSONKeys(t, res)
@@ -261,7 +261,7 @@ func TestSiteEventsActionsUnknownWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceId: testhelper.EID[siteapi.EntityId](999999)})
+	_, err := c.SiteEventsActions(t.Context(), siteapi.SiteEventsActionsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -273,11 +273,11 @@ func TestSiteEventsPropertyKeysOfAnAction(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	res, err := c.SiteEventsPropertyKeys(t.Context(), siteapi.SiteEventsPropertyKeysParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: "lesson_completed",
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Action: "lesson_completed",
 	})
 	require.NoError(t, err)
 	none, err := c.SiteEventsPropertyKeys(t.Context(), siteapi.SiteEventsPropertyKeysParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: "never_recorded",
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Action: "never_recorded",
 	})
 	require.NoError(t, err)
 
@@ -309,7 +309,7 @@ func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	days := testhelper.TrailingDays(acmeToday(t, env, env.FixturesNow()), 30)
-	params := siteapi.SiteContactTimelinesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)}
+	params := siteapi.SiteContactTimelinesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactLiamID)}
 	for _, tc := range []struct {
 		machine bool
 		count   int32
@@ -325,11 +325,11 @@ func TestSiteContactTimelineCountsLinkedEventsByOccurrence(t *testing.T) {
 		}
 		assert.Equal(t, tc.count, counts["rule_click"])
 	}
-	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), Action: siteapi.NewOptString("rule_click")})
+	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Action: siteapi.NewOptString("rule_click")})
 	require.NoError(t, err)
-	byID := lo.KeyBy(page.Items, func(e siteapi.SiteEventResource) siteapi.EntityId { return e.ID })
-	assert.True(t, byID[testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickAnonymousID)].ContactId.Null)
-	assert.Equal(t, siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.ContactLiamID)), byID[testhelper.EID[siteapi.EntityId](fixtures.EventRuleClickLiamID)].ContactId)
+	byID := lo.KeyBy(page.Items, func(e siteapi.SiteEventResource) siteapi.EntityID { return e.ID })
+	assert.True(t, byID[testhelper.EID[siteapi.EntityID](fixtures.EventRuleClickAnonymousID)].ContactID.Null)
+	assert.Equal(t, siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.ContactLiamID)), byID[testhelper.EID[siteapi.EntityID](fixtures.EventRuleClickLiamID)].ContactID)
 }
 
 // An Erasure removes the Events of the erased Contact, so an action no other Event carries leaves
@@ -338,15 +338,15 @@ func TestSiteEventsActionsDropsAnActionWhoseLastEventWasErased(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
-	before, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: workspace})
+	before, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	require.Contains(t, before.Actions, fixtures.EventExportCustomAction)
 
-	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceId: workspace, ContactId: idStr(fixtures.ContactExportSubjectID)}))
+	require.NoError(t, c.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams{WorkspaceID: workspace, ContactID: idStr(fixtures.ContactExportSubjectID)}))
 
-	after, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceId: workspace})
+	after, err := c.SiteEventsActions(ctx, siteapi.SiteEventsActionsParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	assert.NotContains(t, after.Actions, fixtures.EventExportCustomAction)
 }
@@ -370,7 +370,7 @@ func TestSiteEventsRedactedMeansAnonymizedByAnErasure(t *testing.T) {
 	require.NoError(t, err)
 
 	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		Action:      siteapi.NewOptString(systemevent.MessageClicked),
 	})
 	require.NoError(t, err)

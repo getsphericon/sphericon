@@ -22,7 +22,7 @@ func TestSiteAnalyticsTelegramMapsTheModule(t *testing.T) {
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
 	report, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GothamID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)

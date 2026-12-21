@@ -107,7 +107,7 @@ func (s *TelemetryReport) Validate() error {
 			MinNumericSet: false,
 			MaxNumeric:    0,
 			MaxNumericSet: false,
-		}).Validate(string(s.InstanceId)); err != nil {
+		}).Validate(string(s.InstanceID)); err != nil {
 			return errors.Wrap(err, "string")
 		}
 		return nil

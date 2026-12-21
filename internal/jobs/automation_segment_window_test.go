@@ -35,7 +35,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	clock := testhelper.NewClock(purchasedAt)
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	ctx := t.Context()
 	// test writes: the Workspace zone fixes the rolling boundary that the test crosses.
@@ -48,12 +48,12 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	const visitor = "segment-window-guest-buyer"
 	// test writes: the guest purchase must not qualify after identification.
 	require.NoError(t, collect.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{
-		VisitorId: visitor, Action: followUpPurchase,
+		VisitorID: visitor, Action: followUpPurchase,
 		OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(purchasedAt)),
 	}}}))
 	// test writes: stitch the anonymous purchase and verify it cannot start an Enrollment.
 	_, err = collect.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorId: visitor, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactCarolEmail)),
+		VisitorID: visitor, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactCarolEmail)),
 	})
 	require.NoError(t, err)
 
@@ -81,9 +81,9 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	tick(boundary.Add(time.Minute))
 
 	runs := segmentEnrollments(t, actor, draft.ID)
-	alice := testhelper.EID[siteapi.EntityId](fixtures.ContactAliceID)
-	enrolledContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
-	require.Equal(t, []siteapi.EntityId{alice}, enrolledContacts)
+	alice := testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)
+	enrolledContacts := lo.Map(runs, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityID { return run.ContactID })
+	require.Equal(t, []siteapi.EntityID{alice}, enrolledContacts)
 	require.True(t, runs[0].SegmentEntry.Set)
 	assert.Equal(t, int(source.Version), int(runs[0].SegmentEntry.Value.Version))
 	assert.True(t, firstOutsideWindow.Equal(time.Time(runs[0].SegmentEntry.Value.ObservedAt)))
@@ -91,12 +91,12 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 	// establishes a baseline and preserves Alice's single entry.
 	tick(boundary.Add(25 * time.Hour))
 	afterGap := segmentEnrollments(t, actor, draft.ID)
-	afterGapContacts := lo.Map(afterGap, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityId { return run.ContactId })
-	assert.Equal(t, []siteapi.EntityId{alice}, afterGapContacts)
+	afterGapContacts := lo.Map(afterGap, func(run siteapi.EnrollmentResource, _ int) siteapi.EntityID { return run.ContactID })
+	assert.Equal(t, []siteapi.EntityID{alice}, afterGapContacts)
 	membershipEvents := env.StoredEvents(t, "segment.entered", "segment.exited")
 	assert.Empty(t, membershipEvents)
 
-	live, err := actor.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceId: ws, AutomationId: draft.ID})
+	live, err := actor.SiteAutomationsGet(t.Context(), siteapi.SiteAutomationsGetParams{WorkspaceID: ws, AutomationID: draft.ID})
 	require.NoError(t, err)
 	require.True(t, live.SegmentObservation.Set)
 	assert.True(t, live.SegmentObservation.Value.GapAt.Set)
@@ -105,7 +105,7 @@ func TestSegmentPurchaseWindowEntersOnlyTheLiveBuyer(t *testing.T) {
 func publishPurchaseWindow(t *testing.T, actor *siteapi.Client) (*siteapi.SiteAutomationResource, *siteapi.SiteSegmentResource) {
 	t.Helper()
 	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: save the purchase window whose two time boundaries the observer evaluates.
 	source, err := actor.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name: "Past buyers without a recent purchase",
@@ -114,26 +114,26 @@ func publishPurchaseWindow(t *testing.T, actor *siteapi.Client) (*siteapi.SiteAu
 				{"kind":"event","selection":{"kind":"customer","action":%q},"operator":"atLeast","times":1},
 				{"kind":"event","selection":{"kind":"customer","action":%q},"operator":"atMost","times":0,"withinDays":30}
 			]}`, followUpPurchase, followUpPurchase)),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	// test writes: bind the reviewed purchase window to the Automation under test.
 	draft, err := actor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Follow up with past buyers",
 		Trigger: testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
 			fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID)),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	// test writes: activation captures the purchase baseline before time advances.
 	published, err := actor.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: draft.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: draft.ID})
 	require.NoError(t, err)
 	return published, source
 }
 
-func segmentEnrollments(t *testing.T, actor *siteapi.Client, automationID siteapi.EntityId) []siteapi.EnrollmentResource {
+func segmentEnrollments(t *testing.T, actor *siteapi.Client, automationID siteapi.EntityID) []siteapi.EnrollmentResource {
 	t.Helper()
 	page, err := actor.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), AutomationId: automationID,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: automationID,
 	})
 	require.NoError(t, err)
 	return page.Items
@@ -146,7 +146,7 @@ func recordSegmentPurchase(t *testing.T, env *testhelper.TestEnv, email string, 
 	outcome, err := actor.EventsCreate(t.Context(), &externalapi.RecordEventsInput{
 		Backfill: externalapi.NewOptBool(historical),
 		Events: []externalapi.EventInput{{
-			Action: followUpPurchase, SubjectId: email,
+			Action: followUpPurchase, SubjectID: email,
 			Email:      externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 			OccurredAt: externalapi.NewOptNilTimestamp(externalapi.Timestamp(at)),
 		}},

@@ -42,7 +42,7 @@ func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 	sms := env.AcmeTwilio(t)
 	post := func(id, text string) {
 		t.Helper()
-		response := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+		response := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 			twilioInbound(sms, id, knownNumber, text))
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
@@ -106,7 +106,7 @@ func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 	before := textable(t, env, fixtures.KrustyID, krustyNumber)
 	require.True(t, before.Eligible)
 
-	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0101", krustyNumber, " Stop\n"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
@@ -136,7 +136,7 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	sms := env.AcmeTwilio(t)
 	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 
-	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0102", "+14155550199", "стоп"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
@@ -146,7 +146,7 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	dec := textable(t, env, fixtures.AcmeID, "+14155550199")
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
 	// A distinct, repeated START cannot create another proof.
-	repeated := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	repeated := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0110-repeat", "+14155550199", "START"))
 	require.Equal(t, http.StatusOK, repeated.Code, repeated.Body.String())
 	env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550199", "provenance": "keyword"})
@@ -160,7 +160,7 @@ func TestAStopInsideASentenceIsAReplyNotAnOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.KrustyTwilio(t)
 
-	posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0103", krustyNumber, "please don't stop"))
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
@@ -176,7 +176,7 @@ func TestARedeliveredSTOPRecordsOneOptOut(t *testing.T) {
 	sms := env.AcmeTwilio(t)
 
 	for range 2 {
-		posted := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+		posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 			twilioInbound(sms, "SM0104", knownNumber, "STOP"))
 		require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	}
@@ -188,13 +188,13 @@ func TestARedeliveredSTOPRecordsOneOptOut(t *testing.T) {
 func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.KrustyTwilio(t)
-	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	stopped := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0105", krustyNumber, "STOP"))
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 	whileStopped := textable(t, env, fixtures.KrustyID, krustyNumber)
 	require.False(t, whileStopped.Eligible)
 
-	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	started := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0106", krustyNumber, "unstop"))
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
@@ -227,9 +227,9 @@ func TestNeitherSTOPNorSTARTIsAnswered(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
 
-	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	stopped := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0107", knownNumber, "STOP"))
-	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	started := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0108", knownNumber, "START"))
 
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
@@ -246,11 +246,11 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
 	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
-	stopped := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	stopped := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0109", "+14155550199", "STOP"))
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 
-	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	started := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0110", "+14155550199", "START"))
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
@@ -261,7 +261,7 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	assert.Equal(t, provenance.Keyword, consent.Provenance)
 	assert.Nil(t, consent.ContactID)
 	// A distinct, repeated START cannot create another proof.
-	repeated := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	repeated := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM0110-repeat", "+14155550199", "START"))
 	require.Equal(t, http.StatusOK, repeated.Code, repeated.Body.String())
 	env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550199", "provenance": "keyword"})
@@ -273,7 +273,7 @@ func TestSTARTWithoutARefusalRecordsKeywordProof(t *testing.T) {
 	env := testhelper.Setup(t)
 	sms := env.AcmeTwilio(t)
 
-	started := env.PostTwilioCallback(t, sms.Integration.HookUrl, sms.Account.AuthToken,
+	started := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
 		twilioInbound(sms, "SM3094", "+14155550198", "START"))
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())

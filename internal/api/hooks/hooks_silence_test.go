@@ -26,7 +26,7 @@ func TestASilentIngestHookNeedsAttentionUntilItsNextNotice(t *testing.T) {
 	check := func(want bool) {
 		t.Helper()
 		report, err := site.SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DeclaredID),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DeclaredID),
 		})
 		require.NoError(t, err)
 		for _, id := range []int64{

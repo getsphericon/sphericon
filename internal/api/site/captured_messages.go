@@ -25,7 +25,7 @@ func (h *Handlers) SiteCapturedMessagesList(ctx context.Context, params siteapi.
 // SiteCapturedMessagesGet returns one Captured message in full. Every member may read.
 func (h *Handlers) SiteCapturedMessagesGet(ctx context.Context, params siteapi.SiteCapturedMessagesGetParams) (*siteapi.SiteCapturedMessageResource, error) {
 	s := workspaceScope(ctx)
-	row, err := h.CapturedMessages.Get(ctx, s, resources.EntityKey(params.CapturedMessageId))
+	row, err := h.CapturedMessages.Get(ctx, s, resources.EntityKey(params.CapturedMessageID))
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +35,7 @@ func (h *Handlers) SiteCapturedMessagesGet(ctx context.Context, params siteapi.S
 // SiteCapturedMessagesDelete deletes one Captured message. Every member may delete.
 func (h *Handlers) SiteCapturedMessagesDelete(ctx context.Context, params siteapi.SiteCapturedMessagesDeleteParams) error {
 	s := workspaceScope(ctx)
-	return h.CapturedMessages.Delete(ctx, s, resources.EntityKey(params.CapturedMessageId))
+	return h.CapturedMessages.Delete(ctx, s, resources.EntityKey(params.CapturedMessageID))
 }
 
 // SiteCapturedMessagesDeleteAll deletes every Captured message of the workspace. Every member

@@ -41,8 +41,8 @@ func SiteStep(st any) siteapi.AutomationStepInput {
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewEmailStepInputAutomationStepInputSum(v)}
 	case siteapi.TelegramStepInput:
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewTelegramStepInputAutomationStepInputSum(v)}
-	case siteapi.SmsStepInput:
-		return siteapi.AutomationStepInput{OneOf: siteapi.NewSmsStepInputAutomationStepInputSum(v)}
+	case siteapi.SMSStepInput:
+		return siteapi.AutomationStepInput{OneOf: siteapi.NewSMSStepInputAutomationStepInputSum(v)}
 	case siteapi.WaitStepInput:
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewWaitStepInputAutomationStepInputSum(v)}
 	case siteapi.WaitUntilStepInput:
@@ -51,8 +51,8 @@ func SiteStep(st any) siteapi.AutomationStepInput {
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewApplyTagStepInputAutomationStepInputSum(v)}
 	case siteapi.RemoveTagStepInput:
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewRemoveTagStepInputAutomationStepInputSum(v)}
-	case siteapi.HttpStepInput:
-		return siteapi.AutomationStepInput{OneOf: siteapi.NewHttpStepInputAutomationStepInputSum(v)}
+	case siteapi.HTTPStepInput:
+		return siteapi.AutomationStepInput{OneOf: siteapi.NewHTTPStepInputAutomationStepInputSum(v)}
 	case siteapi.EnrollStepInput:
 		return siteapi.AutomationStepInput{OneOf: siteapi.NewEnrollStepInputAutomationStepInputSum(v)}
 	case siteapi.SetFieldStepInput:
@@ -95,8 +95,8 @@ func ExternalStep(st any) externalapi.AutomationStepInput {
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewEmailStepInputAutomationStepInputSum(v)}
 	case externalapi.TelegramStepInput:
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewTelegramStepInputAutomationStepInputSum(v)}
-	case externalapi.SmsStepInput:
-		return externalapi.AutomationStepInput{OneOf: externalapi.NewSmsStepInputAutomationStepInputSum(v)}
+	case externalapi.SMSStepInput:
+		return externalapi.AutomationStepInput{OneOf: externalapi.NewSMSStepInputAutomationStepInputSum(v)}
 	case externalapi.WaitStepInput:
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewWaitStepInputAutomationStepInputSum(v)}
 	case externalapi.WaitUntilStepInput:
@@ -105,8 +105,8 @@ func ExternalStep(st any) externalapi.AutomationStepInput {
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewApplyTagStepInputAutomationStepInputSum(v)}
 	case externalapi.RemoveTagStepInput:
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewRemoveTagStepInputAutomationStepInputSum(v)}
-	case externalapi.HttpStepInput:
-		return externalapi.AutomationStepInput{OneOf: externalapi.NewHttpStepInputAutomationStepInputSum(v)}
+	case externalapi.HTTPStepInput:
+		return externalapi.AutomationStepInput{OneOf: externalapi.NewHTTPStepInputAutomationStepInputSum(v)}
 	case externalapi.EnrollStepInput:
 		return externalapi.AutomationStepInput{OneOf: externalapi.NewEnrollStepInputAutomationStepInputSum(v)}
 	case externalapi.SetFieldStepInput:

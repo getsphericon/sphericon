@@ -22,13 +22,13 @@ func TestSiteAnalyticsSmsMapsTheModule(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC) }))
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
-	report, err := c.SiteAnalyticsSmsReport(t.Context(), siteapi.SiteAnalyticsSmsReportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GothamID),
+	report, err := c.SiteAnalyticsSMSReport(t.Context(), siteapi.SiteAnalyticsSMSReportParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, siteapi.SiteAnalyticsSmsPeriod{
+	assert.Equal(t, siteapi.SiteAnalyticsSMSPeriod{
 		From: "2026-04-10", To: "2026-04-16",
 		Sent:             2,
 		Surfaces:         siteapi.SiteAnalyticsSurfaces{Transactional: 2},
@@ -38,9 +38,9 @@ func TestSiteAnalyticsSmsMapsTheModule(t *testing.T) {
 		UndeliveredCodes: []siteapi.SiteAnalyticsUndeliveredCode{{Code: siteapi.NewNilString("30005"), Messages: 1}},
 	}, report.Current)
 	assert.Equal(t, "2026-04-03", report.Previous.From)
-	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsSmsPoint) (string, siteapi.SiteAnalyticsSmsPoint) { return p.Date, p })
-	assert.Equal(t, siteapi.SiteAnalyticsSmsPoint{Date: "2026-04-14", Sent: 1}, byDay["2026-04-14"])
-	assert.Equal(t, siteapi.SiteAnalyticsSmsPoint{Date: "2026-04-15", Sent: 1, Undelivered: 1}, byDay["2026-04-15"])
+	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsSMSPoint) (string, siteapi.SiteAnalyticsSMSPoint) { return p.Date, p })
+	assert.Equal(t, siteapi.SiteAnalyticsSMSPoint{Date: "2026-04-14", Sent: 1}, byDay["2026-04-14"])
+	assert.Equal(t, siteapi.SiteAnalyticsSMSPoint{Date: "2026-04-15", Sent: 1, Undelivered: 1}, byDay["2026-04-15"])
 }
 
 // A report is a path of its own per Channel, so a Channel the app does not know has none.

@@ -25,7 +25,7 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	dns.Missing("sqconfirmer.test")
 	dns.Fail("flaky.example")
 	env := testhelper.Setup(t, testhelper.WithMailResolver(dns))
-	id := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormSqConfirmerSignupID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
 	key := fixtures.SqConfirmerCollectKey
 	version := displayedFormVersion(t, env, key, id)
 	require.NotEmpty(t, version)
@@ -39,10 +39,10 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	}
 
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.SqConfirmerID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
 	report := func() siteapi.OnsiteFormFigures {
 		t.Helper()
-		got, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceId: workspace, OnsiteFormId: id})
+		got, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceID: workspace, OnsiteFormID: id})
 		require.NoError(t, err)
 		return got.Totals
 	}
@@ -67,7 +67,7 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	after := report()
 	assert.Equal(t, before, after, "a refused submit counts in no figure")
 	found, err := owner.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
-		WorkspaceId: workspace,
+		WorkspaceID: workspace,
 		Search:      siteapi.NewOptString("new@nowhere.example"),
 	})
 	require.NoError(t, err)

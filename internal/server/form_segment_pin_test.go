@@ -22,42 +22,42 @@ import (
 // Tag only the pinned version names stays held.
 func TestOnsiteFormHoldsTheSegmentVersionItPinnedAtPublish(t *testing.T) {
 	env := testhelper.Setup(t)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	// test writes: the Segment's first version admits every Contact, since nobody has the Tag it names, and only it names the Tag.
 	segment, err := owner.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name:      "Pinned audience",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"unused","operator":"doesNotHave"}]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	editSegment := func(def string) {
 		t.Helper()
 		// test writes: the Segment's Condition changes after the form was published.
 		_, err := owner.SiteSegmentsUpdate(t.Context(), &siteapi.SiteUpdateSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-		}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: workspace, SegmentId: segment.ID})
+		}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: workspace, SegmentID: segment.ID})
 		require.NoError(t, err)
 	}
 
 	definition := siteapi.SiteOnsiteFormDefinition{
 		Content:   signupFormDocument(false, ""),
 		Audience:  siteapi.SiteOnsiteFormAudienceInSegment,
-		SegmentId: siteapi.NewOptEntityId(segment.ID),
+		SegmentID: siteapi.NewOptEntityID(segment.ID),
 	}
 	// test writes: the form is created and published against the Segment's first version.
 	form, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{Name: "Members", Definition: definition},
-		siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+		siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	// test writes: Publish is the moment the form pins the Segment's version.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: form.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: form.ID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: form.ID})
 	require.NoError(t, err)
 
 	const device = "form-pinned-device"
 	// test writes: Identify binds the Visitor to a Contact the Segment's first version admits.
 	_, err = env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorId: device, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
+		VisitorID: device, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 	})
 	require.NoError(t, err)
 	sees := func() bool {
@@ -76,11 +76,11 @@ func TestOnsiteFormHoldsTheSegmentVersionItPinnedAtPublish(t *testing.T) {
 	}
 	deleteTag := func() error {
 		// test writes: the removal the pin must hold back is the operation under test.
-		return owner.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceId: workspace, TagId: testhelper.EID[siteapi.EntityId](fixtures.TagUnusedID)})
+		return owner.SiteTagsDelete(t.Context(), siteapi.SiteTagsDeleteParams{WorkspaceID: workspace, TagID: testhelper.EID[siteapi.EntityID](fixtures.TagUnusedID)})
 	}
 	assert.True(t, sees(), "the first version admits the Contact")
 
-	detail, err := owner.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, OnsiteFormId: form.ID})
+	detail, err := owner.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceID: workspace, OnsiteFormID: form.ID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewNilVersionNumber(1), detail.Definition.Value.SegmentVersion, "the live form shows the version it pinned")
 
@@ -95,11 +95,11 @@ func TestOnsiteFormHoldsTheSegmentVersionItPinnedAtPublish(t *testing.T) {
 	// test writes: a changed draft published again adopts the Segment's latest version.
 	draft, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: "Members", Definition: siteapi.SiteOnsiteFormDefinition{
-			Content: signupFormDocument(true, ""), Audience: definition.Audience, SegmentId: definition.SegmentId,
+			Content: signupFormDocument(true, ""), Audience: definition.Audience, SegmentID: definition.SegmentID,
 		},
-	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceId: workspace, OnsiteFormId: form.ID})
+	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: form.ID})
 	require.NoError(t, err)
-	draftDetail, err := owner.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, OnsiteFormId: form.ID})
+	draftDetail, err := owner.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceID: workspace, OnsiteFormID: form.ID})
 	require.NoError(t, err)
 	assert.True(t, draftDetail.Definition.Value.SegmentVersion.IsNull(), "a draft pins nothing")
 	live, ok := draftDetail.LiveSegment.Get()
@@ -107,7 +107,7 @@ func TestOnsiteFormHoldsTheSegmentVersionItPinnedAtPublish(t *testing.T) {
 	assert.EqualValues(t, 1, live.SegmentVersion)
 	// test writes: publishing the changed draft again is the operation that adopts the latest version.
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: form.ID})
+		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: form.ID})
 	require.NoError(t, err)
 
 	assert.False(t, sees(), "publishing again adopts the latest version, which admits nobody")

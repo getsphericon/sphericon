@@ -279,7 +279,7 @@ func decodeStaffInstanceListAuditEntriesParams(args [0]string, argsEscaped bool,
 
 // StaffInvitationsCancelParams is parameters of StaffInvitations_cancel operation.
 type StaffInvitationsCancelParams struct {
-	InvitationId EntityId
+	InvitationID EntityID
 }
 
 func unpackStaffInvitationsCancelParams(packed middleware.Parameters) (params StaffInvitationsCancelParams) {
@@ -288,7 +288,7 @@ func unpackStaffInvitationsCancelParams(packed middleware.Parameters) (params St
 			Name: "invitationId",
 			In:   "path",
 		}
-		params.InvitationId = packed[key].(EntityId)
+		params.InvitationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -313,7 +313,7 @@ func decodeStaffInvitationsCancelParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotInvitationIdVal string
+				var paramsDotInvitationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -325,18 +325,18 @@ func decodeStaffInvitationsCancelParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotInvitationIdVal = c
+					paramsDotInvitationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InvitationId = EntityId(paramsDotInvitationIdVal)
+				params.InvitationID = EntityID(paramsDotInvitationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InvitationId.Validate(); err != nil {
+				if err := params.InvitationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -359,7 +359,7 @@ func decodeStaffInvitationsCancelParams(args [1]string, argsEscaped bool, r *htt
 
 // StaffInvitationsReissueParams is parameters of StaffInvitations_reissue operation.
 type StaffInvitationsReissueParams struct {
-	InvitationId EntityId
+	InvitationID EntityID
 }
 
 func unpackStaffInvitationsReissueParams(packed middleware.Parameters) (params StaffInvitationsReissueParams) {
@@ -368,7 +368,7 @@ func unpackStaffInvitationsReissueParams(packed middleware.Parameters) (params S
 			Name: "invitationId",
 			In:   "path",
 		}
-		params.InvitationId = packed[key].(EntityId)
+		params.InvitationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -393,7 +393,7 @@ func decodeStaffInvitationsReissueParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotInvitationIdVal string
+				var paramsDotInvitationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -405,18 +405,18 @@ func decodeStaffInvitationsReissueParams(args [1]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotInvitationIdVal = c
+					paramsDotInvitationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InvitationId = EntityId(paramsDotInvitationIdVal)
+				params.InvitationID = EntityID(paramsDotInvitationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InvitationId.Validate(); err != nil {
+				if err := params.InvitationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -439,7 +439,7 @@ func decodeStaffInvitationsReissueParams(args [1]string, argsEscaped bool, r *ht
 
 // StaffJobsCancelParams is parameters of StaffJobs_cancel operation.
 type StaffJobsCancelParams struct {
-	JobId EntityId
+	JobID EntityID
 }
 
 func unpackStaffJobsCancelParams(packed middleware.Parameters) (params StaffJobsCancelParams) {
@@ -448,7 +448,7 @@ func unpackStaffJobsCancelParams(packed middleware.Parameters) (params StaffJobs
 			Name: "jobId",
 			In:   "path",
 		}
-		params.JobId = packed[key].(EntityId)
+		params.JobID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -473,7 +473,7 @@ func decodeStaffJobsCancelParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotJobIdVal string
+				var paramsDotJobIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -485,18 +485,18 @@ func decodeStaffJobsCancelParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotJobIdVal = c
+					paramsDotJobIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.JobId = EntityId(paramsDotJobIdVal)
+				params.JobID = EntityID(paramsDotJobIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.JobId.Validate(); err != nil {
+				if err := params.JobID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -519,7 +519,7 @@ func decodeStaffJobsCancelParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // StaffJobsDeleteParams is parameters of StaffJobs_delete operation.
 type StaffJobsDeleteParams struct {
-	JobId EntityId
+	JobID EntityID
 }
 
 func unpackStaffJobsDeleteParams(packed middleware.Parameters) (params StaffJobsDeleteParams) {
@@ -528,7 +528,7 @@ func unpackStaffJobsDeleteParams(packed middleware.Parameters) (params StaffJobs
 			Name: "jobId",
 			In:   "path",
 		}
-		params.JobId = packed[key].(EntityId)
+		params.JobID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -553,7 +553,7 @@ func decodeStaffJobsDeleteParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotJobIdVal string
+				var paramsDotJobIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -565,18 +565,18 @@ func decodeStaffJobsDeleteParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotJobIdVal = c
+					paramsDotJobIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.JobId = EntityId(paramsDotJobIdVal)
+				params.JobID = EntityID(paramsDotJobIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.JobId.Validate(); err != nil {
+				if err := params.JobID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -599,7 +599,7 @@ func decodeStaffJobsDeleteParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // StaffJobsGetParams is parameters of StaffJobs_get operation.
 type StaffJobsGetParams struct {
-	JobId EntityId
+	JobID EntityID
 }
 
 func unpackStaffJobsGetParams(packed middleware.Parameters) (params StaffJobsGetParams) {
@@ -608,7 +608,7 @@ func unpackStaffJobsGetParams(packed middleware.Parameters) (params StaffJobsGet
 			Name: "jobId",
 			In:   "path",
 		}
-		params.JobId = packed[key].(EntityId)
+		params.JobID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -633,7 +633,7 @@ func decodeStaffJobsGetParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotJobIdVal string
+				var paramsDotJobIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -645,18 +645,18 @@ func decodeStaffJobsGetParams(args [1]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotJobIdVal = c
+					paramsDotJobIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.JobId = EntityId(paramsDotJobIdVal)
+				params.JobID = EntityID(paramsDotJobIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.JobId.Validate(); err != nil {
+				if err := params.JobID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1007,7 +1007,7 @@ func decodeStaffJobsResumeQueueParams(args [1]string, argsEscaped bool, r *http.
 
 // StaffJobsRetryParams is parameters of StaffJobs_retry operation.
 type StaffJobsRetryParams struct {
-	JobId EntityId
+	JobID EntityID
 }
 
 func unpackStaffJobsRetryParams(packed middleware.Parameters) (params StaffJobsRetryParams) {
@@ -1016,7 +1016,7 @@ func unpackStaffJobsRetryParams(packed middleware.Parameters) (params StaffJobsR
 			Name: "jobId",
 			In:   "path",
 		}
-		params.JobId = packed[key].(EntityId)
+		params.JobID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1041,7 +1041,7 @@ func decodeStaffJobsRetryParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotJobIdVal string
+				var paramsDotJobIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1053,18 +1053,18 @@ func decodeStaffJobsRetryParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotJobIdVal = c
+					paramsDotJobIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.JobId = EntityId(paramsDotJobIdVal)
+				params.JobID = EntityID(paramsDotJobIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.JobId.Validate(); err != nil {
+				if err := params.JobID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1087,7 +1087,7 @@ func decodeStaffJobsRetryParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // StaffMembersDisableParams is parameters of StaffMembers_disable operation.
 type StaffMembersDisableParams struct {
-	MemberId EntityId
+	MemberID EntityID
 }
 
 func unpackStaffMembersDisableParams(packed middleware.Parameters) (params StaffMembersDisableParams) {
@@ -1096,7 +1096,7 @@ func unpackStaffMembersDisableParams(packed middleware.Parameters) (params Staff
 			Name: "memberId",
 			In:   "path",
 		}
-		params.MemberId = packed[key].(EntityId)
+		params.MemberID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1121,7 +1121,7 @@ func decodeStaffMembersDisableParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotMemberIdVal string
+				var paramsDotMemberIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1133,18 +1133,18 @@ func decodeStaffMembersDisableParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotMemberIdVal = c
+					paramsDotMemberIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MemberId = EntityId(paramsDotMemberIdVal)
+				params.MemberID = EntityID(paramsDotMemberIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MemberId.Validate(); err != nil {
+				if err := params.MemberID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1167,7 +1167,7 @@ func decodeStaffMembersDisableParams(args [1]string, argsEscaped bool, r *http.R
 
 // StaffMembersGrantParams is parameters of StaffMembers_grant operation.
 type StaffMembersGrantParams struct {
-	MemberId   EntityId
+	MemberID   EntityID
 	Permission StaffPermission
 }
 
@@ -1177,7 +1177,7 @@ func unpackStaffMembersGrantParams(packed middleware.Parameters) (params StaffMe
 			Name: "memberId",
 			In:   "path",
 		}
-		params.MemberId = packed[key].(EntityId)
+		params.MemberID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1209,7 +1209,7 @@ func decodeStaffMembersGrantParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotMemberIdVal string
+				var paramsDotMemberIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1221,18 +1221,18 @@ func decodeStaffMembersGrantParams(args [2]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotMemberIdVal = c
+					paramsDotMemberIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MemberId = EntityId(paramsDotMemberIdVal)
+				params.MemberID = EntityID(paramsDotMemberIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MemberId.Validate(); err != nil {
+				if err := params.MemberID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1308,7 +1308,7 @@ func decodeStaffMembersGrantParams(args [2]string, argsEscaped bool, r *http.Req
 
 // StaffMembersRevokeParams is parameters of StaffMembers_revoke operation.
 type StaffMembersRevokeParams struct {
-	MemberId   EntityId
+	MemberID   EntityID
 	Permission StaffPermission
 }
 
@@ -1318,7 +1318,7 @@ func unpackStaffMembersRevokeParams(packed middleware.Parameters) (params StaffM
 			Name: "memberId",
 			In:   "path",
 		}
-		params.MemberId = packed[key].(EntityId)
+		params.MemberID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1350,7 +1350,7 @@ func decodeStaffMembersRevokeParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotMemberIdVal string
+				var paramsDotMemberIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1362,18 +1362,18 @@ func decodeStaffMembersRevokeParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotMemberIdVal = c
+					paramsDotMemberIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MemberId = EntityId(paramsDotMemberIdVal)
+				params.MemberID = EntityID(paramsDotMemberIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MemberId.Validate(); err != nil {
+				if err := params.MemberID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1449,7 +1449,7 @@ func decodeStaffMembersRevokeParams(args [2]string, argsEscaped bool, r *http.Re
 
 // StaffSignupItemsDeleteParams is parameters of StaffSignupItems_delete operation.
 type StaffSignupItemsDeleteParams struct {
-	SignupItemId EntityId
+	SignupItemID EntityID
 }
 
 func unpackStaffSignupItemsDeleteParams(packed middleware.Parameters) (params StaffSignupItemsDeleteParams) {
@@ -1458,7 +1458,7 @@ func unpackStaffSignupItemsDeleteParams(packed middleware.Parameters) (params St
 			Name: "signupItemId",
 			In:   "path",
 		}
-		params.SignupItemId = packed[key].(EntityId)
+		params.SignupItemID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1483,7 +1483,7 @@ func decodeStaffSignupItemsDeleteParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIdVal string
+				var paramsDotSignupItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1495,18 +1495,18 @@ func decodeStaffSignupItemsDeleteParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotSignupItemIdVal = c
+					paramsDotSignupItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemId = EntityId(paramsDotSignupItemIdVal)
+				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemId.Validate(); err != nil {
+				if err := params.SignupItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1529,7 +1529,7 @@ func decodeStaffSignupItemsDeleteParams(args [1]string, argsEscaped bool, r *htt
 
 // StaffSignupItemsGetParams is parameters of StaffSignupItems_get operation.
 type StaffSignupItemsGetParams struct {
-	SignupItemId EntityId
+	SignupItemID EntityID
 }
 
 func unpackStaffSignupItemsGetParams(packed middleware.Parameters) (params StaffSignupItemsGetParams) {
@@ -1538,7 +1538,7 @@ func unpackStaffSignupItemsGetParams(packed middleware.Parameters) (params Staff
 			Name: "signupItemId",
 			In:   "path",
 		}
-		params.SignupItemId = packed[key].(EntityId)
+		params.SignupItemID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1563,7 +1563,7 @@ func decodeStaffSignupItemsGetParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIdVal string
+				var paramsDotSignupItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1575,18 +1575,18 @@ func decodeStaffSignupItemsGetParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotSignupItemIdVal = c
+					paramsDotSignupItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemId = EntityId(paramsDotSignupItemIdVal)
+				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemId.Validate(); err != nil {
+				if err := params.SignupItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1609,7 +1609,7 @@ func decodeStaffSignupItemsGetParams(args [1]string, argsEscaped bool, r *http.R
 
 // StaffSignupItemsListVersionsParams is parameters of StaffSignupItems_listVersions operation.
 type StaffSignupItemsListVersionsParams struct {
-	SignupItemId EntityId
+	SignupItemID EntityID
 }
 
 func unpackStaffSignupItemsListVersionsParams(packed middleware.Parameters) (params StaffSignupItemsListVersionsParams) {
@@ -1618,7 +1618,7 @@ func unpackStaffSignupItemsListVersionsParams(packed middleware.Parameters) (par
 			Name: "signupItemId",
 			In:   "path",
 		}
-		params.SignupItemId = packed[key].(EntityId)
+		params.SignupItemID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1643,7 +1643,7 @@ func decodeStaffSignupItemsListVersionsParams(args [1]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIdVal string
+				var paramsDotSignupItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1655,18 +1655,18 @@ func decodeStaffSignupItemsListVersionsParams(args [1]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotSignupItemIdVal = c
+					paramsDotSignupItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemId = EntityId(paramsDotSignupItemIdVal)
+				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemId.Validate(); err != nil {
+				if err := params.SignupItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1689,7 +1689,7 @@ func decodeStaffSignupItemsListVersionsParams(args [1]string, argsEscaped bool, 
 
 // StaffSignupItemsPublishParams is parameters of StaffSignupItems_publish operation.
 type StaffSignupItemsPublishParams struct {
-	SignupItemId EntityId
+	SignupItemID EntityID
 }
 
 func unpackStaffSignupItemsPublishParams(packed middleware.Parameters) (params StaffSignupItemsPublishParams) {
@@ -1698,7 +1698,7 @@ func unpackStaffSignupItemsPublishParams(packed middleware.Parameters) (params S
 			Name: "signupItemId",
 			In:   "path",
 		}
-		params.SignupItemId = packed[key].(EntityId)
+		params.SignupItemID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1723,7 +1723,7 @@ func decodeStaffSignupItemsPublishParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIdVal string
+				var paramsDotSignupItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1735,18 +1735,18 @@ func decodeStaffSignupItemsPublishParams(args [1]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotSignupItemIdVal = c
+					paramsDotSignupItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemId = EntityId(paramsDotSignupItemIdVal)
+				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemId.Validate(); err != nil {
+				if err := params.SignupItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1769,7 +1769,7 @@ func decodeStaffSignupItemsPublishParams(args [1]string, argsEscaped bool, r *ht
 
 // StaffSignupItemsSaveDraftParams is parameters of StaffSignupItems_saveDraft operation.
 type StaffSignupItemsSaveDraftParams struct {
-	SignupItemId EntityId
+	SignupItemID EntityID
 }
 
 func unpackStaffSignupItemsSaveDraftParams(packed middleware.Parameters) (params StaffSignupItemsSaveDraftParams) {
@@ -1778,7 +1778,7 @@ func unpackStaffSignupItemsSaveDraftParams(packed middleware.Parameters) (params
 			Name: "signupItemId",
 			In:   "path",
 		}
-		params.SignupItemId = packed[key].(EntityId)
+		params.SignupItemID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1803,7 +1803,7 @@ func decodeStaffSignupItemsSaveDraftParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIdVal string
+				var paramsDotSignupItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1815,18 +1815,18 @@ func decodeStaffSignupItemsSaveDraftParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotSignupItemIdVal = c
+					paramsDotSignupItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemId = EntityId(paramsDotSignupItemIdVal)
+				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemId.Validate(); err != nil {
+				if err := params.SignupItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1849,7 +1849,7 @@ func decodeStaffSignupItemsSaveDraftParams(args [1]string, argsEscaped bool, r *
 
 // StaffSignupItemsUpdateParams is parameters of StaffSignupItems_update operation.
 type StaffSignupItemsUpdateParams struct {
-	SignupItemId EntityId
+	SignupItemID EntityID
 }
 
 func unpackStaffSignupItemsUpdateParams(packed middleware.Parameters) (params StaffSignupItemsUpdateParams) {
@@ -1858,7 +1858,7 @@ func unpackStaffSignupItemsUpdateParams(packed middleware.Parameters) (params St
 			Name: "signupItemId",
 			In:   "path",
 		}
-		params.SignupItemId = packed[key].(EntityId)
+		params.SignupItemID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1883,7 +1883,7 @@ func decodeStaffSignupItemsUpdateParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIdVal string
+				var paramsDotSignupItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1895,18 +1895,18 @@ func decodeStaffSignupItemsUpdateParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotSignupItemIdVal = c
+					paramsDotSignupItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemId = EntityId(paramsDotSignupItemIdVal)
+				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemId.Validate(); err != nil {
+				if err := params.SignupItemID.Validate(); err != nil {
 					return err
 				}
 				return nil

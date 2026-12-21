@@ -18,14 +18,14 @@ func setEngagementTrackingDefault(t *testing.T, c *siteapi.Client, d siteapi.Eng
 	// test writes: the Engagement tracking default switch is the operation under test: every caller asserts what it sets, its refusal or the Contacts the preview then leaves out
 	return c.SiteWorkspacesSetEngagementTrackingDefault(t.Context(),
 		&siteapi.SiteSetEngagementTrackingDefaultInput{EngagementTrackingDefault: d},
-		siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 // A Workspace tracks by default until it changes the default (ADR 0120).
 func TestAWorkspaceTracksByDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, got.EngagementTrackingDefault)

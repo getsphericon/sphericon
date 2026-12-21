@@ -46,7 +46,7 @@ import (
 
 type InputsImpl struct{}
 
-func (c *InputsImpl) ApiTokenCreate(source *external.CreateApiTokenInput) apitokens.Input {
+func (c *InputsImpl) ApiTokenCreate(source *external.CreateAPITokenInput) apitokens.Input {
 	var apitokensInput apitokens.Input
 	if source != nil {
 		apitokensInput.Name = string((*source).Name)
@@ -70,12 +70,12 @@ func (c *InputsImpl) AuditFilter(source external.AuditEntriesListParams) events.
 	eventsAuditFilter.From = optTimestampIn(source.From)
 	eventsAuditFilter.To = optTimestampIn(source.To)
 	eventsAuditFilter.ActorKind = auditActorKindIn(source.ActorKind)
-	eventsAuditFilter.ActorID = stringIn(source.ActorId)
+	eventsAuditFilter.ActorID = stringIn(source.ActorID)
 	eventsAuditFilter.Action = auditActionIn(source.Action)
 	eventsAuditFilter.TargetType = stringIn(source.TargetType)
-	eventsAuditFilter.TargetID = stringIn(source.TargetId)
+	eventsAuditFilter.TargetID = stringIn(source.TargetID)
 	eventsAuditFilter.IP = stringIn(source.IP)
-	eventsAuditFilter.RequestID = stringIn(source.RequestId)
+	eventsAuditFilter.RequestID = stringIn(source.RequestID)
 	return eventsAuditFilter
 }
 func (c *InputsImpl) AuditQuery(source external.AuditEntriesListParams) auditlog.Query {
@@ -89,7 +89,7 @@ func (c *InputsImpl) AutomationCreate(source *external.CreateAutomationInput) (a
 	var automationsCreateInput automations.CreateInput
 	if source != nil {
 		automationsCreateInput.Name = string((*source).Name)
-		automationsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
+		automationsCreateInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 		automationsCreateInput.PublicName = namePtrIn((*source).PublicName)
 		automationsTrigger, err := automationTriggerIn(c, (*source).Trigger)
 		if err != nil {
@@ -156,7 +156,7 @@ func (c *InputsImpl) AutomationUpdate(source *external.UpdateAutomationInput, co
 		}
 		automationsUpdateInput.Revision = pInt64
 		automationsUpdateInput.Name = namePtrIn((*source).Name)
-		automationsUpdateInput.Topic = nilEntityIDPatch((*source).TopicId)
+		automationsUpdateInput.Topic = nilEntityIDPatch((*source).TopicID)
 		automationsUpdateInput.PublicName = nilNamePatch((*source).PublicName)
 		automationsTrigger, err := automationTriggerPtrIn(c, (*source).Trigger)
 		if err != nil {
@@ -226,7 +226,7 @@ func (c *InputsImpl) BroadcastSetSegment(source *external.SetBroadcastSegmentInp
 			return broadcastsSetSegmentInput, err
 		}
 		broadcastsSetSegmentInput.Revision = xint64
-		broadcastsSetSegmentInput.SegmentID = EntityKey((*source).SegmentId)
+		broadcastsSetSegmentInput.SegmentID = EntityKey((*source).SegmentID)
 	}
 	return broadcastsSetSegmentInput, nil
 }
@@ -266,7 +266,7 @@ func (c *InputsImpl) ConnectionCreate(source *external.CreateConnectionInput) co
 	var connectionsCreateInput connections.CreateInput
 	if source != nil {
 		connectionsCreateInput.Name = string((*source).Name)
-		connectionsCreateInput.ProviderID = providerIDIn((*source).ProviderId)
+		connectionsCreateInput.ProviderID = providerIDIn((*source).ProviderID)
 		connectionsCreateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization)
 	}
 	return connectionsCreateInput
@@ -312,7 +312,7 @@ func (c *InputsImpl) ConsentEvidence(source external.ImportedConsentEvidence) co
 }
 func (c *InputsImpl) ContactAttributes(source external.CreateContactInput) contacts.Attributes {
 	var contactsAttributes contacts.Attributes
-	contactsAttributes.SubjectID = nilStringPtrIn(source.SubjectId)
+	contactsAttributes.SubjectID = nilStringPtrIn(source.SubjectID)
 	contactsAttributes.Email = nilEmailPtrIn(source.Email)
 	contactsAttributes.Phone = nilStringPtrIn(source.Phone)
 	contactsAttributes.FirstName = nilStringPtrIn(source.FirstName)
@@ -336,7 +336,7 @@ func (c *InputsImpl) ContactCreate(source *external.CreateContactInput) contacts
 }
 func (c *InputsImpl) ContactDataExport(source external.ContactDataExportsCreateParams) dataexport.OpenInput {
 	var dataexportOpenInput dataexport.OpenInput
-	dataexportOpenInput.ID = entityKeyPtrIn(source.ContactId)
+	dataexportOpenInput.ID = entityKeyPtrIn(source.ContactID)
 	// dataexportOpenInput.Email: ignore
 	return dataexportOpenInput
 }
@@ -356,7 +356,7 @@ func (c *InputsImpl) ContactIntake(source external.UpsertContactInput) contacts.
 		}
 	}
 	contactsIntakeInput.EmailConsent = consentIn(c, source.EmailConsent)
-	contactsIntakeInput.SMSConsent = consentIn(c, source.SmsConsent)
+	contactsIntakeInput.SMSConsent = consentIn(c, source.SMSConsent)
 	contactsIntakeInput.EngagementTracking = engagementTrackingIn(c, source.EngagementTracking)
 	return contactsIntakeInput
 }
@@ -380,7 +380,7 @@ func (c *InputsImpl) ContactUpdate(source *external.UpdateContactInput, context 
 		}
 		contactsUpdateInput.Revision = pInt64
 		// contactsUpdateInput.Origin: ignore
-		contactsUpdateInput.SubjectID = nilStringPatch((*source).SubjectId)
+		contactsUpdateInput.SubjectID = nilStringPatch((*source).SubjectID)
 		contactsUpdateInput.Email = nilEmailPatch((*source).Email)
 		contactsUpdateInput.Phone = nilStringPatch((*source).Phone)
 		contactsUpdateInput.CustomFields = nilObjectPatch((*source).CustomFields)
@@ -391,7 +391,7 @@ func (c *InputsImpl) ContactUpdate(source *external.UpdateContactInput, context 
 func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.UpsertInput {
 	var contactsUpsertInput contacts.UpsertInput
 	contactsUpsertInput.Core = c.externalapiUpsertContactInputToContactsCore(source)
-	contactsUpsertInput.SubjectID = nilStringPtrIn(source.SubjectId)
+	contactsUpsertInput.SubjectID = nilStringPtrIn(source.SubjectID)
 	contactsUpsertInput.Email = nilEmailPtrIn(source.Email)
 	contactsUpsertInput.Phone = nilStringPtrIn(source.Phone)
 	// contactsUpsertInput.GuessedTimeZone: ignore
@@ -510,9 +510,9 @@ func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastIn
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = emailCreateContent(c, source.Content)
-	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicId)
-	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
-	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
+	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
+	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
+	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	return broadcastsCreateInput
 }
 func (c *InputsImpl) EmailBroadcastUpdate(source external.UpdateEmailBroadcastInput, context string) (broadcasts.UpdateInput, error) {
@@ -524,9 +524,9 @@ func (c *InputsImpl) EmailBroadcastUpdate(source external.UpdateEmailBroadcastIn
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
 	broadcastsUpdateInput.Content = emailContentPatch(c, source.Content)
-	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicId)
-	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
-	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
+	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
+	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
+	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
 	return broadcastsUpdateInput, nil
 }
 func (c *InputsImpl) EmailLint(source *external.LintEmailInput) emailtemplates.LintInput {
@@ -542,7 +542,7 @@ func (c *InputsImpl) EmailLint(source *external.LintEmailInput) emailtemplates.L
 }
 func (c *InputsImpl) EmailStepIn(source external.EmailStepInput) automationstep.Email {
 	var automationstepEmail automationstep.Email
-	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
+	automationstepEmail.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	automationstepEmail.Subject = source.Subject
 	automationstepEmail.PreviewText = previewTextIn(source.PreviewText)
 	automationstepEmail.Style = messageStyleIn(c, source.Style)
@@ -603,7 +603,7 @@ func (c *InputsImpl) EngagementTrackingState(source external.EngagementTrackingS
 }
 func (c *InputsImpl) EnrollStepIn(source external.EnrollStepInput) automationstep.Enroll {
 	var automationstepEnroll automationstep.Enroll
-	automationstepEnroll.AutomationID = EntityKey(source.AutomationId)
+	automationstepEnroll.AutomationID = EntityKey(source.AutomationID)
 	return automationstepEnroll
 }
 func (c *InputsImpl) EnrollmentProgressState(source external.EnrollmentProgressState) runstate.ProgressState {
@@ -627,7 +627,7 @@ func (c *InputsImpl) EnrollmentProgressState(source external.EnrollmentProgressS
 func (c *InputsImpl) EnrollmentsFilter(source external.EnrollmentsListParams) automations.EnrollmentsFilter {
 	var automationsEnrollmentsFilter automations.EnrollmentsFilter
 	// automationsEnrollmentsFilter.WithFailure: ignore
-	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationId)
+	automationsEnrollmentsFilter.AutomationID = EntityKey(source.AutomationID)
 	automationsEnrollmentsFilter.ProgressState = enrollmentProgressStateIn(c, source.ProgressState)
 	// automationsEnrollmentsFilter.Search: ignore
 	return automationsEnrollmentsFilter
@@ -646,13 +646,13 @@ func (c *InputsImpl) EntryPolicy(source external.EntryPolicy) entrypolicy.Policy
 }
 func (c *InputsImpl) Event(source external.EventInput, context bool) (eventrecording.Input, error) {
 	var eventrecordingInput eventrecording.Input
-	eventrecordingInput.SubjectID = source.SubjectId
+	eventrecordingInput.SubjectID = source.SubjectID
 	eventrecordingInput.Email = nilEmailPtrIn(source.Email)
 	eventrecordingInput.Phone = nilStringPtrIn(source.Phone)
 	eventrecordingInput.Action = source.Action
 	eventrecordingInput.OccurredAt = timestampIn(source.OccurredAt)
 	eventrecordingInput.Properties = eventPropertiesIn(source.Properties)
-	eventrecordingInput.ClientEventID = nilClientEventIDIn(source.ClientEventId)
+	eventrecordingInput.ClientEventID = nilClientEventIDIn(source.ClientEventID)
 	eventrecordingInput.Backfill = backfillIn(context)
 	// eventrecordingInput.Door: ignore
 	return eventrecordingInput, nil
@@ -673,7 +673,7 @@ func (c *InputsImpl) Events(source []external.EventInput, context bool) ([]event
 }
 func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.FiringsFilter {
 	var rulesFiringsFilter rules.FiringsFilter
-	rulesFiringsFilter.RuleID = EntityKey(source.RuleId)
+	rulesFiringsFilter.RuleID = EntityKey(source.RuleID)
 	// rulesFiringsFilter.Event: ignore
 	// rulesFiringsFilter.Search: ignore
 	return rulesFiringsFilter
@@ -693,13 +693,13 @@ func (c *InputsImpl) FirstSenderCreate(source external.FirstSenderInput) (integr
 	// integrationsCreateInput.Inbound: ignore
 	return integrationsCreateInput, nil
 }
-func (c *InputsImpl) HttpActionCall(source external.HttpActionInput) httpspec.Call {
+func (c *InputsImpl) HttpActionCall(source external.HTTPActionInput) httpspec.Call {
 	var httpspecCall httpspec.Call
 	httpspecCall.URL = stringIn(source.URL)
 	if source.Headers != nil {
 		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
-			httpspecCall.Headers[i] = c.externalapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
+			httpspecCall.Headers[i] = c.externalapiAutomationHTTPHeaderInputToHttpspecHeader(source.Headers[i])
 		}
 	}
 	httpspecCall.Body = stringIn(source.Body)
@@ -707,9 +707,9 @@ func (c *InputsImpl) HttpActionCall(source external.HttpActionInput) httpspec.Ca
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
 }
-func (c *InputsImpl) HttpStepIn(source external.HttpStepInput) automationstep.HTTP {
+func (c *InputsImpl) HttpStepIn(source external.HTTPStepInput) automationstep.HTTP {
 	var automationstepHTTP automationstep.HTTP
-	automationstepHTTP.Call = c.externalapiHttpStepInputToHttpspecCall(source)
+	automationstepHTTP.Call = c.externalapiHTTPStepInputToHttpspecCall(source)
 	automationstepHTTP.Name = string(source.Name)
 	return automationstepHTTP
 }
@@ -809,12 +809,12 @@ func (c *InputsImpl) PathStepInputSum(source external.PathStepInputSum) external
 	externalapiAutomationStepInputSum.Type = c.PathStepInputType(source.Type)
 	externalapiAutomationStepInputSum.EmailStepInput = source.EmailStepInput
 	externalapiAutomationStepInputSum.TelegramStepInput = source.TelegramStepInput
-	externalapiAutomationStepInputSum.SmsStepInput = source.SmsStepInput
+	externalapiAutomationStepInputSum.SMSStepInput = source.SMSStepInput
 	externalapiAutomationStepInputSum.WaitStepInput = source.WaitStepInput
 	externalapiAutomationStepInputSum.WaitUntilStepInput = source.WaitUntilStepInput
 	externalapiAutomationStepInputSum.ApplyTagStepInput = source.ApplyTagStepInput
 	externalapiAutomationStepInputSum.RemoveTagStepInput = source.RemoveTagStepInput
-	externalapiAutomationStepInputSum.HttpStepInput = source.HttpStepInput
+	externalapiAutomationStepInputSum.HTTPStepInput = source.HTTPStepInput
 	externalapiAutomationStepInputSum.EndStepInput = source.EndStepInput
 	externalapiAutomationStepInputSum.BranchStepInput = source.BranchStepInput
 	externalapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
@@ -838,18 +838,18 @@ func (c *InputsImpl) PathStepInputType(source external.PathStepInputSumType) ext
 		externalapiAutomationStepInputSumType = external.EndStepInputAutomationStepInputSum
 	case external.EnrollStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.EnrollStepInputAutomationStepInputSum
-	case external.HttpStepInputPathStepInputSum:
-		externalapiAutomationStepInputSumType = external.HttpStepInputAutomationStepInputSum
+	case external.HTTPStepInputPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.HTTPStepInputAutomationStepInputSum
 	case external.NotifyStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.NotifyStepInputAutomationStepInputSum
 	case external.RecordOptOutStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.RecordOptOutStepInputAutomationStepInputSum
 	case external.RemoveTagStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.RemoveTagStepInputAutomationStepInputSum
+	case external.SMSStepInputPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.SMSStepInputAutomationStepInputSum
 	case external.SetFieldStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.SetFieldStepInputAutomationStepInputSum
-	case external.SmsStepInputPathStepInputSum:
-		externalapiAutomationStepInputSumType = external.SmsStepInputAutomationStepInputSum
 	case external.SplitStepInputPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.SplitStepInputAutomationStepInputSum
 	case external.TelegramStepInputPathStepInputSum:
@@ -931,7 +931,7 @@ func (c *InputsImpl) RuleUpdate(source *external.UpdateRuleInput, context string
 	}
 	return rulesUpdateInput, nil
 }
-func (c *InputsImpl) SMSTestAddress(source *external.TestSendSmsBroadcastInput) outboundmessages.SMSTestAddress {
+func (c *InputsImpl) SMSTestAddress(source *external.TestSendSMSBroadcastInput) outboundmessages.SMSTestAddress {
 	var outboundmessagesSMSTestAddress outboundmessages.SMSTestAddress
 	if source != nil {
 		outboundmessagesSMSTestAddress.Phone = (*source).Phone
@@ -960,8 +960,8 @@ func (c *InputsImpl) SegmentPreview(source *external.PreviewSegmentInput) (segme
 		}
 		segmentpreviewInput.Condition = pConditiontreeSegment
 		segmentpreviewInput.Channel = broadcastChannelPtrIn(c, (*source).Channel)
-		segmentpreviewInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationId)
-		segmentpreviewInput.TopicID = nilEntityIDPtrIn((*source).TopicId)
+		segmentpreviewInput.IntegrationID = nilEntityIDPtrIn((*source).IntegrationID)
+		segmentpreviewInput.TopicID = nilEntityIDPtrIn((*source).TopicID)
 	}
 	return segmentpreviewInput, nil
 }
@@ -1023,33 +1023,33 @@ func (c *InputsImpl) SendingSourceKindIn(source external.SendingSourceKind) send
 }
 func (c *InputsImpl) SkippedEntriesFilter(source external.SkippedEntriesListParams) automations.SkippedEntriesFilter {
 	var automationsSkippedEntriesFilter automations.SkippedEntriesFilter
-	automationsSkippedEntriesFilter.AutomationID = EntityKey(source.AutomationId)
-	automationsSkippedEntriesFilter.ContactID = entityIDIn(source.ContactId)
+	automationsSkippedEntriesFilter.AutomationID = EntityKey(source.AutomationID)
+	automationsSkippedEntriesFilter.ContactID = entityIDIn(source.ContactID)
 	return automationsSkippedEntriesFilter
 }
-func (c *InputsImpl) SmsBroadcastContentIn(source external.SmsBroadcastContentInput) broadcasts.SMSContentInput {
+func (c *InputsImpl) SmsBroadcastContentIn(source external.SMSBroadcastContentInput) broadcasts.SMSContentInput {
 	var broadcastsSMSContentInput broadcasts.SMSContentInput
 	broadcastsSMSContentInput.Text = stringPtrIn(source.Text)
 	broadcastsSMSContentInput.LinkTracking = boolPtrIn(source.LinkTracking)
 	return broadcastsSMSContentInput
 }
-func (c *InputsImpl) SmsBroadcastContentPatch(source external.SmsBroadcastContentInput) broadcasts.SMSContentPatch {
+func (c *InputsImpl) SmsBroadcastContentPatch(source external.SMSBroadcastContentInput) broadcasts.SMSContentPatch {
 	var broadcastsSMSContentPatch broadcasts.SMSContentPatch
 	broadcastsSMSContentPatch.Text = stringPatch(source.Text)
 	broadcastsSMSContentPatch.LinkTracking = boolPatch(source.LinkTracking)
 	return broadcastsSMSContentPatch
 }
-func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSmsBroadcastInput) broadcasts.CreateInput {
+func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSMSBroadcastInput) broadcasts.CreateInput {
 	var broadcastsCreateInput broadcasts.CreateInput
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = smsCreateContent(c, source.Content)
-	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicId)
-	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
-	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
+	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
+	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
+	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	return broadcastsCreateInput
 }
-func (c *InputsImpl) SmsBroadcastUpdate(source external.UpdateSmsBroadcastInput, context string) (broadcasts.UpdateInput, error) {
+func (c *InputsImpl) SmsBroadcastUpdate(source external.UpdateSMSBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	pInt64, err := ifMatchRevisionPtr(context)
 	if err != nil {
@@ -1058,14 +1058,14 @@ func (c *InputsImpl) SmsBroadcastUpdate(source external.UpdateSmsBroadcastInput,
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
 	broadcastsUpdateInput.Content = smsContentPatch(c, source.Content)
-	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicId)
-	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
-	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
+	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
+	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
+	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
 	return broadcastsUpdateInput, nil
 }
-func (c *InputsImpl) SmsStepIn(source external.SmsStepInput) automationstep.SMS {
+func (c *InputsImpl) SmsStepIn(source external.SMSStepInput) automationstep.SMS {
 	var automationstepSMS automationstep.SMS
-	automationstepSMS.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
+	automationstepSMS.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	automationstepSMS.Text = source.Text
 	automationstepSMS.LinkTracking = boolPtrIn(source.LinkTracking)
 	return automationstepSMS
@@ -1075,12 +1075,12 @@ func (c *InputsImpl) SplitPathStepInputSum(source external.SplitPathStepInputSum
 	externalapiAutomationStepInputSum.Type = c.SplitPathStepInputType(source.Type)
 	externalapiAutomationStepInputSum.EmailStepInput = source.EmailStepInput
 	externalapiAutomationStepInputSum.TelegramStepInput = source.TelegramStepInput
-	externalapiAutomationStepInputSum.SmsStepInput = source.SmsStepInput
+	externalapiAutomationStepInputSum.SMSStepInput = source.SMSStepInput
 	externalapiAutomationStepInputSum.WaitStepInput = source.WaitStepInput
 	externalapiAutomationStepInputSum.WaitUntilStepInput = source.WaitUntilStepInput
 	externalapiAutomationStepInputSum.ApplyTagStepInput = source.ApplyTagStepInput
 	externalapiAutomationStepInputSum.RemoveTagStepInput = source.RemoveTagStepInput
-	externalapiAutomationStepInputSum.HttpStepInput = source.HttpStepInput
+	externalapiAutomationStepInputSum.HTTPStepInput = source.HTTPStepInput
 	externalapiAutomationStepInputSum.EndStepInput = source.EndStepInput
 	externalapiAutomationStepInputSum.BranchStepInput = source.BranchStepInput
 	externalapiAutomationStepInputSum.SplitStepInput = source.SplitStepInput
@@ -1104,18 +1104,18 @@ func (c *InputsImpl) SplitPathStepInputType(source external.SplitPathStepInputSu
 		externalapiAutomationStepInputSumType = external.EndStepInputAutomationStepInputSum
 	case external.EnrollStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.EnrollStepInputAutomationStepInputSum
-	case external.HttpStepInputSplitPathStepInputSum:
-		externalapiAutomationStepInputSumType = external.HttpStepInputAutomationStepInputSum
+	case external.HTTPStepInputSplitPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.HTTPStepInputAutomationStepInputSum
 	case external.NotifyStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.NotifyStepInputAutomationStepInputSum
 	case external.RecordOptOutStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.RecordOptOutStepInputAutomationStepInputSum
 	case external.RemoveTagStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.RemoveTagStepInputAutomationStepInputSum
+	case external.SMSStepInputSplitPathStepInputSum:
+		externalapiAutomationStepInputSumType = external.SMSStepInputAutomationStepInputSum
 	case external.SetFieldStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.SetFieldStepInputAutomationStepInputSum
-	case external.SmsStepInputSplitPathStepInputSum:
-		externalapiAutomationStepInputSumType = external.SmsStepInputAutomationStepInputSum
 	case external.SplitStepInputSplitPathStepInputSum:
 		externalapiAutomationStepInputSumType = external.SplitStepInputAutomationStepInputSum
 	case external.TelegramStepInputSplitPathStepInputSum:
@@ -1148,7 +1148,7 @@ func (c *InputsImpl) SuppressionChannel(source external.SuppressionChannel) chan
 func (c *InputsImpl) TelegramBroadcastContentIn(source external.TelegramBroadcastContentInput) broadcasts.TelegramContentInput {
 	var broadcastsTelegramContentInput broadcasts.TelegramContentInput
 	broadcastsTelegramContentInput.Text = stringPtrIn(source.Text)
-	broadcastsTelegramContentInput.ImageURL = stringPtrIn(source.ImageUrl)
+	broadcastsTelegramContentInput.ImageURL = stringPtrIn(source.ImageURL)
 	broadcastsTelegramContentInput.Buttons = buttonsPtrIn(c, source.Buttons)
 	broadcastsTelegramContentInput.LinkPreview = boolPtrIn(source.LinkPreview)
 	broadcastsTelegramContentInput.UnsubscribeButton = stringPtrIn(source.UnsubscribeButton)
@@ -1157,7 +1157,7 @@ func (c *InputsImpl) TelegramBroadcastContentIn(source external.TelegramBroadcas
 func (c *InputsImpl) TelegramBroadcastContentPatch(source external.TelegramBroadcastContentInput) broadcasts.TelegramContentPatch {
 	var broadcastsTelegramContentPatch broadcasts.TelegramContentPatch
 	broadcastsTelegramContentPatch.Text = stringPatch(source.Text)
-	broadcastsTelegramContentPatch.ImageURL = stringPatch(source.ImageUrl)
+	broadcastsTelegramContentPatch.ImageURL = stringPatch(source.ImageURL)
 	broadcastsTelegramContentPatch.Buttons = buttonsPatch(c, source.Buttons)
 	broadcastsTelegramContentPatch.LinkPreview = boolPatch(source.LinkPreview)
 	broadcastsTelegramContentPatch.UnsubscribeButton = stringPatch(source.UnsubscribeButton)
@@ -1168,9 +1168,9 @@ func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroad
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = telegramCreateContent(c, source.Content)
-	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicId)
-	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentId)
-	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
+	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
+	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
+	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	return broadcastsCreateInput
 }
 func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroadcastInput, context string) (broadcasts.UpdateInput, error) {
@@ -1182,9 +1182,9 @@ func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroad
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
 	broadcastsUpdateInput.Content = telegramContentPatch(c, source.Content)
-	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicId)
-	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentId)
-	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationId)
+	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
+	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
+	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
 	return broadcastsUpdateInput, nil
 }
 func (c *InputsImpl) TelegramButton(source external.TelegramButtonInput) telegram.Button {
@@ -1195,10 +1195,10 @@ func (c *InputsImpl) TelegramButton(source external.TelegramButtonInput) telegra
 }
 func (c *InputsImpl) TelegramStepIn(source external.TelegramStepInput) automationstep.Telegram {
 	var automationstepTelegram automationstep.Telegram
-	automationstepTelegram.IntegrationID = nilEntityIDPtrIn(source.IntegrationId)
+	automationstepTelegram.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	automationstepTelegram.Text = source.Text
 	automationstepTelegram.UnsubscribeButton = stringIn(source.UnsubscribeButton)
-	automationstepTelegram.ImageURL = stringIn(source.ImageUrl)
+	automationstepTelegram.ImageURL = stringIn(source.ImageURL)
 	if source.Buttons != nil {
 		automationstepTelegram.Buttons = make([]telegram.Button, len(source.Buttons))
 		for i := 0; i < len(source.Buttons); i++ {
@@ -1290,7 +1290,7 @@ func (c *InputsImpl) TopicsListFilter(source external.TopicsListParams) topics.L
 func (c *InputsImpl) TransactionalRequest(source *external.SendTransactionalEmailInput) outboundmessages.TransactionalRequest {
 	var outboundmessagesTransactionalRequest outboundmessages.TransactionalRequest
 	if source != nil {
-		outboundmessagesTransactionalRequest.TemplateID = EntityKey((*source).TemplateId)
+		outboundmessagesTransactionalRequest.TemplateID = EntityKey((*source).TemplateID)
 		outboundmessagesTransactionalRequest.Destination = string((*source).Destination)
 		outboundmessagesTransactionalRequest.Variables = transactionalVariablesIn((*source).Variables)
 		outboundmessagesTransactionalRequest.Track = boolIn((*source).Track)
@@ -1387,7 +1387,7 @@ func (c *InputsImpl) WeekdayIn(source external.Weekday) localcalendar.Weekday {
 	}
 	return localcalendarWeekday
 }
-func (c *InputsImpl) externalapiAutomationHttpHeaderInputToHttpspecHeader(source external.AutomationHttpHeaderInput) httpspec.Header {
+func (c *InputsImpl) externalapiAutomationHTTPHeaderInputToHttpspecHeader(source external.AutomationHTTPHeaderInput) httpspec.Header {
 	var httpspecHeader httpspec.Header
 	httpspecHeader.Name = source.Name
 	httpspecHeader.Value = stringIn(source.Value)
@@ -1414,22 +1414,22 @@ func (c *InputsImpl) externalapiCreateConfirmationInputToConfirmationsEvidence(s
 func (c *InputsImpl) externalapiFontFamilyToString(source external.FontFamily) string {
 	return string(source)
 }
-func (c *InputsImpl) externalapiHexColorToString(source external.HexColor) string {
-	return string(source)
-}
-func (c *InputsImpl) externalapiHttpStepInputToHttpspecCall(source external.HttpStepInput) httpspec.Call {
+func (c *InputsImpl) externalapiHTTPStepInputToHttpspecCall(source external.HTTPStepInput) httpspec.Call {
 	var httpspecCall httpspec.Call
 	httpspecCall.URL = stringIn(source.URL)
 	if source.Headers != nil {
 		httpspecCall.Headers = make([]httpspec.Header, len(source.Headers))
 		for i := 0; i < len(source.Headers); i++ {
-			httpspecCall.Headers[i] = c.externalapiAutomationHttpHeaderInputToHttpspecHeader(source.Headers[i])
+			httpspecCall.Headers[i] = c.externalapiAutomationHTTPHeaderInputToHttpspecHeader(source.Headers[i])
 		}
 	}
 	httpspecCall.Body = source.Body
 	httpspecCall.Secret = stringIn(source.Secret)
 	httpspecCall.ClearSecret = boolIn(source.ClearSecret)
 	return httpspecCall
+}
+func (c *InputsImpl) externalapiHexColorToString(source external.HexColor) string {
+	return string(source)
 }
 func (c *InputsImpl) externalapiIntegrationOptionDependenciesToMapStringString(source external.IntegrationOptionDependencies) map[string]string {
 	var mapStringString map[string]string

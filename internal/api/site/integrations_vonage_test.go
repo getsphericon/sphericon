@@ -17,14 +17,14 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	actor := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	// test writes: authorize one account and add two senders during concurrent setup.
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "Globex SMS",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        smsFirstSenderFrom("vonage", "Globex"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
 	sender := func(from string) siteapi.SiteCreateIntegrationConfigInput {
@@ -36,7 +36,7 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 		return testhelper.Writer{Name: from, Run: func() error {
 			_, err := actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 				Config: sender(from), Enabled: siteapi.NewOptBool(enabled), MaxPerSecond: siteapi.NewOptNilMaxPerSecond(limit),
-			}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+			}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 			return err
 		}}
 	}
@@ -45,11 +45,11 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 		require.NoError(t, err, name)
 	}
 
-	rows, err := actor.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+	rows, err := actor.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	vonage := lo.Filter(rows, func(row siteapi.SiteIntegrationResource, _ int) bool { return row.Provider == "vonage" })
 	senders := lo.KeyBy(vonage, func(row siteapi.SiteIntegrationResource) string {
-		assert.Equal(t, account.ID, row.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))
+		assert.Equal(t, account.ID, row.Config.OneOf.SiteGenericConfig.ConnectionID.Or(""))
 		return row.Config.OneOf.SiteGenericConfig.Values["from"]
 	})
 	require.Contains(t, senders, "Globex")
@@ -65,6 +65,6 @@ func TestSiteVonageSendersShareAConnectionAndKeepTheFirstDefault(t *testing.T) {
 	other := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	_, err = other.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: sender("Foreign"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

@@ -94,10 +94,10 @@ func TestExternalAutomationRefusesAWaitUntilOutsideTheContract(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				step := body["steps"].(map[string]any)["steps"].([]any)[0].(map[string]any)
 				tc.edit(step["until"].(map[string]any))
-			}))
+			})))
 
 			_, err := saveWaitUntil(t, edited, nextWorkdayAtNine)
 

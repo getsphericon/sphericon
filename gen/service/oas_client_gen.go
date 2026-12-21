@@ -5,6 +5,7 @@ package serviceapi
 import (
 	"context"
 	"io"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -22,6 +23,64 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+type requestConfig struct {
+	Client       ht.Client
+	ServerURL    *url.URL
+	EditRequest  func(req *http.Request) error
+	EditResponse func(resp *http.Response) error
+}
+
+func (cfg *requestConfig) setDefaults(c baseClient) {
+	if cfg.Client == nil {
+		cfg.Client = c.cfg.Client
+	}
+}
+
+func (cfg *requestConfig) onRequest(req *http.Request) error {
+	if fn := cfg.EditRequest; fn != nil {
+		return fn(req)
+	}
+	return nil
+}
+
+func (cfg *requestConfig) onResponse(resp *http.Response) error {
+	if fn := cfg.EditResponse; fn != nil {
+		return fn(resp)
+	}
+	return nil
+}
+
+// RequestOption defines options for request.
+type RequestOption func(cfg *requestConfig)
+
+// WithRequestClient sets client for request.
+func WithRequestClient(client ht.Client) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.Client = client
+	}
+}
+
+// WithServerURL sets client for request.
+func WithServerURL(u *url.URL) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.ServerURL = u
+	}
+}
+
+// WithEditRequest sets function to edit request.
+func WithEditRequest(fn func(req *http.Request) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditRequest = fn
+	}
+}
+
+// WithEditResponse sets function to edit response.
+func WithEditResponse(fn func(resp *http.Response) error) RequestOption {
+	return func(cfg *requestConfig) {
+		cfg.EditResponse = fn
+	}
+}
+
 func trimTrailingSlashes(u *url.URL) {
 	u.Path = strings.TrimRight(u.Path, "/")
 	u.RawPath = strings.TrimRight(u.RawPath, "/")
@@ -34,13 +93,13 @@ type Invoker interface {
 	// Clear a hold by its key. Idempotent: clearing a missing hold succeeds with `changed` false.
 	//
 	// DELETE /workspaces/{workspaceId}/holds/{holdKey}
-	ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams) (*HoldClearResult, error)
+	ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams, options ...RequestOption) (*HoldClearResult, error)
 	// ServiceHoldsList invokes ServiceHolds_list operation.
 	//
 	// The Service holds of a Workspace that are active now; a lapsed one is not listed.
 	//
 	// GET /workspaces/{workspaceId}/holds
-	ServiceHoldsList(ctx context.Context, params ServiceHoldsListParams) (*HoldList, error)
+	ServiceHoldsList(ctx context.Context, params ServiceHoldsListParams, options ...RequestOption) (*HoldList, error)
 	// ServiceHoldsSet invokes ServiceHolds_set operation.
 	//
 	// Set a hold under a key, or renew it by setting it again with a later expiry. Idempotent: setting the
@@ -48,13 +107,13 @@ type Invoker interface {
 	// change.
 	//
 	// PUT /workspaces/{workspaceId}/holds/{holdKey}
-	ServiceHoldsSet(ctx context.Context, request *HoldInput, params ServiceHoldsSetParams) (*HoldSetResult, error)
+	ServiceHoldsSet(ctx context.Context, request *HoldInput, params ServiceHoldsSetParams, options ...RequestOption) (*HoldSetResult, error)
 	// ServiceIdentityGet invokes ServiceIdentity_get operation.
 	//
 	// The calling credential's own name, scopes and expiry.
 	//
 	// GET /identity
-	ServiceIdentityGet(ctx context.Context) (*ServiceIdentityResource, error)
+	ServiceIdentityGet(ctx context.Context, options ...RequestOption) (*ServiceIdentityResource, error)
 	// ServiceTrackingHostFeedList invokes ServiceTrackingHostFeed_list operation.
 	//
 	// The changes of Tracking domain hosts since an opaque cursor, in the order they were made: a host
@@ -65,14 +124,14 @@ type Invoker interface {
 	// a cursor returns the same entries, so applying one twice must change nothing.
 	//
 	// GET /domains/changes
-	ServiceTrackingHostFeedList(ctx context.Context, params ServiceTrackingHostFeedListParams) (*ServiceTrackingHostFeedPage, error)
+	ServiceTrackingHostFeedList(ctx context.Context, params ServiceTrackingHostFeedListParams, options ...RequestOption) (*ServiceTrackingHostFeedPage, error)
 	// ServiceUsageList invokes ServiceUsage_list operation.
 	//
 	// The figures of every Workspace for a Usage period, by Workspace id: Live usage for the open period,
 	// Usage snapshots for a closed one. Never a recount on read.
 	//
 	// GET /usage
-	ServiceUsageList(ctx context.Context, params ServiceUsageListParams) (*ServiceUsageListOK, error)
+	ServiceUsageList(ctx context.Context, params ServiceUsageListParams, options ...RequestOption) (*ServiceUsageListOK, error)
 	// ServiceUserFeedList invokes ServiceUserFeed_list operation.
 	//
 	// The Users created or changed since an opaque cursor, each with their current consent to the
@@ -82,7 +141,7 @@ type Invoker interface {
 	// entries, and an empty cursor starts from the beginning.
 	//
 	// GET /users/changes
-	ServiceUserFeedList(ctx context.Context, params ServiceUserFeedListParams) (*ServiceUserFeedPage, error)
+	ServiceUserFeedList(ctx context.Context, params ServiceUserFeedListParams, options ...RequestOption) (*ServiceUserFeedPage, error)
 	// ServiceWorkspaceFeedList invokes ServiceWorkspaceFeed_list operation.
 	//
 	// The Workspaces created or changed since an opaque cursor, each with all of its owners, in a stable
@@ -91,7 +150,7 @@ type Invoker interface {
 	// same entries, and an empty cursor starts from the beginning.
 	//
 	// GET /workspaces/changes
-	ServiceWorkspaceFeedList(ctx context.Context, params ServiceWorkspaceFeedListParams) (*ServiceWorkspaceFeedPage, error)
+	ServiceWorkspaceFeedList(ctx context.Context, params ServiceWorkspaceFeedListParams, options ...RequestOption) (*ServiceWorkspaceFeedPage, error)
 	// ServiceWorkspaceUsageGet invokes ServiceWorkspaceUsage_get operation.
 	//
 	// The figures of one Workspace for a Usage period: Live usage (not final, with the in-flight sends as
@@ -99,7 +158,7 @@ type Invoker interface {
 	// read.
 	//
 	// GET /workspaces/{workspaceId}/usage
-	ServiceWorkspaceUsageGet(ctx context.Context, params ServiceWorkspaceUsageGetParams) (*WorkspaceUsageResource, error)
+	ServiceWorkspaceUsageGet(ctx context.Context, params ServiceWorkspaceUsageGetParams, options ...RequestOption) (*WorkspaceUsageResource, error)
 }
 
 // Client implements OAS client.
@@ -127,20 +186,22 @@ func NewClient(serverURL string, sec SecuritySource, opts ...ClientOption) (*Cli
 		baseClient: c,
 	}, nil
 }
-
-type serverURLKey struct{}
-
-// WithServerURL sets context key to override server URL.
-func WithServerURL(ctx context.Context, u *url.URL) context.Context {
-	return context.WithValue(ctx, serverURLKey{}, u)
+func (c *Client) onRequest(ctx context.Context, req *http.Request) error {
+	for _, fn := range c.cfg.RequestEditors {
+		if err := fn(ctx, req); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
-func (c *Client) requestURL(ctx context.Context) *url.URL {
-	u, ok := ctx.Value(serverURLKey{}).(*url.URL)
-	if !ok {
-		return c.serverURL
+func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
+	for _, fn := range c.cfg.ResponseEditors {
+		if err := fn(ctx, resp); err != nil {
+			return err
+		}
 	}
-	return u
+	return nil
 }
 
 // ServiceHoldsClear invokes ServiceHolds_clear operation.
@@ -148,12 +209,12 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 // Clear a hold by its key. Idempotent: clearing a missing hold succeeds with `changed` false.
 //
 // DELETE /workspaces/{workspaceId}/holds/{holdKey}
-func (c *Client) ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams) (*HoldClearResult, error) {
-	res, err := c.sendServiceHoldsClear(ctx, params)
+func (c *Client) ServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams, options ...RequestOption) (*HoldClearResult, error) {
+	res, err := c.sendServiceHoldsClear(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams) (res *HoldClearResult, err error) {
+func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsClearParams, requestOptions ...RequestOption) (res *HoldClearResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceHolds_clear"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -188,8 +249,18 @@ func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsC
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [4]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -200,7 +271,7 @@ func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsC
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -273,8 +344,16 @@ func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsC
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -286,6 +365,14 @@ func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsC
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceHoldsClearResponse(resp)
@@ -301,12 +388,12 @@ func (c *Client) sendServiceHoldsClear(ctx context.Context, params ServiceHoldsC
 // The Service holds of a Workspace that are active now; a lapsed one is not listed.
 //
 // GET /workspaces/{workspaceId}/holds
-func (c *Client) ServiceHoldsList(ctx context.Context, params ServiceHoldsListParams) (*HoldList, error) {
-	res, err := c.sendServiceHoldsList(ctx, params)
+func (c *Client) ServiceHoldsList(ctx context.Context, params ServiceHoldsListParams, options ...RequestOption) (*HoldList, error) {
+	res, err := c.sendServiceHoldsList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceHoldsList(ctx context.Context, params ServiceHoldsListParams) (res *HoldList, err error) {
+func (c *Client) sendServiceHoldsList(ctx context.Context, params ServiceHoldsListParams, requestOptions ...RequestOption) (res *HoldList, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceHolds_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -341,8 +428,18 @@ func (c *Client) sendServiceHoldsList(ctx context.Context, params ServiceHoldsLi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -353,7 +450,7 @@ func (c *Client) sendServiceHoldsList(ctx context.Context, params ServiceHoldsLi
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -408,8 +505,16 @@ func (c *Client) sendServiceHoldsList(ctx context.Context, params ServiceHoldsLi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -421,6 +526,14 @@ func (c *Client) sendServiceHoldsList(ctx context.Context, params ServiceHoldsLi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceHoldsListResponse(resp)
@@ -438,12 +551,12 @@ func (c *Client) sendServiceHoldsList(ctx context.Context, params ServiceHoldsLi
 // change.
 //
 // PUT /workspaces/{workspaceId}/holds/{holdKey}
-func (c *Client) ServiceHoldsSet(ctx context.Context, request *HoldInput, params ServiceHoldsSetParams) (*HoldSetResult, error) {
-	res, err := c.sendServiceHoldsSet(ctx, request, params)
+func (c *Client) ServiceHoldsSet(ctx context.Context, request *HoldInput, params ServiceHoldsSetParams, options ...RequestOption) (*HoldSetResult, error) {
+	res, err := c.sendServiceHoldsSet(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, params ServiceHoldsSetParams) (res *HoldSetResult, err error) {
+func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, params ServiceHoldsSetParams, requestOptions ...RequestOption) (res *HoldSetResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceHolds_set"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -478,8 +591,18 @@ func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, pa
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [4]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -490,7 +613,7 @@ func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, pa
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -566,8 +689,16 @@ func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, pa
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -579,6 +710,14 @@ func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, pa
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceHoldsSetResponse(resp)
@@ -594,12 +733,12 @@ func (c *Client) sendServiceHoldsSet(ctx context.Context, request *HoldInput, pa
 // The calling credential's own name, scopes and expiry.
 //
 // GET /identity
-func (c *Client) ServiceIdentityGet(ctx context.Context) (*ServiceIdentityResource, error) {
-	res, err := c.sendServiceIdentityGet(ctx)
+func (c *Client) ServiceIdentityGet(ctx context.Context, options ...RequestOption) (*ServiceIdentityResource, error) {
+	res, err := c.sendServiceIdentityGet(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceIdentityGet(ctx context.Context) (res *ServiceIdentityResource, err error) {
+func (c *Client) sendServiceIdentityGet(ctx context.Context, requestOptions ...RequestOption) (res *ServiceIdentityResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceIdentity_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -634,8 +773,18 @@ func (c *Client) sendServiceIdentityGet(ctx context.Context) (res *ServiceIdenti
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/identity"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -679,8 +828,16 @@ func (c *Client) sendServiceIdentityGet(ctx context.Context) (res *ServiceIdenti
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -692,6 +849,14 @@ func (c *Client) sendServiceIdentityGet(ctx context.Context) (res *ServiceIdenti
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceIdentityGetResponse(resp)
@@ -712,12 +877,12 @@ func (c *Client) sendServiceIdentityGet(ctx context.Context) (res *ServiceIdenti
 // a cursor returns the same entries, so applying one twice must change nothing.
 //
 // GET /domains/changes
-func (c *Client) ServiceTrackingHostFeedList(ctx context.Context, params ServiceTrackingHostFeedListParams) (*ServiceTrackingHostFeedPage, error) {
-	res, err := c.sendServiceTrackingHostFeedList(ctx, params)
+func (c *Client) ServiceTrackingHostFeedList(ctx context.Context, params ServiceTrackingHostFeedListParams, options ...RequestOption) (*ServiceTrackingHostFeedPage, error) {
+	res, err := c.sendServiceTrackingHostFeedList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceTrackingHostFeedList(ctx context.Context, params ServiceTrackingHostFeedListParams) (res *ServiceTrackingHostFeedPage, err error) {
+func (c *Client) sendServiceTrackingHostFeedList(ctx context.Context, params ServiceTrackingHostFeedListParams, requestOptions ...RequestOption) (res *ServiceTrackingHostFeedPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceTrackingHostFeed_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -752,8 +917,18 @@ func (c *Client) sendServiceTrackingHostFeedList(ctx context.Context, params Ser
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/domains/changes"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -835,8 +1010,16 @@ func (c *Client) sendServiceTrackingHostFeedList(ctx context.Context, params Ser
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -848,6 +1031,14 @@ func (c *Client) sendServiceTrackingHostFeedList(ctx context.Context, params Ser
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceTrackingHostFeedListResponse(resp)
@@ -864,12 +1055,12 @@ func (c *Client) sendServiceTrackingHostFeedList(ctx context.Context, params Ser
 // Usage snapshots for a closed one. Never a recount on read.
 //
 // GET /usage
-func (c *Client) ServiceUsageList(ctx context.Context, params ServiceUsageListParams) (*ServiceUsageListOK, error) {
-	res, err := c.sendServiceUsageList(ctx, params)
+func (c *Client) ServiceUsageList(ctx context.Context, params ServiceUsageListParams, options ...RequestOption) (*ServiceUsageListOK, error) {
+	res, err := c.sendServiceUsageList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceUsageList(ctx context.Context, params ServiceUsageListParams) (res *ServiceUsageListOK, err error) {
+func (c *Client) sendServiceUsageList(ctx context.Context, params ServiceUsageListParams, requestOptions ...RequestOption) (res *ServiceUsageListOK, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceUsage_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -904,8 +1095,18 @@ func (c *Client) sendServiceUsageList(ctx context.Context, params ServiceUsageLi
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/usage"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1004,8 +1205,16 @@ func (c *Client) sendServiceUsageList(ctx context.Context, params ServiceUsageLi
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1017,6 +1226,14 @@ func (c *Client) sendServiceUsageList(ctx context.Context, params ServiceUsageLi
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceUsageListResponse(resp)
@@ -1036,12 +1253,12 @@ func (c *Client) sendServiceUsageList(ctx context.Context, params ServiceUsageLi
 // entries, and an empty cursor starts from the beginning.
 //
 // GET /users/changes
-func (c *Client) ServiceUserFeedList(ctx context.Context, params ServiceUserFeedListParams) (*ServiceUserFeedPage, error) {
-	res, err := c.sendServiceUserFeedList(ctx, params)
+func (c *Client) ServiceUserFeedList(ctx context.Context, params ServiceUserFeedListParams, options ...RequestOption) (*ServiceUserFeedPage, error) {
+	res, err := c.sendServiceUserFeedList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceUserFeedList(ctx context.Context, params ServiceUserFeedListParams) (res *ServiceUserFeedPage, err error) {
+func (c *Client) sendServiceUserFeedList(ctx context.Context, params ServiceUserFeedListParams, requestOptions ...RequestOption) (res *ServiceUserFeedPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceUserFeed_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1076,8 +1293,18 @@ func (c *Client) sendServiceUserFeedList(ctx context.Context, params ServiceUser
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/users/changes"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1159,8 +1386,16 @@ func (c *Client) sendServiceUserFeedList(ctx context.Context, params ServiceUser
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1172,6 +1407,14 @@ func (c *Client) sendServiceUserFeedList(ctx context.Context, params ServiceUser
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceUserFeedListResponse(resp)
@@ -1190,12 +1433,12 @@ func (c *Client) sendServiceUserFeedList(ctx context.Context, params ServiceUser
 // same entries, and an empty cursor starts from the beginning.
 //
 // GET /workspaces/changes
-func (c *Client) ServiceWorkspaceFeedList(ctx context.Context, params ServiceWorkspaceFeedListParams) (*ServiceWorkspaceFeedPage, error) {
-	res, err := c.sendServiceWorkspaceFeedList(ctx, params)
+func (c *Client) ServiceWorkspaceFeedList(ctx context.Context, params ServiceWorkspaceFeedListParams, options ...RequestOption) (*ServiceWorkspaceFeedPage, error) {
+	res, err := c.sendServiceWorkspaceFeedList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceWorkspaceFeedList(ctx context.Context, params ServiceWorkspaceFeedListParams) (res *ServiceWorkspaceFeedPage, err error) {
+func (c *Client) sendServiceWorkspaceFeedList(ctx context.Context, params ServiceWorkspaceFeedListParams, requestOptions ...RequestOption) (res *ServiceWorkspaceFeedPage, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceWorkspaceFeed_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1230,8 +1473,18 @@ func (c *Client) sendServiceWorkspaceFeedList(ctx context.Context, params Servic
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [1]string
 	pathParts[0] = "/workspaces/changes"
 	uri.AddPathParts(u, pathParts[:]...)
@@ -1313,8 +1566,16 @@ func (c *Client) sendServiceWorkspaceFeedList(ctx context.Context, params Servic
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1326,6 +1587,14 @@ func (c *Client) sendServiceWorkspaceFeedList(ctx context.Context, params Servic
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceWorkspaceFeedListResponse(resp)
@@ -1343,12 +1612,12 @@ func (c *Client) sendServiceWorkspaceFeedList(ctx context.Context, params Servic
 // read.
 //
 // GET /workspaces/{workspaceId}/usage
-func (c *Client) ServiceWorkspaceUsageGet(ctx context.Context, params ServiceWorkspaceUsageGetParams) (*WorkspaceUsageResource, error) {
-	res, err := c.sendServiceWorkspaceUsageGet(ctx, params)
+func (c *Client) ServiceWorkspaceUsageGet(ctx context.Context, params ServiceWorkspaceUsageGetParams, options ...RequestOption) (*WorkspaceUsageResource, error) {
+	res, err := c.sendServiceWorkspaceUsageGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendServiceWorkspaceUsageGet(ctx context.Context, params ServiceWorkspaceUsageGetParams) (res *WorkspaceUsageResource, err error) {
+func (c *Client) sendServiceWorkspaceUsageGet(ctx context.Context, params ServiceWorkspaceUsageGetParams, requestOptions ...RequestOption) (res *WorkspaceUsageResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("ServiceWorkspaceUsage_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -1383,8 +1652,18 @@ func (c *Client) sendServiceWorkspaceUsageGet(ctx context.Context, params Servic
 		span.End()
 	}()
 
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
 	stage = "BuildURL"
-	u := uri.Clone(c.requestURL(ctx))
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
 	var pathParts [3]string
 	pathParts[0] = "/workspaces/"
 	{
@@ -1395,7 +1674,7 @@ func (c *Client) sendServiceWorkspaceUsageGet(ctx context.Context, params Servic
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.WorkspaceId); true {
+			if unwrapped := string(params.WorkspaceID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -1471,8 +1750,16 @@ func (c *Client) sendServiceWorkspaceUsageGet(ctx context.Context, params Servic
 		}
 	}
 
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
 	stage = "SendRequest"
-	resp, err := c.cfg.Client.Do(r)
+	resp, err := reqCfg.Client.Do(r)
 	if err != nil {
 		return res, errors.Wrap(err, "do request")
 	}
@@ -1484,6 +1771,14 @@ func (c *Client) sendServiceWorkspaceUsageGet(ctx context.Context, params Servic
 		_, _ = io.Copy(io.Discard, body)
 		_ = body.Close()
 	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
 
 	stage = "DecodeResponse"
 	result, err := decodeServiceWorkspaceUsageGetResponse(resp)

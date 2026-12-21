@@ -17,7 +17,7 @@ import (
 
 // vantageConsentParams names a Contact of Vantage for the consent read.
 func vantageConsentParams(contactID int64) siteapi.SiteContactConsentsGetParams {
-	return siteapi.SiteContactConsentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VantageID), ContactId: testhelper.EID[siteapi.EntityId](contactID)}
+	return siteapi.SiteContactConsentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VantageID), ContactID: testhelper.EID[siteapi.EntityID](contactID)}
 }
 
 // siteChannelOf is one Channel's entry in a Contact's consent read, as the Contact's page reads it.
@@ -83,12 +83,12 @@ func TestThePageReadsASuppressionAndEachOptOutWithItsMessage(t *testing.T) {
 	}), suppressed.Suppression)
 	assert.Equal(t, []siteapi.StandingOptOut{{
 		SendingSource: siteapi.SendingSource{
-			Kind: siteapi.SendingSourceKindAutomation, AutomationId: siteapi.NewOptEntityId(testhelper.EID[siteapi.EntityId](fixtures.AutomationVantageWelcomeID)),
+			Kind: siteapi.SendingSourceKindAutomation, AutomationID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AutomationVantageWelcomeID)),
 		},
 		OptedOutAt: at,
 		Via:        siteapi.NewNilOptOutVia(siteapi.OptOutViaLink),
 		Message: siteapi.NewNilOptOutMessage(siteapi.OptOutMessage{
-			BroadcastId: siteapi.NilEntityId{Null: true}, AutomationId: siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](fixtures.AutomationVantageWelcomeID)),
+			BroadcastID: siteapi.NilEntityID{Null: true}, AutomationID: siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.AutomationVantageWelcomeID)),
 		}),
 	}}, automation.OptOuts)
 	assert.Equal(t, []siteapi.StandingOptOut{{
@@ -112,7 +112,7 @@ func TestTheConsentReadNamesItsAutomationsAndTheOptOutThatStopsTheChannel(t *tes
 	automationEmail, ok := lo.Find(automation.Channels, func(e siteapi.ChannelConsent) bool { return e.Channel == siteapi.ChannelStateChannelEmail })
 	require.True(t, ok)
 
-	assert.Equal(t, []siteapi.ConsentAutomation{{ID: testhelper.EID[siteapi.EntityId](fixtures.AutomationVantageWelcomeID), Name: fixtures.AutomationVantageWelcomeName}}, automation.Automations)
+	assert.Equal(t, []siteapi.ConsentAutomation{{ID: testhelper.EID[siteapi.EntityID](fixtures.AutomationVantageWelcomeID), Name: fixtures.AutomationVantageWelcomeName}}, automation.Automations)
 	assert.Empty(t, automation.Broadcasts)
 	assert.True(t, automationEmail.OptedOutBy.Null, "an Automation's opt-out leaves the Channel open")
 	assert.Equal(t, siteapi.NewNilStandingOptOut(broadcasts.OptOuts[0]), broadcasts.OptedOutBy)

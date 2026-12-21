@@ -18,7 +18,7 @@ func TestSiteAutomationKeepsASetFieldAndANotifyStepAndRefusesAFieldOfNoCatalogue
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	setField := func(key string) siteapi.SetFieldStepInput {
 		return siteapi.SetFieldStepInput{
 			Type: siteapi.SetFieldStepInputTypeSetField, Field: key,
@@ -27,21 +27,21 @@ func TestSiteAutomationKeepsASetFieldAndANotifyStepAndRefusesAFieldOfNoCatalogue
 	}
 	notify := siteapi.NotifyStepInput{
 		Type:          siteapi.NotifyStepInputTypeNotify,
-		MembershipIds: []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.AcmeOwnerMembershipID)},
+		MembershipIds: []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeOwnerMembershipID)},
 		Text:          "A lead asked for a demo",
 	}
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Writes and tells", Trigger: testhelper.SiteTrigger("demo.requested"),
 		Steps: testhelper.SitePathEdit(setField(fixtures.CustomFieldAcmePlanKey), notify),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 	_, refused := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Writes nothing", Trigger: testhelper.SiteTrigger("demo.requested"),
 		Steps: testhelper.SitePathEdit(setField("no_such_field")),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 
 	steps := got.Draft.Value.Steps.Steps
 	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.SetFieldStepAutomationStepSum, siteapi.NotifyStepAutomationStepSum}, stepTypes(steps))
@@ -56,26 +56,26 @@ func TestSiteAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	call := siteapi.HttpStepInput{Name: "shop", Body: `{}`, URL: siteapi.NewOptString("https://example.com/coupon")}
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	call := siteapi.HTTPStepInput{Name: "shop", Body: `{}`, URL: siteapi.NewOptString("https://example.com/coupon")}
 	setField := siteapi.SetFieldStepInput{
 		Type: siteapi.SetFieldStepInputTypeSetField, Field: fixtures.CustomFieldAcmePlanKey,
 		Value: siteapi.SetFieldStepValueInput{OneOf: siteapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(siteapi.SetFieldStepPropertyInput{
 			Kind: siteapi.SetFieldStepPropertyInputKindProperty, Key: "coupon",
-			Subject: siteapi.StepPropertySourceInput{OneOf: siteapi.NewHttpSourceInputStepPropertySourceInputSum(siteapi.HttpSourceInput{Kind: siteapi.HttpSourceInputKindHTTP, Name: "shop"})},
+			Subject: siteapi.StepPropertySourceInput{OneOf: siteapi.NewHTTPSourceInputStepPropertySourceInputSum(siteapi.HTTPSourceInput{Kind: siteapi.HTTPSourceInputKindHTTP, Name: "shop"})},
 		})},
 	}
 	body := func(steps ...any) *siteapi.CreateAutomationInput {
 		return &siteapi.CreateAutomationInput{Name: "Coupon", Trigger: testhelper.SiteTrigger("demo.requested"), Steps: testhelper.SitePathEdit(steps...)}
 	}
 
-	created, err := c.SiteAutomationsCreate(ctx, body(call, setField), siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	created, err := c.SiteAutomationsCreate(ctx, body(call, setField), siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
-	_, refused := c.SiteAutomationsCreate(ctx, body(setField, call), siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	_, refused := c.SiteAutomationsCreate(ctx, body(setField, call), siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 
 	subject := created.Draft.Value.Steps.Steps[1].OneOf.SetFieldStep.Value.OneOf.SetFieldStepProperty.Subject.OneOf
-	assert.Equal(t, siteapi.HttpSourceStepPropertySourceSum, subject.Type)
-	assert.Equal(t, siteapi.StepName("shop"), subject.HttpSource.Name)
+	assert.Equal(t, siteapi.HTTPSourceStepPropertySourceSum, subject.Type)
+	assert.Equal(t, siteapi.StepName("shop"), subject.HTTPSource.Name)
 	testhelper.SiteRefusal(t, refused, http.StatusBadRequest)
 }
 
@@ -85,7 +85,7 @@ func TestSiteAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingNoWai
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	wait := testhelper.SiteWaitForEvent(t, `{"type":"wait_for_event","name":"purchase","timeoutSeconds":3600,
 		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
 	setField := func(name string) siteapi.SetFieldStepInput {
@@ -102,14 +102,14 @@ func TestSiteAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingNoWai
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Copies the purchase", Trigger: testhelper.SiteTrigger("demo.requested"),
 		Steps: testhelper.SitePathEdit(wait, setField("purchase")),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
-	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	got, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 	_, refused := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Names no wait", Trigger: testhelper.SiteTrigger("demo.requested"),
 		Steps: testhelper.SitePathEdit(wait, setField("refund")),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 
 	subject := got.Draft.Value.Steps.Steps[1].OneOf.SetFieldStep.Value.OneOf.SetFieldStepProperty.Subject.OneOf
 	assert.Equal(t, siteapi.AwaitedSourceStepPropertySourceSum, subject.Type)

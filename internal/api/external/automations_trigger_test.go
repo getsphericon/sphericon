@@ -70,9 +70,9 @@ func TestExternalTriggerRefusesWhatItDoesNotHoldByItsPath(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				tc.edit(body["trigger"].(map[string]any))
-			}))
+			})))
 
 			_, err := edited.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{Name: "Misplaced", Trigger: testhelper.ExternalTrigger("order.completed")}, externalapi.AutomationsCreateParams{})
 

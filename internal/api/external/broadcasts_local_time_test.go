@@ -30,7 +30,7 @@ func scheduleLocalTime(t *testing.T, env *testhelper.TestEnv, c *externalapi.Cli
 	t.Helper()
 	// test writes: the schedule is the operation under test: every caller asserts its answer, its refusal or what the plan queues
 	return c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalLocalTime(date, timeOfDay)},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastId: draftBroadcast})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastID: draftBroadcast})
 }
 
 // A Local-time schedule reads back as the union with its span: from the time in UTC+14, the first
@@ -43,7 +43,7 @@ func TestExternalScheduleByALocalTimeReadsBackItsSpan(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastSendStateScheduled, scheduled.Response.SendState)
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: draftBroadcast})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)
 	schedule, ok := read.Schedule.Get()
 	require.True(t, ok)
@@ -80,7 +80,7 @@ func TestExternalScheduleByALocalTimeThatHasPassedIsRefused(t *testing.T) {
 	problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodeLocalTimePassed, problem.Code)
 	assert.Contains(t, problem.Detail.Value, "2026-11-11", "the earliest date 10:00 can still take")
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: draftBroadcast})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastSendStateDraft, read.SendState)
 	_, scheduled := read.Schedule.Get()
@@ -108,7 +108,7 @@ func TestExternalReportOfABroadcastUnderALocalTimeGivesItsSpread(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.BcZonedReaderPrefix, fixtures.BcZonedReaderSecret))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastBcZonedBacklogID)})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastBcZonedBacklogID)})
 
 	require.NoError(t, err)
 	first, ok := report.FirstDueAt.Get()
@@ -128,7 +128,7 @@ func TestExternalUnscheduleOfALocalTimeAndAScheduleAsAMomentAfterIt(t *testing.T
 	_, err := scheduleLocalTime(t, env, c, time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), "10:00")
 	require.NoError(t, err)
 
-	unscheduled, err := c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastId: draftBroadcast})
+	unscheduled, err := c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastID: draftBroadcast})
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastSendStateDraft, unscheduled.Response.SendState)
@@ -136,9 +136,9 @@ func TestExternalUnscheduleOfALocalTimeAndAScheduleAsAMomentAfterIt(t *testing.T
 	assert.False(t, scheduled, "the schedule is cleared")
 	at := localTimeNow.Add(48 * time.Hour)
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(at)},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastId: draftBroadcast})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastID: draftBroadcast})
 	require.NoError(t, err)
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: draftBroadcast})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)
 	schedule, ok := read.Schedule.Get()
 	require.True(t, ok)

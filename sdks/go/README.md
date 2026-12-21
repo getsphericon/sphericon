@@ -34,5 +34,8 @@ every method and type, with its doc comment, is in the module's reference on
 [pkg.go.dev](https://pkg.go.dev/github.com/getsphericon/sphericon/sdks/go/generated).
 
 Every request carries `Sphericon-Version`, the API version the client was generated against, so an
-instance that upgrades does not change what your server is answered. The client sends it through
-`http.DefaultClient`, or through the client `sphericon.WithHTTPClient` gives, which it wraps.
+instance that upgrades does not change what your server is answered. `NewClient` takes the options
+of the generated client after the token: `generated.WithClient` sends the requests through an HTTP
+client of your own (`http.DefaultClient` otherwise), `generated.WithRequestEditor` edits each
+request before it is sent, and the header is set after every editor of yours. A request is checked
+against the contract before it is sent, so a value the API would refuse fails without a round trip.

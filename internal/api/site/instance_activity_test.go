@@ -42,14 +42,14 @@ func activityStaff(t *testing.T, env *testhelper.TestEnv) *staffapi.Client {
 
 // requireInternalContact asserts that the Event's Contact is the Internal Contact of a User, which has
 // no subject id and no email, in the Workspace, and returns its id.
-func requireInternalContact(t *testing.T, reader *siteapi.Client, workspaceID int64, recorded *siteapi.SiteEventResource) siteapi.EntityId {
+func requireInternalContact(t *testing.T, reader *siteapi.Client, workspaceID int64, recorded *siteapi.SiteEventResource) siteapi.EntityID {
 	t.Helper()
-	assert.Empty(t, recorded.SubjectId, "the Internal Contact has no subject id")
-	id, linked := recorded.ContactId.Get()
+	assert.Empty(t, recorded.SubjectID, "the Internal Contact has no subject id")
+	id, linked := recorded.ContactID.Get()
 	require.True(t, linked)
-	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ContactId: id})
+	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: id})
 	require.NoError(t, err)
-	assert.Empty(t, projected.SubjectId.Or(""))
+	assert.Empty(t, projected.SubjectID.Or(""))
 	assert.Empty(t, projected.Email)
 	return id
 }
@@ -160,8 +160,8 @@ func TestInstanceActivityRecordsEmailProofAndWorkspaceCreation(t *testing.T) {
 	first := firstWorkspaceID(t, env, address)
 	proof := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, proofAction)
 	assert.True(t, clock.Now().Equal(time.Time(proof.OccurredAt)))
-	assert.Empty(t, proof.SubjectId)
-	assert.Equal(t, start.ContactId, proof.ContactId)
+	assert.Empty(t, proof.SubjectID)
+	assert.Equal(t, start.ContactID, proof.ContactID)
 	assert.True(t, proof.Email.IsNull())
 
 	const changedAddress = "new-address@example.com"
@@ -177,8 +177,8 @@ func TestInstanceActivityRecordsEmailProofAndWorkspaceCreation(t *testing.T) {
 	sources := make([]string, 0, len(workspaces))
 	for i := range workspaces {
 		recorded := &workspaces[i]
-		assert.Empty(t, recorded.SubjectId)
-		assert.Equal(t, start.ContactId, recorded.ContactId)
+		assert.Empty(t, recorded.SubjectID)
+		assert.Equal(t, start.ContactID, recorded.ContactID)
 		assert.True(t, recorded.Email.IsNull())
 		assert.WithinDuration(t, time.Now(), time.Time(recorded.OccurredAt), time.Minute)
 		sources = append(sources, activitySourceWorkspace(t, recorded))
@@ -230,8 +230,8 @@ func TestAFailingInstanceActivityJobDoesNotUndoVerificationAndIsRetried(t *testi
 	env.RetryJobs(t, jobs.InstanceActivityEventArgs{})
 	proof := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, proofAction)
 	workspace := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, "instance_activity.workspace_created")
-	assert.Equal(t, start.ContactId, proof.ContactId)
-	assert.Equal(t, start.ContactId, workspace.ContactId)
+	assert.Equal(t, start.ContactID, proof.ContactID)
+	assert.Equal(t, start.ContactID, workspace.ContactID)
 }
 
 func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
@@ -256,9 +256,9 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	first := firstWorkspaceID(t, env, address)
 	proof := soleActivityEvent(t, env, globex, fixtures.GlobexID, proofAction)
 	created := soleActivityEvent(t, env, globex, fixtures.GlobexID, workspaceAction)
-	assert.Empty(t, proof.SubjectId)
-	assert.Equal(t, proof.ContactId, created.ContactId)
-	assert.NotEqual(t, start.ContactId, created.ContactId)
+	assert.Empty(t, proof.SubjectID)
+	assert.Equal(t, proof.ContactID, created.ContactID)
+	assert.NotEqual(t, start.ContactID, created.ContactID)
 
 	owner := env.SiteActor(t, address)
 	deleteWorkspace(t, owner, testhelper.Key(first))
@@ -271,7 +271,7 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	assertActivityErased(t, env, globex, fixtures.GlobexID, &proof)
 	assertActivityErased(t, env, globex, fixtures.GlobexID, &created)
 	ordinary, err := fixtureDestination.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactActivityOrdinaryID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactActivityOrdinaryID),
 	})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactActivityOrdinaryEmail, ordinary.Email)
@@ -285,8 +285,8 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 	require.Len(t, after, 1)
 	for i := range after {
 		recorded := &after[i]
-		assert.Empty(t, recorded.SubjectId)
-		assert.True(t, recorded.ContactId.IsNull())
+		assert.Empty(t, recorded.SubjectID)
+		assert.True(t, recorded.ContactID.IsNull())
 		source := activitySourceWorkspace(t, recorded)
 		assert.Equal(t, string(first), source)
 	}
@@ -334,16 +334,16 @@ func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
 
 			token := signUpLink(t, env, "Instance User", address)
 			alias := strconv.FormatInt(userByEmail(t, env, address).ID, 10)
-			upsert := func() externalapi.EntityId {
+			upsert := func() externalapi.EntityID {
 				// test writes: the batch upsert under the User's alias, before or after the projection, reaches the same ordinary Contact, which outlives the User's deletion
 				result, err := external.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 					Contacts: []externalapi.UpsertContactInput{{
-						SubjectId: externalapi.NewOptNilString(alias),
+						SubjectID: externalapi.NewOptNilString(alias),
 						Email:     externalapi.NewOptNilEmailAddress(ordinaryAddress),
 					}},
 				}, externalapi.ContactsBatchUpsertParams{})
 				require.NoError(t, err)
-				id, ok := result.Results[0].ContactId.Get()
+				id, ok := result.Results[0].ContactID.Get()
 				require.True(t, ok, "ordinary Contact upsert succeeded")
 				return id
 			}
@@ -356,21 +356,21 @@ func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
 
 			upserted := upsert()
 			assert.Equal(t, ordinary, upserted)
-			assert.NotEqual(t, id, siteapi.EntityId(upserted))
+			assert.NotEqual(t, id, siteapi.EntityID(upserted))
 			deleteActivityUser(t, env, address)
 			assertActivityErased(t, env, destination, fixtures.ActivityDestinationID, &proof)
 
 			preserved, err := destination.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-				WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ContactId: siteapi.EntityId(upserted),
+				WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID), ContactID: siteapi.EntityID(upserted),
 			})
 			require.NoError(t, err)
 			assert.Equal(t, ordinaryAddress, preserved.Email)
-			assert.Equal(t, alias, preserved.SubjectId.Or(""))
+			assert.Equal(t, alias, preserved.SubjectID.Or(""))
 		})
 	}
 }
 
-func createContactsInOrder(ordinaryFirst bool, upsert func() externalapi.EntityId, project func() siteapi.SiteEventResource) (externalapi.EntityId, siteapi.SiteEventResource) {
+func createContactsInOrder(ordinaryFirst bool, upsert func() externalapi.EntityID, project func() siteapi.SiteEventResource) (externalapi.EntityID, siteapi.SiteEventResource) {
 	if ordinaryFirst {
 		ordinary := upsert()
 		return ordinary, project()
@@ -387,7 +387,7 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 	token := signUpLink(t, env, "Instance User", address)
 	verify(t, env, token, formPassword)
 	proof := soleActivityEvent(t, env, destination, fixtures.ActivityDestinationID, "instance_activity.email_confirmed")
-	id, linked := proof.ContactId.Get()
+	id, linked := proof.ContactID.Get()
 	require.True(t, linked)
 
 	const fieldAction = "contact.field_changed"
@@ -395,11 +395,11 @@ func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
 	// test writes: the Contact update puts an ordinary contact.field_changed Event on the Internal Contact this very sign-up projects; no fixture row can name a Contact the test itself creates, and the erasure of that Event with the User is what is asserted
 	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ActivityDestinationID, apitokens.ScopeContactsWrite)).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 
-		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"private value"`)}),
-	}, externalapi.ContactsUpdateParams{ContactId: externalapi.EntityId(id), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(id)))})
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"private value"`)}),
+	}, externalapi.ContactsUpdateParams{ContactID: externalapi.EntityID(id), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(id)))})
 	require.NoError(t, err)
 	recorded, err := destination.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), Action: siteapi.NewOptString(fieldAction), ContactId: siteapi.NewOptEntityId(id),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID), Action: siteapi.NewOptString(fieldAction), ContactID: siteapi.NewOptEntityID(id),
 	})
 	require.NoError(t, err)
 	require.NotEmpty(t, recorded.Items)
@@ -424,10 +424,10 @@ func deleteActivityUser(t *testing.T, env *testhelper.TestEnv, address string) {
 // with it (ADR 0231): the Instance's record of a User is erased as any Contact is.
 func assertActivityErased(t *testing.T, env *testhelper.TestEnv, reader *siteapi.Client, workspaceID int64, before *siteapi.SiteEventResource) {
 	t.Helper()
-	id, linked := before.ContactId.Get()
+	id, linked := before.ContactID.Get()
 	require.True(t, linked)
 	_, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID), ContactId: id,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: id,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	left := env.ActivityEvents(t, reader, workspaceID, before.Action)
@@ -441,10 +441,10 @@ func TestContactErasureDeletesTheInstanceActivityFacts(t *testing.T) {
 	_, err := reader.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Tracked Workspace"})
 	require.NoError(t, err)
 	created := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, "instance_activity.workspace_created")
-	id, linked := created.ContactId.Get()
+	id, linked := created.ContactID.Get()
 	require.True(t, linked)
 
-	err = reader.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.ActivityDestinationID), ContactId: id})
+	err = reader.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID), ContactID: id})
 	require.NoError(t, err)
 	assertActivityErased(t, env, reader, fixtures.ActivityDestinationID, &created)
 }

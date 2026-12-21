@@ -23,7 +23,7 @@ func TestATagThePinnedVersionOfASegmentTriggerNamesIsRefusedNamingTheAutomation(
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	conditionOf := func(tag string) *siteapi.SegmentConditionInput {
 		cond := testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			fmt.Sprintf(`{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":%q,"operator":"has"}]}`, tag))
@@ -31,22 +31,22 @@ func TestATagThePinnedVersionOfASegmentTriggerNamesIsRefusedNamingTheAutomation(
 	}
 	// test writes: the Segment is what the Trigger observes
 	source, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Pinned audience", Condition: *conditionOf("pinned-before")},
-		siteapi.SiteSegmentsCreateParams{WorkspaceId: ws})
+		siteapi.SiteSegmentsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	// test writes: the Automation pinning its latest version
 	draft, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Pinned follow-up",
 		Trigger: testhelper.ConditionInput[siteapi.AutomationTriggerInput](t,
 			fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, source.ID)),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: ws})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 	// test writes: publishing is what pins a version
 	_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision},
-		siteapi.SiteAutomationsPublishParams{WorkspaceId: ws, AutomationId: draft.ID})
+		siteapi.SiteAutomationsPublishParams{WorkspaceID: ws, AutomationID: draft.ID})
 	require.NoError(t, err)
 	// test writes: saving version 2 moves the Segment past the pin
 	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(*conditionOf("pinned-after"))},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: ws, SegmentId: source.ID})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceID: ws, SegmentID: source.ID})
 	require.NoError(t, err)
 
 	check := func(tag string) error {

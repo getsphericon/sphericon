@@ -20,7 +20,7 @@ func TestSiteCatalogServesAMadeUpSendingProviderFromItsManifest(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 	})
 	require.NoError(t, err)
 	require.Equal(t, []string{testhelper.FixtureSendingProviderID}, providerCatalogIDs(catalog))
@@ -32,7 +32,7 @@ func TestSiteCatalogServesAMadeUpSendingProviderFromItsManifest(t *testing.T) {
 	assert.False(t, entry.BuiltIn)
 	assert.Equal(t, siteapi.ProviderSetupKindAccountSchema, entry.SetupKind)
 	assert.Contains(t, entry.AccountSchema, `"apiKey"`)
-	assert.ElementsMatch(t, []string{string(siteapi.ProviderCapabilityEmailSend), string(siteapi.ProviderCapabilitySmsSend), string(siteapi.ProviderCapabilityTelegramBot)}, lo.Keys(entry.UseSchemas))
+	assert.ElementsMatch(t, []string{string(siteapi.ProviderCapabilityEmailSend), string(siteapi.ProviderCapabilitySMSSend), string(siteapi.ProviderCapabilityTelegramBot)}, lo.Keys(entry.UseSchemas))
 	assert.Contains(t, entry.UseSchemas["emailSend"], `"x-identity":["from"]`)
 	assert.Contains(t, entry.UseSchemas["telegramBot"], `"chat"`)
 	assert.Equal(t, []string{"fixture-hook"}, lo.Map(entry.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name }))
@@ -53,11 +53,11 @@ func TestSiteCatalogSetupStepsComeFromChannelsCapabilitiesAndInboundAdapters(t *
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{withAdapter, withoutAdapter, telegramOnly})))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 	})
 	require.NoError(t, err)
 	steps := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, []siteapi.ProviderSetupStep) {
-		return entry.ProviderId, entry.SetupSteps
+		return entry.ProviderID, entry.SetupSteps
 	})
 
 	assert.Equal(t, []siteapi.ProviderSetupStep{
@@ -68,6 +68,6 @@ func TestSiteCatalogSetupStepsComeFromChannelsCapabilitiesAndInboundAdapters(t *
 	}, steps["fixture-quiet"], "without an Inbound adapter there is no delivery notifications step")
 	assert.Empty(t, steps["fixture-bot"], "a Provider that sends no email has no email steps")
 	for _, entry := range catalog {
-		assert.Equal(t, siteapi.ProviderSetupAccountSchema, entry.Setup, "setup names no Provider: %s", entry.ProviderId)
+		assert.Equal(t, siteapi.ProviderSetupAccountSchema, entry.Setup, "setup names no Provider: %s", entry.ProviderID)
 	}
 }

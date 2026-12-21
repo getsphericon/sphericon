@@ -37,7 +37,7 @@ func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSe
 
 func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsGetParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.SegmentId)
+	id := resources.EntityKey(params.SegmentID)
 	s, err := h.Segments.Get(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -47,7 +47,7 @@ func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsG
 
 func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSegmentInput, params externalapi.SegmentsUpdateParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.SegmentId)
+	id := resources.EntityKey(params.SegmentID)
 	in, err := inputs.SegmentUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
@@ -62,7 +62,7 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 // SegmentsArchive archives a segment (ADR 0049); a draft Broadcast refuses it with 409.
 func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.SegmentsArchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.SegmentId)
+	id := resources.EntityKey(params.SegmentID)
 	s, err := h.Segments.Archive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -73,7 +73,7 @@ func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.Segme
 // SegmentsUnarchive restores an archived segment to the list.
 func (h *Handlers) SegmentsUnarchive(ctx context.Context, params externalapi.SegmentsUnarchiveParams) (*externalapi.SegmentsGetOKHeaders, error) {
 	ws := auth.TokenScoped(ctx)
-	id := resources.EntityKey(params.SegmentId)
+	id := resources.EntityKey(params.SegmentID)
 	s, err := h.Segments.Unarchive(ctx, ws, id)
 	if err != nil {
 		return nil, err
@@ -99,7 +99,7 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 
 // SegmentVersionsList lists a Segment's versions, newest first, by cursor (ADR 0316).
 func (h *Handlers) SegmentVersionsList(ctx context.Context, params externalapi.SegmentVersionsListParams) (*externalapi.SegmentVersionList, error) {
-	page, err := h.Segments.VersionsPage(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentId), pagination.NewestParamsOf(params.Cursor, params.Limit))
+	page, err := h.Segments.VersionsPage(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentID), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -108,7 +108,7 @@ func (h *Handlers) SegmentVersionsList(ctx context.Context, params externalapi.S
 
 // SegmentVersionsGet reads one version of a Segment by its number.
 func (h *Handlers) SegmentVersionsGet(ctx context.Context, params externalapi.SegmentVersionsGetParams) (*externalapi.SegmentVersionResource, error) {
-	v, err := h.Segments.Version(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentId), int64(params.Number))
+	v, err := h.Segments.Version(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentID), int64(params.Number))
 	if err != nil {
 		return nil, err
 	}
@@ -121,7 +121,7 @@ func (h *Handlers) SegmentVersionsGet(ctx context.Context, params externalapi.Se
 
 // SegmentUsesList lists where a Segment is used: its armed uses with the version each pinned (ADR 0316).
 func (h *Handlers) SegmentUsesList(ctx context.Context, params externalapi.SegmentUsesListParams) (*externalapi.SegmentUseList, error) {
-	uses, err := h.SegmentUses.Run(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentId))
+	uses, err := h.SegmentUses.Run(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.SegmentID))
 	if err != nil {
 		return nil, err
 	}

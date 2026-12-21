@@ -14,7 +14,6 @@ import (
 	"regexp"
 	"testing"
 
-	ht "github.com/ogen-go/ogen/http"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -33,38 +32,23 @@ import (
 // uploadImage uploads file to Acme's image library.
 func uploadImage(t *testing.T, client *siteapi.Client, file []byte) (*siteapi.SiteImage, error) {
 	t.Helper()
-	return uploadImageTo(t, client, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), file)
+	return uploadImageTo(t, client, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), file)
 }
 
 // uploadImageTo uploads file to the image library of the Workspace ws.
-func uploadImageTo(t *testing.T, client *siteapi.Client, ws siteapi.EntityId, file []byte) (*siteapi.SiteImage, error) {
+func uploadImageTo(t *testing.T, client *siteapi.Client, ws siteapi.EntityID, file []byte) (*siteapi.SiteImage, error) {
 	t.Helper()
 	// test writes: the image upload is the operation under test: every caller asserts the address it serves or its refusal
 	return client.SiteImagesUpload(t.Context(),
 		siteapi.SiteImagesUploadReq{Data: bytes.NewReader(file)},
-		siteapi.SiteImagesUploadParams{WorkspaceId: ws})
-}
-
-// onTheWire is a transport that hands the server a request as the network does: with the length
-// of its body, which the in-memory transport leaves at zero, so every layer that reads a body by
-// its length reads the picture.
-type onTheWire struct{ inner ht.Client }
-
-func (w onTheWire) Do(r *http.Request) (*http.Response, error) {
-	body, err := io.ReadAll(r.Body)
-	if err != nil {
-		return nil, err
-	}
-	r.Body = io.NopCloser(bytes.NewReader(body))
-	r.ContentLength = int64(len(body))
-	return w.inner.Do(r)
+		siteapi.SiteImagesUploadParams{WorkspaceID: ws})
 }
 
 // uploader is a client of the Member with email whose requests reach the server as over
-// the network.
+// the network: with the length of their body, which the in-memory transport leaves at zero.
 func uploader(t *testing.T, env *testhelper.TestEnv, email string) *siteapi.Client {
 	t.Helper()
-	return env.SiteActorVia(t, email, func(inner ht.Client) ht.Client { return onTheWire{inner} })
+	return env.SiteActorVia(t, email, siteapi.WithRequestEditor(testhelper.BufferedBody()))
 }
 
 // fetched is the image route's answer: its status, headers and body.
@@ -251,7 +235,7 @@ func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 
 	_, err := uploadImage(t, owner, pngFile(t, 2, 2))
 	stored := acmeImages(t, env)
-	view := workspaceOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	view := workspaceOf(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.ProblemCodeImageStorageNotConfigured, refused.Code)
@@ -263,7 +247,7 @@ func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
 func TestUploadIsAvailableWithStorage(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	view := workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	view := workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 
 	assert.True(t, view.ImageUploadAvailable)
 }
@@ -281,10 +265,10 @@ func TestAnImageKeepsItsUploader(t *testing.T) {
 }
 
 // listImages is a page of workspaceID's image library, pageSize Images long.
-func listImages(t *testing.T, client *siteapi.Client, workspaceID siteapi.EntityId, page, pageSize int32) (*siteapi.SiteImagesListOK, error) {
+func listImages(t *testing.T, client *siteapi.Client, workspaceID siteapi.EntityID, page, pageSize int32) (*siteapi.SiteImagesListOK, error) {
 	t.Helper()
 	return client.SiteImagesList(t.Context(), siteapi.SiteImagesListParams{
-		WorkspaceId: workspaceID, Page: siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(pageSize),
+		WorkspaceID: workspaceID, Page: siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(pageSize),
 	})
 }
 
@@ -300,14 +284,14 @@ func TestTheLibraryListsTheWorkspacesPicturesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := uploader(t, env, fixtures.SqOwnerEmail)
 
-	sq := testhelper.EID[siteapi.EntityId](fixtures.SqListsID)
+	sq := testhelper.EID[siteapi.EntityID](fixtures.SqListsID)
 	whole, err := listImages(t, owner, sq, 1, 100)
 	require.NoError(t, err)
 	newest, err := listImages(t, owner, sq, 1, 2)
 	require.NoError(t, err)
 	next, err := listImages(t, owner, sq, 2, 2)
 	require.NoError(t, err)
-	globex, err := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.GlobexID), 1, 100)
+	globex, err := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityID](fixtures.GlobexID), 1, 100)
 	require.NoError(t, err)
 
 	named := []string{fixtures.ImageSqListsFirstURL, fixtures.ImageSqListsSecondURL, fixtures.ImageSqListsThirdURL, fixtures.ImageSqListsFourthURL}
@@ -328,10 +312,10 @@ func TestTheLibraryListsTheWorkspacesPicturesNewestFirst(t *testing.T) {
 func TestOnlyAMemberListsTheLibrary(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, member := listImages(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 25)
-	_, outsider := listImages(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 25)
-	_, otherWorkspace := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 25)
-	_, anonymous := listImages(t, env.SiteAnonymous(t), testhelper.EID[siteapi.EntityId](fixtures.AcmeID), 1, 25)
+	_, member := listImages(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), 1, 25)
+	_, outsider := listImages(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), 1, 25)
+	_, otherWorkspace := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), 1, 25)
+	_, anonymous := listImages(t, env.SiteAnonymous(t), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), 1, 25)
 
 	require.NoError(t, member)
 	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)

@@ -32,7 +32,7 @@ func (w *Workspace) SubscribeWebhook(eventTypes ...externalapi.SystemEventAction
 // webhookSecret is the signing secret the Webhooks settings show for the endpoint at endpointURL.
 func (w *Workspace) webhookSecret(endpointURL string) string {
 	w.t.Helper()
-	listed, err := w.site.SiteWebhooksList(w.t.Context(), siteapi.SiteWebhooksListParams{WorkspaceId: w.workspaceID})
+	listed, err := w.site.SiteWebhooksList(w.t.Context(), siteapi.SiteWebhooksListParams{WorkspaceID: w.workspaceID})
 	page := ok[siteapi.SiteWebhooksListOK](w.t, "list webhooks", listed, err)
 	endpoint, found := lo.Find(page.Items, func(e siteapi.SiteWebhookEndpointResource) bool { return e.URL == endpointURL })
 	require.True(w.t, found, "the settings list the endpoint at %s", endpointURL)

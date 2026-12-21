@@ -19,7 +19,7 @@ func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListPara
 }
 
 func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.TagsListForContactParams) (*externalapi.TagList, error) {
-	page, err := h.Tags.PageForContact(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactId), pagination.NewestParamsOf(params.Cursor, params.Limit))
+	page, err := h.Tags.PageForContact(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactID), pagination.NewestParamsOf(params.Cursor, params.Limit))
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.Ta
 }
 
 func (h *Handlers) TagsApply(ctx context.Context, req *externalapi.ApplyTagInput, params externalapi.TagsApplyParams) (*externalapi.TagResource, error) {
-	id := resources.EntityKey(params.ContactId)
+	id := resources.EntityKey(params.ContactID)
 
 	scoped := auth.TokenScoped(ctx)
 	t, err := h.Contacts.ApplyTag(ctx, scoped, id, string(req.Name))
@@ -41,7 +41,7 @@ func (h *Handlers) TagsApply(ctx context.Context, req *externalapi.ApplyTagInput
 // TagsRemove takes a Tag off a Contact by the Tag's id; the Tag stays in the catalogue.
 func (h *Handlers) TagsRemove(ctx context.Context, params externalapi.TagsRemoveParams) error {
 	scoped := auth.TokenScoped(ctx)
-	err := h.Contacts.RemoveTagByID(ctx, scoped, resources.EntityKey(params.ContactId), resources.EntityKey(params.TagId))
+	err := h.Contacts.RemoveTagByID(ctx, scoped, resources.EntityKey(params.ContactID), resources.EntityKey(params.TagID))
 	if err != nil {
 		return err
 	}
@@ -51,7 +51,7 @@ func (h *Handlers) TagsRemove(ctx context.Context, params externalapi.TagsRemove
 // TagsDelete deletes a Tag from the catalogue through the Tag deletion use case, which refuses
 // while a Segment, an Automation, a Rule or an armed Broadcast names it (ADR 0049).
 func (h *Handlers) TagsDelete(ctx context.Context, params externalapi.TagsDeleteParams) error {
-	err := h.TagDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TagId))
+	err := h.TagDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TagID))
 	if err != nil {
 		return err
 	}

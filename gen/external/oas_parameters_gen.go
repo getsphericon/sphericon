@@ -27,17 +27,17 @@ type AuditEntriesListParams struct {
 	ActorKind OptAuditActorKind `json:",omitempty,omitzero"`
 	// Only entries by the actor with this id (a User id or an API token id); ignored for the staff member
 	// kind.
-	ActorId OptString `json:",omitempty,omitzero"`
+	ActorID OptString `json:",omitempty,omitzero"`
 	// Only entries with exactly this action.
 	Action OptAuditAction `json:",omitempty,omitzero"`
 	// Only entries about this target type, e.g. integration.
 	TargetType OptString `json:",omitempty,omitzero"`
 	// Only entries about the target with this id.
-	TargetId OptString `json:",omitempty,omitzero"`
+	TargetID OptString `json:",omitempty,omitzero"`
 	// Only entries from this client address.
 	IP OptString `json:",omitempty,omitzero"`
 	// Only entries made under this request id.
-	RequestId OptString `json:",omitempty,omitzero"`
+	RequestID OptString `json:",omitempty,omitzero"`
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
@@ -78,7 +78,7 @@ func unpackAuditEntriesListParams(packed middleware.Parameters) (params AuditEnt
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ActorId = v.(OptString)
+			params.ActorID = v.(OptString)
 		}
 	}
 	{
@@ -105,7 +105,7 @@ func unpackAuditEntriesListParams(packed middleware.Parameters) (params AuditEnt
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.TargetId = v.(OptString)
+			params.TargetID = v.(OptString)
 		}
 	}
 	{
@@ -123,7 +123,7 @@ func unpackAuditEntriesListParams(packed middleware.Parameters) (params AuditEnt
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.RequestId = v.(OptString)
+			params.RequestID = v.(OptString)
 		}
 	}
 	{
@@ -311,7 +311,7 @@ func decodeAuditEntriesListParams(args [0]string, argsEscaped bool, r *http.Requ
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotActorIdVal string
+				var paramsDotActorIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -323,12 +323,12 @@ func decodeAuditEntriesListParams(args [0]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotActorIdVal = c
+					paramsDotActorIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ActorId.SetTo(paramsDotActorIdVal)
+				params.ActorID.SetTo(paramsDotActorIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -449,7 +449,7 @@ func decodeAuditEntriesListParams(args [0]string, argsEscaped bool, r *http.Requ
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotTargetIdVal string
+				var paramsDotTargetIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -461,12 +461,12 @@ func decodeAuditEntriesListParams(args [0]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotTargetIdVal = c
+					paramsDotTargetIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TargetId.SetTo(paramsDotTargetIdVal)
+				params.TargetID.SetTo(paramsDotTargetIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -531,7 +531,7 @@ func decodeAuditEntriesListParams(args [0]string, argsEscaped bool, r *http.Requ
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotRequestIdVal string
+				var paramsDotRequestIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -543,12 +543,12 @@ func decodeAuditEntriesListParams(args [0]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotRequestIdVal = c
+					paramsDotRequestIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RequestId.SetTo(paramsDotRequestIdVal)
+				params.RequestID.SetTo(paramsDotRequestIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -770,7 +770,7 @@ func decodeAuthTokensCreateParams(args [0]string, argsEscaped bool, r *http.Requ
 // AuthTokensDeleteParams is parameters of Auth_tokensDelete operation.
 type AuthTokensDeleteParams struct {
 	// The id of the API token.
-	TokenId EntityId
+	TokenID EntityID
 }
 
 func unpackAuthTokensDeleteParams(packed middleware.Parameters) (params AuthTokensDeleteParams) {
@@ -779,7 +779,7 @@ func unpackAuthTokensDeleteParams(packed middleware.Parameters) (params AuthToke
 			Name: "tokenId",
 			In:   "path",
 		}
-		params.TokenId = packed[key].(EntityId)
+		params.TokenID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -804,7 +804,7 @@ func decodeAuthTokensDeleteParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotTokenIdVal string
+				var paramsDotTokenIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -816,18 +816,18 @@ func decodeAuthTokensDeleteParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotTokenIdVal = c
+					paramsDotTokenIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TokenId = EntityId(paramsDotTokenIdVal)
+				params.TokenID = EntityID(paramsDotTokenIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TokenId.Validate(); err != nil {
+				if err := params.TokenID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -851,7 +851,7 @@ func decodeAuthTokensDeleteParams(args [1]string, argsEscaped bool, r *http.Requ
 // AuthTokensGetParams is parameters of Auth_tokensGet operation.
 type AuthTokensGetParams struct {
 	// The id of the API token.
-	TokenId EntityId
+	TokenID EntityID
 }
 
 func unpackAuthTokensGetParams(packed middleware.Parameters) (params AuthTokensGetParams) {
@@ -860,7 +860,7 @@ func unpackAuthTokensGetParams(packed middleware.Parameters) (params AuthTokensG
 			Name: "tokenId",
 			In:   "path",
 		}
-		params.TokenId = packed[key].(EntityId)
+		params.TokenID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -885,7 +885,7 @@ func decodeAuthTokensGetParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotTokenIdVal string
+				var paramsDotTokenIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -897,18 +897,18 @@ func decodeAuthTokensGetParams(args [1]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotTokenIdVal = c
+					paramsDotTokenIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TokenId = EntityId(paramsDotTokenIdVal)
+				params.TokenID = EntityID(paramsDotTokenIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TokenId.Validate(); err != nil {
+				if err := params.TokenID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1079,7 +1079,7 @@ func decodeAuthTokensListParams(args [0]string, argsEscaped bool, r *http.Reques
 // AutomationPathPreviewsPreviewParams is parameters of AutomationPathPreviews_preview operation.
 type AutomationPathPreviewsPreviewParams struct {
 	// The Automation whose version to preview.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackAutomationPathPreviewsPreviewParams(packed middleware.Parameters) (params AutomationPathPreviewsPreviewParams) {
@@ -1088,7 +1088,7 @@ func unpackAutomationPathPreviewsPreviewParams(packed middleware.Parameters) (pa
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1113,7 +1113,7 @@ func decodeAutomationPathPreviewsPreviewParams(args [1]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1125,18 +1125,18 @@ func decodeAutomationPathPreviewsPreviewParams(args [1]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1162,7 +1162,7 @@ type AutomationsArchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackAutomationsArchiveParams(packed middleware.Parameters) (params AutomationsArchiveParams) {
@@ -1180,7 +1180,7 @@ func unpackAutomationsArchiveParams(packed middleware.Parameters) (params Automa
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1272,7 +1272,7 @@ func decodeAutomationsArchiveParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1284,18 +1284,18 @@ func decodeAutomationsArchiveParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1411,7 +1411,7 @@ type AutomationsDeactivateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackAutomationsDeactivateParams(packed middleware.Parameters) (params AutomationsDeactivateParams) {
@@ -1429,7 +1429,7 @@ func unpackAutomationsDeactivateParams(packed middleware.Parameters) (params Aut
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1521,7 +1521,7 @@ func decodeAutomationsDeactivateParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1533,18 +1533,18 @@ func decodeAutomationsDeactivateParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1568,7 +1568,7 @@ func decodeAutomationsDeactivateParams(args [1]string, argsEscaped bool, r *http
 // AutomationsGetParams is parameters of Automations_get operation.
 type AutomationsGetParams struct {
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackAutomationsGetParams(packed middleware.Parameters) (params AutomationsGetParams) {
@@ -1577,7 +1577,7 @@ func unpackAutomationsGetParams(packed middleware.Parameters) (params Automation
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -1602,7 +1602,7 @@ func decodeAutomationsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1614,18 +1614,18 @@ func decodeAutomationsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1850,7 +1850,7 @@ type AutomationsPublishParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -1872,7 +1872,7 @@ func unpackAutomationsPublishParams(packed middleware.Parameters) (params Automa
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1971,7 +1971,7 @@ func decodeAutomationsPublishParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1983,18 +1983,18 @@ func decodeAutomationsPublishParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2052,7 +2052,7 @@ func decodeAutomationsPublishParams(args [1]string, argsEscaped bool, r *http.Re
 // AutomationsReportParams is parameters of Automations_report operation.
 type AutomationsReportParams struct {
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 	// The period the results are read over (defaults to 30d).
 	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
 	// The version whose Splits are read, by number (defaults to the live one); 404 when the automation has
@@ -2066,7 +2066,7 @@ func unpackAutomationsReportParams(packed middleware.Parameters) (params Automat
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -2110,7 +2110,7 @@ func decodeAutomationsReportParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2122,18 +2122,18 @@ func decodeAutomationsReportParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2261,7 +2261,7 @@ type AutomationsRevertParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -2283,7 +2283,7 @@ func unpackAutomationsRevertParams(packed middleware.Parameters) (params Automat
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -2382,7 +2382,7 @@ func decodeAutomationsRevertParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2394,18 +2394,18 @@ func decodeAutomationsRevertParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2463,7 +2463,7 @@ func decodeAutomationsRevertParams(args [1]string, argsEscaped bool, r *http.Req
 // AutomationsReviewParams is parameters of Automations_review operation.
 type AutomationsReviewParams struct {
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackAutomationsReviewParams(packed middleware.Parameters) (params AutomationsReviewParams) {
@@ -2472,7 +2472,7 @@ func unpackAutomationsReviewParams(packed middleware.Parameters) (params Automat
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -2497,7 +2497,7 @@ func decodeAutomationsReviewParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2509,18 +2509,18 @@ func decodeAutomationsReviewParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2546,7 +2546,7 @@ type AutomationsUnarchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackAutomationsUnarchiveParams(packed middleware.Parameters) (params AutomationsUnarchiveParams) {
@@ -2564,7 +2564,7 @@ func unpackAutomationsUnarchiveParams(packed middleware.Parameters) (params Auto
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -2656,7 +2656,7 @@ func decodeAutomationsUnarchiveParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2668,18 +2668,18 @@ func decodeAutomationsUnarchiveParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2703,7 +2703,7 @@ func decodeAutomationsUnarchiveParams(args [1]string, argsEscaped bool, r *http.
 // AutomationsUpdateParams is parameters of Automations_update operation.
 type AutomationsUpdateParams struct {
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -2716,7 +2716,7 @@ func unpackAutomationsUpdateParams(packed middleware.Parameters) (params Automat
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -2749,7 +2749,7 @@ func decodeAutomationsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2761,18 +2761,18 @@ func decodeAutomationsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2832,7 +2832,7 @@ type BroadcastsArchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackBroadcastsArchiveParams(packed middleware.Parameters) (params BroadcastsArchiveParams) {
@@ -2850,7 +2850,7 @@ func unpackBroadcastsArchiveParams(packed middleware.Parameters) (params Broadca
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -2942,7 +2942,7 @@ func decodeBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2954,18 +2954,18 @@ func decodeBroadcastsArchiveParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2991,7 +2991,7 @@ type BroadcastsCancelParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackBroadcastsCancelParams(packed middleware.Parameters) (params BroadcastsCancelParams) {
@@ -3009,7 +3009,7 @@ func unpackBroadcastsCancelParams(packed middleware.Parameters) (params Broadcas
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -3101,7 +3101,7 @@ func decodeBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3113,18 +3113,18 @@ func decodeBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -3148,7 +3148,7 @@ func decodeBroadcastsCancelParams(args [1]string, argsEscaped bool, r *http.Requ
 // BroadcastsGetParams is parameters of Broadcasts_get operation.
 type BroadcastsGetParams struct {
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackBroadcastsGetParams(packed middleware.Parameters) (params BroadcastsGetParams) {
@@ -3157,7 +3157,7 @@ func unpackBroadcastsGetParams(packed middleware.Parameters) (params BroadcastsG
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -3182,7 +3182,7 @@ func decodeBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3194,18 +3194,18 @@ func decodeBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -3495,7 +3495,7 @@ func decodeBroadcastsListParams(args [0]string, argsEscaped bool, r *http.Reques
 // BroadcastsReportParams is parameters of Broadcasts_report operation.
 type BroadcastsReportParams struct {
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackBroadcastsReportParams(packed middleware.Parameters) (params BroadcastsReportParams) {
@@ -3504,7 +3504,7 @@ func unpackBroadcastsReportParams(packed middleware.Parameters) (params Broadcas
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -3529,7 +3529,7 @@ func decodeBroadcastsReportParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3541,18 +3541,18 @@ func decodeBroadcastsReportParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -3576,7 +3576,7 @@ func decodeBroadcastsReportParams(args [1]string, argsEscaped bool, r *http.Requ
 // BroadcastsReviewParams is parameters of Broadcasts_review operation.
 type BroadcastsReviewParams struct {
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackBroadcastsReviewParams(packed middleware.Parameters) (params BroadcastsReviewParams) {
@@ -3585,7 +3585,7 @@ func unpackBroadcastsReviewParams(packed middleware.Parameters) (params Broadcas
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -3610,7 +3610,7 @@ func decodeBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3622,18 +3622,18 @@ func decodeBroadcastsReviewParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -3659,7 +3659,7 @@ type BroadcastsScheduleParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -3681,7 +3681,7 @@ func unpackBroadcastsScheduleParams(packed middleware.Parameters) (params Broadc
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -3780,7 +3780,7 @@ func decodeBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3792,18 +3792,18 @@ func decodeBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -3861,7 +3861,7 @@ func decodeBroadcastsScheduleParams(args [1]string, argsEscaped bool, r *http.Re
 // BroadcastsSetSegmentParams is parameters of Broadcasts_setSegment operation.
 type BroadcastsSetSegmentParams struct {
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -3874,7 +3874,7 @@ func unpackBroadcastsSetSegmentParams(packed middleware.Parameters) (params Broa
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -3907,7 +3907,7 @@ func decodeBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3919,18 +3919,18 @@ func decodeBroadcastsSetSegmentParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -3990,7 +3990,7 @@ type BroadcastsUnarchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackBroadcastsUnarchiveParams(packed middleware.Parameters) (params BroadcastsUnarchiveParams) {
@@ -4008,7 +4008,7 @@ func unpackBroadcastsUnarchiveParams(packed middleware.Parameters) (params Broad
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -4100,7 +4100,7 @@ func decodeBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4112,18 +4112,18 @@ func decodeBroadcastsUnarchiveParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -4149,7 +4149,7 @@ type BroadcastsUnscheduleParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackBroadcastsUnscheduleParams(packed middleware.Parameters) (params BroadcastsUnscheduleParams) {
@@ -4167,7 +4167,7 @@ func unpackBroadcastsUnscheduleParams(packed middleware.Parameters) (params Broa
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -4259,7 +4259,7 @@ func decodeBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4271,18 +4271,18 @@ func decodeBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -4306,7 +4306,7 @@ func decodeBroadcastsUnscheduleParams(args [1]string, argsEscaped bool, r *http.
 // CapturedMessagesDeleteParams is parameters of CapturedMessages_delete operation.
 type CapturedMessagesDeleteParams struct {
 	// Unique identifier.
-	CapturedMessageId EntityId
+	CapturedMessageID EntityID
 }
 
 func unpackCapturedMessagesDeleteParams(packed middleware.Parameters) (params CapturedMessagesDeleteParams) {
@@ -4315,7 +4315,7 @@ func unpackCapturedMessagesDeleteParams(packed middleware.Parameters) (params Ca
 			Name: "capturedMessageId",
 			In:   "path",
 		}
-		params.CapturedMessageId = packed[key].(EntityId)
+		params.CapturedMessageID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -4340,7 +4340,7 @@ func decodeCapturedMessagesDeleteParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotCapturedMessageIdVal string
+				var paramsDotCapturedMessageIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4352,18 +4352,18 @@ func decodeCapturedMessagesDeleteParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotCapturedMessageIdVal = c
+					paramsDotCapturedMessageIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CapturedMessageId = EntityId(paramsDotCapturedMessageIdVal)
+				params.CapturedMessageID = EntityID(paramsDotCapturedMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CapturedMessageId.Validate(); err != nil {
+				if err := params.CapturedMessageID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -4387,7 +4387,7 @@ func decodeCapturedMessagesDeleteParams(args [1]string, argsEscaped bool, r *htt
 // CapturedMessagesGetParams is parameters of CapturedMessages_get operation.
 type CapturedMessagesGetParams struct {
 	// Unique identifier.
-	CapturedMessageId EntityId
+	CapturedMessageID EntityID
 }
 
 func unpackCapturedMessagesGetParams(packed middleware.Parameters) (params CapturedMessagesGetParams) {
@@ -4396,7 +4396,7 @@ func unpackCapturedMessagesGetParams(packed middleware.Parameters) (params Captu
 			Name: "capturedMessageId",
 			In:   "path",
 		}
-		params.CapturedMessageId = packed[key].(EntityId)
+		params.CapturedMessageID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -4421,7 +4421,7 @@ func decodeCapturedMessagesGetParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotCapturedMessageIdVal string
+				var paramsDotCapturedMessageIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4433,18 +4433,18 @@ func decodeCapturedMessagesGetParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotCapturedMessageIdVal = c
+					paramsDotCapturedMessageIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CapturedMessageId = EntityId(paramsDotCapturedMessageIdVal)
+				params.CapturedMessageID = EntityID(paramsDotCapturedMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CapturedMessageId.Validate(); err != nil {
+				if err := params.CapturedMessageID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -4617,7 +4617,7 @@ type ConfirmationRequestsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact to send the confirmation email to.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackConfirmationRequestsCreateParams(packed middleware.Parameters) (params ConfirmationRequestsCreateParams) {
@@ -4635,7 +4635,7 @@ func unpackConfirmationRequestsCreateParams(packed middleware.Parameters) (param
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -4727,7 +4727,7 @@ func decodeConfirmationRequestsCreateParams(args [1]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4739,18 +4739,18 @@ func decodeConfirmationRequestsCreateParams(args [1]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -4864,7 +4864,7 @@ func decodeConfirmationsCreateParams(args [0]string, argsEscaped bool, r *http.R
 // ConfirmationsGetParams is parameters of Confirmations_get operation.
 type ConfirmationsGetParams struct {
 	// The id of the confirmation.
-	ConfirmationId EntityId
+	ConfirmationID EntityID
 }
 
 func unpackConfirmationsGetParams(packed middleware.Parameters) (params ConfirmationsGetParams) {
@@ -4873,7 +4873,7 @@ func unpackConfirmationsGetParams(packed middleware.Parameters) (params Confirma
 			Name: "confirmationId",
 			In:   "path",
 		}
-		params.ConfirmationId = packed[key].(EntityId)
+		params.ConfirmationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -4898,7 +4898,7 @@ func decodeConfirmationsGetParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotConfirmationIdVal string
+				var paramsDotConfirmationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4910,18 +4910,18 @@ func decodeConfirmationsGetParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotConfirmationIdVal = c
+					paramsDotConfirmationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConfirmationId = EntityId(paramsDotConfirmationIdVal)
+				params.ConfirmationID = EntityID(paramsDotConfirmationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConfirmationId.Validate(); err != nil {
+				if err := params.ConfirmationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5092,7 +5092,7 @@ func decodeConfirmationsListParams(args [0]string, argsEscaped bool, r *http.Req
 // ConnectionsCheckParams is parameters of Connections_check operation.
 type ConnectionsCheckParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsCheckParams(packed middleware.Parameters) (params ConnectionsCheckParams) {
@@ -5101,7 +5101,7 @@ func unpackConnectionsCheckParams(packed middleware.Parameters) (params Connecti
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5126,7 +5126,7 @@ func decodeConnectionsCheckParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5138,18 +5138,18 @@ func decodeConnectionsCheckParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5263,7 +5263,7 @@ func decodeConnectionsCreateParams(args [0]string, argsEscaped bool, r *http.Req
 // ConnectionsCreateCustomerImportPreviewParams is parameters of Connections_createCustomerImportPreview operation.
 type ConnectionsCreateCustomerImportPreviewParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsCreateCustomerImportPreviewParams(packed middleware.Parameters) (params ConnectionsCreateCustomerImportPreviewParams) {
@@ -5272,7 +5272,7 @@ func unpackConnectionsCreateCustomerImportPreviewParams(packed middleware.Parame
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5297,7 +5297,7 @@ func decodeConnectionsCreateCustomerImportPreviewParams(args [1]string, argsEsca
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5309,18 +5309,18 @@ func decodeConnectionsCreateCustomerImportPreviewParams(args [1]string, argsEsca
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5344,7 +5344,7 @@ func decodeConnectionsCreateCustomerImportPreviewParams(args [1]string, argsEsca
 // ConnectionsDeleteParams is parameters of Connections_delete operation.
 type ConnectionsDeleteParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsDeleteParams(packed middleware.Parameters) (params ConnectionsDeleteParams) {
@@ -5353,7 +5353,7 @@ func unpackConnectionsDeleteParams(packed middleware.Parameters) (params Connect
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5378,7 +5378,7 @@ func decodeConnectionsDeleteParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5390,18 +5390,18 @@ func decodeConnectionsDeleteParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5425,7 +5425,7 @@ func decodeConnectionsDeleteParams(args [1]string, argsEscaped bool, r *http.Req
 // ConnectionsDeleteAuthorizationParams is parameters of Connections_deleteAuthorization operation.
 type ConnectionsDeleteAuthorizationParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsDeleteAuthorizationParams(packed middleware.Parameters) (params ConnectionsDeleteAuthorizationParams) {
@@ -5434,7 +5434,7 @@ func unpackConnectionsDeleteAuthorizationParams(packed middleware.Parameters) (p
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5459,7 +5459,7 @@ func decodeConnectionsDeleteAuthorizationParams(args [1]string, argsEscaped bool
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5471,18 +5471,18 @@ func decodeConnectionsDeleteAuthorizationParams(args [1]string, argsEscaped bool
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5506,7 +5506,7 @@ func decodeConnectionsDeleteAuthorizationParams(args [1]string, argsEscaped bool
 // ConnectionsDeleteOrderSubscriptionParams is parameters of Connections_deleteOrderSubscription operation.
 type ConnectionsDeleteOrderSubscriptionParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsDeleteOrderSubscriptionParams(packed middleware.Parameters) (params ConnectionsDeleteOrderSubscriptionParams) {
@@ -5515,7 +5515,7 @@ func unpackConnectionsDeleteOrderSubscriptionParams(packed middleware.Parameters
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5540,7 +5540,7 @@ func decodeConnectionsDeleteOrderSubscriptionParams(args [1]string, argsEscaped 
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5552,18 +5552,18 @@ func decodeConnectionsDeleteOrderSubscriptionParams(args [1]string, argsEscaped 
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5587,7 +5587,7 @@ func decodeConnectionsDeleteOrderSubscriptionParams(args [1]string, argsEscaped 
 // ConnectionsDependenciesParams is parameters of Connections_dependencies operation.
 type ConnectionsDependenciesParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsDependenciesParams(packed middleware.Parameters) (params ConnectionsDependenciesParams) {
@@ -5596,7 +5596,7 @@ func unpackConnectionsDependenciesParams(packed middleware.Parameters) (params C
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5621,7 +5621,7 @@ func decodeConnectionsDependenciesParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5633,18 +5633,18 @@ func decodeConnectionsDependenciesParams(args [1]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5668,7 +5668,7 @@ func decodeConnectionsDependenciesParams(args [1]string, argsEscaped bool, r *ht
 // ConnectionsGetParams is parameters of Connections_get operation.
 type ConnectionsGetParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsGetParams(packed middleware.Parameters) (params ConnectionsGetParams) {
@@ -5677,7 +5677,7 @@ func unpackConnectionsGetParams(packed middleware.Parameters) (params Connection
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5702,7 +5702,7 @@ func decodeConnectionsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5714,18 +5714,18 @@ func decodeConnectionsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5749,7 +5749,7 @@ func decodeConnectionsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 // ConnectionsGetCustomerImportParams is parameters of Connections_getCustomerImport operation.
 type ConnectionsGetCustomerImportParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsGetCustomerImportParams(packed middleware.Parameters) (params ConnectionsGetCustomerImportParams) {
@@ -5758,7 +5758,7 @@ func unpackConnectionsGetCustomerImportParams(packed middleware.Parameters) (par
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5783,7 +5783,7 @@ func decodeConnectionsGetCustomerImportParams(args [1]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5795,18 +5795,18 @@ func decodeConnectionsGetCustomerImportParams(args [1]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5830,7 +5830,7 @@ func decodeConnectionsGetCustomerImportParams(args [1]string, argsEscaped bool, 
 // ConnectionsGetOrderImportParams is parameters of Connections_getOrderImport operation.
 type ConnectionsGetOrderImportParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsGetOrderImportParams(packed middleware.Parameters) (params ConnectionsGetOrderImportParams) {
@@ -5839,7 +5839,7 @@ func unpackConnectionsGetOrderImportParams(packed middleware.Parameters) (params
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5864,7 +5864,7 @@ func decodeConnectionsGetOrderImportParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5876,18 +5876,18 @@ func decodeConnectionsGetOrderImportParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5911,7 +5911,7 @@ func decodeConnectionsGetOrderImportParams(args [1]string, argsEscaped bool, r *
 // ConnectionsGetOrderSubscriptionParams is parameters of Connections_getOrderSubscription operation.
 type ConnectionsGetOrderSubscriptionParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsGetOrderSubscriptionParams(packed middleware.Parameters) (params ConnectionsGetOrderSubscriptionParams) {
@@ -5920,7 +5920,7 @@ func unpackConnectionsGetOrderSubscriptionParams(packed middleware.Parameters) (
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5945,7 +5945,7 @@ func decodeConnectionsGetOrderSubscriptionParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5957,18 +5957,18 @@ func decodeConnectionsGetOrderSubscriptionParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6139,9 +6139,9 @@ func decodeConnectionsListParams(args [0]string, argsEscaped bool, r *http.Reque
 // ConnectionsListStoreOrderEventsParams is parameters of Connections_listStoreOrderEvents operation.
 type ConnectionsListStoreOrderEventsParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 	// The cursor from the previous page, omitted for the first page.
-	Before OptEntityId `json:",omitempty,omitzero"`
+	Before OptEntityID `json:",omitempty,omitzero"`
 }
 
 func unpackConnectionsListStoreOrderEventsParams(packed middleware.Parameters) (params ConnectionsListStoreOrderEventsParams) {
@@ -6150,7 +6150,7 @@ func unpackConnectionsListStoreOrderEventsParams(packed middleware.Parameters) (
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -6158,7 +6158,7 @@ func unpackConnectionsListStoreOrderEventsParams(packed middleware.Parameters) (
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Before = v.(OptEntityId)
+			params.Before = v.(OptEntityID)
 		}
 	}
 	return params
@@ -6185,7 +6185,7 @@ func decodeConnectionsListStoreOrderEventsParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6197,18 +6197,18 @@ func decodeConnectionsListStoreOrderEventsParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6236,7 +6236,7 @@ func decodeConnectionsListStoreOrderEventsParams(args [1]string, argsEscaped boo
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotBeforeVal EntityId
+				var paramsDotBeforeVal EntityID
 				if err := func() error {
 					var paramsDotBeforeValVal string
 					if err := func() error {
@@ -6255,7 +6255,7 @@ func decodeConnectionsListStoreOrderEventsParams(args [1]string, argsEscaped boo
 					}(); err != nil {
 						return err
 					}
-					paramsDotBeforeVal = EntityId(paramsDotBeforeValVal)
+					paramsDotBeforeVal = EntityID(paramsDotBeforeValVal)
 					return nil
 				}(); err != nil {
 					return err
@@ -6297,7 +6297,7 @@ type ConnectionsPauseParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsPauseParams(packed middleware.Parameters) (params ConnectionsPauseParams) {
@@ -6315,7 +6315,7 @@ func unpackConnectionsPauseParams(packed middleware.Parameters) (params Connecti
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -6407,7 +6407,7 @@ func decodeConnectionsPauseParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6419,18 +6419,18 @@ func decodeConnectionsPauseParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6454,7 +6454,7 @@ func decodeConnectionsPauseParams(args [1]string, argsEscaped bool, r *http.Requ
 // ConnectionsPutOrderSubscriptionParams is parameters of Connections_putOrderSubscription operation.
 type ConnectionsPutOrderSubscriptionParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsPutOrderSubscriptionParams(packed middleware.Parameters) (params ConnectionsPutOrderSubscriptionParams) {
@@ -6463,7 +6463,7 @@ func unpackConnectionsPutOrderSubscriptionParams(packed middleware.Parameters) (
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -6488,7 +6488,7 @@ func decodeConnectionsPutOrderSubscriptionParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6500,18 +6500,18 @@ func decodeConnectionsPutOrderSubscriptionParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6537,7 +6537,7 @@ type ConnectionsResumeParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsResumeParams(packed middleware.Parameters) (params ConnectionsResumeParams) {
@@ -6555,7 +6555,7 @@ func unpackConnectionsResumeParams(packed middleware.Parameters) (params Connect
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -6647,7 +6647,7 @@ func decodeConnectionsResumeParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6659,18 +6659,18 @@ func decodeConnectionsResumeParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6696,7 +6696,7 @@ type ConnectionsRetryStoreOrderEventParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The failed order delivery ID.
-	OrderEventId EntityId
+	OrderEventID EntityID
 }
 
 func unpackConnectionsRetryStoreOrderEventParams(packed middleware.Parameters) (params ConnectionsRetryStoreOrderEventParams) {
@@ -6714,7 +6714,7 @@ func unpackConnectionsRetryStoreOrderEventParams(packed middleware.Parameters) (
 			Name: "orderEventId",
 			In:   "path",
 		}
-		params.OrderEventId = packed[key].(EntityId)
+		params.OrderEventID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -6806,7 +6806,7 @@ func decodeConnectionsRetryStoreOrderEventParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotOrderEventIdVal string
+				var paramsDotOrderEventIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6818,18 +6818,18 @@ func decodeConnectionsRetryStoreOrderEventParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotOrderEventIdVal = c
+					paramsDotOrderEventIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OrderEventId = EntityId(paramsDotOrderEventIdVal)
+				params.OrderEventID = EntityID(paramsDotOrderEventIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OrderEventId.Validate(); err != nil {
+				if err := params.OrderEventID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6855,7 +6855,7 @@ type ConnectionsRunCustomerImportParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsRunCustomerImportParams(packed middleware.Parameters) (params ConnectionsRunCustomerImportParams) {
@@ -6873,7 +6873,7 @@ func unpackConnectionsRunCustomerImportParams(packed middleware.Parameters) (par
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -6965,7 +6965,7 @@ func decodeConnectionsRunCustomerImportParams(args [1]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6977,18 +6977,18 @@ func decodeConnectionsRunCustomerImportParams(args [1]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7014,7 +7014,7 @@ type ConnectionsRunOrderImportParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsRunOrderImportParams(packed middleware.Parameters) (params ConnectionsRunOrderImportParams) {
@@ -7032,7 +7032,7 @@ func unpackConnectionsRunOrderImportParams(packed middleware.Parameters) (params
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7124,7 +7124,7 @@ func decodeConnectionsRunOrderImportParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7136,18 +7136,18 @@ func decodeConnectionsRunOrderImportParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7171,7 +7171,7 @@ func decodeConnectionsRunOrderImportParams(args [1]string, argsEscaped bool, r *
 // ConnectionsSenderOptionsParams is parameters of Connections_senderOptions operation.
 type ConnectionsSenderOptionsParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsSenderOptionsParams(packed middleware.Parameters) (params ConnectionsSenderOptionsParams) {
@@ -7180,7 +7180,7 @@ func unpackConnectionsSenderOptionsParams(packed middleware.Parameters) (params 
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7205,7 +7205,7 @@ func decodeConnectionsSenderOptionsParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7217,18 +7217,18 @@ func decodeConnectionsSenderOptionsParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7252,7 +7252,7 @@ func decodeConnectionsSenderOptionsParams(args [1]string, argsEscaped bool, r *h
 // ConnectionsUpdateParams is parameters of Connections_update operation.
 type ConnectionsUpdateParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsUpdateParams(packed middleware.Parameters) (params ConnectionsUpdateParams) {
@@ -7261,7 +7261,7 @@ func unpackConnectionsUpdateParams(packed middleware.Parameters) (params Connect
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7286,7 +7286,7 @@ func decodeConnectionsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7298,18 +7298,18 @@ func decodeConnectionsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7333,7 +7333,7 @@ func decodeConnectionsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 // ConnectionsUpdateCustomerImportParams is parameters of Connections_updateCustomerImport operation.
 type ConnectionsUpdateCustomerImportParams struct {
 	// The Connection ID.
-	ConnectionId EntityId
+	ConnectionID EntityID
 }
 
 func unpackConnectionsUpdateCustomerImportParams(packed middleware.Parameters) (params ConnectionsUpdateCustomerImportParams) {
@@ -7342,7 +7342,7 @@ func unpackConnectionsUpdateCustomerImportParams(packed middleware.Parameters) (
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7367,7 +7367,7 @@ func decodeConnectionsUpdateCustomerImportParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7379,18 +7379,18 @@ func decodeConnectionsUpdateCustomerImportParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7414,7 +7414,7 @@ func decodeConnectionsUpdateCustomerImportParams(args [1]string, argsEscaped boo
 // ContactConsentsGetParams is parameters of ContactConsents_get operation.
 type ContactConsentsGetParams struct {
 	// The id of the contact whose consent is read.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackContactConsentsGetParams(packed middleware.Parameters) (params ContactConsentsGetParams) {
@@ -7423,7 +7423,7 @@ func unpackContactConsentsGetParams(packed middleware.Parameters) (params Contac
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7448,7 +7448,7 @@ func decodeContactConsentsGetParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7460,18 +7460,18 @@ func decodeContactConsentsGetParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7495,7 +7495,7 @@ func decodeContactConsentsGetParams(args [1]string, argsEscaped bool, r *http.Re
 // ContactDataExportsCreateParams is parameters of ContactDataExports_create operation.
 type ContactDataExportsCreateParams struct {
 	// The id of the contact.
-	ContactId EntityId
+	ContactID EntityID
 	// Auto-generated parameter for the Accept header.
 	Accept ht.AcceptHeader
 }
@@ -7506,7 +7506,7 @@ func unpackContactDataExportsCreateParams(packed middleware.Parameters) (params 
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -7541,7 +7541,7 @@ func decodeContactDataExportsCreateParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7553,18 +7553,18 @@ func decodeContactDataExportsCreateParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7789,7 +7789,7 @@ func decodeContactsCreateParams(args [0]string, argsEscaped bool, r *http.Reques
 // ContactsDeleteParams is parameters of Contacts_delete operation.
 type ContactsDeleteParams struct {
 	// Unique identifier.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackContactsDeleteParams(packed middleware.Parameters) (params ContactsDeleteParams) {
@@ -7798,7 +7798,7 @@ func unpackContactsDeleteParams(packed middleware.Parameters) (params ContactsDe
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7823,7 +7823,7 @@ func decodeContactsDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7835,18 +7835,18 @@ func decodeContactsDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7870,7 +7870,7 @@ func decodeContactsDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 // ContactsGetParams is parameters of Contacts_get operation.
 type ContactsGetParams struct {
 	// Unique identifier.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackContactsGetParams(packed middleware.Parameters) (params ContactsGetParams) {
@@ -7879,7 +7879,7 @@ func unpackContactsGetParams(packed middleware.Parameters) (params ContactsGetPa
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7904,7 +7904,7 @@ func decodeContactsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7916,18 +7916,18 @@ func decodeContactsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8098,7 +8098,7 @@ func decodeContactsListParams(args [0]string, argsEscaped bool, r *http.Request)
 // ContactsUpdateParams is parameters of Contacts_update operation.
 type ContactsUpdateParams struct {
 	// Unique identifier.
-	ContactId EntityId
+	ContactID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -8111,7 +8111,7 @@ func unpackContactsUpdateParams(packed middleware.Parameters) (params ContactsUp
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -8144,7 +8144,7 @@ func decodeContactsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8156,18 +8156,18 @@ func decodeContactsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8225,7 +8225,7 @@ func decodeContactsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 // CustomFieldsGetParams is parameters of CustomFields_get operation.
 type CustomFieldsGetParams struct {
 	// The id of the custom field.
-	CustomFieldId EntityId
+	CustomFieldID EntityID
 }
 
 func unpackCustomFieldsGetParams(packed middleware.Parameters) (params CustomFieldsGetParams) {
@@ -8234,7 +8234,7 @@ func unpackCustomFieldsGetParams(packed middleware.Parameters) (params CustomFie
 			Name: "customFieldId",
 			In:   "path",
 		}
-		params.CustomFieldId = packed[key].(EntityId)
+		params.CustomFieldID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -8259,7 +8259,7 @@ func decodeCustomFieldsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotCustomFieldIdVal string
+				var paramsDotCustomFieldIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8271,18 +8271,18 @@ func decodeCustomFieldsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotCustomFieldIdVal = c
+					paramsDotCustomFieldIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CustomFieldId = EntityId(paramsDotCustomFieldIdVal)
+				params.CustomFieldID = EntityID(paramsDotCustomFieldIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CustomFieldId.Validate(); err != nil {
+				if err := params.CustomFieldID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8453,7 +8453,7 @@ func decodeCustomFieldsListParams(args [0]string, argsEscaped bool, r *http.Requ
 // CustomFieldsUnreadCountParams is parameters of CustomFields_unreadCount operation.
 type CustomFieldsUnreadCountParams struct {
 	// The id of the custom field.
-	CustomFieldId EntityId
+	CustomFieldID EntityID
 	// The candidate type.
 	Type CustomFieldType
 }
@@ -8464,7 +8464,7 @@ func unpackCustomFieldsUnreadCountParams(packed middleware.Parameters) (params C
 			Name: "customFieldId",
 			In:   "path",
 		}
-		params.CustomFieldId = packed[key].(EntityId)
+		params.CustomFieldID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -8497,7 +8497,7 @@ func decodeCustomFieldsUnreadCountParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotCustomFieldIdVal string
+				var paramsDotCustomFieldIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8509,18 +8509,18 @@ func decodeCustomFieldsUnreadCountParams(args [1]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotCustomFieldIdVal = c
+					paramsDotCustomFieldIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CustomFieldId = EntityId(paramsDotCustomFieldIdVal)
+				params.CustomFieldID = EntityID(paramsDotCustomFieldIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CustomFieldId.Validate(); err != nil {
+				if err := params.CustomFieldID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8588,7 +8588,7 @@ func decodeCustomFieldsUnreadCountParams(args [1]string, argsEscaped bool, r *ht
 // CustomFieldsUpdateParams is parameters of CustomFields_update operation.
 type CustomFieldsUpdateParams struct {
 	// The id of the custom field.
-	CustomFieldId EntityId
+	CustomFieldID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -8601,7 +8601,7 @@ func unpackCustomFieldsUpdateParams(packed middleware.Parameters) (params Custom
 			Name: "customFieldId",
 			In:   "path",
 		}
-		params.CustomFieldId = packed[key].(EntityId)
+		params.CustomFieldID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -8634,7 +8634,7 @@ func decodeCustomFieldsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotCustomFieldIdVal string
+				var paramsDotCustomFieldIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8646,18 +8646,18 @@ func decodeCustomFieldsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotCustomFieldIdVal = c
+					paramsDotCustomFieldIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CustomFieldId = EntityId(paramsDotCustomFieldIdVal)
+				params.CustomFieldID = EntityID(paramsDotCustomFieldIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CustomFieldId.Validate(); err != nil {
+				if err := params.CustomFieldID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8805,7 +8805,7 @@ func decodeEmailBroadcastsCreateParams(args [0]string, argsEscaped bool, r *http
 // EmailBroadcastsGetParams is parameters of EmailBroadcasts_get operation.
 type EmailBroadcastsGetParams struct {
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackEmailBroadcastsGetParams(packed middleware.Parameters) (params EmailBroadcastsGetParams) {
@@ -8814,7 +8814,7 @@ func unpackEmailBroadcastsGetParams(packed middleware.Parameters) (params EmailB
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -8839,7 +8839,7 @@ func decodeEmailBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8851,18 +8851,18 @@ func decodeEmailBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8888,7 +8888,7 @@ type EmailBroadcastsTestSendParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackEmailBroadcastsTestSendParams(packed middleware.Parameters) (params EmailBroadcastsTestSendParams) {
@@ -8906,7 +8906,7 @@ func unpackEmailBroadcastsTestSendParams(packed middleware.Parameters) (params E
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -8998,7 +8998,7 @@ func decodeEmailBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9010,18 +9010,18 @@ func decodeEmailBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9045,7 +9045,7 @@ func decodeEmailBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *ht
 // EmailBroadcastsUpdateParams is parameters of EmailBroadcasts_update operation.
 type EmailBroadcastsUpdateParams struct {
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -9058,7 +9058,7 @@ func unpackEmailBroadcastsUpdateParams(packed middleware.Parameters) (params Ema
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -9091,7 +9091,7 @@ func decodeEmailBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9103,18 +9103,18 @@ func decodeEmailBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9262,7 +9262,7 @@ func decodeEmailsSendParams(args [0]string, argsEscaped bool, r *http.Request) (
 // EngagementTrackingGetParams is parameters of EngagementTracking_get operation.
 type EngagementTrackingGetParams struct {
 	// The id of the engagement tracking consent.
-	EngagementTrackingConsentId EntityId
+	EngagementTrackingConsentID EntityID
 }
 
 func unpackEngagementTrackingGetParams(packed middleware.Parameters) (params EngagementTrackingGetParams) {
@@ -9271,7 +9271,7 @@ func unpackEngagementTrackingGetParams(packed middleware.Parameters) (params Eng
 			Name: "engagementTrackingConsentId",
 			In:   "path",
 		}
-		params.EngagementTrackingConsentId = packed[key].(EntityId)
+		params.EngagementTrackingConsentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -9296,7 +9296,7 @@ func decodeEngagementTrackingGetParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotEngagementTrackingConsentIdVal string
+				var paramsDotEngagementTrackingConsentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9308,18 +9308,18 @@ func decodeEngagementTrackingGetParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotEngagementTrackingConsentIdVal = c
+					paramsDotEngagementTrackingConsentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.EngagementTrackingConsentId = EntityId(paramsDotEngagementTrackingConsentIdVal)
+				params.EngagementTrackingConsentID = EntityID(paramsDotEngagementTrackingConsentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.EngagementTrackingConsentId.Validate(); err != nil {
+				if err := params.EngagementTrackingConsentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9670,7 +9670,7 @@ func decodeEngagementTrackingRefusalsCreateParams(args [0]string, argsEscaped bo
 // EnrollmentsGetParams is parameters of Enrollments_get operation.
 type EnrollmentsGetParams struct {
 	// The id of the Enrollment to read.
-	EnrollmentId EntityId
+	EnrollmentID EntityID
 }
 
 func unpackEnrollmentsGetParams(packed middleware.Parameters) (params EnrollmentsGetParams) {
@@ -9679,7 +9679,7 @@ func unpackEnrollmentsGetParams(packed middleware.Parameters) (params Enrollment
 			Name: "enrollmentId",
 			In:   "path",
 		}
-		params.EnrollmentId = packed[key].(EntityId)
+		params.EnrollmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -9704,7 +9704,7 @@ func decodeEnrollmentsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotEnrollmentIdVal string
+				var paramsDotEnrollmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9716,18 +9716,18 @@ func decodeEnrollmentsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotEnrollmentIdVal = c
+					paramsDotEnrollmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.EnrollmentId = EntityId(paramsDotEnrollmentIdVal)
+				params.EnrollmentID = EntityID(paramsDotEnrollmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.EnrollmentId.Validate(); err != nil {
+				if err := params.EnrollmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9751,7 +9751,7 @@ func decodeEnrollmentsGetParams(args [1]string, argsEscaped bool, r *http.Reques
 // EnrollmentsListParams is parameters of Enrollments_list operation.
 type EnrollmentsListParams struct {
 	// The id of the Automation whose Enrollments are listed.
-	AutomationId EntityId
+	AutomationID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
@@ -9766,7 +9766,7 @@ func unpackEnrollmentsListParams(packed middleware.Parameters) (params Enrollmen
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -9819,7 +9819,7 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9831,18 +9831,18 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10034,7 +10034,7 @@ func decodeEnrollmentsListParams(args [1]string, argsEscaped bool, r *http.Reque
 // EnrollmentsTimelineParams is parameters of Enrollments_timeline operation.
 type EnrollmentsTimelineParams struct {
 	// The id of the Enrollment whose timeline to read.
-	EnrollmentId EntityId
+	EnrollmentID EntityID
 }
 
 func unpackEnrollmentsTimelineParams(packed middleware.Parameters) (params EnrollmentsTimelineParams) {
@@ -10043,7 +10043,7 @@ func unpackEnrollmentsTimelineParams(packed middleware.Parameters) (params Enrol
 			Name: "enrollmentId",
 			In:   "path",
 		}
-		params.EnrollmentId = packed[key].(EntityId)
+		params.EnrollmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10068,7 +10068,7 @@ func decodeEnrollmentsTimelineParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotEnrollmentIdVal string
+				var paramsDotEnrollmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10080,18 +10080,18 @@ func decodeEnrollmentsTimelineParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotEnrollmentIdVal = c
+					paramsDotEnrollmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.EnrollmentId = EntityId(paramsDotEnrollmentIdVal)
+				params.EnrollmentID = EntityID(paramsDotEnrollmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.EnrollmentId.Validate(); err != nil {
+				if err := params.EnrollmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10442,7 +10442,7 @@ func decodeIntegrationsCreateParams(args [0]string, argsEscaped bool, r *http.Re
 // IntegrationsDeleteParams is parameters of Integrations_delete operation.
 type IntegrationsDeleteParams struct {
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackIntegrationsDeleteParams(packed middleware.Parameters) (params IntegrationsDeleteParams) {
@@ -10451,7 +10451,7 @@ func unpackIntegrationsDeleteParams(packed middleware.Parameters) (params Integr
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10476,7 +10476,7 @@ func decodeIntegrationsDeleteParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10488,18 +10488,18 @@ func decodeIntegrationsDeleteParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10523,7 +10523,7 @@ func decodeIntegrationsDeleteParams(args [1]string, argsEscaped bool, r *http.Re
 // IntegrationsGetParams is parameters of Integrations_get operation.
 type IntegrationsGetParams struct {
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackIntegrationsGetParams(packed middleware.Parameters) (params IntegrationsGetParams) {
@@ -10532,7 +10532,7 @@ func unpackIntegrationsGetParams(packed middleware.Parameters) (params Integrati
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10557,7 +10557,7 @@ func decodeIntegrationsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10569,18 +10569,18 @@ func decodeIntegrationsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10753,7 +10753,7 @@ type IntegrationsRegenerateKeyParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackIntegrationsRegenerateKeyParams(packed middleware.Parameters) (params IntegrationsRegenerateKeyParams) {
@@ -10771,7 +10771,7 @@ func unpackIntegrationsRegenerateKeyParams(packed middleware.Parameters) (params
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10863,7 +10863,7 @@ func decodeIntegrationsRegenerateKeyParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10875,18 +10875,18 @@ func decodeIntegrationsRegenerateKeyParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10910,7 +10910,7 @@ func decodeIntegrationsRegenerateKeyParams(args [1]string, argsEscaped bool, r *
 // IntegrationsUpdateParams is parameters of Integrations_update operation.
 type IntegrationsUpdateParams struct {
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -10923,7 +10923,7 @@ func unpackIntegrationsUpdateParams(packed middleware.Parameters) (params Integr
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -10956,7 +10956,7 @@ func decodeIntegrationsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10968,18 +10968,18 @@ func decodeIntegrationsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11037,7 +11037,7 @@ func decodeIntegrationsUpdateParams(args [1]string, argsEscaped bool, r *http.Re
 // MessagesGetParams is parameters of Messages_get operation.
 type MessagesGetParams struct {
 	// Unique identifier.
-	MessageId EntityId
+	MessageID EntityID
 }
 
 func unpackMessagesGetParams(packed middleware.Parameters) (params MessagesGetParams) {
@@ -11046,7 +11046,7 @@ func unpackMessagesGetParams(packed middleware.Parameters) (params MessagesGetPa
 			Name: "messageId",
 			In:   "path",
 		}
-		params.MessageId = packed[key].(EntityId)
+		params.MessageID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11071,7 +11071,7 @@ func decodeMessagesGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotMessageIdVal string
+				var paramsDotMessageIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11083,18 +11083,18 @@ func decodeMessagesGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotMessageIdVal = c
+					paramsDotMessageIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MessageId = EntityId(paramsDotMessageIdVal)
+				params.MessageID = EntityID(paramsDotMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MessageId.Validate(); err != nil {
+				if err := params.MessageID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11343,7 +11343,7 @@ func decodePrivacyErasuresCreateParams(args [0]string, argsEscaped bool, r *http
 // RuleFiringsListParams is parameters of RuleFirings_list operation.
 type RuleFiringsListParams struct {
 	// The id of the Rule whose Firings are listed.
-	RuleId EntityId
+	RuleID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
@@ -11356,7 +11356,7 @@ func unpackRuleFiringsListParams(packed middleware.Parameters) (params RuleFirin
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -11400,7 +11400,7 @@ func decodeRuleFiringsListParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11412,18 +11412,18 @@ func decodeRuleFiringsListParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11651,7 +11651,7 @@ type RulesDeactivateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackRulesDeactivateParams(packed middleware.Parameters) (params RulesDeactivateParams) {
@@ -11669,7 +11669,7 @@ func unpackRulesDeactivateParams(packed middleware.Parameters) (params RulesDeac
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11761,7 +11761,7 @@ func decodeRulesDeactivateParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11773,18 +11773,18 @@ func decodeRulesDeactivateParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11808,7 +11808,7 @@ func decodeRulesDeactivateParams(args [1]string, argsEscaped bool, r *http.Reque
 // RulesDeleteParams is parameters of Rules_delete operation.
 type RulesDeleteParams struct {
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackRulesDeleteParams(packed middleware.Parameters) (params RulesDeleteParams) {
@@ -11817,7 +11817,7 @@ func unpackRulesDeleteParams(packed middleware.Parameters) (params RulesDeletePa
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11842,7 +11842,7 @@ func decodeRulesDeleteParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11854,18 +11854,18 @@ func decodeRulesDeleteParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11889,7 +11889,7 @@ func decodeRulesDeleteParams(args [1]string, argsEscaped bool, r *http.Request) 
 // RulesGetParams is parameters of Rules_get operation.
 type RulesGetParams struct {
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackRulesGetParams(packed middleware.Parameters) (params RulesGetParams) {
@@ -11898,7 +11898,7 @@ func unpackRulesGetParams(packed middleware.Parameters) (params RulesGetParams) 
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11923,7 +11923,7 @@ func decodeRulesGetParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11935,18 +11935,18 @@ func decodeRulesGetParams(args [1]string, argsEscaped bool, r *http.Request) (pa
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12117,7 +12117,7 @@ func decodeRulesListParams(args [0]string, argsEscaped bool, r *http.Request) (p
 // RulesPreviewFiringParams is parameters of Rules_previewFiring operation.
 type RulesPreviewFiringParams struct {
 	// The id of the Rule to dry-run.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackRulesPreviewFiringParams(packed middleware.Parameters) (params RulesPreviewFiringParams) {
@@ -12126,7 +12126,7 @@ func unpackRulesPreviewFiringParams(packed middleware.Parameters) (params RulesP
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -12151,7 +12151,7 @@ func decodeRulesPreviewFiringParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12163,18 +12163,18 @@ func decodeRulesPreviewFiringParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12200,7 +12200,7 @@ type RulesPublishParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -12222,7 +12222,7 @@ func unpackRulesPublishParams(packed middleware.Parameters) (params RulesPublish
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -12321,7 +12321,7 @@ func decodeRulesPublishParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12333,18 +12333,18 @@ func decodeRulesPublishParams(args [1]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12404,7 +12404,7 @@ type RulesRevertParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -12426,7 +12426,7 @@ func unpackRulesRevertParams(packed middleware.Parameters) (params RulesRevertPa
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -12525,7 +12525,7 @@ func decodeRulesRevertParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12537,18 +12537,18 @@ func decodeRulesRevertParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12606,7 +12606,7 @@ func decodeRulesRevertParams(args [1]string, argsEscaped bool, r *http.Request) 
 // RulesReviewParams is parameters of Rules_review operation.
 type RulesReviewParams struct {
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackRulesReviewParams(packed middleware.Parameters) (params RulesReviewParams) {
@@ -12615,7 +12615,7 @@ func unpackRulesReviewParams(packed middleware.Parameters) (params RulesReviewPa
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -12640,7 +12640,7 @@ func decodeRulesReviewParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12652,18 +12652,18 @@ func decodeRulesReviewParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12687,7 +12687,7 @@ func decodeRulesReviewParams(args [1]string, argsEscaped bool, r *http.Request) 
 // RulesUpdateParams is parameters of Rules_update operation.
 type RulesUpdateParams struct {
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -12700,7 +12700,7 @@ func unpackRulesUpdateParams(packed middleware.Parameters) (params RulesUpdatePa
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -12733,7 +12733,7 @@ func decodeRulesUpdateParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12745,18 +12745,18 @@ func decodeRulesUpdateParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12811,10 +12811,467 @@ func decodeRulesUpdateParams(args [1]string, argsEscaped bool, r *http.Request) 
 	return params, nil
 }
 
+// SMSBroadcastsCreateParams is parameters of SmsBroadcasts_create operation.
+type SMSBroadcastsCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+func unpackSMSBroadcastsCreateParams(packed middleware.Parameters) (params SMSBroadcastsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "Idempotency-Key",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeSMSBroadcastsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SMSBroadcastsCreateParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIdempotencyKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Idempotency-Key",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SMSBroadcastsGetParams is parameters of SmsBroadcasts_get operation.
+type SMSBroadcastsGetParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+func unpackSMSBroadcastsGetParams(packed middleware.Parameters) (params SMSBroadcastsGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "path",
+		}
+		params.BroadcastID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSMSBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params SMSBroadcastsGetParams, _ error) {
+	// Decode path: broadcastId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "broadcastId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBroadcastIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBroadcastIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BroadcastID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SMSBroadcastsTestSendParams is parameters of SmsBroadcasts_testSend operation.
+type SMSBroadcastsTestSendParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+func unpackSMSBroadcastsTestSendParams(packed middleware.Parameters) (params SMSBroadcastsTestSendParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "Idempotency-Key",
+			In:   "header",
+		}
+		if v, ok := packed[key]; ok {
+			params.IdempotencyKey = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "path",
+		}
+		params.BroadcastID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSMSBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *http.Request) (params SMSBroadcastsTestSendParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode header: Idempotency-Key.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIdempotencyKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIdempotencyKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.IdempotencyKey.Get(); ok {
+					if err := func() error {
+						if err := (validate.String{
+							MinLength:     1,
+							MinLengthSet:  true,
+							MaxLength:     255,
+							MaxLengthSet:  true,
+							Email:         false,
+							Hostname:      false,
+							Regex:         nil,
+							MinNumeric:    0,
+							MinNumericSet: false,
+							MaxNumeric:    0,
+							MaxNumericSet: false,
+						}).Validate(string(value)); err != nil {
+							return errors.Wrap(err, "string")
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "Idempotency-Key",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	// Decode path: broadcastId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "broadcastId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBroadcastIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBroadcastIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BroadcastID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SMSBroadcastsUpdateParams is parameters of SmsBroadcasts_update operation.
+type SMSBroadcastsUpdateParams struct {
+	// Unique identifier.
+	BroadcastID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
+}
+
+func unpackSMSBroadcastsUpdateParams(packed middleware.Parameters) (params SMSBroadcastsUpdateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "path",
+		}
+		params.BroadcastID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "If-Match",
+			In:   "header",
+		}
+		params.IfMatch = packed[key].(string)
+	}
+	return params
+}
+
+func decodeSMSBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *http.Request) (params SMSBroadcastsUpdateParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
+	// Decode path: broadcastId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "broadcastId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBroadcastIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBroadcastIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BroadcastID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode header: If-Match.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.IfMatch = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "If-Match",
+			In:   "header",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SegmentUsesListParams is parameters of SegmentUses_list operation.
 type SegmentUsesListParams struct {
 	// The id of the segment whose uses are listed.
-	SegmentId EntityId
+	SegmentID EntityID
 }
 
 func unpackSegmentUsesListParams(packed middleware.Parameters) (params SegmentUsesListParams) {
@@ -12823,7 +13280,7 @@ func unpackSegmentUsesListParams(packed middleware.Parameters) (params SegmentUs
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -12848,7 +13305,7 @@ func decodeSegmentUsesListParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12860,18 +13317,18 @@ func decodeSegmentUsesListParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12895,7 +13352,7 @@ func decodeSegmentUsesListParams(args [1]string, argsEscaped bool, r *http.Reque
 // SegmentVersionsGetParams is parameters of SegmentVersions_get operation.
 type SegmentVersionsGetParams struct {
 	// The id of the segment the version belongs to.
-	SegmentId EntityId
+	SegmentID EntityID
 	// The version's number within the segment.
 	Number VersionNumber
 }
@@ -12906,7 +13363,7 @@ func unpackSegmentVersionsGetParams(packed middleware.Parameters) (params Segmen
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -12938,7 +13395,7 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12950,18 +13407,18 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13037,7 +13494,7 @@ func decodeSegmentVersionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 // SegmentVersionsListParams is parameters of SegmentVersions_list operation.
 type SegmentVersionsListParams struct {
 	// The id of the segment whose versions are listed.
-	SegmentId EntityId
+	SegmentID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
@@ -13050,7 +13507,7 @@ func unpackSegmentVersionsListParams(packed middleware.Parameters) (params Segme
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -13094,7 +13551,7 @@ func decodeSegmentVersionsListParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13106,18 +13563,18 @@ func decodeSegmentVersionsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13255,7 +13712,7 @@ type SegmentsArchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	SegmentId EntityId
+	SegmentID EntityID
 }
 
 func unpackSegmentsArchiveParams(packed middleware.Parameters) (params SegmentsArchiveParams) {
@@ -13273,7 +13730,7 @@ func unpackSegmentsArchiveParams(packed middleware.Parameters) (params SegmentsA
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13365,7 +13822,7 @@ func decodeSegmentsArchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13377,18 +13834,18 @@ func decodeSegmentsArchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13502,7 +13959,7 @@ func decodeSegmentsCreateParams(args [0]string, argsEscaped bool, r *http.Reques
 // SegmentsGetParams is parameters of Segments_get operation.
 type SegmentsGetParams struct {
 	// Unique identifier.
-	SegmentId EntityId
+	SegmentID EntityID
 }
 
 func unpackSegmentsGetParams(packed middleware.Parameters) (params SegmentsGetParams) {
@@ -13511,7 +13968,7 @@ func unpackSegmentsGetParams(packed middleware.Parameters) (params SegmentsGetPa
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13536,7 +13993,7 @@ func decodeSegmentsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13548,18 +14005,18 @@ func decodeSegmentsGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13784,7 +14241,7 @@ type SegmentsUnarchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	SegmentId EntityId
+	SegmentID EntityID
 }
 
 func unpackSegmentsUnarchiveParams(packed middleware.Parameters) (params SegmentsUnarchiveParams) {
@@ -13802,7 +14259,7 @@ func unpackSegmentsUnarchiveParams(packed middleware.Parameters) (params Segment
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13894,7 +14351,7 @@ func decodeSegmentsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13906,18 +14363,18 @@ func decodeSegmentsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13941,7 +14398,7 @@ func decodeSegmentsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Req
 // SegmentsUpdateParams is parameters of Segments_update operation.
 type SegmentsUpdateParams struct {
 	// Unique identifier.
-	SegmentId EntityId
+	SegmentID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -13954,7 +14411,7 @@ func unpackSegmentsUpdateParams(packed middleware.Parameters) (params SegmentsUp
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -13987,7 +14444,7 @@ func decodeSegmentsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13999,18 +14456,18 @@ func decodeSegmentsUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14253,7 +14710,7 @@ func decodeSendingDomainsCreateParams(args [0]string, argsEscaped bool, r *http.
 // SendingDomainsDeleteParams is parameters of SendingDomains_delete operation.
 type SendingDomainsDeleteParams struct {
 	// The Sending domain ID.
-	SendingDomainId EntityId
+	SendingDomainID EntityID
 }
 
 func unpackSendingDomainsDeleteParams(packed middleware.Parameters) (params SendingDomainsDeleteParams) {
@@ -14262,7 +14719,7 @@ func unpackSendingDomainsDeleteParams(packed middleware.Parameters) (params Send
 			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.SendingDomainId = packed[key].(EntityId)
+		params.SendingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -14287,7 +14744,7 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotSendingDomainIdVal string
+				var paramsDotSendingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14299,18 +14756,18 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotSendingDomainIdVal = c
+					paramsDotSendingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
+				params.SendingDomainID = EntityID(paramsDotSendingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SendingDomainId.Validate(); err != nil {
+				if err := params.SendingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14334,7 +14791,7 @@ func decodeSendingDomainsDeleteParams(args [1]string, argsEscaped bool, r *http.
 // SendingDomainsGetParams is parameters of SendingDomains_get operation.
 type SendingDomainsGetParams struct {
 	// The Sending domain ID.
-	SendingDomainId EntityId
+	SendingDomainID EntityID
 }
 
 func unpackSendingDomainsGetParams(packed middleware.Parameters) (params SendingDomainsGetParams) {
@@ -14343,7 +14800,7 @@ func unpackSendingDomainsGetParams(packed middleware.Parameters) (params Sending
 			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.SendingDomainId = packed[key].(EntityId)
+		params.SendingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -14368,7 +14825,7 @@ func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotSendingDomainIdVal string
+				var paramsDotSendingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14380,18 +14837,18 @@ func decodeSendingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotSendingDomainIdVal = c
+					paramsDotSendingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
+				params.SendingDomainID = EntityID(paramsDotSendingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SendingDomainId.Validate(); err != nil {
+				if err := params.SendingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14562,7 +15019,7 @@ func decodeSendingDomainsListParams(args [0]string, argsEscaped bool, r *http.Re
 // SendingDomainsUpdateParams is parameters of SendingDomains_update operation.
 type SendingDomainsUpdateParams struct {
 	// The Sending domain ID.
-	SendingDomainId EntityId
+	SendingDomainID EntityID
 }
 
 func unpackSendingDomainsUpdateParams(packed middleware.Parameters) (params SendingDomainsUpdateParams) {
@@ -14571,7 +15028,7 @@ func unpackSendingDomainsUpdateParams(packed middleware.Parameters) (params Send
 			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.SendingDomainId = packed[key].(EntityId)
+		params.SendingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -14596,7 +15053,7 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotSendingDomainIdVal string
+				var paramsDotSendingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14608,18 +15065,18 @@ func decodeSendingDomainsUpdateParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotSendingDomainIdVal = c
+					paramsDotSendingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
+				params.SendingDomainID = EntityID(paramsDotSendingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SendingDomainId.Validate(); err != nil {
+				if err := params.SendingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14645,7 +15102,7 @@ type SendingDomainsVerifyParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Sending domain ID.
-	SendingDomainId EntityId
+	SendingDomainID EntityID
 }
 
 func unpackSendingDomainsVerifyParams(packed middleware.Parameters) (params SendingDomainsVerifyParams) {
@@ -14663,7 +15120,7 @@ func unpackSendingDomainsVerifyParams(packed middleware.Parameters) (params Send
 			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.SendingDomainId = packed[key].(EntityId)
+		params.SendingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -14755,7 +15212,7 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotSendingDomainIdVal string
+				var paramsDotSendingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14767,18 +15224,18 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotSendingDomainIdVal = c
+					paramsDotSendingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
+				params.SendingDomainID = EntityID(paramsDotSendingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SendingDomainId.Validate(); err != nil {
+				if err := params.SendingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14802,13 +15259,13 @@ func decodeSendingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http.
 // SkippedEntriesListParams is parameters of SkippedEntries_list operation.
 type SkippedEntriesListParams struct {
 	// The id of the Automation whose skipped entries are listed.
-	AutomationId EntityId
+	AutomationID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
 	// Only the skipped entries of this contact.
-	ContactId OptEntityId `json:",omitempty,omitzero"`
+	ContactID OptEntityID `json:",omitempty,omitzero"`
 }
 
 func unpackSkippedEntriesListParams(packed middleware.Parameters) (params SkippedEntriesListParams) {
@@ -14817,7 +15274,7 @@ func unpackSkippedEntriesListParams(packed middleware.Parameters) (params Skippe
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -14843,7 +15300,7 @@ func unpackSkippedEntriesListParams(packed middleware.Parameters) (params Skippe
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ContactId = v.(OptEntityId)
+			params.ContactID = v.(OptEntityID)
 		}
 	}
 	return params
@@ -14870,7 +15327,7 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14882,18 +15339,18 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15033,9 +15490,9 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotContactIdVal EntityId
+				var paramsDotContactIDVal EntityID
 				if err := func() error {
-					var paramsDotContactIdValVal string
+					var paramsDotContactIDValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -15047,23 +15504,23 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 							return err
 						}
 
-						paramsDotContactIdValVal = c
+						paramsDotContactIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotContactIdVal = EntityId(paramsDotContactIdValVal)
+					paramsDotContactIDVal = EntityID(paramsDotContactIDValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId.SetTo(paramsDotContactIdVal)
+				params.ContactID.SetTo(paramsDotContactIDVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.ContactId.Get(); ok {
+				if value, ok := params.ContactID.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -15083,463 +15540,6 @@ func decodeSkippedEntriesListParams(args [1]string, argsEscaped bool, r *http.Re
 		return params, &ogenerrors.DecodeParamError{
 			Name: "contactId",
 			In:   "query",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SmsBroadcastsCreateParams is parameters of SmsBroadcasts_create operation.
-type SmsBroadcastsCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-}
-
-func unpackSmsBroadcastsCreateParams(packed middleware.Parameters) (params SmsBroadcastsCreateParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "Idempotency-Key",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.IdempotencyKey = v.(OptString)
-		}
-	}
-	return params
-}
-
-func decodeSmsBroadcastsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SmsBroadcastsCreateParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode header: Idempotency-Key.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotIdempotencyKeyVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIdempotencyKeyVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.IdempotencyKey.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     255,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Idempotency-Key",
-			In:   "header",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SmsBroadcastsGetParams is parameters of SmsBroadcasts_get operation.
-type SmsBroadcastsGetParams struct {
-	// Unique identifier.
-	BroadcastId EntityId
-}
-
-func unpackSmsBroadcastsGetParams(packed middleware.Parameters) (params SmsBroadcastsGetParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "broadcastId",
-			In:   "path",
-		}
-		params.BroadcastId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSmsBroadcastsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params SmsBroadcastsGetParams, _ error) {
-	// Decode path: broadcastId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "broadcastId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotBroadcastIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotBroadcastIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "broadcastId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SmsBroadcastsTestSendParams is parameters of SmsBroadcasts_testSend operation.
-type SmsBroadcastsTestSendParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// Unique identifier.
-	BroadcastId EntityId
-}
-
-func unpackSmsBroadcastsTestSendParams(packed middleware.Parameters) (params SmsBroadcastsTestSendParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "Idempotency-Key",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.IdempotencyKey = v.(OptString)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "broadcastId",
-			In:   "path",
-		}
-		params.BroadcastId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSmsBroadcastsTestSendParams(args [1]string, argsEscaped bool, r *http.Request) (params SmsBroadcastsTestSendParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode header: Idempotency-Key.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Idempotency-Key",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotIdempotencyKeyVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotIdempotencyKeyVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.IdempotencyKey.SetTo(paramsDotIdempotencyKeyVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.IdempotencyKey.Get(); ok {
-					if err := func() error {
-						if err := (validate.String{
-							MinLength:     1,
-							MinLengthSet:  true,
-							MaxLength:     255,
-							MaxLengthSet:  true,
-							Email:         false,
-							Hostname:      false,
-							Regex:         nil,
-							MinNumeric:    0,
-							MinNumericSet: false,
-							MaxNumeric:    0,
-							MaxNumericSet: false,
-						}).Validate(string(value)); err != nil {
-							return errors.Wrap(err, "string")
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Idempotency-Key",
-			In:   "header",
-			Err:  err,
-		}
-	}
-	// Decode path: broadcastId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "broadcastId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotBroadcastIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotBroadcastIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "broadcastId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SmsBroadcastsUpdateParams is parameters of SmsBroadcasts_update operation.
-type SmsBroadcastsUpdateParams struct {
-	// Unique identifier.
-	BroadcastId EntityId
-	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
-	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
-	// moved since.
-	IfMatch string
-}
-
-func unpackSmsBroadcastsUpdateParams(packed middleware.Parameters) (params SmsBroadcastsUpdateParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "broadcastId",
-			In:   "path",
-		}
-		params.BroadcastId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "If-Match",
-			In:   "header",
-		}
-		params.IfMatch = packed[key].(string)
-	}
-	return params
-}
-
-func decodeSmsBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *http.Request) (params SmsBroadcastsUpdateParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode path: broadcastId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "broadcastId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotBroadcastIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotBroadcastIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "broadcastId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode header: If-Match.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "If-Match",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				val, err := d.DecodeValue()
-				if err != nil {
-					return err
-				}
-
-				c, err := conv.ToString(val)
-				if err != nil {
-					return err
-				}
-
-				params.IfMatch = c
-				return nil
-			}); err != nil {
-				return err
-			}
-		} else {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "If-Match",
-			In:   "header",
 			Err:  err,
 		}
 	}
@@ -15639,7 +15639,7 @@ func decodeSuppressionsCreateParams(args [0]string, argsEscaped bool, r *http.Re
 // SuppressionsGetParams is parameters of Suppressions_get operation.
 type SuppressionsGetParams struct {
 	// The id of the suppression.
-	SuppressionId EntityId
+	SuppressionID EntityID
 }
 
 func unpackSuppressionsGetParams(packed middleware.Parameters) (params SuppressionsGetParams) {
@@ -15648,7 +15648,7 @@ func unpackSuppressionsGetParams(packed middleware.Parameters) (params Suppressi
 			Name: "suppressionId",
 			In:   "path",
 		}
-		params.SuppressionId = packed[key].(EntityId)
+		params.SuppressionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -15673,7 +15673,7 @@ func decodeSuppressionsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotSuppressionIdVal string
+				var paramsDotSuppressionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15685,18 +15685,18 @@ func decodeSuppressionsGetParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotSuppressionIdVal = c
+					paramsDotSuppressionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SuppressionId = EntityId(paramsDotSuppressionIdVal)
+				params.SuppressionID = EntityID(paramsDotSuppressionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SuppressionId.Validate(); err != nil {
+				if err := params.SuppressionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15869,7 +15869,7 @@ type TagsApplyParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackTagsApplyParams(packed middleware.Parameters) (params TagsApplyParams) {
@@ -15887,7 +15887,7 @@ func unpackTagsApplyParams(packed middleware.Parameters) (params TagsApplyParams
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -15979,7 +15979,7 @@ func decodeTagsApplyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15991,18 +15991,18 @@ func decodeTagsApplyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16026,7 +16026,7 @@ func decodeTagsApplyParams(args [1]string, argsEscaped bool, r *http.Request) (p
 // TagsDeleteParams is parameters of Tags_delete operation.
 type TagsDeleteParams struct {
 	// The id of the tag.
-	TagId EntityId
+	TagID EntityID
 }
 
 func unpackTagsDeleteParams(packed middleware.Parameters) (params TagsDeleteParams) {
@@ -16035,7 +16035,7 @@ func unpackTagsDeleteParams(packed middleware.Parameters) (params TagsDeletePara
 			Name: "tagId",
 			In:   "path",
 		}
-		params.TagId = packed[key].(EntityId)
+		params.TagID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16060,7 +16060,7 @@ func decodeTagsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (
 			})
 
 			if err := func() error {
-				var paramsDotTagIdVal string
+				var paramsDotTagIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16072,18 +16072,18 @@ func decodeTagsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (
 						return err
 					}
 
-					paramsDotTagIdVal = c
+					paramsDotTagIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TagId = EntityId(paramsDotTagIdVal)
+				params.TagID = EntityID(paramsDotTagIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TagId.Validate(); err != nil {
+				if err := params.TagID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16254,7 +16254,7 @@ func decodeTagsListParams(args [0]string, argsEscaped bool, r *http.Request) (pa
 // TagsListForContactParams is parameters of Tags_listForContact operation.
 type TagsListForContactParams struct {
 	// The id of the contact.
-	ContactId EntityId
+	ContactID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
@@ -16267,7 +16267,7 @@ func unpackTagsListForContactParams(packed middleware.Parameters) (params TagsLi
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -16311,7 +16311,7 @@ func decodeTagsListForContactParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16323,18 +16323,18 @@ func decodeTagsListForContactParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16470,9 +16470,9 @@ func decodeTagsListForContactParams(args [1]string, argsEscaped bool, r *http.Re
 // TagsRemoveParams is parameters of Tags_remove operation.
 type TagsRemoveParams struct {
 	// The id of the contact.
-	ContactId EntityId
+	ContactID EntityID
 	// The id of the tag to remove from the contact.
-	TagId EntityId
+	TagID EntityID
 }
 
 func unpackTagsRemoveParams(packed middleware.Parameters) (params TagsRemoveParams) {
@@ -16481,14 +16481,14 @@ func unpackTagsRemoveParams(packed middleware.Parameters) (params TagsRemovePara
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "tagId",
 			In:   "path",
 		}
-		params.TagId = packed[key].(EntityId)
+		params.TagID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16513,7 +16513,7 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16525,18 +16525,18 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16573,7 +16573,7 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 			})
 
 			if err := func() error {
-				var paramsDotTagIdVal string
+				var paramsDotTagIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16585,18 +16585,18 @@ func decodeTagsRemoveParams(args [2]string, argsEscaped bool, r *http.Request) (
 						return err
 					}
 
-					paramsDotTagIdVal = c
+					paramsDotTagIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TagId = EntityId(paramsDotTagIdVal)
+				params.TagID = EntityID(paramsDotTagIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TagId.Validate(); err != nil {
+				if err := params.TagID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16710,7 +16710,7 @@ func decodeTelegramBroadcastsCreateParams(args [0]string, argsEscaped bool, r *h
 // TelegramBroadcastsGetParams is parameters of TelegramBroadcasts_get operation.
 type TelegramBroadcastsGetParams struct {
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackTelegramBroadcastsGetParams(packed middleware.Parameters) (params TelegramBroadcastsGetParams) {
@@ -16719,7 +16719,7 @@ func unpackTelegramBroadcastsGetParams(packed middleware.Parameters) (params Tel
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16744,7 +16744,7 @@ func decodeTelegramBroadcastsGetParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16756,18 +16756,18 @@ func decodeTelegramBroadcastsGetParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16791,7 +16791,7 @@ func decodeTelegramBroadcastsGetParams(args [1]string, argsEscaped bool, r *http
 // TelegramBroadcastsUpdateParams is parameters of TelegramBroadcasts_update operation.
 type TelegramBroadcastsUpdateParams struct {
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -16804,7 +16804,7 @@ func unpackTelegramBroadcastsUpdateParams(packed middleware.Parameters) (params 
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -16837,7 +16837,7 @@ func decodeTelegramBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16849,18 +16849,18 @@ func decodeTelegramBroadcastsUpdateParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16920,7 +16920,7 @@ type TelegramStartLinksIssueParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the contact the link is issued for.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackTelegramStartLinksIssueParams(packed middleware.Parameters) (params TelegramStartLinksIssueParams) {
@@ -16938,7 +16938,7 @@ func unpackTelegramStartLinksIssueParams(packed middleware.Parameters) (params T
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -17030,7 +17030,7 @@ func decodeTelegramStartLinksIssueParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17042,18 +17042,18 @@ func decodeTelegramStartLinksIssueParams(args [1]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17167,7 +17167,7 @@ func decodeTemplatesCreateParams(args [0]string, argsEscaped bool, r *http.Reque
 // TemplatesDeleteParams is parameters of Templates_delete operation.
 type TemplatesDeleteParams struct {
 	// Unique identifier.
-	TemplateId EntityId
+	TemplateID EntityID
 }
 
 func unpackTemplatesDeleteParams(packed middleware.Parameters) (params TemplatesDeleteParams) {
@@ -17176,7 +17176,7 @@ func unpackTemplatesDeleteParams(packed middleware.Parameters) (params Templates
 			Name: "templateId",
 			In:   "path",
 		}
-		params.TemplateId = packed[key].(EntityId)
+		params.TemplateID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -17201,7 +17201,7 @@ func decodeTemplatesDeleteParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotTemplateIdVal string
+				var paramsDotTemplateIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17213,18 +17213,18 @@ func decodeTemplatesDeleteParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotTemplateIdVal = c
+					paramsDotTemplateIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TemplateId = EntityId(paramsDotTemplateIdVal)
+				params.TemplateID = EntityID(paramsDotTemplateIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TemplateId.Validate(); err != nil {
+				if err := params.TemplateID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17248,7 +17248,7 @@ func decodeTemplatesDeleteParams(args [1]string, argsEscaped bool, r *http.Reque
 // TemplatesGetParams is parameters of Templates_get operation.
 type TemplatesGetParams struct {
 	// Unique identifier.
-	TemplateId EntityId
+	TemplateID EntityID
 }
 
 func unpackTemplatesGetParams(packed middleware.Parameters) (params TemplatesGetParams) {
@@ -17257,7 +17257,7 @@ func unpackTemplatesGetParams(packed middleware.Parameters) (params TemplatesGet
 			Name: "templateId",
 			In:   "path",
 		}
-		params.TemplateId = packed[key].(EntityId)
+		params.TemplateID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -17282,7 +17282,7 @@ func decodeTemplatesGetParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotTemplateIdVal string
+				var paramsDotTemplateIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17294,18 +17294,18 @@ func decodeTemplatesGetParams(args [1]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotTemplateIdVal = c
+					paramsDotTemplateIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TemplateId = EntityId(paramsDotTemplateIdVal)
+				params.TemplateID = EntityID(paramsDotTemplateIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TemplateId.Validate(); err != nil {
+				if err := params.TemplateID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17553,7 +17553,7 @@ func decodeTemplatesListParams(args [0]string, argsEscaped bool, r *http.Request
 // TemplatesUpdateParams is parameters of Templates_update operation.
 type TemplatesUpdateParams struct {
 	// Unique identifier.
-	TemplateId EntityId
+	TemplateID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -17566,7 +17566,7 @@ func unpackTemplatesUpdateParams(packed middleware.Parameters) (params Templates
 			Name: "templateId",
 			In:   "path",
 		}
-		params.TemplateId = packed[key].(EntityId)
+		params.TemplateID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -17599,7 +17599,7 @@ func decodeTemplatesUpdateParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotTemplateIdVal string
+				var paramsDotTemplateIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17611,18 +17611,18 @@ func decodeTemplatesUpdateParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotTemplateIdVal = c
+					paramsDotTemplateIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TemplateId = EntityId(paramsDotTemplateIdVal)
+				params.TemplateID = EntityID(paramsDotTemplateIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TemplateId.Validate(); err != nil {
+				if err := params.TemplateID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17682,7 +17682,7 @@ type TopicsArchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	TopicId EntityId
+	TopicID EntityID
 }
 
 func unpackTopicsArchiveParams(packed middleware.Parameters) (params TopicsArchiveParams) {
@@ -17700,7 +17700,7 @@ func unpackTopicsArchiveParams(packed middleware.Parameters) (params TopicsArchi
 			Name: "topicId",
 			In:   "path",
 		}
-		params.TopicId = packed[key].(EntityId)
+		params.TopicID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -17792,7 +17792,7 @@ func decodeTopicsArchiveParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotTopicIdVal string
+				var paramsDotTopicIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17804,18 +17804,18 @@ func decodeTopicsArchiveParams(args [1]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotTopicIdVal = c
+					paramsDotTopicIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TopicId = EntityId(paramsDotTopicIdVal)
+				params.TopicID = EntityID(paramsDotTopicIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TopicId.Validate(); err != nil {
+				if err := params.TopicID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17929,7 +17929,7 @@ func decodeTopicsCreateParams(args [0]string, argsEscaped bool, r *http.Request)
 // TopicsGetParams is parameters of Topics_get operation.
 type TopicsGetParams struct {
 	// Unique identifier.
-	TopicId EntityId
+	TopicID EntityID
 }
 
 func unpackTopicsGetParams(packed middleware.Parameters) (params TopicsGetParams) {
@@ -17938,7 +17938,7 @@ func unpackTopicsGetParams(packed middleware.Parameters) (params TopicsGetParams
 			Name: "topicId",
 			In:   "path",
 		}
-		params.TopicId = packed[key].(EntityId)
+		params.TopicID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -17963,7 +17963,7 @@ func decodeTopicsGetParams(args [1]string, argsEscaped bool, r *http.Request) (p
 			})
 
 			if err := func() error {
-				var paramsDotTopicIdVal string
+				var paramsDotTopicIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17975,18 +17975,18 @@ func decodeTopicsGetParams(args [1]string, argsEscaped bool, r *http.Request) (p
 						return err
 					}
 
-					paramsDotTopicIdVal = c
+					paramsDotTopicIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TopicId = EntityId(paramsDotTopicIdVal)
+				params.TopicID = EntityID(paramsDotTopicIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TopicId.Validate(); err != nil {
+				if err := params.TopicID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18211,7 +18211,7 @@ type TopicsUnarchiveParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	TopicId EntityId
+	TopicID EntityID
 }
 
 func unpackTopicsUnarchiveParams(packed middleware.Parameters) (params TopicsUnarchiveParams) {
@@ -18229,7 +18229,7 @@ func unpackTopicsUnarchiveParams(packed middleware.Parameters) (params TopicsUna
 			Name: "topicId",
 			In:   "path",
 		}
-		params.TopicId = packed[key].(EntityId)
+		params.TopicID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18321,7 +18321,7 @@ func decodeTopicsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotTopicIdVal string
+				var paramsDotTopicIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18333,18 +18333,18 @@ func decodeTopicsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotTopicIdVal = c
+					paramsDotTopicIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TopicId = EntityId(paramsDotTopicIdVal)
+				params.TopicID = EntityID(paramsDotTopicIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TopicId.Validate(); err != nil {
+				if err := params.TopicID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18368,7 +18368,7 @@ func decodeTopicsUnarchiveParams(args [1]string, argsEscaped bool, r *http.Reque
 // TopicsUpdateParams is parameters of Topics_update operation.
 type TopicsUpdateParams struct {
 	// Unique identifier.
-	TopicId EntityId
+	TopicID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -18381,7 +18381,7 @@ func unpackTopicsUpdateParams(packed middleware.Parameters) (params TopicsUpdate
 			Name: "topicId",
 			In:   "path",
 		}
-		params.TopicId = packed[key].(EntityId)
+		params.TopicID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -18414,7 +18414,7 @@ func decodeTopicsUpdateParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotTopicIdVal string
+				var paramsDotTopicIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18426,18 +18426,18 @@ func decodeTopicsUpdateParams(args [1]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotTopicIdVal = c
+					paramsDotTopicIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TopicId = EntityId(paramsDotTopicIdVal)
+				params.TopicID = EntityID(paramsDotTopicIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TopicId.Validate(); err != nil {
+				if err := params.TopicID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18585,7 +18585,7 @@ func decodeTrackingDomainsCreateParams(args [0]string, argsEscaped bool, r *http
 // TrackingDomainsGetParams is parameters of TrackingDomains_get operation.
 type TrackingDomainsGetParams struct {
 	// The id of the Tracking domain.
-	TrackingDomainId EntityId
+	TrackingDomainID EntityID
 }
 
 func unpackTrackingDomainsGetParams(packed middleware.Parameters) (params TrackingDomainsGetParams) {
@@ -18594,7 +18594,7 @@ func unpackTrackingDomainsGetParams(packed middleware.Parameters) (params Tracki
 			Name: "trackingDomainId",
 			In:   "path",
 		}
-		params.TrackingDomainId = packed[key].(EntityId)
+		params.TrackingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18619,7 +18619,7 @@ func decodeTrackingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotTrackingDomainIdVal string
+				var paramsDotTrackingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18631,18 +18631,18 @@ func decodeTrackingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotTrackingDomainIdVal = c
+					paramsDotTrackingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TrackingDomainId = EntityId(paramsDotTrackingDomainIdVal)
+				params.TrackingDomainID = EntityID(paramsDotTrackingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TrackingDomainId.Validate(); err != nil {
+				if err := params.TrackingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18666,7 +18666,7 @@ func decodeTrackingDomainsGetParams(args [1]string, argsEscaped bool, r *http.Re
 // TrackingDomainsRemoveParams is parameters of TrackingDomains_remove operation.
 type TrackingDomainsRemoveParams struct {
 	// The id of the Tracking domain to remove.
-	TrackingDomainId EntityId
+	TrackingDomainID EntityID
 }
 
 func unpackTrackingDomainsRemoveParams(packed middleware.Parameters) (params TrackingDomainsRemoveParams) {
@@ -18675,7 +18675,7 @@ func unpackTrackingDomainsRemoveParams(packed middleware.Parameters) (params Tra
 			Name: "trackingDomainId",
 			In:   "path",
 		}
-		params.TrackingDomainId = packed[key].(EntityId)
+		params.TrackingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18700,7 +18700,7 @@ func decodeTrackingDomainsRemoveParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotTrackingDomainIdVal string
+				var paramsDotTrackingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18712,18 +18712,18 @@ func decodeTrackingDomainsRemoveParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotTrackingDomainIdVal = c
+					paramsDotTrackingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TrackingDomainId = EntityId(paramsDotTrackingDomainIdVal)
+				params.TrackingDomainID = EntityID(paramsDotTrackingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TrackingDomainId.Validate(); err != nil {
+				if err := params.TrackingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18749,7 +18749,7 @@ type TrackingDomainsVerifyParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The id of the Tracking domain to check.
-	TrackingDomainId EntityId
+	TrackingDomainID EntityID
 }
 
 func unpackTrackingDomainsVerifyParams(packed middleware.Parameters) (params TrackingDomainsVerifyParams) {
@@ -18767,7 +18767,7 @@ func unpackTrackingDomainsVerifyParams(packed middleware.Parameters) (params Tra
 			Name: "trackingDomainId",
 			In:   "path",
 		}
-		params.TrackingDomainId = packed[key].(EntityId)
+		params.TrackingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18859,7 +18859,7 @@ func decodeTrackingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotTrackingDomainIdVal string
+				var paramsDotTrackingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18871,18 +18871,18 @@ func decodeTrackingDomainsVerifyParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotTrackingDomainIdVal = c
+					paramsDotTrackingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TrackingDomainId = EntityId(paramsDotTrackingDomainIdVal)
+				params.TrackingDomainID = EntityID(paramsDotTrackingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TrackingDomainId.Validate(); err != nil {
+				if err := params.TrackingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19086,7 +19086,7 @@ func decodeUnsubscribesCreateParams(args [0]string, argsEscaped bool, r *http.Re
 // UnsubscribesGetParams is parameters of Unsubscribes_get operation.
 type UnsubscribesGetParams struct {
 	// The id of the unsubscribe.
-	UnsubscribeId EntityId
+	UnsubscribeID EntityID
 }
 
 func unpackUnsubscribesGetParams(packed middleware.Parameters) (params UnsubscribesGetParams) {
@@ -19095,7 +19095,7 @@ func unpackUnsubscribesGetParams(packed middleware.Parameters) (params Unsubscri
 			Name: "unsubscribeId",
 			In:   "path",
 		}
-		params.UnsubscribeId = packed[key].(EntityId)
+		params.UnsubscribeID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19120,7 +19120,7 @@ func decodeUnsubscribesGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotUnsubscribeIdVal string
+				var paramsDotUnsubscribeIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19132,18 +19132,18 @@ func decodeUnsubscribesGetParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotUnsubscribeIdVal = c
+					paramsDotUnsubscribeIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.UnsubscribeId = EntityId(paramsDotUnsubscribeIdVal)
+				params.UnsubscribeID = EntityID(paramsDotUnsubscribeIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.UnsubscribeId.Validate(); err != nil {
+				if err := params.UnsubscribeID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19314,7 +19314,7 @@ func decodeUnsubscribesListParams(args [0]string, argsEscaped bool, r *http.Requ
 // VisitorsDeleteParams is parameters of Visitors_delete operation.
 type VisitorsDeleteParams struct {
 	// The anonymous visitor id.
-	VisitorId string
+	VisitorID string
 	// Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in
 	// two namespaces is two visitors; a platform with no Event source in the Workspace names nothing.
 	VisitorNamespace OptString `json:",omitempty,omitzero"`
@@ -19326,7 +19326,7 @@ func unpackVisitorsDeleteParams(packed middleware.Parameters) (params VisitorsDe
 			Name: "visitorId",
 			In:   "path",
 		}
-		params.VisitorId = packed[key].(string)
+		params.VisitorID = packed[key].(string)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -19371,7 +19371,7 @@ func decodeVisitorsDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 					return err
 				}
 
-				params.VisitorId = c
+				params.VisitorID = c
 				return nil
 			}(); err != nil {
 				return err
@@ -19524,7 +19524,7 @@ func decodeWebhooksCreateParams(args [0]string, argsEscaped bool, r *http.Reques
 // WebhooksDeleteParams is parameters of Webhooks_delete operation.
 type WebhooksDeleteParams struct {
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackWebhooksDeleteParams(packed middleware.Parameters) (params WebhooksDeleteParams) {
@@ -19533,7 +19533,7 @@ func unpackWebhooksDeleteParams(packed middleware.Parameters) (params WebhooksDe
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19558,7 +19558,7 @@ func decodeWebhooksDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19570,18 +19570,18 @@ func decodeWebhooksDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19605,7 +19605,7 @@ func decodeWebhooksDeleteParams(args [1]string, argsEscaped bool, r *http.Reques
 // WebhooksGetParams is parameters of Webhooks_get operation.
 type WebhooksGetParams struct {
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackWebhooksGetParams(packed middleware.Parameters) (params WebhooksGetParams) {
@@ -19614,7 +19614,7 @@ func unpackWebhooksGetParams(packed middleware.Parameters) (params WebhooksGetPa
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19639,7 +19639,7 @@ func decodeWebhooksGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19651,18 +19651,18 @@ func decodeWebhooksGetParams(args [1]string, argsEscaped bool, r *http.Request) 
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19835,7 +19835,7 @@ type WebhooksRegenerateSecretParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackWebhooksRegenerateSecretParams(packed middleware.Parameters) (params WebhooksRegenerateSecretParams) {
@@ -19853,7 +19853,7 @@ func unpackWebhooksRegenerateSecretParams(packed middleware.Parameters) (params 
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19945,7 +19945,7 @@ func decodeWebhooksRegenerateSecretParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19957,18 +19957,18 @@ func decodeWebhooksRegenerateSecretParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19994,7 +19994,7 @@ type WebhooksTestParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackWebhooksTestParams(packed middleware.Parameters) (params WebhooksTestParams) {
@@ -20012,7 +20012,7 @@ func unpackWebhooksTestParams(packed middleware.Parameters) (params WebhooksTest
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -20104,7 +20104,7 @@ func decodeWebhooksTestParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20116,18 +20116,18 @@ func decodeWebhooksTestParams(args [1]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -20151,7 +20151,7 @@ func decodeWebhooksTestParams(args [1]string, argsEscaped bool, r *http.Request)
 // WebhooksUpdateParams is parameters of Webhooks_update operation.
 type WebhooksUpdateParams struct {
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
@@ -20164,7 +20164,7 @@ func unpackWebhooksUpdateParams(packed middleware.Parameters) (params WebhooksUp
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -20197,7 +20197,7 @@ func decodeWebhooksUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20209,18 +20209,18 @@ func decodeWebhooksUpdateParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil

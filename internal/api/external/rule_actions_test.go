@@ -104,10 +104,10 @@ func TestExternalRulesRefuseASetFieldThatDoesNotFit(t *testing.T) {
 		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
 	}
 
-	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		action := body["actions"].([]any)[0].(map[string]any)
 		action["value"].(map[string]any)["extra"] = true
-	}))
+	})))
 	_, err := createSetFieldRule(t, edited, setFieldAction("plan", setFieldLiteral(`"pro"`)))
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"/actions/0/value/extra"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
@@ -119,10 +119,10 @@ func TestExternalRulesRefuseASetFieldThatReadsAnAutomationsSubject(t *testing.T)
 	for _, kind := range []string{"awaited", "http"} {
 		t.Run(kind, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), testhelper.EditBody(func(body map[string]any) {
+			edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				subject := body["actions"].([]any)[0].(map[string]any)["value"].(map[string]any)["subject"].(map[string]any)
 				subject["kind"], subject["name"] = kind, "paid"
-			}))
+			})))
 
 			_, err := createSetFieldRule(t, edited, setFieldAction("plan", setFieldFromEvent("plan")))
 

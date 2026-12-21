@@ -21,7 +21,7 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
 	created, err := c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Ids", Trigger: testhelper.SiteTrigger("signup"),
@@ -29,7 +29,7 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 			siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
 			siteapi.WaitStepInput{Seconds: 60},
 		),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
 	first := created.Draft.Value.Steps
@@ -45,13 +45,13 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 
 	resent := testhelper.SitePath(
 		siteapi.ApplyTagStepInput{Tag: "new"},
-		siteapi.EmailStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(ids[0]))), Subject: "Hi again", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
-		siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(uuid.MustParse(ids[1]))), Seconds: 120},
+		siteapi.EmailStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(ids[0]))), Subject: "Hi again", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi"))},
+		siteapi.WaitStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse(ids[1]))), Seconds: 120},
 	)
-	resent.ID = siteapi.NewOptStepId(first.ID)
+	resent.ID = siteapi.NewOptStepID(first.ID)
 	updated, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		Steps: siteapi.NewOptAutomationPathInput(resent),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: created.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: created.ID})
 	require.NoError(t, err)
 
 	second := updated.Draft.Value.Steps
@@ -69,7 +69,7 @@ func TestSiteAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 var siteKeptStepID = automationstep.MustParseID("0f6b8d1e-6c2a-4a55-8f7e-3c1d2b4a5e61")
 
 // An id two Steps (or a Step and the path) share refuses the save, naming the Step by its id and
-// kind. A malformed id is no StepId: ogen refuses it before the save (format uuid).
+// kind. A malformed id is no StepID: ogen refuses it before the save (format uuid).
 func TestSiteAutomationRefusesADuplicateStepID(t *testing.T) {
 	cases := map[string]struct {
 		path  siteapi.AutomationPathInput
@@ -77,15 +77,15 @@ func TestSiteAutomationRefusesADuplicateStepID(t *testing.T) {
 	}{
 		"duplicate": {
 			testhelper.SitePath(
-				siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(siteKeptStepID)), Seconds: 60},
-				siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(siteKeptStepID)), Tag: "vip"},
+				siteapi.WaitStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(siteKeptStepID)), Seconds: 60},
+				siteapi.ApplyTagStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(siteKeptStepID)), Tag: "vip"},
 			),
 			"step " + siteKeptStepID.String() + " (apply_tag)",
 		},
 		"shared with the path": {
 			siteapi.AutomationPathInput{
-				ID:    siteapi.NewOptStepId(siteapi.StepId(siteKeptStepID)),
-				Steps: []siteapi.AutomationStepInput{testhelper.SiteStep(siteapi.WaitStepInput{ID: siteapi.NewOptStepId(siteapi.StepId(siteKeptStepID)), Seconds: 60})},
+				ID:    siteapi.NewOptStepID(siteapi.StepID(siteKeptStepID)),
+				Steps: []siteapi.AutomationStepInput{testhelper.SiteStep(siteapi.WaitStepInput{ID: siteapi.NewOptStepID(siteapi.StepID(siteKeptStepID)), Seconds: 60})},
 			},
 			"step " + siteKeptStepID.String() + " (wait)",
 		},
@@ -97,7 +97,7 @@ func TestSiteAutomationRefusesADuplicateStepID(t *testing.T) {
 
 			_, err := c.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 				Name: "Bad ids", Trigger: testhelper.SiteTrigger("signup"), Steps: siteapi.NewOptAutomationPathInput(tc.path),
-			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+			}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refused.Detail.Value, tc.names)
@@ -118,10 +118,10 @@ func TestSiteAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, testhelper.EditBody(func(body map[string]any) {
+			edited := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 				steps := body["steps"].(map[string]any)["steps"].([]any)
 				steps[1].(map[string]any)[tc.field] = 5
-			}))
+			})))
 
 			_, err := edited.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
 				Name: "Closed", Trigger: testhelper.SiteTrigger("signup"),
@@ -129,7 +129,7 @@ func TestSiteAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 					siteapi.WaitStepInput{Seconds: 60},
 					siteapi.ApplyTagStepInput{Tag: "vip"},
 				),
-			}, siteapi.SiteAutomationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+			}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("steps.steps[1]."+tc.field))

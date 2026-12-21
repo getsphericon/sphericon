@@ -26,7 +26,7 @@ import (
 func grantingReport(t *testing.T, env *testhelper.TestEnv, broadcastID int64) *externalapi.BroadcastReport {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GrantingID, apitokens.ScopeBroadcastsRead))
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](broadcastID)})
+	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](broadcastID)})
 	require.NoError(t, err)
 	return report
 }
@@ -39,7 +39,7 @@ func turnGrantingDefaultOff(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: turning the Workspace default to dont_track is the operation under test: it must withdraw the messages without a grant and leave the granted ones tracked
 	_, err := grace.SiteWorkspacesSetEngagementTrackingDefault(t.Context(), &siteapi.SiteSetEngagementTrackingDefaultInput{
 		EngagementTrackingDefault: siteapi.EngagementTrackingDecisionDontTrack,
-	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GrantingID)})
+	}, siteapi.SiteWorkspacesSetEngagementTrackingDefaultParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GrantingID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, outboundmessages.WithdrawUngrantedArgs{})
 }

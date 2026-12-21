@@ -19,24 +19,24 @@ import (
 // days of its series.
 var channelReports = []struct {
 	name  string
-	dates func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityId) ([]string, error)
+	dates func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) ([]string, error)
 }{
-	{"email", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityId) ([]string, error) {
-		report, err := c.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: workspace})
+	{"email", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) ([]string, error) {
+		report, err := c.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: workspace})
 		if err != nil {
 			return nil, err
 		}
 		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.Date }), nil
 	}},
-	{"sms", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityId) ([]string, error) {
-		report, err := c.SiteAnalyticsSmsReport(ctx, siteapi.SiteAnalyticsSmsReportParams{WorkspaceId: workspace})
+	{"sms", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) ([]string, error) {
+		report, err := c.SiteAnalyticsSMSReport(ctx, siteapi.SiteAnalyticsSMSReportParams{WorkspaceID: workspace})
 		if err != nil {
 			return nil, err
 		}
-		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsSmsPoint, _ int) string { return p.Date }), nil
+		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsSMSPoint, _ int) string { return p.Date }), nil
 	}},
-	{"telegram", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityId) ([]string, error) {
-		report, err := c.SiteAnalyticsTelegramReport(ctx, siteapi.SiteAnalyticsTelegramReportParams{WorkspaceId: workspace})
+	{"telegram", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) ([]string, error) {
+		report, err := c.SiteAnalyticsTelegramReport(ctx, siteapi.SiteAnalyticsTelegramReportParams{WorkspaceID: workspace})
 		if err != nil {
 			return nil, err
 		}
@@ -63,7 +63,7 @@ func TestSiteAnalyticsChannelReportRequiresOwnedWorkspace(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-			_, err := tc.dates(t.Context(), c, testhelper.EID[siteapi.EntityId](999999))
+			_, err := tc.dates(t.Context(), c, testhelper.EID[siteapi.EntityID](999999))
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		})
@@ -94,17 +94,17 @@ func TestSiteAnalyticsChannelReportIsOpenToEveryRole(t *testing.T) {
 func TestSiteAnalyticsCountsAMessageReceived500DaysAgo(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
-		received func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityId) (int32, error)
+		received func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) (int32, error)
 	}{
-		{"sms", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityId) (int32, error) {
-			report, err := c.SiteAnalyticsSmsReport(ctx, siteapi.SiteAnalyticsSmsReportParams{
-				WorkspaceId: workspace, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+		{"sms", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) (int32, error) {
+			report, err := c.SiteAnalyticsSMSReport(ctx, siteapi.SiteAnalyticsSMSReportParams{
+				WorkspaceID: workspace, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 			})
 			return report.Current.Received, err
 		}},
-		{"telegram", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityId) (int32, error) {
+		{"telegram", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) (int32, error) {
 			report, err := c.SiteAnalyticsTelegramReport(ctx, siteapi.SiteAnalyticsTelegramReportParams{
-				WorkspaceId: workspace, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+				WorkspaceID: workspace, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 			})
 			return report.Current.Received, err
 		}},

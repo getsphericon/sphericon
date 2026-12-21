@@ -20,9 +20,9 @@ func inviteToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	// test writes: the invitation is the operation under test: the caller asserts that its address is stored lower-cased
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(email)}, Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	return created.Invitations[0].InviteUrl[strings.LastIndex(created.Invitations[0].InviteUrl, "/")+1:]
+	return created.Invitations[0].InviteURL[strings.LastIndex(created.Invitations[0].InviteURL, "/")+1:]
 }
 
 func TestAnInvitationToAnUnverifiedAddressIsLikeOneToANewAddress(t *testing.T) {
@@ -68,11 +68,11 @@ func TestPreHijackingAnAttackerWhoSignedUpWithTheInviteesAddressGainsNothing(t *
 	require.NotNil(t, cookie)
 	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	ids := make([]siteapi.EntityId, len(spaces))
+	ids := make([]siteapi.EntityID, len(spaces))
 	for i, s := range spaces {
 		ids[i] = s.ID
 	}
-	assert.Contains(t, ids, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	assert.Contains(t, ids, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 }
 
 // An Invitation that proves an address is a Verified email like a Sign-up link
@@ -91,7 +91,7 @@ func TestAcceptingAnInvitationThatVerifiesTheAddressIsAuditedAsEmailVerified(t *
 				siteapi.SitePublicInvitationsAcceptParams{Token: invited.token})
 			require.NoError(t, err)
 
-			got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), events.ActionUserEmailVerify)
+			got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), events.ActionUserEmailVerify)
 			invitee := userByEmail(t, env, invited.email)
 			targets := auditTargetIDs(got)
 			require.Equal(t, []string{testhelper.ID(invitee.ID)}, targets)

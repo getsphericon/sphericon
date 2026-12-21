@@ -38,7 +38,7 @@ func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEn
 // none.
 //
 // POST /initial-tokens
-func (UnimplementedHandler) AuthInitialTokensCreate(ctx context.Context, req *CreateApiTokenInput) (r *CreateApiTokenResponseHeaders, _ error) {
+func (UnimplementedHandler) AuthInitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (r *CreateAPITokenResponseHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -47,7 +47,7 @@ func (UnimplementedHandler) AuthInitialTokensCreate(ctx context.Context, req *Cr
 // Read the API token the call is made with: its name, scopes and when it was last used.
 //
 // GET /me
-func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfo, _ error) {
+func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *APITokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -56,7 +56,7 @@ func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *ApiTokenInfo, _ e
 // Create an API token for the Workspace; its secret is shown once, in this answer.
 //
 // POST /tokens
-func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateApiTokenInput, params AuthTokensCreateParams) (r *CreateApiTokenResponseHeaders, _ error) {
+func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateAPITokenInput, params AuthTokensCreateParams) (r *CreateAPITokenResponseHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -75,7 +75,7 @@ func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTok
 // its secret.
 //
 // GET /tokens/{tokenId}
-func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (r *ApiTokenInfo, _ error) {
+func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (r *APITokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -84,7 +84,7 @@ func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokens
 // List the Workspace's API tokens, newest first, a page at a time.
 //
 // GET /tokens
-func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthTokensListParams) (r *ApiTokenList, _ error) {
+func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthTokensListParams) (r *APITokenList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -147,12 +147,12 @@ func (UnimplementedHandler) AutomationsList(ctx context.Context, params Automati
 	return r, ht.ErrNotImplemented
 }
 
-// AutomationsPreviewHttpStep implements Automations_previewHttpStep operation.
+// AutomationsPreviewHTTPStep implements Automations_previewHttpStep operation.
 //
 // Render an HTTP step's body for a Contact and validate it, calling nothing.
 //
 // POST /http-step-previews
-func (UnimplementedHandler) AutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput) (r *DryRunHttpStepResult, _ error) {
+func (UnimplementedHandler) AutomationsPreviewHTTPStep(ctx context.Context, req *DryRunHTTPStepInput) (r *DryRunHTTPStepResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1218,6 +1218,47 @@ func (UnimplementedHandler) RulesUpdate(ctx context.Context, req *UpdateRuleInpu
 	return r, ht.ErrNotImplemented
 }
 
+// SMSBroadcastsCreate implements SmsBroadcasts_create operation.
+//
+// Create a draft SMS broadcast.
+//
+// POST /sms-broadcasts
+func (UnimplementedHandler) SMSBroadcastsCreate(ctx context.Context, req *CreateSMSBroadcastInput, params SMSBroadcastsCreateParams) (r *SMSBroadcastResourceHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastsGet implements SmsBroadcasts_get operation.
+//
+// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
+//
+// GET /sms-broadcasts/{broadcastId}
+func (UnimplementedHandler) SMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams) (r *SMSBroadcastsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SMSBroadcastsTestSend implements SmsBroadcasts_testSend operation.
+//
+// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
+// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
+// 0132).
+//
+// POST /sms-broadcasts/{broadcastId}/test-send
+func (UnimplementedHandler) SMSBroadcastsTestSend(ctx context.Context, req *TestSendSMSBroadcastInput, params SMSBroadcastsTestSendParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SMSBroadcastsUpdate implements SmsBroadcasts_update operation.
+//
+// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
+// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
+// draft. The answer's `ETag` is the new Revision.
+//
+// PATCH /sms-broadcasts/{broadcastId}
+func (UnimplementedHandler) SMSBroadcastsUpdate(ctx context.Context, req *UpdateSMSBroadcastInput, params SMSBroadcastsUpdateParams) (r *SMSBroadcastsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SegmentUsesList implements SegmentUses_list operation.
 //
 // List where a segment is used: the scheduled and sending broadcasts, the automations whose live
@@ -1392,47 +1433,6 @@ func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params Sen
 //
 // GET /automations/{automationId}/skipped-entries
 func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SmsBroadcastsCreate implements SmsBroadcasts_create operation.
-//
-// Create a draft SMS broadcast.
-//
-// POST /sms-broadcasts
-func (UnimplementedHandler) SmsBroadcastsCreate(ctx context.Context, req *CreateSmsBroadcastInput, params SmsBroadcastsCreateParams) (r *SmsBroadcastResourceHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SmsBroadcastsGet implements SmsBroadcasts_get operation.
-//
-// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
-//
-// GET /sms-broadcasts/{broadcastId}
-func (UnimplementedHandler) SmsBroadcastsGet(ctx context.Context, params SmsBroadcastsGetParams) (r *SmsBroadcastsGetOKHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SmsBroadcastsTestSend implements SmsBroadcasts_testSend operation.
-//
-// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
-// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
-// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
-// 0132).
-//
-// POST /sms-broadcasts/{broadcastId}/test-send
-func (UnimplementedHandler) SmsBroadcastsTestSend(ctx context.Context, req *TestSendSmsBroadcastInput, params SmsBroadcastsTestSendParams) error {
-	return ht.ErrNotImplemented
-}
-
-// SmsBroadcastsUpdate implements SmsBroadcasts_update operation.
-//
-// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
-// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
-// draft. The answer's `ETag` is the new Revision.
-//
-// PATCH /sms-broadcasts/{broadcastId}
-func (UnimplementedHandler) SmsBroadcastsUpdate(ctx context.Context, req *UpdateSmsBroadcastInput, params SmsBroadcastsUpdateParams) (r *SmsBroadcastsGetOKHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

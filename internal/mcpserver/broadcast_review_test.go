@@ -39,14 +39,14 @@ func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *te
 	userInfo := object(t, author, "user")
 	assert.Equal(t, fixtures.MemberMaryName, userInfo["name"])
 
-	api, err := env.ExternalWithToken(t, bearer).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastDraftID)})
+	api, err := env.ExternalWithToken(t, bearer).BroadcastsReview(t.Context(), externalapi.BroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),
-		siteapi.SiteBroadcastsReviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftID)})
+		siteapi.SiteBroadcastsReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	revision := decode(t, res.Text)["revision"]
 	assert.InDelta(t, float64(api.Revision), revision, 0)
 	assert.Equal(t, int64(api.Revision), int64(site.Revision))
 	assert.Equal(t, api.Authors[0].Client.Value.Host.Value, site.Authors[0].Client.Value.Host.Value)
-	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityId(site.Authors[0].User.Value.ID.Value))
+	assert.Equal(t, api.Authors[0].User.Value.ID.Value, externalapi.EntityID(site.Authors[0].User.Value.ID.Value))
 }

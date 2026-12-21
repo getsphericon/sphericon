@@ -17,7 +17,7 @@ import (
 // vantageListed is the addresses of the Vantage Contacts the list keeps under the filter, sorted.
 func vantageListed(t *testing.T, c *siteapi.Client, params siteapi.SiteContactsListParams) []string {
 	t.Helper()
-	params.WorkspaceId = testhelper.EID[siteapi.EntityId](fixtures.VantageID)
+	params.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.VantageID)
 	res, err := c.SiteContactsList(t.Context(), params)
 	require.NoError(t, err)
 	return slices.Sorted(slices.Values(lo.Map(res.Items, func(item siteapi.SiteContactListItem, _ int) string { return item.Email })))
@@ -29,7 +29,7 @@ func stateFilter(ch siteapi.ChannelStateChannel, states ...siteapi.ChannelState)
 	case siteapi.ChannelStateChannelEmail:
 		return siteapi.SiteContactsListParams{EmailState: states}
 	case siteapi.ChannelStateChannelSMS:
-		return siteapi.SiteContactsListParams{SmsState: states}
+		return siteapi.SiteContactsListParams{SMSState: states}
 	case siteapi.ChannelStateChannelTelegram:
 		return siteapi.SiteContactsListParams{TelegramState: states}
 	}
@@ -50,11 +50,11 @@ func TestTheContactsListShowsEachContactsChannelStates(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
 
-	res, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VantageID)})
+	res, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VantageID)})
 	require.NoError(t, err)
 	got := map[string][3]siteapi.ChannelState{}
 	for _, item := range res.Items {
-		got[item.Email] = [3]siteapi.ChannelState{item.EmailState, item.SmsState, item.TelegramState}
+		got[item.Email] = [3]siteapi.ChannelState{item.EmailState, item.SMSState, item.TelegramState}
 	}
 	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateSuppressed, siteapi.ChannelStateSuppressed, siteapi.ChannelStateSuppressed}, got[vantageSuppressed])
 	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNone}, got[vantageUnconfirmed])
@@ -130,7 +130,7 @@ func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.Site
 	// test writes: the filtered CSV export is the operation under test: the callers assert that the export holds the Contacts the list shows
 	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, exportFilter(ws, filter))
 	require.NoError(t, err)
-	res, err := c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](ws), Token: path.Base(link.URL)})
+	res, err := c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](ws), Token: path.Base(link.URL)})
 	require.NoError(t, err)
 	return csvExportRows(t, res)
 }
@@ -138,8 +138,8 @@ func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.Site
 // exportFilter is the export's query of the Workspace's Contacts list filter: the same parameters.
 func exportFilter(ws int64, list siteapi.SiteContactsListParams) siteapi.SiteContactCsvExportsCreateParams {
 	return siteapi.SiteContactCsvExportsCreateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](ws), Search: list.Search, Tags: list.Tags, Country: list.Country,
-		EmailState: list.EmailState, SmsState: list.SmsState, TelegramState: list.TelegramState,
+		WorkspaceID: testhelper.EID[siteapi.EntityID](ws), Search: list.Search, Tags: list.Tags, Country: list.Country,
+		EmailState: list.EmailState, SMSState: list.SMSState, TelegramState: list.TelegramState,
 	}
 }
 
@@ -167,7 +167,7 @@ func TestEverySurfaceReadsTheSameChannelState(t *testing.T) {
 	}
 	columns := map[siteapi.ChannelStateChannel]siteapi.ContactCsvColumn{
 		siteapi.ChannelStateChannelEmail:    siteapi.ContactCsvColumnEmailChannel,
-		siteapi.ChannelStateChannelSMS:      siteapi.ContactCsvColumnSmsChannel,
+		siteapi.ChannelStateChannelSMS:      siteapi.ContactCsvColumnSMSChannel,
 		siteapi.ChannelStateChannelTelegram: siteapi.ContactCsvColumnTelegramChannel,
 	}
 

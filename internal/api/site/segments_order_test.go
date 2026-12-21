@@ -90,9 +90,9 @@ func TestAnOrderTestIsStoredAndListsItsMembers(t *testing.T) {
 
 	seg, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
 		Name: "Repeat buyers", Condition: oneLeaf(t, orderCount("atLeast", 2, "")),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](ws)})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](ws)})
 	require.NoError(t, err)
-	page, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](ws), SegmentId: seg.ID})
+	page, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](ws), SegmentID: seg.ID})
 	require.NoError(t, err)
 
 	emails := lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return ct.Email })
@@ -170,7 +170,7 @@ func TestASaveRefusesARevenueBoundWithoutACurrencyANegativeOneAndAMalformedCurre
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	save := func(leaf string) error {
 		_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{Name: "Big spenders", Condition: oneLeaf(t, leaf)},
-			siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+			siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 		return err
 	}
 

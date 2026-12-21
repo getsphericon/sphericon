@@ -8,7 +8,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 
-	sphericon "github.com/getsphericon/sphericon"
+	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 )
 
 // reportSchema is the TelemetryReport component of the embedded OpenAPI file, closed: the
@@ -18,7 +18,7 @@ import (
 var reportSchema = mustLoadReportSchema()
 
 func mustLoadReportSchema() *openapi3.Schema {
-	doc, err := openapi3.NewLoader().LoadFromData(sphericon.TelemetryOpenAPI)
+	doc, err := openapi3.NewLoader().LoadFromData(telemetryapi.SpecJSON())
 	if err != nil {
 		panic(fmt.Sprintf("telemetryschema: load openapi/telemetry.openapi.json: %v", err))
 	}

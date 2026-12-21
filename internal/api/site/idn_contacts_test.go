@@ -28,7 +28,7 @@ func createIDNContact(t *testing.T, c *siteapi.Client) {
 	t.Helper()
 	// test writes: creating the Contact with the Unicode form of its address is what the callers check: it is stored in ASCII, and the import and the Privacy lookup then match it by either form
 	_, err := c.SiteContactsCreate(t.Context(), &siteapi.SiteCreateContactInput{Email: siteapi.NewOptString(idnAddress)},
-		siteapi.SiteContactsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteContactsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 }
 
@@ -40,14 +40,14 @@ func TestAContactImportMatchesAContactByTheCanonicalFormOfItsAddress(t *testing.
 	createIDNContact(t, owner)
 
 	imp := uploaded(t, owner, "email,first name\n"+idnAddressASCII+",Anna\n")
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	_, err := saveMapping(t, owner, imp, mappingInput(t, imp))
 	require.NoError(t, err)
-	_, err = owner.SiteContactImportsRun(t.Context(), siteapi.SiteContactImportsRunParams{WorkspaceId: ws, ImportId: imp.ID})
+	_, err = owner.SiteContactImportsRun(t.Context(), siteapi.SiteContactImportsRunParams{WorkspaceID: ws, ImportID: imp.ID})
 	require.NoError(t, err)
 	// Only the import's job: creating the first Contact queued webhook deliveries no test worker serves.
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
-	done, err := owner.SiteContactImportsGet(t.Context(), siteapi.SiteContactImportsGetParams{WorkspaceId: ws, ImportId: imp.ID})
+	done, err := owner.SiteContactImportsGet(t.Context(), siteapi.SiteContactImportsGetParams{WorkspaceID: ws, ImportID: imp.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 1, Updated: 1}, done.Counts)
@@ -64,7 +64,7 @@ func TestAnOptOutAndASuppressionHoldWhicheverFormOfTheAddressIsSentTo(t *testing
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	check := func(destination string) bool {
 		verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: destination, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 		require.NoError(t, err)
@@ -72,7 +72,7 @@ func TestAnOptOutAndASuppressionHoldWhicheverFormOfTheAddressIsSentTo(t *testing
 	}
 	require.True(t, check(idnAddressASCII))
 
-	_, err := owner.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: idnAddress}, siteapi.SiteSuppressionsCreateParams{WorkspaceId: ws})
+	_, err := owner.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: idnAddress}, siteapi.SiteSuppressionsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 
 	assert.False(t, check(idnAddressASCII), "the Suppression holds for the ASCII form")
@@ -83,7 +83,7 @@ func TestAnOptOutAndASuppressionHoldWhicheverFormOfTheAddressIsSentTo(t *testing
 func TestThePrivacyLookupAndErasureFindAContactByEitherFormOfItsAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	createIDNContact(t, owner)
 
 	for _, form := range []string{idnAddress, idnAddressASCII} {

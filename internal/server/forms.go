@@ -103,20 +103,20 @@ func (h formHandlers) FormPreviewRead(ctx context.Context, req *formsapi.FormPre
 	return new(h.resources.PreviewContent(content)), nil
 }
 
-func (h formHandlers) FormAudienceRefusalCreate(ctx context.Context, req *formsapi.FormAudienceRefusalInput) ([]formsapi.EntityId, error) {
+func (h formHandlers) FormAudienceRefusalCreate(ctx context.Context, req *formsapi.FormAudienceRefusalInput) ([]formsapi.EntityID, error) {
 	if _, err := h.collectAuth(ctx, req.Key); err != nil {
 		return nil, err
 	}
-	return []formsapi.EntityId{}, nil
+	return []formsapi.EntityID{}, nil
 }
 
-func (h formHandlers) FormAudienceGrantCreate(ctx context.Context, req *formsapi.FormAudienceGrantInput) ([]formsapi.EntityId, error) {
+func (h formHandlers) FormAudienceGrantCreate(ctx context.Context, req *formsapi.FormAudienceGrantInput) ([]formsapi.EntityID, error) {
 	ctx, err := h.collectAuth(ctx, req.Key)
 	if err != nil {
 		return nil, err
 	}
-	ids, err := h.forms.EligibleForms(ctx, auth.CollectScoped(ctx), req.VisitorId, convert.Keys(req.Versions))
-	return convert.IDs[formsapi.EntityId](ids), err
+	ids, err := h.forms.EligibleForms(ctx, auth.CollectScoped(ctx), req.VisitorID, convert.Keys(req.Versions))
+	return convert.IDs[formsapi.EntityID](ids), err
 }
 
 func (h formHandlers) FormChallengeCreate(ctx context.Context, params formsapi.FormChallengeCreateParams) (*formsapi.FormChallenge, error) {
@@ -124,7 +124,7 @@ func (h formHandlers) FormChallengeCreate(ctx context.Context, params formsapi.F
 	if err != nil {
 		return nil, err
 	}
-	challenge, err := h.submissions.Challenge(ctx, auth.CollectScoped(ctx), formFilling(params.ID, params.Version, params.SubmissionId))
+	challenge, err := h.submissions.Challenge(ctx, auth.CollectScoped(ctx), formFilling(params.ID, params.Version, params.SubmissionID))
 	if err != nil {
 		return nil, err
 	}
@@ -151,10 +151,10 @@ func (h formHandlers) FormSubmissionCreate(ctx context.Context, req *formsapi.Fo
 }
 
 func (h formHandlers) collectAuth(ctx context.Context, key string) (context.Context, error) {
-	return h.keys.HandleApiKeyAuth(ctx, "", collectapi.ApiKeyAuth{APIKey: key})
+	return h.keys.HandleAPIKeyAuth(ctx, "", collectapi.APIKeyAuth{APIKey: key})
 }
 
-func formFilling(id, version formsapi.EntityId, submissionID string) onsiteforms.Filling {
+func formFilling(id, version formsapi.EntityID, submissionID string) onsiteforms.Filling {
 	return onsiteforms.Filling{ID: convert.Key(id), Version: convert.Key(version), FillingID: submissionID}
 }
 

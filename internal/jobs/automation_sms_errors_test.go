@@ -145,7 +145,7 @@ func replaceJcSmsKey(t *testing.T, env *testhelper.TestEnv, account testhelper.T
 		Name:          fixtures.ConnectionJcSmsTwilioKeyName,
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKeySid": key.SID, "apiKeySecret": key.Secret}),
 	}, siteapi.SiteConnectionsUpdateParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), ConnectionId: testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.JcSmsID), ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionJcSmsTwilioKeyID),
 	})
 	require.NoError(t, err)
 }
@@ -156,10 +156,10 @@ func saveJcSmsKeySender(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: the save lifts the provider hold, as the caller verifies by sending the held step.
 	_, err := env.SiteActor(t, fixtures.JcSmsOwnerEmail).SiteIntegrationsSaveCredentials(t.Context(), &siteapi.SiteSaveIntegrationCredentialsInput{
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
-			smsSender("twilio", testhelper.EID[siteapi.EntityId](fixtures.ConnectionJcSmsTwilioKeyID), siteapi.SiteSenderValues{"from": testhelper.JcSmsKeyNumber, "senderKind": "number"}),
+			smsSender("twilio", testhelper.EID[siteapi.EntityID](fixtures.ConnectionJcSmsTwilioKeyID), siteapi.SiteSenderValues{"from": testhelper.JcSmsKeyNumber, "senderKind": "number"}),
 		)},
 	}, siteapi.SiteIntegrationsSaveCredentialsParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.JcSmsID), IntegrationId: testhelper.EID[siteapi.EntityId](fixtures.IntegrationJcSmsKeyID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.JcSmsID), IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationJcSmsKeyID),
 	})
 	require.NoError(t, err)
 }
@@ -177,7 +177,7 @@ func textBodies(inbox []twiliotest.Message) []string {
 // attentionOf is what needs attention in the Workspace ws, as its Owner reads it.
 func attentionOf(t *testing.T, env *testhelper.TestEnv, owner string, ws int64) []siteapi.SiteAttentionItem {
 	t.Helper()
-	res, err := env.SiteActor(t, owner).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](ws)})
+	res, err := env.SiteActor(t, owner).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](ws)})
 	require.NoError(t, err)
 	list := res
 	return list.Items

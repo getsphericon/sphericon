@@ -27,19 +27,19 @@ type Handler interface {
 	// none.
 	//
 	// POST /initial-tokens
-	AuthInitialTokensCreate(ctx context.Context, req *CreateApiTokenInput) (*CreateApiTokenResponseHeaders, error)
+	AuthInitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (*CreateAPITokenResponseHeaders, error)
 	// AuthMeGet implements Auth_meGet operation.
 	//
 	// Read the API token the call is made with: its name, scopes and when it was last used.
 	//
 	// GET /me
-	AuthMeGet(ctx context.Context) (*ApiTokenInfo, error)
+	AuthMeGet(ctx context.Context) (*APITokenInfo, error)
 	// AuthTokensCreate implements Auth_tokensCreate operation.
 	//
 	// Create an API token for the Workspace; its secret is shown once, in this answer.
 	//
 	// POST /tokens
-	AuthTokensCreate(ctx context.Context, req *CreateApiTokenInput, params AuthTokensCreateParams) (*CreateApiTokenResponseHeaders, error)
+	AuthTokensCreate(ctx context.Context, req *CreateAPITokenInput, params AuthTokensCreateParams) (*CreateAPITokenResponseHeaders, error)
 	// AuthTokensDelete implements Auth_tokensDelete operation.
 	//
 	// Revoke and delete an API token of the Workspace by id.
@@ -52,13 +52,13 @@ type Handler interface {
 	// its secret.
 	//
 	// GET /tokens/{tokenId}
-	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*ApiTokenInfo, error)
+	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*APITokenInfo, error)
 	// AuthTokensList implements Auth_tokensList operation.
 	//
 	// List the Workspace's API tokens, newest first, a page at a time.
 	//
 	// GET /tokens
-	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*ApiTokenList, error)
+	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*APITokenList, error)
 	// AutomationPathPreviewsPreview implements AutomationPathPreviews_preview operation.
 	//
 	// Preview one Contact's path through a draft or live Automation without running it.
@@ -100,12 +100,12 @@ type Handler interface {
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
-	// AutomationsPreviewHttpStep implements Automations_previewHttpStep operation.
+	// AutomationsPreviewHTTPStep implements Automations_previewHttpStep operation.
 	//
 	// Render an HTTP step's body for a Contact and validate it, calling nothing.
 	//
 	// POST /http-step-previews
-	AutomationsPreviewHttpStep(ctx context.Context, req *DryRunHttpStepInput) (*DryRunHttpStepResult, error)
+	AutomationsPreviewHTTPStep(ctx context.Context, req *DryRunHTTPStepInput) (*DryRunHTTPStepResult, error)
 	// AutomationsPublish implements Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -874,6 +874,35 @@ type Handler interface {
 	//
 	// PATCH /rules/{ruleId}
 	RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (*RulesGetOKHeaders, error)
+	// SMSBroadcastsCreate implements SmsBroadcasts_create operation.
+	//
+	// Create a draft SMS broadcast.
+	//
+	// POST /sms-broadcasts
+	SMSBroadcastsCreate(ctx context.Context, req *CreateSMSBroadcastInput, params SMSBroadcastsCreateParams) (*SMSBroadcastResourceHeaders, error)
+	// SMSBroadcastsGet implements SmsBroadcasts_get operation.
+	//
+	// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
+	//
+	// GET /sms-broadcasts/{broadcastId}
+	SMSBroadcastsGet(ctx context.Context, params SMSBroadcastsGetParams) (*SMSBroadcastsGetOKHeaders, error)
+	// SMSBroadcastsTestSend implements SmsBroadcasts_testSend operation.
+	//
+	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
+	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
+	// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
+	// 0132).
+	//
+	// POST /sms-broadcasts/{broadcastId}/test-send
+	SMSBroadcastsTestSend(ctx context.Context, req *TestSendSMSBroadcastInput, params SMSBroadcastsTestSendParams) error
+	// SMSBroadcastsUpdate implements SmsBroadcasts_update operation.
+	//
+	// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
+	// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
+	// draft. The answer's `ETag` is the new Revision.
+	//
+	// PATCH /sms-broadcasts/{broadcastId}
+	SMSBroadcastsUpdate(ctx context.Context, req *UpdateSMSBroadcastInput, params SMSBroadcastsUpdateParams) (*SMSBroadcastsGetOKHeaders, error)
 	// SegmentUsesList implements SegmentUses_list operation.
 	//
 	// List where a segment is used: the scheduled and sending broadcasts, the automations whose live
@@ -997,35 +1026,6 @@ type Handler interface {
 	//
 	// GET /automations/{automationId}/skipped-entries
 	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryList, error)
-	// SmsBroadcastsCreate implements SmsBroadcasts_create operation.
-	//
-	// Create a draft SMS broadcast.
-	//
-	// POST /sms-broadcasts
-	SmsBroadcastsCreate(ctx context.Context, req *CreateSmsBroadcastInput, params SmsBroadcastsCreateParams) (*SmsBroadcastResourceHeaders, error)
-	// SmsBroadcastsGet implements SmsBroadcasts_get operation.
-	//
-	// Read an SMS broadcast with its content. The answer's `ETag` is its Revision.
-	//
-	// GET /sms-broadcasts/{broadcastId}
-	SmsBroadcastsGet(ctx context.Context, params SmsBroadcastsGetParams) (*SmsBroadcastsGetOKHeaders, error)
-	// SmsBroadcastsTestSend implements SmsBroadcasts_testSend operation.
-	//
-	// Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through
-	// the broadcast's Integration. Never sends to the audience, and leaves no message and no figure.
-	// Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR
-	// 0132).
-	//
-	// POST /sms-broadcasts/{broadcastId}/test-send
-	SmsBroadcastsTestSend(ctx context.Context, req *TestSendSmsBroadcastInput, params SmsBroadcastsTestSendParams) error
-	// SmsBroadcastsUpdate implements SmsBroadcasts_update operation.
-	//
-	// Update a draft SMS broadcast by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its
-	// value and `null` clears it. Requires `If-Match`. An archived broadcast is a 409, and so is one past
-	// draft. The answer's `ETag` is the new Revision.
-	//
-	// PATCH /sms-broadcasts/{broadcastId}
-	SmsBroadcastsUpdate(ctx context.Context, req *UpdateSmsBroadcastInput, params SmsBroadcastsUpdateParams) (*SmsBroadcastsGetOKHeaders, error)
 	// SuppressionsCreate implements Suppressions_create operation.
 	//
 	// Suppress a destination so no surface sends to it (a manual Suppression). Idempotent: an

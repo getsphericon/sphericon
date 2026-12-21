@@ -22,7 +22,7 @@ func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.Cust
 
 // CustomFieldsGet reads a Custom field: its Revision is the ETag a later update names.
 func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.CustomFieldsGetParams) (*externalapi.CustomFieldResourceHeaders, error) {
-	field, err := h.Contacts.CustomField(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CustomFieldId))
+	field, err := h.Contacts.CustomField(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CustomFieldID))
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +37,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	field, err := h.CustomFieldRetyping.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CustomFieldId), in)
+	field, err := h.CustomFieldRetyping.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CustomFieldID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -48,7 +48,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 // CustomFieldsUnreadCount counts the Contacts whose stored value for a Custom field a candidate type
 // does not read, to check a retype before it is made (ADR 0247).
 func (h *Handlers) CustomFieldsUnreadCount(ctx context.Context, params externalapi.CustomFieldsUnreadCountParams) (*externalapi.CustomFieldUnreadCount, error) {
-	count, err := h.Contacts.UnreadCount(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CustomFieldId), inputs.CustomFieldType(params.Type))
+	count, err := h.Contacts.UnreadCount(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CustomFieldID), inputs.CustomFieldType(params.Type))
 	if err != nil {
 		return nil, err
 	}

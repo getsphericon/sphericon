@@ -197,14 +197,14 @@ func TestATemplateReadsBackAsStoredOutsideMCP(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityId](fixtures.TemplateWelcomeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.TemplateWelcomeID)
 	const subject = fixtures.TemplateWelcomeSubject
 	const text = "Welcome!"
 
-	inApp, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: workspaceID, TemplateId: id})
+	inApp, err := site.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceID: workspaceID, TemplateID: id})
 	require.NoError(t, err)
-	overAPI, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateId: testhelper.EID[externalapi.EntityId](fixtures.TemplateWelcomeID)})
+	overAPI, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).TemplatesGet(ctx, externalapi.TemplatesGetParams{TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateWelcomeID)})
 	require.NoError(t, err)
 	res := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead)), "templates_get", map[string]any{"templateId": testhelper.ID(fixtures.TemplateWelcomeID)})
 	require.False(t, res.IsError, res.Text)

@@ -28,7 +28,7 @@ func TestOnsiteFormReadsAreWorkspaceScoped(t *testing.T) {
 	require.Equal(t, http.StatusOK, status, string(record))
 	var form siteapi.SiteOnsiteFormDetail
 	require.NoError(t, json.Unmarshal(record, &form))
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID), form.ID)
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormAcmeGraceID), form.ID)
 	assert.Equal(t, "Form under test", form.Name)
 	assert.Equal(t, siteapi.SiteOnsiteFormFormatPopup, form.Format)
 	assert.Equal(t, siteapi.SiteOnsiteFormActivityStateInactive, form.ActivityState)
@@ -48,15 +48,15 @@ func TestOnsiteFormReadsAreWorkspaceScoped(t *testing.T) {
 func TestOnsiteFormArchiveAndRestoreMoveBetweenLists(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityId](fixtures.OnsiteFormAcmeGraceID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormAcmeGraceID)
 	params := siteapi.SiteOnsiteFormsListParams{
-		WorkspaceId: workspace,
+		WorkspaceID: workspace,
 		Search:      siteapi.NewOptString("Form under test"),
 	}
 
 	// test writes: archiving moves the form from the kept list while preserving its draft.
-	_, err := member.SiteOnsiteFormsArchive(t.Context(), siteapi.SiteOnsiteFormsArchiveParams{WorkspaceId: workspace, OnsiteFormId: id})
+	_, err := member.SiteOnsiteFormsArchive(t.Context(), siteapi.SiteOnsiteFormsArchiveParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
 	kept, err := member.SiteOnsiteFormsList(t.Context(), params)
 	require.NoError(t, err)
@@ -71,9 +71,9 @@ func TestOnsiteFormArchiveAndRestoreMoveBetweenLists(t *testing.T) {
 	assert.EqualValues(t, 1, form.DraftVersion.Value)
 
 	// test writes: restoring moves it back and leaves it inactive.
-	_, err = member.SiteOnsiteFormsUnarchive(t.Context(), siteapi.SiteOnsiteFormsUnarchiveParams{WorkspaceId: workspace, OnsiteFormId: id})
+	_, err = member.SiteOnsiteFormsUnarchive(t.Context(), siteapi.SiteOnsiteFormsUnarchiveParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
-	restored, err := member.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceId: workspace, OnsiteFormId: id})
+	restored, err := member.SiteOnsiteFormsGet(t.Context(), siteapi.SiteOnsiteFormsGetParams{WorkspaceID: workspace, OnsiteFormID: id})
 	require.NoError(t, err)
 	assert.True(t, restored.ArchivedAt.Null)
 	assert.Equal(t, siteapi.SiteOnsiteFormActivityStateInactive, restored.ActivityState)

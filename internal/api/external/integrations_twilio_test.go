@@ -26,7 +26,7 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	sender := first.Value
 	sender.Name, sender.MaxPerSecond = "SMS", externalapi.NewOptNilMaxPerSecond(10)
 	connection, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "Twilio account", ProviderId: "twilio",
+		Name: "Twilio account", ProviderID: "twilio",
 		Authorization: externalapi.ConnectionSettings{
 			"accountSid": account.SID, "authToken": account.AuthToken,
 			"apiKeySid": key.SID, "apiKeySecret": key.Secret,
@@ -41,14 +41,14 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	row := senders[0]
 	assert.Equal(t, externalapi.IntegrationChannelSMS, row.Channel)
 	assert.Equal(t, "twilio", row.Provider)
-	assert.Equal(t, row.HookUrl, env.Twilio.Webhooks(number).Inbound)
+	assert.Equal(t, row.HookURL, env.Twilio.Webhooks(number).Inbound)
 	assert.Equal(t, externalapi.NewNilInt32(10), row.ProviderLimit.PerSecond.Limit)
 
 	read, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationId: row.ID})
 	require.NoError(t, err)
 	cfg, ok := read.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, connection.Response.ID, cfg.ConnectionId.Or(""))
+	assert.Equal(t, connection.Response.ID, cfg.ConnectionID.Or(""))
 	assert.Equal(t, externalapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))
 	serialized := testhelper.JSONOf(t, &read.Response)
 	assert.NotContains(t, serialized, key.Secret)

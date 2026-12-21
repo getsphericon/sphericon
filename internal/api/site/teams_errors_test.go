@@ -19,60 +19,60 @@ func TestSiteMembershipsErrorBranches(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	memberID := idStr(fixtures.AcmeMemberMembershipID)
 	ownerID := idStr(fixtures.AcmeOwnerMembershipID)
 	role := &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin}
 
 	// List: foreign workspaceID is a 404, a plain member may list, anonymous is rejected.
-	_, err := owner.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceId: foreign})
+	_, err := owner.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceID: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = member.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceId: acme})
+	_, err = member.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
-	_, err = env.SiteAnonymous(t).SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceId: acme})
+	_, err = env.SiteAnonymous(t).SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceID: acme})
 	require.Error(t, err)
 
 	// Update.
-	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: foreign, MembershipId: memberID})
+	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceID: foreign, MembershipID: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: idStr(99999)})
+	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceID: acme, MembershipID: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	// A Globex membership is invisible through Acme.
-	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: idStr(fixtures.GlobexOwnerMembershipID)})
+	_, err = owner.SiteMembershipsUpdate(ctx, role, siteapi.SiteMembershipsUpdateParams{WorkspaceID: acme, MembershipID: idStr(fixtures.GlobexOwnerMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	// An admin may not grant the owner role.
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	_, err = admin.SiteMembershipsUpdate(ctx, &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleOwner},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceId: acme, MembershipId: memberID})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceID: acme, MembershipID: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	stored, err := env.Unscoped.Membership.Get(ctx, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
 	assert.Equal(t, memberrole.Member, stored.Role)
 
 	// Deactivate.
-	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: foreign, MembershipId: memberID})
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceID: foreign, MembershipID: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = member.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: memberID})
+	_, err = member.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acme, MembershipID: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: idStr(99999)})
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acme, MembershipID: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = admin.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: ownerID})
+	_, err = admin.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acme, MembershipID: ownerID})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
 	// Delete for good and Reactivate need a Deactivated member.
-	err = owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceId: acme, MembershipId: memberID})
+	err = owner.SiteMembershipsDelete(ctx, siteapi.SiteMembershipsDeleteParams{WorkspaceID: acme, MembershipID: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = owner.SiteMembershipsReactivate(ctx, siteapi.SiteMembershipsReactivateParams{WorkspaceId: acme, MembershipId: memberID})
+	_, err = owner.SiteMembershipsReactivate(ctx, siteapi.SiteMembershipsReactivateParams{WorkspaceID: acme, MembershipID: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	// The owner deactivates the plain member for real: the Membership stays, marked.
-	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: memberID})
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acme, MembershipID: memberID})
 	require.NoError(t, err)
 	stored, err = env.Unscoped.Membership.Get(ctx, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
 	assert.NotNil(t, stored.DeactivatedAt)
-	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceId: acme, MembershipId: memberID})
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acme, MembershipID: memberID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
@@ -81,45 +81,45 @@ func TestSiteInvitationsErrorBranches(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	in := func(email string) *siteapi.SiteCreateInvitationInput {
 		return &siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(email)}, Role: siteapi.SiteInvitableRoleMember}
 	}
 
 	// List: scoped and authenticated; any member may read it.
-	_, err := owner.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceId: foreign})
+	_, err := owner.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceID: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = member.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceId: acme})
+	_, err = member.SiteInvitationsList(ctx, siteapi.SiteInvitationsListParams{WorkspaceID: acme})
 	require.NoError(t, err)
 
 	// Create: foreign workspaceID 404; an existing member is skipped and named.
-	_, err = owner.SiteInvitationsCreate(ctx, in("x@acme.test"), siteapi.SiteInvitationsCreateParams{WorkspaceId: foreign})
+	_, err = owner.SiteInvitationsCreate(ctx, in("x@acme.test"), siteapi.SiteInvitationsCreateParams{WorkspaceID: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	skipped, err := owner.SiteInvitationsCreate(ctx, in(fixtures.MemberMaryEmail), siteapi.SiteInvitationsCreateParams{WorkspaceId: acme})
+	skipped, err := owner.SiteInvitationsCreate(ctx, in(fixtures.MemberMaryEmail), siteapi.SiteInvitationsCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	assert.Empty(t, skipped.Invitations)
 	assert.Equal(t, []siteapi.SiteSkippedInvitation{{Email: fixtures.MemberMaryEmail, Reason: siteapi.SiteInvitationSkipReasonAlreadyMember}}, skipped.Skipped)
 
 	// Re-inviting the same address reissues the invitation instead of duplicating it.
-	first, err := owner.SiteInvitationsCreate(ctx, in("twice@acme.test"), siteapi.SiteInvitationsCreateParams{WorkspaceId: acme})
+	first, err := owner.SiteInvitationsCreate(ctx, in("twice@acme.test"), siteapi.SiteInvitationsCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	second, err := owner.SiteInvitationsCreate(ctx, &siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"twice@acme.test"}, Role: siteapi.SiteInvitableRoleAdmin},
-		siteapi.SiteInvitationsCreateParams{WorkspaceId: acme})
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	r1, r2 := first.Invitations[0], second.Invitations[0]
 	assert.Equal(t, r1.Resource.ID, r2.Resource.ID)
-	assert.NotEqual(t, r1.InviteUrl, r2.InviteUrl)
+	assert.NotEqual(t, r1.InviteURL, r2.InviteURL)
 	invited, err := env.Unscoped.Invitation.Query().Where(invitation.Email("twice@acme.test")).Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, memberrole.InvitedAdmin, invited.Role)
 
 	// Delete: foreign, forbidden, bad id, unknown, success.
 	id := r1.Resource.ID
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: foreign, InvitationId: id})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceID: foreign, InvitationID: id})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, InvitationId: idStr(99999)})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceID: acme, InvitationID: idStr(99999)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceId: acme, InvitationId: id})
+	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceID: acme, InvitationID: id})
 	require.NoError(t, err)
 	left, err := env.Unscoped.Invitation.Query().Where(invitation.Email("twice@acme.test")).Exist(ctx)
 	require.NoError(t, err)

@@ -19,16 +19,16 @@ valid:
     }
 invalid:
   - |
-    func list(tokens []*ent.ApiToken) []siteapi.SiteApiTokenResource {
-    	items := make([]siteapi.SiteApiTokenResource, len(tokens))
+    func list(tokens []*ent.ApiToken) []siteapi.SiteAPITokenResource {
+    	items := make([]siteapi.SiteAPITokenResource, len(tokens))
     	for i, t := range tokens {
     		items[i] = mapper.TokenToResource(t)
     	}
     	return items
     }
   - |
-    func list(tokens []*ent.ApiToken) []siteapi.SiteApiTokenResource {
-    	var items []siteapi.SiteApiTokenResource
+    func list(tokens []*ent.ApiToken) []siteapi.SiteAPITokenResource {
+    	var items []siteapi.SiteAPITokenResource
     	for _, t := range tokens {
     		items = append(items, mapper.TokenToResource(t))
     	}

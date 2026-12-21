@@ -106,8 +106,8 @@ func TestASignedUpUsersFirstWorkspaceStartsWithTheDefaultSendCap(t *testing.T) {
 	owned, err := h.env.DB.Workspace.Query().
 		Where(workspace.HasMembershipsWith(membership.HasUserWith(user.Email("grace@example.com")))).Only(t.Context())
 	require.NoError(t, err)
-	ids := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.EntityId { return w.ID })
-	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](owned.ID)}, ids)
+	ids := lo.Map(spaces, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.EntityID { return w.ID })
+	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](owned.ID)}, ids)
 
 	first := h.sendCapOf(t, ee, testhelper.Key(spaces[0].ID))
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(750), first)

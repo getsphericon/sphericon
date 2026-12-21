@@ -25,9 +25,9 @@ func (h *harness) trySetHoldWithURL(t *testing.T, key, actionURL string) (*servi
 	t.Helper()
 	// test writes: the hold set with an action URL is what its callers check: that setting it again changes nothing, and that a malformed URL is refused and stores nothing
 	return h.holdClient(t).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
-		ReasonCode: "review", Message: "Sending is paused for now.", ActionUrl: serviceapi.NewOptNilHoldActionUrl(serviceapi.HoldActionUrl(actionURL)),
+		ReasonCode: "review", Message: "Sending is paused for now.", ActionURL: serviceapi.NewOptNilHoldActionURL(serviceapi.HoldActionURL(actionURL)),
 		ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: acme, HoldKey: key})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceID: acme, HoldKey: key})
 }
 
 // setHoldWithURL is trySetHoldWithURL for a call that is expected to succeed.
@@ -42,16 +42,16 @@ func (h *harness) setHoldWithURL(t *testing.T, key, actionURL string) *serviceap
 // is suspended and holds one hold, HoldFrozenReview.
 func TestLiftingAHoldLeavesTheSuspensionInForce(t *testing.T) {
 	h := newHarness(t)
-	frozen := testhelper.EID[serviceapi.EntityId](fixtures.FrozenID)
+	frozen := testhelper.EID[serviceapi.EntityID](fixtures.FrozenID)
 
 	// test writes: the lift of the hold is the operation under test, and the suspension must outlive it
-	cleared, err := h.holdClient(t).ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceId: frozen, HoldKey: fixtures.HoldFrozenReviewKey})
+	cleared, err := h.holdClient(t).ServiceHoldsClear(t.Context(), serviceapi.ServiceHoldsClearParams{WorkspaceID: frozen, HoldKey: fixtures.HoldFrozenReviewKey})
 	require.NoError(t, err)
 	assert.True(t, cleared.Changed)
 
 	// test writes: the send is the operation under test: the suspension must still refuse it after the hold lifted
 	_, err = h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.FrozenID, apitokens.ScopeEmailsSend)).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId: testhelper.EID[externalapi.EntityId](int64(fixtures.TemplateFrozenReceiptID)), Destination: "still-held@example.com",
+		TemplateID: testhelper.EID[externalapi.EntityID](int64(fixtures.TemplateFrozenReceiptID)), Destination: "still-held@example.com",
 	}, externalapi.EmailsSendParams{})
 	held := testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "the suspension still refuses sends")
 	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", held.Detail.Value)
@@ -62,37 +62,37 @@ func TestTheActionURLReachesTheConsoleAndTheOwnerAndRenewingWithoutItRemovesIt(t
 	h := newHarness(t)
 	h.clock.Set(h.env.FixturesNow())
 	c, _ := h.staffSession(t)
-	linked := testhelper.EID[serviceapi.EntityId](fixtures.HoldLinkedID)
+	linked := testhelper.EID[serviceapi.EntityID](fixtures.HoldLinkedID)
 
 	console := h.holdsOf(t, c, fixtures.HoldLinkedID)
 	consoleKeys := lo.Map(console, func(hold staffeeapi.StaffHold, _ int) string { return hold.Key })
 	require.Equal(t, []string{fixtures.HoldLinkedWithLinkKey, fixtures.HoldLinkedWithoutLinkKey}, consoleKeys)
 	withLink := holdOfKey(t, console, fixtures.HoldLinkedWithLinkKey)
 	withoutLink := holdOfKey(t, console, fixtures.HoldLinkedWithoutLinkKey)
-	assert.Equal(t, resolveURL, withLink.ActionUrl.Value)
-	assert.True(t, withoutLink.ActionUrl.Null)
+	assert.Equal(t, resolveURL, withLink.ActionURL.Value)
+	assert.True(t, withoutLink.ActionURL.Null)
 
 	list, err := h.env.SiteActor(t, fixtures.HoldLinkedOwnerEmail).SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
 	linkedWorkspace, found := lo.Find(list, func(w siteapi.SiteWorkspaceResource) bool {
-		return w.ID == testhelper.EID[siteapi.EntityId](fixtures.HoldLinkedID)
+		return w.ID == testhelper.EID[siteapi.EntityID](fixtures.HoldLinkedID)
 	})
 	require.True(t, found)
 	ownerKeys := lo.Map(linkedWorkspace.Holds, func(hold siteapi.SiteWorkspaceHold, _ int) string { return hold.Key })
 	require.Equal(t, []string{fixtures.HoldLinkedWithLinkKey, fixtures.HoldLinkedWithoutLinkKey}, ownerKeys)
 	ownerWithLink, _ := lo.Find(linkedWorkspace.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == fixtures.HoldLinkedWithLinkKey })
 	ownerWithoutLink, _ := lo.Find(linkedWorkspace.Holds, func(hold siteapi.SiteWorkspaceHold) bool { return hold.Key == fixtures.HoldLinkedWithoutLinkKey })
-	assert.Equal(t, resolveURL, ownerWithLink.ActionUrl.Value)
-	assert.True(t, ownerWithoutLink.ActionUrl.Null)
+	assert.Equal(t, resolveURL, ownerWithLink.ActionURL.Value)
+	assert.True(t, ownerWithoutLink.ActionURL.Null)
 
 	// test writes: renewing the hold without its URL is the operation under test: it must remove the stored one
 	_, err = h.holdClient(t).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "review", Message: "Sending is paused for now.", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
-	}, serviceapi.ServiceHoldsSetParams{WorkspaceId: linked, HoldKey: fixtures.HoldLinkedWithLinkKey})
+	}, serviceapi.ServiceHoldsSetParams{WorkspaceID: linked, HoldKey: fixtures.HoldLinkedWithLinkKey})
 	require.NoError(t, err)
 	renewed := h.holdsOf(t, c, fixtures.HoldLinkedID)
 	renewedWithLink := holdOfKey(t, renewed, fixtures.HoldLinkedWithLinkKey)
-	assert.True(t, renewedWithLink.ActionUrl.Null, "setting the hold again without a URL removes the stored one")
+	assert.True(t, renewedWithLink.ActionURL.Null, "setting the hold again without a URL removes the stored one")
 }
 
 func TestSettingAHoldWithItsActionURLAgainChangesNothing(t *testing.T) {

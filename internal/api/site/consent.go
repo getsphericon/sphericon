@@ -53,7 +53,7 @@ func (h *Handlers) SitePublicConfirmationsRenew(ctx context.Context, params site
 // SiteConfirmationRequestsCreate sends a Contact a confirmation email from the console (ADR 0013):
 // the outcome is sent while it is on its way, alreadyConfirmed when the address is confirmed already.
 func (h *Handlers) SiteConfirmationRequestsCreate(ctx context.Context, params siteapi.SiteConfirmationRequestsCreateParams) (*siteapi.ConfirmationRequestResult, error) {
-	status, err := h.ConfirmationRequests.AskByWorkspace(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactId))
+	status, err := h.ConfirmationRequests.AskByWorkspace(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactID))
 	if err != nil {
 		return nil, err
 	}

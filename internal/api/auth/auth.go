@@ -349,12 +349,12 @@ func NewCollectSecurityHandler(w *workspaces.Module) *CollectSecurityHandler {
 
 var _ collectapi.SecurityHandler = (*CollectSecurityHandler)(nil)
 
-// HandleApiKeyAuth authenticates the collect key and applies the rate limits that
+// HandleAPIKeyAuth authenticates the collect key and applies the rate limits that
 // need it (ADR 0025): a client address that spent its failed-authentication budget
 // is refused before the key is looked at, a wrong key counts against it, and a
 // success charges the Workspace's /collect budget. Rejections surface as
 // *ratelimit.LimitedError.
-func (h *CollectSecurityHandler) HandleApiKeyAuth(ctx context.Context, _ collectapi.OperationName, t collectapi.ApiKeyAuth) (context.Context, error) {
+func (h *CollectSecurityHandler) HandleAPIKeyAuth(ctx context.Context, _ collectapi.OperationName, t collectapi.APIKeyAuth) (context.Context, error) {
 	key, err := guardedAuth(ctx,
 		func() (workspaces.CollectKeyScope, error) { return h.resolve(ctx, t.APIKey) },
 		func(limits *ratelimit.Exchange, key workspaces.CollectKeyScope) error {
@@ -435,7 +435,7 @@ func NewSiteSecurityHandler(jwtSecret string, userModule *users.Module, now func
 
 var _ siteapi.SecurityHandler = (*SiteSecurityHandler)(nil)
 
-func (h *SiteSecurityHandler) HandleApiKeyAuth(ctx context.Context, op siteapi.OperationName, t siteapi.ApiKeyAuth) (context.Context, error) {
+func (h *SiteSecurityHandler) HandleAPIKeyAuth(ctx context.Context, op siteapi.OperationName, t siteapi.APIKeyAuth) (context.Context, error) {
 	u, claims, err := h.verify(ctx, t.APIKey)
 	if errors.Is(err, ErrUnauthorized) && op == siteapi.SitePublicInvitationsAcceptOperation {
 		// The session is optional here: a stale cookie is the same as none, so an

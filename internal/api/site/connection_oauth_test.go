@@ -19,7 +19,6 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
-	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -50,61 +49,61 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 				}))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-			acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-			globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+			acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+			globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 			ctx := t.Context()
 
 			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderId: provider, Name: "Store account", Account: shopifyFixtureShop,
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
+				ProviderID: provider, Name: "Store account", Account: shopifyFixtureShop,
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
-			authorization, err := url.Parse(start.AuthorizationUrl)
+			authorization, err := url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
 			assert.Equal(t, shopifyFixtureShop, authorization.Host)
 			assert.Equal(t, "fixture-app", authorization.Query().Get("client_id"))
 			assert.NotEmpty(t, authorization.Query().Get("state"))
 			assert.True(t, strings.HasSuffix(authorization.Query().Get("redirect_uri"), "/oauth/provider"))
-			assert.NotContains(t, start.AuthorizationUrl, shopifyFixtureSecret)
+			assert.NotContains(t, start.AuthorizationURL, shopifyFixtureSecret)
 
 			input := &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
 			}
-			_, err = other.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: globex})
+			_, err = other.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: globex})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			require.Zero(t, fixture.exchanges.Load())
 
 			// test writes: this store obtains its own OAuth credentials from the provider fixture.
-			row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
+			row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			require.NoError(t, err)
-			require.Equal(t, provider, row.ProviderId)
-			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
+			require.Equal(t, provider, row.ProviderID)
+			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
 
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderId: provider, Account: "different.myshopify.com", ConnectionId: siteapi.NewOptEntityId(row.ID),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
+				ProviderID: provider, Account: "different.myshopify.com", ConnectionID: siteapi.NewOptEntityID(row.ID),
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 			start, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderId: provider, ConnectionId: siteapi.NewOptEntityId(row.ID),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
+				ProviderID: provider, ConnectionID: siteapi.NewOptEntityID(row.ID),
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
-			authorization, err = url.Parse(start.AuthorizationUrl)
+			authorization, err = url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
 			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
 
-			readParams := siteapi.SiteConnectionsGetParams{WorkspaceId: acme, ConnectionId: row.ID}
+			readParams := siteapi.SiteConnectionsGetParams{WorkspaceID: acme, ConnectionID: row.ID}
 			assertShopifyOAuthMetadata(t, env, readParams)
 
-			_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: globex, ConnectionId: row.ID})
+			_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: globex, ConnectionID: row.ID})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-			params := siteapi.SiteConnectionsCheckParams{WorkspaceId: acme, ConnectionId: row.ID}
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: row.ID}
 			report, err := owner.SiteConnectionsCheck(ctx, params)
 			require.NoError(t, err)
 			require.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
@@ -124,7 +123,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			workers.Wait()
 			require.EqualValues(t, 1, fixture.refreshes.Load())
 
-			err = owner.SiteConnectionsDeleteAuthorization(ctx, siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceId: acme, ConnectionId: row.ID})
+			err = owner.SiteConnectionsDeleteAuthorization(ctx, siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: acme, ConnectionID: row.ID})
 			require.NoError(t, err)
 			require.EqualValues(t, 1, fixture.revocations.Load())
 			report, err = owner.SiteConnectionsCheck(ctx, params)
@@ -134,21 +133,21 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			member := env.SiteActor(t, fixtures.MemberMaryEmail)
 			read, err := member.SiteConnectionsGet(ctx, readParams)
 			require.NoError(t, err)
-			metadata, present := read.OauthMetadata.Get()
+			metadata, present := read.OAuthMetadata.Get()
 			require.True(t, present)
 			assert.Equal(t, shopifyFixtureShop, metadata.Account)
 			assert.False(t, metadata.HasAuthorization)
 			assert.Empty(t, metadata.GrantedScopes)
 
 			start, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderId: provider, ConnectionId: siteapi.NewOptEntityId(row.ID),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
+				ProviderID: provider, ConnectionID: siteapi.NewOptEntityID(row.ID),
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
-			authorization, err = url.Parse(start.AuthorizationUrl)
+			authorization, err = url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
 			reauthorized, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			assert.Equal(t, row.ID, reauthorized.ID)
 			require.EqualValues(t, 2, fixture.exchanges.Load())
@@ -213,14 +212,11 @@ func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Respon
 func assertShopifyOAuthMetadata(t *testing.T, env *testhelper.TestEnv, params siteapi.SiteConnectionsGetParams) {
 	t.Helper()
 
-	var capture *bodyCapture
-	member := env.SiteActorVia(t, fixtures.MemberMaryEmail, func(inner ht.Client) ht.Client {
-		capture = &bodyCapture{inner: inner}
-		return capture
-	})
+	capture := &bodyCapture{}
+	member := env.SiteActorVia(t, fixtures.MemberMaryEmail, capture.options()...)
 	_, err := member.SiteConnectionsGet(t.Context(), params)
 	require.NoError(t, err)
-	require.Equal(t, []string{"/site/workspaces/" + string(params.WorkspaceId) + "/connections/" + string(params.ConnectionId)}, capture.paths)
+	require.Equal(t, []string{"/site/workspaces/" + string(params.WorkspaceID) + "/connections/" + string(params.ConnectionID)}, capture.paths)
 	body := capture.bodies[0]
 	var fields map[string]json.RawMessage
 	require.NoError(t, json.Unmarshal([]byte(body), &fields))

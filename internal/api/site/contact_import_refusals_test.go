@@ -41,7 +41,7 @@ func refusalColumn(channel siteapi.ContactImportRefusalChannel, refusal siteapi.
 	return siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportRefusalColumnInputContactImportColumnInputSum(siteapi.ContactImportRefusalColumnInput{
 		Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: channel,
 		Values: lo.Map(values, func(v string, _ int) siteapi.ContactImportRefusalValueInput {
-			return siteapi.ContactImportRefusalValueInput{Value: v, Refusal: refusal, TopicId: siteapi.NilEntityId{Null: true}}
+			return siteapi.ContactImportRefusalValueInput{Value: v, Refusal: refusal, TopicID: siteapi.NilEntityID{Null: true}}
 		}),
 	})}
 }
@@ -96,7 +96,7 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 	}
 	for _, a := range []string{"ann.moved@example.com", "carl.moved@example.com"} {
 		read := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactByEmail(t, env, a).ID),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](contactByEmail(t, env, a).ID),
 		}, siteapi.ChannelStateChannelEmail)
 		assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaImported)},
 			lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via }), "the consent read says it too, of %s", a)
@@ -198,7 +198,7 @@ func TestAnImportedTelegramRefusalIsRecordedAtTheContactsBindings(t *testing.T) 
 	in.Columns[2] = refusalColumn(siteapi.ContactImportRefusalChannelTelegram, siteapi.ContactImportRefusalSuppression, "yes")
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
-	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 	require.NoError(t, err)
 
 	done := runImport(t, env, owner, imp, in)
@@ -365,14 +365,14 @@ func TestAContactImportPreviewCountsTheRefusalsOfTheWholeFile(t *testing.T) {
 	in.Columns[1] = siteapi.ContactImportColumnInput{OneOf: siteapi.NewContactImportRefusalColumnInputContactImportColumnInputSum(siteapi.ContactImportRefusalColumnInput{
 		Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: siteapi.ContactImportRefusalChannelEmail,
 		Values: []siteapi.ContactImportRefusalValueInput{
-			{Value: "unsubscribed", Refusal: siteapi.ContactImportRefusalUnsubscribeEverything, TopicId: siteapi.NilEntityId{Null: true}},
-			{Value: "bounced", Refusal: siteapi.ContactImportRefusalSuppression, TopicId: siteapi.NilEntityId{Null: true}},
+			{Value: "unsubscribed", Refusal: siteapi.ContactImportRefusalUnsubscribeEverything, TopicID: siteapi.NilEntityID{Null: true}},
+			{Value: "bounced", Refusal: siteapi.ContactImportRefusalSuppression, TopicID: siteapi.NilEntityID{Null: true}},
 		},
 	})}
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(1), preview.OptOuts)
@@ -405,7 +405,7 @@ func topicRefusalColumn(channel siteapi.ContactImportRefusalChannel, topicID int
 		Kind: siteapi.ContactImportRefusalColumnInputKindRefusal, Channel: channel,
 		Values: lo.Map(values, func(v string, _ int) siteapi.ContactImportRefusalValueInput {
 			return siteapi.ContactImportRefusalValueInput{
-				Value: v, Refusal: siteapi.ContactImportRefusalUnsubscribeTopic, TopicId: siteapi.NewNilEntityId(testhelper.EID[siteapi.EntityId](topicID)),
+				Value: v, Refusal: siteapi.ContactImportRefusalUnsubscribeTopic, TopicID: siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](topicID)),
 			}
 		}),
 	})}
@@ -423,7 +423,7 @@ func TestAnImportedRefusalOfATopicOptsOutOfTheTopicOnly(t *testing.T) {
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 	require.NoError(t, err)
 	done := runImport(t, env, owner, imp, in)
 	states := emailStates(t, env, "ann.moved@example.com", "bob.moved@example.com", "carl.moved@example.com", "dora.moved@example.com")
@@ -437,7 +437,7 @@ func TestAnImportedRefusalOfATopicOptsOutOfTheTopicOnly(t *testing.T) {
 	assert.Empty(t, scopes(states["dora.moved@example.com"]))
 	for _, a := range []string{"ann.moved@example.com", "carl.moved@example.com"} {
 		read := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactByEmail(t, env, a).ID),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](contactByEmail(t, env, a).ID),
 		}, siteapi.ChannelStateChannelEmail)
 		assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaImported)},
 			lo.Map(read.OptOuts, func(o siteapi.StandingOptOut, _ int) siteapi.NilOptOutVia { return o.Via }), "the Contact's page says it is imported, of %s", a)

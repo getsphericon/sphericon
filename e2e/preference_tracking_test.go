@@ -32,7 +32,7 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 	draft := w.createBroadcast(Broadcast{Subject: second, Doc: news})
 	segment := w.SaveSegment(`{"kind":"group","combinator":"and","entries":[]}`)
 	env.clockOffset.Store(int64(-8 * 24 * time.Hour))
-	w.activate(originalDraft, externalapi.EntityId(segment.ID))
+	w.activate(originalDraft, externalapi.EntityID(segment.ID))
 	original := w.Inbox.Wait(Match{To: to, Subject: first})
 	require.NotEmpty(t, original.Image("/e/o/"))
 	require.NotEmpty(t, original.Link("/e/c/"))
@@ -47,7 +47,7 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 
 	readConsent := func(state siteapi.EngagementTrackingReading, effective siteapi.EngagementTrackingDecision) {
 		t.Helper()
-		read, err := w.site.SiteContactConsentsGet(ctx, siteapi.SiteContactConsentsGetParams{WorkspaceId: w.workspaceID, ContactId: siteapi.EntityId(ids[0])})
+		read, err := w.site.SiteContactConsentsGet(ctx, siteapi.SiteContactConsentsGetParams{WorkspaceID: w.workspaceID, ContactID: siteapi.EntityID(ids[0])})
 		require.NoError(t, err)
 		consent := []siteapi.EngagementTrackingConsent{}
 		for _, channel := range read.Channels {
@@ -72,7 +72,7 @@ func TestTrackingConsentFromOlderRecentAndFreshPreferenceLinks(t *testing.T) {
 	_, grantErr := visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: older})
 	testhelper.SiteRefusal(t, grantErr, http.StatusForbidden)
 
-	w.activate(draft, externalapi.EntityId(segment.ID))
+	w.activate(draft, externalapi.EntityID(segment.ID))
 	untracked := w.Inbox.Wait(Match{To: to, Subject: second})
 	assert.Empty(t, untracked.Image("/e/o/"))
 	assert.Empty(t, untracked.Link("/e/c/"))

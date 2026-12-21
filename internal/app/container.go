@@ -20,7 +20,6 @@ import (
 	"github.com/samber/lo"
 	"gocloud.dev/blob"
 
-	sphericon "github.com/getsphericon/sphericon"
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
@@ -30,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ee/usecase/auditlogretention"
 	"github.com/getsphericon/sphericon/ent"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	apicollect "github.com/getsphericon/sphericon/internal/api/collect"
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
@@ -1639,7 +1639,7 @@ const trackingProbeTimeout = 10 * time.Second
 // parsing the document and building the tool schemas costs each Instance (each test's Setup) about
 // 55 ms and 11 MB, and the projection depends on the document alone.
 var externalTools = sync.OnceValues(func() (*mcpserver.Projection, error) {
-	return mcpserver.Project(sphericon.ExternalOpenAPI)
+	return mcpserver.Project(externalapi.SpecJSON())
 })
 
 // mcpSurface is the /mcp surface (ADR 0016), projected from the external contract.

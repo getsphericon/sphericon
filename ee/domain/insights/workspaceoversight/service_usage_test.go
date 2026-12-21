@@ -21,7 +21,7 @@ import (
 func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID int64, metric serviceapi.UsageMetric) serviceapi.UsageFigure {
 	t.Helper()
 	for _, w := range page.Items {
-		if w.WorkspaceId != testhelper.EID[serviceapi.EntityId](workspaceID) {
+		if w.WorkspaceID != testhelper.EID[serviceapi.EntityID](workspaceID) {
 			continue
 		}
 		for _, f := range w.Figures {
@@ -35,8 +35,8 @@ func usageOf(t *testing.T, page *serviceapi.ServiceUsageListOK, workspaceID int6
 }
 
 // usageWorkspaceIDs is the Workspace of each item of a usage page, in the page's order.
-func usageWorkspaceIDs(items []serviceapi.WorkspaceUsageResource) []serviceapi.EntityId {
-	return lo.Map(items, func(w serviceapi.WorkspaceUsageResource, _ int) serviceapi.EntityId { return w.WorkspaceId })
+func usageWorkspaceIDs(items []serviceapi.WorkspaceUsageResource) []serviceapi.EntityID {
+	return lo.Map(items, func(w serviceapi.WorkspaceUsageResource, _ int) serviceapi.EntityID { return w.WorkspaceID })
 }
 
 func readUsage(t *testing.T, c *serviceapi.Client, params serviceapi.ServiceUsageListParams) *serviceapi.ServiceUsageListOK {
@@ -87,8 +87,8 @@ func TestTheUsageReadIsPageable(t *testing.T) {
 	// weak assert: a precondition of the page walk, whose two pages are asserted by identity below; a total is not what is under test
 	require.Greater(t, first.TotalPages, int32(1))
 	// The Workspaces are listed by id.
-	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.InflightID)}, usageWorkspaceIDs(first.Items))
-	assert.Equal(t, []serviceapi.EntityId{testhelper.EID[serviceapi.EntityId](fixtures.UsageLiveID)}, usageWorkspaceIDs(second.Items))
+	assert.Equal(t, []serviceapi.EntityID{testhelper.EID[serviceapi.EntityID](fixtures.InflightID)}, usageWorkspaceIDs(first.Items))
+	assert.Equal(t, []serviceapi.EntityID{testhelper.EID[serviceapi.EntityID](fixtures.UsageLiveID)}, usageWorkspaceIDs(second.Items))
 }
 
 func TestTheUsageReadNeedsTheReadUsageScope(t *testing.T) {

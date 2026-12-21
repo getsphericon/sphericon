@@ -19,7 +19,7 @@ func (h *Handlers) SiteOnsiteFormsList(ctx context.Context, params siteapi.SiteO
 }
 
 func (h *Handlers) SiteOnsiteFormReportsGet(ctx context.Context, params siteapi.SiteOnsiteFormReportsGetParams) (*siteapi.OnsiteFormReport, error) {
-	report, err := h.OnsiteForms.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId))
+	report, err := h.OnsiteForms.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID))
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (h *Handlers) SiteOnsiteFormReportsGet(ctx context.Context, params siteapi.
 }
 
 func (h *Handlers) SiteOnsiteFormsGet(ctx context.Context, params siteapi.SiteOnsiteFormsGetParams) (*siteapi.SiteOnsiteFormDetail, error) {
-	form, err := h.OnsiteForms.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId))
+	form, err := h.OnsiteForms.Get(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID))
 	if err != nil {
 		return nil, err
 	}
@@ -44,7 +44,7 @@ func (h *Handlers) SiteOnsiteFormsCreate(ctx context.Context, req *siteapi.SiteO
 }
 
 func (h *Handlers) SiteOnsiteFormsUpdate(ctx context.Context, req *siteapi.SiteOnsiteFormInput, params siteapi.SiteOnsiteFormsUpdateParams) (*siteapi.SiteOnsiteFormDetail, error) {
-	form, err := h.OnsiteForms.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId), inputs.OnsiteFormDraft(req))
+	form, err := h.OnsiteForms.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID), inputs.OnsiteFormDraft(req))
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,7 @@ func (h *Handlers) SiteOnsiteFormsUpdate(ctx context.Context, req *siteapi.SiteO
 }
 
 func (h *Handlers) SiteOnsiteFormsPreview(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteOnsiteFormsPreviewParams) (*siteapi.SiteOnsiteFormPreview, error) {
-	token, err := h.OnsiteForms.IssuePreview(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId), int64(req.Revision))
+	token, err := h.OnsiteForms.IssuePreview(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID), int64(req.Revision))
 	if err != nil {
 		return nil, err
 	}
@@ -60,7 +60,7 @@ func (h *Handlers) SiteOnsiteFormsPreview(ctx context.Context, req *siteapi.Revi
 }
 
 func (h *Handlers) SiteOnsiteFormsPublish(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteOnsiteFormsPublishParams) (*siteapi.SiteOnsiteFormResource, error) {
-	form, err := h.OnsiteForms.Publish(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId), int64(req.Revision))
+	form, err := h.OnsiteForms.Publish(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID), int64(req.Revision))
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +69,7 @@ func (h *Handlers) SiteOnsiteFormsPublish(ctx context.Context, req *siteapi.Revi
 }
 
 func (h *Handlers) SiteOnsiteFormsReview(ctx context.Context, params siteapi.SiteOnsiteFormsReviewParams) (*siteapi.SiteOnsiteFormReview, error) {
-	review, err := h.OnsiteForms.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId))
+	review, err := h.OnsiteForms.Review(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID))
 	if err != nil {
 		return nil, err
 	}
@@ -77,7 +77,7 @@ func (h *Handlers) SiteOnsiteFormsReview(ctx context.Context, params siteapi.Sit
 }
 
 func (h *Handlers) SiteOnsiteFormsRevert(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteOnsiteFormsRevertParams) (*siteapi.SiteOnsiteFormResource, error) {
-	form, err := h.OnsiteForms.Revert(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId), int64(req.Revision))
+	form, err := h.OnsiteForms.Revert(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID), int64(req.Revision))
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +86,7 @@ func (h *Handlers) SiteOnsiteFormsRevert(ctx context.Context, req *siteapi.Revis
 }
 
 func (h *Handlers) SiteOnsiteFormsDeactivate(ctx context.Context, params siteapi.SiteOnsiteFormsDeactivateParams) (*siteapi.SiteOnsiteFormResource, error) {
-	form, err := h.OnsiteForms.Deactivate(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId))
+	form, err := h.OnsiteForms.Deactivate(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID))
 	if err != nil {
 		return nil, err
 	}
@@ -95,7 +95,7 @@ func (h *Handlers) SiteOnsiteFormsDeactivate(ctx context.Context, params siteapi
 }
 
 func (h *Handlers) SiteOnsiteFormsArchive(ctx context.Context, params siteapi.SiteOnsiteFormsArchiveParams) (*siteapi.SiteOnsiteFormResource, error) {
-	form, err := h.OnsiteForms.Archive(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId))
+	form, err := h.OnsiteForms.Archive(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID))
 	if err != nil {
 		return nil, err
 	}
@@ -104,7 +104,7 @@ func (h *Handlers) SiteOnsiteFormsArchive(ctx context.Context, params siteapi.Si
 }
 
 func (h *Handlers) SiteOnsiteFormsUnarchive(ctx context.Context, params siteapi.SiteOnsiteFormsUnarchiveParams) (*siteapi.SiteOnsiteFormResource, error) {
-	form, err := h.OnsiteForms.Unarchive(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormId))
+	form, err := h.OnsiteForms.Unarchive(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID))
 	if err != nil {
 		return nil, err
 	}

@@ -16,6 +16,361 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
+type APIKeyAuth struct {
+	APIKey string
+	Roles  []string
+}
+
+// GetAPIKey returns the value of APIKey.
+func (s *APIKeyAuth) GetAPIKey() string {
+	return s.APIKey
+}
+
+// GetRoles returns the value of Roles.
+func (s *APIKeyAuth) GetRoles() []string {
+	return s.Roles
+}
+
+// SetAPIKey sets the value of APIKey.
+func (s *APIKeyAuth) SetAPIKey(val string) {
+	s.APIKey = val
+}
+
+// SetRoles sets the value of Roles.
+func (s *APIKeyAuth) SetRoles(val []string) {
+	s.Roles = val
+}
+
+// Every API token scope: the one vocabulary of the external API.
+// Ref: #/components/schemas/ApiTokenScope
+type APITokenScope string
+
+const (
+	APITokenScopeAttentionRead         APITokenScope = "attention:read"
+	APITokenScopeContactsRead          APITokenScope = "contacts:read"
+	APITokenScopeContactsWrite         APITokenScope = "contacts:write"
+	APITokenScopeContactsExport        APITokenScope = "contacts:export"
+	APITokenScopeSuppressionsWrite     APITokenScope = "suppressions:write"
+	APITokenScopeEventsRead            APITokenScope = "events:read"
+	APITokenScopeEventsWrite           APITokenScope = "events:write"
+	APITokenScopeSegmentsRead          APITokenScope = "segments:read"
+	APITokenScopeSegmentsWrite         APITokenScope = "segments:write"
+	APITokenScopeTopicsRead            APITokenScope = "topics:read"
+	APITokenScopeTopicsWrite           APITokenScope = "topics:write"
+	APITokenScopeBroadcastsRead        APITokenScope = "broadcasts:read"
+	APITokenScopeBroadcastsWrite       APITokenScope = "broadcasts:write"
+	APITokenScopeAutomationsRead       APITokenScope = "automations:read"
+	APITokenScopeAutomationsWrite      APITokenScope = "automations:write"
+	APITokenScopeEnrollmentsRead       APITokenScope = "enrollments:read"
+	APITokenScopeMessagesRead          APITokenScope = "messages:read"
+	APITokenScopeTemplatesRead         APITokenScope = "templates:read"
+	APITokenScopeTemplatesWrite        APITokenScope = "templates:write"
+	APITokenScopeWebhooksRead          APITokenScope = "webhooks:read"
+	APITokenScopeWebhooksRegenerate    APITokenScope = "webhooks:regenerate"
+	APITokenScopeWebhooksTest          APITokenScope = "webhooks:test"
+	APITokenScopeCustomFieldsRead      APITokenScope = "custom_fields:read"
+	APITokenScopeCustomFieldsWrite     APITokenScope = "custom_fields:write"
+	APITokenScopeSendingDomainsRead    APITokenScope = "sending_domains:read"
+	APITokenScopeTrackingDomainsRead   APITokenScope = "tracking_domains:read"
+	APITokenScopeIntegrationsRead      APITokenScope = "integrations:read"
+	APITokenScopeEmailsSend            APITokenScope = "emails:send"
+	APITokenScopeBroadcastsSend        APITokenScope = "broadcasts:send"
+	APITokenScopeAutomationsPublish    APITokenScope = "automations:publish"
+	APITokenScopeConfirmationsSend     APITokenScope = "confirmations:send"
+	APITokenScopeMcpSend               APITokenScope = "mcp:send"
+	APITokenScopeContactsImport        APITokenScope = "contacts:import"
+	APITokenScopeSendingDomainsWrite   APITokenScope = "sending_domains:write"
+	APITokenScopeTrackingDomainsWrite  APITokenScope = "tracking_domains:write"
+	APITokenScopeIntegrationsWrite     APITokenScope = "integrations:write"
+	APITokenScopeWebhooksWrite         APITokenScope = "webhooks:write"
+	APITokenScopeContactsErase         APITokenScope = "contacts:erase"
+	APITokenScopeCapturedMessagesRead  APITokenScope = "captured_messages:read"
+	APITokenScopeCapturedMessagesWrite APITokenScope = "captured_messages:write"
+	APITokenScopeTokensRead            APITokenScope = "tokens:read"
+	APITokenScopeTokensWrite           APITokenScope = "tokens:write"
+	APITokenScopeAuditRead             APITokenScope = "audit:read"
+)
+
+// AllValues returns all APITokenScope values.
+func (APITokenScope) AllValues() []APITokenScope {
+	return []APITokenScope{
+		APITokenScopeAttentionRead,
+		APITokenScopeContactsRead,
+		APITokenScopeContactsWrite,
+		APITokenScopeContactsExport,
+		APITokenScopeSuppressionsWrite,
+		APITokenScopeEventsRead,
+		APITokenScopeEventsWrite,
+		APITokenScopeSegmentsRead,
+		APITokenScopeSegmentsWrite,
+		APITokenScopeTopicsRead,
+		APITokenScopeTopicsWrite,
+		APITokenScopeBroadcastsRead,
+		APITokenScopeBroadcastsWrite,
+		APITokenScopeAutomationsRead,
+		APITokenScopeAutomationsWrite,
+		APITokenScopeEnrollmentsRead,
+		APITokenScopeMessagesRead,
+		APITokenScopeTemplatesRead,
+		APITokenScopeTemplatesWrite,
+		APITokenScopeWebhooksRead,
+		APITokenScopeWebhooksRegenerate,
+		APITokenScopeWebhooksTest,
+		APITokenScopeCustomFieldsRead,
+		APITokenScopeCustomFieldsWrite,
+		APITokenScopeSendingDomainsRead,
+		APITokenScopeTrackingDomainsRead,
+		APITokenScopeIntegrationsRead,
+		APITokenScopeEmailsSend,
+		APITokenScopeBroadcastsSend,
+		APITokenScopeAutomationsPublish,
+		APITokenScopeConfirmationsSend,
+		APITokenScopeMcpSend,
+		APITokenScopeContactsImport,
+		APITokenScopeSendingDomainsWrite,
+		APITokenScopeTrackingDomainsWrite,
+		APITokenScopeIntegrationsWrite,
+		APITokenScopeWebhooksWrite,
+		APITokenScopeContactsErase,
+		APITokenScopeCapturedMessagesRead,
+		APITokenScopeCapturedMessagesWrite,
+		APITokenScopeTokensRead,
+		APITokenScopeTokensWrite,
+		APITokenScopeAuditRead,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s APITokenScope) MarshalText() ([]byte, error) {
+	switch s {
+	case APITokenScopeAttentionRead:
+		return []byte(s), nil
+	case APITokenScopeContactsRead:
+		return []byte(s), nil
+	case APITokenScopeContactsWrite:
+		return []byte(s), nil
+	case APITokenScopeContactsExport:
+		return []byte(s), nil
+	case APITokenScopeSuppressionsWrite:
+		return []byte(s), nil
+	case APITokenScopeEventsRead:
+		return []byte(s), nil
+	case APITokenScopeEventsWrite:
+		return []byte(s), nil
+	case APITokenScopeSegmentsRead:
+		return []byte(s), nil
+	case APITokenScopeSegmentsWrite:
+		return []byte(s), nil
+	case APITokenScopeTopicsRead:
+		return []byte(s), nil
+	case APITokenScopeTopicsWrite:
+		return []byte(s), nil
+	case APITokenScopeBroadcastsRead:
+		return []byte(s), nil
+	case APITokenScopeBroadcastsWrite:
+		return []byte(s), nil
+	case APITokenScopeAutomationsRead:
+		return []byte(s), nil
+	case APITokenScopeAutomationsWrite:
+		return []byte(s), nil
+	case APITokenScopeEnrollmentsRead:
+		return []byte(s), nil
+	case APITokenScopeMessagesRead:
+		return []byte(s), nil
+	case APITokenScopeTemplatesRead:
+		return []byte(s), nil
+	case APITokenScopeTemplatesWrite:
+		return []byte(s), nil
+	case APITokenScopeWebhooksRead:
+		return []byte(s), nil
+	case APITokenScopeWebhooksRegenerate:
+		return []byte(s), nil
+	case APITokenScopeWebhooksTest:
+		return []byte(s), nil
+	case APITokenScopeCustomFieldsRead:
+		return []byte(s), nil
+	case APITokenScopeCustomFieldsWrite:
+		return []byte(s), nil
+	case APITokenScopeSendingDomainsRead:
+		return []byte(s), nil
+	case APITokenScopeTrackingDomainsRead:
+		return []byte(s), nil
+	case APITokenScopeIntegrationsRead:
+		return []byte(s), nil
+	case APITokenScopeEmailsSend:
+		return []byte(s), nil
+	case APITokenScopeBroadcastsSend:
+		return []byte(s), nil
+	case APITokenScopeAutomationsPublish:
+		return []byte(s), nil
+	case APITokenScopeConfirmationsSend:
+		return []byte(s), nil
+	case APITokenScopeMcpSend:
+		return []byte(s), nil
+	case APITokenScopeContactsImport:
+		return []byte(s), nil
+	case APITokenScopeSendingDomainsWrite:
+		return []byte(s), nil
+	case APITokenScopeTrackingDomainsWrite:
+		return []byte(s), nil
+	case APITokenScopeIntegrationsWrite:
+		return []byte(s), nil
+	case APITokenScopeWebhooksWrite:
+		return []byte(s), nil
+	case APITokenScopeContactsErase:
+		return []byte(s), nil
+	case APITokenScopeCapturedMessagesRead:
+		return []byte(s), nil
+	case APITokenScopeCapturedMessagesWrite:
+		return []byte(s), nil
+	case APITokenScopeTokensRead:
+		return []byte(s), nil
+	case APITokenScopeTokensWrite:
+		return []byte(s), nil
+	case APITokenScopeAuditRead:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *APITokenScope) UnmarshalText(data []byte) error {
+	switch APITokenScope(data) {
+	case APITokenScopeAttentionRead:
+		*s = APITokenScopeAttentionRead
+		return nil
+	case APITokenScopeContactsRead:
+		*s = APITokenScopeContactsRead
+		return nil
+	case APITokenScopeContactsWrite:
+		*s = APITokenScopeContactsWrite
+		return nil
+	case APITokenScopeContactsExport:
+		*s = APITokenScopeContactsExport
+		return nil
+	case APITokenScopeSuppressionsWrite:
+		*s = APITokenScopeSuppressionsWrite
+		return nil
+	case APITokenScopeEventsRead:
+		*s = APITokenScopeEventsRead
+		return nil
+	case APITokenScopeEventsWrite:
+		*s = APITokenScopeEventsWrite
+		return nil
+	case APITokenScopeSegmentsRead:
+		*s = APITokenScopeSegmentsRead
+		return nil
+	case APITokenScopeSegmentsWrite:
+		*s = APITokenScopeSegmentsWrite
+		return nil
+	case APITokenScopeTopicsRead:
+		*s = APITokenScopeTopicsRead
+		return nil
+	case APITokenScopeTopicsWrite:
+		*s = APITokenScopeTopicsWrite
+		return nil
+	case APITokenScopeBroadcastsRead:
+		*s = APITokenScopeBroadcastsRead
+		return nil
+	case APITokenScopeBroadcastsWrite:
+		*s = APITokenScopeBroadcastsWrite
+		return nil
+	case APITokenScopeAutomationsRead:
+		*s = APITokenScopeAutomationsRead
+		return nil
+	case APITokenScopeAutomationsWrite:
+		*s = APITokenScopeAutomationsWrite
+		return nil
+	case APITokenScopeEnrollmentsRead:
+		*s = APITokenScopeEnrollmentsRead
+		return nil
+	case APITokenScopeMessagesRead:
+		*s = APITokenScopeMessagesRead
+		return nil
+	case APITokenScopeTemplatesRead:
+		*s = APITokenScopeTemplatesRead
+		return nil
+	case APITokenScopeTemplatesWrite:
+		*s = APITokenScopeTemplatesWrite
+		return nil
+	case APITokenScopeWebhooksRead:
+		*s = APITokenScopeWebhooksRead
+		return nil
+	case APITokenScopeWebhooksRegenerate:
+		*s = APITokenScopeWebhooksRegenerate
+		return nil
+	case APITokenScopeWebhooksTest:
+		*s = APITokenScopeWebhooksTest
+		return nil
+	case APITokenScopeCustomFieldsRead:
+		*s = APITokenScopeCustomFieldsRead
+		return nil
+	case APITokenScopeCustomFieldsWrite:
+		*s = APITokenScopeCustomFieldsWrite
+		return nil
+	case APITokenScopeSendingDomainsRead:
+		*s = APITokenScopeSendingDomainsRead
+		return nil
+	case APITokenScopeTrackingDomainsRead:
+		*s = APITokenScopeTrackingDomainsRead
+		return nil
+	case APITokenScopeIntegrationsRead:
+		*s = APITokenScopeIntegrationsRead
+		return nil
+	case APITokenScopeEmailsSend:
+		*s = APITokenScopeEmailsSend
+		return nil
+	case APITokenScopeBroadcastsSend:
+		*s = APITokenScopeBroadcastsSend
+		return nil
+	case APITokenScopeAutomationsPublish:
+		*s = APITokenScopeAutomationsPublish
+		return nil
+	case APITokenScopeConfirmationsSend:
+		*s = APITokenScopeConfirmationsSend
+		return nil
+	case APITokenScopeMcpSend:
+		*s = APITokenScopeMcpSend
+		return nil
+	case APITokenScopeContactsImport:
+		*s = APITokenScopeContactsImport
+		return nil
+	case APITokenScopeSendingDomainsWrite:
+		*s = APITokenScopeSendingDomainsWrite
+		return nil
+	case APITokenScopeTrackingDomainsWrite:
+		*s = APITokenScopeTrackingDomainsWrite
+		return nil
+	case APITokenScopeIntegrationsWrite:
+		*s = APITokenScopeIntegrationsWrite
+		return nil
+	case APITokenScopeWebhooksWrite:
+		*s = APITokenScopeWebhooksWrite
+		return nil
+	case APITokenScopeContactsErase:
+		*s = APITokenScopeContactsErase
+		return nil
+	case APITokenScopeCapturedMessagesRead:
+		*s = APITokenScopeCapturedMessagesRead
+		return nil
+	case APITokenScopeCapturedMessagesWrite:
+		*s = APITokenScopeCapturedMessagesWrite
+		return nil
+	case APITokenScopeTokensRead:
+		*s = APITokenScopeTokensRead
+		return nil
+	case APITokenScopeTokensWrite:
+		*s = APITokenScopeTokensWrite
+		return nil
+	case APITokenScopeAuditRead:
+		*s = APITokenScopeAuditRead
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A figure of a Split the comparison does not give, and why.
 // Ref: #/components/schemas/AbsentFigure
 type AbsentFigure struct {
@@ -197,361 +552,6 @@ func (s *AbuseWarning) SetTotal(val int32) {
 	s.Total = val
 }
 
-type ApiKeyAuth struct {
-	APIKey string
-	Roles  []string
-}
-
-// GetAPIKey returns the value of APIKey.
-func (s *ApiKeyAuth) GetAPIKey() string {
-	return s.APIKey
-}
-
-// GetRoles returns the value of Roles.
-func (s *ApiKeyAuth) GetRoles() []string {
-	return s.Roles
-}
-
-// SetAPIKey sets the value of APIKey.
-func (s *ApiKeyAuth) SetAPIKey(val string) {
-	s.APIKey = val
-}
-
-// SetRoles sets the value of Roles.
-func (s *ApiKeyAuth) SetRoles(val []string) {
-	s.Roles = val
-}
-
-// Every API token scope: the one vocabulary of the external API.
-// Ref: #/components/schemas/ApiTokenScope
-type ApiTokenScope string
-
-const (
-	ApiTokenScopeAttentionRead         ApiTokenScope = "attention:read"
-	ApiTokenScopeContactsRead          ApiTokenScope = "contacts:read"
-	ApiTokenScopeContactsWrite         ApiTokenScope = "contacts:write"
-	ApiTokenScopeContactsExport        ApiTokenScope = "contacts:export"
-	ApiTokenScopeSuppressionsWrite     ApiTokenScope = "suppressions:write"
-	ApiTokenScopeEventsRead            ApiTokenScope = "events:read"
-	ApiTokenScopeEventsWrite           ApiTokenScope = "events:write"
-	ApiTokenScopeSegmentsRead          ApiTokenScope = "segments:read"
-	ApiTokenScopeSegmentsWrite         ApiTokenScope = "segments:write"
-	ApiTokenScopeTopicsRead            ApiTokenScope = "topics:read"
-	ApiTokenScopeTopicsWrite           ApiTokenScope = "topics:write"
-	ApiTokenScopeBroadcastsRead        ApiTokenScope = "broadcasts:read"
-	ApiTokenScopeBroadcastsWrite       ApiTokenScope = "broadcasts:write"
-	ApiTokenScopeAutomationsRead       ApiTokenScope = "automations:read"
-	ApiTokenScopeAutomationsWrite      ApiTokenScope = "automations:write"
-	ApiTokenScopeEnrollmentsRead       ApiTokenScope = "enrollments:read"
-	ApiTokenScopeMessagesRead          ApiTokenScope = "messages:read"
-	ApiTokenScopeTemplatesRead         ApiTokenScope = "templates:read"
-	ApiTokenScopeTemplatesWrite        ApiTokenScope = "templates:write"
-	ApiTokenScopeWebhooksRead          ApiTokenScope = "webhooks:read"
-	ApiTokenScopeWebhooksRegenerate    ApiTokenScope = "webhooks:regenerate"
-	ApiTokenScopeWebhooksTest          ApiTokenScope = "webhooks:test"
-	ApiTokenScopeCustomFieldsRead      ApiTokenScope = "custom_fields:read"
-	ApiTokenScopeCustomFieldsWrite     ApiTokenScope = "custom_fields:write"
-	ApiTokenScopeSendingDomainsRead    ApiTokenScope = "sending_domains:read"
-	ApiTokenScopeTrackingDomainsRead   ApiTokenScope = "tracking_domains:read"
-	ApiTokenScopeIntegrationsRead      ApiTokenScope = "integrations:read"
-	ApiTokenScopeEmailsSend            ApiTokenScope = "emails:send"
-	ApiTokenScopeBroadcastsSend        ApiTokenScope = "broadcasts:send"
-	ApiTokenScopeAutomationsPublish    ApiTokenScope = "automations:publish"
-	ApiTokenScopeConfirmationsSend     ApiTokenScope = "confirmations:send"
-	ApiTokenScopeMcpSend               ApiTokenScope = "mcp:send"
-	ApiTokenScopeContactsImport        ApiTokenScope = "contacts:import"
-	ApiTokenScopeSendingDomainsWrite   ApiTokenScope = "sending_domains:write"
-	ApiTokenScopeTrackingDomainsWrite  ApiTokenScope = "tracking_domains:write"
-	ApiTokenScopeIntegrationsWrite     ApiTokenScope = "integrations:write"
-	ApiTokenScopeWebhooksWrite         ApiTokenScope = "webhooks:write"
-	ApiTokenScopeContactsErase         ApiTokenScope = "contacts:erase"
-	ApiTokenScopeCapturedMessagesRead  ApiTokenScope = "captured_messages:read"
-	ApiTokenScopeCapturedMessagesWrite ApiTokenScope = "captured_messages:write"
-	ApiTokenScopeTokensRead            ApiTokenScope = "tokens:read"
-	ApiTokenScopeTokensWrite           ApiTokenScope = "tokens:write"
-	ApiTokenScopeAuditRead             ApiTokenScope = "audit:read"
-)
-
-// AllValues returns all ApiTokenScope values.
-func (ApiTokenScope) AllValues() []ApiTokenScope {
-	return []ApiTokenScope{
-		ApiTokenScopeAttentionRead,
-		ApiTokenScopeContactsRead,
-		ApiTokenScopeContactsWrite,
-		ApiTokenScopeContactsExport,
-		ApiTokenScopeSuppressionsWrite,
-		ApiTokenScopeEventsRead,
-		ApiTokenScopeEventsWrite,
-		ApiTokenScopeSegmentsRead,
-		ApiTokenScopeSegmentsWrite,
-		ApiTokenScopeTopicsRead,
-		ApiTokenScopeTopicsWrite,
-		ApiTokenScopeBroadcastsRead,
-		ApiTokenScopeBroadcastsWrite,
-		ApiTokenScopeAutomationsRead,
-		ApiTokenScopeAutomationsWrite,
-		ApiTokenScopeEnrollmentsRead,
-		ApiTokenScopeMessagesRead,
-		ApiTokenScopeTemplatesRead,
-		ApiTokenScopeTemplatesWrite,
-		ApiTokenScopeWebhooksRead,
-		ApiTokenScopeWebhooksRegenerate,
-		ApiTokenScopeWebhooksTest,
-		ApiTokenScopeCustomFieldsRead,
-		ApiTokenScopeCustomFieldsWrite,
-		ApiTokenScopeSendingDomainsRead,
-		ApiTokenScopeTrackingDomainsRead,
-		ApiTokenScopeIntegrationsRead,
-		ApiTokenScopeEmailsSend,
-		ApiTokenScopeBroadcastsSend,
-		ApiTokenScopeAutomationsPublish,
-		ApiTokenScopeConfirmationsSend,
-		ApiTokenScopeMcpSend,
-		ApiTokenScopeContactsImport,
-		ApiTokenScopeSendingDomainsWrite,
-		ApiTokenScopeTrackingDomainsWrite,
-		ApiTokenScopeIntegrationsWrite,
-		ApiTokenScopeWebhooksWrite,
-		ApiTokenScopeContactsErase,
-		ApiTokenScopeCapturedMessagesRead,
-		ApiTokenScopeCapturedMessagesWrite,
-		ApiTokenScopeTokensRead,
-		ApiTokenScopeTokensWrite,
-		ApiTokenScopeAuditRead,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ApiTokenScope) MarshalText() ([]byte, error) {
-	switch s {
-	case ApiTokenScopeAttentionRead:
-		return []byte(s), nil
-	case ApiTokenScopeContactsRead:
-		return []byte(s), nil
-	case ApiTokenScopeContactsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeContactsExport:
-		return []byte(s), nil
-	case ApiTokenScopeSuppressionsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeEventsRead:
-		return []byte(s), nil
-	case ApiTokenScopeEventsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeSegmentsRead:
-		return []byte(s), nil
-	case ApiTokenScopeSegmentsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeTopicsRead:
-		return []byte(s), nil
-	case ApiTokenScopeTopicsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeBroadcastsRead:
-		return []byte(s), nil
-	case ApiTokenScopeBroadcastsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeAutomationsRead:
-		return []byte(s), nil
-	case ApiTokenScopeAutomationsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeEnrollmentsRead:
-		return []byte(s), nil
-	case ApiTokenScopeMessagesRead:
-		return []byte(s), nil
-	case ApiTokenScopeTemplatesRead:
-		return []byte(s), nil
-	case ApiTokenScopeTemplatesWrite:
-		return []byte(s), nil
-	case ApiTokenScopeWebhooksRead:
-		return []byte(s), nil
-	case ApiTokenScopeWebhooksRegenerate:
-		return []byte(s), nil
-	case ApiTokenScopeWebhooksTest:
-		return []byte(s), nil
-	case ApiTokenScopeCustomFieldsRead:
-		return []byte(s), nil
-	case ApiTokenScopeCustomFieldsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeSendingDomainsRead:
-		return []byte(s), nil
-	case ApiTokenScopeTrackingDomainsRead:
-		return []byte(s), nil
-	case ApiTokenScopeIntegrationsRead:
-		return []byte(s), nil
-	case ApiTokenScopeEmailsSend:
-		return []byte(s), nil
-	case ApiTokenScopeBroadcastsSend:
-		return []byte(s), nil
-	case ApiTokenScopeAutomationsPublish:
-		return []byte(s), nil
-	case ApiTokenScopeConfirmationsSend:
-		return []byte(s), nil
-	case ApiTokenScopeMcpSend:
-		return []byte(s), nil
-	case ApiTokenScopeContactsImport:
-		return []byte(s), nil
-	case ApiTokenScopeSendingDomainsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeTrackingDomainsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeIntegrationsWrite:
-		return []byte(s), nil
-	case ApiTokenScopeWebhooksWrite:
-		return []byte(s), nil
-	case ApiTokenScopeContactsErase:
-		return []byte(s), nil
-	case ApiTokenScopeCapturedMessagesRead:
-		return []byte(s), nil
-	case ApiTokenScopeCapturedMessagesWrite:
-		return []byte(s), nil
-	case ApiTokenScopeTokensRead:
-		return []byte(s), nil
-	case ApiTokenScopeTokensWrite:
-		return []byte(s), nil
-	case ApiTokenScopeAuditRead:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ApiTokenScope) UnmarshalText(data []byte) error {
-	switch ApiTokenScope(data) {
-	case ApiTokenScopeAttentionRead:
-		*s = ApiTokenScopeAttentionRead
-		return nil
-	case ApiTokenScopeContactsRead:
-		*s = ApiTokenScopeContactsRead
-		return nil
-	case ApiTokenScopeContactsWrite:
-		*s = ApiTokenScopeContactsWrite
-		return nil
-	case ApiTokenScopeContactsExport:
-		*s = ApiTokenScopeContactsExport
-		return nil
-	case ApiTokenScopeSuppressionsWrite:
-		*s = ApiTokenScopeSuppressionsWrite
-		return nil
-	case ApiTokenScopeEventsRead:
-		*s = ApiTokenScopeEventsRead
-		return nil
-	case ApiTokenScopeEventsWrite:
-		*s = ApiTokenScopeEventsWrite
-		return nil
-	case ApiTokenScopeSegmentsRead:
-		*s = ApiTokenScopeSegmentsRead
-		return nil
-	case ApiTokenScopeSegmentsWrite:
-		*s = ApiTokenScopeSegmentsWrite
-		return nil
-	case ApiTokenScopeTopicsRead:
-		*s = ApiTokenScopeTopicsRead
-		return nil
-	case ApiTokenScopeTopicsWrite:
-		*s = ApiTokenScopeTopicsWrite
-		return nil
-	case ApiTokenScopeBroadcastsRead:
-		*s = ApiTokenScopeBroadcastsRead
-		return nil
-	case ApiTokenScopeBroadcastsWrite:
-		*s = ApiTokenScopeBroadcastsWrite
-		return nil
-	case ApiTokenScopeAutomationsRead:
-		*s = ApiTokenScopeAutomationsRead
-		return nil
-	case ApiTokenScopeAutomationsWrite:
-		*s = ApiTokenScopeAutomationsWrite
-		return nil
-	case ApiTokenScopeEnrollmentsRead:
-		*s = ApiTokenScopeEnrollmentsRead
-		return nil
-	case ApiTokenScopeMessagesRead:
-		*s = ApiTokenScopeMessagesRead
-		return nil
-	case ApiTokenScopeTemplatesRead:
-		*s = ApiTokenScopeTemplatesRead
-		return nil
-	case ApiTokenScopeTemplatesWrite:
-		*s = ApiTokenScopeTemplatesWrite
-		return nil
-	case ApiTokenScopeWebhooksRead:
-		*s = ApiTokenScopeWebhooksRead
-		return nil
-	case ApiTokenScopeWebhooksRegenerate:
-		*s = ApiTokenScopeWebhooksRegenerate
-		return nil
-	case ApiTokenScopeWebhooksTest:
-		*s = ApiTokenScopeWebhooksTest
-		return nil
-	case ApiTokenScopeCustomFieldsRead:
-		*s = ApiTokenScopeCustomFieldsRead
-		return nil
-	case ApiTokenScopeCustomFieldsWrite:
-		*s = ApiTokenScopeCustomFieldsWrite
-		return nil
-	case ApiTokenScopeSendingDomainsRead:
-		*s = ApiTokenScopeSendingDomainsRead
-		return nil
-	case ApiTokenScopeTrackingDomainsRead:
-		*s = ApiTokenScopeTrackingDomainsRead
-		return nil
-	case ApiTokenScopeIntegrationsRead:
-		*s = ApiTokenScopeIntegrationsRead
-		return nil
-	case ApiTokenScopeEmailsSend:
-		*s = ApiTokenScopeEmailsSend
-		return nil
-	case ApiTokenScopeBroadcastsSend:
-		*s = ApiTokenScopeBroadcastsSend
-		return nil
-	case ApiTokenScopeAutomationsPublish:
-		*s = ApiTokenScopeAutomationsPublish
-		return nil
-	case ApiTokenScopeConfirmationsSend:
-		*s = ApiTokenScopeConfirmationsSend
-		return nil
-	case ApiTokenScopeMcpSend:
-		*s = ApiTokenScopeMcpSend
-		return nil
-	case ApiTokenScopeContactsImport:
-		*s = ApiTokenScopeContactsImport
-		return nil
-	case ApiTokenScopeSendingDomainsWrite:
-		*s = ApiTokenScopeSendingDomainsWrite
-		return nil
-	case ApiTokenScopeTrackingDomainsWrite:
-		*s = ApiTokenScopeTrackingDomainsWrite
-		return nil
-	case ApiTokenScopeIntegrationsWrite:
-		*s = ApiTokenScopeIntegrationsWrite
-		return nil
-	case ApiTokenScopeWebhooksWrite:
-		*s = ApiTokenScopeWebhooksWrite
-		return nil
-	case ApiTokenScopeContactsErase:
-		*s = ApiTokenScopeContactsErase
-		return nil
-	case ApiTokenScopeCapturedMessagesRead:
-		*s = ApiTokenScopeCapturedMessagesRead
-		return nil
-	case ApiTokenScopeCapturedMessagesWrite:
-		*s = ApiTokenScopeCapturedMessagesWrite
-		return nil
-	case ApiTokenScopeTokensRead:
-		*s = ApiTokenScopeTokensRead
-		return nil
-	case ApiTokenScopeTokensWrite:
-		*s = ApiTokenScopeTokensWrite
-		return nil
-	case ApiTokenScopeAuditRead:
-		*s = ApiTokenScopeAuditRead
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // Request body for applying a tag to a contact.
 // Ref: #/components/schemas/ApplyTagInput
 type ApplyTagInput struct {
@@ -573,14 +573,14 @@ func (s *ApplyTagInput) SetName(val Name) {
 // Ref: #/components/schemas/ApplyTagStep
 type ApplyTagStep struct {
 	// The Step's id.
-	ID   StepId           `json:"id"`
+	ID   StepID           `json:"id"`
 	Type ApplyTagStepType `json:"type"`
 	// The Tag's name.
 	Tag string `json:"tag"`
 }
 
 // GetID returns the value of ID.
-func (s *ApplyTagStep) GetID() StepId {
+func (s *ApplyTagStep) GetID() StepID {
 	return s.ID
 }
 
@@ -595,7 +595,7 @@ func (s *ApplyTagStep) GetTag() string {
 }
 
 // SetID sets the value of ID.
-func (s *ApplyTagStep) SetID(val StepId) {
+func (s *ApplyTagStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -613,14 +613,14 @@ func (s *ApplyTagStep) SetTag(val string) {
 // Ref: #/components/schemas/ApplyTagStepInput
 type ApplyTagStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId             `json:"id"`
+	ID   OptStepID             `json:"id"`
 	Type ApplyTagStepInputType `json:"type"`
 	// The Tag's name, trimmed: a name blank once trimmed is refused.
 	Tag string `json:"tag"`
 }
 
 // GetID returns the value of ID.
-func (s *ApplyTagStepInput) GetID() OptStepId {
+func (s *ApplyTagStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -635,7 +635,7 @@ func (s *ApplyTagStepInput) GetTag() string {
 }
 
 // SetID sets the value of ID.
-func (s *ApplyTagStepInput) SetID(val OptStepId) {
+func (s *ApplyTagStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -2437,7 +2437,7 @@ type AuditCredential struct {
 	// What the actor acted with; a Personal token and an Agent connection act as their User.
 	Kind AuditCredentialKind `json:"kind"`
 	// The token's id; null for a session.
-	TokenId NilString `json:"tokenId"`
+	TokenID NilString `json:"tokenId"`
 	// Name snapshot of the token taken when the entry was written; null for a session.
 	TokenName NilString `json:"tokenName"`
 	// An Agent connection's client name, as the client declared it when the entry was written; null for
@@ -2453,9 +2453,9 @@ func (s *AuditCredential) GetKind() AuditCredentialKind {
 	return s.Kind
 }
 
-// GetTokenId returns the value of TokenId.
-func (s *AuditCredential) GetTokenId() NilString {
-	return s.TokenId
+// GetTokenID returns the value of TokenID.
+func (s *AuditCredential) GetTokenID() NilString {
+	return s.TokenID
 }
 
 // GetTokenName returns the value of TokenName.
@@ -2478,9 +2478,9 @@ func (s *AuditCredential) SetKind(val AuditCredentialKind) {
 	s.Kind = val
 }
 
-// SetTokenId sets the value of TokenId.
-func (s *AuditCredential) SetTokenId(val NilString) {
-	s.TokenId = val
+// SetTokenID sets the value of TokenID.
+func (s *AuditCredential) SetTokenID(val NilString) {
+	s.TokenID = val
 }
 
 // SetTokenName sets the value of TokenName.
@@ -2587,7 +2587,7 @@ func (s *AuditEntryList) SetNextCursor(val NilString) {
 // Ref: #/components/schemas/AuditEntryResource
 type AuditEntryResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// When the change happened.
 	OccurredAt Timestamp `json:"occurredAt"`
 	// Who did it.
@@ -2599,9 +2599,9 @@ type AuditEntryResource struct {
 	// What it was done to.
 	Target AuditTarget `json:"target"`
 	// Before/after of the changed fields; secrets appear as changed only.
-	Diff NilJsonObject `json:"diff"`
+	Diff NilJSONObject `json:"diff"`
 	// Request id of the change.
-	RequestId NilString `json:"requestId"`
+	RequestID NilString `json:"requestId"`
 	// Client address of the change.
 	IP NilString `json:"ip"`
 	// Client user agent of the change.
@@ -2609,7 +2609,7 @@ type AuditEntryResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *AuditEntryResource) GetID() EntityId {
+func (s *AuditEntryResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -2639,13 +2639,13 @@ func (s *AuditEntryResource) GetTarget() AuditTarget {
 }
 
 // GetDiff returns the value of Diff.
-func (s *AuditEntryResource) GetDiff() NilJsonObject {
+func (s *AuditEntryResource) GetDiff() NilJSONObject {
 	return s.Diff
 }
 
-// GetRequestId returns the value of RequestId.
-func (s *AuditEntryResource) GetRequestId() NilString {
-	return s.RequestId
+// GetRequestID returns the value of RequestID.
+func (s *AuditEntryResource) GetRequestID() NilString {
+	return s.RequestID
 }
 
 // GetIP returns the value of IP.
@@ -2659,7 +2659,7 @@ func (s *AuditEntryResource) GetUserAgent() NilString {
 }
 
 // SetID sets the value of ID.
-func (s *AuditEntryResource) SetID(val EntityId) {
+func (s *AuditEntryResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2689,13 +2689,13 @@ func (s *AuditEntryResource) SetTarget(val AuditTarget) {
 }
 
 // SetDiff sets the value of Diff.
-func (s *AuditEntryResource) SetDiff(val NilJsonObject) {
+func (s *AuditEntryResource) SetDiff(val NilJSONObject) {
 	s.Diff = val
 }
 
-// SetRequestId sets the value of RequestId.
-func (s *AuditEntryResource) SetRequestId(val NilString) {
-	s.RequestId = val
+// SetRequestID sets the value of RequestID.
+func (s *AuditEntryResource) SetRequestID(val NilString) {
+	s.RequestID = val
 }
 
 // SetIP sets the value of IP.
@@ -2913,13 +2913,13 @@ func (s *AuthorKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/AuthorToken
 type AuthorToken struct {
 	// The token's id; absent once the token was deleted.
-	ID OptEntityId `json:"id"`
+	ID OptEntityID `json:"id"`
 	// The token's name as it was at the author's last write.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *AuthorToken) GetID() OptEntityId {
+func (s *AuthorToken) GetID() OptEntityID {
 	return s.ID
 }
 
@@ -2929,7 +2929,7 @@ func (s *AuthorToken) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *AuthorToken) SetID(val OptEntityId) {
+func (s *AuthorToken) SetID(val OptEntityID) {
 	s.ID = val
 }
 
@@ -2942,13 +2942,13 @@ func (s *AuthorToken) SetName(val string) {
 // Ref: #/components/schemas/AuthorUser
 type AuthorUser struct {
 	// The User's id; absent once the User was deleted.
-	ID OptEntityId `json:"id"`
+	ID OptEntityID `json:"id"`
 	// The User's name as it was at the author's last write.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *AuthorUser) GetID() OptEntityId {
+func (s *AuthorUser) GetID() OptEntityID {
 	return s.ID
 }
 
@@ -2958,7 +2958,7 @@ func (s *AuthorUser) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *AuthorUser) SetID(val OptEntityId) {
+func (s *AuthorUser) SetID(val OptEntityID) {
 	s.ID = val
 }
 
@@ -3032,7 +3032,7 @@ type AutomationChannelFiguresSum struct {
 	// Type selects the active sum variant, switch on this field.
 	Type                      AutomationChannelFiguresSumType
 	AutomationEmailFigures    AutomationEmailFigures
-	AutomationSmsFigures      AutomationSmsFigures
+	AutomationSMSFigures      AutomationSMSFigures
 	AutomationTelegramFigures AutomationTelegramFigures
 }
 
@@ -3042,7 +3042,7 @@ type AutomationChannelFiguresSumType string
 // Possible values for AutomationChannelFiguresSumType.
 const (
 	AutomationEmailFiguresAutomationChannelFiguresSum    AutomationChannelFiguresSumType = "email"
-	AutomationSmsFiguresAutomationChannelFiguresSum      AutomationChannelFiguresSumType = "sms"
+	AutomationSMSFiguresAutomationChannelFiguresSum      AutomationChannelFiguresSumType = "sms"
 	AutomationTelegramFiguresAutomationChannelFiguresSum AutomationChannelFiguresSumType = "telegram"
 )
 
@@ -3051,9 +3051,9 @@ func (s AutomationChannelFiguresSum) IsAutomationEmailFigures() bool {
 	return s.Type == AutomationEmailFiguresAutomationChannelFiguresSum
 }
 
-// IsAutomationSmsFigures reports whether AutomationChannelFiguresSum is AutomationSmsFigures.
-func (s AutomationChannelFiguresSum) IsAutomationSmsFigures() bool {
-	return s.Type == AutomationSmsFiguresAutomationChannelFiguresSum
+// IsAutomationSMSFigures reports whether AutomationChannelFiguresSum is AutomationSMSFigures.
+func (s AutomationChannelFiguresSum) IsAutomationSMSFigures() bool {
+	return s.Type == AutomationSMSFiguresAutomationChannelFiguresSum
 }
 
 // IsAutomationTelegramFigures reports whether AutomationChannelFiguresSum is AutomationTelegramFigures.
@@ -3082,24 +3082,24 @@ func NewAutomationEmailFiguresAutomationChannelFiguresSum(v AutomationEmailFigur
 	return s
 }
 
-// SetAutomationSmsFigures sets AutomationChannelFiguresSum to AutomationSmsFigures.
-func (s *AutomationChannelFiguresSum) SetAutomationSmsFigures(v AutomationSmsFigures) {
-	s.Type = AutomationSmsFiguresAutomationChannelFiguresSum
-	s.AutomationSmsFigures = v
+// SetAutomationSMSFigures sets AutomationChannelFiguresSum to AutomationSMSFigures.
+func (s *AutomationChannelFiguresSum) SetAutomationSMSFigures(v AutomationSMSFigures) {
+	s.Type = AutomationSMSFiguresAutomationChannelFiguresSum
+	s.AutomationSMSFigures = v
 }
 
-// GetAutomationSmsFigures returns AutomationSmsFigures and true boolean if AutomationChannelFiguresSum is AutomationSmsFigures.
-func (s AutomationChannelFiguresSum) GetAutomationSmsFigures() (v AutomationSmsFigures, ok bool) {
-	if !s.IsAutomationSmsFigures() {
+// GetAutomationSMSFigures returns AutomationSMSFigures and true boolean if AutomationChannelFiguresSum is AutomationSMSFigures.
+func (s AutomationChannelFiguresSum) GetAutomationSMSFigures() (v AutomationSMSFigures, ok bool) {
+	if !s.IsAutomationSMSFigures() {
 		return v, false
 	}
-	return s.AutomationSmsFigures, true
+	return s.AutomationSMSFigures, true
 }
 
-// NewAutomationSmsFiguresAutomationChannelFiguresSum returns new AutomationChannelFiguresSum from AutomationSmsFigures.
-func NewAutomationSmsFiguresAutomationChannelFiguresSum(v AutomationSmsFigures) AutomationChannelFiguresSum {
+// NewAutomationSMSFiguresAutomationChannelFiguresSum returns new AutomationChannelFiguresSum from AutomationSMSFigures.
+func NewAutomationSMSFiguresAutomationChannelFiguresSum(v AutomationSMSFigures) AutomationChannelFiguresSum {
 	var s AutomationChannelFiguresSum
-	s.SetAutomationSmsFigures(v)
+	s.SetAutomationSMSFigures(v)
 	return s
 }
 
@@ -3358,7 +3358,7 @@ func (s *AutomationEmailFiguresChannel) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/AutomationEnrollFigures
 type AutomationEnrollFigures struct {
 	// The Enroll step's id, the same in every version.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// Enrollments the Step made in the target.
 	Done int32 `json:"done"`
 	// Entries the Step skipped, the sum of `skipped`.
@@ -3367,9 +3367,9 @@ type AutomationEnrollFigures struct {
 	Skipped AutomationEnrollSkippedCounts `json:"skipped"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationEnrollFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationEnrollFigures) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetDone returns the value of Done.
@@ -3387,9 +3387,9 @@ func (s *AutomationEnrollFigures) GetSkipped() AutomationEnrollSkippedCounts {
 	return s.Skipped
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationEnrollFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationEnrollFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetDone sets the value of Done.
@@ -5153,23 +5153,23 @@ func (s *AutomationGoalSystemSelectionKind) UnmarshalText(data []byte) error {
 
 // Closed error kind of an HTTP step's body.
 // Ref: #/components/schemas/AutomationHttpErrorKind
-type AutomationHttpErrorKind string
+type AutomationHTTPErrorKind string
 
 const (
-	AutomationHttpErrorKindInvalidBody AutomationHttpErrorKind = "invalid_body"
+	AutomationHTTPErrorKindInvalidBody AutomationHTTPErrorKind = "invalid_body"
 )
 
-// AllValues returns all AutomationHttpErrorKind values.
-func (AutomationHttpErrorKind) AllValues() []AutomationHttpErrorKind {
-	return []AutomationHttpErrorKind{
-		AutomationHttpErrorKindInvalidBody,
+// AllValues returns all AutomationHTTPErrorKind values.
+func (AutomationHTTPErrorKind) AllValues() []AutomationHTTPErrorKind {
+	return []AutomationHTTPErrorKind{
+		AutomationHTTPErrorKindInvalidBody,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (s AutomationHttpErrorKind) MarshalText() ([]byte, error) {
+func (s AutomationHTTPErrorKind) MarshalText() ([]byte, error) {
 	switch s {
-	case AutomationHttpErrorKindInvalidBody:
+	case AutomationHTTPErrorKindInvalidBody:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -5177,10 +5177,10 @@ func (s AutomationHttpErrorKind) MarshalText() ([]byte, error) {
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AutomationHttpErrorKind) UnmarshalText(data []byte) error {
-	switch AutomationHttpErrorKind(data) {
-	case AutomationHttpErrorKindInvalidBody:
-		*s = AutomationHttpErrorKindInvalidBody
+func (s *AutomationHTTPErrorKind) UnmarshalText(data []byte) error {
+	switch AutomationHTTPErrorKind(data) {
+	case AutomationHTTPErrorKindInvalidBody:
+		*s = AutomationHTTPErrorKindInvalidBody
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -5189,7 +5189,7 @@ func (s *AutomationHttpErrorKind) UnmarshalText(data []byte) error {
 
 // One request header of an HTTP step. The value is a secret: it is never read back, and reads blank.
 // Ref: #/components/schemas/AutomationHttpHeader
-type AutomationHttpHeader struct {
+type AutomationHTTPHeader struct {
 	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
 	Name string `json:"name"`
 	// Header value: blank on a read.
@@ -5197,28 +5197,28 @@ type AutomationHttpHeader struct {
 }
 
 // GetName returns the value of Name.
-func (s *AutomationHttpHeader) GetName() string {
+func (s *AutomationHTTPHeader) GetName() string {
 	return s.Name
 }
 
 // GetValue returns the value of Value.
-func (s *AutomationHttpHeader) GetValue() string {
+func (s *AutomationHTTPHeader) GetValue() string {
 	return s.Value
 }
 
 // SetName sets the value of Name.
-func (s *AutomationHttpHeader) SetName(val string) {
+func (s *AutomationHTTPHeader) SetName(val string) {
 	s.Name = val
 }
 
 // SetValue sets the value of Value.
-func (s *AutomationHttpHeader) SetValue(val string) {
+func (s *AutomationHTTPHeader) SetValue(val string) {
 	s.Value = val
 }
 
 // One request header of an HTTP step, as a request writes it.
 // Ref: #/components/schemas/AutomationHttpHeaderInput
-type AutomationHttpHeaderInput struct {
+type AutomationHTTPHeaderInput struct {
 	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
 	Name string `json:"name"`
 	// Header value. Omitted or blank, the header keeps the stored value of the header with this name.
@@ -5226,22 +5226,22 @@ type AutomationHttpHeaderInput struct {
 }
 
 // GetName returns the value of Name.
-func (s *AutomationHttpHeaderInput) GetName() string {
+func (s *AutomationHTTPHeaderInput) GetName() string {
 	return s.Name
 }
 
 // GetValue returns the value of Value.
-func (s *AutomationHttpHeaderInput) GetValue() OptString {
+func (s *AutomationHTTPHeaderInput) GetValue() OptString {
 	return s.Value
 }
 
 // SetName sets the value of Name.
-func (s *AutomationHttpHeaderInput) SetName(val string) {
+func (s *AutomationHTTPHeaderInput) SetName(val string) {
 	s.Name = val
 }
 
 // SetValue sets the value of Value.
-func (s *AutomationHttpHeaderInput) SetValue(val OptString) {
+func (s *AutomationHTTPHeaderInput) SetValue(val OptString) {
 	s.Value = val
 }
 
@@ -5249,7 +5249,7 @@ func (s *AutomationHttpHeaderInput) SetValue(val OptString) {
 // Ref: #/components/schemas/AutomationNotifyFigures
 type AutomationNotifyFigures struct {
 	// The Notify step's id, the same in every version.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// Enrollments whose Notice the Step queued.
 	Done int32 `json:"done"`
 	// Enrollments the Step skipped, the sum of `skipped`.
@@ -5258,9 +5258,9 @@ type AutomationNotifyFigures struct {
 	Skipped AutomationNotifySkippedCounts `json:"skipped"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationNotifyFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationNotifyFigures) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetDone returns the value of Done.
@@ -5278,9 +5278,9 @@ func (s *AutomationNotifyFigures) GetSkipped() AutomationNotifySkippedCounts {
 	return s.Skipped
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationNotifyFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationNotifyFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetDone sets the value of Done.
@@ -5355,7 +5355,7 @@ func (s *AutomationNotifySkippedCounts) SetRenderFailed(val int32) {
 // Ref: #/components/schemas/AutomationOptOutFigures
 type AutomationOptOutFigures struct {
 	// The Record opt-out step's id, the same in every version.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// Enrollments whose Contact the Step opted out or found opted out already.
 	Done int32 `json:"done"`
 	// Enrollments the Step skipped, the sum of `skipped`.
@@ -5364,9 +5364,9 @@ type AutomationOptOutFigures struct {
 	Skipped AutomationOptOutSkippedCounts `json:"skipped"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationOptOutFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationOptOutFigures) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetDone returns the value of Done.
@@ -5384,9 +5384,9 @@ func (s *AutomationOptOutFigures) GetSkipped() AutomationOptOutSkippedCounts {
 	return s.Skipped
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationOptOutFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationOptOutFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetDone sets the value of Done.
@@ -5426,13 +5426,13 @@ func (s *AutomationOptOutSkippedCounts) SetNoDestination(val int32) {
 // Ref: #/components/schemas/AutomationPath
 type AutomationPath struct {
 	// The path's id.
-	ID StepId `json:"id"`
+	ID StepID `json:"id"`
 	// The path's Steps, in order.
 	Steps []AutomationStep `json:"steps"`
 }
 
 // GetID returns the value of ID.
-func (s *AutomationPath) GetID() StepId {
+func (s *AutomationPath) GetID() StepID {
 	return s.ID
 }
 
@@ -5442,7 +5442,7 @@ func (s *AutomationPath) GetSteps() []AutomationStep {
 }
 
 // SetID sets the value of ID.
-func (s *AutomationPath) SetID(val StepId) {
+func (s *AutomationPath) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -5455,23 +5455,23 @@ func (s *AutomationPath) SetSteps(val []AutomationStep) {
 // Ref: #/components/schemas/AutomationPathFigures
 type AutomationPathFigures struct {
 	// The fork's Step id, the same in every version.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// The path's id, the same in every version.
-	PathId StepId `json:"pathId"`
+	PathID StepID `json:"pathId"`
 	// Enrollments that took the path.
 	Enrollments int32 `json:"enrollments"`
 	// Enrollments among them that ended because their goal event was recorded.
 	GoalReached int32 `json:"goalReached"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationPathFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationPathFigures) GetStepID() StepID {
+	return s.StepID
 }
 
-// GetPathId returns the value of PathId.
-func (s *AutomationPathFigures) GetPathId() StepId {
-	return s.PathId
+// GetPathID returns the value of PathID.
+func (s *AutomationPathFigures) GetPathID() StepID {
+	return s.PathID
 }
 
 // GetEnrollments returns the value of Enrollments.
@@ -5484,14 +5484,14 @@ func (s *AutomationPathFigures) GetGoalReached() int32 {
 	return s.GoalReached
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationPathFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationPathFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
-// SetPathId sets the value of PathId.
-func (s *AutomationPathFigures) SetPathId(val StepId) {
-	s.PathId = val
+// SetPathID sets the value of PathID.
+func (s *AutomationPathFigures) SetPathID(val StepID) {
+	s.PathID = val
 }
 
 // SetEnrollments sets the value of Enrollments.
@@ -5508,13 +5508,13 @@ func (s *AutomationPathFigures) SetGoalReached(val int32) {
 // Ref: #/components/schemas/AutomationPathInput
 type AutomationPathInput struct {
 	// The path's id; omitted, the path is given one.
-	ID OptStepId `json:"id"`
+	ID OptStepID `json:"id"`
 	// The path's Steps, in order.
 	Steps []AutomationStepInput `json:"steps"`
 }
 
 // GetID returns the value of ID.
-func (s *AutomationPathInput) GetID() OptStepId {
+func (s *AutomationPathInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -5524,7 +5524,7 @@ func (s *AutomationPathInput) GetSteps() []AutomationStepInput {
 }
 
 // SetID sets the value of ID.
-func (s *AutomationPathInput) SetID(val OptStepId) {
+func (s *AutomationPathInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -6081,11 +6081,109 @@ func (s *AutomationResultsPoint) SetDate(val string) {
 	s.Date = val
 }
 
+// SMS delivery and engagement for this Automation.
+// Ref: #/components/schemas/AutomationSmsFigures
+type AutomationSMSFigures struct {
+	// Human click Events on this Channel, including repeated clicks.
+	Clicks int32 `json:"clicks"`
+	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
+	Unsubscribed int32                       `json:"unsubscribed"`
+	Channel      AutomationSMSFiguresChannel `json:"channel"`
+	// Outbound messages with a provider delivery stamp.
+	Delivered int32 `json:"delivered"`
+	// Outbound messages with an undelivered stamp.
+	Undelivered int32 `json:"undelivered"`
+}
+
+// GetClicks returns the value of Clicks.
+func (s *AutomationSMSFigures) GetClicks() int32 {
+	return s.Clicks
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AutomationSMSFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetChannel returns the value of Channel.
+func (s *AutomationSMSFigures) GetChannel() AutomationSMSFiguresChannel {
+	return s.Channel
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *AutomationSMSFigures) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *AutomationSMSFigures) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// SetClicks sets the value of Clicks.
+func (s *AutomationSMSFigures) SetClicks(val int32) {
+	s.Clicks = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AutomationSMSFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *AutomationSMSFigures) SetChannel(val AutomationSMSFiguresChannel) {
+	s.Channel = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *AutomationSMSFigures) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *AutomationSMSFigures) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+type AutomationSMSFiguresChannel string
+
+const (
+	AutomationSMSFiguresChannelSMS AutomationSMSFiguresChannel = "sms"
+)
+
+// AllValues returns all AutomationSMSFiguresChannel values.
+func (AutomationSMSFiguresChannel) AllValues() []AutomationSMSFiguresChannel {
+	return []AutomationSMSFiguresChannel{
+		AutomationSMSFiguresChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AutomationSMSFiguresChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AutomationSMSFiguresChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AutomationSMSFiguresChannel) UnmarshalText(data []byte) error {
+	switch AutomationSMSFiguresChannel(data) {
+	case AutomationSMSFiguresChannelSMS:
+		*s = AutomationSMSFiguresChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What one Set field step did in the current period, over every version that had it.
 // Ref: #/components/schemas/AutomationSetFieldFigures
 type AutomationSetFieldFigures struct {
 	// The Set field step's id, the same in every version.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// Enrollments the Step wrote the field for, or cleared it.
 	Done int32 `json:"done"`
 	// Enrollments the Step skipped, the sum of `skipped`.
@@ -6094,9 +6192,9 @@ type AutomationSetFieldFigures struct {
 	Skipped AutomationSetFieldSkippedCounts `json:"skipped"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationSetFieldFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationSetFieldFigures) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetDone returns the value of Done.
@@ -6114,9 +6212,9 @@ func (s *AutomationSetFieldFigures) GetSkipped() AutomationSetFieldSkippedCounts
 	return s.Skipped
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationSetFieldFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationSetFieldFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetDone sets the value of Done.
@@ -6280,110 +6378,12 @@ func (s *AutomationSkippedCounts) SetSendLocked(val int32) {
 	s.SendLocked = val
 }
 
-// SMS delivery and engagement for this Automation.
-// Ref: #/components/schemas/AutomationSmsFigures
-type AutomationSmsFigures struct {
-	// Human click Events on this Channel, including repeated clicks.
-	Clicks int32 `json:"clicks"`
-	// Outbound messages answered by an opt-out. The count survives a Contact's Erasure.
-	Unsubscribed int32                       `json:"unsubscribed"`
-	Channel      AutomationSmsFiguresChannel `json:"channel"`
-	// Outbound messages with a provider delivery stamp.
-	Delivered int32 `json:"delivered"`
-	// Outbound messages with an undelivered stamp.
-	Undelivered int32 `json:"undelivered"`
-}
-
-// GetClicks returns the value of Clicks.
-func (s *AutomationSmsFigures) GetClicks() int32 {
-	return s.Clicks
-}
-
-// GetUnsubscribed returns the value of Unsubscribed.
-func (s *AutomationSmsFigures) GetUnsubscribed() int32 {
-	return s.Unsubscribed
-}
-
-// GetChannel returns the value of Channel.
-func (s *AutomationSmsFigures) GetChannel() AutomationSmsFiguresChannel {
-	return s.Channel
-}
-
-// GetDelivered returns the value of Delivered.
-func (s *AutomationSmsFigures) GetDelivered() int32 {
-	return s.Delivered
-}
-
-// GetUndelivered returns the value of Undelivered.
-func (s *AutomationSmsFigures) GetUndelivered() int32 {
-	return s.Undelivered
-}
-
-// SetClicks sets the value of Clicks.
-func (s *AutomationSmsFigures) SetClicks(val int32) {
-	s.Clicks = val
-}
-
-// SetUnsubscribed sets the value of Unsubscribed.
-func (s *AutomationSmsFigures) SetUnsubscribed(val int32) {
-	s.Unsubscribed = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *AutomationSmsFigures) SetChannel(val AutomationSmsFiguresChannel) {
-	s.Channel = val
-}
-
-// SetDelivered sets the value of Delivered.
-func (s *AutomationSmsFigures) SetDelivered(val int32) {
-	s.Delivered = val
-}
-
-// SetUndelivered sets the value of Undelivered.
-func (s *AutomationSmsFigures) SetUndelivered(val int32) {
-	s.Undelivered = val
-}
-
-type AutomationSmsFiguresChannel string
-
-const (
-	AutomationSmsFiguresChannelSMS AutomationSmsFiguresChannel = "sms"
-)
-
-// AllValues returns all AutomationSmsFiguresChannel values.
-func (AutomationSmsFiguresChannel) AllValues() []AutomationSmsFiguresChannel {
-	return []AutomationSmsFiguresChannel{
-		AutomationSmsFiguresChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AutomationSmsFiguresChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case AutomationSmsFiguresChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AutomationSmsFiguresChannel) UnmarshalText(data []byte) error {
-	switch AutomationSmsFiguresChannel(data) {
-	case AutomationSmsFiguresChannelSMS:
-		*s = AutomationSmsFiguresChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Split of one version, its paths compared with the first (ADR 0192). The figures are those of that
 // version's enrollments alone.
 // Ref: #/components/schemas/AutomationSplitFigures
 type AutomationSplitFigures struct {
 	// The Split's Step id, the same in every version.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// The version's number.
 	Version int32 `json:"version"`
 	// How long after an enrollment passes the Split its goal still counts for its path, in days.
@@ -6396,9 +6396,9 @@ type AutomationSplitFigures struct {
 	Absent []AbsentFigure `json:"absent"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationSplitFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationSplitFigures) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetVersion returns the value of Version.
@@ -6426,9 +6426,9 @@ func (s *AutomationSplitFigures) GetAbsent() []AbsentFigure {
 	return s.Absent
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationSplitFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationSplitFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetVersion sets the value of Version.
@@ -6460,7 +6460,7 @@ func (s *AutomationSplitFigures) SetAbsent(val []AbsentFigure) {
 // Ref: #/components/schemas/AutomationSplitPathFigures
 type AutomationSplitPathFigures struct {
 	// The path's id, the same in every version that has it.
-	PathId StepId `json:"pathId"`
+	PathID StepID `json:"pathId"`
 	// Enrollments of the version that took the path.
 	Enrollments int32 `json:"enrollments"`
 	// Enrollments among them that left the Split at least the Conversion window ago: the ones read.
@@ -6470,9 +6470,9 @@ type AutomationSplitPathFigures struct {
 	Conversions OptInt32 `json:"conversions"`
 }
 
-// GetPathId returns the value of PathId.
-func (s *AutomationSplitPathFigures) GetPathId() StepId {
-	return s.PathId
+// GetPathID returns the value of PathID.
+func (s *AutomationSplitPathFigures) GetPathID() StepID {
+	return s.PathID
 }
 
 // GetEnrollments returns the value of Enrollments.
@@ -6490,9 +6490,9 @@ func (s *AutomationSplitPathFigures) GetConversions() OptInt32 {
 	return s.Conversions
 }
 
-// SetPathId sets the value of PathId.
-func (s *AutomationSplitPathFigures) SetPathId(val StepId) {
-	s.PathId = val
+// SetPathID sets the value of PathID.
+func (s *AutomationSplitPathFigures) SetPathID(val StepID) {
+	s.PathID = val
 }
 
 // SetEnrollments sets the value of Enrollments.
@@ -7125,7 +7125,7 @@ func (s *AutomationStep) SetOneOf(val AutomationStepSum) {
 // Ref: #/components/schemas/AutomationStepFigures
 type AutomationStepFigures struct {
 	// The Step's id, the same in every version.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// Delivery and engagement on the Step's Channel across its sending versions.
 	Figures AutomationChannelFigures `json:"figures"`
 	// Messages the provider accepted.
@@ -7151,9 +7151,9 @@ type AutomationStepFigures struct {
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationStepFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationStepFigures) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetFigures returns the value of Figures.
@@ -7196,9 +7196,9 @@ func (s *AutomationStepFigures) GetRevenuePerRecipient() RevenuePerRecipient {
 	return s.RevenuePerRecipient
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationStepFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationStepFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetFigures sets the value of Figures.
@@ -7263,12 +7263,12 @@ type AutomationStepInputSum struct {
 	Type                  AutomationStepInputSumType
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
-	SmsStepInput          SmsStepInput
+	SMSStepInput          SMSStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
 	RemoveTagStepInput    RemoveTagStepInput
-	HttpStepInput         HttpStepInput
+	HTTPStepInput         HTTPStepInput
 	EndStepInput          EndStepInput
 	BranchStepInput       BranchStepInput
 	SplitStepInput        SplitStepInput
@@ -7286,12 +7286,12 @@ type AutomationStepInputSumType string
 const (
 	EmailStepInputAutomationStepInputSum        AutomationStepInputSumType = "email"
 	TelegramStepInputAutomationStepInputSum     AutomationStepInputSumType = "telegram"
-	SmsStepInputAutomationStepInputSum          AutomationStepInputSumType = "sms"
+	SMSStepInputAutomationStepInputSum          AutomationStepInputSumType = "sms"
 	WaitStepInputAutomationStepInputSum         AutomationStepInputSumType = "wait"
 	WaitUntilStepInputAutomationStepInputSum    AutomationStepInputSumType = "wait_until"
 	ApplyTagStepInputAutomationStepInputSum     AutomationStepInputSumType = "apply_tag"
 	RemoveTagStepInputAutomationStepInputSum    AutomationStepInputSumType = "remove_tag"
-	HttpStepInputAutomationStepInputSum         AutomationStepInputSumType = "http"
+	HTTPStepInputAutomationStepInputSum         AutomationStepInputSumType = "http"
 	EndStepInputAutomationStepInputSum          AutomationStepInputSumType = "end"
 	BranchStepInputAutomationStepInputSum       AutomationStepInputSumType = "branch"
 	SplitStepInputAutomationStepInputSum        AutomationStepInputSumType = "split"
@@ -7312,9 +7312,9 @@ func (s AutomationStepInputSum) IsTelegramStepInput() bool {
 	return s.Type == TelegramStepInputAutomationStepInputSum
 }
 
-// IsSmsStepInput reports whether AutomationStepInputSum is SmsStepInput.
-func (s AutomationStepInputSum) IsSmsStepInput() bool {
-	return s.Type == SmsStepInputAutomationStepInputSum
+// IsSMSStepInput reports whether AutomationStepInputSum is SMSStepInput.
+func (s AutomationStepInputSum) IsSMSStepInput() bool {
+	return s.Type == SMSStepInputAutomationStepInputSum
 }
 
 // IsWaitStepInput reports whether AutomationStepInputSum is WaitStepInput.
@@ -7337,9 +7337,9 @@ func (s AutomationStepInputSum) IsRemoveTagStepInput() bool {
 	return s.Type == RemoveTagStepInputAutomationStepInputSum
 }
 
-// IsHttpStepInput reports whether AutomationStepInputSum is HttpStepInput.
-func (s AutomationStepInputSum) IsHttpStepInput() bool {
-	return s.Type == HttpStepInputAutomationStepInputSum
+// IsHTTPStepInput reports whether AutomationStepInputSum is HTTPStepInput.
+func (s AutomationStepInputSum) IsHTTPStepInput() bool {
+	return s.Type == HTTPStepInputAutomationStepInputSum
 }
 
 // IsEndStepInput reports whether AutomationStepInputSum is EndStepInput.
@@ -7424,24 +7424,24 @@ func NewTelegramStepInputAutomationStepInputSum(v TelegramStepInput) AutomationS
 	return s
 }
 
-// SetSmsStepInput sets AutomationStepInputSum to SmsStepInput.
-func (s *AutomationStepInputSum) SetSmsStepInput(v SmsStepInput) {
-	s.Type = SmsStepInputAutomationStepInputSum
-	s.SmsStepInput = v
+// SetSMSStepInput sets AutomationStepInputSum to SMSStepInput.
+func (s *AutomationStepInputSum) SetSMSStepInput(v SMSStepInput) {
+	s.Type = SMSStepInputAutomationStepInputSum
+	s.SMSStepInput = v
 }
 
-// GetSmsStepInput returns SmsStepInput and true boolean if AutomationStepInputSum is SmsStepInput.
-func (s AutomationStepInputSum) GetSmsStepInput() (v SmsStepInput, ok bool) {
-	if !s.IsSmsStepInput() {
+// GetSMSStepInput returns SMSStepInput and true boolean if AutomationStepInputSum is SMSStepInput.
+func (s AutomationStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
+	if !s.IsSMSStepInput() {
 		return v, false
 	}
-	return s.SmsStepInput, true
+	return s.SMSStepInput, true
 }
 
-// NewSmsStepInputAutomationStepInputSum returns new AutomationStepInputSum from SmsStepInput.
-func NewSmsStepInputAutomationStepInputSum(v SmsStepInput) AutomationStepInputSum {
+// NewSMSStepInputAutomationStepInputSum returns new AutomationStepInputSum from SMSStepInput.
+func NewSMSStepInputAutomationStepInputSum(v SMSStepInput) AutomationStepInputSum {
 	var s AutomationStepInputSum
-	s.SetSmsStepInput(v)
+	s.SetSMSStepInput(v)
 	return s
 }
 
@@ -7529,24 +7529,24 @@ func NewRemoveTagStepInputAutomationStepInputSum(v RemoveTagStepInput) Automatio
 	return s
 }
 
-// SetHttpStepInput sets AutomationStepInputSum to HttpStepInput.
-func (s *AutomationStepInputSum) SetHttpStepInput(v HttpStepInput) {
-	s.Type = HttpStepInputAutomationStepInputSum
-	s.HttpStepInput = v
+// SetHTTPStepInput sets AutomationStepInputSum to HTTPStepInput.
+func (s *AutomationStepInputSum) SetHTTPStepInput(v HTTPStepInput) {
+	s.Type = HTTPStepInputAutomationStepInputSum
+	s.HTTPStepInput = v
 }
 
-// GetHttpStepInput returns HttpStepInput and true boolean if AutomationStepInputSum is HttpStepInput.
-func (s AutomationStepInputSum) GetHttpStepInput() (v HttpStepInput, ok bool) {
-	if !s.IsHttpStepInput() {
+// GetHTTPStepInput returns HTTPStepInput and true boolean if AutomationStepInputSum is HTTPStepInput.
+func (s AutomationStepInputSum) GetHTTPStepInput() (v HTTPStepInput, ok bool) {
+	if !s.IsHTTPStepInput() {
 		return v, false
 	}
-	return s.HttpStepInput, true
+	return s.HTTPStepInput, true
 }
 
-// NewHttpStepInputAutomationStepInputSum returns new AutomationStepInputSum from HttpStepInput.
-func NewHttpStepInputAutomationStepInputSum(v HttpStepInput) AutomationStepInputSum {
+// NewHTTPStepInputAutomationStepInputSum returns new AutomationStepInputSum from HTTPStepInput.
+func NewHTTPStepInputAutomationStepInputSum(v HTTPStepInput) AutomationStepInputSum {
 	var s AutomationStepInputSum
-	s.SetHttpStepInput(v)
+	s.SetHTTPStepInput(v)
 	return s
 }
 
@@ -7865,12 +7865,12 @@ type AutomationStepSum struct {
 	Type             AutomationStepSumType
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
-	SmsStep          SmsStep
+	SMSStep          SMSStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
 	RemoveTagStep    RemoveTagStep
-	HttpStep         HttpStep
+	HTTPStep         HTTPStep
 	EndStep          EndStep
 	BranchStep       BranchStep
 	SplitStep        SplitStep
@@ -7888,12 +7888,12 @@ type AutomationStepSumType string
 const (
 	EmailStepAutomationStepSum        AutomationStepSumType = "email"
 	TelegramStepAutomationStepSum     AutomationStepSumType = "telegram"
-	SmsStepAutomationStepSum          AutomationStepSumType = "sms"
+	SMSStepAutomationStepSum          AutomationStepSumType = "sms"
 	WaitStepAutomationStepSum         AutomationStepSumType = "wait"
 	WaitUntilStepAutomationStepSum    AutomationStepSumType = "wait_until"
 	ApplyTagStepAutomationStepSum     AutomationStepSumType = "apply_tag"
 	RemoveTagStepAutomationStepSum    AutomationStepSumType = "remove_tag"
-	HttpStepAutomationStepSum         AutomationStepSumType = "http"
+	HTTPStepAutomationStepSum         AutomationStepSumType = "http"
 	EndStepAutomationStepSum          AutomationStepSumType = "end"
 	BranchStepAutomationStepSum       AutomationStepSumType = "branch"
 	SplitStepAutomationStepSum        AutomationStepSumType = "split"
@@ -7910,8 +7910,8 @@ func (s AutomationStepSum) IsEmailStep() bool { return s.Type == EmailStepAutoma
 // IsTelegramStep reports whether AutomationStepSum is TelegramStep.
 func (s AutomationStepSum) IsTelegramStep() bool { return s.Type == TelegramStepAutomationStepSum }
 
-// IsSmsStep reports whether AutomationStepSum is SmsStep.
-func (s AutomationStepSum) IsSmsStep() bool { return s.Type == SmsStepAutomationStepSum }
+// IsSMSStep reports whether AutomationStepSum is SMSStep.
+func (s AutomationStepSum) IsSMSStep() bool { return s.Type == SMSStepAutomationStepSum }
 
 // IsWaitStep reports whether AutomationStepSum is WaitStep.
 func (s AutomationStepSum) IsWaitStep() bool { return s.Type == WaitStepAutomationStepSum }
@@ -7925,8 +7925,8 @@ func (s AutomationStepSum) IsApplyTagStep() bool { return s.Type == ApplyTagStep
 // IsRemoveTagStep reports whether AutomationStepSum is RemoveTagStep.
 func (s AutomationStepSum) IsRemoveTagStep() bool { return s.Type == RemoveTagStepAutomationStepSum }
 
-// IsHttpStep reports whether AutomationStepSum is HttpStep.
-func (s AutomationStepSum) IsHttpStep() bool { return s.Type == HttpStepAutomationStepSum }
+// IsHTTPStep reports whether AutomationStepSum is HTTPStep.
+func (s AutomationStepSum) IsHTTPStep() bool { return s.Type == HTTPStepAutomationStepSum }
 
 // IsEndStep reports whether AutomationStepSum is EndStep.
 func (s AutomationStepSum) IsEndStep() bool { return s.Type == EndStepAutomationStepSum }
@@ -7998,24 +7998,24 @@ func NewTelegramStepAutomationStepSum(v TelegramStep) AutomationStepSum {
 	return s
 }
 
-// SetSmsStep sets AutomationStepSum to SmsStep.
-func (s *AutomationStepSum) SetSmsStep(v SmsStep) {
-	s.Type = SmsStepAutomationStepSum
-	s.SmsStep = v
+// SetSMSStep sets AutomationStepSum to SMSStep.
+func (s *AutomationStepSum) SetSMSStep(v SMSStep) {
+	s.Type = SMSStepAutomationStepSum
+	s.SMSStep = v
 }
 
-// GetSmsStep returns SmsStep and true boolean if AutomationStepSum is SmsStep.
-func (s AutomationStepSum) GetSmsStep() (v SmsStep, ok bool) {
-	if !s.IsSmsStep() {
+// GetSMSStep returns SMSStep and true boolean if AutomationStepSum is SMSStep.
+func (s AutomationStepSum) GetSMSStep() (v SMSStep, ok bool) {
+	if !s.IsSMSStep() {
 		return v, false
 	}
-	return s.SmsStep, true
+	return s.SMSStep, true
 }
 
-// NewSmsStepAutomationStepSum returns new AutomationStepSum from SmsStep.
-func NewSmsStepAutomationStepSum(v SmsStep) AutomationStepSum {
+// NewSMSStepAutomationStepSum returns new AutomationStepSum from SMSStep.
+func NewSMSStepAutomationStepSum(v SMSStep) AutomationStepSum {
 	var s AutomationStepSum
-	s.SetSmsStep(v)
+	s.SetSMSStep(v)
 	return s
 }
 
@@ -8103,24 +8103,24 @@ func NewRemoveTagStepAutomationStepSum(v RemoveTagStep) AutomationStepSum {
 	return s
 }
 
-// SetHttpStep sets AutomationStepSum to HttpStep.
-func (s *AutomationStepSum) SetHttpStep(v HttpStep) {
-	s.Type = HttpStepAutomationStepSum
-	s.HttpStep = v
+// SetHTTPStep sets AutomationStepSum to HTTPStep.
+func (s *AutomationStepSum) SetHTTPStep(v HTTPStep) {
+	s.Type = HTTPStepAutomationStepSum
+	s.HTTPStep = v
 }
 
-// GetHttpStep returns HttpStep and true boolean if AutomationStepSum is HttpStep.
-func (s AutomationStepSum) GetHttpStep() (v HttpStep, ok bool) {
-	if !s.IsHttpStep() {
+// GetHTTPStep returns HTTPStep and true boolean if AutomationStepSum is HTTPStep.
+func (s AutomationStepSum) GetHTTPStep() (v HTTPStep, ok bool) {
+	if !s.IsHTTPStep() {
 		return v, false
 	}
-	return s.HttpStep, true
+	return s.HTTPStep, true
 }
 
-// NewHttpStepAutomationStepSum returns new AutomationStepSum from HttpStep.
-func NewHttpStepAutomationStepSum(v HttpStep) AutomationStepSum {
+// NewHTTPStepAutomationStepSum returns new AutomationStepSum from HTTPStep.
+func NewHTTPStepAutomationStepSum(v HTTPStep) AutomationStepSum {
 	var s AutomationStepSum
-	s.SetHttpStep(v)
+	s.SetHTTPStep(v)
 	return s
 }
 
@@ -8296,14 +8296,14 @@ func NewRecordOptOutStepAutomationStepSum(v RecordOptOutStep) AutomationStepSum 
 // Ref: #/components/schemas/AutomationStepWarnings
 type AutomationStepWarnings struct {
 	// The email step they are about.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// Its warnings, never empty.
 	Warnings []LintFinding `json:"warnings"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationStepWarnings) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationStepWarnings) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetWarnings returns the value of Warnings.
@@ -8311,9 +8311,9 @@ func (s *AutomationStepWarnings) GetWarnings() []LintFinding {
 	return s.Warnings
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationStepWarnings) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationStepWarnings) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetWarnings sets the value of Warnings.
@@ -8329,7 +8329,7 @@ type AutomationStructuralWarning struct {
 	// The setting to review, when the warning refers to a setting.
 	Setting OptAutomationWarningSetting `json:"setting"`
 	// The Step to review, when the warning refers to a Step.
-	StepId OptStepId `json:"stepId"`
+	StepID OptStepID `json:"stepId"`
 }
 
 // GetCode returns the value of Code.
@@ -8342,9 +8342,9 @@ func (s *AutomationStructuralWarning) GetSetting() OptAutomationWarningSetting {
 	return s.Setting
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationStructuralWarning) GetStepId() OptStepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationStructuralWarning) GetStepID() OptStepID {
+	return s.StepID
 }
 
 // SetCode sets the value of Code.
@@ -8357,9 +8357,9 @@ func (s *AutomationStructuralWarning) SetSetting(val OptAutomationWarningSetting
 	s.Setting = val
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationStructuralWarning) SetStepId(val OptStepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationStructuralWarning) SetStepID(val OptStepID) {
+	s.StepID = val
 }
 
 // The structure that an Automation author may want to review before publishing (ADR 0285).
@@ -8795,7 +8795,7 @@ type AutomationVersionStepFigures struct {
 	// The version's number.
 	Version int32 `json:"version"`
 	// The Step's id.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// Delivery and engagement on the Step's Channel in this sending version.
 	Figures AutomationChannelFigures `json:"figures"`
 	// Messages the provider accepted.
@@ -8821,9 +8821,9 @@ func (s *AutomationVersionStepFigures) GetVersion() int32 {
 	return s.Version
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationVersionStepFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationVersionStepFigures) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetFigures returns the value of Figures.
@@ -8871,9 +8871,9 @@ func (s *AutomationVersionStepFigures) SetVersion(val int32) {
 	s.Version = val
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationVersionStepFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationVersionStepFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetFigures sets the value of Figures.
@@ -9512,7 +9512,7 @@ func (s *AutomationWaitSystemSelectionKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/AutomationWaitUntilFigures
 type AutomationWaitUntilFigures struct {
 	// The Wait until's Step id, the same in every version.
-	StepId StepId `json:"stepId"`
+	StepID StepID `json:"stepId"`
 	// Its moment had passed: a once date before the arrival.
 	Past int32 `json:"past"`
 	// The contact held no date in the field, or a value that is no date.
@@ -9521,9 +9521,9 @@ type AutomationWaitUntilFigures struct {
 	BeyondBound int32 `json:"beyondBound"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *AutomationWaitUntilFigures) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *AutomationWaitUntilFigures) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetPast returns the value of Past.
@@ -9541,9 +9541,9 @@ func (s *AutomationWaitUntilFigures) GetBeyondBound() int32 {
 	return s.BeyondBound
 }
 
-// SetStepId sets the value of StepId.
-func (s *AutomationWaitUntilFigures) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *AutomationWaitUntilFigures) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetPast sets the value of Past.
@@ -9771,7 +9771,7 @@ func (s *AwaitedEventKind) UnmarshalText(data []byte) error {
 type AwaitedMessage struct {
 	Kind AwaitedMessageKind `json:"kind"`
 	// The send Step's id.
-	Step StepId `json:"step"`
+	Step StepID `json:"step"`
 	// Whether it waits for an open or a click of the message.
 	Engagement MessageEngagement `json:"engagement"`
 }
@@ -9782,7 +9782,7 @@ func (s *AwaitedMessage) GetKind() AwaitedMessageKind {
 }
 
 // GetStep returns the value of Step.
-func (s *AwaitedMessage) GetStep() StepId {
+func (s *AwaitedMessage) GetStep() StepID {
 	return s.Step
 }
 
@@ -9797,7 +9797,7 @@ func (s *AwaitedMessage) SetKind(val AwaitedMessageKind) {
 }
 
 // SetStep sets the value of Step.
-func (s *AwaitedMessage) SetStep(val StepId) {
+func (s *AwaitedMessage) SetStep(val StepID) {
 	s.Step = val
 }
 
@@ -9818,7 +9818,7 @@ func (s *AwaitedMessage) SetEngagement(val MessageEngagement) {
 type AwaitedMessageInput struct {
 	Kind AwaitedMessageInputKind `json:"kind"`
 	// The send Step's id.
-	Step StepId `json:"step"`
+	Step StepID `json:"step"`
 	// Whether it waits for an open or a click of the message.
 	Engagement MessageEngagement `json:"engagement"`
 }
@@ -9829,7 +9829,7 @@ func (s *AwaitedMessageInput) GetKind() AwaitedMessageInputKind {
 }
 
 // GetStep returns the value of Step.
-func (s *AwaitedMessageInput) GetStep() StepId {
+func (s *AwaitedMessageInput) GetStep() StepID {
 	return s.Step
 }
 
@@ -9844,7 +9844,7 @@ func (s *AwaitedMessageInput) SetKind(val AwaitedMessageInputKind) {
 }
 
 // SetStep sets the value of Step.
-func (s *AwaitedMessageInput) SetStep(val StepId) {
+func (s *AwaitedMessageInput) SetStep(val StepID) {
 	s.Step = val
 }
 
@@ -10053,17 +10053,17 @@ func (s *AwaitedSourceKind) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/BindingEventProperties
 type BindingEventProperties struct {
-	IntegrationId int64 `json:"integrationId"`
+	IntegrationID int64 `json:"integrationId"`
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *BindingEventProperties) GetIntegrationId() int64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *BindingEventProperties) GetIntegrationID() int64 {
+	return s.IntegrationID
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *BindingEventProperties) SetIntegrationId(val int64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *BindingEventProperties) SetIntegrationID(val int64) {
+	s.IntegrationID = val
 }
 
 // The Contact's date of birth, a date field every Contact has.
@@ -11520,7 +11520,7 @@ func NewStepMessageLeafBranchConditionNodeSum(v StepMessageLeaf) BranchCondition
 // Ref: #/components/schemas/BranchPath
 type BranchPath struct {
 	// The path's id.
-	ID StepId `json:"id"`
+	ID StepID `json:"id"`
 	// The Condition an Enrollment takes the path on, when no path above it is taken.
 	Condition BranchCondition `json:"condition"`
 	// The path's Steps, in order; none goes on to the Step after the Branch.
@@ -11528,7 +11528,7 @@ type BranchPath struct {
 }
 
 // GetID returns the value of ID.
-func (s *BranchPath) GetID() StepId {
+func (s *BranchPath) GetID() StepID {
 	return s.ID
 }
 
@@ -11543,7 +11543,7 @@ func (s *BranchPath) GetSteps() []PathStep {
 }
 
 // SetID sets the value of ID.
-func (s *BranchPath) SetID(val StepId) {
+func (s *BranchPath) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -11561,7 +11561,7 @@ func (s *BranchPath) SetSteps(val []PathStep) {
 // Ref: #/components/schemas/BranchPathInput
 type BranchPathInput struct {
 	// The path's id; omitted, the path is given one.
-	ID OptStepId `json:"id"`
+	ID OptStepID `json:"id"`
 	// The Condition an Enrollment takes the path on, when no path above it is taken. A path without a test
 	// refuses the save, naming the Branch.
 	Condition BranchConditionInput `json:"condition"`
@@ -11570,7 +11570,7 @@ type BranchPathInput struct {
 }
 
 // GetID returns the value of ID.
-func (s *BranchPathInput) GetID() OptStepId {
+func (s *BranchPathInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -11585,7 +11585,7 @@ func (s *BranchPathInput) GetSteps() []PathStepInput {
 }
 
 // SetID sets the value of ID.
-func (s *BranchPathInput) SetID(val OptStepId) {
+func (s *BranchPathInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -11813,7 +11813,7 @@ type BranchPropertySourceInputSum struct {
 	Type               BranchPropertySourceInputSumType
 	TriggerSourceInput TriggerSourceInput
 	AwaitedSourceInput AwaitedSourceInput
-	HttpSourceInput    HttpSourceInput
+	HTTPSourceInput    HTTPSourceInput
 }
 
 // BranchPropertySourceInputSumType is oneOf type of BranchPropertySourceInputSum.
@@ -11823,7 +11823,7 @@ type BranchPropertySourceInputSumType string
 const (
 	TriggerSourceInputBranchPropertySourceInputSum BranchPropertySourceInputSumType = "trigger"
 	AwaitedSourceInputBranchPropertySourceInputSum BranchPropertySourceInputSumType = "awaited"
-	HttpSourceInputBranchPropertySourceInputSum    BranchPropertySourceInputSumType = "http"
+	HTTPSourceInputBranchPropertySourceInputSum    BranchPropertySourceInputSumType = "http"
 )
 
 // IsTriggerSourceInput reports whether BranchPropertySourceInputSum is TriggerSourceInput.
@@ -11836,9 +11836,9 @@ func (s BranchPropertySourceInputSum) IsAwaitedSourceInput() bool {
 	return s.Type == AwaitedSourceInputBranchPropertySourceInputSum
 }
 
-// IsHttpSourceInput reports whether BranchPropertySourceInputSum is HttpSourceInput.
-func (s BranchPropertySourceInputSum) IsHttpSourceInput() bool {
-	return s.Type == HttpSourceInputBranchPropertySourceInputSum
+// IsHTTPSourceInput reports whether BranchPropertySourceInputSum is HTTPSourceInput.
+func (s BranchPropertySourceInputSum) IsHTTPSourceInput() bool {
+	return s.Type == HTTPSourceInputBranchPropertySourceInputSum
 }
 
 // SetTriggerSourceInput sets BranchPropertySourceInputSum to TriggerSourceInput.
@@ -11883,24 +11883,24 @@ func NewAwaitedSourceInputBranchPropertySourceInputSum(v AwaitedSourceInput) Bra
 	return s
 }
 
-// SetHttpSourceInput sets BranchPropertySourceInputSum to HttpSourceInput.
-func (s *BranchPropertySourceInputSum) SetHttpSourceInput(v HttpSourceInput) {
-	s.Type = HttpSourceInputBranchPropertySourceInputSum
-	s.HttpSourceInput = v
+// SetHTTPSourceInput sets BranchPropertySourceInputSum to HTTPSourceInput.
+func (s *BranchPropertySourceInputSum) SetHTTPSourceInput(v HTTPSourceInput) {
+	s.Type = HTTPSourceInputBranchPropertySourceInputSum
+	s.HTTPSourceInput = v
 }
 
-// GetHttpSourceInput returns HttpSourceInput and true boolean if BranchPropertySourceInputSum is HttpSourceInput.
-func (s BranchPropertySourceInputSum) GetHttpSourceInput() (v HttpSourceInput, ok bool) {
-	if !s.IsHttpSourceInput() {
+// GetHTTPSourceInput returns HTTPSourceInput and true boolean if BranchPropertySourceInputSum is HTTPSourceInput.
+func (s BranchPropertySourceInputSum) GetHTTPSourceInput() (v HTTPSourceInput, ok bool) {
+	if !s.IsHTTPSourceInput() {
 		return v, false
 	}
-	return s.HttpSourceInput, true
+	return s.HTTPSourceInput, true
 }
 
-// NewHttpSourceInputBranchPropertySourceInputSum returns new BranchPropertySourceInputSum from HttpSourceInput.
-func NewHttpSourceInputBranchPropertySourceInputSum(v HttpSourceInput) BranchPropertySourceInputSum {
+// NewHTTPSourceInputBranchPropertySourceInputSum returns new BranchPropertySourceInputSum from HTTPSourceInput.
+func NewHTTPSourceInputBranchPropertySourceInputSum(v HTTPSourceInput) BranchPropertySourceInputSum {
 	var s BranchPropertySourceInputSum
-	s.SetHttpSourceInput(v)
+	s.SetHTTPSourceInput(v)
 	return s
 }
 
@@ -11910,7 +11910,7 @@ type BranchPropertySourceSum struct {
 	Type          BranchPropertySourceSumType
 	TriggerSource TriggerSource
 	AwaitedSource AwaitedSource
-	HttpSource    HttpSource
+	HTTPSource    HTTPSource
 }
 
 // BranchPropertySourceSumType is oneOf type of BranchPropertySourceSum.
@@ -11920,7 +11920,7 @@ type BranchPropertySourceSumType string
 const (
 	TriggerSourceBranchPropertySourceSum BranchPropertySourceSumType = "trigger"
 	AwaitedSourceBranchPropertySourceSum BranchPropertySourceSumType = "awaited"
-	HttpSourceBranchPropertySourceSum    BranchPropertySourceSumType = "http"
+	HTTPSourceBranchPropertySourceSum    BranchPropertySourceSumType = "http"
 )
 
 // IsTriggerSource reports whether BranchPropertySourceSum is TriggerSource.
@@ -11933,9 +11933,9 @@ func (s BranchPropertySourceSum) IsAwaitedSource() bool {
 	return s.Type == AwaitedSourceBranchPropertySourceSum
 }
 
-// IsHttpSource reports whether BranchPropertySourceSum is HttpSource.
-func (s BranchPropertySourceSum) IsHttpSource() bool {
-	return s.Type == HttpSourceBranchPropertySourceSum
+// IsHTTPSource reports whether BranchPropertySourceSum is HTTPSource.
+func (s BranchPropertySourceSum) IsHTTPSource() bool {
+	return s.Type == HTTPSourceBranchPropertySourceSum
 }
 
 // SetTriggerSource sets BranchPropertySourceSum to TriggerSource.
@@ -11980,24 +11980,24 @@ func NewAwaitedSourceBranchPropertySourceSum(v AwaitedSource) BranchPropertySour
 	return s
 }
 
-// SetHttpSource sets BranchPropertySourceSum to HttpSource.
-func (s *BranchPropertySourceSum) SetHttpSource(v HttpSource) {
-	s.Type = HttpSourceBranchPropertySourceSum
-	s.HttpSource = v
+// SetHTTPSource sets BranchPropertySourceSum to HTTPSource.
+func (s *BranchPropertySourceSum) SetHTTPSource(v HTTPSource) {
+	s.Type = HTTPSourceBranchPropertySourceSum
+	s.HTTPSource = v
 }
 
-// GetHttpSource returns HttpSource and true boolean if BranchPropertySourceSum is HttpSource.
-func (s BranchPropertySourceSum) GetHttpSource() (v HttpSource, ok bool) {
-	if !s.IsHttpSource() {
+// GetHTTPSource returns HTTPSource and true boolean if BranchPropertySourceSum is HTTPSource.
+func (s BranchPropertySourceSum) GetHTTPSource() (v HTTPSource, ok bool) {
+	if !s.IsHTTPSource() {
 		return v, false
 	}
-	return s.HttpSource, true
+	return s.HTTPSource, true
 }
 
-// NewHttpSourceBranchPropertySourceSum returns new BranchPropertySourceSum from HttpSource.
-func NewHttpSourceBranchPropertySourceSum(v HttpSource) BranchPropertySourceSum {
+// NewHTTPSourceBranchPropertySourceSum returns new BranchPropertySourceSum from HTTPSource.
+func NewHTTPSourceBranchPropertySourceSum(v HTTPSource) BranchPropertySourceSum {
 	var s BranchPropertySourceSum
-	s.SetHttpSource(v)
+	s.SetHTTPSource(v)
 	return s
 }
 
@@ -12009,7 +12009,7 @@ func NewHttpSourceBranchPropertySourceSum(v HttpSource) BranchPropertySourceSum 
 // Ref: #/components/schemas/BranchStep
 type BranchStep struct {
 	// The Step's id.
-	ID   StepId         `json:"id"`
+	ID   StepID         `json:"id"`
 	Type BranchStepType `json:"type"`
 	// The paths, in the order their Conditions are tested.
 	Paths []BranchPath `json:"paths"`
@@ -12021,7 +12021,7 @@ type BranchStep struct {
 }
 
 // GetID returns the value of ID.
-func (s *BranchStep) GetID() StepId {
+func (s *BranchStep) GetID() StepID {
 	return s.ID
 }
 
@@ -12046,7 +12046,7 @@ func (s *BranchStep) GetUnknown() OptAutomationPath {
 }
 
 // SetID sets the value of ID.
-func (s *BranchStep) SetID(val StepId) {
+func (s *BranchStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -12075,7 +12075,7 @@ func (s *BranchStep) SetUnknown(val OptAutomationPath) {
 // Ref: #/components/schemas/BranchStepInput
 type BranchStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId           `json:"id"`
+	ID   OptStepID           `json:"id"`
 	Type BranchStepInputType `json:"type"`
 	// The paths, in the order their Conditions are tested: one to nine, so that with `otherwise` a Branch
 	// has at most ten (`unknown` is not counted).
@@ -12087,7 +12087,7 @@ type BranchStepInput struct {
 }
 
 // GetID returns the value of ID.
-func (s *BranchStepInput) GetID() OptStepId {
+func (s *BranchStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -12112,7 +12112,7 @@ func (s *BranchStepInput) GetUnknown() OptAutomationPathInput {
 }
 
 // SetID sets the value of ID.
-func (s *BranchStepInput) SetID(val OptStepId) {
+func (s *BranchStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -12260,10 +12260,10 @@ type BrandKitResource struct {
 	// Font of body text: a CSS font-family list of web-safe families.
 	BodyFont string `json:"bodyFont"`
 	// Address (http or https) of the logo image; empty for none.
-	LogoUrl string `json:"logoUrl"`
+	LogoURL string `json:"logoUrl"`
 	// Address (https) of the business's website, where the starter Templates' buttons link; empty for
 	// none. Link a message there rather than to a placeholder.
-	WebsiteUrl string `json:"websiteUrl"`
+	WebsiteURL string `json:"websiteUrl"`
 	// Color of the text on a button, `#rrggbb`.
 	ButtonTextColor string `json:"buttonTextColor"`
 	// Corner radius of a button in pixels, 0 to 32.
@@ -12315,14 +12315,14 @@ func (s *BrandKitResource) GetBodyFont() string {
 	return s.BodyFont
 }
 
-// GetLogoUrl returns the value of LogoUrl.
-func (s *BrandKitResource) GetLogoUrl() string {
-	return s.LogoUrl
+// GetLogoURL returns the value of LogoURL.
+func (s *BrandKitResource) GetLogoURL() string {
+	return s.LogoURL
 }
 
-// GetWebsiteUrl returns the value of WebsiteUrl.
-func (s *BrandKitResource) GetWebsiteUrl() string {
-	return s.WebsiteUrl
+// GetWebsiteURL returns the value of WebsiteURL.
+func (s *BrandKitResource) GetWebsiteURL() string {
+	return s.WebsiteURL
 }
 
 // GetButtonTextColor returns the value of ButtonTextColor.
@@ -12390,14 +12390,14 @@ func (s *BrandKitResource) SetBodyFont(val string) {
 	s.BodyFont = val
 }
 
-// SetLogoUrl sets the value of LogoUrl.
-func (s *BrandKitResource) SetLogoUrl(val string) {
-	s.LogoUrl = val
+// SetLogoURL sets the value of LogoURL.
+func (s *BrandKitResource) SetLogoURL(val string) {
+	s.LogoURL = val
 }
 
-// SetWebsiteUrl sets the value of WebsiteUrl.
-func (s *BrandKitResource) SetWebsiteUrl(val string) {
-	s.WebsiteUrl = val
+// SetWebsiteURL sets the value of WebsiteURL.
+func (s *BrandKitResource) SetWebsiteURL(val string) {
+	s.WebsiteURL = val
 }
 
 // SetButtonTextColor sets the value of ButtonTextColor.
@@ -13052,8 +13052,8 @@ func (s *CapturedMessageSurface) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/CarriedOptOutSource
 type CarriedOptOutSource struct {
 	Kind         string   `json:"kind"`
-	AutomationId OptInt64 `json:"automationId"`
-	TopicId      OptInt64 `json:"topicId"`
+	AutomationID OptInt64 `json:"automationId"`
+	TopicID      OptInt64 `json:"topicId"`
 }
 
 // GetKind returns the value of Kind.
@@ -13061,14 +13061,14 @@ func (s *CarriedOptOutSource) GetKind() string {
 	return s.Kind
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *CarriedOptOutSource) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *CarriedOptOutSource) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *CarriedOptOutSource) GetTopicId() OptInt64 {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *CarriedOptOutSource) GetTopicID() OptInt64 {
+	return s.TopicID
 }
 
 // SetKind sets the value of Kind.
@@ -13076,14 +13076,14 @@ func (s *CarriedOptOutSource) SetKind(val string) {
 	s.Kind = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *CarriedOptOutSource) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *CarriedOptOutSource) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *CarriedOptOutSource) SetTopicId(val OptInt64) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *CarriedOptOutSource) SetTopicID(val OptInt64) {
+	s.TopicID = val
 }
 
 // Ref: #/components/schemas/CarriedOptOutsEventProperties
@@ -13716,7 +13716,7 @@ func (s *ComparedFigure) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/ComparedPath
 type ComparedPath struct {
 	// The path's id, the same in every version that has it.
-	PathId StepId `json:"pathId"`
+	PathID StepID `json:"pathId"`
 	// Counted samples: for the goal rate, the enrollments that left the Split at least the Conversion
 	// window ago.
 	Count int32 `json:"count"`
@@ -13727,9 +13727,9 @@ type ComparedPath struct {
 	Value float64 `json:"value"`
 }
 
-// GetPathId returns the value of PathId.
-func (s *ComparedPath) GetPathId() StepId {
-	return s.PathId
+// GetPathID returns the value of PathID.
+func (s *ComparedPath) GetPathID() StepID {
+	return s.PathID
 }
 
 // GetCount returns the value of Count.
@@ -13747,9 +13747,9 @@ func (s *ComparedPath) GetValue() float64 {
 	return s.Value
 }
 
-// SetPathId sets the value of PathId.
-func (s *ComparedPath) SetPathId(val StepId) {
-	s.PathId = val
+// SetPathID sets the value of PathID.
+func (s *ComparedPath) SetPathID(val StepID) {
+	s.PathID = val
 }
 
 // SetCount sets the value of Count.
@@ -14350,10 +14350,10 @@ func (s *ConnectionDeleteBlocker) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/ConnectionDetails
 type ConnectionDetails struct {
-	ID   EntityId `json:"id"`
+	ID   EntityID `json:"id"`
 	Name Name     `json:"name"`
 	// The stable Provider identifier.
-	ProviderId string `json:"providerId"`
+	ProviderID string `json:"providerId"`
 	// The version of the stored account settings.
 	SettingsVersion int32 `json:"settingsVersion"`
 	// Whether this Connection suspends every attached use.
@@ -14371,14 +14371,14 @@ type ConnectionDetails struct {
 	// When a verified order most recently conflicted with an accepted financial fact.
 	LastOrderConflictAt OptTimestamp `json:"lastOrderConflictAt"`
 	// Present for a Connection tied to an OAuth account.
-	OauthMetadata OptConnectionOAuthMetadata `json:"oauthMetadata"`
+	OAuthMetadata OptConnectionOAuthMetadata `json:"oauthMetadata"`
 	// Whether a Member should look at this account (ADR 0305), as the server decides it: any sender
 	// through it needs attention (SiteIntegrationResource.needsAttention).
 	NeedsAttention bool `json:"needsAttention"`
 }
 
 // GetID returns the value of ID.
-func (s *ConnectionDetails) GetID() EntityId {
+func (s *ConnectionDetails) GetID() EntityID {
 	return s.ID
 }
 
@@ -14387,9 +14387,9 @@ func (s *ConnectionDetails) GetName() Name {
 	return s.Name
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *ConnectionDetails) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *ConnectionDetails) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetSettingsVersion returns the value of SettingsVersion.
@@ -14432,9 +14432,9 @@ func (s *ConnectionDetails) GetLastOrderConflictAt() OptTimestamp {
 	return s.LastOrderConflictAt
 }
 
-// GetOauthMetadata returns the value of OauthMetadata.
-func (s *ConnectionDetails) GetOauthMetadata() OptConnectionOAuthMetadata {
-	return s.OauthMetadata
+// GetOAuthMetadata returns the value of OAuthMetadata.
+func (s *ConnectionDetails) GetOAuthMetadata() OptConnectionOAuthMetadata {
+	return s.OAuthMetadata
 }
 
 // GetNeedsAttention returns the value of NeedsAttention.
@@ -14443,7 +14443,7 @@ func (s *ConnectionDetails) GetNeedsAttention() bool {
 }
 
 // SetID sets the value of ID.
-func (s *ConnectionDetails) SetID(val EntityId) {
+func (s *ConnectionDetails) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -14452,9 +14452,9 @@ func (s *ConnectionDetails) SetName(val Name) {
 	s.Name = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *ConnectionDetails) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *ConnectionDetails) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetSettingsVersion sets the value of SettingsVersion.
@@ -14497,9 +14497,9 @@ func (s *ConnectionDetails) SetLastOrderConflictAt(val OptTimestamp) {
 	s.LastOrderConflictAt = val
 }
 
-// SetOauthMetadata sets the value of OauthMetadata.
-func (s *ConnectionDetails) SetOauthMetadata(val OptConnectionOAuthMetadata) {
-	s.OauthMetadata = val
+// SetOAuthMetadata sets the value of OAuthMetadata.
+func (s *ConnectionDetails) SetOAuthMetadata(val OptConnectionOAuthMetadata) {
+	s.OAuthMetadata = val
 }
 
 // SetNeedsAttention sets the value of NeedsAttention.
@@ -14766,10 +14766,10 @@ func (s *ConnectionPermissionCheck) SetAvailability(val ConnectionCheckState) {
 // A named authorization to use a Provider account in this Workspace.
 // Ref: #/components/schemas/ConnectionResource
 type ConnectionResource struct {
-	ID   EntityId `json:"id"`
+	ID   EntityID `json:"id"`
 	Name Name     `json:"name"`
 	// The stable Provider identifier.
-	ProviderId string `json:"providerId"`
+	ProviderID string `json:"providerId"`
 	// The version of the stored account settings.
 	SettingsVersion int32 `json:"settingsVersion"`
 	// Whether this Connection suspends every attached use.
@@ -14789,7 +14789,7 @@ type ConnectionResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *ConnectionResource) GetID() EntityId {
+func (s *ConnectionResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -14798,9 +14798,9 @@ func (s *ConnectionResource) GetName() Name {
 	return s.Name
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *ConnectionResource) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *ConnectionResource) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetSettingsVersion returns the value of SettingsVersion.
@@ -14844,7 +14844,7 @@ func (s *ConnectionResource) GetLastOrderConflictAt() OptTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ConnectionResource) SetID(val EntityId) {
+func (s *ConnectionResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -14853,9 +14853,9 @@ func (s *ConnectionResource) SetName(val Name) {
 	s.Name = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *ConnectionResource) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *ConnectionResource) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetSettingsVersion sets the value of SettingsVersion.
@@ -14901,12 +14901,12 @@ func (s *ConnectionResource) SetLastOrderConflictAt(val OptTimestamp) {
 // A sending route that still depends on the Connection.
 // Ref: #/components/schemas/ConnectionSender
 type ConnectionSender struct {
-	ID   EntityId `json:"id"`
+	ID   EntityID `json:"id"`
 	Name Name     `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *ConnectionSender) GetID() EntityId {
+func (s *ConnectionSender) GetID() EntityID {
 	return s.ID
 }
 
@@ -14916,7 +14916,7 @@ func (s *ConnectionSender) GetName() Name {
 }
 
 // SetID sets the value of ID.
-func (s *ConnectionSender) SetID(val EntityId) {
+func (s *ConnectionSender) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -14942,13 +14942,13 @@ func (s *ConnectionSettings) init() ConnectionSettings {
 // Ref: #/components/schemas/ConsentAutomation
 type ConsentAutomation struct {
 	// The Automation.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *ConsentAutomation) GetID() EntityId {
+func (s *ConsentAutomation) GetID() EntityID {
 	return s.ID
 }
 
@@ -14958,7 +14958,7 @@ func (s *ConsentAutomation) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *ConsentAutomation) SetID(val EntityId) {
+func (s *ConsentAutomation) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -14971,7 +14971,7 @@ func (s *ConsentAutomation) SetName(val string) {
 // Ref: #/components/schemas/ConsentBroadcast
 type ConsentBroadcast struct {
 	// The Broadcast.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 	// The Channel it sends on.
@@ -14979,7 +14979,7 @@ type ConsentBroadcast struct {
 }
 
 // GetID returns the value of ID.
-func (s *ConsentBroadcast) GetID() EntityId {
+func (s *ConsentBroadcast) GetID() EntityID {
 	return s.ID
 }
 
@@ -14994,7 +14994,7 @@ func (s *ConsentBroadcast) GetChannel() BroadcastChannel {
 }
 
 // SetID sets the value of ID.
-func (s *ConsentBroadcast) SetID(val EntityId) {
+func (s *ConsentBroadcast) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -15376,13 +15376,13 @@ func (s *ConsentReturnVia) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/ConsentTopic
 type ConsentTopic struct {
 	// The Topic.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *ConsentTopic) GetID() EntityId {
+func (s *ConsentTopic) GetID() EntityID {
 	return s.ID
 }
 
@@ -15392,7 +15392,7 @@ func (s *ConsentTopic) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *ConsentTopic) SetID(val EntityId) {
+func (s *ConsentTopic) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -15838,7 +15838,7 @@ const (
 	ContactCsvColumnBirthday        ContactCsvColumn = "birthday"
 	ContactCsvColumnCity            ContactCsvColumn = "city"
 	ContactCsvColumnAvatar          ContactCsvColumn = "avatar"
-	ContactCsvColumnSubjectId       ContactCsvColumn = "subjectId"
+	ContactCsvColumnSubjectID       ContactCsvColumn = "subjectId"
 	ContactCsvColumnEmail           ContactCsvColumn = "email"
 	ContactCsvColumnPhone           ContactCsvColumn = "phone"
 	ContactCsvColumnSource          ContactCsvColumn = "source"
@@ -15847,7 +15847,7 @@ const (
 	ContactCsvColumnCustomFields    ContactCsvColumn = "customFields"
 	ContactCsvColumnTags            ContactCsvColumn = "tags"
 	ContactCsvColumnEmailChannel    ContactCsvColumn = "emailChannel"
-	ContactCsvColumnSmsChannel      ContactCsvColumn = "smsChannel"
+	ContactCsvColumnSMSChannel      ContactCsvColumn = "smsChannel"
 	ContactCsvColumnTelegramChannel ContactCsvColumn = "telegramChannel"
 )
 
@@ -15862,7 +15862,7 @@ func (ContactCsvColumn) AllValues() []ContactCsvColumn {
 		ContactCsvColumnBirthday,
 		ContactCsvColumnCity,
 		ContactCsvColumnAvatar,
-		ContactCsvColumnSubjectId,
+		ContactCsvColumnSubjectID,
 		ContactCsvColumnEmail,
 		ContactCsvColumnPhone,
 		ContactCsvColumnSource,
@@ -15871,7 +15871,7 @@ func (ContactCsvColumn) AllValues() []ContactCsvColumn {
 		ContactCsvColumnCustomFields,
 		ContactCsvColumnTags,
 		ContactCsvColumnEmailChannel,
-		ContactCsvColumnSmsChannel,
+		ContactCsvColumnSMSChannel,
 		ContactCsvColumnTelegramChannel,
 	}
 }
@@ -15895,7 +15895,7 @@ func (s ContactCsvColumn) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ContactCsvColumnAvatar:
 		return []byte(s), nil
-	case ContactCsvColumnSubjectId:
+	case ContactCsvColumnSubjectID:
 		return []byte(s), nil
 	case ContactCsvColumnEmail:
 		return []byte(s), nil
@@ -15913,7 +15913,7 @@ func (s ContactCsvColumn) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ContactCsvColumnEmailChannel:
 		return []byte(s), nil
-	case ContactCsvColumnSmsChannel:
+	case ContactCsvColumnSMSChannel:
 		return []byte(s), nil
 	case ContactCsvColumnTelegramChannel:
 		return []byte(s), nil
@@ -15949,8 +15949,8 @@ func (s *ContactCsvColumn) UnmarshalText(data []byte) error {
 	case ContactCsvColumnAvatar:
 		*s = ContactCsvColumnAvatar
 		return nil
-	case ContactCsvColumnSubjectId:
-		*s = ContactCsvColumnSubjectId
+	case ContactCsvColumnSubjectID:
+		*s = ContactCsvColumnSubjectID
 		return nil
 	case ContactCsvColumnEmail:
 		*s = ContactCsvColumnEmail
@@ -15976,8 +15976,8 @@ func (s *ContactCsvColumn) UnmarshalText(data []byte) error {
 	case ContactCsvColumnEmailChannel:
 		*s = ContactCsvColumnEmailChannel
 		return nil
-	case ContactCsvColumnSmsChannel:
-		*s = ContactCsvColumnSmsChannel
+	case ContactCsvColumnSMSChannel:
+		*s = ContactCsvColumnSMSChannel
 		return nil
 	case ContactCsvColumnTelegramChannel:
 		*s = ContactCsvColumnTelegramChannel
@@ -15991,7 +15991,7 @@ func (s *ContactCsvColumn) UnmarshalText(data []byte) error {
 type ContactErasedEventProperties struct {
 	IdentifierKind ErasureIdentifierKind `json:"identifierKind"`
 	RequesterKind  ErasureRequesterKind  `json:"requesterKind"`
-	RequesterId    int64                 `json:"requesterId"`
+	RequesterID    int64                 `json:"requesterId"`
 }
 
 // GetIdentifierKind returns the value of IdentifierKind.
@@ -16004,9 +16004,9 @@ func (s *ContactErasedEventProperties) GetRequesterKind() ErasureRequesterKind {
 	return s.RequesterKind
 }
 
-// GetRequesterId returns the value of RequesterId.
-func (s *ContactErasedEventProperties) GetRequesterId() int64 {
-	return s.RequesterId
+// GetRequesterID returns the value of RequesterID.
+func (s *ContactErasedEventProperties) GetRequesterID() int64 {
+	return s.RequesterID
 }
 
 // SetIdentifierKind sets the value of IdentifierKind.
@@ -16019,9 +16019,9 @@ func (s *ContactErasedEventProperties) SetRequesterKind(val ErasureRequesterKind
 	s.RequesterKind = val
 }
 
-// SetRequesterId sets the value of RequesterId.
-func (s *ContactErasedEventProperties) SetRequesterId(val int64) {
-	s.RequesterId = val
+// SetRequesterID sets the value of RequesterID.
+func (s *ContactErasedEventProperties) SetRequesterID(val int64) {
+	s.RequesterID = val
 }
 
 // The public details of a System event. The containing history row supplies identity and time.
@@ -16155,9 +16155,9 @@ func (s *ContactEventFieldKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/ContactExportBroadcastRecipient
 type ContactExportBroadcastRecipient struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The broadcast.
-	BroadcastId EntityId `json:"broadcastId"`
+	BroadcastID EntityID `json:"broadcastId"`
 	// When the contact unsubscribed from it.
 	UnsubscribedAt NilTimestamp `json:"unsubscribedAt"`
 	// Creation timestamp.
@@ -16165,13 +16165,13 @@ type ContactExportBroadcastRecipient struct {
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportBroadcastRecipient) GetID() EntityId {
+func (s *ContactExportBroadcastRecipient) GetID() EntityID {
 	return s.ID
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *ContactExportBroadcastRecipient) GetBroadcastId() EntityId {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *ContactExportBroadcastRecipient) GetBroadcastID() EntityID {
+	return s.BroadcastID
 }
 
 // GetUnsubscribedAt returns the value of UnsubscribedAt.
@@ -16185,13 +16185,13 @@ func (s *ContactExportBroadcastRecipient) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportBroadcastRecipient) SetID(val EntityId) {
+func (s *ContactExportBroadcastRecipient) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *ContactExportBroadcastRecipient) SetBroadcastId(val EntityId) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *ContactExportBroadcastRecipient) SetBroadcastID(val EntityID) {
+	s.BroadcastID = val
 }
 
 // SetUnsubscribedAt sets the value of UnsubscribedAt.
@@ -16208,7 +16208,7 @@ func (s *ContactExportBroadcastRecipient) SetCreatedAt(val Timestamp) {
 // Ref: #/components/schemas/ContactExportConfirmation
 type ContactExportConfirmation struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Channel the confirmation applies to.
 	Channel string `json:"channel"`
 	// Address the confirmation applies to.
@@ -16226,7 +16226,7 @@ type ContactExportConfirmation struct {
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportConfirmation) GetID() EntityId {
+func (s *ContactExportConfirmation) GetID() EntityID {
 	return s.ID
 }
 
@@ -16266,7 +16266,7 @@ func (s *ContactExportConfirmation) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportConfirmation) SetID(val EntityId) {
+func (s *ContactExportConfirmation) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -16309,9 +16309,9 @@ func (s *ContactExportConfirmation) SetCreatedAt(val Timestamp) {
 // Ref: #/components/schemas/ContactExportContact
 type ContactExportContact struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Canonical subject identifier.
-	SubjectId NilString `json:"subjectId"`
+	SubjectID NilString `json:"subjectId"`
 	// Email address.
 	Email NilString `json:"email"`
 	// Phone number.
@@ -16333,7 +16333,7 @@ type ContactExportContact struct {
 	// Https URL of the contact's photo.
 	Avatar NilString `json:"avatar"`
 	// Typed custom field values keyed by the field's machine key.
-	CustomFields NilJsonObject `json:"customFields"`
+	CustomFields NilJSONObject `json:"customFields"`
 	// The door the contact came through.
 	Source ContactExportSource `json:"source"`
 	// Creation timestamp.
@@ -16343,13 +16343,13 @@ type ContactExportContact struct {
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportContact) GetID() EntityId {
+func (s *ContactExportContact) GetID() EntityID {
 	return s.ID
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *ContactExportContact) GetSubjectId() NilString {
-	return s.SubjectId
+// GetSubjectID returns the value of SubjectID.
+func (s *ContactExportContact) GetSubjectID() NilString {
+	return s.SubjectID
 }
 
 // GetEmail returns the value of Email.
@@ -16403,7 +16403,7 @@ func (s *ContactExportContact) GetAvatar() NilString {
 }
 
 // GetCustomFields returns the value of CustomFields.
-func (s *ContactExportContact) GetCustomFields() NilJsonObject {
+func (s *ContactExportContact) GetCustomFields() NilJSONObject {
 	return s.CustomFields
 }
 
@@ -16423,13 +16423,13 @@ func (s *ContactExportContact) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportContact) SetID(val EntityId) {
+func (s *ContactExportContact) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *ContactExportContact) SetSubjectId(val NilString) {
-	s.SubjectId = val
+// SetSubjectID sets the value of SubjectID.
+func (s *ContactExportContact) SetSubjectID(val NilString) {
+	s.SubjectID = val
 }
 
 // SetEmail sets the value of Email.
@@ -16483,7 +16483,7 @@ func (s *ContactExportContact) SetAvatar(val NilString) {
 }
 
 // SetCustomFields sets the value of CustomFields.
-func (s *ContactExportContact) SetCustomFields(val NilJsonObject) {
+func (s *ContactExportContact) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
 }
 
@@ -16649,15 +16649,15 @@ func (*ContactExportDocumentHeaders) sitePrivacyDataExportsCreateRes() {}
 // Ref: #/components/schemas/ContactExportEvent
 type ContactExportEvent struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Source identifier.
-	SourceId NilString `json:"sourceId"`
+	SourceID NilString `json:"sourceId"`
 	// Visitor id the event was tracked under.
-	VisitorId NilString `json:"visitorId"`
+	VisitorID NilString `json:"visitorId"`
 	// The namespace of that visitor id; null when the event has no visitor.
 	VisitorNamespace NilString `json:"visitorNamespace"`
 	// Canonical subject identifier.
-	SubjectId string `json:"subjectId"`
+	SubjectID string `json:"subjectId"`
 	// Email address associated with the event.
 	Email NilString `json:"email"`
 	// Phone number associated with the event.
@@ -16665,7 +16665,7 @@ type ContactExportEvent struct {
 	// Event action.
 	Action string `json:"action"`
 	// Event properties.
-	Properties NilJsonObject `json:"properties"`
+	Properties NilJSONObject `json:"properties"`
 	// When the event happened: the time the source gave, or when it was published if it gave none.
 	OccurredAt Timestamp `json:"occurredAt"`
 	// Whether the event was loaded as history rather than tracked live.
@@ -16675,18 +16675,18 @@ type ContactExportEvent struct {
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportEvent) GetID() EntityId {
+func (s *ContactExportEvent) GetID() EntityID {
 	return s.ID
 }
 
-// GetSourceId returns the value of SourceId.
-func (s *ContactExportEvent) GetSourceId() NilString {
-	return s.SourceId
+// GetSourceID returns the value of SourceID.
+func (s *ContactExportEvent) GetSourceID() NilString {
+	return s.SourceID
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *ContactExportEvent) GetVisitorId() NilString {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *ContactExportEvent) GetVisitorID() NilString {
+	return s.VisitorID
 }
 
 // GetVisitorNamespace returns the value of VisitorNamespace.
@@ -16694,9 +16694,9 @@ func (s *ContactExportEvent) GetVisitorNamespace() NilString {
 	return s.VisitorNamespace
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *ContactExportEvent) GetSubjectId() string {
-	return s.SubjectId
+// GetSubjectID returns the value of SubjectID.
+func (s *ContactExportEvent) GetSubjectID() string {
+	return s.SubjectID
 }
 
 // GetEmail returns the value of Email.
@@ -16715,7 +16715,7 @@ func (s *ContactExportEvent) GetAction() string {
 }
 
 // GetProperties returns the value of Properties.
-func (s *ContactExportEvent) GetProperties() NilJsonObject {
+func (s *ContactExportEvent) GetProperties() NilJSONObject {
 	return s.Properties
 }
 
@@ -16735,18 +16735,18 @@ func (s *ContactExportEvent) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportEvent) SetID(val EntityId) {
+func (s *ContactExportEvent) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetSourceId sets the value of SourceId.
-func (s *ContactExportEvent) SetSourceId(val NilString) {
-	s.SourceId = val
+// SetSourceID sets the value of SourceID.
+func (s *ContactExportEvent) SetSourceID(val NilString) {
+	s.SourceID = val
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *ContactExportEvent) SetVisitorId(val NilString) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *ContactExportEvent) SetVisitorID(val NilString) {
+	s.VisitorID = val
 }
 
 // SetVisitorNamespace sets the value of VisitorNamespace.
@@ -16754,9 +16754,9 @@ func (s *ContactExportEvent) SetVisitorNamespace(val NilString) {
 	s.VisitorNamespace = val
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *ContactExportEvent) SetSubjectId(val string) {
-	s.SubjectId = val
+// SetSubjectID sets the value of SubjectID.
+func (s *ContactExportEvent) SetSubjectID(val string) {
+	s.SubjectID = val
 }
 
 // SetEmail sets the value of Email.
@@ -16775,7 +16775,7 @@ func (s *ContactExportEvent) SetAction(val string) {
 }
 
 // SetProperties sets the value of Properties.
-func (s *ContactExportEvent) SetProperties(val NilJsonObject) {
+func (s *ContactExportEvent) SetProperties(val NilJSONObject) {
 	s.Properties = val
 }
 
@@ -16798,7 +16798,7 @@ func (s *ContactExportEvent) SetCreatedAt(val Timestamp) {
 // Ref: #/components/schemas/ContactExportOutboundMessage
 type ContactExportOutboundMessage struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// What kind of send produced the message.
 	Kind string `json:"kind"`
 	// Channel the message was sent over.
@@ -16813,7 +16813,7 @@ type ContactExportOutboundMessage struct {
 	// Sending domain.
 	SendingDomain NilString `json:"sendingDomain"`
 	// The provider's message id.
-	ProviderMessageId NilString `json:"providerMessageId"`
+	ProviderMessageID NilString `json:"providerMessageId"`
 	// Where the message is in its delivery.
 	DeliveryState string `json:"deliveryState"`
 	// Why a skipped message was skipped.
@@ -16857,19 +16857,19 @@ type ContactExportOutboundMessage struct {
 	// turned to `dont_track`); null while it was not.
 	TrackingWithdrawnAt NilTimestamp `json:"trackingWithdrawnAt"`
 	// Broadcast that produced the message.
-	BroadcastId NilEntityId `json:"broadcastId"`
+	BroadcastID NilEntityID `json:"broadcastId"`
 	// Automation that produced the message.
-	AutomationId NilEntityId `json:"automationId"`
+	AutomationID NilEntityID `json:"automationId"`
 	// Id of the automation Step that produced the message, the same in every version.
-	AutomationStepId NilStepId `json:"automationStepId"`
+	AutomationStepID NilStepID `json:"automationStepId"`
 	// Template the message was rendered from.
-	TemplateId NilEntityId `json:"templateId"`
+	TemplateID NilEntityID `json:"templateId"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportOutboundMessage) GetID() EntityId {
+func (s *ContactExportOutboundMessage) GetID() EntityID {
 	return s.ID
 }
 
@@ -16903,9 +16903,9 @@ func (s *ContactExportOutboundMessage) GetSendingDomain() NilString {
 	return s.SendingDomain
 }
 
-// GetProviderMessageId returns the value of ProviderMessageId.
-func (s *ContactExportOutboundMessage) GetProviderMessageId() NilString {
-	return s.ProviderMessageId
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *ContactExportOutboundMessage) GetProviderMessageID() NilString {
+	return s.ProviderMessageID
 }
 
 // GetDeliveryState returns the value of DeliveryState.
@@ -16998,24 +16998,24 @@ func (s *ContactExportOutboundMessage) GetTrackingWithdrawnAt() NilTimestamp {
 	return s.TrackingWithdrawnAt
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *ContactExportOutboundMessage) GetBroadcastId() NilEntityId {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *ContactExportOutboundMessage) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *ContactExportOutboundMessage) GetAutomationId() NilEntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *ContactExportOutboundMessage) GetAutomationID() NilEntityID {
+	return s.AutomationID
 }
 
-// GetAutomationStepId returns the value of AutomationStepId.
-func (s *ContactExportOutboundMessage) GetAutomationStepId() NilStepId {
-	return s.AutomationStepId
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *ContactExportOutboundMessage) GetAutomationStepID() NilStepID {
+	return s.AutomationStepID
 }
 
-// GetTemplateId returns the value of TemplateId.
-func (s *ContactExportOutboundMessage) GetTemplateId() NilEntityId {
-	return s.TemplateId
+// GetTemplateID returns the value of TemplateID.
+func (s *ContactExportOutboundMessage) GetTemplateID() NilEntityID {
+	return s.TemplateID
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -17024,7 +17024,7 @@ func (s *ContactExportOutboundMessage) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportOutboundMessage) SetID(val EntityId) {
+func (s *ContactExportOutboundMessage) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -17058,9 +17058,9 @@ func (s *ContactExportOutboundMessage) SetSendingDomain(val NilString) {
 	s.SendingDomain = val
 }
 
-// SetProviderMessageId sets the value of ProviderMessageId.
-func (s *ContactExportOutboundMessage) SetProviderMessageId(val NilString) {
-	s.ProviderMessageId = val
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *ContactExportOutboundMessage) SetProviderMessageID(val NilString) {
+	s.ProviderMessageID = val
 }
 
 // SetDeliveryState sets the value of DeliveryState.
@@ -17153,24 +17153,24 @@ func (s *ContactExportOutboundMessage) SetTrackingWithdrawnAt(val NilTimestamp) 
 	s.TrackingWithdrawnAt = val
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *ContactExportOutboundMessage) SetBroadcastId(val NilEntityId) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *ContactExportOutboundMessage) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *ContactExportOutboundMessage) SetAutomationId(val NilEntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *ContactExportOutboundMessage) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
 }
 
-// SetAutomationStepId sets the value of AutomationStepId.
-func (s *ContactExportOutboundMessage) SetAutomationStepId(val NilStepId) {
-	s.AutomationStepId = val
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *ContactExportOutboundMessage) SetAutomationStepID(val NilStepID) {
+	s.AutomationStepID = val
 }
 
-// SetTemplateId sets the value of TemplateId.
-func (s *ContactExportOutboundMessage) SetTemplateId(val NilEntityId) {
-	s.TemplateId = val
+// SetTemplateID sets the value of TemplateID.
+func (s *ContactExportOutboundMessage) SetTemplateID(val NilEntityID) {
+	s.TemplateID = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -17260,7 +17260,7 @@ func (s *ContactExportSource) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/ContactExportSuppression
 type ContactExportSuppression struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Channel the suppression applies to.
 	Channel string `json:"channel"`
 	// Address the suppression applies to.
@@ -17274,7 +17274,7 @@ type ContactExportSuppression struct {
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportSuppression) GetID() EntityId {
+func (s *ContactExportSuppression) GetID() EntityID {
 	return s.ID
 }
 
@@ -17304,7 +17304,7 @@ func (s *ContactExportSuppression) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportSuppression) SetID(val EntityId) {
+func (s *ContactExportSuppression) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -17337,7 +17337,7 @@ func (s *ContactExportSuppression) SetCreatedAt(val Timestamp) {
 // Ref: #/components/schemas/ContactExportTag
 type ContactExportTag struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The label.
 	Name string `json:"name"`
 	// Creation timestamp.
@@ -17345,7 +17345,7 @@ type ContactExportTag struct {
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportTag) GetID() EntityId {
+func (s *ContactExportTag) GetID() EntityID {
 	return s.ID
 }
 
@@ -17360,7 +17360,7 @@ func (s *ContactExportTag) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportTag) SetID(val EntityId) {
+func (s *ContactExportTag) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -17378,7 +17378,7 @@ func (s *ContactExportTag) SetCreatedAt(val Timestamp) {
 // Ref: #/components/schemas/ContactExportUnsubscribe
 type ContactExportUnsubscribe struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Channel the opt-out applies to.
 	Channel string `json:"channel"`
 	// Address the opt-out applies to.
@@ -17392,7 +17392,7 @@ type ContactExportUnsubscribe struct {
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportUnsubscribe) GetID() EntityId {
+func (s *ContactExportUnsubscribe) GetID() EntityID {
 	return s.ID
 }
 
@@ -17422,7 +17422,7 @@ func (s *ContactExportUnsubscribe) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportUnsubscribe) SetID(val EntityId) {
+func (s *ContactExportUnsubscribe) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -17455,9 +17455,9 @@ func (s *ContactExportUnsubscribe) SetCreatedAt(val Timestamp) {
 // Ref: #/components/schemas/ContactExportVisitor
 type ContactExportVisitor struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The visitor id the tracker or the platform assigned.
-	VisitorId string `json:"visitorId"`
+	VisitorID string `json:"visitorId"`
 	// Whose id it is: the tracker's or a customer data platform's.
 	Namespace string `json:"namespace"`
 	// When the visitor was last seen.
@@ -17467,13 +17467,13 @@ type ContactExportVisitor struct {
 }
 
 // GetID returns the value of ID.
-func (s *ContactExportVisitor) GetID() EntityId {
+func (s *ContactExportVisitor) GetID() EntityID {
 	return s.ID
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *ContactExportVisitor) GetVisitorId() string {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *ContactExportVisitor) GetVisitorID() string {
+	return s.VisitorID
 }
 
 // GetNamespace returns the value of Namespace.
@@ -17492,13 +17492,13 @@ func (s *ContactExportVisitor) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *ContactExportVisitor) SetID(val EntityId) {
+func (s *ContactExportVisitor) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *ContactExportVisitor) SetVisitorId(val string) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *ContactExportVisitor) SetVisitorID(val string) {
+	s.VisitorID = val
 }
 
 // SetNamespace sets the value of Namespace.
@@ -19834,7 +19834,7 @@ const (
 	ContactImportIssueReasonNotTimeZone         ContactImportIssueReason = "notTimeZone"
 	ContactImportIssueReasonNotCountry          ContactImportIssueReason = "notCountry"
 	ContactImportIssueReasonNotLocale           ContactImportIssueReason = "notLocale"
-	ContactImportIssueReasonNotImageUrl         ContactImportIssueReason = "notImageUrl"
+	ContactImportIssueReasonNotImageURL         ContactImportIssueReason = "notImageUrl"
 	ContactImportIssueReasonNotTag              ContactImportIssueReason = "notTag"
 	ContactImportIssueReasonNoTime              ContactImportIssueReason = "noTime"
 	ContactImportIssueReasonTimeInFuture        ContactImportIssueReason = "timeInFuture"
@@ -19859,7 +19859,7 @@ func (ContactImportIssueReason) AllValues() []ContactImportIssueReason {
 		ContactImportIssueReasonNotTimeZone,
 		ContactImportIssueReasonNotCountry,
 		ContactImportIssueReasonNotLocale,
-		ContactImportIssueReasonNotImageUrl,
+		ContactImportIssueReasonNotImageURL,
 		ContactImportIssueReasonNotTag,
 		ContactImportIssueReasonNoTime,
 		ContactImportIssueReasonTimeInFuture,
@@ -19897,7 +19897,7 @@ func (s ContactImportIssueReason) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ContactImportIssueReasonNotLocale:
 		return []byte(s), nil
-	case ContactImportIssueReasonNotImageUrl:
+	case ContactImportIssueReasonNotImageURL:
 		return []byte(s), nil
 	case ContactImportIssueReasonNotTag:
 		return []byte(s), nil
@@ -19957,8 +19957,8 @@ func (s *ContactImportIssueReason) UnmarshalText(data []byte) error {
 	case ContactImportIssueReasonNotLocale:
 		*s = ContactImportIssueReasonNotLocale
 		return nil
-	case ContactImportIssueReasonNotImageUrl:
-		*s = ContactImportIssueReasonNotImageUrl
+	case ContactImportIssueReasonNotImageURL:
+		*s = ContactImportIssueReasonNotImageURL
 		return nil
 	case ContactImportIssueReasonNotTag:
 		*s = ContactImportIssueReasonNotTag
@@ -19991,7 +19991,7 @@ func (s *ContactImportIssueReason) UnmarshalText(data []byte) error {
 type ContactImportKey string
 
 const (
-	ContactImportKeySubjectId ContactImportKey = "subjectId"
+	ContactImportKeySubjectID ContactImportKey = "subjectId"
 	ContactImportKeyEmail     ContactImportKey = "email"
 	ContactImportKeyPhone     ContactImportKey = "phone"
 )
@@ -19999,7 +19999,7 @@ const (
 // AllValues returns all ContactImportKey values.
 func (ContactImportKey) AllValues() []ContactImportKey {
 	return []ContactImportKey{
-		ContactImportKeySubjectId,
+		ContactImportKeySubjectID,
 		ContactImportKeyEmail,
 		ContactImportKeyPhone,
 	}
@@ -20008,7 +20008,7 @@ func (ContactImportKey) AllValues() []ContactImportKey {
 // MarshalText implements encoding.TextMarshaler.
 func (s ContactImportKey) MarshalText() ([]byte, error) {
 	switch s {
-	case ContactImportKeySubjectId:
+	case ContactImportKeySubjectID:
 		return []byte(s), nil
 	case ContactImportKeyEmail:
 		return []byte(s), nil
@@ -20022,8 +20022,8 @@ func (s ContactImportKey) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ContactImportKey) UnmarshalText(data []byte) error {
 	switch ContactImportKey(data) {
-	case ContactImportKeySubjectId:
-		*s = ContactImportKeySubjectId
+	case ContactImportKeySubjectID:
+		*s = ContactImportKeySubjectID
 		return nil
 	case ContactImportKeyEmail:
 		*s = ContactImportKeyEmail
@@ -20924,7 +20924,7 @@ type ContactImportRefusalValue struct {
 	Refusal ContactImportRefusal `json:"refusal"`
 	// The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null
 	// on any other refusal.
-	TopicId NilEntityId `json:"topicId"`
+	TopicID NilEntityID `json:"topicId"`
 }
 
 // GetValue returns the value of Value.
@@ -20937,9 +20937,9 @@ func (s *ContactImportRefusalValue) GetRefusal() ContactImportRefusal {
 	return s.Refusal
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *ContactImportRefusalValue) GetTopicId() NilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *ContactImportRefusalValue) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
 // SetValue sets the value of Value.
@@ -20952,9 +20952,9 @@ func (s *ContactImportRefusalValue) SetRefusal(val ContactImportRefusal) {
 	s.Refusal = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *ContactImportRefusalValue) SetTopicId(val NilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *ContactImportRefusalValue) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
 // A cell value of a refusal column and what it records.
@@ -20966,7 +20966,7 @@ type ContactImportRefusalValueInput struct {
 	Refusal ContactImportRefusal `json:"refusal"`
 	// The Topic an `unsubscribeTopic` refusal leaves: a Topic of the Workspace that is not archived. Null
 	// on any other refusal.
-	TopicId NilEntityId `json:"topicId"`
+	TopicID NilEntityID `json:"topicId"`
 }
 
 // GetValue returns the value of Value.
@@ -20979,9 +20979,9 @@ func (s *ContactImportRefusalValueInput) GetRefusal() ContactImportRefusal {
 	return s.Refusal
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *ContactImportRefusalValueInput) GetTopicId() NilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *ContactImportRefusalValueInput) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
 // SetValue sets the value of Value.
@@ -20994,9 +20994,9 @@ func (s *ContactImportRefusalValueInput) SetRefusal(val ContactImportRefusal) {
 	s.Refusal = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *ContactImportRefusalValueInput) SetTopicId(val NilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *ContactImportRefusalValueInput) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
 // A column whose cells name the Tags a row adds, separated by commas; a Tag holding a comma is quoted.
@@ -22487,7 +22487,7 @@ type CreateAutomationInput struct {
 	// Telegram sends in every automation in it, and SMS stays channel-wide, so the topic changes nothing
 	// there. A matching exit event ends the enrollment. Optional: null or omitted is none, and a topic can
 	// be added later. An archived topic cannot be given.
-	TopicId OptNilEntityId `json:"topicId"`
+	TopicID OptNilEntityID `json:"topicId"`
 	// The name recipients see on their Preference page. Required at Publish if a version sends.
 	PublicName OptName `json:"publicName"`
 	// What enrolls a contact.
@@ -22507,9 +22507,9 @@ func (s *CreateAutomationInput) GetName() Name {
 	return s.Name
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *CreateAutomationInput) GetTopicId() OptNilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *CreateAutomationInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
 }
 
 // GetPublicName returns the value of PublicName.
@@ -22542,9 +22542,9 @@ func (s *CreateAutomationInput) SetName(val Name) {
 	s.Name = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *CreateAutomationInput) SetTopicId(val OptNilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *CreateAutomationInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
 }
 
 // SetPublicName sets the value of PublicName.
@@ -23843,6 +23843,82 @@ func (s *CustomerWebhookSelectionInputKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// A TXT record the caller publishes: a Sending domain's DKIM key, or a Tracking domain's ownership.
+// Ref: #/components/schemas/DnsRecord
+type DNSRecord struct {
+	// The record type (always TXT for the records we generate).
+	Type DNSRecordType `json:"type"`
+	// The host / name to create the record at.
+	Host string `json:"host"`
+	// The record value to publish.
+	Value string `json:"value"`
+}
+
+// GetType returns the value of Type.
+func (s *DNSRecord) GetType() DNSRecordType {
+	return s.Type
+}
+
+// GetHost returns the value of Host.
+func (s *DNSRecord) GetHost() string {
+	return s.Host
+}
+
+// GetValue returns the value of Value.
+func (s *DNSRecord) GetValue() string {
+	return s.Value
+}
+
+// SetType sets the value of Type.
+func (s *DNSRecord) SetType(val DNSRecordType) {
+	s.Type = val
+}
+
+// SetHost sets the value of Host.
+func (s *DNSRecord) SetHost(val string) {
+	s.Host = val
+}
+
+// SetValue sets the value of Value.
+func (s *DNSRecord) SetValue(val string) {
+	s.Value = val
+}
+
+// The record type (always TXT for the records we generate).
+type DNSRecordType string
+
+const (
+	DNSRecordTypeTXT DNSRecordType = "TXT"
+)
+
+// AllValues returns all DNSRecordType values.
+func (DNSRecordType) AllValues() []DNSRecordType {
+	return []DNSRecordType{
+		DNSRecordTypeTXT,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s DNSRecordType) MarshalText() ([]byte, error) {
+	switch s {
+	case DNSRecordTypeTXT:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *DNSRecordType) UnmarshalText(data []byte) error {
+	switch DNSRecordType(data) {
+	case DNSRecordTypeTXT:
+		*s = DNSRecordTypeTXT
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field.
 // Ref: #/components/schemas/DateField
 type DateField struct {
@@ -24497,82 +24573,6 @@ func (s *DestinationSuppression) SetSuppressedAt(val Timestamp) {
 	s.SuppressedAt = val
 }
 
-// A TXT record the caller publishes: a Sending domain's DKIM key, or a Tracking domain's ownership.
-// Ref: #/components/schemas/DnsRecord
-type DnsRecord struct {
-	// The record type (always TXT for the records we generate).
-	Type DnsRecordType `json:"type"`
-	// The host / name to create the record at.
-	Host string `json:"host"`
-	// The record value to publish.
-	Value string `json:"value"`
-}
-
-// GetType returns the value of Type.
-func (s *DnsRecord) GetType() DnsRecordType {
-	return s.Type
-}
-
-// GetHost returns the value of Host.
-func (s *DnsRecord) GetHost() string {
-	return s.Host
-}
-
-// GetValue returns the value of Value.
-func (s *DnsRecord) GetValue() string {
-	return s.Value
-}
-
-// SetType sets the value of Type.
-func (s *DnsRecord) SetType(val DnsRecordType) {
-	s.Type = val
-}
-
-// SetHost sets the value of Host.
-func (s *DnsRecord) SetHost(val string) {
-	s.Host = val
-}
-
-// SetValue sets the value of Value.
-func (s *DnsRecord) SetValue(val string) {
-	s.Value = val
-}
-
-// The record type (always TXT for the records we generate).
-type DnsRecordType string
-
-const (
-	DnsRecordTypeTXT DnsRecordType = "TXT"
-)
-
-// AllValues returns all DnsRecordType values.
-func (DnsRecordType) AllValues() []DnsRecordType {
-	return []DnsRecordType{
-		DnsRecordTypeTXT,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s DnsRecordType) MarshalText() ([]byte, error) {
-	switch s {
-	case DnsRecordTypeTXT:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *DnsRecordType) UnmarshalText(data []byte) error {
-	switch DnsRecordType(data) {
-	case DnsRecordTypeTXT:
-		*s = DnsRecordTypeTXT
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A link a browser follows once, in the session that asked for it, within a minute.
 // Ref: #/components/schemas/DownloadLink
 type DownloadLink struct {
@@ -24604,71 +24604,71 @@ func (s *DownloadLink) SetExpiresAt(val Timestamp) {
 
 // Request body for rendering an HTTP step's body for a Contact.
 // Ref: #/components/schemas/DryRunHttpStepInput
-type DryRunHttpStepInput struct {
+type DryRunHTTPStepInput struct {
 	// The Liquid JSON body to render. No Enrollment stands behind a dry run, so `event` is empty.
 	Body string `json:"body"`
 	// The Contact whose values fill the template.
-	ContactId EntityId `json:"contactId"`
+	ContactID EntityID `json:"contactId"`
 }
 
 // GetBody returns the value of Body.
-func (s *DryRunHttpStepInput) GetBody() string {
+func (s *DryRunHTTPStepInput) GetBody() string {
 	return s.Body
 }
 
-// GetContactId returns the value of ContactId.
-func (s *DryRunHttpStepInput) GetContactId() EntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *DryRunHTTPStepInput) GetContactID() EntityID {
+	return s.ContactID
 }
 
 // SetBody sets the value of Body.
-func (s *DryRunHttpStepInput) SetBody(val string) {
+func (s *DryRunHTTPStepInput) SetBody(val string) {
 	s.Body = val
 }
 
-// SetContactId sets the value of ContactId.
-func (s *DryRunHttpStepInput) SetContactId(val EntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *DryRunHTTPStepInput) SetContactID(val EntityID) {
+	s.ContactID = val
 }
 
 // The body rendered for a Contact, or the kind of error that stopped it. Nothing is called.
 // Ref: #/components/schemas/DryRunHttpStepResult
-type DryRunHttpStepResult struct {
+type DryRunHTTPStepResult struct {
 	// The rendered, valid JSON body. Absent when errorKind is set.
 	Body OptString `json:"body"`
 	// Why the body could not be rendered.
-	ErrorKind OptAutomationHttpErrorKind `json:"errorKind"`
+	ErrorKind OptAutomationHTTPErrorKind `json:"errorKind"`
 	// Human-readable detail of the error.
 	Detail OptString `json:"detail"`
 }
 
 // GetBody returns the value of Body.
-func (s *DryRunHttpStepResult) GetBody() OptString {
+func (s *DryRunHTTPStepResult) GetBody() OptString {
 	return s.Body
 }
 
 // GetErrorKind returns the value of ErrorKind.
-func (s *DryRunHttpStepResult) GetErrorKind() OptAutomationHttpErrorKind {
+func (s *DryRunHTTPStepResult) GetErrorKind() OptAutomationHTTPErrorKind {
 	return s.ErrorKind
 }
 
 // GetDetail returns the value of Detail.
-func (s *DryRunHttpStepResult) GetDetail() OptString {
+func (s *DryRunHTTPStepResult) GetDetail() OptString {
 	return s.Detail
 }
 
 // SetBody sets the value of Body.
-func (s *DryRunHttpStepResult) SetBody(val OptString) {
+func (s *DryRunHTTPStepResult) SetBody(val OptString) {
 	s.Body = val
 }
 
 // SetErrorKind sets the value of ErrorKind.
-func (s *DryRunHttpStepResult) SetErrorKind(val OptAutomationHttpErrorKind) {
+func (s *DryRunHTTPStepResult) SetErrorKind(val OptAutomationHTTPErrorKind) {
 	s.ErrorKind = val
 }
 
 // SetDetail sets the value of Detail.
-func (s *DryRunHttpStepResult) SetDetail(val OptString) {
+func (s *DryRunHTTPStepResult) SetDetail(val OptString) {
 	s.Detail = val
 }
 
@@ -24676,26 +24676,26 @@ func (s *DryRunHttpStepResult) SetDetail(val OptString) {
 // Ref: #/components/schemas/DryRunRuleInput
 type DryRunRuleInput struct {
 	// The stored Event to try the Rule on.
-	EventId EntityId `json:"eventId"`
+	EventID EntityID `json:"eventId"`
 }
 
-// GetEventId returns the value of EventId.
-func (s *DryRunRuleInput) GetEventId() EntityId {
-	return s.EventId
+// GetEventID returns the value of EventID.
+func (s *DryRunRuleInput) GetEventID() EntityID {
+	return s.EventID
 }
 
-// SetEventId sets the value of EventId.
-func (s *DryRunRuleInput) SetEventId(val EntityId) {
-	s.EventId = val
+// SetEventID sets the value of EventID.
+func (s *DryRunRuleInput) SetEventID(val EntityID) {
+	s.EventID = val
 }
 
 // Ref: #/components/schemas/EditableGenericSenderSettings
 type EditableGenericSenderSettings struct {
 	Kind EditableGenericSenderSettingsKind `json:"kind"`
 	// The Provider's id, as the provider catalog names it.
-	ProviderId string `json:"providerId"`
+	ProviderID string `json:"providerId"`
 	// The Connection the sender sends through; omitted for a Built-in provider.
-	ConnectionId OptEntityId `json:"connectionId"`
+	ConnectionID OptEntityID `json:"connectionId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
@@ -24708,14 +24708,14 @@ func (s *EditableGenericSenderSettings) GetKind() EditableGenericSenderSettingsK
 	return s.Kind
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *EditableGenericSenderSettings) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *EditableGenericSenderSettings) GetProviderID() string {
+	return s.ProviderID
 }
 
-// GetConnectionId returns the value of ConnectionId.
-func (s *EditableGenericSenderSettings) GetConnectionId() OptEntityId {
-	return s.ConnectionId
+// GetConnectionID returns the value of ConnectionID.
+func (s *EditableGenericSenderSettings) GetConnectionID() OptEntityID {
+	return s.ConnectionID
 }
 
 // GetChannel returns the value of Channel.
@@ -24733,14 +24733,14 @@ func (s *EditableGenericSenderSettings) SetKind(val EditableGenericSenderSetting
 	s.Kind = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *EditableGenericSenderSettings) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *EditableGenericSenderSettings) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
-// SetConnectionId sets the value of ConnectionId.
-func (s *EditableGenericSenderSettings) SetConnectionId(val OptEntityId) {
-	s.ConnectionId = val
+// SetConnectionID sets the value of ConnectionID.
+func (s *EditableGenericSenderSettings) SetConnectionID(val OptEntityID) {
+	s.ConnectionID = val
 }
 
 // SetChannel sets the value of Channel.
@@ -26038,36 +26038,36 @@ func (s *EmailDelayedHistoryEventChannel) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/EmailDeliveryEventProperties
 type EmailDeliveryEventProperties struct {
-	BroadcastId       OptInt64      `json:"broadcastId"`
-	AutomationId      OptInt64      `json:"automationId"`
-	OutboundMessageId OptInt64      `json:"outboundMessageId"`
+	BroadcastID       OptInt64      `json:"broadcastId"`
+	AutomationID      OptInt64      `json:"automationId"`
+	OutboundMessageID OptInt64      `json:"outboundMessageId"`
 	AutomationVersion OptInt32      `json:"automationVersion"`
-	AutomationStepId  OptString     `json:"automationStepId"`
-	EnrollmentId      OptInt64      `json:"enrollmentId"`
+	AutomationStepID  OptString     `json:"automationStepId"`
+	EnrollmentID      OptInt64      `json:"enrollmentId"`
 	BounceKind        OptBounceKind `json:"bounceKind"`
 	StatusCode        OptString     `json:"statusCode"`
 	Provider          OptString     `json:"provider"`
 	SendingDomain     OptString     `json:"sendingDomain"`
 	Reason            OptString     `json:"reason"`
-	ProviderMessageId OptString     `json:"providerMessageId"`
+	ProviderMessageID OptString     `json:"providerMessageId"`
 	Surface           OptString     `json:"surface"`
 	SendingSource     OptString     `json:"sendingSource"`
 	Captured          OptBool       `json:"captured"`
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *EmailDeliveryEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *EmailDeliveryEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EmailDeliveryEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EmailDeliveryEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *EmailDeliveryEventProperties) GetOutboundMessageId() OptInt64 {
-	return s.OutboundMessageId
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *EmailDeliveryEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -26075,14 +26075,14 @@ func (s *EmailDeliveryEventProperties) GetAutomationVersion() OptInt32 {
 	return s.AutomationVersion
 }
 
-// GetAutomationStepId returns the value of AutomationStepId.
-func (s *EmailDeliveryEventProperties) GetAutomationStepId() OptString {
-	return s.AutomationStepId
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *EmailDeliveryEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *EmailDeliveryEventProperties) GetEnrollmentId() OptInt64 {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EmailDeliveryEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
 }
 
 // GetBounceKind returns the value of BounceKind.
@@ -26110,9 +26110,9 @@ func (s *EmailDeliveryEventProperties) GetReason() OptString {
 	return s.Reason
 }
 
-// GetProviderMessageId returns the value of ProviderMessageId.
-func (s *EmailDeliveryEventProperties) GetProviderMessageId() OptString {
-	return s.ProviderMessageId
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *EmailDeliveryEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
 }
 
 // GetSurface returns the value of Surface.
@@ -26130,19 +26130,19 @@ func (s *EmailDeliveryEventProperties) GetCaptured() OptBool {
 	return s.Captured
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *EmailDeliveryEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *EmailDeliveryEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EmailDeliveryEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EmailDeliveryEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *EmailDeliveryEventProperties) SetOutboundMessageId(val OptInt64) {
-	s.OutboundMessageId = val
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *EmailDeliveryEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -26150,14 +26150,14 @@ func (s *EmailDeliveryEventProperties) SetAutomationVersion(val OptInt32) {
 	s.AutomationVersion = val
 }
 
-// SetAutomationStepId sets the value of AutomationStepId.
-func (s *EmailDeliveryEventProperties) SetAutomationStepId(val OptString) {
-	s.AutomationStepId = val
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *EmailDeliveryEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *EmailDeliveryEventProperties) SetEnrollmentId(val OptInt64) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EmailDeliveryEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
 }
 
 // SetBounceKind sets the value of BounceKind.
@@ -26185,9 +26185,9 @@ func (s *EmailDeliveryEventProperties) SetReason(val OptString) {
 	s.Reason = val
 }
 
-// SetProviderMessageId sets the value of ProviderMessageId.
-func (s *EmailDeliveryEventProperties) SetProviderMessageId(val OptString) {
-	s.ProviderMessageId = val
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *EmailDeliveryEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
 }
 
 // SetSurface sets the value of Surface.
@@ -26325,34 +26325,34 @@ func (s *EmailDroppedHistoryEventChannel) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/EmailEngagementEventProperties
 type EmailEngagementEventProperties struct {
-	BroadcastId       OptInt64  `json:"broadcastId"`
-	AutomationId      OptInt64  `json:"automationId"`
-	OutboundMessageId OptInt64  `json:"outboundMessageId"`
+	BroadcastID       OptInt64  `json:"broadcastId"`
+	AutomationID      OptInt64  `json:"automationId"`
+	OutboundMessageID OptInt64  `json:"outboundMessageId"`
 	AutomationVersion OptInt32  `json:"automationVersion"`
-	AutomationStepId  OptString `json:"automationStepId"`
+	AutomationStepID  OptString `json:"automationStepId"`
 	URL               OptString `json:"url"`
 	Surface           OptString `json:"surface"`
 	SendingSource     OptString `json:"sendingSource"`
 	SendingDomain     OptString `json:"sendingDomain"`
-	ProviderMessageId OptString `json:"providerMessageId"`
+	ProviderMessageID OptString `json:"providerMessageId"`
 	Captured          OptBool   `json:"captured"`
 	Machine           OptBool   `json:"machine"`
 	Via               OptString `json:"via"`
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *EmailEngagementEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *EmailEngagementEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EmailEngagementEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EmailEngagementEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *EmailEngagementEventProperties) GetOutboundMessageId() OptInt64 {
-	return s.OutboundMessageId
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *EmailEngagementEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -26360,9 +26360,9 @@ func (s *EmailEngagementEventProperties) GetAutomationVersion() OptInt32 {
 	return s.AutomationVersion
 }
 
-// GetAutomationStepId returns the value of AutomationStepId.
-func (s *EmailEngagementEventProperties) GetAutomationStepId() OptString {
-	return s.AutomationStepId
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *EmailEngagementEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
 }
 
 // GetURL returns the value of URL.
@@ -26385,9 +26385,9 @@ func (s *EmailEngagementEventProperties) GetSendingDomain() OptString {
 	return s.SendingDomain
 }
 
-// GetProviderMessageId returns the value of ProviderMessageId.
-func (s *EmailEngagementEventProperties) GetProviderMessageId() OptString {
-	return s.ProviderMessageId
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *EmailEngagementEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
 }
 
 // GetCaptured returns the value of Captured.
@@ -26405,19 +26405,19 @@ func (s *EmailEngagementEventProperties) GetVia() OptString {
 	return s.Via
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *EmailEngagementEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *EmailEngagementEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EmailEngagementEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EmailEngagementEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *EmailEngagementEventProperties) SetOutboundMessageId(val OptInt64) {
-	s.OutboundMessageId = val
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *EmailEngagementEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -26425,9 +26425,9 @@ func (s *EmailEngagementEventProperties) SetAutomationVersion(val OptInt32) {
 	s.AutomationVersion = val
 }
 
-// SetAutomationStepId sets the value of AutomationStepId.
-func (s *EmailEngagementEventProperties) SetAutomationStepId(val OptString) {
-	s.AutomationStepId = val
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *EmailEngagementEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
 }
 
 // SetURL sets the value of URL.
@@ -26450,9 +26450,9 @@ func (s *EmailEngagementEventProperties) SetSendingDomain(val OptString) {
 	s.SendingDomain = val
 }
 
-// SetProviderMessageId sets the value of ProviderMessageId.
-func (s *EmailEngagementEventProperties) SetProviderMessageId(val OptString) {
-	s.ProviderMessageId = val
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *EmailEngagementEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
 }
 
 // SetCaptured sets the value of Captured.
@@ -26826,28 +26826,28 @@ func (s *EmailOpenedHistoryEventChannel) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/EmailOptOutEventProperties
 type EmailOptOutEventProperties struct {
-	BroadcastId       OptInt64  `json:"broadcastId"`
-	AutomationId      OptInt64  `json:"automationId"`
-	OutboundMessageId OptInt64  `json:"outboundMessageId"`
+	BroadcastID       OptInt64  `json:"broadcastId"`
+	AutomationID      OptInt64  `json:"automationId"`
+	OutboundMessageID OptInt64  `json:"outboundMessageId"`
 	Scope             OptString `json:"scope"`
 	SendingSource     OptString `json:"sendingSource"`
-	TopicId           OptInt64  `json:"topicId"`
+	TopicID           OptInt64  `json:"topicId"`
 	Via               OptString `json:"via"`
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *EmailOptOutEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *EmailOptOutEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EmailOptOutEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EmailOptOutEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *EmailOptOutEventProperties) GetOutboundMessageId() OptInt64 {
-	return s.OutboundMessageId
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *EmailOptOutEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
 }
 
 // GetScope returns the value of Scope.
@@ -26860,9 +26860,9 @@ func (s *EmailOptOutEventProperties) GetSendingSource() OptString {
 	return s.SendingSource
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *EmailOptOutEventProperties) GetTopicId() OptInt64 {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *EmailOptOutEventProperties) GetTopicID() OptInt64 {
+	return s.TopicID
 }
 
 // GetVia returns the value of Via.
@@ -26870,19 +26870,19 @@ func (s *EmailOptOutEventProperties) GetVia() OptString {
 	return s.Via
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *EmailOptOutEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *EmailOptOutEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EmailOptOutEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EmailOptOutEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *EmailOptOutEventProperties) SetOutboundMessageId(val OptInt64) {
-	s.OutboundMessageId = val
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *EmailOptOutEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
 }
 
 // SetScope sets the value of Scope.
@@ -26895,9 +26895,9 @@ func (s *EmailOptOutEventProperties) SetSendingSource(val OptString) {
 	s.SendingSource = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *EmailOptOutEventProperties) SetTopicId(val OptInt64) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *EmailOptOutEventProperties) SetTopicID(val OptInt64) {
+	s.TopicID = val
 }
 
 // SetVia sets the value of Via.
@@ -27027,8 +27027,8 @@ func (s *EmailResubscribedHistoryEventChannel) UnmarshalText(data []byte) error 
 type EmailReturnEventProperties struct {
 	Source       SendingSourceKind `json:"source"`
 	Via          ConsentReturnVia  `json:"via"`
-	TopicId      OptInt64          `json:"topicId"`
-	AutomationId OptInt64          `json:"automationId"`
+	TopicID      OptInt64          `json:"topicId"`
+	AutomationID OptInt64          `json:"automationId"`
 }
 
 // GetSource returns the value of Source.
@@ -27041,14 +27041,14 @@ func (s *EmailReturnEventProperties) GetVia() ConsentReturnVia {
 	return s.Via
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *EmailReturnEventProperties) GetTopicId() OptInt64 {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *EmailReturnEventProperties) GetTopicID() OptInt64 {
+	return s.TopicID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EmailReturnEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EmailReturnEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
 // SetSource sets the value of Source.
@@ -27061,21 +27061,21 @@ func (s *EmailReturnEventProperties) SetVia(val ConsentReturnVia) {
 	s.Via = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *EmailReturnEventProperties) SetTopicId(val OptInt64) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *EmailReturnEventProperties) SetTopicID(val OptInt64) {
+	s.TopicID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EmailReturnEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EmailReturnEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
 // A Step that sends an email through the Integration it names.
 // Ref: #/components/schemas/EmailStep
 type EmailStep struct {
 	// The Step's id.
-	ID   StepId        `json:"id"`
+	ID   StepID        `json:"id"`
 	Type EmailStepType `json:"type"`
 	// Email subject.
 	Subject string `json:"subject"`
@@ -27093,11 +27093,11 @@ type EmailStep struct {
 	Doc []EmailBlock `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null is the Channel's default. Each
 	// send step names its own, so one automation may send through several (ADR 0081).
-	IntegrationId NilEntityId `json:"integrationId"`
+	IntegrationID NilEntityID `json:"integrationId"`
 }
 
 // GetID returns the value of ID.
-func (s *EmailStep) GetID() StepId {
+func (s *EmailStep) GetID() StepID {
 	return s.ID
 }
 
@@ -27131,13 +27131,13 @@ func (s *EmailStep) GetDoc() []EmailBlock {
 	return s.Doc
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *EmailStep) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *EmailStep) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
 }
 
 // SetID sets the value of ID.
-func (s *EmailStep) SetID(val StepId) {
+func (s *EmailStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -27171,16 +27171,16 @@ func (s *EmailStep) SetDoc(val []EmailBlock) {
 	s.Doc = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *EmailStep) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *EmailStep) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
 }
 
 // A Step that sends an email, as a request writes it.
 // Ref: #/components/schemas/EmailStepInput
 type EmailStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId          `json:"id"`
+	ID   OptStepID          `json:"id"`
 	Type EmailStepInputType `json:"type"`
 	// Email subject.
 	Subject string `json:"subject"`
@@ -27196,11 +27196,11 @@ type EmailStepInput struct {
 	Doc OptNilEmailBlockArray `json:"doc"`
 	// The Integration the Step sends through, of the email Channel; null or omitted is the Channel's
 	// default.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationID OptNilEntityID `json:"integrationId"`
 }
 
 // GetID returns the value of ID.
-func (s *EmailStepInput) GetID() OptStepId {
+func (s *EmailStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -27229,13 +27229,13 @@ func (s *EmailStepInput) GetDoc() OptNilEmailBlockArray {
 	return s.Doc
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *EmailStepInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *EmailStepInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
 }
 
 // SetID sets the value of ID.
-func (s *EmailStepInput) SetID(val OptStepId) {
+func (s *EmailStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -27264,9 +27264,9 @@ func (s *EmailStepInput) SetDoc(val OptNilEmailBlockArray) {
 	s.Doc = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *EmailStepInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *EmailStepInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
 }
 
 type EmailStepInputType string
@@ -27460,12 +27460,12 @@ func (s *EmailUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error 
 // Ref: #/components/schemas/EndStep
 type EndStep struct {
 	// The Step's id.
-	ID   StepId      `json:"id"`
+	ID   StepID      `json:"id"`
 	Type EndStepType `json:"type"`
 }
 
 // GetID returns the value of ID.
-func (s *EndStep) GetID() StepId {
+func (s *EndStep) GetID() StepID {
 	return s.ID
 }
 
@@ -27475,7 +27475,7 @@ func (s *EndStep) GetType() EndStepType {
 }
 
 // SetID sets the value of ID.
-func (s *EndStep) SetID(val StepId) {
+func (s *EndStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -27489,12 +27489,12 @@ func (s *EndStep) SetType(val EndStepType) {
 // Ref: #/components/schemas/EndStepInput
 type EndStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId        `json:"id"`
+	ID   OptStepID        `json:"id"`
 	Type EndStepInputType `json:"type"`
 }
 
 // GetID returns the value of ID.
-func (s *EndStepInput) GetID() OptStepId {
+func (s *EndStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -27504,7 +27504,7 @@ func (s *EndStepInput) GetType() EndStepInputType {
 }
 
 // SetID sets the value of ID.
-func (s *EndStepInput) SetID(val OptStepId) {
+func (s *EndStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -28471,14 +28471,14 @@ func NewPresenceTestEngagementTrackingTestSum(v PresenceTest) EngagementTracking
 // Ref: #/components/schemas/EnrollStep
 type EnrollStep struct {
 	// The Step's id.
-	ID   StepId         `json:"id"`
+	ID   StepID         `json:"id"`
 	Type EnrollStepType `json:"type"`
 	// The Automation to enroll the Contact in.
-	AutomationId EntityId `json:"automationId"`
+	AutomationID EntityID `json:"automationId"`
 }
 
 // GetID returns the value of ID.
-func (s *EnrollStep) GetID() StepId {
+func (s *EnrollStep) GetID() StepID {
 	return s.ID
 }
 
@@ -28487,13 +28487,13 @@ func (s *EnrollStep) GetType() EnrollStepType {
 	return s.Type
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EnrollStep) GetAutomationId() EntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollStep) GetAutomationID() EntityID {
+	return s.AutomationID
 }
 
 // SetID sets the value of ID.
-func (s *EnrollStep) SetID(val StepId) {
+func (s *EnrollStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -28502,9 +28502,9 @@ func (s *EnrollStep) SetType(val EnrollStepType) {
 	s.Type = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EnrollStep) SetAutomationId(val EntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollStep) SetAutomationID(val EntityID) {
+	s.AutomationID = val
 }
 
 // A Step that enrolls the Contact in another Automation, as a request writes it. A save refuses the
@@ -28512,14 +28512,14 @@ func (s *EnrollStep) SetAutomationId(val EntityId) {
 // Ref: #/components/schemas/EnrollStepInput
 type EnrollStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId           `json:"id"`
+	ID   OptStepID           `json:"id"`
 	Type EnrollStepInputType `json:"type"`
 	// The Automation to enroll the Contact in.
-	AutomationId EntityId `json:"automationId"`
+	AutomationID EntityID `json:"automationId"`
 }
 
 // GetID returns the value of ID.
-func (s *EnrollStepInput) GetID() OptStepId {
+func (s *EnrollStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -28528,13 +28528,13 @@ func (s *EnrollStepInput) GetType() EnrollStepInputType {
 	return s.Type
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EnrollStepInput) GetAutomationId() EntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollStepInput) GetAutomationID() EntityID {
+	return s.AutomationID
 }
 
 // SetID sets the value of ID.
-func (s *EnrollStepInput) SetID(val OptStepId) {
+func (s *EnrollStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -28543,9 +28543,9 @@ func (s *EnrollStepInput) SetType(val EnrollStepInputType) {
 	s.Type = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EnrollStepInput) SetAutomationId(val EntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollStepInput) SetAutomationID(val EntityID) {
+	s.AutomationID = val
 }
 
 type EnrollStepInputType string
@@ -28618,23 +28618,23 @@ func (s *EnrollStepType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/EnrollmentCompletedEventProperties
 type EnrollmentCompletedEventProperties struct {
-	AutomationId int64 `json:"automationId"`
+	AutomationID int64 `json:"automationId"`
 	// Matches the Enrollment across its beginning and terminal outcome.
-	EnrollmentId EntityId `json:"enrollmentId"`
+	EnrollmentID EntityID `json:"enrollmentId"`
 	// The Automation version on which the Enrollment began.
 	AutomationVersion int32 `json:"automationVersion"`
 	// The last Step reached, when applicable.
-	StepId OptStepId `json:"stepId"`
+	StepID OptStepID `json:"stepId"`
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EnrollmentCompletedEventProperties) GetAutomationId() int64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentCompletedEventProperties) GetAutomationID() int64 {
+	return s.AutomationID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *EnrollmentCompletedEventProperties) GetEnrollmentId() EntityId {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentCompletedEventProperties) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -28642,19 +28642,19 @@ func (s *EnrollmentCompletedEventProperties) GetAutomationVersion() int32 {
 	return s.AutomationVersion
 }
 
-// GetStepId returns the value of StepId.
-func (s *EnrollmentCompletedEventProperties) GetStepId() OptStepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *EnrollmentCompletedEventProperties) GetStepID() OptStepID {
+	return s.StepID
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EnrollmentCompletedEventProperties) SetAutomationId(val int64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentCompletedEventProperties) SetAutomationID(val int64) {
+	s.AutomationID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *EnrollmentCompletedEventProperties) SetEnrollmentId(val EntityId) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentCompletedEventProperties) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -28662,28 +28662,28 @@ func (s *EnrollmentCompletedEventProperties) SetAutomationVersion(val int32) {
 	s.AutomationVersion = val
 }
 
-// SetStepId sets the value of StepId.
-func (s *EnrollmentCompletedEventProperties) SetStepId(val OptStepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *EnrollmentCompletedEventProperties) SetStepID(val OptStepID) {
+	s.StepID = val
 }
 
 // Ref: #/components/schemas/EnrollmentEventProperties
 type EnrollmentEventProperties struct {
-	AutomationId int64 `json:"automationId"`
+	AutomationID int64 `json:"automationId"`
 	// Matches the Enrollment across its beginning and terminal outcome.
-	EnrollmentId EntityId `json:"enrollmentId"`
+	EnrollmentID EntityID `json:"enrollmentId"`
 	// The Automation version on which the Enrollment began.
 	AutomationVersion int32 `json:"automationVersion"`
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EnrollmentEventProperties) GetAutomationId() int64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentEventProperties) GetAutomationID() int64 {
+	return s.AutomationID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *EnrollmentEventProperties) GetEnrollmentId() EntityId {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentEventProperties) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -28691,14 +28691,14 @@ func (s *EnrollmentEventProperties) GetAutomationVersion() int32 {
 	return s.AutomationVersion
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EnrollmentEventProperties) SetAutomationId(val int64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentEventProperties) SetAutomationID(val int64) {
+	s.AutomationID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *EnrollmentEventProperties) SetEnrollmentId(val EntityId) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentEventProperties) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -28708,26 +28708,26 @@ func (s *EnrollmentEventProperties) SetAutomationVersion(val int32) {
 
 // Ref: #/components/schemas/EnrollmentExitEventProperties
 type EnrollmentExitEventProperties struct {
-	AutomationId int64 `json:"automationId"`
+	AutomationID int64 `json:"automationId"`
 	// Matches the Enrollment across its beginning and terminal outcome.
-	EnrollmentId EntityId `json:"enrollmentId"`
+	EnrollmentID EntityID `json:"enrollmentId"`
 	// The Automation version on which the Enrollment began.
 	AutomationVersion int32 `json:"automationVersion"`
 	// The last Step reached, when applicable.
-	StepId OptStepId `json:"stepId"`
+	StepID OptStepID `json:"stepId"`
 	// The Event action that decided the exit or goal, when one did.
 	DecidingAction OptString            `json:"decidingAction"`
 	Reason         EnrollmentExitReason `json:"reason"`
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EnrollmentExitEventProperties) GetAutomationId() int64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentExitEventProperties) GetAutomationID() int64 {
+	return s.AutomationID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *EnrollmentExitEventProperties) GetEnrollmentId() EntityId {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentExitEventProperties) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -28735,9 +28735,9 @@ func (s *EnrollmentExitEventProperties) GetAutomationVersion() int32 {
 	return s.AutomationVersion
 }
 
-// GetStepId returns the value of StepId.
-func (s *EnrollmentExitEventProperties) GetStepId() OptStepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *EnrollmentExitEventProperties) GetStepID() OptStepID {
+	return s.StepID
 }
 
 // GetDecidingAction returns the value of DecidingAction.
@@ -28750,14 +28750,14 @@ func (s *EnrollmentExitEventProperties) GetReason() EnrollmentExitReason {
 	return s.Reason
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EnrollmentExitEventProperties) SetAutomationId(val int64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentExitEventProperties) SetAutomationID(val int64) {
+	s.AutomationID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *EnrollmentExitEventProperties) SetEnrollmentId(val EntityId) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentExitEventProperties) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -28765,9 +28765,9 @@ func (s *EnrollmentExitEventProperties) SetAutomationVersion(val int32) {
 	s.AutomationVersion = val
 }
 
-// SetStepId sets the value of StepId.
-func (s *EnrollmentExitEventProperties) SetStepId(val OptStepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *EnrollmentExitEventProperties) SetStepID(val OptStepID) {
+	s.StepID = val
 }
 
 // SetDecidingAction sets the value of DecidingAction.
@@ -28853,24 +28853,24 @@ func (s *EnrollmentExitReason) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/EnrollmentFailedEventProperties
 type EnrollmentFailedEventProperties struct {
-	AutomationId int64 `json:"automationId"`
+	AutomationID int64 `json:"automationId"`
 	// Matches the Enrollment across its beginning and terminal outcome.
-	EnrollmentId EntityId `json:"enrollmentId"`
+	EnrollmentID EntityID `json:"enrollmentId"`
 	// The Automation version on which the Enrollment began.
 	AutomationVersion int32 `json:"automationVersion"`
 	// The last Step reached, when applicable.
-	StepId      OptStepId             `json:"stepId"`
+	StepID      OptStepID             `json:"stepId"`
 	FailureKind EnrollmentFailureKind `json:"failureKind"`
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EnrollmentFailedEventProperties) GetAutomationId() int64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentFailedEventProperties) GetAutomationID() int64 {
+	return s.AutomationID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *EnrollmentFailedEventProperties) GetEnrollmentId() EntityId {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentFailedEventProperties) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -28878,9 +28878,9 @@ func (s *EnrollmentFailedEventProperties) GetAutomationVersion() int32 {
 	return s.AutomationVersion
 }
 
-// GetStepId returns the value of StepId.
-func (s *EnrollmentFailedEventProperties) GetStepId() OptStepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *EnrollmentFailedEventProperties) GetStepID() OptStepID {
+	return s.StepID
 }
 
 // GetFailureKind returns the value of FailureKind.
@@ -28888,14 +28888,14 @@ func (s *EnrollmentFailedEventProperties) GetFailureKind() EnrollmentFailureKind
 	return s.FailureKind
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EnrollmentFailedEventProperties) SetAutomationId(val int64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentFailedEventProperties) SetAutomationID(val int64) {
+	s.AutomationID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *EnrollmentFailedEventProperties) SetEnrollmentId(val EntityId) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentFailedEventProperties) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -28903,9 +28903,9 @@ func (s *EnrollmentFailedEventProperties) SetAutomationVersion(val int32) {
 	s.AutomationVersion = val
 }
 
-// SetStepId sets the value of StepId.
-func (s *EnrollmentFailedEventProperties) SetStepId(val OptStepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *EnrollmentFailedEventProperties) SetStepID(val OptStepID) {
+	s.StepID = val
 }
 
 // SetFailureKind sets the value of FailureKind.
@@ -29031,25 +29031,25 @@ func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/EnrollmentGoalEventProperties
 type EnrollmentGoalEventProperties struct {
-	AutomationId int64 `json:"automationId"`
+	AutomationID int64 `json:"automationId"`
 	// Matches the Enrollment across its beginning and terminal outcome.
-	EnrollmentId EntityId `json:"enrollmentId"`
+	EnrollmentID EntityID `json:"enrollmentId"`
 	// The Automation version on which the Enrollment began.
 	AutomationVersion int32 `json:"automationVersion"`
 	// The last Step reached, when applicable.
-	StepId OptStepId `json:"stepId"`
+	StepID OptStepID `json:"stepId"`
 	// The Event action that decided the exit or goal, when one did.
 	DecidingAction OptString `json:"decidingAction"`
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EnrollmentGoalEventProperties) GetAutomationId() int64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentGoalEventProperties) GetAutomationID() int64 {
+	return s.AutomationID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *EnrollmentGoalEventProperties) GetEnrollmentId() EntityId {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *EnrollmentGoalEventProperties) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -29057,9 +29057,9 @@ func (s *EnrollmentGoalEventProperties) GetAutomationVersion() int32 {
 	return s.AutomationVersion
 }
 
-// GetStepId returns the value of StepId.
-func (s *EnrollmentGoalEventProperties) GetStepId() OptStepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *EnrollmentGoalEventProperties) GetStepID() OptStepID {
+	return s.StepID
 }
 
 // GetDecidingAction returns the value of DecidingAction.
@@ -29067,14 +29067,14 @@ func (s *EnrollmentGoalEventProperties) GetDecidingAction() OptString {
 	return s.DecidingAction
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EnrollmentGoalEventProperties) SetAutomationId(val int64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentGoalEventProperties) SetAutomationID(val int64) {
+	s.AutomationID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *EnrollmentGoalEventProperties) SetEnrollmentId(val EntityId) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *EnrollmentGoalEventProperties) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -29082,9 +29082,9 @@ func (s *EnrollmentGoalEventProperties) SetAutomationVersion(val int32) {
 	s.AutomationVersion = val
 }
 
-// SetStepId sets the value of StepId.
-func (s *EnrollmentGoalEventProperties) SetStepId(val OptStepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *EnrollmentGoalEventProperties) SetStepID(val OptStepID) {
+	s.StepID = val
 }
 
 // SetDecidingAction sets the value of DecidingAction.
@@ -29246,11 +29246,11 @@ func (s *EnrollmentProgressState) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/EnrollmentResource
 type EnrollmentResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Automation the Contact was enrolled in.
-	AutomationId EntityId `json:"automationId"`
+	AutomationID EntityID `json:"automationId"`
 	// The enrolled Contact.
-	ContactId EntityId `json:"contactId"`
+	ContactID EntityID `json:"contactId"`
 	// Where the Enrollment is.
 	ProgressState EnrollmentProgressState `json:"progressState"`
 	// Why an exited Enrollment stopped.
@@ -29271,7 +29271,7 @@ type EnrollmentResource struct {
 	SegmentEntry OptSegmentEnrollmentEntry `json:"segmentEntry"`
 	// Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step
 	// it ended on once it ended; absent only for a version of no Steps.
-	CurrentStepId OptStepId `json:"currentStepId"`
+	CurrentStepID OptStepID `json:"currentStepId"`
 	// When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait
 	// (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178).
 	ResumeAt OptTimestamp `json:"resumeAt"`
@@ -29300,18 +29300,18 @@ type EnrollmentResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *EnrollmentResource) GetID() EntityId {
+func (s *EnrollmentResource) GetID() EntityID {
 	return s.ID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *EnrollmentResource) GetAutomationId() EntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *EnrollmentResource) GetAutomationID() EntityID {
+	return s.AutomationID
 }
 
-// GetContactId returns the value of ContactId.
-func (s *EnrollmentResource) GetContactId() EntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *EnrollmentResource) GetContactID() EntityID {
+	return s.ContactID
 }
 
 // GetProgressState returns the value of ProgressState.
@@ -29349,9 +29349,9 @@ func (s *EnrollmentResource) GetSegmentEntry() OptSegmentEnrollmentEntry {
 	return s.SegmentEntry
 }
 
-// GetCurrentStepId returns the value of CurrentStepId.
-func (s *EnrollmentResource) GetCurrentStepId() OptStepId {
-	return s.CurrentStepId
+// GetCurrentStepID returns the value of CurrentStepID.
+func (s *EnrollmentResource) GetCurrentStepID() OptStepID {
+	return s.CurrentStepID
 }
 
 // GetResumeAt returns the value of ResumeAt.
@@ -29405,18 +29405,18 @@ func (s *EnrollmentResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *EnrollmentResource) SetID(val EntityId) {
+func (s *EnrollmentResource) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *EnrollmentResource) SetAutomationId(val EntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *EnrollmentResource) SetAutomationID(val EntityID) {
+	s.AutomationID = val
 }
 
-// SetContactId sets the value of ContactId.
-func (s *EnrollmentResource) SetContactId(val EntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *EnrollmentResource) SetContactID(val EntityID) {
+	s.ContactID = val
 }
 
 // SetProgressState sets the value of ProgressState.
@@ -29454,9 +29454,9 @@ func (s *EnrollmentResource) SetSegmentEntry(val OptSegmentEnrollmentEntry) {
 	s.SegmentEntry = val
 }
 
-// SetCurrentStepId sets the value of CurrentStepId.
-func (s *EnrollmentResource) SetCurrentStepId(val OptStepId) {
-	s.CurrentStepId = val
+// SetCurrentStepID sets the value of CurrentStepID.
+func (s *EnrollmentResource) SetCurrentStepID(val OptStepID) {
+	s.CurrentStepID = val
 }
 
 // SetResumeAt sets the value of ResumeAt.
@@ -29512,12 +29512,12 @@ func (s *EnrollmentResource) SetUpdatedAt(val Timestamp) {
 // An Automation offered as an enrollment target.
 // Ref: #/components/schemas/EnrollmentTarget
 type EnrollmentTarget struct {
-	ID   EntityId `json:"id"`
+	ID   EntityID `json:"id"`
 	Name Name     `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *EnrollmentTarget) GetID() EntityId {
+func (s *EnrollmentTarget) GetID() EntityID {
 	return s.ID
 }
 
@@ -29527,7 +29527,7 @@ func (s *EnrollmentTarget) GetName() Name {
 }
 
 // SetID sets the value of ID.
-func (s *EnrollmentTarget) SetID(val EntityId) {
+func (s *EnrollmentTarget) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -29596,14 +29596,14 @@ func (s *EnrollmentTargetUnavailableReason) UnmarshalText(data []byte) error {
 // A Step the Enrollment reached, in the order it reached it.
 // Ref: #/components/schemas/EnrollmentTimelineStep
 type EnrollmentTimelineStep struct {
-	StepId    StepId             `json:"stepId"`
+	StepID    StepID             `json:"stepId"`
 	Kind      AutomationStepKind `json:"kind"`
 	ReachedAt Timestamp          `json:"reachedAt"`
 	LeftAt    OptTimestamp       `json:"leftAt"`
 	DueAt     OptTimestamp       `json:"dueAt"`
 	// Why a Wait until advanced immediately.
 	WentOn OptWaitUntilWentOn `json:"wentOn"`
-	PathId OptStepId          `json:"pathId"`
+	PathID OptStepID          `json:"pathId"`
 	// The truth of each Branch Condition, keyed by path ID.
 	BranchOutcomes OptEnrollmentTimelineStepBranchOutcomes `json:"branchOutcomes"`
 	// How the Enrollment left the Step; absent while it stands on it.
@@ -29615,22 +29615,22 @@ type EnrollmentTimelineStep struct {
 	// Why the Step's message failed, in the provider's or the renderer's words.
 	Failure OptString `json:"failure"`
 	// Why an HTTP step failed the Enrollment.
-	HttpFailure        OptEnrollmentFailureKind `json:"httpFailure"`
-	HttpStatus         OptInt32                 `json:"httpStatus"`
+	HTTPFailure        OptEnrollmentFailureKind `json:"httpFailure"`
+	HTTPStatus         OptInt32                 `json:"httpStatus"`
 	DeferredSince      OptTimestamp             `json:"deferredSince"`
 	DeferralCause      OptDeferralCause         `json:"deferralCause"`
 	RetryAt            OptTimestamp             `json:"retryAt"`
-	TargetAutomationId OptEntityId              `json:"targetAutomationId"`
+	TargetAutomationID OptEntityID              `json:"targetAutomationId"`
 	EntryVerdict       OptEntryVerdict          `json:"entryVerdict"`
 	Field              OptString                `json:"field"`
-	FieldValue         OptJsonObject            `json:"fieldValue"`
-	RecipientIds       []EntityId               `json:"recipientIds"`
+	FieldValue         OptJSONObject            `json:"fieldValue"`
+	RecipientIds       []EntityID               `json:"recipientIds"`
 	Notification       OptString                `json:"notification"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *EnrollmentTimelineStep) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *EnrollmentTimelineStep) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetKind returns the value of Kind.
@@ -29658,9 +29658,9 @@ func (s *EnrollmentTimelineStep) GetWentOn() OptWaitUntilWentOn {
 	return s.WentOn
 }
 
-// GetPathId returns the value of PathId.
-func (s *EnrollmentTimelineStep) GetPathId() OptStepId {
-	return s.PathId
+// GetPathID returns the value of PathID.
+func (s *EnrollmentTimelineStep) GetPathID() OptStepID {
+	return s.PathID
 }
 
 // GetBranchOutcomes returns the value of BranchOutcomes.
@@ -29688,14 +29688,14 @@ func (s *EnrollmentTimelineStep) GetFailure() OptString {
 	return s.Failure
 }
 
-// GetHttpFailure returns the value of HttpFailure.
-func (s *EnrollmentTimelineStep) GetHttpFailure() OptEnrollmentFailureKind {
-	return s.HttpFailure
+// GetHTTPFailure returns the value of HTTPFailure.
+func (s *EnrollmentTimelineStep) GetHTTPFailure() OptEnrollmentFailureKind {
+	return s.HTTPFailure
 }
 
-// GetHttpStatus returns the value of HttpStatus.
-func (s *EnrollmentTimelineStep) GetHttpStatus() OptInt32 {
-	return s.HttpStatus
+// GetHTTPStatus returns the value of HTTPStatus.
+func (s *EnrollmentTimelineStep) GetHTTPStatus() OptInt32 {
+	return s.HTTPStatus
 }
 
 // GetDeferredSince returns the value of DeferredSince.
@@ -29713,9 +29713,9 @@ func (s *EnrollmentTimelineStep) GetRetryAt() OptTimestamp {
 	return s.RetryAt
 }
 
-// GetTargetAutomationId returns the value of TargetAutomationId.
-func (s *EnrollmentTimelineStep) GetTargetAutomationId() OptEntityId {
-	return s.TargetAutomationId
+// GetTargetAutomationID returns the value of TargetAutomationID.
+func (s *EnrollmentTimelineStep) GetTargetAutomationID() OptEntityID {
+	return s.TargetAutomationID
 }
 
 // GetEntryVerdict returns the value of EntryVerdict.
@@ -29729,12 +29729,12 @@ func (s *EnrollmentTimelineStep) GetField() OptString {
 }
 
 // GetFieldValue returns the value of FieldValue.
-func (s *EnrollmentTimelineStep) GetFieldValue() OptJsonObject {
+func (s *EnrollmentTimelineStep) GetFieldValue() OptJSONObject {
 	return s.FieldValue
 }
 
 // GetRecipientIds returns the value of RecipientIds.
-func (s *EnrollmentTimelineStep) GetRecipientIds() []EntityId {
+func (s *EnrollmentTimelineStep) GetRecipientIds() []EntityID {
 	return s.RecipientIds
 }
 
@@ -29743,9 +29743,9 @@ func (s *EnrollmentTimelineStep) GetNotification() OptString {
 	return s.Notification
 }
 
-// SetStepId sets the value of StepId.
-func (s *EnrollmentTimelineStep) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *EnrollmentTimelineStep) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetKind sets the value of Kind.
@@ -29773,9 +29773,9 @@ func (s *EnrollmentTimelineStep) SetWentOn(val OptWaitUntilWentOn) {
 	s.WentOn = val
 }
 
-// SetPathId sets the value of PathId.
-func (s *EnrollmentTimelineStep) SetPathId(val OptStepId) {
-	s.PathId = val
+// SetPathID sets the value of PathID.
+func (s *EnrollmentTimelineStep) SetPathID(val OptStepID) {
+	s.PathID = val
 }
 
 // SetBranchOutcomes sets the value of BranchOutcomes.
@@ -29803,14 +29803,14 @@ func (s *EnrollmentTimelineStep) SetFailure(val OptString) {
 	s.Failure = val
 }
 
-// SetHttpFailure sets the value of HttpFailure.
-func (s *EnrollmentTimelineStep) SetHttpFailure(val OptEnrollmentFailureKind) {
-	s.HttpFailure = val
+// SetHTTPFailure sets the value of HTTPFailure.
+func (s *EnrollmentTimelineStep) SetHTTPFailure(val OptEnrollmentFailureKind) {
+	s.HTTPFailure = val
 }
 
-// SetHttpStatus sets the value of HttpStatus.
-func (s *EnrollmentTimelineStep) SetHttpStatus(val OptInt32) {
-	s.HttpStatus = val
+// SetHTTPStatus sets the value of HTTPStatus.
+func (s *EnrollmentTimelineStep) SetHTTPStatus(val OptInt32) {
+	s.HTTPStatus = val
 }
 
 // SetDeferredSince sets the value of DeferredSince.
@@ -29828,9 +29828,9 @@ func (s *EnrollmentTimelineStep) SetRetryAt(val OptTimestamp) {
 	s.RetryAt = val
 }
 
-// SetTargetAutomationId sets the value of TargetAutomationId.
-func (s *EnrollmentTimelineStep) SetTargetAutomationId(val OptEntityId) {
-	s.TargetAutomationId = val
+// SetTargetAutomationID sets the value of TargetAutomationID.
+func (s *EnrollmentTimelineStep) SetTargetAutomationID(val OptEntityID) {
+	s.TargetAutomationID = val
 }
 
 // SetEntryVerdict sets the value of EntryVerdict.
@@ -29844,12 +29844,12 @@ func (s *EnrollmentTimelineStep) SetField(val OptString) {
 }
 
 // SetFieldValue sets the value of FieldValue.
-func (s *EnrollmentTimelineStep) SetFieldValue(val OptJsonObject) {
+func (s *EnrollmentTimelineStep) SetFieldValue(val OptJSONObject) {
 	s.FieldValue = val
 }
 
 // SetRecipientIds sets the value of RecipientIds.
-func (s *EnrollmentTimelineStep) SetRecipientIds(val []EntityId) {
+func (s *EnrollmentTimelineStep) SetRecipientIds(val []EntityID) {
 	s.RecipientIds = val
 }
 
@@ -29870,7 +29870,7 @@ func (s *EnrollmentTimelineStepBranchOutcomes) init() EnrollmentTimelineStepBran
 	return m
 }
 
-type EntityId string
+type EntityID string
 
 type EntryCooldownHours int32
 
@@ -31884,7 +31884,7 @@ func NewFirstSenderGenericConfigFirstSenderConfigInputSum(v FirstSenderGenericCo
 type FirstSenderGenericConfig struct {
 	Kind FirstSenderGenericConfigKind `json:"kind"`
 	// The Provider's id, as the provider catalog names it.
-	ProviderId string `json:"providerId"`
+	ProviderID string `json:"providerId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
@@ -31897,9 +31897,9 @@ func (s *FirstSenderGenericConfig) GetKind() FirstSenderGenericConfigKind {
 	return s.Kind
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *FirstSenderGenericConfig) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *FirstSenderGenericConfig) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetChannel returns the value of Channel.
@@ -31917,9 +31917,9 @@ func (s *FirstSenderGenericConfig) SetKind(val FirstSenderGenericConfigKind) {
 	s.Kind = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *FirstSenderGenericConfig) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *FirstSenderGenericConfig) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetChannel sets the value of Channel.
@@ -32343,7 +32343,7 @@ type FrequencyCapPeriodMinutes int32
 type GenericAttachmentSettings struct {
 	Kind GenericAttachmentSettingsKind `json:"kind"`
 	// The Provider's id, as the provider catalog names it.
-	ProviderId string `json:"providerId"`
+	ProviderID string `json:"providerId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
@@ -32356,9 +32356,9 @@ func (s *GenericAttachmentSettings) GetKind() GenericAttachmentSettingsKind {
 	return s.Kind
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *GenericAttachmentSettings) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *GenericAttachmentSettings) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetChannel returns the value of Channel.
@@ -32376,9 +32376,9 @@ func (s *GenericAttachmentSettings) SetKind(val GenericAttachmentSettingsKind) {
 	s.Kind = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *GenericAttachmentSettings) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *GenericAttachmentSettings) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetChannel sets the value of Channel.
@@ -32645,6 +32645,465 @@ func (s *GrantableScope) UnmarshalText(data []byte) error {
 	}
 }
 
+// Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
+// character, which cannot be stored), it was JSON but not an object, or it weighed more than an
+// Event's properties may (32 KiB).
+// Ref: #/components/schemas/HttpBodyDropped
+type HTTPBodyDropped string
+
+const (
+	HTTPBodyDroppedNotJSON   HTTPBodyDropped = "not_json"
+	HTTPBodyDroppedNotObject HTTPBodyDropped = "not_object"
+	HTTPBodyDroppedTooLarge  HTTPBodyDropped = "too_large"
+)
+
+// AllValues returns all HTTPBodyDropped values.
+func (HTTPBodyDropped) AllValues() []HTTPBodyDropped {
+	return []HTTPBodyDropped{
+		HTTPBodyDroppedNotJSON,
+		HTTPBodyDroppedNotObject,
+		HTTPBodyDroppedTooLarge,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTTPBodyDropped) MarshalText() ([]byte, error) {
+	switch s {
+	case HTTPBodyDroppedNotJSON:
+		return []byte(s), nil
+	case HTTPBodyDroppedNotObject:
+		return []byte(s), nil
+	case HTTPBodyDroppedTooLarge:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTTPBodyDropped) UnmarshalText(data []byte) error {
+	switch HTTPBodyDropped(data) {
+	case HTTPBodyDroppedNotJSON:
+		*s = HTTPBodyDroppedNotJSON
+		return nil
+	case HTTPBodyDroppedNotObject:
+		*s = HTTPBodyDroppedNotObject
+		return nil
+	case HTTPBodyDroppedTooLarge:
+		*s = HTTPBodyDroppedTooLarge
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The JSON object an HTTP step of the Automation answered with, kept by the Enrollment under the HTTP
+// step's name (ADR 0161), whose keys a property test reads. The HTTP step must be one that can come
+// before the Branch holding the test. Where the Enrollment keeps no body of it (the path never passed
+// it, or its body was not a JSON object it could keep), the test fails.
+// Ref: #/components/schemas/HttpSource
+type HTTPSource struct {
+	Kind HTTPSourceKind `json:"kind"`
+	// The HTTP step's name.
+	Name StepName `json:"name"`
+}
+
+// GetKind returns the value of Kind.
+func (s *HTTPSource) GetKind() HTTPSourceKind {
+	return s.Kind
+}
+
+// GetName returns the value of Name.
+func (s *HTTPSource) GetName() StepName {
+	return s.Name
+}
+
+// SetKind sets the value of Kind.
+func (s *HTTPSource) SetKind(val HTTPSourceKind) {
+	s.Kind = val
+}
+
+// SetName sets the value of Name.
+func (s *HTTPSource) SetName(val StepName) {
+	s.Name = val
+}
+
+// The JSON object an HTTP step of the Automation answered with, kept by the Enrollment under the HTTP
+// step's name (ADR 0161), whose keys a property test reads. The HTTP step must be one that can come
+// before the Branch holding the test. Where the Enrollment keeps no body of it (the path never passed
+// it, or its body was not a JSON object it could keep), the test fails.
+// Ref: #/components/schemas/HttpSourceInput
+type HTTPSourceInput struct {
+	Kind HTTPSourceInputKind `json:"kind"`
+	// The HTTP step's name.
+	Name StepName `json:"name"`
+}
+
+// GetKind returns the value of Kind.
+func (s *HTTPSourceInput) GetKind() HTTPSourceInputKind {
+	return s.Kind
+}
+
+// GetName returns the value of Name.
+func (s *HTTPSourceInput) GetName() StepName {
+	return s.Name
+}
+
+// SetKind sets the value of Kind.
+func (s *HTTPSourceInput) SetKind(val HTTPSourceInputKind) {
+	s.Kind = val
+}
+
+// SetName sets the value of Name.
+func (s *HTTPSourceInput) SetName(val StepName) {
+	s.Name = val
+}
+
+type HTTPSourceInputKind string
+
+const (
+	HTTPSourceInputKindHTTP HTTPSourceInputKind = "http"
+)
+
+// AllValues returns all HTTPSourceInputKind values.
+func (HTTPSourceInputKind) AllValues() []HTTPSourceInputKind {
+	return []HTTPSourceInputKind{
+		HTTPSourceInputKindHTTP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTTPSourceInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case HTTPSourceInputKindHTTP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTTPSourceInputKind) UnmarshalText(data []byte) error {
+	switch HTTPSourceInputKind(data) {
+	case HTTPSourceInputKindHTTP:
+		*s = HTTPSourceInputKindHTTP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type HTTPSourceKind string
+
+const (
+	HTTPSourceKindHTTP HTTPSourceKind = "http"
+)
+
+// AllValues returns all HTTPSourceKind values.
+func (HTTPSourceKind) AllValues() []HTTPSourceKind {
+	return []HTTPSourceKind{
+		HTTPSourceKindHTTP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTTPSourceKind) MarshalText() ([]byte, error) {
+	switch s {
+	case HTTPSourceKindHTTP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTTPSourceKind) UnmarshalText(data []byte) error {
+	switch HTTPSourceKind(data) {
+	case HTTPSourceKindHTTP:
+		*s = HTTPSourceKindHTTP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret
+// are secrets: never read back, they read blank, and a blank one written keeps the stored one.
+// Ref: #/components/schemas/HttpStep
+type HTTPStep struct {
+	// The Step's id: send it back on edit so the Step keeps its secrets.
+	ID   StepID       `json:"id"`
+	Type HTTPStepType `json:"type"`
+	// The Step's name, fixed when it is created: later Steps read the response it kept as `http.<name>`
+	// (ADR 0161).
+	Name StepName `json:"name"`
+	// The Liquid JSON request body, bound as an email Step's body is.
+	Body string `json:"body"`
+	// Hook URL to POST to: a secret, blank on a read.
+	URL string `json:"url"`
+	// The request headers, each with its value blank.
+	Headers []AutomationHTTPHeader `json:"headers"`
+	// Signing secret: a secret, blank on a read.
+	Secret string `json:"secret"`
+	// Whether a signing secret is stored.
+	HasSecret bool `json:"hasSecret"`
+}
+
+// GetID returns the value of ID.
+func (s *HTTPStep) GetID() StepID {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *HTTPStep) GetType() HTTPStepType {
+	return s.Type
+}
+
+// GetName returns the value of Name.
+func (s *HTTPStep) GetName() StepName {
+	return s.Name
+}
+
+// GetBody returns the value of Body.
+func (s *HTTPStep) GetBody() string {
+	return s.Body
+}
+
+// GetURL returns the value of URL.
+func (s *HTTPStep) GetURL() string {
+	return s.URL
+}
+
+// GetHeaders returns the value of Headers.
+func (s *HTTPStep) GetHeaders() []AutomationHTTPHeader {
+	return s.Headers
+}
+
+// GetSecret returns the value of Secret.
+func (s *HTTPStep) GetSecret() string {
+	return s.Secret
+}
+
+// GetHasSecret returns the value of HasSecret.
+func (s *HTTPStep) GetHasSecret() bool {
+	return s.HasSecret
+}
+
+// SetID sets the value of ID.
+func (s *HTTPStep) SetID(val StepID) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *HTTPStep) SetType(val HTTPStepType) {
+	s.Type = val
+}
+
+// SetName sets the value of Name.
+func (s *HTTPStep) SetName(val StepName) {
+	s.Name = val
+}
+
+// SetBody sets the value of Body.
+func (s *HTTPStep) SetBody(val string) {
+	s.Body = val
+}
+
+// SetURL sets the value of URL.
+func (s *HTTPStep) SetURL(val string) {
+	s.URL = val
+}
+
+// SetHeaders sets the value of Headers.
+func (s *HTTPStep) SetHeaders(val []AutomationHTTPHeader) {
+	s.Headers = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *HTTPStep) SetSecret(val string) {
+	s.Secret = val
+}
+
+// SetHasSecret sets the value of HasSecret.
+func (s *HTTPStep) SetHasSecret(val bool) {
+	s.HasSecret = val
+}
+
+// A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps
+// the stored value of the Step with the same id.
+// Ref: #/components/schemas/HttpStepInput
+type HTTPStepInput struct {
+	// The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its
+	// secrets.
+	ID   OptStepID         `json:"id"`
+	Type HTTPStepInputType `json:"type"`
+	// The Step's name, fixed when it is created: later Steps read the response it kept as `http.<name>`
+	// (ADR 0161). A save that renames the Step, or gives it a name another HTTP step or Wait for event of
+	// the Automation holds, in any version, is refused, naming the Step.
+	Name StepName `json:"name"`
+	// The Liquid JSON request body: strings JSON-escaped, up to 64 KiB, must render to valid JSON, also
+	// with every tag empty.
+	Body string `json:"body"`
+	// Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB,
+	// http or https.
+	URL OptString `json:"url"`
+	// Up to 5 request headers.
+	Headers []AutomationHTTPHeaderInput `json:"headers"`
+	// Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the
+	// request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret.
+	Secret OptString `json:"secret"`
+	// Remove the signing secret on save.
+	ClearSecret OptBool `json:"clearSecret"`
+}
+
+// GetID returns the value of ID.
+func (s *HTTPStepInput) GetID() OptStepID {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *HTTPStepInput) GetType() HTTPStepInputType {
+	return s.Type
+}
+
+// GetName returns the value of Name.
+func (s *HTTPStepInput) GetName() StepName {
+	return s.Name
+}
+
+// GetBody returns the value of Body.
+func (s *HTTPStepInput) GetBody() string {
+	return s.Body
+}
+
+// GetURL returns the value of URL.
+func (s *HTTPStepInput) GetURL() OptString {
+	return s.URL
+}
+
+// GetHeaders returns the value of Headers.
+func (s *HTTPStepInput) GetHeaders() []AutomationHTTPHeaderInput {
+	return s.Headers
+}
+
+// GetSecret returns the value of Secret.
+func (s *HTTPStepInput) GetSecret() OptString {
+	return s.Secret
+}
+
+// GetClearSecret returns the value of ClearSecret.
+func (s *HTTPStepInput) GetClearSecret() OptBool {
+	return s.ClearSecret
+}
+
+// SetID sets the value of ID.
+func (s *HTTPStepInput) SetID(val OptStepID) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *HTTPStepInput) SetType(val HTTPStepInputType) {
+	s.Type = val
+}
+
+// SetName sets the value of Name.
+func (s *HTTPStepInput) SetName(val StepName) {
+	s.Name = val
+}
+
+// SetBody sets the value of Body.
+func (s *HTTPStepInput) SetBody(val string) {
+	s.Body = val
+}
+
+// SetURL sets the value of URL.
+func (s *HTTPStepInput) SetURL(val OptString) {
+	s.URL = val
+}
+
+// SetHeaders sets the value of Headers.
+func (s *HTTPStepInput) SetHeaders(val []AutomationHTTPHeaderInput) {
+	s.Headers = val
+}
+
+// SetSecret sets the value of Secret.
+func (s *HTTPStepInput) SetSecret(val OptString) {
+	s.Secret = val
+}
+
+// SetClearSecret sets the value of ClearSecret.
+func (s *HTTPStepInput) SetClearSecret(val OptBool) {
+	s.ClearSecret = val
+}
+
+type HTTPStepInputType string
+
+const (
+	HTTPStepInputTypeHTTP HTTPStepInputType = "http"
+)
+
+// AllValues returns all HTTPStepInputType values.
+func (HTTPStepInputType) AllValues() []HTTPStepInputType {
+	return []HTTPStepInputType{
+		HTTPStepInputTypeHTTP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTTPStepInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case HTTPStepInputTypeHTTP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTTPStepInputType) UnmarshalText(data []byte) error {
+	switch HTTPStepInputType(data) {
+	case HTTPStepInputTypeHTTP:
+		*s = HTTPStepInputTypeHTTP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type HTTPStepType string
+
+const (
+	HTTPStepTypeHTTP HTTPStepType = "http"
+)
+
+// AllValues returns all HTTPStepType values.
+func (HTTPStepType) AllValues() []HTTPStepType {
+	return []HTTPStepType{
+		HTTPStepTypeHTTP,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s HTTPStepType) MarshalText() ([]byte, error) {
+	switch s {
+	case HTTPStepTypeHTTP:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *HTTPStepType) UnmarshalText(data []byte) error {
+	switch HTTPStepType(data) {
+	case HTTPStepTypeHTTP:
+		*s = HTTPStepTypeHTTP
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Whether a Contact has a Tag.
 // Ref: #/components/schemas/HasOperator
 type HasOperator string
@@ -32833,465 +33292,6 @@ func (s *HostUse) UnmarshalText(data []byte) error {
 	}
 }
 
-// Why an HTTP step kept no body of a 2xx response (ADR 0161): it was not JSON (or held a NUL
-// character, which cannot be stored), it was JSON but not an object, or it weighed more than an
-// Event's properties may (32 KiB).
-// Ref: #/components/schemas/HttpBodyDropped
-type HttpBodyDropped string
-
-const (
-	HttpBodyDroppedNotJSON   HttpBodyDropped = "not_json"
-	HttpBodyDroppedNotObject HttpBodyDropped = "not_object"
-	HttpBodyDroppedTooLarge  HttpBodyDropped = "too_large"
-)
-
-// AllValues returns all HttpBodyDropped values.
-func (HttpBodyDropped) AllValues() []HttpBodyDropped {
-	return []HttpBodyDropped{
-		HttpBodyDroppedNotJSON,
-		HttpBodyDroppedNotObject,
-		HttpBodyDroppedTooLarge,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s HttpBodyDropped) MarshalText() ([]byte, error) {
-	switch s {
-	case HttpBodyDroppedNotJSON:
-		return []byte(s), nil
-	case HttpBodyDroppedNotObject:
-		return []byte(s), nil
-	case HttpBodyDroppedTooLarge:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *HttpBodyDropped) UnmarshalText(data []byte) error {
-	switch HttpBodyDropped(data) {
-	case HttpBodyDroppedNotJSON:
-		*s = HttpBodyDroppedNotJSON
-		return nil
-	case HttpBodyDroppedNotObject:
-		*s = HttpBodyDroppedNotObject
-		return nil
-	case HttpBodyDroppedTooLarge:
-		*s = HttpBodyDroppedTooLarge
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The JSON object an HTTP step of the Automation answered with, kept by the Enrollment under the HTTP
-// step's name (ADR 0161), whose keys a property test reads. The HTTP step must be one that can come
-// before the Branch holding the test. Where the Enrollment keeps no body of it (the path never passed
-// it, or its body was not a JSON object it could keep), the test fails.
-// Ref: #/components/schemas/HttpSource
-type HttpSource struct {
-	Kind HttpSourceKind `json:"kind"`
-	// The HTTP step's name.
-	Name StepName `json:"name"`
-}
-
-// GetKind returns the value of Kind.
-func (s *HttpSource) GetKind() HttpSourceKind {
-	return s.Kind
-}
-
-// GetName returns the value of Name.
-func (s *HttpSource) GetName() StepName {
-	return s.Name
-}
-
-// SetKind sets the value of Kind.
-func (s *HttpSource) SetKind(val HttpSourceKind) {
-	s.Kind = val
-}
-
-// SetName sets the value of Name.
-func (s *HttpSource) SetName(val StepName) {
-	s.Name = val
-}
-
-// The JSON object an HTTP step of the Automation answered with, kept by the Enrollment under the HTTP
-// step's name (ADR 0161), whose keys a property test reads. The HTTP step must be one that can come
-// before the Branch holding the test. Where the Enrollment keeps no body of it (the path never passed
-// it, or its body was not a JSON object it could keep), the test fails.
-// Ref: #/components/schemas/HttpSourceInput
-type HttpSourceInput struct {
-	Kind HttpSourceInputKind `json:"kind"`
-	// The HTTP step's name.
-	Name StepName `json:"name"`
-}
-
-// GetKind returns the value of Kind.
-func (s *HttpSourceInput) GetKind() HttpSourceInputKind {
-	return s.Kind
-}
-
-// GetName returns the value of Name.
-func (s *HttpSourceInput) GetName() StepName {
-	return s.Name
-}
-
-// SetKind sets the value of Kind.
-func (s *HttpSourceInput) SetKind(val HttpSourceInputKind) {
-	s.Kind = val
-}
-
-// SetName sets the value of Name.
-func (s *HttpSourceInput) SetName(val StepName) {
-	s.Name = val
-}
-
-type HttpSourceInputKind string
-
-const (
-	HttpSourceInputKindHTTP HttpSourceInputKind = "http"
-)
-
-// AllValues returns all HttpSourceInputKind values.
-func (HttpSourceInputKind) AllValues() []HttpSourceInputKind {
-	return []HttpSourceInputKind{
-		HttpSourceInputKindHTTP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s HttpSourceInputKind) MarshalText() ([]byte, error) {
-	switch s {
-	case HttpSourceInputKindHTTP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *HttpSourceInputKind) UnmarshalText(data []byte) error {
-	switch HttpSourceInputKind(data) {
-	case HttpSourceInputKindHTTP:
-		*s = HttpSourceInputKindHTTP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type HttpSourceKind string
-
-const (
-	HttpSourceKindHTTP HttpSourceKind = "http"
-)
-
-// AllValues returns all HttpSourceKind values.
-func (HttpSourceKind) AllValues() []HttpSourceKind {
-	return []HttpSourceKind{
-		HttpSourceKindHTTP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s HttpSourceKind) MarshalText() ([]byte, error) {
-	switch s {
-	case HttpSourceKindHTTP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *HttpSourceKind) UnmarshalText(data []byte) error {
-	switch HttpSourceKind(data) {
-	case HttpSourceKindHTTP:
-		*s = HttpSourceKindHTTP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A Step that POSTs a JSON body to a hook URL (ADR 0039). Its URL, header values and signing secret
-// are secrets: never read back, they read blank, and a blank one written keeps the stored one.
-// Ref: #/components/schemas/HttpStep
-type HttpStep struct {
-	// The Step's id: send it back on edit so the Step keeps its secrets.
-	ID   StepId       `json:"id"`
-	Type HttpStepType `json:"type"`
-	// The Step's name, fixed when it is created: later Steps read the response it kept as `http.<name>`
-	// (ADR 0161).
-	Name StepName `json:"name"`
-	// The Liquid JSON request body, bound as an email Step's body is.
-	Body string `json:"body"`
-	// Hook URL to POST to: a secret, blank on a read.
-	URL string `json:"url"`
-	// The request headers, each with its value blank.
-	Headers []AutomationHttpHeader `json:"headers"`
-	// Signing secret: a secret, blank on a read.
-	Secret string `json:"secret"`
-	// Whether a signing secret is stored.
-	HasSecret bool `json:"hasSecret"`
-}
-
-// GetID returns the value of ID.
-func (s *HttpStep) GetID() StepId {
-	return s.ID
-}
-
-// GetType returns the value of Type.
-func (s *HttpStep) GetType() HttpStepType {
-	return s.Type
-}
-
-// GetName returns the value of Name.
-func (s *HttpStep) GetName() StepName {
-	return s.Name
-}
-
-// GetBody returns the value of Body.
-func (s *HttpStep) GetBody() string {
-	return s.Body
-}
-
-// GetURL returns the value of URL.
-func (s *HttpStep) GetURL() string {
-	return s.URL
-}
-
-// GetHeaders returns the value of Headers.
-func (s *HttpStep) GetHeaders() []AutomationHttpHeader {
-	return s.Headers
-}
-
-// GetSecret returns the value of Secret.
-func (s *HttpStep) GetSecret() string {
-	return s.Secret
-}
-
-// GetHasSecret returns the value of HasSecret.
-func (s *HttpStep) GetHasSecret() bool {
-	return s.HasSecret
-}
-
-// SetID sets the value of ID.
-func (s *HttpStep) SetID(val StepId) {
-	s.ID = val
-}
-
-// SetType sets the value of Type.
-func (s *HttpStep) SetType(val HttpStepType) {
-	s.Type = val
-}
-
-// SetName sets the value of Name.
-func (s *HttpStep) SetName(val StepName) {
-	s.Name = val
-}
-
-// SetBody sets the value of Body.
-func (s *HttpStep) SetBody(val string) {
-	s.Body = val
-}
-
-// SetURL sets the value of URL.
-func (s *HttpStep) SetURL(val string) {
-	s.URL = val
-}
-
-// SetHeaders sets the value of Headers.
-func (s *HttpStep) SetHeaders(val []AutomationHttpHeader) {
-	s.Headers = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *HttpStep) SetSecret(val string) {
-	s.Secret = val
-}
-
-// SetHasSecret sets the value of HasSecret.
-func (s *HttpStep) SetHasSecret(val bool) {
-	s.HasSecret = val
-}
-
-// A Step that POSTs a JSON body to a hook URL, as a request writes it. A secret omitted or blank keeps
-// the stored value of the Step with the same id.
-// Ref: #/components/schemas/HttpStepInput
-type HttpStepInput struct {
-	// The Step's id; omitted, the Step is given one. Send the id it was read with so the Step keeps its
-	// secrets.
-	ID   OptStepId         `json:"id"`
-	Type HttpStepInputType `json:"type"`
-	// The Step's name, fixed when it is created: later Steps read the response it kept as `http.<name>`
-	// (ADR 0161). A save that renames the Step, or gives it a name another HTTP step or Wait for event of
-	// the Automation holds, in any version, is refused, naming the Step.
-	Name StepName `json:"name"`
-	// The Liquid JSON request body: strings JSON-escaped, up to 64 KiB, must render to valid JSON, also
-	// with every tag empty.
-	Body string `json:"body"`
-	// Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB,
-	// http or https.
-	URL OptString `json:"url"`
-	// Up to 5 request headers.
-	Headers []AutomationHttpHeaderInput `json:"headers"`
-	// Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the
-	// request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret.
-	Secret OptString `json:"secret"`
-	// Remove the signing secret on save.
-	ClearSecret OptBool `json:"clearSecret"`
-}
-
-// GetID returns the value of ID.
-func (s *HttpStepInput) GetID() OptStepId {
-	return s.ID
-}
-
-// GetType returns the value of Type.
-func (s *HttpStepInput) GetType() HttpStepInputType {
-	return s.Type
-}
-
-// GetName returns the value of Name.
-func (s *HttpStepInput) GetName() StepName {
-	return s.Name
-}
-
-// GetBody returns the value of Body.
-func (s *HttpStepInput) GetBody() string {
-	return s.Body
-}
-
-// GetURL returns the value of URL.
-func (s *HttpStepInput) GetURL() OptString {
-	return s.URL
-}
-
-// GetHeaders returns the value of Headers.
-func (s *HttpStepInput) GetHeaders() []AutomationHttpHeaderInput {
-	return s.Headers
-}
-
-// GetSecret returns the value of Secret.
-func (s *HttpStepInput) GetSecret() OptString {
-	return s.Secret
-}
-
-// GetClearSecret returns the value of ClearSecret.
-func (s *HttpStepInput) GetClearSecret() OptBool {
-	return s.ClearSecret
-}
-
-// SetID sets the value of ID.
-func (s *HttpStepInput) SetID(val OptStepId) {
-	s.ID = val
-}
-
-// SetType sets the value of Type.
-func (s *HttpStepInput) SetType(val HttpStepInputType) {
-	s.Type = val
-}
-
-// SetName sets the value of Name.
-func (s *HttpStepInput) SetName(val StepName) {
-	s.Name = val
-}
-
-// SetBody sets the value of Body.
-func (s *HttpStepInput) SetBody(val string) {
-	s.Body = val
-}
-
-// SetURL sets the value of URL.
-func (s *HttpStepInput) SetURL(val OptString) {
-	s.URL = val
-}
-
-// SetHeaders sets the value of Headers.
-func (s *HttpStepInput) SetHeaders(val []AutomationHttpHeaderInput) {
-	s.Headers = val
-}
-
-// SetSecret sets the value of Secret.
-func (s *HttpStepInput) SetSecret(val OptString) {
-	s.Secret = val
-}
-
-// SetClearSecret sets the value of ClearSecret.
-func (s *HttpStepInput) SetClearSecret(val OptBool) {
-	s.ClearSecret = val
-}
-
-type HttpStepInputType string
-
-const (
-	HttpStepInputTypeHTTP HttpStepInputType = "http"
-)
-
-// AllValues returns all HttpStepInputType values.
-func (HttpStepInputType) AllValues() []HttpStepInputType {
-	return []HttpStepInputType{
-		HttpStepInputTypeHTTP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s HttpStepInputType) MarshalText() ([]byte, error) {
-	switch s {
-	case HttpStepInputTypeHTTP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *HttpStepInputType) UnmarshalText(data []byte) error {
-	switch HttpStepInputType(data) {
-	case HttpStepInputTypeHTTP:
-		*s = HttpStepInputTypeHTTP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type HttpStepType string
-
-const (
-	HttpStepTypeHTTP HttpStepType = "http"
-)
-
-// AllValues returns all HttpStepType values.
-func (HttpStepType) AllValues() []HttpStepType {
-	return []HttpStepType{
-		HttpStepTypeHTTP,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s HttpStepType) MarshalText() ([]byte, error) {
-	switch s {
-	case HttpStepTypeHTTP:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *HttpStepType) UnmarshalText(data []byte) error {
-	switch HttpStepType(data) {
-	case HttpStepTypeHTTP:
-		*s = HttpStepTypeHTTP
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // The type of an Image's file, read from its bytes.
 // Ref: #/components/schemas/ImageType
 type ImageType string
@@ -33344,13 +33344,13 @@ func (s *ImageType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/InboundEventProperties
 type InboundEventProperties struct {
-	IntegrationId int64  `json:"integrationId"`
+	IntegrationID int64  `json:"integrationId"`
 	Text          string `json:"text"`
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *InboundEventProperties) GetIntegrationId() int64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *InboundEventProperties) GetIntegrationID() int64 {
+	return s.IntegrationID
 }
 
 // GetText returns the value of Text.
@@ -33358,9 +33358,9 @@ func (s *InboundEventProperties) GetText() string {
 	return s.Text
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *InboundEventProperties) SetIntegrationId(val int64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *InboundEventProperties) SetIntegrationID(val int64) {
+	s.IntegrationID = val
 }
 
 // SetText sets the value of Text.
@@ -33832,26 +33832,26 @@ func (s *IntegrationOptionDependencies) init() IntegrationOptionDependencies {
 type IssueTelegramStartLinkInput struct {
 	// The Telegram bot the link is for; null or omitted means the workspace's default Telegram
 	// integration. A disabled or archived bot, or an integration of another channel, is refused with 400.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationID OptNilEntityID `json:"integrationId"`
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *IssueTelegramStartLinkInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *IssueTelegramStartLinkInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *IssueTelegramStartLinkInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *IssueTelegramStartLinkInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
 }
 
 // A JSON object whose members the contract leaves open: custom field values, event properties,
 // integration params, an audit diff. One named model, so every surface's Go code has one type for it
 // rather than one per field.
 // Ref: #/components/schemas/JsonObject
-type JsonObject map[string]jx.Raw
+type JSONObject map[string]jx.Raw
 
-func (s *JsonObject) init() JsonObject {
+func (s *JSONObject) init() JSONObject {
 	m := *s
 	if m == nil {
 		m = map[string]jx.Raw{}
@@ -33870,7 +33870,7 @@ type KeptEvent struct {
 	Action string `json:"action"`
 	// The Event's properties, bounded at 32 KiB as the triggering Event's copy is: empty when they weighed
 	// more.
-	Properties JsonObject `json:"properties"`
+	Properties JSONObject `json:"properties"`
 }
 
 // GetName returns the value of Name.
@@ -33884,7 +33884,7 @@ func (s *KeptEvent) GetAction() string {
 }
 
 // GetProperties returns the value of Properties.
-func (s *KeptEvent) GetProperties() JsonObject {
+func (s *KeptEvent) GetProperties() JSONObject {
 	return s.Properties
 }
 
@@ -33899,7 +33899,7 @@ func (s *KeptEvent) SetAction(val string) {
 }
 
 // SetProperties sets the value of Properties.
-func (s *KeptEvent) SetProperties(val JsonObject) {
+func (s *KeptEvent) SetProperties(val JSONObject) {
 	s.Properties = val
 }
 
@@ -33912,9 +33912,9 @@ type KeptResponse struct {
 	// The response's status code, a 2xx.
 	Status int32 `json:"status"`
 	// The JSON object the response carried; absent when it was dropped.
-	Body OptJsonObject `json:"body"`
+	Body OptJSONObject `json:"body"`
 	// Why the body was dropped; absent when it was kept.
-	Dropped OptHttpBodyDropped `json:"dropped"`
+	Dropped OptHTTPBodyDropped `json:"dropped"`
 }
 
 // GetName returns the value of Name.
@@ -33928,12 +33928,12 @@ func (s *KeptResponse) GetStatus() int32 {
 }
 
 // GetBody returns the value of Body.
-func (s *KeptResponse) GetBody() OptJsonObject {
+func (s *KeptResponse) GetBody() OptJSONObject {
 	return s.Body
 }
 
 // GetDropped returns the value of Dropped.
-func (s *KeptResponse) GetDropped() OptHttpBodyDropped {
+func (s *KeptResponse) GetDropped() OptHTTPBodyDropped {
 	return s.Dropped
 }
 
@@ -33948,12 +33948,12 @@ func (s *KeptResponse) SetStatus(val int32) {
 }
 
 // SetBody sets the value of Body.
-func (s *KeptResponse) SetBody(val OptJsonObject) {
+func (s *KeptResponse) SetBody(val OptJSONObject) {
 	s.Body = val
 }
 
 // SetDropped sets the value of Dropped.
-func (s *KeptResponse) SetDropped(val OptHttpBodyDropped) {
+func (s *KeptResponse) SetDropped(val OptHTTPBodyDropped) {
 	s.Dropped = val
 }
 
@@ -35373,36 +35373,36 @@ type MaxPerSecond int32
 
 // Ref: #/components/schemas/MessageClickEventProperties
 type MessageClickEventProperties struct {
-	BroadcastId       OptInt64            `json:"broadcastId"`
-	AutomationId      OptInt64            `json:"automationId"`
-	OutboundMessageId OptInt64            `json:"outboundMessageId"`
+	BroadcastID       OptInt64            `json:"broadcastId"`
+	AutomationID      OptInt64            `json:"automationId"`
+	OutboundMessageID OptInt64            `json:"outboundMessageId"`
 	AutomationVersion OptInt32            `json:"automationVersion"`
-	AutomationStepId  OptString           `json:"automationStepId"`
+	AutomationStepID  OptString           `json:"automationStepId"`
 	Channel           ChannelStateChannel `json:"channel"`
 	URL               OptString           `json:"url"`
 	Destination       OptString           `json:"destination"`
-	IntegrationId     OptInt64            `json:"integrationId"`
-	EnrollmentId      OptInt64            `json:"enrollmentId"`
+	IntegrationID     OptInt64            `json:"integrationId"`
+	EnrollmentID      OptInt64            `json:"enrollmentId"`
 	Surface           OptString           `json:"surface"`
 	SendingSource     OptString           `json:"sendingSource"`
 	SendingDomain     OptString           `json:"sendingDomain"`
-	ProviderMessageId OptString           `json:"providerMessageId"`
+	ProviderMessageID OptString           `json:"providerMessageId"`
 	Machine           bool                `json:"machine"`
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *MessageClickEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageClickEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *MessageClickEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageClickEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *MessageClickEventProperties) GetOutboundMessageId() OptInt64 {
-	return s.OutboundMessageId
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageClickEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -35410,9 +35410,9 @@ func (s *MessageClickEventProperties) GetAutomationVersion() OptInt32 {
 	return s.AutomationVersion
 }
 
-// GetAutomationStepId returns the value of AutomationStepId.
-func (s *MessageClickEventProperties) GetAutomationStepId() OptString {
-	return s.AutomationStepId
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *MessageClickEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
 }
 
 // GetChannel returns the value of Channel.
@@ -35430,14 +35430,14 @@ func (s *MessageClickEventProperties) GetDestination() OptString {
 	return s.Destination
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *MessageClickEventProperties) GetIntegrationId() OptInt64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageClickEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *MessageClickEventProperties) GetEnrollmentId() OptInt64 {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageClickEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
 }
 
 // GetSurface returns the value of Surface.
@@ -35455,9 +35455,9 @@ func (s *MessageClickEventProperties) GetSendingDomain() OptString {
 	return s.SendingDomain
 }
 
-// GetProviderMessageId returns the value of ProviderMessageId.
-func (s *MessageClickEventProperties) GetProviderMessageId() OptString {
-	return s.ProviderMessageId
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageClickEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
 }
 
 // GetMachine returns the value of Machine.
@@ -35465,19 +35465,19 @@ func (s *MessageClickEventProperties) GetMachine() bool {
 	return s.Machine
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *MessageClickEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageClickEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *MessageClickEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageClickEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *MessageClickEventProperties) SetOutboundMessageId(val OptInt64) {
-	s.OutboundMessageId = val
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageClickEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -35485,9 +35485,9 @@ func (s *MessageClickEventProperties) SetAutomationVersion(val OptInt32) {
 	s.AutomationVersion = val
 }
 
-// SetAutomationStepId sets the value of AutomationStepId.
-func (s *MessageClickEventProperties) SetAutomationStepId(val OptString) {
-	s.AutomationStepId = val
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *MessageClickEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
 }
 
 // SetChannel sets the value of Channel.
@@ -35505,14 +35505,14 @@ func (s *MessageClickEventProperties) SetDestination(val OptString) {
 	s.Destination = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *MessageClickEventProperties) SetIntegrationId(val OptInt64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageClickEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *MessageClickEventProperties) SetEnrollmentId(val OptInt64) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageClickEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
 }
 
 // SetSurface sets the value of Surface.
@@ -35530,9 +35530,9 @@ func (s *MessageClickEventProperties) SetSendingDomain(val OptString) {
 	s.SendingDomain = val
 }
 
-// SetProviderMessageId sets the value of ProviderMessageId.
-func (s *MessageClickEventProperties) SetProviderMessageId(val OptString) {
-	s.ProviderMessageId = val
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageClickEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
 }
 
 // SetMachine sets the value of Machine.
@@ -35753,40 +35753,40 @@ func (s *MessageDeliveryChannel) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/MessageDeliveryEventProperties
 type MessageDeliveryEventProperties struct {
-	BroadcastId       OptInt64               `json:"broadcastId"`
-	AutomationId      OptInt64               `json:"automationId"`
-	OutboundMessageId OptInt64               `json:"outboundMessageId"`
+	BroadcastID       OptInt64               `json:"broadcastId"`
+	AutomationID      OptInt64               `json:"automationId"`
+	OutboundMessageID OptInt64               `json:"outboundMessageId"`
 	AutomationVersion OptInt32               `json:"automationVersion"`
-	AutomationStepId  OptString              `json:"automationStepId"`
-	EnrollmentId      OptInt64               `json:"enrollmentId"`
+	AutomationStepID  OptString              `json:"automationStepId"`
+	EnrollmentID      OptInt64               `json:"enrollmentId"`
 	BounceKind        OptBounceKind          `json:"bounceKind"`
 	StatusCode        OptString              `json:"statusCode"`
 	Provider          OptString              `json:"provider"`
 	SendingDomain     OptString              `json:"sendingDomain"`
 	Reason            OptString              `json:"reason"`
-	ProviderMessageId OptString              `json:"providerMessageId"`
+	ProviderMessageID OptString              `json:"providerMessageId"`
 	Surface           OptString              `json:"surface"`
 	SendingSource     OptString              `json:"sendingSource"`
 	Captured          OptBool                `json:"captured"`
 	Channel           MessageDeliveryChannel `json:"channel"`
 	Destination       OptString              `json:"destination"`
-	IntegrationId     OptInt64               `json:"integrationId"`
+	IntegrationID     OptInt64               `json:"integrationId"`
 	ErrorCode         OptString              `json:"errorCode"`
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *MessageDeliveryEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageDeliveryEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *MessageDeliveryEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageDeliveryEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *MessageDeliveryEventProperties) GetOutboundMessageId() OptInt64 {
-	return s.OutboundMessageId
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageDeliveryEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -35794,14 +35794,14 @@ func (s *MessageDeliveryEventProperties) GetAutomationVersion() OptInt32 {
 	return s.AutomationVersion
 }
 
-// GetAutomationStepId returns the value of AutomationStepId.
-func (s *MessageDeliveryEventProperties) GetAutomationStepId() OptString {
-	return s.AutomationStepId
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *MessageDeliveryEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *MessageDeliveryEventProperties) GetEnrollmentId() OptInt64 {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageDeliveryEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
 }
 
 // GetBounceKind returns the value of BounceKind.
@@ -35829,9 +35829,9 @@ func (s *MessageDeliveryEventProperties) GetReason() OptString {
 	return s.Reason
 }
 
-// GetProviderMessageId returns the value of ProviderMessageId.
-func (s *MessageDeliveryEventProperties) GetProviderMessageId() OptString {
-	return s.ProviderMessageId
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageDeliveryEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
 }
 
 // GetSurface returns the value of Surface.
@@ -35859,9 +35859,9 @@ func (s *MessageDeliveryEventProperties) GetDestination() OptString {
 	return s.Destination
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *MessageDeliveryEventProperties) GetIntegrationId() OptInt64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageDeliveryEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
 }
 
 // GetErrorCode returns the value of ErrorCode.
@@ -35869,19 +35869,19 @@ func (s *MessageDeliveryEventProperties) GetErrorCode() OptString {
 	return s.ErrorCode
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *MessageDeliveryEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageDeliveryEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *MessageDeliveryEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageDeliveryEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *MessageDeliveryEventProperties) SetOutboundMessageId(val OptInt64) {
-	s.OutboundMessageId = val
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageDeliveryEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -35889,14 +35889,14 @@ func (s *MessageDeliveryEventProperties) SetAutomationVersion(val OptInt32) {
 	s.AutomationVersion = val
 }
 
-// SetAutomationStepId sets the value of AutomationStepId.
-func (s *MessageDeliveryEventProperties) SetAutomationStepId(val OptString) {
-	s.AutomationStepId = val
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *MessageDeliveryEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *MessageDeliveryEventProperties) SetEnrollmentId(val OptInt64) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageDeliveryEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
 }
 
 // SetBounceKind sets the value of BounceKind.
@@ -35924,9 +35924,9 @@ func (s *MessageDeliveryEventProperties) SetReason(val OptString) {
 	s.Reason = val
 }
 
-// SetProviderMessageId sets the value of ProviderMessageId.
-func (s *MessageDeliveryEventProperties) SetProviderMessageId(val OptString) {
-	s.ProviderMessageId = val
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageDeliveryEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
 }
 
 // SetSurface sets the value of Surface.
@@ -35954,9 +35954,9 @@ func (s *MessageDeliveryEventProperties) SetDestination(val OptString) {
 	s.Destination = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *MessageDeliveryEventProperties) SetIntegrationId(val OptInt64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageDeliveryEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
 }
 
 // SetErrorCode sets the value of ErrorCode.
@@ -36094,36 +36094,36 @@ func (s *MessageFailedHistoryEventAction) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/MessageOutcomeEventProperties
 type MessageOutcomeEventProperties struct {
-	BroadcastId       OptInt64                `json:"broadcastId"`
-	AutomationId      OptInt64                `json:"automationId"`
-	OutboundMessageId OptInt64                `json:"outboundMessageId"`
+	BroadcastID       OptInt64                `json:"broadcastId"`
+	AutomationID      OptInt64                `json:"automationId"`
+	OutboundMessageID OptInt64                `json:"outboundMessageId"`
 	AutomationVersion OptInt32                `json:"automationVersion"`
-	AutomationStepId  OptString               `json:"automationStepId"`
-	EnrollmentId      OptInt64                `json:"enrollmentId"`
+	AutomationStepID  OptString               `json:"automationStepId"`
+	EnrollmentID      OptInt64                `json:"enrollmentId"`
 	Channel           OptChannelStateChannel  `json:"channel"`
 	Destination       OptString               `json:"destination"`
-	IntegrationId     OptInt64                `json:"integrationId"`
+	IntegrationID     OptInt64                `json:"integrationId"`
 	Surface           OptString               `json:"surface"`
 	SendingSource     OptString               `json:"sendingSource"`
 	SendingDomain     OptString               `json:"sendingDomain"`
-	ProviderMessageId OptString               `json:"providerMessageId"`
+	ProviderMessageID OptString               `json:"providerMessageId"`
 	Captured          OptBool                 `json:"captured"`
 	Reason            OptMessageOutcomeReason `json:"reason"`
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *MessageOutcomeEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageOutcomeEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *MessageOutcomeEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageOutcomeEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *MessageOutcomeEventProperties) GetOutboundMessageId() OptInt64 {
-	return s.OutboundMessageId
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageOutcomeEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
 }
 
 // GetAutomationVersion returns the value of AutomationVersion.
@@ -36131,14 +36131,14 @@ func (s *MessageOutcomeEventProperties) GetAutomationVersion() OptInt32 {
 	return s.AutomationVersion
 }
 
-// GetAutomationStepId returns the value of AutomationStepId.
-func (s *MessageOutcomeEventProperties) GetAutomationStepId() OptString {
-	return s.AutomationStepId
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *MessageOutcomeEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *MessageOutcomeEventProperties) GetEnrollmentId() OptInt64 {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageOutcomeEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
 }
 
 // GetChannel returns the value of Channel.
@@ -36151,9 +36151,9 @@ func (s *MessageOutcomeEventProperties) GetDestination() OptString {
 	return s.Destination
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *MessageOutcomeEventProperties) GetIntegrationId() OptInt64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageOutcomeEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
 }
 
 // GetSurface returns the value of Surface.
@@ -36171,9 +36171,9 @@ func (s *MessageOutcomeEventProperties) GetSendingDomain() OptString {
 	return s.SendingDomain
 }
 
-// GetProviderMessageId returns the value of ProviderMessageId.
-func (s *MessageOutcomeEventProperties) GetProviderMessageId() OptString {
-	return s.ProviderMessageId
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageOutcomeEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
 }
 
 // GetCaptured returns the value of Captured.
@@ -36186,19 +36186,19 @@ func (s *MessageOutcomeEventProperties) GetReason() OptMessageOutcomeReason {
 	return s.Reason
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *MessageOutcomeEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageOutcomeEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *MessageOutcomeEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageOutcomeEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *MessageOutcomeEventProperties) SetOutboundMessageId(val OptInt64) {
-	s.OutboundMessageId = val
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageOutcomeEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
 }
 
 // SetAutomationVersion sets the value of AutomationVersion.
@@ -36206,14 +36206,14 @@ func (s *MessageOutcomeEventProperties) SetAutomationVersion(val OptInt32) {
 	s.AutomationVersion = val
 }
 
-// SetAutomationStepId sets the value of AutomationStepId.
-func (s *MessageOutcomeEventProperties) SetAutomationStepId(val OptString) {
-	s.AutomationStepId = val
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *MessageOutcomeEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *MessageOutcomeEventProperties) SetEnrollmentId(val OptInt64) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageOutcomeEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
 }
 
 // SetChannel sets the value of Channel.
@@ -36226,9 +36226,9 @@ func (s *MessageOutcomeEventProperties) SetDestination(val OptString) {
 	s.Destination = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *MessageOutcomeEventProperties) SetIntegrationId(val OptInt64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageOutcomeEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
 }
 
 // SetSurface sets the value of Surface.
@@ -36246,9 +36246,9 @@ func (s *MessageOutcomeEventProperties) SetSendingDomain(val OptString) {
 	s.SendingDomain = val
 }
 
-// SetProviderMessageId sets the value of ProviderMessageId.
-func (s *MessageOutcomeEventProperties) SetProviderMessageId(val OptString) {
-	s.ProviderMessageId = val
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageOutcomeEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
 }
 
 // SetCaptured sets the value of Captured.
@@ -39911,37 +39911,37 @@ func (o NilEnrollmentTargetUnavailableReason) Ptr() *EnrollmentTargetUnavailable
 	return &v
 }
 
-// NewNilEntityId returns new NilEntityId with value set to v.
-func NewNilEntityId(v EntityId) NilEntityId {
-	return NilEntityId{
+// NewNilEntityID returns new NilEntityID with value set to v.
+func NewNilEntityID(v EntityID) NilEntityID {
+	return NilEntityID{
 		Value: v,
 	}
 }
 
-// NilEntityId is nullable EntityId.
-type NilEntityId struct {
-	Value EntityId
+// NilEntityID is nullable EntityID.
+type NilEntityID struct {
+	Value EntityID
 	Null  bool
 }
 
 // SetTo sets value to v.
-func (o *NilEntityId) SetTo(v EntityId) {
+func (o *NilEntityID) SetTo(v EntityID) {
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o NilEntityId) IsNull() bool { return o.Null }
+func (o NilEntityID) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *NilEntityId) SetToNull() {
+func (o *NilEntityID) SetToNull() {
 	o.Null = true
-	var v EntityId
+	var v EntityID
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o NilEntityId) Get() (v EntityId, ok bool) {
+func (o NilEntityID) Get() (v EntityID, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -39949,27 +39949,27 @@ func (o NilEntityId) Get() (v EntityId, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o NilEntityId) Or(d EntityId) EntityId {
+func (o NilEntityID) Or(d EntityID) EntityID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewNilEntityIdFromPtr returns new NilEntityId with value set to *v.
+// NewNilEntityIDFromPtr returns new NilEntityID with value set to *v.
 //
 // A nil v is null.
-func NewNilEntityIdFromPtr(v *EntityId) NilEntityId {
+func NewNilEntityIDFromPtr(v *EntityID) NilEntityID {
 	if v == nil {
-		return NilEntityId{
+		return NilEntityID{
 			Null: true,
 		}
 	}
-	return NewNilEntityId(*v)
+	return NewNilEntityID(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilEntityId) Ptr() *EntityId {
+func (o NilEntityID) Ptr() *EntityID {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -40571,37 +40571,37 @@ func (o NilInt64) Ptr() *int64 {
 	return &v
 }
 
-// NewNilJsonObject returns new NilJsonObject with value set to v.
-func NewNilJsonObject(v JsonObject) NilJsonObject {
-	return NilJsonObject{
+// NewNilJSONObject returns new NilJSONObject with value set to v.
+func NewNilJSONObject(v JSONObject) NilJSONObject {
+	return NilJSONObject{
 		Value: v,
 	}
 }
 
-// NilJsonObject is nullable JsonObject.
-type NilJsonObject struct {
-	Value JsonObject
+// NilJSONObject is nullable JSONObject.
+type NilJSONObject struct {
+	Value JSONObject
 	Null  bool
 }
 
 // SetTo sets value to v.
-func (o *NilJsonObject) SetTo(v JsonObject) {
+func (o *NilJSONObject) SetTo(v JSONObject) {
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o NilJsonObject) IsNull() bool { return o.Null }
+func (o NilJSONObject) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *NilJsonObject) SetToNull() {
+func (o *NilJSONObject) SetToNull() {
 	o.Null = true
-	var v JsonObject
+	var v JSONObject
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o NilJsonObject) Get() (v JsonObject, ok bool) {
+func (o NilJSONObject) Get() (v JSONObject, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -40609,27 +40609,27 @@ func (o NilJsonObject) Get() (v JsonObject, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o NilJsonObject) Or(d JsonObject) JsonObject {
+func (o NilJSONObject) Or(d JSONObject) JSONObject {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewNilJsonObjectFromPtr returns new NilJsonObject with value set to *v.
+// NewNilJSONObjectFromPtr returns new NilJSONObject with value set to *v.
 //
 // A nil v is null.
-func NewNilJsonObjectFromPtr(v *JsonObject) NilJsonObject {
+func NewNilJSONObjectFromPtr(v *JSONObject) NilJSONObject {
 	if v == nil {
-		return NilJsonObject{
+		return NilJSONObject{
 			Null: true,
 		}
 	}
-	return NewNilJsonObject(*v)
+	return NewNilJSONObject(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilJsonObject) Ptr() *JsonObject {
+func (o NilJSONObject) Ptr() *JSONObject {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -41290,6 +41290,270 @@ func NewNilRetentionDaysFromPtr(v *RetentionDays) NilRetentionDays {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilRetentionDays) Ptr() *RetentionDays {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSMSConfirmation returns new NilSMSConfirmation with value set to v.
+func NewNilSMSConfirmation(v SMSConfirmation) NilSMSConfirmation {
+	return NilSMSConfirmation{
+		Value: v,
+	}
+}
+
+// NilSMSConfirmation is nullable SMSConfirmation.
+type NilSMSConfirmation struct {
+	Value SMSConfirmation
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSMSConfirmation) SetTo(v SMSConfirmation) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSMSConfirmation) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSMSConfirmation) SetToNull() {
+	o.Null = true
+	var v SMSConfirmation
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSMSConfirmation) Get() (v SMSConfirmation, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSMSConfirmation) Or(d SMSConfirmation) SMSConfirmation {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSMSConfirmationFromPtr returns new NilSMSConfirmation with value set to *v.
+//
+// A nil v is null.
+func NewNilSMSConfirmationFromPtr(v *SMSConfirmation) NilSMSConfirmation {
+	if v == nil {
+		return NilSMSConfirmation{
+			Null: true,
+		}
+	}
+	return NewNilSMSConfirmation(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSMSConfirmation) Ptr() *SMSConfirmation {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSMSConfirmationEventProperties returns new NilSMSConfirmationEventProperties with value set to v.
+func NewNilSMSConfirmationEventProperties(v SMSConfirmationEventProperties) NilSMSConfirmationEventProperties {
+	return NilSMSConfirmationEventProperties{
+		Value: v,
+	}
+}
+
+// NilSMSConfirmationEventProperties is nullable SMSConfirmationEventProperties.
+type NilSMSConfirmationEventProperties struct {
+	Value SMSConfirmationEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSMSConfirmationEventProperties) SetTo(v SMSConfirmationEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSMSConfirmationEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSMSConfirmationEventProperties) SetToNull() {
+	o.Null = true
+	var v SMSConfirmationEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSMSConfirmationEventProperties) Get() (v SMSConfirmationEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSMSConfirmationEventProperties) Or(d SMSConfirmationEventProperties) SMSConfirmationEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSMSConfirmationEventPropertiesFromPtr returns new NilSMSConfirmationEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilSMSConfirmationEventPropertiesFromPtr(v *SMSConfirmationEventProperties) NilSMSConfirmationEventProperties {
+	if v == nil {
+		return NilSMSConfirmationEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilSMSConfirmationEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSMSConfirmationEventProperties) Ptr() *SMSConfirmationEventProperties {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSMSOptOut returns new NilSMSOptOut with value set to v.
+func NewNilSMSOptOut(v SMSOptOut) NilSMSOptOut {
+	return NilSMSOptOut{
+		Value: v,
+	}
+}
+
+// NilSMSOptOut is nullable SMSOptOut.
+type NilSMSOptOut struct {
+	Value SMSOptOut
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSMSOptOut) SetTo(v SMSOptOut) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSMSOptOut) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSMSOptOut) SetToNull() {
+	o.Null = true
+	var v SMSOptOut
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSMSOptOut) Get() (v SMSOptOut, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSMSOptOut) Or(d SMSOptOut) SMSOptOut {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSMSOptOutFromPtr returns new NilSMSOptOut with value set to *v.
+//
+// A nil v is null.
+func NewNilSMSOptOutFromPtr(v *SMSOptOut) NilSMSOptOut {
+	if v == nil {
+		return NilSMSOptOut{
+			Null: true,
+		}
+	}
+	return NewNilSMSOptOut(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSMSOptOut) Ptr() *SMSOptOut {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSMSOptOutEventProperties returns new NilSMSOptOutEventProperties with value set to v.
+func NewNilSMSOptOutEventProperties(v SMSOptOutEventProperties) NilSMSOptOutEventProperties {
+	return NilSMSOptOutEventProperties{
+		Value: v,
+	}
+}
+
+// NilSMSOptOutEventProperties is nullable SMSOptOutEventProperties.
+type NilSMSOptOutEventProperties struct {
+	Value SMSOptOutEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSMSOptOutEventProperties) SetTo(v SMSOptOutEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSMSOptOutEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSMSOptOutEventProperties) SetToNull() {
+	o.Null = true
+	var v SMSOptOutEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSMSOptOutEventProperties) Get() (v SMSOptOutEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSMSOptOutEventProperties) Or(d SMSOptOutEventProperties) SMSOptOutEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSMSOptOutEventPropertiesFromPtr returns new NilSMSOptOutEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilSMSOptOutEventPropertiesFromPtr(v *SMSOptOutEventProperties) NilSMSOptOutEventProperties {
+	if v == nil {
+		return NilSMSOptOutEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilSMSOptOutEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSMSOptOutEventProperties) Ptr() *SMSOptOutEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -42221,270 +42485,6 @@ func (o NilSkippedReason) Ptr() *SkippedReason {
 	return &v
 }
 
-// NewNilSmsConfirmation returns new NilSmsConfirmation with value set to v.
-func NewNilSmsConfirmation(v SmsConfirmation) NilSmsConfirmation {
-	return NilSmsConfirmation{
-		Value: v,
-	}
-}
-
-// NilSmsConfirmation is nullable SmsConfirmation.
-type NilSmsConfirmation struct {
-	Value SmsConfirmation
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsConfirmation) SetTo(v SmsConfirmation) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsConfirmation) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsConfirmation) SetToNull() {
-	o.Null = true
-	var v SmsConfirmation
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsConfirmation) Get() (v SmsConfirmation, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsConfirmation) Or(d SmsConfirmation) SmsConfirmation {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsConfirmationFromPtr returns new NilSmsConfirmation with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsConfirmationFromPtr(v *SmsConfirmation) NilSmsConfirmation {
-	if v == nil {
-		return NilSmsConfirmation{
-			Null: true,
-		}
-	}
-	return NewNilSmsConfirmation(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsConfirmation) Ptr() *SmsConfirmation {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilSmsConfirmationEventProperties returns new NilSmsConfirmationEventProperties with value set to v.
-func NewNilSmsConfirmationEventProperties(v SmsConfirmationEventProperties) NilSmsConfirmationEventProperties {
-	return NilSmsConfirmationEventProperties{
-		Value: v,
-	}
-}
-
-// NilSmsConfirmationEventProperties is nullable SmsConfirmationEventProperties.
-type NilSmsConfirmationEventProperties struct {
-	Value SmsConfirmationEventProperties
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsConfirmationEventProperties) SetTo(v SmsConfirmationEventProperties) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsConfirmationEventProperties) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsConfirmationEventProperties) SetToNull() {
-	o.Null = true
-	var v SmsConfirmationEventProperties
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsConfirmationEventProperties) Get() (v SmsConfirmationEventProperties, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsConfirmationEventProperties) Or(d SmsConfirmationEventProperties) SmsConfirmationEventProperties {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsConfirmationEventPropertiesFromPtr returns new NilSmsConfirmationEventProperties with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsConfirmationEventPropertiesFromPtr(v *SmsConfirmationEventProperties) NilSmsConfirmationEventProperties {
-	if v == nil {
-		return NilSmsConfirmationEventProperties{
-			Null: true,
-		}
-	}
-	return NewNilSmsConfirmationEventProperties(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsConfirmationEventProperties) Ptr() *SmsConfirmationEventProperties {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilSmsOptOut returns new NilSmsOptOut with value set to v.
-func NewNilSmsOptOut(v SmsOptOut) NilSmsOptOut {
-	return NilSmsOptOut{
-		Value: v,
-	}
-}
-
-// NilSmsOptOut is nullable SmsOptOut.
-type NilSmsOptOut struct {
-	Value SmsOptOut
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsOptOut) SetTo(v SmsOptOut) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsOptOut) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsOptOut) SetToNull() {
-	o.Null = true
-	var v SmsOptOut
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsOptOut) Get() (v SmsOptOut, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsOptOut) Or(d SmsOptOut) SmsOptOut {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsOptOutFromPtr returns new NilSmsOptOut with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsOptOutFromPtr(v *SmsOptOut) NilSmsOptOut {
-	if v == nil {
-		return NilSmsOptOut{
-			Null: true,
-		}
-	}
-	return NewNilSmsOptOut(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsOptOut) Ptr() *SmsOptOut {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewNilSmsOptOutEventProperties returns new NilSmsOptOutEventProperties with value set to v.
-func NewNilSmsOptOutEventProperties(v SmsOptOutEventProperties) NilSmsOptOutEventProperties {
-	return NilSmsOptOutEventProperties{
-		Value: v,
-	}
-}
-
-// NilSmsOptOutEventProperties is nullable SmsOptOutEventProperties.
-type NilSmsOptOutEventProperties struct {
-	Value SmsOptOutEventProperties
-	Null  bool
-}
-
-// SetTo sets value to v.
-func (o *NilSmsOptOutEventProperties) SetTo(v SmsOptOutEventProperties) {
-	o.Null = false
-	o.Value = v
-}
-
-// IsNull returns true if value is Null.
-func (o NilSmsOptOutEventProperties) IsNull() bool { return o.Null }
-
-// SetToNull sets value to null.
-func (o *NilSmsOptOutEventProperties) SetToNull() {
-	o.Null = true
-	var v SmsOptOutEventProperties
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o NilSmsOptOutEventProperties) Get() (v SmsOptOutEventProperties, ok bool) {
-	if o.Null {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o NilSmsOptOutEventProperties) Or(d SmsOptOutEventProperties) SmsOptOutEventProperties {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewNilSmsOptOutEventPropertiesFromPtr returns new NilSmsOptOutEventProperties with value set to *v.
-//
-// A nil v is null.
-func NewNilSmsOptOutEventPropertiesFromPtr(v *SmsOptOutEventProperties) NilSmsOptOutEventProperties {
-	if v == nil {
-		return NilSmsOptOutEventProperties{
-			Null: true,
-		}
-	}
-	return NewNilSmsOptOutEventProperties(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilSmsOptOutEventProperties) Ptr() *SmsOptOutEventProperties {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewNilStandingOptOut returns new NilStandingOptOut with value set to v.
 func NewNilStandingOptOut(v StandingOptOut) NilStandingOptOut {
 	return NilStandingOptOut{
@@ -42551,37 +42551,37 @@ func (o NilStandingOptOut) Ptr() *StandingOptOut {
 	return &v
 }
 
-// NewNilStepId returns new NilStepId with value set to v.
-func NewNilStepId(v StepId) NilStepId {
-	return NilStepId{
+// NewNilStepID returns new NilStepID with value set to v.
+func NewNilStepID(v StepID) NilStepID {
+	return NilStepID{
 		Value: v,
 	}
 }
 
-// NilStepId is nullable StepId.
-type NilStepId struct {
-	Value StepId
+// NilStepID is nullable StepID.
+type NilStepID struct {
+	Value StepID
 	Null  bool
 }
 
 // SetTo sets value to v.
-func (o *NilStepId) SetTo(v StepId) {
+func (o *NilStepID) SetTo(v StepID) {
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o NilStepId) IsNull() bool { return o.Null }
+func (o NilStepID) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *NilStepId) SetToNull() {
+func (o *NilStepID) SetToNull() {
 	o.Null = true
-	var v StepId
+	var v StepID
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o NilStepId) Get() (v StepId, ok bool) {
+func (o NilStepID) Get() (v StepID, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -42589,27 +42589,27 @@ func (o NilStepId) Get() (v StepId, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o NilStepId) Or(d StepId) StepId {
+func (o NilStepID) Or(d StepID) StepID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewNilStepIdFromPtr returns new NilStepId with value set to *v.
+// NewNilStepIDFromPtr returns new NilStepID with value set to *v.
 //
 // A nil v is null.
-func NewNilStepIdFromPtr(v *StepId) NilStepId {
+func NewNilStepIDFromPtr(v *StepID) NilStepID {
 	if v == nil {
-		return NilStepId{
+		return NilStepID{
 			Null: true,
 		}
 	}
-	return NewNilStepId(*v)
+	return NewNilStepID(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
-func (o NilStepId) Ptr() *StepId {
+func (o NilStepID) Ptr() *StepID {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -43288,16 +43288,16 @@ func (o NilVersionNumber) Ptr() *VersionNumber {
 // Ref: #/components/schemas/NotifyStep
 type NotifyStep struct {
 	// The Step's id.
-	ID   StepId         `json:"id"`
+	ID   StepID         `json:"id"`
 	Type NotifyStepType `json:"type"`
 	// The Memberships to mail, one to ten, as saved: one of a Member who left is still listed.
-	MembershipIds []EntityId `json:"membershipIds"`
+	MembershipIds []EntityID `json:"membershipIds"`
 	// The author's text, Liquid in plain text that names the Contact's fields and `event`.
 	Text string `json:"text"`
 }
 
 // GetID returns the value of ID.
-func (s *NotifyStep) GetID() StepId {
+func (s *NotifyStep) GetID() StepID {
 	return s.ID
 }
 
@@ -43307,7 +43307,7 @@ func (s *NotifyStep) GetType() NotifyStepType {
 }
 
 // GetMembershipIds returns the value of MembershipIds.
-func (s *NotifyStep) GetMembershipIds() []EntityId {
+func (s *NotifyStep) GetMembershipIds() []EntityID {
 	return s.MembershipIds
 }
 
@@ -43317,7 +43317,7 @@ func (s *NotifyStep) GetText() string {
 }
 
 // SetID sets the value of ID.
-func (s *NotifyStep) SetID(val StepId) {
+func (s *NotifyStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -43327,7 +43327,7 @@ func (s *NotifyStep) SetType(val NotifyStepType) {
 }
 
 // SetMembershipIds sets the value of MembershipIds.
-func (s *NotifyStep) SetMembershipIds(val []EntityId) {
+func (s *NotifyStep) SetMembershipIds(val []EntityID) {
 	s.MembershipIds = val
 }
 
@@ -43340,12 +43340,12 @@ func (s *NotifyStep) SetText(val string) {
 // Ref: #/components/schemas/NotifyStepInput
 type NotifyStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId           `json:"id"`
+	ID   OptStepID           `json:"id"`
 	Type NotifyStepInputType `json:"type"`
 	// The Memberships to mail, one to ten, each a Membership of the Workspace, none twice. A Membership
 	// that is not the Workspace's is refused, so a draft naming a Member who left must drop them before it
 	// is saved again.
-	MembershipIds []EntityId `json:"membershipIds"`
+	MembershipIds []EntityID `json:"membershipIds"`
 	// The author's text, Liquid in plain text, at most 1,000 characters: it names the Contact's fields and
 	// `event` (`event.action`, `event.properties.<key>`). A text that does not parse is refused. Whatever
 	// a Contact or an Event supplied is cut to 200 characters in the mail and never a link.
@@ -43353,7 +43353,7 @@ type NotifyStepInput struct {
 }
 
 // GetID returns the value of ID.
-func (s *NotifyStepInput) GetID() OptStepId {
+func (s *NotifyStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -43363,7 +43363,7 @@ func (s *NotifyStepInput) GetType() NotifyStepInputType {
 }
 
 // GetMembershipIds returns the value of MembershipIds.
-func (s *NotifyStepInput) GetMembershipIds() []EntityId {
+func (s *NotifyStepInput) GetMembershipIds() []EntityID {
 	return s.MembershipIds
 }
 
@@ -43373,7 +43373,7 @@ func (s *NotifyStepInput) GetText() string {
 }
 
 // SetID sets the value of ID.
-func (s *NotifyStepInput) SetID(val OptStepId) {
+func (s *NotifyStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -43383,7 +43383,7 @@ func (s *NotifyStepInput) SetType(val NotifyStepInputType) {
 }
 
 // SetMembershipIds sets the value of MembershipIds.
-func (s *NotifyStepInput) SetMembershipIds(val []EntityId) {
+func (s *NotifyStepInput) SetMembershipIds(val []EntityID) {
 	s.MembershipIds = val
 }
 
@@ -43892,8 +43892,8 @@ type OnsiteFormEventProperties struct {
 	Version   OptInt32  `json:"version"`
 	Step      OptString `json:"step"`
 	Device    OptString `json:"device"`
-	FormId    EntityId  `json:"formId"`
-	VersionId EntityId  `json:"versionId"`
+	FormID    EntityID  `json:"formId"`
+	VersionID EntityID  `json:"versionId"`
 }
 
 // GetFormName returns the value of FormName.
@@ -43916,14 +43916,14 @@ func (s *OnsiteFormEventProperties) GetDevice() OptString {
 	return s.Device
 }
 
-// GetFormId returns the value of FormId.
-func (s *OnsiteFormEventProperties) GetFormId() EntityId {
-	return s.FormId
+// GetFormID returns the value of FormID.
+func (s *OnsiteFormEventProperties) GetFormID() EntityID {
+	return s.FormID
 }
 
-// GetVersionId returns the value of VersionId.
-func (s *OnsiteFormEventProperties) GetVersionId() EntityId {
-	return s.VersionId
+// GetVersionID returns the value of VersionID.
+func (s *OnsiteFormEventProperties) GetVersionID() EntityID {
+	return s.VersionID
 }
 
 // SetFormName sets the value of FormName.
@@ -43946,14 +43946,14 @@ func (s *OnsiteFormEventProperties) SetDevice(val OptString) {
 	s.Device = val
 }
 
-// SetFormId sets the value of FormId.
-func (s *OnsiteFormEventProperties) SetFormId(val EntityId) {
-	s.FormId = val
+// SetFormID sets the value of FormID.
+func (s *OnsiteFormEventProperties) SetFormID(val EntityID) {
+	s.FormID = val
 }
 
-// SetVersionId sets the value of VersionId.
-func (s *OnsiteFormEventProperties) SetVersionId(val EntityId) {
-	s.VersionId = val
+// SetVersionID sets the value of VersionID.
+func (s *OnsiteFormEventProperties) SetVersionID(val EntityID) {
+	s.VersionID = val
 }
 
 // Ref: #/components/schemas/OnsiteFormFigures
@@ -45025,38 +45025,38 @@ func (o OptAuthorUser) Ptr() *AuthorUser {
 	return &v
 }
 
-// NewOptAutomationHttpErrorKind returns new OptAutomationHttpErrorKind with value set to v.
-func NewOptAutomationHttpErrorKind(v AutomationHttpErrorKind) OptAutomationHttpErrorKind {
-	return OptAutomationHttpErrorKind{
+// NewOptAutomationHTTPErrorKind returns new OptAutomationHTTPErrorKind with value set to v.
+func NewOptAutomationHTTPErrorKind(v AutomationHTTPErrorKind) OptAutomationHTTPErrorKind {
+	return OptAutomationHTTPErrorKind{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptAutomationHttpErrorKind is optional AutomationHttpErrorKind.
-type OptAutomationHttpErrorKind struct {
-	Value AutomationHttpErrorKind
+// OptAutomationHTTPErrorKind is optional AutomationHTTPErrorKind.
+type OptAutomationHTTPErrorKind struct {
+	Value AutomationHTTPErrorKind
 	Set   bool
 }
 
-// IsSet returns true if OptAutomationHttpErrorKind was set.
-func (o OptAutomationHttpErrorKind) IsSet() bool { return o.Set }
+// IsSet returns true if OptAutomationHTTPErrorKind was set.
+func (o OptAutomationHTTPErrorKind) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptAutomationHttpErrorKind) Reset() {
-	var v AutomationHttpErrorKind
+func (o *OptAutomationHTTPErrorKind) Reset() {
+	var v AutomationHTTPErrorKind
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptAutomationHttpErrorKind) SetTo(v AutomationHttpErrorKind) {
+func (o *OptAutomationHTTPErrorKind) SetTo(v AutomationHTTPErrorKind) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptAutomationHttpErrorKind) Get() (v AutomationHttpErrorKind, ok bool) {
+func (o OptAutomationHTTPErrorKind) Get() (v AutomationHTTPErrorKind, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -45064,25 +45064,25 @@ func (o OptAutomationHttpErrorKind) Get() (v AutomationHttpErrorKind, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptAutomationHttpErrorKind) Or(d AutomationHttpErrorKind) AutomationHttpErrorKind {
+func (o OptAutomationHTTPErrorKind) Or(d AutomationHTTPErrorKind) AutomationHTTPErrorKind {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptAutomationHttpErrorKindFromPtr returns new OptAutomationHttpErrorKind with value set to *v.
+// NewOptAutomationHTTPErrorKindFromPtr returns new OptAutomationHTTPErrorKind with value set to *v.
 //
 // A nil v is not set.
-func NewOptAutomationHttpErrorKindFromPtr(v *AutomationHttpErrorKind) OptAutomationHttpErrorKind {
+func NewOptAutomationHTTPErrorKindFromPtr(v *AutomationHTTPErrorKind) OptAutomationHTTPErrorKind {
 	if v == nil {
-		return OptAutomationHttpErrorKind{}
+		return OptAutomationHTTPErrorKind{}
 	}
-	return NewOptAutomationHttpErrorKind(*v)
+	return NewOptAutomationHTTPErrorKind(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptAutomationHttpErrorKind) Ptr() *AutomationHttpErrorKind {
+func (o OptAutomationHTTPErrorKind) Ptr() *AutomationHTTPErrorKind {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -47105,38 +47105,38 @@ func (o OptEnrollmentTimelineStepBranchOutcomes) Ptr() *EnrollmentTimelineStepBr
 	return &v
 }
 
-// NewOptEntityId returns new OptEntityId with value set to v.
-func NewOptEntityId(v EntityId) OptEntityId {
-	return OptEntityId{
+// NewOptEntityID returns new OptEntityID with value set to v.
+func NewOptEntityID(v EntityID) OptEntityID {
+	return OptEntityID{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptEntityId is optional EntityId.
-type OptEntityId struct {
-	Value EntityId
+// OptEntityID is optional EntityID.
+type OptEntityID struct {
+	Value EntityID
 	Set   bool
 }
 
-// IsSet returns true if OptEntityId was set.
-func (o OptEntityId) IsSet() bool { return o.Set }
+// IsSet returns true if OptEntityID was set.
+func (o OptEntityID) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptEntityId) Reset() {
-	var v EntityId
+func (o *OptEntityID) Reset() {
+	var v EntityID
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptEntityId) SetTo(v EntityId) {
+func (o *OptEntityID) SetTo(v EntityID) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptEntityId) Get() (v EntityId, ok bool) {
+func (o OptEntityID) Get() (v EntityID, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -47144,25 +47144,25 @@ func (o OptEntityId) Get() (v EntityId, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptEntityId) Or(d EntityId) EntityId {
+func (o OptEntityID) Or(d EntityID) EntityID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptEntityIdFromPtr returns new OptEntityId with value set to *v.
+// NewOptEntityIDFromPtr returns new OptEntityID with value set to *v.
 //
 // A nil v is not set.
-func NewOptEntityIdFromPtr(v *EntityId) OptEntityId {
+func NewOptEntityIDFromPtr(v *EntityID) OptEntityID {
 	if v == nil {
-		return OptEntityId{}
+		return OptEntityID{}
 	}
-	return NewOptEntityId(*v)
+	return NewOptEntityID(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptEntityId) Ptr() *EntityId {
+func (o OptEntityID) Ptr() *EntityID {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -47820,6 +47820,71 @@ func (o OptFormVisitKind) Ptr() *FormVisitKind {
 	return &v
 }
 
+// NewOptHTTPBodyDropped returns new OptHTTPBodyDropped with value set to v.
+func NewOptHTTPBodyDropped(v HTTPBodyDropped) OptHTTPBodyDropped {
+	return OptHTTPBodyDropped{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptHTTPBodyDropped is optional HTTPBodyDropped.
+type OptHTTPBodyDropped struct {
+	Value HTTPBodyDropped
+	Set   bool
+}
+
+// IsSet returns true if OptHTTPBodyDropped was set.
+func (o OptHTTPBodyDropped) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptHTTPBodyDropped) Reset() {
+	var v HTTPBodyDropped
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptHTTPBodyDropped) SetTo(v HTTPBodyDropped) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptHTTPBodyDropped) Get() (v HTTPBodyDropped, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptHTTPBodyDropped) Or(d HTTPBodyDropped) HTTPBodyDropped {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptHTTPBodyDroppedFromPtr returns new OptHTTPBodyDropped with value set to *v.
+//
+// A nil v is not set.
+func NewOptHTTPBodyDroppedFromPtr(v *HTTPBodyDropped) OptHTTPBodyDropped {
+	if v == nil {
+		return OptHTTPBodyDropped{}
+	}
+	return NewOptHTTPBodyDropped(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptHTTPBodyDropped) Ptr() *HTTPBodyDropped {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptHoldReason returns new OptHoldReason with value set to v.
 func NewOptHoldReason(v HoldReason) OptHoldReason {
 	return OptHoldReason{
@@ -47878,71 +47943,6 @@ func NewOptHoldReasonFromPtr(v *HoldReason) OptHoldReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptHoldReason) Ptr() *HoldReason {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptHttpBodyDropped returns new OptHttpBodyDropped with value set to v.
-func NewOptHttpBodyDropped(v HttpBodyDropped) OptHttpBodyDropped {
-	return OptHttpBodyDropped{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptHttpBodyDropped is optional HttpBodyDropped.
-type OptHttpBodyDropped struct {
-	Value HttpBodyDropped
-	Set   bool
-}
-
-// IsSet returns true if OptHttpBodyDropped was set.
-func (o OptHttpBodyDropped) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptHttpBodyDropped) Reset() {
-	var v HttpBodyDropped
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptHttpBodyDropped) SetTo(v HttpBodyDropped) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptHttpBodyDropped) Get() (v HttpBodyDropped, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptHttpBodyDropped) Or(d HttpBodyDropped) HttpBodyDropped {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptHttpBodyDroppedFromPtr returns new OptHttpBodyDropped with value set to *v.
-//
-// A nil v is not set.
-func NewOptHttpBodyDroppedFromPtr(v *HttpBodyDropped) OptHttpBodyDropped {
-	if v == nil {
-		return OptHttpBodyDropped{}
-	}
-	return NewOptHttpBodyDropped(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptHttpBodyDropped) Ptr() *HttpBodyDropped {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -48145,38 +48145,38 @@ func (o OptIntegrationOptionDependencies) Ptr() *IntegrationOptionDependencies {
 	return &v
 }
 
-// NewOptJsonObject returns new OptJsonObject with value set to v.
-func NewOptJsonObject(v JsonObject) OptJsonObject {
-	return OptJsonObject{
+// NewOptJSONObject returns new OptJSONObject with value set to v.
+func NewOptJSONObject(v JSONObject) OptJSONObject {
+	return OptJSONObject{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptJsonObject is optional JsonObject.
-type OptJsonObject struct {
-	Value JsonObject
+// OptJSONObject is optional JSONObject.
+type OptJSONObject struct {
+	Value JSONObject
 	Set   bool
 }
 
-// IsSet returns true if OptJsonObject was set.
-func (o OptJsonObject) IsSet() bool { return o.Set }
+// IsSet returns true if OptJSONObject was set.
+func (o OptJSONObject) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptJsonObject) Reset() {
-	var v JsonObject
+func (o *OptJSONObject) Reset() {
+	var v JSONObject
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptJsonObject) SetTo(v JsonObject) {
+func (o *OptJSONObject) SetTo(v JSONObject) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptJsonObject) Get() (v JsonObject, ok bool) {
+func (o OptJSONObject) Get() (v JSONObject, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -48184,25 +48184,25 @@ func (o OptJsonObject) Get() (v JsonObject, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptJsonObject) Or(d JsonObject) JsonObject {
+func (o OptJSONObject) Or(d JSONObject) JSONObject {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptJsonObjectFromPtr returns new OptJsonObject with value set to *v.
+// NewOptJSONObjectFromPtr returns new OptJSONObject with value set to *v.
 //
 // A nil v is not set.
-func NewOptJsonObjectFromPtr(v *JsonObject) OptJsonObject {
+func NewOptJSONObjectFromPtr(v *JSONObject) OptJSONObject {
 	if v == nil {
-		return OptJsonObject{}
+		return OptJSONObject{}
 	}
-	return NewOptJsonObject(*v)
+	return NewOptJSONObject(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptJsonObject) Ptr() *JsonObject {
+func (o OptJSONObject) Ptr() *JSONObject {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -49055,57 +49055,57 @@ func (o OptNilEmailBlockArray) Ptr() *[]EmailBlock {
 	return &v
 }
 
-// NewOptNilEntityId returns new OptNilEntityId with value set to v.
-func NewOptNilEntityId(v EntityId) OptNilEntityId {
-	return OptNilEntityId{
+// NewOptNilEntityID returns new OptNilEntityID with value set to v.
+func NewOptNilEntityID(v EntityID) OptNilEntityID {
+	return OptNilEntityID{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptNilEntityId is optional nullable EntityId.
-type OptNilEntityId struct {
-	Value EntityId
+// OptNilEntityID is optional nullable EntityID.
+type OptNilEntityID struct {
+	Value EntityID
 	Set   bool
 	Null  bool
 }
 
-// IsSet returns true if OptNilEntityId was set.
-func (o OptNilEntityId) IsSet() bool { return o.Set }
+// IsSet returns true if OptNilEntityID was set.
+func (o OptNilEntityID) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptNilEntityId) Reset() {
-	var v EntityId
+func (o *OptNilEntityID) Reset() {
+	var v EntityID
 	o.Value = v
 	o.Set = false
 	o.Null = false
 }
 
 // SetTo sets value to v.
-func (o *OptNilEntityId) SetTo(v EntityId) {
+func (o *OptNilEntityID) SetTo(v EntityID) {
 	o.Set = true
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o OptNilEntityId) IsNull() bool { return o.Null }
+func (o OptNilEntityID) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *OptNilEntityId) SetToNull() {
+func (o *OptNilEntityID) SetToNull() {
 	o.Set = true
 	o.Null = true
-	var v EntityId
+	var v EntityID
 	o.Value = v
 }
 
 // IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilEntityId) IsEmpty() bool {
+func (o OptNilEntityID) IsEmpty() bool {
 	return !o.Set && !o.Null
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptNilEntityId) Get() (v EntityId, ok bool) {
+func (o OptNilEntityID) Get() (v EntityID, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -49116,29 +49116,29 @@ func (o OptNilEntityId) Get() (v EntityId, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptNilEntityId) Or(d EntityId) EntityId {
+func (o OptNilEntityID) Or(d EntityID) EntityID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptNilEntityIdFromPtr returns new OptNilEntityId with value set to *v.
+// NewOptNilEntityIDFromPtr returns new OptNilEntityID with value set to *v.
 //
 // A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilEntityId for a value omitted from the payload.
-func NewOptNilEntityIdFromPtr(v *EntityId) OptNilEntityId {
+// OptNilEntityID for a value omitted from the payload.
+func NewOptNilEntityIDFromPtr(v *EntityID) OptNilEntityID {
 	if v == nil {
-		return OptNilEntityId{
+		return OptNilEntityID{
 			Set:  true,
 			Null: true,
 		}
 	}
-	return NewOptNilEntityId(*v)
+	return NewOptNilEntityID(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilEntityId) Ptr() *EntityId {
+func (o OptNilEntityID) Ptr() *EntityID {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -50242,29 +50242,29 @@ func (o OptNilTimestamp) Ptr() *Timestamp {
 // Ref: #/components/schemas/OptOutMessage
 type OptOutMessage struct {
 	// The Broadcast whose message the person answered; null when the message was an Automation's.
-	BroadcastId NilEntityId `json:"broadcastId"`
+	BroadcastID NilEntityID `json:"broadcastId"`
 	// The Automation whose message the person answered; null when the message was a Broadcast's.
-	AutomationId NilEntityId `json:"automationId"`
+	AutomationID NilEntityID `json:"automationId"`
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *OptOutMessage) GetBroadcastId() NilEntityId {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *OptOutMessage) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *OptOutMessage) GetAutomationId() NilEntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *OptOutMessage) GetAutomationID() NilEntityID {
+	return s.AutomationID
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *OptOutMessage) SetBroadcastId(val NilEntityId) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *OptOutMessage) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *OptOutMessage) SetAutomationId(val NilEntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *OptOutMessage) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
 }
 
 // How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a
@@ -50511,38 +50511,38 @@ func (o OptPathPreviewStepBranchOutcomes) Ptr() *PathPreviewStepBranchOutcomes {
 	return &v
 }
 
-// NewOptPreviewHttpSamples returns new OptPreviewHttpSamples with value set to v.
-func NewOptPreviewHttpSamples(v PreviewHttpSamples) OptPreviewHttpSamples {
-	return OptPreviewHttpSamples{
+// NewOptPreviewHTTPSamples returns new OptPreviewHTTPSamples with value set to v.
+func NewOptPreviewHTTPSamples(v PreviewHTTPSamples) OptPreviewHTTPSamples {
+	return OptPreviewHTTPSamples{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptPreviewHttpSamples is optional PreviewHttpSamples.
-type OptPreviewHttpSamples struct {
-	Value PreviewHttpSamples
+// OptPreviewHTTPSamples is optional PreviewHTTPSamples.
+type OptPreviewHTTPSamples struct {
+	Value PreviewHTTPSamples
 	Set   bool
 }
 
-// IsSet returns true if OptPreviewHttpSamples was set.
-func (o OptPreviewHttpSamples) IsSet() bool { return o.Set }
+// IsSet returns true if OptPreviewHTTPSamples was set.
+func (o OptPreviewHTTPSamples) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptPreviewHttpSamples) Reset() {
-	var v PreviewHttpSamples
+func (o *OptPreviewHTTPSamples) Reset() {
+	var v PreviewHTTPSamples
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptPreviewHttpSamples) SetTo(v PreviewHttpSamples) {
+func (o *OptPreviewHTTPSamples) SetTo(v PreviewHTTPSamples) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptPreviewHttpSamples) Get() (v PreviewHttpSamples, ok bool) {
+func (o OptPreviewHTTPSamples) Get() (v PreviewHTTPSamples, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -50550,25 +50550,25 @@ func (o OptPreviewHttpSamples) Get() (v PreviewHttpSamples, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptPreviewHttpSamples) Or(d PreviewHttpSamples) PreviewHttpSamples {
+func (o OptPreviewHTTPSamples) Or(d PreviewHTTPSamples) PreviewHTTPSamples {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptPreviewHttpSamplesFromPtr returns new OptPreviewHttpSamples with value set to *v.
+// NewOptPreviewHTTPSamplesFromPtr returns new OptPreviewHTTPSamples with value set to *v.
 //
 // A nil v is not set.
-func NewOptPreviewHttpSamplesFromPtr(v *PreviewHttpSamples) OptPreviewHttpSamples {
+func NewOptPreviewHTTPSamplesFromPtr(v *PreviewHTTPSamples) OptPreviewHTTPSamples {
 	if v == nil {
-		return OptPreviewHttpSamples{}
+		return OptPreviewHTTPSamples{}
 	}
-	return NewOptPreviewHttpSamples(*v)
+	return NewOptPreviewHTTPSamples(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptPreviewHttpSamples) Ptr() *PreviewHttpSamples {
+func (o OptPreviewHTTPSamples) Ptr() *PreviewHTTPSamples {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -51024,6 +51024,71 @@ func NewOptRuleConditionInputFromPtr(v *RuleConditionInput) OptRuleConditionInpu
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptRuleConditionInput) Ptr() *RuleConditionInput {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSMSBroadcastContentInput returns new OptSMSBroadcastContentInput with value set to v.
+func NewOptSMSBroadcastContentInput(v SMSBroadcastContentInput) OptSMSBroadcastContentInput {
+	return OptSMSBroadcastContentInput{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSMSBroadcastContentInput is optional SMSBroadcastContentInput.
+type OptSMSBroadcastContentInput struct {
+	Value SMSBroadcastContentInput
+	Set   bool
+}
+
+// IsSet returns true if OptSMSBroadcastContentInput was set.
+func (o OptSMSBroadcastContentInput) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSMSBroadcastContentInput) Reset() {
+	var v SMSBroadcastContentInput
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSMSBroadcastContentInput) SetTo(v SMSBroadcastContentInput) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSMSBroadcastContentInput) Get() (v SMSBroadcastContentInput, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSMSBroadcastContentInput) Or(d SMSBroadcastContentInput) SMSBroadcastContentInput {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSMSBroadcastContentInputFromPtr returns new OptSMSBroadcastContentInput with value set to *v.
+//
+// A nil v is not set.
+func NewOptSMSBroadcastContentInputFromPtr(v *SMSBroadcastContentInput) OptSMSBroadcastContentInput {
+	if v == nil {
+		return OptSMSBroadcastContentInput{}
+	}
+	return NewOptSMSBroadcastContentInput(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSMSBroadcastContentInput) Ptr() *SMSBroadcastContentInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -53761,71 +53826,6 @@ func (o OptSkippedReason) Ptr() *SkippedReason {
 	return &v
 }
 
-// NewOptSmsBroadcastContentInput returns new OptSmsBroadcastContentInput with value set to v.
-func NewOptSmsBroadcastContentInput(v SmsBroadcastContentInput) OptSmsBroadcastContentInput {
-	return OptSmsBroadcastContentInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSmsBroadcastContentInput is optional SmsBroadcastContentInput.
-type OptSmsBroadcastContentInput struct {
-	Value SmsBroadcastContentInput
-	Set   bool
-}
-
-// IsSet returns true if OptSmsBroadcastContentInput was set.
-func (o OptSmsBroadcastContentInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSmsBroadcastContentInput) Reset() {
-	var v SmsBroadcastContentInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSmsBroadcastContentInput) SetTo(v SmsBroadcastContentInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSmsBroadcastContentInput) Get() (v SmsBroadcastContentInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSmsBroadcastContentInput) Or(d SmsBroadcastContentInput) SmsBroadcastContentInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSmsBroadcastContentInputFromPtr returns new OptSmsBroadcastContentInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptSmsBroadcastContentInputFromPtr(v *SmsBroadcastContentInput) OptSmsBroadcastContentInput {
-	if v == nil {
-		return OptSmsBroadcastContentInput{}
-	}
-	return NewOptSmsBroadcastContentInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSmsBroadcastContentInput) Ptr() *SmsBroadcastContentInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSortDirection returns new OptSortDirection with value set to v.
 func NewOptSortDirection(v SortDirection) OptSortDirection {
 	return OptSortDirection{
@@ -53891,38 +53891,38 @@ func (o OptSortDirection) Ptr() *SortDirection {
 	return &v
 }
 
-// NewOptStepId returns new OptStepId with value set to v.
-func NewOptStepId(v StepId) OptStepId {
-	return OptStepId{
+// NewOptStepID returns new OptStepID with value set to v.
+func NewOptStepID(v StepID) OptStepID {
+	return OptStepID{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptStepId is optional StepId.
-type OptStepId struct {
-	Value StepId
+// OptStepID is optional StepID.
+type OptStepID struct {
+	Value StepID
 	Set   bool
 }
 
-// IsSet returns true if OptStepId was set.
-func (o OptStepId) IsSet() bool { return o.Set }
+// IsSet returns true if OptStepID was set.
+func (o OptStepID) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptStepId) Reset() {
-	var v StepId
+func (o *OptStepID) Reset() {
+	var v StepID
 	o.Value = v
 	o.Set = false
 }
 
 // SetTo sets value to v.
-func (o *OptStepId) SetTo(v StepId) {
+func (o *OptStepID) SetTo(v StepID) {
 	o.Set = true
 	o.Value = v
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptStepId) Get() (v StepId, ok bool) {
+func (o OptStepID) Get() (v StepID, ok bool) {
 	if !o.Set {
 		return v, false
 	}
@@ -53930,25 +53930,25 @@ func (o OptStepId) Get() (v StepId, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptStepId) Or(d StepId) StepId {
+func (o OptStepID) Or(d StepID) StepID {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptStepIdFromPtr returns new OptStepId with value set to *v.
+// NewOptStepIDFromPtr returns new OptStepID with value set to *v.
 //
 // A nil v is not set.
-func NewOptStepIdFromPtr(v *StepId) OptStepId {
+func NewOptStepIDFromPtr(v *StepID) OptStepID {
 	if v == nil {
-		return OptStepId{}
+		return OptStepID{}
 	}
-	return NewOptStepId(*v)
+	return NewOptStepID(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptStepId) Ptr() *StepId {
+func (o OptStepID) Ptr() *StepID {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -56487,19 +56487,19 @@ func (s *PathComparison) SetDirection(val OptComparisonDirection) {
 // Choices for walking an Automation version for a Contact.
 // Ref: #/components/schemas/PathPreviewInput
 type PathPreviewInput struct {
-	ContactId EntityId           `json:"contactId"`
+	ContactID EntityID           `json:"contactId"`
 	Version   PathPreviewVersion `json:"version"`
 	// Assumed outcomes by Wait for event Step ID. Unspecified waits time out.
 	WaitOutcomes OptPreviewWaitOutcomes `json:"waitOutcomes"`
 	// Sample 2xx JSON bodies by HTTP Step name.
-	HttpSamples OptPreviewHttpSamples `json:"httpSamples"`
+	HTTPSamples OptPreviewHTTPSamples `json:"httpSamples"`
 	// Sample Trigger Event properties, including the Enrollment key when configured.
-	EventProperties OptJsonObject `json:"eventProperties"`
+	EventProperties OptJSONObject `json:"eventProperties"`
 }
 
-// GetContactId returns the value of ContactId.
-func (s *PathPreviewInput) GetContactId() EntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *PathPreviewInput) GetContactID() EntityID {
+	return s.ContactID
 }
 
 // GetVersion returns the value of Version.
@@ -56512,19 +56512,19 @@ func (s *PathPreviewInput) GetWaitOutcomes() OptPreviewWaitOutcomes {
 	return s.WaitOutcomes
 }
 
-// GetHttpSamples returns the value of HttpSamples.
-func (s *PathPreviewInput) GetHttpSamples() OptPreviewHttpSamples {
-	return s.HttpSamples
+// GetHTTPSamples returns the value of HTTPSamples.
+func (s *PathPreviewInput) GetHTTPSamples() OptPreviewHTTPSamples {
+	return s.HTTPSamples
 }
 
 // GetEventProperties returns the value of EventProperties.
-func (s *PathPreviewInput) GetEventProperties() OptJsonObject {
+func (s *PathPreviewInput) GetEventProperties() OptJSONObject {
 	return s.EventProperties
 }
 
-// SetContactId sets the value of ContactId.
-func (s *PathPreviewInput) SetContactId(val EntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *PathPreviewInput) SetContactID(val EntityID) {
+	s.ContactID = val
 }
 
 // SetVersion sets the value of Version.
@@ -56537,13 +56537,13 @@ func (s *PathPreviewInput) SetWaitOutcomes(val OptPreviewWaitOutcomes) {
 	s.WaitOutcomes = val
 }
 
-// SetHttpSamples sets the value of HttpSamples.
-func (s *PathPreviewInput) SetHttpSamples(val OptPreviewHttpSamples) {
-	s.HttpSamples = val
+// SetHTTPSamples sets the value of HTTPSamples.
+func (s *PathPreviewInput) SetHTTPSamples(val OptPreviewHTTPSamples) {
+	s.HTTPSamples = val
 }
 
 // SetEventProperties sets the value of EventProperties.
-func (s *PathPreviewInput) SetEventProperties(val OptJsonObject) {
+func (s *PathPreviewInput) SetEventProperties(val OptJSONObject) {
 	s.EventProperties = val
 }
 
@@ -56600,7 +56600,7 @@ type PathPreviewSend struct {
 	Subject       OptString              `json:"subject"`
 	Text          OptString              `json:"text"`
 	HTML          OptString              `json:"html"`
-	ImageUrl      OptString              `json:"imageUrl"`
+	ImageURL      OptString              `json:"imageUrl"`
 	Buttons       []PreviewMessageButton `json:"buttons"`
 }
 
@@ -56649,9 +56649,9 @@ func (s *PathPreviewSend) GetHTML() OptString {
 	return s.HTML
 }
 
-// GetImageUrl returns the value of ImageUrl.
-func (s *PathPreviewSend) GetImageUrl() OptString {
-	return s.ImageUrl
+// GetImageURL returns the value of ImageURL.
+func (s *PathPreviewSend) GetImageURL() OptString {
+	return s.ImageURL
 }
 
 // GetButtons returns the value of Buttons.
@@ -56704,9 +56704,9 @@ func (s *PathPreviewSend) SetHTML(val OptString) {
 	s.HTML = val
 }
 
-// SetImageUrl sets the value of ImageUrl.
-func (s *PathPreviewSend) SetImageUrl(val OptString) {
-	s.ImageUrl = val
+// SetImageURL sets the value of ImageURL.
+func (s *PathPreviewSend) SetImageURL(val OptString) {
+	s.ImageURL = val
 }
 
 // SetButtons sets the value of Buttons.
@@ -56717,28 +56717,28 @@ func (s *PathPreviewSend) SetButtons(val []PreviewMessageButton) {
 // One Step on the previewed path.
 // Ref: #/components/schemas/PathPreviewStep
 type PathPreviewStep struct {
-	StepId             StepId                           `json:"stepId"`
+	StepID             StepID                           `json:"stepId"`
 	Kind               AutomationStepKind               `json:"kind"`
 	ReachedAt          Timestamp                        `json:"reachedAt"`
 	DueAt              OptTimestamp                     `json:"dueAt"`
 	WentOn             OptWaitUntilWentOn               `json:"wentOn"`
-	PathId             OptStepId                        `json:"pathId"`
+	PathID             OptStepID                        `json:"pathId"`
 	BranchOutcomes     OptPathPreviewStepBranchOutcomes `json:"branchOutcomes"`
-	HttpHost           OptString                        `json:"httpHost"`
+	HTTPHost           OptString                        `json:"httpHost"`
 	Send               OptPathPreviewSend               `json:"send"`
-	TargetAutomationId OptEntityId                      `json:"targetAutomationId"`
+	TargetAutomationID OptEntityID                      `json:"targetAutomationId"`
 	EntryVerdict       OptEntryVerdict                  `json:"entryVerdict"`
 	Field              OptString                        `json:"field"`
 	// Why an Enroll, Set field or Notify step would be skipped.
 	EffectReason OptStepSkipReason `json:"effectReason"`
-	FieldValue   OptJsonObject     `json:"fieldValue"`
-	RecipientIds []EntityId        `json:"recipientIds"`
+	FieldValue   OptJSONObject     `json:"fieldValue"`
+	RecipientIds []EntityID        `json:"recipientIds"`
 	Notification OptString         `json:"notification"`
 }
 
-// GetStepId returns the value of StepId.
-func (s *PathPreviewStep) GetStepId() StepId {
-	return s.StepId
+// GetStepID returns the value of StepID.
+func (s *PathPreviewStep) GetStepID() StepID {
+	return s.StepID
 }
 
 // GetKind returns the value of Kind.
@@ -56761,9 +56761,9 @@ func (s *PathPreviewStep) GetWentOn() OptWaitUntilWentOn {
 	return s.WentOn
 }
 
-// GetPathId returns the value of PathId.
-func (s *PathPreviewStep) GetPathId() OptStepId {
-	return s.PathId
+// GetPathID returns the value of PathID.
+func (s *PathPreviewStep) GetPathID() OptStepID {
+	return s.PathID
 }
 
 // GetBranchOutcomes returns the value of BranchOutcomes.
@@ -56771,9 +56771,9 @@ func (s *PathPreviewStep) GetBranchOutcomes() OptPathPreviewStepBranchOutcomes {
 	return s.BranchOutcomes
 }
 
-// GetHttpHost returns the value of HttpHost.
-func (s *PathPreviewStep) GetHttpHost() OptString {
-	return s.HttpHost
+// GetHTTPHost returns the value of HTTPHost.
+func (s *PathPreviewStep) GetHTTPHost() OptString {
+	return s.HTTPHost
 }
 
 // GetSend returns the value of Send.
@@ -56781,9 +56781,9 @@ func (s *PathPreviewStep) GetSend() OptPathPreviewSend {
 	return s.Send
 }
 
-// GetTargetAutomationId returns the value of TargetAutomationId.
-func (s *PathPreviewStep) GetTargetAutomationId() OptEntityId {
-	return s.TargetAutomationId
+// GetTargetAutomationID returns the value of TargetAutomationID.
+func (s *PathPreviewStep) GetTargetAutomationID() OptEntityID {
+	return s.TargetAutomationID
 }
 
 // GetEntryVerdict returns the value of EntryVerdict.
@@ -56802,12 +56802,12 @@ func (s *PathPreviewStep) GetEffectReason() OptStepSkipReason {
 }
 
 // GetFieldValue returns the value of FieldValue.
-func (s *PathPreviewStep) GetFieldValue() OptJsonObject {
+func (s *PathPreviewStep) GetFieldValue() OptJSONObject {
 	return s.FieldValue
 }
 
 // GetRecipientIds returns the value of RecipientIds.
-func (s *PathPreviewStep) GetRecipientIds() []EntityId {
+func (s *PathPreviewStep) GetRecipientIds() []EntityID {
 	return s.RecipientIds
 }
 
@@ -56816,9 +56816,9 @@ func (s *PathPreviewStep) GetNotification() OptString {
 	return s.Notification
 }
 
-// SetStepId sets the value of StepId.
-func (s *PathPreviewStep) SetStepId(val StepId) {
-	s.StepId = val
+// SetStepID sets the value of StepID.
+func (s *PathPreviewStep) SetStepID(val StepID) {
+	s.StepID = val
 }
 
 // SetKind sets the value of Kind.
@@ -56841,9 +56841,9 @@ func (s *PathPreviewStep) SetWentOn(val OptWaitUntilWentOn) {
 	s.WentOn = val
 }
 
-// SetPathId sets the value of PathId.
-func (s *PathPreviewStep) SetPathId(val OptStepId) {
-	s.PathId = val
+// SetPathID sets the value of PathID.
+func (s *PathPreviewStep) SetPathID(val OptStepID) {
+	s.PathID = val
 }
 
 // SetBranchOutcomes sets the value of BranchOutcomes.
@@ -56851,9 +56851,9 @@ func (s *PathPreviewStep) SetBranchOutcomes(val OptPathPreviewStepBranchOutcomes
 	s.BranchOutcomes = val
 }
 
-// SetHttpHost sets the value of HttpHost.
-func (s *PathPreviewStep) SetHttpHost(val OptString) {
-	s.HttpHost = val
+// SetHTTPHost sets the value of HTTPHost.
+func (s *PathPreviewStep) SetHTTPHost(val OptString) {
+	s.HTTPHost = val
 }
 
 // SetSend sets the value of Send.
@@ -56861,9 +56861,9 @@ func (s *PathPreviewStep) SetSend(val OptPathPreviewSend) {
 	s.Send = val
 }
 
-// SetTargetAutomationId sets the value of TargetAutomationId.
-func (s *PathPreviewStep) SetTargetAutomationId(val OptEntityId) {
-	s.TargetAutomationId = val
+// SetTargetAutomationID sets the value of TargetAutomationID.
+func (s *PathPreviewStep) SetTargetAutomationID(val OptEntityID) {
+	s.TargetAutomationID = val
 }
 
 // SetEntryVerdict sets the value of EntryVerdict.
@@ -56882,12 +56882,12 @@ func (s *PathPreviewStep) SetEffectReason(val OptStepSkipReason) {
 }
 
 // SetFieldValue sets the value of FieldValue.
-func (s *PathPreviewStep) SetFieldValue(val OptJsonObject) {
+func (s *PathPreviewStep) SetFieldValue(val OptJSONObject) {
 	s.FieldValue = val
 }
 
 // SetRecipientIds sets the value of RecipientIds.
-func (s *PathPreviewStep) SetRecipientIds(val []EntityId) {
+func (s *PathPreviewStep) SetRecipientIds(val []EntityID) {
 	s.RecipientIds = val
 }
 
@@ -56988,12 +56988,12 @@ type PathStepInputSum struct {
 	Type                  PathStepInputSumType
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
-	SmsStepInput          SmsStepInput
+	SMSStepInput          SMSStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
 	RemoveTagStepInput    RemoveTagStepInput
-	HttpStepInput         HttpStepInput
+	HTTPStepInput         HTTPStepInput
 	EndStepInput          EndStepInput
 	BranchStepInput       BranchStepInput
 	SplitStepInput        SplitStepInput
@@ -57011,12 +57011,12 @@ type PathStepInputSumType string
 const (
 	EmailStepInputPathStepInputSum        PathStepInputSumType = "email"
 	TelegramStepInputPathStepInputSum     PathStepInputSumType = "telegram"
-	SmsStepInputPathStepInputSum          PathStepInputSumType = "sms"
+	SMSStepInputPathStepInputSum          PathStepInputSumType = "sms"
 	WaitStepInputPathStepInputSum         PathStepInputSumType = "wait"
 	WaitUntilStepInputPathStepInputSum    PathStepInputSumType = "wait_until"
 	ApplyTagStepInputPathStepInputSum     PathStepInputSumType = "apply_tag"
 	RemoveTagStepInputPathStepInputSum    PathStepInputSumType = "remove_tag"
-	HttpStepInputPathStepInputSum         PathStepInputSumType = "http"
+	HTTPStepInputPathStepInputSum         PathStepInputSumType = "http"
 	EndStepInputPathStepInputSum          PathStepInputSumType = "end"
 	BranchStepInputPathStepInputSum       PathStepInputSumType = "branch"
 	SplitStepInputPathStepInputSum        PathStepInputSumType = "split"
@@ -57035,8 +57035,8 @@ func (s PathStepInputSum) IsTelegramStepInput() bool {
 	return s.Type == TelegramStepInputPathStepInputSum
 }
 
-// IsSmsStepInput reports whether PathStepInputSum is SmsStepInput.
-func (s PathStepInputSum) IsSmsStepInput() bool { return s.Type == SmsStepInputPathStepInputSum }
+// IsSMSStepInput reports whether PathStepInputSum is SMSStepInput.
+func (s PathStepInputSum) IsSMSStepInput() bool { return s.Type == SMSStepInputPathStepInputSum }
 
 // IsWaitStepInput reports whether PathStepInputSum is WaitStepInput.
 func (s PathStepInputSum) IsWaitStepInput() bool { return s.Type == WaitStepInputPathStepInputSum }
@@ -57056,8 +57056,8 @@ func (s PathStepInputSum) IsRemoveTagStepInput() bool {
 	return s.Type == RemoveTagStepInputPathStepInputSum
 }
 
-// IsHttpStepInput reports whether PathStepInputSum is HttpStepInput.
-func (s PathStepInputSum) IsHttpStepInput() bool { return s.Type == HttpStepInputPathStepInputSum }
+// IsHTTPStepInput reports whether PathStepInputSum is HTTPStepInput.
+func (s PathStepInputSum) IsHTTPStepInput() bool { return s.Type == HTTPStepInputPathStepInputSum }
 
 // IsEndStepInput reports whether PathStepInputSum is EndStepInput.
 func (s PathStepInputSum) IsEndStepInput() bool { return s.Type == EndStepInputPathStepInputSum }
@@ -57131,24 +57131,24 @@ func NewTelegramStepInputPathStepInputSum(v TelegramStepInput) PathStepInputSum 
 	return s
 }
 
-// SetSmsStepInput sets PathStepInputSum to SmsStepInput.
-func (s *PathStepInputSum) SetSmsStepInput(v SmsStepInput) {
-	s.Type = SmsStepInputPathStepInputSum
-	s.SmsStepInput = v
+// SetSMSStepInput sets PathStepInputSum to SMSStepInput.
+func (s *PathStepInputSum) SetSMSStepInput(v SMSStepInput) {
+	s.Type = SMSStepInputPathStepInputSum
+	s.SMSStepInput = v
 }
 
-// GetSmsStepInput returns SmsStepInput and true boolean if PathStepInputSum is SmsStepInput.
-func (s PathStepInputSum) GetSmsStepInput() (v SmsStepInput, ok bool) {
-	if !s.IsSmsStepInput() {
+// GetSMSStepInput returns SMSStepInput and true boolean if PathStepInputSum is SMSStepInput.
+func (s PathStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
+	if !s.IsSMSStepInput() {
 		return v, false
 	}
-	return s.SmsStepInput, true
+	return s.SMSStepInput, true
 }
 
-// NewSmsStepInputPathStepInputSum returns new PathStepInputSum from SmsStepInput.
-func NewSmsStepInputPathStepInputSum(v SmsStepInput) PathStepInputSum {
+// NewSMSStepInputPathStepInputSum returns new PathStepInputSum from SMSStepInput.
+func NewSMSStepInputPathStepInputSum(v SMSStepInput) PathStepInputSum {
 	var s PathStepInputSum
-	s.SetSmsStepInput(v)
+	s.SetSMSStepInput(v)
 	return s
 }
 
@@ -57236,24 +57236,24 @@ func NewRemoveTagStepInputPathStepInputSum(v RemoveTagStepInput) PathStepInputSu
 	return s
 }
 
-// SetHttpStepInput sets PathStepInputSum to HttpStepInput.
-func (s *PathStepInputSum) SetHttpStepInput(v HttpStepInput) {
-	s.Type = HttpStepInputPathStepInputSum
-	s.HttpStepInput = v
+// SetHTTPStepInput sets PathStepInputSum to HTTPStepInput.
+func (s *PathStepInputSum) SetHTTPStepInput(v HTTPStepInput) {
+	s.Type = HTTPStepInputPathStepInputSum
+	s.HTTPStepInput = v
 }
 
-// GetHttpStepInput returns HttpStepInput and true boolean if PathStepInputSum is HttpStepInput.
-func (s PathStepInputSum) GetHttpStepInput() (v HttpStepInput, ok bool) {
-	if !s.IsHttpStepInput() {
+// GetHTTPStepInput returns HTTPStepInput and true boolean if PathStepInputSum is HTTPStepInput.
+func (s PathStepInputSum) GetHTTPStepInput() (v HTTPStepInput, ok bool) {
+	if !s.IsHTTPStepInput() {
 		return v, false
 	}
-	return s.HttpStepInput, true
+	return s.HTTPStepInput, true
 }
 
-// NewHttpStepInputPathStepInputSum returns new PathStepInputSum from HttpStepInput.
-func NewHttpStepInputPathStepInputSum(v HttpStepInput) PathStepInputSum {
+// NewHTTPStepInputPathStepInputSum returns new PathStepInputSum from HTTPStepInput.
+func NewHTTPStepInputPathStepInputSum(v HTTPStepInput) PathStepInputSum {
 	var s PathStepInputSum
-	s.SetHttpStepInput(v)
+	s.SetHTTPStepInput(v)
 	return s
 }
 
@@ -57431,12 +57431,12 @@ type PathStepSum struct {
 	Type             PathStepSumType
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
-	SmsStep          SmsStep
+	SMSStep          SMSStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
 	RemoveTagStep    RemoveTagStep
-	HttpStep         HttpStep
+	HTTPStep         HTTPStep
 	EndStep          EndStep
 	BranchStep       BranchStep
 	SplitStep        SplitStep
@@ -57454,12 +57454,12 @@ type PathStepSumType string
 const (
 	EmailStepPathStepSum        PathStepSumType = "email"
 	TelegramStepPathStepSum     PathStepSumType = "telegram"
-	SmsStepPathStepSum          PathStepSumType = "sms"
+	SMSStepPathStepSum          PathStepSumType = "sms"
 	WaitStepPathStepSum         PathStepSumType = "wait"
 	WaitUntilStepPathStepSum    PathStepSumType = "wait_until"
 	ApplyTagStepPathStepSum     PathStepSumType = "apply_tag"
 	RemoveTagStepPathStepSum    PathStepSumType = "remove_tag"
-	HttpStepPathStepSum         PathStepSumType = "http"
+	HTTPStepPathStepSum         PathStepSumType = "http"
 	EndStepPathStepSum          PathStepSumType = "end"
 	BranchStepPathStepSum       PathStepSumType = "branch"
 	SplitStepPathStepSum        PathStepSumType = "split"
@@ -57476,8 +57476,8 @@ func (s PathStepSum) IsEmailStep() bool { return s.Type == EmailStepPathStepSum 
 // IsTelegramStep reports whether PathStepSum is TelegramStep.
 func (s PathStepSum) IsTelegramStep() bool { return s.Type == TelegramStepPathStepSum }
 
-// IsSmsStep reports whether PathStepSum is SmsStep.
-func (s PathStepSum) IsSmsStep() bool { return s.Type == SmsStepPathStepSum }
+// IsSMSStep reports whether PathStepSum is SMSStep.
+func (s PathStepSum) IsSMSStep() bool { return s.Type == SMSStepPathStepSum }
 
 // IsWaitStep reports whether PathStepSum is WaitStep.
 func (s PathStepSum) IsWaitStep() bool { return s.Type == WaitStepPathStepSum }
@@ -57491,8 +57491,8 @@ func (s PathStepSum) IsApplyTagStep() bool { return s.Type == ApplyTagStepPathSt
 // IsRemoveTagStep reports whether PathStepSum is RemoveTagStep.
 func (s PathStepSum) IsRemoveTagStep() bool { return s.Type == RemoveTagStepPathStepSum }
 
-// IsHttpStep reports whether PathStepSum is HttpStep.
-func (s PathStepSum) IsHttpStep() bool { return s.Type == HttpStepPathStepSum }
+// IsHTTPStep reports whether PathStepSum is HTTPStep.
+func (s PathStepSum) IsHTTPStep() bool { return s.Type == HTTPStepPathStepSum }
 
 // IsEndStep reports whether PathStepSum is EndStep.
 func (s PathStepSum) IsEndStep() bool { return s.Type == EndStepPathStepSum }
@@ -57560,24 +57560,24 @@ func NewTelegramStepPathStepSum(v TelegramStep) PathStepSum {
 	return s
 }
 
-// SetSmsStep sets PathStepSum to SmsStep.
-func (s *PathStepSum) SetSmsStep(v SmsStep) {
-	s.Type = SmsStepPathStepSum
-	s.SmsStep = v
+// SetSMSStep sets PathStepSum to SMSStep.
+func (s *PathStepSum) SetSMSStep(v SMSStep) {
+	s.Type = SMSStepPathStepSum
+	s.SMSStep = v
 }
 
-// GetSmsStep returns SmsStep and true boolean if PathStepSum is SmsStep.
-func (s PathStepSum) GetSmsStep() (v SmsStep, ok bool) {
-	if !s.IsSmsStep() {
+// GetSMSStep returns SMSStep and true boolean if PathStepSum is SMSStep.
+func (s PathStepSum) GetSMSStep() (v SMSStep, ok bool) {
+	if !s.IsSMSStep() {
 		return v, false
 	}
-	return s.SmsStep, true
+	return s.SMSStep, true
 }
 
-// NewSmsStepPathStepSum returns new PathStepSum from SmsStep.
-func NewSmsStepPathStepSum(v SmsStep) PathStepSum {
+// NewSMSStepPathStepSum returns new PathStepSum from SMSStep.
+func NewSMSStepPathStepSum(v SMSStep) PathStepSum {
 	var s PathStepSum
-	s.SetSmsStep(v)
+	s.SetSMSStep(v)
 	return s
 }
 
@@ -57665,24 +57665,24 @@ func NewRemoveTagStepPathStepSum(v RemoveTagStep) PathStepSum {
 	return s
 }
 
-// SetHttpStep sets PathStepSum to HttpStep.
-func (s *PathStepSum) SetHttpStep(v HttpStep) {
-	s.Type = HttpStepPathStepSum
-	s.HttpStep = v
+// SetHTTPStep sets PathStepSum to HTTPStep.
+func (s *PathStepSum) SetHTTPStep(v HTTPStep) {
+	s.Type = HTTPStepPathStepSum
+	s.HTTPStep = v
 }
 
-// GetHttpStep returns HttpStep and true boolean if PathStepSum is HttpStep.
-func (s PathStepSum) GetHttpStep() (v HttpStep, ok bool) {
-	if !s.IsHttpStep() {
+// GetHTTPStep returns HTTPStep and true boolean if PathStepSum is HTTPStep.
+func (s PathStepSum) GetHTTPStep() (v HTTPStep, ok bool) {
+	if !s.IsHTTPStep() {
 		return v, false
 	}
-	return s.HttpStep, true
+	return s.HTTPStep, true
 }
 
-// NewHttpStepPathStepSum returns new PathStepSum from HttpStep.
-func NewHttpStepPathStepSum(v HttpStep) PathStepSum {
+// NewHTTPStepPathStepSum returns new PathStepSum from HTTPStep.
+func NewHTTPStepPathStepSum(v HTTPStep) PathStepSum {
 	var s PathStepSum
-	s.SetHttpStep(v)
+	s.SetHTTPStep(v)
 	return s
 }
 
@@ -58834,12 +58834,12 @@ func (s *PresenceTestKind) UnmarshalText(data []byte) error {
 }
 
 // Ref: #/components/schemas/PreviewHttpSamples
-type PreviewHttpSamples map[string]JsonObject
+type PreviewHTTPSamples map[string]JSONObject
 
-func (s *PreviewHttpSamples) init() PreviewHttpSamples {
+func (s *PreviewHTTPSamples) init() PreviewHTTPSamples {
 	m := *s
 	if m == nil {
-		m = map[string]JsonObject{}
+		m = map[string]JSONObject{}
 		*s = m
 	}
 	return m
@@ -58923,14 +58923,14 @@ func (s *PreviewSendVerdict) UnmarshalText(data []byte) error {
 // The access of an account that is not saved yet, and what to look up with it.
 // Ref: #/components/schemas/PreviewSenderOptionsInput
 type PreviewSenderOptionsInput struct {
-	ProviderId    string                 `json:"providerId"`
+	ProviderID    string                 `json:"providerId"`
 	Authorization ConnectionSettings     `json:"authorization"`
 	Lookup        ConnectionOptionsInput `json:"lookup"`
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *PreviewSenderOptionsInput) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *PreviewSenderOptionsInput) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetAuthorization returns the value of Authorization.
@@ -58943,9 +58943,9 @@ func (s *PreviewSenderOptionsInput) GetLookup() ConnectionOptionsInput {
 	return s.Lookup
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *PreviewSenderOptionsInput) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *PreviewSenderOptionsInput) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetAuthorization sets the value of Authorization.
@@ -59349,7 +59349,7 @@ type ProblemDebug struct {
 	// The goroutine stack of a panic; absent for an error a handler returned.
 	Stack OptString `json:"stack"`
 	// The request id the server log carries for this request.
-	RequestId OptString `json:"requestId"`
+	RequestID OptString `json:"requestId"`
 	// The HTTP method of the failed request.
 	Method string `json:"method"`
 	// The path of the failed request.
@@ -59366,9 +59366,9 @@ func (s *ProblemDebug) GetStack() OptString {
 	return s.Stack
 }
 
-// GetRequestId returns the value of RequestId.
-func (s *ProblemDebug) GetRequestId() OptString {
-	return s.RequestId
+// GetRequestID returns the value of RequestID.
+func (s *ProblemDebug) GetRequestID() OptString {
+	return s.RequestID
 }
 
 // GetMethod returns the value of Method.
@@ -59391,9 +59391,9 @@ func (s *ProblemDebug) SetStack(val OptString) {
 	s.Stack = val
 }
 
-// SetRequestId sets the value of RequestId.
-func (s *ProblemDebug) SetRequestId(val OptString) {
-	s.RequestId = val
+// SetRequestID sets the value of RequestID.
+func (s *ProblemDebug) SetRequestID(val OptString) {
+	s.RequestID = val
 }
 
 // SetMethod sets the value of Method.
@@ -59863,12 +59863,12 @@ const (
 	ProviderCapabilityEventSource       ProviderCapability = "eventSource"
 	ProviderCapabilityCommerceSync      ProviderCapability = "commerceSync"
 	ProviderCapabilityBusinessEvents    ProviderCapability = "businessEvents"
-	ProviderCapabilitySmsSend           ProviderCapability = "smsSend"
+	ProviderCapabilitySMSSend           ProviderCapability = "smsSend"
 	ProviderCapabilityDeliveryCallbacks ProviderCapability = "deliveryCallbacks"
-	ProviderCapabilitySmsCallbackSetup  ProviderCapability = "smsCallbackSetup"
+	ProviderCapabilitySMSCallbackSetup  ProviderCapability = "smsCallbackSetup"
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
-	ProviderCapabilityHttpApiGuide      ProviderCapability = "httpApiGuide"
+	ProviderCapabilityHTTPAPIGuide      ProviderCapability = "httpApiGuide"
 )
 
 // AllValues returns all ProviderCapability values.
@@ -59877,12 +59877,12 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilityEventSource,
 		ProviderCapabilityCommerceSync,
 		ProviderCapabilityBusinessEvents,
-		ProviderCapabilitySmsSend,
+		ProviderCapabilitySMSSend,
 		ProviderCapabilityDeliveryCallbacks,
-		ProviderCapabilitySmsCallbackSetup,
+		ProviderCapabilitySMSCallbackSetup,
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
-		ProviderCapabilityHttpApiGuide,
+		ProviderCapabilityHTTPAPIGuide,
 	}
 }
 
@@ -59895,17 +59895,17 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProviderCapabilityBusinessEvents:
 		return []byte(s), nil
-	case ProviderCapabilitySmsSend:
+	case ProviderCapabilitySMSSend:
 		return []byte(s), nil
 	case ProviderCapabilityDeliveryCallbacks:
 		return []byte(s), nil
-	case ProviderCapabilitySmsCallbackSetup:
+	case ProviderCapabilitySMSCallbackSetup:
 		return []byte(s), nil
 	case ProviderCapabilityTelegramBot:
 		return []byte(s), nil
 	case ProviderCapabilityEmailSend:
 		return []byte(s), nil
-	case ProviderCapabilityHttpApiGuide:
+	case ProviderCapabilityHTTPAPIGuide:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -59924,14 +59924,14 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 	case ProviderCapabilityBusinessEvents:
 		*s = ProviderCapabilityBusinessEvents
 		return nil
-	case ProviderCapabilitySmsSend:
-		*s = ProviderCapabilitySmsSend
+	case ProviderCapabilitySMSSend:
+		*s = ProviderCapabilitySMSSend
 		return nil
 	case ProviderCapabilityDeliveryCallbacks:
 		*s = ProviderCapabilityDeliveryCallbacks
 		return nil
-	case ProviderCapabilitySmsCallbackSetup:
-		*s = ProviderCapabilitySmsCallbackSetup
+	case ProviderCapabilitySMSCallbackSetup:
+		*s = ProviderCapabilitySMSCallbackSetup
 		return nil
 	case ProviderCapabilityTelegramBot:
 		*s = ProviderCapabilityTelegramBot
@@ -59939,8 +59939,8 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
 		return nil
-	case ProviderCapabilityHttpApiGuide:
-		*s = ProviderCapabilityHttpApiGuide
+	case ProviderCapabilityHTTPAPIGuide:
+		*s = ProviderCapabilityHTTPAPIGuide
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -60392,7 +60392,7 @@ type ProviderSetup string
 
 const (
 	ProviderSetupOAuth                 ProviderSetup = "oauth"
-	ProviderSetupOauthNotConfigured    ProviderSetup = "oauthNotConfigured"
+	ProviderSetupOAuthNotConfigured    ProviderSetup = "oauthNotConfigured"
 	ProviderSetupAccountSchema         ProviderSetup = "accountSchema"
 	ProviderSetupEventSource           ProviderSetup = "eventSource"
 	ProviderSetupGuideOnly             ProviderSetup = "guideOnly"
@@ -60411,7 +60411,7 @@ const (
 func (ProviderSetup) AllValues() []ProviderSetup {
 	return []ProviderSetup{
 		ProviderSetupOAuth,
-		ProviderSetupOauthNotConfigured,
+		ProviderSetupOAuthNotConfigured,
 		ProviderSetupAccountSchema,
 		ProviderSetupEventSource,
 		ProviderSetupGuideOnly,
@@ -60432,7 +60432,7 @@ func (s ProviderSetup) MarshalText() ([]byte, error) {
 	switch s {
 	case ProviderSetupOAuth:
 		return []byte(s), nil
-	case ProviderSetupOauthNotConfigured:
+	case ProviderSetupOAuthNotConfigured:
 		return []byte(s), nil
 	case ProviderSetupAccountSchema:
 		return []byte(s), nil
@@ -60469,8 +60469,8 @@ func (s *ProviderSetup) UnmarshalText(data []byte) error {
 	case ProviderSetupOAuth:
 		*s = ProviderSetupOAuth
 		return nil
-	case ProviderSetupOauthNotConfigured:
-		*s = ProviderSetupOauthNotConfigured
+	case ProviderSetupOAuthNotConfigured:
+		*s = ProviderSetupOAuthNotConfigured
 		return nil
 	case ProviderSetupAccountSchema:
 		*s = ProviderSetupAccountSchema
@@ -60715,7 +60715,7 @@ func (s *RateTriple) SetRate(val NilFloat64) {
 // Ref: #/components/schemas/RecordOptOutStep
 type RecordOptOutStep struct {
 	// The Step's id.
-	ID   StepId               `json:"id"`
+	ID   StepID               `json:"id"`
 	Type RecordOptOutStepType `json:"type"`
 	// The Channel whose Destination opts out; on Telegram the opt-out covers every bot of the Workspace,
 	// as one by any route does.
@@ -60725,7 +60725,7 @@ type RecordOptOutStep struct {
 }
 
 // GetID returns the value of ID.
-func (s *RecordOptOutStep) GetID() StepId {
+func (s *RecordOptOutStep) GetID() StepID {
 	return s.ID
 }
 
@@ -60745,7 +60745,7 @@ func (s *RecordOptOutStep) GetSendingSource() SendingSource {
 }
 
 // SetID sets the value of ID.
-func (s *RecordOptOutStep) SetID(val StepId) {
+func (s *RecordOptOutStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -60770,7 +60770,7 @@ func (s *RecordOptOutStep) SetSendingSource(val SendingSource) {
 // Ref: #/components/schemas/RecordOptOutStepInput
 type RecordOptOutStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId                 `json:"id"`
+	ID   OptStepID                 `json:"id"`
 	Type RecordOptOutStepInputType `json:"type"`
 	// The Channel whose Destination opts out.
 	Channel ChannelStateChannel `json:"channel"`
@@ -60779,7 +60779,7 @@ type RecordOptOutStepInput struct {
 }
 
 // GetID returns the value of ID.
-func (s *RecordOptOutStepInput) GetID() OptStepId {
+func (s *RecordOptOutStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -60799,7 +60799,7 @@ func (s *RecordOptOutStepInput) GetSendingSource() SendingSourceInput {
 }
 
 // SetID sets the value of ID.
-func (s *RecordOptOutStepInput) SetID(val OptStepId) {
+func (s *RecordOptOutStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -60892,14 +60892,14 @@ type RegionalFormat string
 // Ref: #/components/schemas/RemoveTagStep
 type RemoveTagStep struct {
 	// The Step's id.
-	ID   StepId            `json:"id"`
+	ID   StepID            `json:"id"`
 	Type RemoveTagStepType `json:"type"`
 	// The Tag's name.
 	Tag string `json:"tag"`
 }
 
 // GetID returns the value of ID.
-func (s *RemoveTagStep) GetID() StepId {
+func (s *RemoveTagStep) GetID() StepID {
 	return s.ID
 }
 
@@ -60914,7 +60914,7 @@ func (s *RemoveTagStep) GetTag() string {
 }
 
 // SetID sets the value of ID.
-func (s *RemoveTagStep) SetID(val StepId) {
+func (s *RemoveTagStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -60932,14 +60932,14 @@ func (s *RemoveTagStep) SetTag(val string) {
 // Ref: #/components/schemas/RemoveTagStepInput
 type RemoveTagStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId              `json:"id"`
+	ID   OptStepID              `json:"id"`
 	Type RemoveTagStepInputType `json:"type"`
 	// The Tag's name, trimmed: a name blank once trimmed is refused.
 	Tag string `json:"tag"`
 }
 
 // GetID returns the value of ID.
-func (s *RemoveTagStepInput) GetID() OptStepId {
+func (s *RemoveTagStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -60954,7 +60954,7 @@ func (s *RemoveTagStepInput) GetTag() string {
 }
 
 // SetID sets the value of ID.
-func (s *RemoveTagStepInput) SetID(val OptStepId) {
+func (s *RemoveTagStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -62764,15 +62764,15 @@ func NewInstanceActivityEventSelectionRuleEventSelectionSum(v InstanceActivityEv
 // Ref: #/components/schemas/RuleFiringResource
 type RuleFiringResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Rule that fired.
-	RuleId EntityId `json:"ruleId"`
+	RuleID EntityID `json:"ruleId"`
 	// The Contact the Event was for.
-	ContactId EntityId `json:"contactId"`
+	ContactID EntityID `json:"contactId"`
 	// The Trigger event: the action of the Event that fired the Rule.
 	Action string `json:"action"`
 	// The Event's source id: the same Event delivered twice fires a Rule once.
-	EventSourceId string `json:"eventSourceId"`
+	EventSourceID string `json:"eventSourceId"`
 	// One result per Action run so far, in the Rule's order.
 	Results []RuleActionResult `json:"results"`
 	// When the last Action finished; absent while Actions are still to run.
@@ -62782,18 +62782,18 @@ type RuleFiringResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *RuleFiringResource) GetID() EntityId {
+func (s *RuleFiringResource) GetID() EntityID {
 	return s.ID
 }
 
-// GetRuleId returns the value of RuleId.
-func (s *RuleFiringResource) GetRuleId() EntityId {
-	return s.RuleId
+// GetRuleID returns the value of RuleID.
+func (s *RuleFiringResource) GetRuleID() EntityID {
+	return s.RuleID
 }
 
-// GetContactId returns the value of ContactId.
-func (s *RuleFiringResource) GetContactId() EntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *RuleFiringResource) GetContactID() EntityID {
+	return s.ContactID
 }
 
 // GetAction returns the value of Action.
@@ -62801,9 +62801,9 @@ func (s *RuleFiringResource) GetAction() string {
 	return s.Action
 }
 
-// GetEventSourceId returns the value of EventSourceId.
-func (s *RuleFiringResource) GetEventSourceId() string {
-	return s.EventSourceId
+// GetEventSourceID returns the value of EventSourceID.
+func (s *RuleFiringResource) GetEventSourceID() string {
+	return s.EventSourceID
 }
 
 // GetResults returns the value of Results.
@@ -62822,18 +62822,18 @@ func (s *RuleFiringResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *RuleFiringResource) SetID(val EntityId) {
+func (s *RuleFiringResource) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetRuleId sets the value of RuleId.
-func (s *RuleFiringResource) SetRuleId(val EntityId) {
-	s.RuleId = val
+// SetRuleID sets the value of RuleID.
+func (s *RuleFiringResource) SetRuleID(val EntityID) {
+	s.RuleID = val
 }
 
-// SetContactId sets the value of ContactId.
-func (s *RuleFiringResource) SetContactId(val EntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *RuleFiringResource) SetContactID(val EntityID) {
+	s.ContactID = val
 }
 
 // SetAction sets the value of Action.
@@ -62841,9 +62841,9 @@ func (s *RuleFiringResource) SetAction(val string) {
 	s.Action = val
 }
 
-// SetEventSourceId sets the value of EventSourceId.
-func (s *RuleFiringResource) SetEventSourceId(val string) {
-	s.EventSourceId = val
+// SetEventSourceID sets the value of EventSourceID.
+func (s *RuleFiringResource) SetEventSourceID(val string) {
+	s.EventSourceID = val
 }
 
 // SetResults sets the value of Results.
@@ -63586,16 +63586,1124 @@ func (s *RuleTriggerEventInput) SetFilter(val OptEventFilterInput) {
 	s.Filter = val
 }
 
+// SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an
+// omitted field takes its default (an empty text, link tracking on); on update an omitted field keeps
+// its value.
+// Ref: #/components/schemas/SmsBroadcastContentInput
+type SMSBroadcastContentInput struct {
+	// The Channel the content is for: the Broadcast's own, which an update cannot change.
+	Channel SMSBroadcastContentInputChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
+	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+	Text OptString `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
+	// clicks record `message.clicked` (ADR 0083). On when omitted.
+	LinkTracking OptBool `json:"linkTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSBroadcastContentInput) GetChannel() SMSBroadcastContentInputChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SMSBroadcastContentInput) GetText() OptString {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SMSBroadcastContentInput) GetLinkTracking() OptBool {
+	return s.LinkTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSBroadcastContentInput) SetChannel(val SMSBroadcastContentInputChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SMSBroadcastContentInput) SetText(val OptString) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SMSBroadcastContentInput) SetLinkTracking(val OptBool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for: the Broadcast's own, which an update cannot change.
+type SMSBroadcastContentInputChannel string
+
+const (
+	SMSBroadcastContentInputChannelSMS SMSBroadcastContentInputChannel = "sms"
+)
+
+// AllValues returns all SMSBroadcastContentInputChannel values.
+func (SMSBroadcastContentInputChannel) AllValues() []SMSBroadcastContentInputChannel {
+	return []SMSBroadcastContentInputChannel{
+		SMSBroadcastContentInputChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSBroadcastContentInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSBroadcastContentInputChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSBroadcastContentInputChannel) UnmarshalText(data []byte) error {
+	switch SMSBroadcastContentInputChannel(data) {
+	case SMSBroadcastContentInputChannelSMS:
+		*s = SMSBroadcastContentInputChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it
+// carries.
+// Ref: #/components/schemas/SmsConfirmation
+type SMSConfirmation struct {
+	// How the consent was obtained.
+	Provenance ConfirmationProvenance `json:"provenance"`
+	// The consent wording the person was shown; null when the confirmation carries no evidence.
+	Wording NilString `json:"wording"`
+	// Where the consent was collected; null when the confirmation carries no evidence.
+	Source NilString `json:"source"`
+	// The brand the person agreed to hear from; null when the confirmation carries no evidence.
+	Brand NilString `json:"brand"`
+	// When the consent was recorded.
+	ConfirmedAt Timestamp `json:"confirmedAt"`
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *SMSConfirmation) GetProvenance() ConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *SMSConfirmation) GetWording() NilString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *SMSConfirmation) GetSource() NilString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *SMSConfirmation) GetBrand() NilString {
+	return s.Brand
+}
+
+// GetConfirmedAt returns the value of ConfirmedAt.
+func (s *SMSConfirmation) GetConfirmedAt() Timestamp {
+	return s.ConfirmedAt
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *SMSConfirmation) SetProvenance(val ConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *SMSConfirmation) SetWording(val NilString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *SMSConfirmation) SetSource(val NilString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *SMSConfirmation) SetBrand(val NilString) {
+	s.Brand = val
+}
+
+// SetConfirmedAt sets the value of ConfirmedAt.
+func (s *SMSConfirmation) SetConfirmedAt(val Timestamp) {
+	s.ConfirmedAt = val
+}
+
+// Ref: #/components/schemas/SmsConfirmationEventProperties
+type SMSConfirmationEventProperties struct {
+	Provenance OptConfirmationProvenance `json:"provenance"`
+	Wording    OptString                 `json:"wording"`
+	Source     OptString                 `json:"source"`
+	Brand      OptString                 `json:"brand"`
+	// Whether the START that established consent also lifted an SMS opt-out.
+	LiftedRefusal OptBool `json:"liftedRefusal"`
+}
+
+// GetProvenance returns the value of Provenance.
+func (s *SMSConfirmationEventProperties) GetProvenance() OptConfirmationProvenance {
+	return s.Provenance
+}
+
+// GetWording returns the value of Wording.
+func (s *SMSConfirmationEventProperties) GetWording() OptString {
+	return s.Wording
+}
+
+// GetSource returns the value of Source.
+func (s *SMSConfirmationEventProperties) GetSource() OptString {
+	return s.Source
+}
+
+// GetBrand returns the value of Brand.
+func (s *SMSConfirmationEventProperties) GetBrand() OptString {
+	return s.Brand
+}
+
+// GetLiftedRefusal returns the value of LiftedRefusal.
+func (s *SMSConfirmationEventProperties) GetLiftedRefusal() OptBool {
+	return s.LiftedRefusal
+}
+
+// SetProvenance sets the value of Provenance.
+func (s *SMSConfirmationEventProperties) SetProvenance(val OptConfirmationProvenance) {
+	s.Provenance = val
+}
+
+// SetWording sets the value of Wording.
+func (s *SMSConfirmationEventProperties) SetWording(val OptString) {
+	s.Wording = val
+}
+
+// SetSource sets the value of Source.
+func (s *SMSConfirmationEventProperties) SetSource(val OptString) {
+	s.Source = val
+}
+
+// SetBrand sets the value of Brand.
+func (s *SMSConfirmationEventProperties) SetBrand(val OptString) {
+	s.Brand = val
+}
+
+// SetLiftedRefusal sets the value of LiftedRefusal.
+func (s *SMSConfirmationEventProperties) SetLiftedRefusal(val OptBool) {
+	s.LiftedRefusal = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsConfirmedHistoryEvent
+type SMSConfirmedHistoryEvent struct {
+	Action     SMSConfirmedHistoryEventAction    `json:"action"`
+	Channel    SMSConfirmedHistoryEventChannel   `json:"channel"`
+	Properties NilSMSConfirmationEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SMSConfirmedHistoryEvent) GetAction() SMSConfirmedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSConfirmedHistoryEvent) GetChannel() SMSConfirmedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SMSConfirmedHistoryEvent) GetProperties() NilSMSConfirmationEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SMSConfirmedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SMSConfirmedHistoryEvent) SetAction(val SMSConfirmedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSConfirmedHistoryEvent) SetChannel(val SMSConfirmedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SMSConfirmedHistoryEvent) SetProperties(val NilSMSConfirmationEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SMSConfirmedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SMSConfirmedHistoryEventAction string
+
+const (
+	SMSConfirmedHistoryEventActionSMSConfirmed SMSConfirmedHistoryEventAction = "sms.confirmed"
+)
+
+// AllValues returns all SMSConfirmedHistoryEventAction values.
+func (SMSConfirmedHistoryEventAction) AllValues() []SMSConfirmedHistoryEventAction {
+	return []SMSConfirmedHistoryEventAction{
+		SMSConfirmedHistoryEventActionSMSConfirmed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSConfirmedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSConfirmedHistoryEventActionSMSConfirmed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSConfirmedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SMSConfirmedHistoryEventAction(data) {
+	case SMSConfirmedHistoryEventActionSMSConfirmed:
+		*s = SMSConfirmedHistoryEventActionSMSConfirmed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SMSConfirmedHistoryEventChannel string
+
+const (
+	SMSConfirmedHistoryEventChannelSMS SMSConfirmedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SMSConfirmedHistoryEventChannel values.
+func (SMSConfirmedHistoryEventChannel) AllValues() []SMSConfirmedHistoryEventChannel {
+	return []SMSConfirmedHistoryEventChannel{
+		SMSConfirmedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSConfirmedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSConfirmedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSConfirmedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SMSConfirmedHistoryEventChannel(data) {
+	case SMSConfirmedHistoryEventChannelSMS:
+		*s = SMSConfirmedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both
+// keyed by the number.
+// Ref: #/components/schemas/SmsConsent
+type SMSConsent struct {
+	// The contact's phone in E.164; null when it has none, and then nothing else is.
+	Phone NilString `json:"phone"`
+	// The phone's SMS Confirmation; null when the number never consented, and a text does not go to it.
+	Confirmation NilSMSConfirmation `json:"confirmation"`
+	// The phone's opt-out of every SMS of the Workspace; null while it has none.
+	OptOut NilSMSOptOut `json:"optOut"`
+}
+
+// GetPhone returns the value of Phone.
+func (s *SMSConsent) GetPhone() NilString {
+	return s.Phone
+}
+
+// GetConfirmation returns the value of Confirmation.
+func (s *SMSConsent) GetConfirmation() NilSMSConfirmation {
+	return s.Confirmation
+}
+
+// GetOptOut returns the value of OptOut.
+func (s *SMSConsent) GetOptOut() NilSMSOptOut {
+	return s.OptOut
+}
+
+// SetPhone sets the value of Phone.
+func (s *SMSConsent) SetPhone(val NilString) {
+	s.Phone = val
+}
+
+// SetConfirmation sets the value of Confirmation.
+func (s *SMSConsent) SetConfirmation(val NilSMSConfirmation) {
+	s.Confirmation = val
+}
+
+// SetOptOut sets the value of OptOut.
+func (s *SMSConsent) SetOptOut(val NilSMSOptOut) {
+	s.OptOut = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsEngagementTrackingDeniedHistoryEvent
+type SMSEngagementTrackingDeniedHistoryEvent struct {
+	Action     SMSEngagementTrackingDeniedHistoryEventAction  `json:"action"`
+	Channel    SMSEngagementTrackingDeniedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties             `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SMSEngagementTrackingDeniedHistoryEvent) GetAction() SMSEngagementTrackingDeniedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSEngagementTrackingDeniedHistoryEvent) GetChannel() SMSEngagementTrackingDeniedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SMSEngagementTrackingDeniedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SMSEngagementTrackingDeniedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SMSEngagementTrackingDeniedHistoryEvent) SetAction(val SMSEngagementTrackingDeniedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSEngagementTrackingDeniedHistoryEvent) SetChannel(val SMSEngagementTrackingDeniedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SMSEngagementTrackingDeniedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SMSEngagementTrackingDeniedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SMSEngagementTrackingDeniedHistoryEventAction string
+
+const (
+	SMSEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied SMSEngagementTrackingDeniedHistoryEventAction = "sms.engagement_tracking_denied"
+)
+
+// AllValues returns all SMSEngagementTrackingDeniedHistoryEventAction values.
+func (SMSEngagementTrackingDeniedHistoryEventAction) AllValues() []SMSEngagementTrackingDeniedHistoryEventAction {
+	return []SMSEngagementTrackingDeniedHistoryEventAction{
+		SMSEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSEngagementTrackingDeniedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSEngagementTrackingDeniedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SMSEngagementTrackingDeniedHistoryEventAction(data) {
+	case SMSEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied:
+		*s = SMSEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SMSEngagementTrackingDeniedHistoryEventChannel string
+
+const (
+	SMSEngagementTrackingDeniedHistoryEventChannelSMS SMSEngagementTrackingDeniedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SMSEngagementTrackingDeniedHistoryEventChannel values.
+func (SMSEngagementTrackingDeniedHistoryEventChannel) AllValues() []SMSEngagementTrackingDeniedHistoryEventChannel {
+	return []SMSEngagementTrackingDeniedHistoryEventChannel{
+		SMSEngagementTrackingDeniedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSEngagementTrackingDeniedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSEngagementTrackingDeniedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSEngagementTrackingDeniedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SMSEngagementTrackingDeniedHistoryEventChannel(data) {
+	case SMSEngagementTrackingDeniedHistoryEventChannelSMS:
+		*s = SMSEngagementTrackingDeniedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsEngagementTrackingGrantedHistoryEvent
+type SMSEngagementTrackingGrantedHistoryEvent struct {
+	Action     SMSEngagementTrackingGrantedHistoryEventAction  `json:"action"`
+	Channel    SMSEngagementTrackingGrantedHistoryEventChannel `json:"channel"`
+	Properties NilTrackingDecisionEventProperties              `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SMSEngagementTrackingGrantedHistoryEvent) GetAction() SMSEngagementTrackingGrantedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSEngagementTrackingGrantedHistoryEvent) GetChannel() SMSEngagementTrackingGrantedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SMSEngagementTrackingGrantedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SMSEngagementTrackingGrantedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SMSEngagementTrackingGrantedHistoryEvent) SetAction(val SMSEngagementTrackingGrantedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSEngagementTrackingGrantedHistoryEvent) SetChannel(val SMSEngagementTrackingGrantedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SMSEngagementTrackingGrantedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SMSEngagementTrackingGrantedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SMSEngagementTrackingGrantedHistoryEventAction string
+
+const (
+	SMSEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted SMSEngagementTrackingGrantedHistoryEventAction = "sms.engagement_tracking_granted"
+)
+
+// AllValues returns all SMSEngagementTrackingGrantedHistoryEventAction values.
+func (SMSEngagementTrackingGrantedHistoryEventAction) AllValues() []SMSEngagementTrackingGrantedHistoryEventAction {
+	return []SMSEngagementTrackingGrantedHistoryEventAction{
+		SMSEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSEngagementTrackingGrantedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSEngagementTrackingGrantedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SMSEngagementTrackingGrantedHistoryEventAction(data) {
+	case SMSEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted:
+		*s = SMSEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SMSEngagementTrackingGrantedHistoryEventChannel string
+
+const (
+	SMSEngagementTrackingGrantedHistoryEventChannelSMS SMSEngagementTrackingGrantedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SMSEngagementTrackingGrantedHistoryEventChannel values.
+func (SMSEngagementTrackingGrantedHistoryEventChannel) AllValues() []SMSEngagementTrackingGrantedHistoryEventChannel {
+	return []SMSEngagementTrackingGrantedHistoryEventChannel{
+		SMSEngagementTrackingGrantedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSEngagementTrackingGrantedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSEngagementTrackingGrantedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SMSEngagementTrackingGrantedHistoryEventChannel(data) {
+	case SMSEngagementTrackingGrantedHistoryEventChannelSMS:
+		*s = SMSEngagementTrackingGrantedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped.
+// Ref: #/components/schemas/SmsOptOut
+type SMSOptOut struct {
+	// How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link),
+	// a send Twilio refused because the number had texted STOP to the sender there (refused_send),
+	// recorded by hand (manual), brought by an import (imported), or carried over when the Contact's phone
+	// changed (address_change).
+	Via OptOutVia `json:"via"`
+	// When the phone opted out.
+	OptedOutAt Timestamp `json:"optedOutAt"`
+}
+
+// GetVia returns the value of Via.
+func (s *SMSOptOut) GetVia() OptOutVia {
+	return s.Via
+}
+
+// GetOptedOutAt returns the value of OptedOutAt.
+func (s *SMSOptOut) GetOptedOutAt() Timestamp {
+	return s.OptedOutAt
+}
+
+// SetVia sets the value of Via.
+func (s *SMSOptOut) SetVia(val OptOutVia) {
+	s.Via = val
+}
+
+// SetOptedOutAt sets the value of OptedOutAt.
+func (s *SMSOptOut) SetOptedOutAt(val Timestamp) {
+	s.OptedOutAt = val
+}
+
+// Ref: #/components/schemas/SmsOptOutEventProperties
+type SMSOptOutEventProperties struct {
+	BroadcastID  OptInt64 `json:"broadcastId"`
+	AutomationID OptInt64 `json:"automationId"`
+	Via          string   `json:"via"`
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *SMSOptOutEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *SMSOptOutEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
+}
+
+// GetVia returns the value of Via.
+func (s *SMSOptOutEventProperties) GetVia() string {
+	return s.Via
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *SMSOptOutEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *SMSOptOutEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
+}
+
+// SetVia sets the value of Via.
+func (s *SMSOptOutEventProperties) SetVia(val string) {
+	s.Via = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsReceivedHistoryEvent
+type SMSReceivedHistoryEvent struct {
+	Action     SMSReceivedHistoryEventAction  `json:"action"`
+	Channel    SMSReceivedHistoryEventChannel `json:"channel"`
+	Properties NilInboundEventProperties      `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SMSReceivedHistoryEvent) GetAction() SMSReceivedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSReceivedHistoryEvent) GetChannel() SMSReceivedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SMSReceivedHistoryEvent) GetProperties() NilInboundEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SMSReceivedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SMSReceivedHistoryEvent) SetAction(val SMSReceivedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSReceivedHistoryEvent) SetChannel(val SMSReceivedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SMSReceivedHistoryEvent) SetProperties(val NilInboundEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SMSReceivedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SMSReceivedHistoryEventAction string
+
+const (
+	SMSReceivedHistoryEventActionSMSReceived SMSReceivedHistoryEventAction = "sms.received"
+)
+
+// AllValues returns all SMSReceivedHistoryEventAction values.
+func (SMSReceivedHistoryEventAction) AllValues() []SMSReceivedHistoryEventAction {
+	return []SMSReceivedHistoryEventAction{
+		SMSReceivedHistoryEventActionSMSReceived,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSReceivedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSReceivedHistoryEventActionSMSReceived:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSReceivedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SMSReceivedHistoryEventAction(data) {
+	case SMSReceivedHistoryEventActionSMSReceived:
+		*s = SMSReceivedHistoryEventActionSMSReceived
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SMSReceivedHistoryEventChannel string
+
+const (
+	SMSReceivedHistoryEventChannelSMS SMSReceivedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SMSReceivedHistoryEventChannel values.
+func (SMSReceivedHistoryEventChannel) AllValues() []SMSReceivedHistoryEventChannel {
+	return []SMSReceivedHistoryEventChannel{
+		SMSReceivedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSReceivedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSReceivedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSReceivedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SMSReceivedHistoryEventChannel(data) {
+	case SMSReceivedHistoryEventChannelSMS:
+		*s = SMSReceivedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Step that sends an SMS through the Integration it names.
+// Ref: #/components/schemas/SmsStep
+type SMSStep struct {
+	// The Step's id.
+	ID   StepID      `json:"id"`
+	Type SMSStepType `json:"type"`
+	// The text: plain text with Liquid merge tags (the Contact's fields, `event.action` and
+	// `event.properties`, `unsubscribe_url`), whose values are written as they are. It is sent to the
+	// Contact's phone with nothing appended.
+	Text string `json:"text"`
+	// Whether the links of the text go out as short tracked links, whose clicks record `message.clicked`
+	// (ADR 0083).
+	LinkTracking bool `json:"linkTracking"`
+	// The Integration the Step sends through, of the SMS Channel; null is the Channel's default.
+	IntegrationID NilEntityID `json:"integrationId"`
+}
+
+// GetID returns the value of ID.
+func (s *SMSStep) GetID() StepID {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SMSStep) GetType() SMSStepType {
+	return s.Type
+}
+
+// GetText returns the value of Text.
+func (s *SMSStep) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SMSStep) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SMSStep) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// SetID sets the value of ID.
+func (s *SMSStep) SetID(val StepID) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SMSStep) SetType(val SMSStepType) {
+	s.Type = val
+}
+
+// SetText sets the value of Text.
+func (s *SMSStep) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SMSStep) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SMSStep) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// A Step that sends an SMS, as a request writes it.
+// Ref: #/components/schemas/SmsStepInput
+type SMSStepInput struct {
+	// The Step's id; omitted, the Step is given one.
+	ID   OptStepID        `json:"id"`
+	Type SMSStepInputType `json:"type"`
+	// The text, as on a stored SMS Step: each http(s) link a short tracked link on the Tracking domain
+	// unless `linkTracking` is false; the save refuses a text over the part limit, its links counted as
+	// short links.
+	Text string `json:"text"`
+	// Whether the links of the text go out as short tracked links (ADR 0083). On when omitted.
+	LinkTracking OptBool `json:"linkTracking"`
+	// The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default.
+	IntegrationID OptNilEntityID `json:"integrationId"`
+}
+
+// GetID returns the value of ID.
+func (s *SMSStepInput) GetID() OptStepID {
+	return s.ID
+}
+
+// GetType returns the value of Type.
+func (s *SMSStepInput) GetType() SMSStepInputType {
+	return s.Type
+}
+
+// GetText returns the value of Text.
+func (s *SMSStepInput) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SMSStepInput) GetLinkTracking() OptBool {
+	return s.LinkTracking
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SMSStepInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
+}
+
+// SetID sets the value of ID.
+func (s *SMSStepInput) SetID(val OptStepID) {
+	s.ID = val
+}
+
+// SetType sets the value of Type.
+func (s *SMSStepInput) SetType(val SMSStepInputType) {
+	s.Type = val
+}
+
+// SetText sets the value of Text.
+func (s *SMSStepInput) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SMSStepInput) SetLinkTracking(val OptBool) {
+	s.LinkTracking = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SMSStepInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
+}
+
+type SMSStepInputType string
+
+const (
+	SMSStepInputTypeSMS SMSStepInputType = "sms"
+)
+
+// AllValues returns all SMSStepInputType values.
+func (SMSStepInputType) AllValues() []SMSStepInputType {
+	return []SMSStepInputType{
+		SMSStepInputTypeSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSStepInputType) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSStepInputTypeSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSStepInputType) UnmarshalText(data []byte) error {
+	switch SMSStepInputType(data) {
+	case SMSStepInputTypeSMS:
+		*s = SMSStepInputTypeSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SMSStepType string
+
+const (
+	SMSStepTypeSMS SMSStepType = "sms"
+)
+
+// AllValues returns all SMSStepType values.
+func (SMSStepType) AllValues() []SMSStepType {
+	return []SMSStepType{
+		SMSStepTypeSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSStepType) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSStepTypeSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSStepType) UnmarshalText(data []byte) error {
+	switch SMSStepType(data) {
+	case SMSStepTypeSMS:
+		*s = SMSStepTypeSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/SmsUnsubscribedHistoryEvent
+type SMSUnsubscribedHistoryEvent struct {
+	Action     SMSUnsubscribedHistoryEventAction  `json:"action"`
+	Channel    SMSUnsubscribedHistoryEventChannel `json:"channel"`
+	Properties NilSMSOptOutEventProperties        `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *SMSUnsubscribedHistoryEvent) GetAction() SMSUnsubscribedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *SMSUnsubscribedHistoryEvent) GetChannel() SMSUnsubscribedHistoryEventChannel {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *SMSUnsubscribedHistoryEvent) GetProperties() NilSMSOptOutEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *SMSUnsubscribedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *SMSUnsubscribedHistoryEvent) SetAction(val SMSUnsubscribedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *SMSUnsubscribedHistoryEvent) SetChannel(val SMSUnsubscribedHistoryEventChannel) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *SMSUnsubscribedHistoryEvent) SetProperties(val NilSMSOptOutEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *SMSUnsubscribedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type SMSUnsubscribedHistoryEventAction string
+
+const (
+	SMSUnsubscribedHistoryEventActionSMSUnsubscribed SMSUnsubscribedHistoryEventAction = "sms.unsubscribed"
+)
+
+// AllValues returns all SMSUnsubscribedHistoryEventAction values.
+func (SMSUnsubscribedHistoryEventAction) AllValues() []SMSUnsubscribedHistoryEventAction {
+	return []SMSUnsubscribedHistoryEventAction{
+		SMSUnsubscribedHistoryEventActionSMSUnsubscribed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSUnsubscribedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSUnsubscribedHistoryEventActionSMSUnsubscribed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSUnsubscribedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch SMSUnsubscribedHistoryEventAction(data) {
+	case SMSUnsubscribedHistoryEventActionSMSUnsubscribed:
+		*s = SMSUnsubscribedHistoryEventActionSMSUnsubscribed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SMSUnsubscribedHistoryEventChannel string
+
+const (
+	SMSUnsubscribedHistoryEventChannelSMS SMSUnsubscribedHistoryEventChannel = "sms"
+)
+
+// AllValues returns all SMSUnsubscribedHistoryEventChannel values.
+func (SMSUnsubscribedHistoryEventChannel) AllValues() []SMSUnsubscribedHistoryEventChannel {
+	return []SMSUnsubscribedHistoryEventChannel{
+		SMSUnsubscribedHistoryEventChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SMSUnsubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SMSUnsubscribedHistoryEventChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SMSUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
+	switch SMSUnsubscribedHistoryEventChannel(data) {
+	case SMSUnsubscribedHistoryEventChannelSMS:
+		*s = SMSUnsubscribedHistoryEventChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A saved target of the Workspace, including one that is no longer offered.
 // Ref: #/components/schemas/SavedEnrollmentTarget
 type SavedEnrollmentTarget struct {
-	ID                EntityId                             `json:"id"`
+	ID                EntityID                             `json:"id"`
 	Name              Name                                 `json:"name"`
 	UnavailableReason NilEnrollmentTargetUnavailableReason `json:"unavailableReason"`
 }
 
 // GetID returns the value of ID.
-func (s *SavedEnrollmentTarget) GetID() EntityId {
+func (s *SavedEnrollmentTarget) GetID() EntityID {
 	return s.ID
 }
 
@@ -63610,7 +64718,7 @@ func (s *SavedEnrollmentTarget) GetUnavailableReason() NilEnrollmentTargetUnavai
 }
 
 // SetID sets the value of ID.
-func (s *SavedEnrollmentTarget) SetID(val EntityId) {
+func (s *SavedEnrollmentTarget) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -64434,7 +65542,7 @@ func (s *SegmentObservation) SetGapAt(val OptTimestamp) {
 // Ref: #/components/schemas/SegmentRef
 type SegmentRef struct {
 	// Unique identifier of the segment.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The segment's current name.
 	Name Name `json:"name"`
 	// When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and
@@ -64445,7 +65553,7 @@ type SegmentRef struct {
 }
 
 // GetID returns the value of ID.
-func (s *SegmentRef) GetID() EntityId {
+func (s *SegmentRef) GetID() EntityID {
 	return s.ID
 }
 
@@ -64465,7 +65573,7 @@ func (s *SegmentRef) GetVersion() VersionNumber {
 }
 
 // SetID sets the value of ID.
-func (s *SegmentRef) SetID(val EntityId) {
+func (s *SegmentRef) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -64554,7 +65662,7 @@ func (s *SegmentTrigger) SetCooldownHours(val EntryCooldownHours) {
 // Ref: #/components/schemas/SegmentTriggerInput
 type SegmentTriggerInput struct {
 	Kind          SegmentTriggerInputKind `json:"kind"`
-	SegmentId     EntityId                `json:"segmentId"`
+	SegmentID     EntityID                `json:"segmentId"`
 	EntryPolicy   OptEntryPolicy          `json:"entryPolicy"`
 	CooldownHours OptEntryCooldownHours   `json:"cooldownHours"`
 }
@@ -64564,9 +65672,9 @@ func (s *SegmentTriggerInput) GetKind() SegmentTriggerInputKind {
 	return s.Kind
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SegmentTriggerInput) GetSegmentId() EntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SegmentTriggerInput) GetSegmentID() EntityID {
+	return s.SegmentID
 }
 
 // GetEntryPolicy returns the value of EntryPolicy.
@@ -64584,9 +65692,9 @@ func (s *SegmentTriggerInput) SetKind(val SegmentTriggerInputKind) {
 	s.Kind = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SegmentTriggerInput) SetSegmentId(val EntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SegmentTriggerInput) SetSegmentID(val EntityID) {
+	s.SegmentID = val
 }
 
 // SetEntryPolicy sets the value of EntryPolicy.
@@ -64672,7 +65780,7 @@ func (s *SegmentTriggerKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SegmentUse
 type SegmentUse struct {
 	// The id of the broadcast, automation or on-site form, by its kind.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live
 	// version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in
 	// or outside the segment. No other kind is a use.
@@ -64686,7 +65794,7 @@ type SegmentUse struct {
 }
 
 // GetID returns the value of ID.
-func (s *SegmentUse) GetID() EntityId {
+func (s *SegmentUse) GetID() EntityID {
 	return s.ID
 }
 
@@ -64711,7 +65819,7 @@ func (s *SegmentUse) GetSegmentVersion() VersionNumber {
 }
 
 // SetID sets the value of ID.
-func (s *SegmentUse) SetID(val EntityId) {
+func (s *SegmentUse) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -65035,7 +66143,7 @@ func (s *SenderWarningCode) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SendingDomainEnvelope
 type SendingDomainEnvelope struct {
 	// The email Integration.
-	IntegrationId EntityId `json:"integrationId"`
+	IntegrationID EntityID `json:"integrationId"`
 	// The Integration's name.
 	IntegrationName string `json:"integrationName"`
 	// The id of its account's Provider.
@@ -65054,9 +66162,9 @@ type SendingDomainEnvelope struct {
 	CheckedAt NilTimestamp `json:"checkedAt"`
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SendingDomainEnvelope) GetIntegrationId() EntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SendingDomainEnvelope) GetIntegrationID() EntityID {
+	return s.IntegrationID
 }
 
 // GetIntegrationName returns the value of IntegrationName.
@@ -65094,9 +66202,9 @@ func (s *SendingDomainEnvelope) GetCheckedAt() NilTimestamp {
 	return s.CheckedAt
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SendingDomainEnvelope) SetIntegrationId(val EntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SendingDomainEnvelope) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
 }
 
 // SetIntegrationName sets the value of IntegrationName.
@@ -65240,7 +66348,7 @@ func (s *SendingDomainMailFrom) SetOnMxFailure(val MxFailureBehavior) {
 // Ref: #/components/schemas/SendingDomainResource
 type SendingDomainResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The authenticated domain, e.g. "mail.acme.com".
 	Domain string `json:"domain"`
 	// DKIM selector; the record host is "._domainkey.".
@@ -65256,13 +66364,13 @@ type SendingDomainResource struct {
 	// the moment).
 	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// The required DKIM TXT record.
-	DkimRecord DnsRecord `json:"dkimRecord"`
+	DkimRecord DNSRecord `json:"dkimRecord"`
 	// The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order of
 	// their ids (ADR 0184). SPF is checked on the envelope, not on the Sending domain, so the domain has
 	// no SPF record of its own; it never gates sending.
 	Envelopes []SendingDomainEnvelope `json:"envelopes"`
 	// The suggested DMARC TXT record (advisory bulk-readiness signal).
-	DmarcRecord DnsRecord `json:"dmarcRecord"`
+	DmarcRecord DNSRecord `json:"dmarcRecord"`
 	// When a DMARC lookup of the domain most recently answered, the record found or not (null = none has).
 	DmarcCheckedAt NilTimestamp `json:"dmarcCheckedAt"`
 	// When a lookup first found a DMARC record published for the domain, at the domain or a parent of it
@@ -65282,7 +66390,7 @@ type SendingDomainResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SendingDomainResource) GetID() EntityId {
+func (s *SendingDomainResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -65317,7 +66425,7 @@ func (s *SendingDomainResource) GetVerifiedAt() NilTimestamp {
 }
 
 // GetDkimRecord returns the value of DkimRecord.
-func (s *SendingDomainResource) GetDkimRecord() DnsRecord {
+func (s *SendingDomainResource) GetDkimRecord() DNSRecord {
 	return s.DkimRecord
 }
 
@@ -65327,7 +66435,7 @@ func (s *SendingDomainResource) GetEnvelopes() []SendingDomainEnvelope {
 }
 
 // GetDmarcRecord returns the value of DmarcRecord.
-func (s *SendingDomainResource) GetDmarcRecord() DnsRecord {
+func (s *SendingDomainResource) GetDmarcRecord() DNSRecord {
 	return s.DmarcRecord
 }
 
@@ -65362,7 +66470,7 @@ func (s *SendingDomainResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SendingDomainResource) SetID(val EntityId) {
+func (s *SendingDomainResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -65397,7 +66505,7 @@ func (s *SendingDomainResource) SetVerifiedAt(val NilTimestamp) {
 }
 
 // SetDkimRecord sets the value of DkimRecord.
-func (s *SendingDomainResource) SetDkimRecord(val DnsRecord) {
+func (s *SendingDomainResource) SetDkimRecord(val DNSRecord) {
 	s.DkimRecord = val
 }
 
@@ -65407,7 +66515,7 @@ func (s *SendingDomainResource) SetEnvelopes(val []SendingDomainEnvelope) {
 }
 
 // SetDmarcRecord sets the value of DmarcRecord.
-func (s *SendingDomainResource) SetDmarcRecord(val DnsRecord) {
+func (s *SendingDomainResource) SetDmarcRecord(val DNSRecord) {
 	s.DmarcRecord = val
 }
 
@@ -65447,9 +66555,9 @@ func (s *SendingDomainResource) SetUpdatedAt(val Timestamp) {
 type SendingSource struct {
 	Kind SendingSourceKind `json:"kind"`
 	// The Automation of an `automation` source; absent on every other kind.
-	AutomationId OptEntityId `json:"automationId"`
+	AutomationID OptEntityID `json:"automationId"`
 	// The Topic of a `topic` source; absent on every other kind.
-	TopicId OptEntityId `json:"topicId"`
+	TopicID OptEntityID `json:"topicId"`
 }
 
 // GetKind returns the value of Kind.
@@ -65457,14 +66565,14 @@ func (s *SendingSource) GetKind() SendingSourceKind {
 	return s.Kind
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *SendingSource) GetAutomationId() OptEntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *SendingSource) GetAutomationID() OptEntityID {
+	return s.AutomationID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SendingSource) GetTopicId() OptEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SendingSource) GetTopicID() OptEntityID {
+	return s.TopicID
 }
 
 // SetKind sets the value of Kind.
@@ -65472,14 +66580,14 @@ func (s *SendingSource) SetKind(val SendingSourceKind) {
 	s.Kind = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *SendingSource) SetAutomationId(val OptEntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *SendingSource) SetAutomationID(val OptEntityID) {
+	s.AutomationID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SendingSource) SetTopicId(val OptEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SendingSource) SetTopicID(val OptEntityID) {
+	s.TopicID = val
 }
 
 // A Sending source a request names (ADR 0148).
@@ -65487,9 +66595,9 @@ func (s *SendingSource) SetTopicId(val OptEntityId) {
 type SendingSourceInput struct {
 	Kind SendingSourceKind `json:"kind"`
 	// The Automation of an `automation` source; absent on every other kind.
-	AutomationId OptEntityId `json:"automationId"`
+	AutomationID OptEntityID `json:"automationId"`
 	// The Topic of a `topic` source; absent on every other kind.
-	TopicId OptEntityId `json:"topicId"`
+	TopicID OptEntityID `json:"topicId"`
 }
 
 // GetKind returns the value of Kind.
@@ -65497,14 +66605,14 @@ func (s *SendingSourceInput) GetKind() SendingSourceKind {
 	return s.Kind
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *SendingSourceInput) GetAutomationId() OptEntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *SendingSourceInput) GetAutomationID() OptEntityID {
+	return s.AutomationID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SendingSourceInput) GetTopicId() OptEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SendingSourceInput) GetTopicID() OptEntityID {
+	return s.TopicID
 }
 
 // SetKind sets the value of Kind.
@@ -65512,14 +66620,14 @@ func (s *SendingSourceInput) SetKind(val SendingSourceKind) {
 	s.Kind = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *SendingSourceInput) SetAutomationId(val OptEntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *SendingSourceInput) SetAutomationID(val OptEntityID) {
+	s.AutomationID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SendingSourceInput) SetTopicId(val OptEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SendingSourceInput) SetTopicID(val OptEntityID) {
+	s.TopicID = val
 }
 
 // What a Sending source is: every message of the Workspace on a Channel (`everything`), all Broadcasts
@@ -65918,7 +67026,7 @@ type SentByLeaf struct {
 	// Whether a Broadcast or an Automation sent it.
 	Sender MessageSender `json:"sender"`
 	// The Broadcast's or the Automation's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 }
 
 // GetKind returns the value of Kind.
@@ -65932,7 +67040,7 @@ func (s *SentByLeaf) GetSender() MessageSender {
 }
 
 // GetID returns the value of ID.
-func (s *SentByLeaf) GetID() EntityId {
+func (s *SentByLeaf) GetID() EntityID {
 	return s.ID
 }
 
@@ -65947,7 +67055,7 @@ func (s *SentByLeaf) SetSender(val MessageSender) {
 }
 
 // SetID sets the value of ID.
-func (s *SentByLeaf) SetID(val EntityId) {
+func (s *SentByLeaf) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -65961,7 +67069,7 @@ type SentByLeafInput struct {
 	// Whether a Broadcast or an Automation sent it.
 	Sender MessageSender `json:"sender"`
 	// The Broadcast's or the Automation's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 }
 
 // GetKind returns the value of Kind.
@@ -65975,7 +67083,7 @@ func (s *SentByLeafInput) GetSender() MessageSender {
 }
 
 // GetID returns the value of ID.
-func (s *SentByLeafInput) GetID() EntityId {
+func (s *SentByLeafInput) GetID() EntityID {
 	return s.ID
 }
 
@@ -65990,7 +67098,7 @@ func (s *SentByLeafInput) SetSender(val MessageSender) {
 }
 
 // SetID sets the value of ID.
-func (s *SentByLeafInput) SetID(val EntityId) {
+func (s *SentByLeafInput) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -66326,7 +67434,7 @@ func (s *SetFieldLiteralKind) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SetFieldStep
 type SetFieldStep struct {
 	// The Step's id.
-	ID   StepId           `json:"id"`
+	ID   StepID           `json:"id"`
 	Type SetFieldStepType `json:"type"`
 	// The Custom field's key, one of the Workspace's catalogue.
 	Field string `json:"field"`
@@ -66335,7 +67443,7 @@ type SetFieldStep struct {
 }
 
 // GetID returns the value of ID.
-func (s *SetFieldStep) GetID() StepId {
+func (s *SetFieldStep) GetID() StepID {
 	return s.ID
 }
 
@@ -66355,7 +67463,7 @@ func (s *SetFieldStep) GetValue() SetFieldStepValue {
 }
 
 // SetID sets the value of ID.
-func (s *SetFieldStep) SetID(val StepId) {
+func (s *SetFieldStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -66379,7 +67487,7 @@ func (s *SetFieldStep) SetValue(val SetFieldStepValue) {
 // Ref: #/components/schemas/SetFieldStepInput
 type SetFieldStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId             `json:"id"`
+	ID   OptStepID             `json:"id"`
 	Type SetFieldStepInputType `json:"type"`
 	// The Custom field's key, one of the Workspace's catalogue.
 	Field string `json:"field"`
@@ -66390,7 +67498,7 @@ type SetFieldStepInput struct {
 }
 
 // GetID returns the value of ID.
-func (s *SetFieldStepInput) GetID() OptStepId {
+func (s *SetFieldStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -66410,7 +67518,7 @@ func (s *SetFieldStepInput) GetValue() SetFieldStepValueInput {
 }
 
 // SetID sets the value of ID.
-func (s *SetFieldStepInput) SetID(val OptStepId) {
+func (s *SetFieldStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -67340,6 +68448,107 @@ func (s *SignupSource) UnmarshalText(data []byte) error {
 	}
 }
 
+// A workspace API token (secret shown only once, at creation).
+// Ref: #/components/schemas/SiteApiTokenResource
+type SiteAPITokenResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Human-readable label.
+	Name string `json:"name"`
+	// Public prefix (the secret is never returned after creation).
+	Prefix string `json:"prefix"`
+	// Granted scopes.
+	Scopes []APITokenScope `json:"scopes"`
+	// Last time the token authenticated, if ever.
+	LastUsedAt NilTimestamp `json:"lastUsedAt"`
+	// Expiry, if set.
+	ExpiresAt NilTimestamp `json:"expiresAt"`
+	// When the token was revoked, if it was (revoked tokens stay listed).
+	RevokedAt NilTimestamp `json:"revokedAt"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteAPITokenResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAPITokenResource) GetName() string {
+	return s.Name
+}
+
+// GetPrefix returns the value of Prefix.
+func (s *SiteAPITokenResource) GetPrefix() string {
+	return s.Prefix
+}
+
+// GetScopes returns the value of Scopes.
+func (s *SiteAPITokenResource) GetScopes() []APITokenScope {
+	return s.Scopes
+}
+
+// GetLastUsedAt returns the value of LastUsedAt.
+func (s *SiteAPITokenResource) GetLastUsedAt() NilTimestamp {
+	return s.LastUsedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *SiteAPITokenResource) GetExpiresAt() NilTimestamp {
+	return s.ExpiresAt
+}
+
+// GetRevokedAt returns the value of RevokedAt.
+func (s *SiteAPITokenResource) GetRevokedAt() NilTimestamp {
+	return s.RevokedAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteAPITokenResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteAPITokenResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAPITokenResource) SetName(val string) {
+	s.Name = val
+}
+
+// SetPrefix sets the value of Prefix.
+func (s *SiteAPITokenResource) SetPrefix(val string) {
+	s.Prefix = val
+}
+
+// SetScopes sets the value of Scopes.
+func (s *SiteAPITokenResource) SetScopes(val []APITokenScope) {
+	s.Scopes = val
+}
+
+// SetLastUsedAt sets the value of LastUsedAt.
+func (s *SiteAPITokenResource) SetLastUsedAt(val NilTimestamp) {
+	s.LastUsedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *SiteAPITokenResource) SetExpiresAt(val NilTimestamp) {
+	s.ExpiresAt = val
+}
+
+// SetRevokedAt sets the value of RevokedAt.
+func (s *SiteAPITokenResource) SetRevokedAt(val NilTimestamp) {
+	s.RevokedAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteAPITokenResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
 // Accept an invite. For an address with no User or an Unverified User, name + password are required
 // (400 otherwise), and the Sign-up items are answered as on the sign-up form. For a Verified User the
 // body is not read: the session of that same User is the proof, and consent follows the User, so
@@ -67454,13 +68663,13 @@ func (s *SiteAddJoinDomainInput) SetDomain(val string) {
 // Ref: #/components/schemas/SiteAgentConnectionResource
 type SiteAgentConnectionResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The application's name, as it registered itself (untrusted: show as text).
 	Name string `json:"name"`
 	// Granted scopes.
-	Scopes []ApiTokenScope `json:"scopes"`
+	Scopes []APITokenScope `json:"scopes"`
 	// The User the Agent connection belongs to.
-	UserId EntityId `json:"userId"`
+	UserID EntityID `json:"userId"`
 	// That User's display name.
 	UserName string `json:"userName"`
 	// That User's email.
@@ -67470,7 +68679,7 @@ type SiteAgentConnectionResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteAgentConnectionResource) GetID() EntityId {
+func (s *SiteAgentConnectionResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -67480,13 +68689,13 @@ func (s *SiteAgentConnectionResource) GetName() string {
 }
 
 // GetScopes returns the value of Scopes.
-func (s *SiteAgentConnectionResource) GetScopes() []ApiTokenScope {
+func (s *SiteAgentConnectionResource) GetScopes() []APITokenScope {
 	return s.Scopes
 }
 
-// GetUserId returns the value of UserId.
-func (s *SiteAgentConnectionResource) GetUserId() EntityId {
-	return s.UserId
+// GetUserID returns the value of UserID.
+func (s *SiteAgentConnectionResource) GetUserID() EntityID {
+	return s.UserID
 }
 
 // GetUserName returns the value of UserName.
@@ -67505,7 +68714,7 @@ func (s *SiteAgentConnectionResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteAgentConnectionResource) SetID(val EntityId) {
+func (s *SiteAgentConnectionResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -67515,13 +68724,13 @@ func (s *SiteAgentConnectionResource) SetName(val string) {
 }
 
 // SetScopes sets the value of Scopes.
-func (s *SiteAgentConnectionResource) SetScopes(val []ApiTokenScope) {
+func (s *SiteAgentConnectionResource) SetScopes(val []APITokenScope) {
 	s.Scopes = val
 }
 
-// SetUserId sets the value of UserId.
-func (s *SiteAgentConnectionResource) SetUserId(val EntityId) {
-	s.UserId = val
+// SetUserID sets the value of UserID.
+func (s *SiteAgentConnectionResource) SetUserID(val EntityID) {
+	s.UserID = val
 }
 
 // SetUserName sets the value of UserName.
@@ -67548,7 +68757,7 @@ type SiteAnalyticsAutomationLinkOwner struct {
 	// The Automation report is the one to open.
 	Kind SiteAnalyticsAutomationLinkOwnerKind `json:"kind"`
 	// The Automation's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Automation's name.
 	Name string `json:"name"`
 	// Human clicks on the link in its messages during the range.
@@ -67561,7 +68770,7 @@ func (s *SiteAnalyticsAutomationLinkOwner) GetKind() SiteAnalyticsAutomationLink
 }
 
 // GetID returns the value of ID.
-func (s *SiteAnalyticsAutomationLinkOwner) GetID() EntityId {
+func (s *SiteAnalyticsAutomationLinkOwner) GetID() EntityID {
 	return s.ID
 }
 
@@ -67581,7 +68790,7 @@ func (s *SiteAnalyticsAutomationLinkOwner) SetKind(val SiteAnalyticsAutomationLi
 }
 
 // SetID sets the value of ID.
-func (s *SiteAnalyticsAutomationLinkOwner) SetID(val EntityId) {
+func (s *SiteAnalyticsAutomationLinkOwner) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -67689,7 +68898,7 @@ type SiteAnalyticsBroadcastLinkOwner struct {
 	// The Broadcast report, its Channel's, is the one to open.
 	Kind SiteAnalyticsBroadcastLinkOwnerKind `json:"kind"`
 	// The Broadcast's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Broadcast's name.
 	Name string `json:"name"`
 	// The Channel the Broadcast sends on.
@@ -67704,7 +68913,7 @@ func (s *SiteAnalyticsBroadcastLinkOwner) GetKind() SiteAnalyticsBroadcastLinkOw
 }
 
 // GetID returns the value of ID.
-func (s *SiteAnalyticsBroadcastLinkOwner) GetID() EntityId {
+func (s *SiteAnalyticsBroadcastLinkOwner) GetID() EntityID {
 	return s.ID
 }
 
@@ -67729,7 +68938,7 @@ func (s *SiteAnalyticsBroadcastLinkOwner) SetKind(val SiteAnalyticsBroadcastLink
 }
 
 // SetID sets the value of ID.
-func (s *SiteAnalyticsBroadcastLinkOwner) SetID(val EntityId) {
+func (s *SiteAnalyticsBroadcastLinkOwner) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -69118,7 +70327,7 @@ func (s *SiteAnalyticsRevenuePeriod) SetOtherCurrencyOrders(val []SiteOrdersInCu
 // The texts sent in one period of Report days. Delivered and undelivered are the final delivery stamps
 // of those texts; SMS has no opens, bounces or complaints.
 // Ref: #/components/schemas/SiteAnalyticsSmsPeriod
-type SiteAnalyticsSmsPeriod struct {
+type SiteAnalyticsSMSPeriod struct {
 	// The period's first Report day, `YYYY-MM-DD` in the Workspace time zone.
 	From string `json:"from"`
 	// The period's last Report day, included.
@@ -69148,128 +70357,128 @@ type SiteAnalyticsSmsPeriod struct {
 }
 
 // GetFrom returns the value of From.
-func (s *SiteAnalyticsSmsPeriod) GetFrom() string {
+func (s *SiteAnalyticsSMSPeriod) GetFrom() string {
 	return s.From
 }
 
 // GetTo returns the value of To.
-func (s *SiteAnalyticsSmsPeriod) GetTo() string {
+func (s *SiteAnalyticsSMSPeriod) GetTo() string {
 	return s.To
 }
 
 // GetSent returns the value of Sent.
-func (s *SiteAnalyticsSmsPeriod) GetSent() int32 {
+func (s *SiteAnalyticsSMSPeriod) GetSent() int32 {
 	return s.Sent
 }
 
 // GetUnconfirmed returns the value of Unconfirmed.
-func (s *SiteAnalyticsSmsPeriod) GetUnconfirmed() int32 {
+func (s *SiteAnalyticsSMSPeriod) GetUnconfirmed() int32 {
 	return s.Unconfirmed
 }
 
 // GetSurfaces returns the value of Surfaces.
-func (s *SiteAnalyticsSmsPeriod) GetSurfaces() SiteAnalyticsSurfaces {
+func (s *SiteAnalyticsSMSPeriod) GetSurfaces() SiteAnalyticsSurfaces {
 	return s.Surfaces
 }
 
 // GetCohort returns the value of Cohort.
-func (s *SiteAnalyticsSmsPeriod) GetCohort() SiteAnalyticsClickCohort {
+func (s *SiteAnalyticsSMSPeriod) GetCohort() SiteAnalyticsClickCohort {
 	return s.Cohort
 }
 
 // GetDelivered returns the value of Delivered.
-func (s *SiteAnalyticsSmsPeriod) GetDelivered() int32 {
+func (s *SiteAnalyticsSMSPeriod) GetDelivered() int32 {
 	return s.Delivered
 }
 
 // GetUndelivered returns the value of Undelivered.
-func (s *SiteAnalyticsSmsPeriod) GetUndelivered() int32 {
+func (s *SiteAnalyticsSMSPeriod) GetUndelivered() int32 {
 	return s.Undelivered
 }
 
 // GetUndeliveredRate returns the value of UndeliveredRate.
-func (s *SiteAnalyticsSmsPeriod) GetUndeliveredRate() float32 {
+func (s *SiteAnalyticsSMSPeriod) GetUndeliveredRate() float32 {
 	return s.UndeliveredRate
 }
 
 // GetUndeliveredCodes returns the value of UndeliveredCodes.
-func (s *SiteAnalyticsSmsPeriod) GetUndeliveredCodes() []SiteAnalyticsUndeliveredCode {
+func (s *SiteAnalyticsSMSPeriod) GetUndeliveredCodes() []SiteAnalyticsUndeliveredCode {
 	return s.UndeliveredCodes
 }
 
 // GetUnsubscribed returns the value of Unsubscribed.
-func (s *SiteAnalyticsSmsPeriod) GetUnsubscribed() int32 {
+func (s *SiteAnalyticsSMSPeriod) GetUnsubscribed() int32 {
 	return s.Unsubscribed
 }
 
 // GetReceived returns the value of Received.
-func (s *SiteAnalyticsSmsPeriod) GetReceived() int32 {
+func (s *SiteAnalyticsSMSPeriod) GetReceived() int32 {
 	return s.Received
 }
 
 // SetFrom sets the value of From.
-func (s *SiteAnalyticsSmsPeriod) SetFrom(val string) {
+func (s *SiteAnalyticsSMSPeriod) SetFrom(val string) {
 	s.From = val
 }
 
 // SetTo sets the value of To.
-func (s *SiteAnalyticsSmsPeriod) SetTo(val string) {
+func (s *SiteAnalyticsSMSPeriod) SetTo(val string) {
 	s.To = val
 }
 
 // SetSent sets the value of Sent.
-func (s *SiteAnalyticsSmsPeriod) SetSent(val int32) {
+func (s *SiteAnalyticsSMSPeriod) SetSent(val int32) {
 	s.Sent = val
 }
 
 // SetUnconfirmed sets the value of Unconfirmed.
-func (s *SiteAnalyticsSmsPeriod) SetUnconfirmed(val int32) {
+func (s *SiteAnalyticsSMSPeriod) SetUnconfirmed(val int32) {
 	s.Unconfirmed = val
 }
 
 // SetSurfaces sets the value of Surfaces.
-func (s *SiteAnalyticsSmsPeriod) SetSurfaces(val SiteAnalyticsSurfaces) {
+func (s *SiteAnalyticsSMSPeriod) SetSurfaces(val SiteAnalyticsSurfaces) {
 	s.Surfaces = val
 }
 
 // SetCohort sets the value of Cohort.
-func (s *SiteAnalyticsSmsPeriod) SetCohort(val SiteAnalyticsClickCohort) {
+func (s *SiteAnalyticsSMSPeriod) SetCohort(val SiteAnalyticsClickCohort) {
 	s.Cohort = val
 }
 
 // SetDelivered sets the value of Delivered.
-func (s *SiteAnalyticsSmsPeriod) SetDelivered(val int32) {
+func (s *SiteAnalyticsSMSPeriod) SetDelivered(val int32) {
 	s.Delivered = val
 }
 
 // SetUndelivered sets the value of Undelivered.
-func (s *SiteAnalyticsSmsPeriod) SetUndelivered(val int32) {
+func (s *SiteAnalyticsSMSPeriod) SetUndelivered(val int32) {
 	s.Undelivered = val
 }
 
 // SetUndeliveredRate sets the value of UndeliveredRate.
-func (s *SiteAnalyticsSmsPeriod) SetUndeliveredRate(val float32) {
+func (s *SiteAnalyticsSMSPeriod) SetUndeliveredRate(val float32) {
 	s.UndeliveredRate = val
 }
 
 // SetUndeliveredCodes sets the value of UndeliveredCodes.
-func (s *SiteAnalyticsSmsPeriod) SetUndeliveredCodes(val []SiteAnalyticsUndeliveredCode) {
+func (s *SiteAnalyticsSMSPeriod) SetUndeliveredCodes(val []SiteAnalyticsUndeliveredCode) {
 	s.UndeliveredCodes = val
 }
 
 // SetUnsubscribed sets the value of Unsubscribed.
-func (s *SiteAnalyticsSmsPeriod) SetUnsubscribed(val int32) {
+func (s *SiteAnalyticsSMSPeriod) SetUnsubscribed(val int32) {
 	s.Unsubscribed = val
 }
 
 // SetReceived sets the value of Received.
-func (s *SiteAnalyticsSmsPeriod) SetReceived(val int32) {
+func (s *SiteAnalyticsSMSPeriod) SetReceived(val int32) {
 	s.Received = val
 }
 
 // One Report day of the texts sent on it, zero-filled across the range.
 // Ref: #/components/schemas/SiteAnalyticsSmsPoint
-type SiteAnalyticsSmsPoint struct {
+type SiteAnalyticsSMSPoint struct {
 	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
 	Date string `json:"date"`
 	// Texts sent that day, through every surface.
@@ -69281,83 +70490,83 @@ type SiteAnalyticsSmsPoint struct {
 }
 
 // GetDate returns the value of Date.
-func (s *SiteAnalyticsSmsPoint) GetDate() string {
+func (s *SiteAnalyticsSMSPoint) GetDate() string {
 	return s.Date
 }
 
 // GetSent returns the value of Sent.
-func (s *SiteAnalyticsSmsPoint) GetSent() int32 {
+func (s *SiteAnalyticsSMSPoint) GetSent() int32 {
 	return s.Sent
 }
 
 // GetClicked returns the value of Clicked.
-func (s *SiteAnalyticsSmsPoint) GetClicked() int32 {
+func (s *SiteAnalyticsSMSPoint) GetClicked() int32 {
 	return s.Clicked
 }
 
 // GetUndelivered returns the value of Undelivered.
-func (s *SiteAnalyticsSmsPoint) GetUndelivered() int32 {
+func (s *SiteAnalyticsSMSPoint) GetUndelivered() int32 {
 	return s.Undelivered
 }
 
 // SetDate sets the value of Date.
-func (s *SiteAnalyticsSmsPoint) SetDate(val string) {
+func (s *SiteAnalyticsSMSPoint) SetDate(val string) {
 	s.Date = val
 }
 
 // SetSent sets the value of Sent.
-func (s *SiteAnalyticsSmsPoint) SetSent(val int32) {
+func (s *SiteAnalyticsSMSPoint) SetSent(val int32) {
 	s.Sent = val
 }
 
 // SetClicked sets the value of Clicked.
-func (s *SiteAnalyticsSmsPoint) SetClicked(val int32) {
+func (s *SiteAnalyticsSMSPoint) SetClicked(val int32) {
 	s.Clicked = val
 }
 
 // SetUndelivered sets the value of Undelivered.
-func (s *SiteAnalyticsSmsPoint) SetUndelivered(val int32) {
+func (s *SiteAnalyticsSMSPoint) SetUndelivered(val int32) {
 	s.Undelivered = val
 }
 
 // The SMS report: the range ending today, the period just before it, and the range by Report day.
 // Ref: #/components/schemas/SiteAnalyticsSmsReport
-type SiteAnalyticsSmsReport struct {
+type SiteAnalyticsSMSReport struct {
 	// The range ending today.
-	Current SiteAnalyticsSmsPeriod `json:"current"`
+	Current SiteAnalyticsSMSPeriod `json:"current"`
 	// As many Report days just before it.
-	Previous SiteAnalyticsSmsPeriod `json:"previous"`
+	Previous SiteAnalyticsSMSPeriod `json:"previous"`
 	// One point per Report day of the range, oldest first.
-	Timeseries []SiteAnalyticsSmsPoint `json:"timeseries"`
+	Timeseries []SiteAnalyticsSMSPoint `json:"timeseries"`
 }
 
 // GetCurrent returns the value of Current.
-func (s *SiteAnalyticsSmsReport) GetCurrent() SiteAnalyticsSmsPeriod {
+func (s *SiteAnalyticsSMSReport) GetCurrent() SiteAnalyticsSMSPeriod {
 	return s.Current
 }
 
 // GetPrevious returns the value of Previous.
-func (s *SiteAnalyticsSmsReport) GetPrevious() SiteAnalyticsSmsPeriod {
+func (s *SiteAnalyticsSMSReport) GetPrevious() SiteAnalyticsSMSPeriod {
 	return s.Previous
 }
 
 // GetTimeseries returns the value of Timeseries.
-func (s *SiteAnalyticsSmsReport) GetTimeseries() []SiteAnalyticsSmsPoint {
+func (s *SiteAnalyticsSMSReport) GetTimeseries() []SiteAnalyticsSMSPoint {
 	return s.Timeseries
 }
 
 // SetCurrent sets the value of Current.
-func (s *SiteAnalyticsSmsReport) SetCurrent(val SiteAnalyticsSmsPeriod) {
+func (s *SiteAnalyticsSMSReport) SetCurrent(val SiteAnalyticsSMSPeriod) {
 	s.Current = val
 }
 
 // SetPrevious sets the value of Previous.
-func (s *SiteAnalyticsSmsReport) SetPrevious(val SiteAnalyticsSmsPeriod) {
+func (s *SiteAnalyticsSMSReport) SetPrevious(val SiteAnalyticsSMSPeriod) {
 	s.Previous = val
 }
 
 // SetTimeseries sets the value of Timeseries.
-func (s *SiteAnalyticsSmsReport) SetTimeseries(val []SiteAnalyticsSmsPoint) {
+func (s *SiteAnalyticsSMSReport) SetTimeseries(val []SiteAnalyticsSMSPoint) {
 	s.Timeseries = val
 }
 
@@ -69743,114 +70952,13 @@ func (s *SiteAnalyticsUndeliveredCode) SetMessages(val int32) {
 	s.Messages = val
 }
 
-// A workspace API token (secret shown only once, at creation).
-// Ref: #/components/schemas/SiteApiTokenResource
-type SiteApiTokenResource struct {
-	// Unique identifier.
-	ID EntityId `json:"id"`
-	// Human-readable label.
-	Name string `json:"name"`
-	// Public prefix (the secret is never returned after creation).
-	Prefix string `json:"prefix"`
-	// Granted scopes.
-	Scopes []ApiTokenScope `json:"scopes"`
-	// Last time the token authenticated, if ever.
-	LastUsedAt NilTimestamp `json:"lastUsedAt"`
-	// Expiry, if set.
-	ExpiresAt NilTimestamp `json:"expiresAt"`
-	// When the token was revoked, if it was (revoked tokens stay listed).
-	RevokedAt NilTimestamp `json:"revokedAt"`
-	// Creation timestamp.
-	CreatedAt Timestamp `json:"createdAt"`
-}
-
-// GetID returns the value of ID.
-func (s *SiteApiTokenResource) GetID() EntityId {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SiteApiTokenResource) GetName() string {
-	return s.Name
-}
-
-// GetPrefix returns the value of Prefix.
-func (s *SiteApiTokenResource) GetPrefix() string {
-	return s.Prefix
-}
-
-// GetScopes returns the value of Scopes.
-func (s *SiteApiTokenResource) GetScopes() []ApiTokenScope {
-	return s.Scopes
-}
-
-// GetLastUsedAt returns the value of LastUsedAt.
-func (s *SiteApiTokenResource) GetLastUsedAt() NilTimestamp {
-	return s.LastUsedAt
-}
-
-// GetExpiresAt returns the value of ExpiresAt.
-func (s *SiteApiTokenResource) GetExpiresAt() NilTimestamp {
-	return s.ExpiresAt
-}
-
-// GetRevokedAt returns the value of RevokedAt.
-func (s *SiteApiTokenResource) GetRevokedAt() NilTimestamp {
-	return s.RevokedAt
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteApiTokenResource) GetCreatedAt() Timestamp {
-	return s.CreatedAt
-}
-
-// SetID sets the value of ID.
-func (s *SiteApiTokenResource) SetID(val EntityId) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteApiTokenResource) SetName(val string) {
-	s.Name = val
-}
-
-// SetPrefix sets the value of Prefix.
-func (s *SiteApiTokenResource) SetPrefix(val string) {
-	s.Prefix = val
-}
-
-// SetScopes sets the value of Scopes.
-func (s *SiteApiTokenResource) SetScopes(val []ApiTokenScope) {
-	s.Scopes = val
-}
-
-// SetLastUsedAt sets the value of LastUsedAt.
-func (s *SiteApiTokenResource) SetLastUsedAt(val NilTimestamp) {
-	s.LastUsedAt = val
-}
-
-// SetExpiresAt sets the value of ExpiresAt.
-func (s *SiteApiTokenResource) SetExpiresAt(val NilTimestamp) {
-	s.ExpiresAt = val
-}
-
-// SetRevokedAt sets the value of RevokedAt.
-func (s *SiteApiTokenResource) SetRevokedAt(val NilTimestamp) {
-	s.RevokedAt = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteApiTokenResource) SetCreatedAt(val Timestamp) {
-	s.CreatedAt = val
-}
-
 // Any other object a Needs attention item is about, of the given `type`.
 // Ref: #/components/schemas/SiteAttentionAutomationSubject
 type SiteAttentionAutomationSubject struct {
 	Type SiteAttentionAutomationSubjectType `json:"type"`
 	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
 	// endpoint, by `type`.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`
 }
@@ -69861,7 +70969,7 @@ func (s *SiteAttentionAutomationSubject) GetType() SiteAttentionAutomationSubjec
 }
 
 // GetID returns the value of ID.
-func (s *SiteAttentionAutomationSubject) GetID() EntityId {
+func (s *SiteAttentionAutomationSubject) GetID() EntityID {
 	return s.ID
 }
 
@@ -69876,7 +70984,7 @@ func (s *SiteAttentionAutomationSubject) SetType(val SiteAttentionAutomationSubj
 }
 
 // SetID sets the value of ID.
-func (s *SiteAttentionAutomationSubject) SetID(val EntityId) {
+func (s *SiteAttentionAutomationSubject) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -69924,7 +71032,7 @@ func (s *SiteAttentionAutomationSubjectType) UnmarshalText(data []byte) error {
 type SiteAttentionBroadcastSubject struct {
 	Type SiteAttentionBroadcastSubjectType `json:"type"`
 	// The Broadcast's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Broadcast's name.
 	Name string `json:"name"`
 	// The Channel the Broadcast sends on.
@@ -69937,7 +71045,7 @@ func (s *SiteAttentionBroadcastSubject) GetType() SiteAttentionBroadcastSubjectT
 }
 
 // GetID returns the value of ID.
-func (s *SiteAttentionBroadcastSubject) GetID() EntityId {
+func (s *SiteAttentionBroadcastSubject) GetID() EntityID {
 	return s.ID
 }
 
@@ -69957,7 +71065,7 @@ func (s *SiteAttentionBroadcastSubject) SetType(val SiteAttentionBroadcastSubjec
 }
 
 // SetID sets the value of ID.
-func (s *SiteAttentionBroadcastSubject) SetID(val EntityId) {
+func (s *SiteAttentionBroadcastSubject) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -70010,11 +71118,11 @@ func (s *SiteAttentionBroadcastSubjectType) UnmarshalText(data []byte) error {
 type SiteAttentionEventSourceSubject struct {
 	Type SiteAttentionEventSourceSubjectType `json:"type"`
 	// The Event source's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The platform it receives from.
 	Platform string `json:"platform"`
 	// The affected input's stable id.
-	InputId EntityId `json:"inputId"`
+	InputID EntityID `json:"inputId"`
 	// The affected input's name.
 	InputName string `json:"inputName"`
 }
@@ -70025,7 +71133,7 @@ func (s *SiteAttentionEventSourceSubject) GetType() SiteAttentionEventSourceSubj
 }
 
 // GetID returns the value of ID.
-func (s *SiteAttentionEventSourceSubject) GetID() EntityId {
+func (s *SiteAttentionEventSourceSubject) GetID() EntityID {
 	return s.ID
 }
 
@@ -70034,9 +71142,9 @@ func (s *SiteAttentionEventSourceSubject) GetPlatform() string {
 	return s.Platform
 }
 
-// GetInputId returns the value of InputId.
-func (s *SiteAttentionEventSourceSubject) GetInputId() EntityId {
-	return s.InputId
+// GetInputID returns the value of InputID.
+func (s *SiteAttentionEventSourceSubject) GetInputID() EntityID {
+	return s.InputID
 }
 
 // GetInputName returns the value of InputName.
@@ -70050,7 +71158,7 @@ func (s *SiteAttentionEventSourceSubject) SetType(val SiteAttentionEventSourceSu
 }
 
 // SetID sets the value of ID.
-func (s *SiteAttentionEventSourceSubject) SetID(val EntityId) {
+func (s *SiteAttentionEventSourceSubject) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -70059,9 +71167,9 @@ func (s *SiteAttentionEventSourceSubject) SetPlatform(val string) {
 	s.Platform = val
 }
 
-// SetInputId sets the value of InputId.
-func (s *SiteAttentionEventSourceSubject) SetInputId(val EntityId) {
-	s.InputId = val
+// SetInputID sets the value of InputID.
+func (s *SiteAttentionEventSourceSubject) SetInputID(val EntityID) {
+	s.InputID = val
 }
 
 // SetInputName sets the value of InputName.
@@ -70109,7 +71217,7 @@ type SiteAttentionIntegrationSubject struct {
 	Type SiteAttentionIntegrationSubjectType `json:"type"`
 	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
 	// endpoint, by `type`.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`
 	// The Channel the Integration sends on.
@@ -70122,7 +71230,7 @@ func (s *SiteAttentionIntegrationSubject) GetType() SiteAttentionIntegrationSubj
 }
 
 // GetID returns the value of ID.
-func (s *SiteAttentionIntegrationSubject) GetID() EntityId {
+func (s *SiteAttentionIntegrationSubject) GetID() EntityID {
 	return s.ID
 }
 
@@ -70142,7 +71250,7 @@ func (s *SiteAttentionIntegrationSubject) SetType(val SiteAttentionIntegrationSu
 }
 
 // SetID sets the value of ID.
-func (s *SiteAttentionIntegrationSubject) SetID(val EntityId) {
+func (s *SiteAttentionIntegrationSubject) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -70396,7 +71504,7 @@ type SiteAttentionSendingDomainEnvelopeSubject struct {
 	Type SiteAttentionSendingDomainEnvelopeSubjectType `json:"type"`
 	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
 	// endpoint, by `type`.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`
 }
@@ -70407,7 +71515,7 @@ func (s *SiteAttentionSendingDomainEnvelopeSubject) GetType() SiteAttentionSendi
 }
 
 // GetID returns the value of ID.
-func (s *SiteAttentionSendingDomainEnvelopeSubject) GetID() EntityId {
+func (s *SiteAttentionSendingDomainEnvelopeSubject) GetID() EntityID {
 	return s.ID
 }
 
@@ -70422,7 +71530,7 @@ func (s *SiteAttentionSendingDomainEnvelopeSubject) SetType(val SiteAttentionSen
 }
 
 // SetID sets the value of ID.
-func (s *SiteAttentionSendingDomainEnvelopeSubject) SetID(val EntityId) {
+func (s *SiteAttentionSendingDomainEnvelopeSubject) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -70471,7 +71579,7 @@ type SiteAttentionSendingDomainSubject struct {
 	Type SiteAttentionSendingDomainSubjectType `json:"type"`
 	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
 	// endpoint, by `type`.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`
 }
@@ -70482,7 +71590,7 @@ func (s *SiteAttentionSendingDomainSubject) GetType() SiteAttentionSendingDomain
 }
 
 // GetID returns the value of ID.
-func (s *SiteAttentionSendingDomainSubject) GetID() EntityId {
+func (s *SiteAttentionSendingDomainSubject) GetID() EntityID {
 	return s.ID
 }
 
@@ -70497,7 +71605,7 @@ func (s *SiteAttentionSendingDomainSubject) SetType(val SiteAttentionSendingDoma
 }
 
 // SetID sets the value of ID.
-func (s *SiteAttentionSendingDomainSubject) SetID(val EntityId) {
+func (s *SiteAttentionSendingDomainSubject) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -70771,7 +71879,7 @@ type SiteAttentionWebhookEndpointSubject struct {
 	Type SiteAttentionWebhookEndpointSubjectType `json:"type"`
 	// Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook
 	// endpoint, by `type`.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name: the domain, the label, the name, or the endpoint's URL.
 	Name string `json:"name"`
 }
@@ -70782,7 +71890,7 @@ func (s *SiteAttentionWebhookEndpointSubject) GetType() SiteAttentionWebhookEndp
 }
 
 // GetID returns the value of ID.
-func (s *SiteAttentionWebhookEndpointSubject) GetID() EntityId {
+func (s *SiteAttentionWebhookEndpointSubject) GetID() EntityID {
 	return s.ID
 }
 
@@ -70797,7 +71905,7 @@ func (s *SiteAttentionWebhookEndpointSubject) SetType(val SiteAttentionWebhookEn
 }
 
 // SetID sets the value of ID.
-func (s *SiteAttentionWebhookEndpointSubject) SetID(val EntityId) {
+func (s *SiteAttentionWebhookEndpointSubject) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -71231,12 +72339,12 @@ func (s *SiteAutomationEnrollmentTargetsListOK) SetTotalPages(val int32) {
 // Ref: #/components/schemas/SiteAutomationResource
 type SiteAutomationResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Automation name.
 	Name string `json:"name"`
 	// The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the
 	// automation was sent.
-	TopicId NilEntityId `json:"topicId"`
+	TopicID NilEntityID `json:"topicId"`
 	// The name recipients see on their Preference page, or null when unset.
 	PublicName NilName `json:"publicName"`
 	// Whether it acts: active enrolls Contacts, inactive enrolls nobody.
@@ -71275,7 +72383,7 @@ type SiteAutomationResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteAutomationResource) GetID() EntityId {
+func (s *SiteAutomationResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -71284,9 +72392,9 @@ func (s *SiteAutomationResource) GetName() string {
 	return s.Name
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteAutomationResource) GetTopicId() NilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteAutomationResource) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
 // GetPublicName returns the value of PublicName.
@@ -71360,7 +72468,7 @@ func (s *SiteAutomationResource) GetEnded() OptInt32 {
 }
 
 // SetID sets the value of ID.
-func (s *SiteAutomationResource) SetID(val EntityId) {
+func (s *SiteAutomationResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -71369,9 +72477,9 @@ func (s *SiteAutomationResource) SetName(val string) {
 	s.Name = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteAutomationResource) SetTopicId(val NilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteAutomationResource) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
 // SetPublicName sets the value of PublicName.
@@ -71614,9 +72722,9 @@ func (s *SiteAutomationsSort) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SiteBindingResource
 type SiteBindingResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Telegram integration (the bot) the chat is on.
-	IntegrationId EntityId `json:"integrationId"`
+	IntegrationID EntityID `json:"integrationId"`
 	// The bot's name as the integration is named.
 	IntegrationName string `json:"integrationName"`
 	// The bot's `@username`, without the.
@@ -71626,13 +72734,13 @@ type SiteBindingResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteBindingResource) GetID() EntityId {
+func (s *SiteBindingResource) GetID() EntityID {
 	return s.ID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteBindingResource) GetIntegrationId() EntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteBindingResource) GetIntegrationID() EntityID {
+	return s.IntegrationID
 }
 
 // GetIntegrationName returns the value of IntegrationName.
@@ -71651,13 +72759,13 @@ func (s *SiteBindingResource) GetBoundAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteBindingResource) SetID(val EntityId) {
+func (s *SiteBindingResource) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteBindingResource) SetIntegrationId(val EntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteBindingResource) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
 }
 
 // SetIntegrationName sets the value of IntegrationName.
@@ -71890,7 +72998,7 @@ func NewLocalTimeScheduleInputSiteBroadcastScheduleInputSum(v LocalTimeScheduleI
 // Ref: #/components/schemas/SiteBroadcastSummary
 type SiteBroadcastSummary struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this
@@ -71899,7 +73007,7 @@ type SiteBroadcastSummary struct {
 	// The segment the broadcast goes to; null while its audience is not chosen (ADR 0202).
 	Segment NilSegmentRef `json:"segment"`
 	// The topic the broadcast belongs to (ADR 0276); null for none.
-	TopicId NilEntityId `json:"topicId"`
+	TopicID NilEntityID `json:"topicId"`
 	// Where the broadcast is in its sending.
 	SendState BroadcastSendState `json:"sendState"`
 	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
@@ -71938,7 +73046,7 @@ type SiteBroadcastSummary struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteBroadcastSummary) GetID() EntityId {
+func (s *SiteBroadcastSummary) GetID() EntityID {
 	return s.ID
 }
 
@@ -71957,9 +73065,9 @@ func (s *SiteBroadcastSummary) GetSegment() NilSegmentRef {
 	return s.Segment
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteBroadcastSummary) GetTopicId() NilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteBroadcastSummary) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
 // GetSendState returns the value of SendState.
@@ -72028,7 +73136,7 @@ func (s *SiteBroadcastSummary) GetStats() BroadcastFigures {
 }
 
 // SetID sets the value of ID.
-func (s *SiteBroadcastSummary) SetID(val EntityId) {
+func (s *SiteBroadcastSummary) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -72047,9 +73155,9 @@ func (s *SiteBroadcastSummary) SetSegment(val NilSegmentRef) {
 	s.Segment = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteBroadcastSummary) SetTopicId(val NilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteBroadcastSummary) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
 // SetSendState sets the value of SendState.
@@ -72262,11 +73370,11 @@ func (s *SiteCapturedMessageHeader) SetValue(val string) {
 // Ref: #/components/schemas/SiteCapturedMessageResource
 type SiteCapturedMessageResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Test inbox (Integration) that captured the message.
-	IntegrationId EntityId `json:"integrationId"`
+	IntegrationID EntityID `json:"integrationId"`
 	// The Outbound message of the send; null for a Test send, which records none.
-	OutboundMessageId NilEntityId `json:"outboundMessageId"`
+	OutboundMessageID NilEntityID `json:"outboundMessageId"`
 	// The surface that asked for the send.
 	Surface CapturedMessageSurface `json:"surface"`
 	// The Sending source of a Broadcast or Automation send; null for a Transactional or Test send.
@@ -72295,18 +73403,18 @@ type SiteCapturedMessageResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteCapturedMessageResource) GetID() EntityId {
+func (s *SiteCapturedMessageResource) GetID() EntityID {
 	return s.ID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteCapturedMessageResource) GetIntegrationId() EntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteCapturedMessageResource) GetIntegrationID() EntityID {
+	return s.IntegrationID
 }
 
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *SiteCapturedMessageResource) GetOutboundMessageId() NilEntityId {
-	return s.OutboundMessageId
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *SiteCapturedMessageResource) GetOutboundMessageID() NilEntityID {
+	return s.OutboundMessageID
 }
 
 // GetSurface returns the value of Surface.
@@ -72370,18 +73478,18 @@ func (s *SiteCapturedMessageResource) GetLinks() []string {
 }
 
 // SetID sets the value of ID.
-func (s *SiteCapturedMessageResource) SetID(val EntityId) {
+func (s *SiteCapturedMessageResource) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteCapturedMessageResource) SetIntegrationId(val EntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteCapturedMessageResource) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
 }
 
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *SiteCapturedMessageResource) SetOutboundMessageId(val NilEntityId) {
-	s.OutboundMessageId = val
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *SiteCapturedMessageResource) SetOutboundMessageID(val NilEntityID) {
+	s.OutboundMessageID = val
 }
 
 // SetSurface sets the value of Surface.
@@ -72448,11 +73556,11 @@ func (s *SiteCapturedMessageResource) SetLinks(val []string) {
 // Ref: #/components/schemas/SiteCapturedMessageSummary
 type SiteCapturedMessageSummary struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Test inbox (Integration) that captured the message.
-	IntegrationId EntityId `json:"integrationId"`
+	IntegrationID EntityID `json:"integrationId"`
 	// The Outbound message of the send; null for a Test send, which records none.
-	OutboundMessageId NilEntityId `json:"outboundMessageId"`
+	OutboundMessageID NilEntityID `json:"outboundMessageId"`
 	// The surface that asked for the send.
 	Surface CapturedMessageSurface `json:"surface"`
 	// The Sending source of a Broadcast or Automation send; null for a Transactional or Test send.
@@ -72473,18 +73581,18 @@ type SiteCapturedMessageSummary struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteCapturedMessageSummary) GetID() EntityId {
+func (s *SiteCapturedMessageSummary) GetID() EntityID {
 	return s.ID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteCapturedMessageSummary) GetIntegrationId() EntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteCapturedMessageSummary) GetIntegrationID() EntityID {
+	return s.IntegrationID
 }
 
-// GetOutboundMessageId returns the value of OutboundMessageId.
-func (s *SiteCapturedMessageSummary) GetOutboundMessageId() NilEntityId {
-	return s.OutboundMessageId
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *SiteCapturedMessageSummary) GetOutboundMessageID() NilEntityID {
+	return s.OutboundMessageID
 }
 
 // GetSurface returns the value of Surface.
@@ -72528,18 +73636,18 @@ func (s *SiteCapturedMessageSummary) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteCapturedMessageSummary) SetID(val EntityId) {
+func (s *SiteCapturedMessageSummary) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteCapturedMessageSummary) SetIntegrationId(val EntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteCapturedMessageSummary) SetIntegrationID(val EntityID) {
+	s.IntegrationID = val
 }
 
-// SetOutboundMessageId sets the value of OutboundMessageId.
-func (s *SiteCapturedMessageSummary) SetOutboundMessageId(val NilEntityId) {
-	s.OutboundMessageId = val
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *SiteCapturedMessageSummary) SetOutboundMessageID(val NilEntityID) {
+	s.OutboundMessageID = val
 }
 
 // SetSurface sets the value of Surface.
@@ -72935,17 +74043,17 @@ func (s *SiteConnectionDependencies) SetDeleteBlockedBy(val NilConnectionDeleteB
 
 // Ref: #/components/schemas/SiteConnectionOAuthRedirect
 type SiteConnectionOAuthRedirect struct {
-	AuthorizationUrl string `json:"authorizationUrl"`
+	AuthorizationURL string `json:"authorizationUrl"`
 }
 
-// GetAuthorizationUrl returns the value of AuthorizationUrl.
-func (s *SiteConnectionOAuthRedirect) GetAuthorizationUrl() string {
-	return s.AuthorizationUrl
+// GetAuthorizationURL returns the value of AuthorizationURL.
+func (s *SiteConnectionOAuthRedirect) GetAuthorizationURL() string {
+	return s.AuthorizationURL
 }
 
-// SetAuthorizationUrl sets the value of AuthorizationUrl.
-func (s *SiteConnectionOAuthRedirect) SetAuthorizationUrl(val string) {
-	s.AuthorizationUrl = val
+// SetAuthorizationURL sets the value of AuthorizationURL.
+func (s *SiteConnectionOAuthRedirect) SetAuthorizationURL(val string) {
+	s.AuthorizationURL = val
 }
 
 // SiteConnectionsDeleteAuthorizationNoContent is response for SiteConnectionsDeleteAuthorization operation.
@@ -73076,14 +74184,14 @@ func (s *SiteConsentStatement) SetStatedBy(val NilEmailAddress) {
 type SiteContactCsvExportInput struct {
 	// The segment whose contacts are exported, evaluated as the file is read; every contact of the
 	// workspace when absent.
-	SegmentId OptEntityId `json:"segmentId"`
+	SegmentID OptEntityID `json:"segmentId"`
 	// The columns, in the order the file has them; a column named twice comes once. At least one.
 	Columns []ContactCsvColumn `json:"columns"`
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteContactCsvExportInput) GetSegmentId() OptEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteContactCsvExportInput) GetSegmentID() OptEntityID {
+	return s.SegmentID
 }
 
 // GetColumns returns the value of Columns.
@@ -73091,9 +74199,9 @@ func (s *SiteContactCsvExportInput) GetColumns() []ContactCsvColumn {
 	return s.Columns
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteContactCsvExportInput) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteContactCsvExportInput) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
 }
 
 // SetColumns sets the value of Columns.
@@ -73349,7 +74457,7 @@ func (s *SiteContactHoldings) SetTrackingRefusals(val []SiteHeldTrackingRefusal)
 // Ref: #/components/schemas/SiteContactImport
 type SiteContactImport struct {
 	// Unique identifier.
-	ID            EntityId                   `json:"id"`
+	ID            EntityID                   `json:"id"`
 	ProgressState ContactImportProgressState `json:"progressState"`
 	// The character the file's cells are separated by.
 	Delimiter ContactImportDelimiter `json:"delimiter"`
@@ -73379,7 +74487,7 @@ type SiteContactImport struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteContactImport) GetID() EntityId {
+func (s *SiteContactImport) GetID() EntityID {
 	return s.ID
 }
 
@@ -73444,7 +74552,7 @@ func (s *SiteContactImport) GetCancelRequestedAt() NilTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteContactImport) SetID(val EntityId) {
+func (s *SiteContactImport) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -73672,9 +74780,9 @@ func (s SiteContactImportsUploadReq) Read(p []byte) (n int, err error) {
 // Ref: #/components/schemas/SiteContactListItem
 type SiteContactListItem struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The customer's own user id — an alias key. May be null. The tracker and /api write it.
-	SubjectId NilString `json:"subjectId"`
+	SubjectID NilString `json:"subjectId"`
 	// Email address, an alias key.
 	Email string `json:"email"`
 	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
@@ -73700,7 +74808,7 @@ type SiteContactListItem struct {
 	// first use.
 	Tags []string `json:"tags"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
-	CustomFields NilJsonObject `json:"customFields"`
+	CustomFields NilJSONObject `json:"customFields"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
 	// tag applied or removed.
@@ -73712,19 +74820,19 @@ type SiteContactListItem struct {
 	// The contact's `ChannelState` on email.
 	EmailState ChannelState `json:"emailState"`
 	// The contact's `ChannelState` on sms.
-	SmsState ChannelState `json:"smsState"`
+	SMSState ChannelState `json:"smsState"`
 	// The contact's `ChannelState` on Telegram.
 	TelegramState ChannelState `json:"telegramState"`
 }
 
 // GetID returns the value of ID.
-func (s *SiteContactListItem) GetID() EntityId {
+func (s *SiteContactListItem) GetID() EntityID {
 	return s.ID
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *SiteContactListItem) GetSubjectId() NilString {
-	return s.SubjectId
+// GetSubjectID returns the value of SubjectID.
+func (s *SiteContactListItem) GetSubjectID() NilString {
+	return s.SubjectID
 }
 
 // GetEmail returns the value of Email.
@@ -73783,7 +74891,7 @@ func (s *SiteContactListItem) GetTags() []string {
 }
 
 // GetCustomFields returns the value of CustomFields.
-func (s *SiteContactListItem) GetCustomFields() NilJsonObject {
+func (s *SiteContactListItem) GetCustomFields() NilJSONObject {
 	return s.CustomFields
 }
 
@@ -73807,9 +74915,9 @@ func (s *SiteContactListItem) GetEmailState() ChannelState {
 	return s.EmailState
 }
 
-// GetSmsState returns the value of SmsState.
-func (s *SiteContactListItem) GetSmsState() ChannelState {
-	return s.SmsState
+// GetSMSState returns the value of SMSState.
+func (s *SiteContactListItem) GetSMSState() ChannelState {
+	return s.SMSState
 }
 
 // GetTelegramState returns the value of TelegramState.
@@ -73818,13 +74926,13 @@ func (s *SiteContactListItem) GetTelegramState() ChannelState {
 }
 
 // SetID sets the value of ID.
-func (s *SiteContactListItem) SetID(val EntityId) {
+func (s *SiteContactListItem) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *SiteContactListItem) SetSubjectId(val NilString) {
-	s.SubjectId = val
+// SetSubjectID sets the value of SubjectID.
+func (s *SiteContactListItem) SetSubjectID(val NilString) {
+	s.SubjectID = val
 }
 
 // SetEmail sets the value of Email.
@@ -73883,7 +74991,7 @@ func (s *SiteContactListItem) SetTags(val []string) {
 }
 
 // SetCustomFields sets the value of CustomFields.
-func (s *SiteContactListItem) SetCustomFields(val NilJsonObject) {
+func (s *SiteContactListItem) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
 }
 
@@ -73907,9 +75015,9 @@ func (s *SiteContactListItem) SetEmailState(val ChannelState) {
 	s.EmailState = val
 }
 
-// SetSmsState sets the value of SmsState.
-func (s *SiteContactListItem) SetSmsState(val ChannelState) {
-	s.SmsState = val
+// SetSMSState sets the value of SMSState.
+func (s *SiteContactListItem) SetSMSState(val ChannelState) {
+	s.SMSState = val
 }
 
 // SetTelegramState sets the value of TelegramState.
@@ -73924,9 +75032,9 @@ type SiteContactOptOutsCreateNoContent struct{}
 // Ref: #/components/schemas/SiteContactResource
 type SiteContactResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The customer's own user id — an alias key. May be null. The tracker and /api write it.
-	SubjectId NilString `json:"subjectId"`
+	SubjectID NilString `json:"subjectId"`
 	// Email address, an alias key.
 	Email string `json:"email"`
 	// Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code is
@@ -73952,7 +75060,7 @@ type SiteContactResource struct {
 	// first use.
 	Tags []string `json:"tags"`
 	// Typed custom field values keyed by the field's machine key. The tracker and /api write them.
-	CustomFields NilJsonObject `json:"customFields"`
+	CustomFields NilJSONObject `json:"customFields"`
 	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
 	// (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a
 	// tag applied or removed.
@@ -73964,13 +75072,13 @@ type SiteContactResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteContactResource) GetID() EntityId {
+func (s *SiteContactResource) GetID() EntityID {
 	return s.ID
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *SiteContactResource) GetSubjectId() NilString {
-	return s.SubjectId
+// GetSubjectID returns the value of SubjectID.
+func (s *SiteContactResource) GetSubjectID() NilString {
+	return s.SubjectID
 }
 
 // GetEmail returns the value of Email.
@@ -74029,7 +75137,7 @@ func (s *SiteContactResource) GetTags() []string {
 }
 
 // GetCustomFields returns the value of CustomFields.
-func (s *SiteContactResource) GetCustomFields() NilJsonObject {
+func (s *SiteContactResource) GetCustomFields() NilJSONObject {
 	return s.CustomFields
 }
 
@@ -74049,13 +75157,13 @@ func (s *SiteContactResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteContactResource) SetID(val EntityId) {
+func (s *SiteContactResource) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *SiteContactResource) SetSubjectId(val NilString) {
-	s.SubjectId = val
+// SetSubjectID sets the value of SubjectID.
+func (s *SiteContactResource) SetSubjectID(val NilString) {
+	s.SubjectID = val
 }
 
 // SetEmail sets the value of Email.
@@ -74114,7 +75222,7 @@ func (s *SiteContactResource) SetTags(val []string) {
 }
 
 // SetCustomFields sets the value of CustomFields.
-func (s *SiteContactResource) SetCustomFields(val NilJsonObject) {
+func (s *SiteContactResource) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
 }
 
@@ -74327,7 +75435,7 @@ func (s *SiteControlGroupResource) SetRevision(val Revision) {
 // Ref: #/components/schemas/SiteCreateConnectionInput
 type SiteCreateConnectionInput struct {
 	Name          Name                `json:"name"`
-	ProviderId    string              `json:"providerId"`
+	ProviderID    string              `json:"providerId"`
 	Authorization ConnectionSettings  `json:"authorization"`
 	Sender        OptFirstSenderInput `json:"sender"`
 }
@@ -74337,9 +75445,9 @@ func (s *SiteCreateConnectionInput) GetName() Name {
 	return s.Name
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *SiteCreateConnectionInput) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *SiteCreateConnectionInput) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetAuthorization returns the value of Authorization.
@@ -74357,9 +75465,9 @@ func (s *SiteCreateConnectionInput) SetName(val Name) {
 	s.Name = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *SiteCreateConnectionInput) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *SiteCreateConnectionInput) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetAuthorization sets the value of Authorization.
@@ -74521,14 +75629,14 @@ type SiteCreateEmailBroadcastInput struct {
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
 	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
 	// an update names one. An archived segment is refused with 400.
-	SegmentId OptEntityId `json:"segmentId"`
+	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
 	// unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused
 	// with 400.
-	TopicId OptNilEntityId `json:"topicId"`
+	TopicID OptNilEntityID `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationID OptNilEntityID `json:"integrationId"`
 	// What the broadcast says; omitted is an empty subject and body from the integration's default sender.
 	Content OptEmailBroadcastContentInput `json:"content"`
 }
@@ -74538,19 +75646,19 @@ func (s *SiteCreateEmailBroadcastInput) GetName() Name {
 	return s.Name
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteCreateEmailBroadcastInput) GetSegmentId() OptEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteCreateEmailBroadcastInput) GetSegmentID() OptEntityID {
+	return s.SegmentID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteCreateEmailBroadcastInput) GetTopicId() OptNilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteCreateEmailBroadcastInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteCreateEmailBroadcastInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteCreateEmailBroadcastInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
 }
 
 // GetContent returns the value of Content.
@@ -74563,19 +75671,19 @@ func (s *SiteCreateEmailBroadcastInput) SetName(val Name) {
 	s.Name = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteCreateEmailBroadcastInput) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteCreateEmailBroadcastInput) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteCreateEmailBroadcastInput) SetTopicId(val OptNilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteCreateEmailBroadcastInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteCreateEmailBroadcastInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteCreateEmailBroadcastInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
 }
 
 // SetContent sets the value of Content.
@@ -74962,71 +76070,71 @@ func (s *SiteCreateRuleInput) SetActions(val []SiteRuleActionInput) {
 // Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no
 // SMS integration is refused with 400.
 // Ref: #/components/schemas/SiteCreateSmsBroadcastInput
-type SiteCreateSmsBroadcastInput struct {
+type SiteCreateSMSBroadcastInput struct {
 	// Internal broadcast name.
 	Name Name `json:"name"`
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
 	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
 	// an update names one. An archived segment is refused with 400.
-	SegmentId OptEntityId `json:"segmentId"`
+	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
 	// unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused
 	// with 400.
-	TopicId OptNilEntityId `json:"topicId"`
+	TopicID OptNilEntityID `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationID OptNilEntityID `json:"integrationId"`
 	// What the broadcast says; omitted is an empty text with link tracking on.
-	Content OptSmsBroadcastContentInput `json:"content"`
+	Content OptSMSBroadcastContentInput `json:"content"`
 }
 
 // GetName returns the value of Name.
-func (s *SiteCreateSmsBroadcastInput) GetName() Name {
+func (s *SiteCreateSMSBroadcastInput) GetName() Name {
 	return s.Name
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteCreateSmsBroadcastInput) GetSegmentId() OptEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteCreateSMSBroadcastInput) GetSegmentID() OptEntityID {
+	return s.SegmentID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteCreateSmsBroadcastInput) GetTopicId() OptNilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteCreateSMSBroadcastInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteCreateSmsBroadcastInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteCreateSMSBroadcastInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
 }
 
 // GetContent returns the value of Content.
-func (s *SiteCreateSmsBroadcastInput) GetContent() OptSmsBroadcastContentInput {
+func (s *SiteCreateSMSBroadcastInput) GetContent() OptSMSBroadcastContentInput {
 	return s.Content
 }
 
 // SetName sets the value of Name.
-func (s *SiteCreateSmsBroadcastInput) SetName(val Name) {
+func (s *SiteCreateSMSBroadcastInput) SetName(val Name) {
 	s.Name = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteCreateSmsBroadcastInput) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteCreateSMSBroadcastInput) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteCreateSmsBroadcastInput) SetTopicId(val OptNilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteCreateSMSBroadcastInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteCreateSmsBroadcastInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteCreateSMSBroadcastInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
 }
 
 // SetContent sets the value of Content.
-func (s *SiteCreateSmsBroadcastInput) SetContent(val OptSmsBroadcastContentInput) {
+func (s *SiteCreateSMSBroadcastInput) SetContent(val OptSMSBroadcastContentInput) {
 	s.Content = val
 }
 
@@ -75069,14 +76177,14 @@ type SiteCreateTelegramBroadcastInput struct {
 	// The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted
 	// leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until
 	// an update names one. An archived segment is refused with 400.
-	SegmentId OptEntityId `json:"segmentId"`
+	SegmentID OptEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast's email, and its
 	// unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused
 	// with 400.
-	TopicId OptNilEntityId `json:"topicId"`
+	TopicID OptNilEntityID `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationID OptNilEntityID `json:"integrationId"`
 	// What the broadcast says; omitted is an empty text with no image, no buttons, the link preview on and
 	// no unsubscribe button.
 	Content OptTelegramBroadcastContentInput `json:"content"`
@@ -75087,19 +76195,19 @@ func (s *SiteCreateTelegramBroadcastInput) GetName() Name {
 	return s.Name
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteCreateTelegramBroadcastInput) GetSegmentId() OptEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteCreateTelegramBroadcastInput) GetSegmentID() OptEntityID {
+	return s.SegmentID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteCreateTelegramBroadcastInput) GetTopicId() OptNilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteCreateTelegramBroadcastInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteCreateTelegramBroadcastInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteCreateTelegramBroadcastInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
 }
 
 // GetContent returns the value of Content.
@@ -75112,19 +76220,19 @@ func (s *SiteCreateTelegramBroadcastInput) SetName(val Name) {
 	s.Name = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteCreateTelegramBroadcastInput) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteCreateTelegramBroadcastInput) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteCreateTelegramBroadcastInput) SetTopicId(val OptNilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteCreateTelegramBroadcastInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteCreateTelegramBroadcastInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteCreateTelegramBroadcastInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
 }
 
 // SetContent sets the value of Content.
@@ -75218,7 +76326,7 @@ func (s *SiteCreateTemplateInput) SetDoc(val OptNilEmailBlockArray) {
 // Ref: #/components/schemas/SiteCreateTokenInput
 type SiteCreateTokenInput struct {
 	Name      Name            `json:"name"`
-	Scopes    []ApiTokenScope `json:"scopes"`
+	Scopes    []APITokenScope `json:"scopes"`
 	ExpiresAt OptNilTimestamp `json:"expiresAt"`
 }
 
@@ -75228,7 +76336,7 @@ func (s *SiteCreateTokenInput) GetName() Name {
 }
 
 // GetScopes returns the value of Scopes.
-func (s *SiteCreateTokenInput) GetScopes() []ApiTokenScope {
+func (s *SiteCreateTokenInput) GetScopes() []APITokenScope {
 	return s.Scopes
 }
 
@@ -75243,7 +76351,7 @@ func (s *SiteCreateTokenInput) SetName(val Name) {
 }
 
 // SetScopes sets the value of Scopes.
-func (s *SiteCreateTokenInput) SetScopes(val []ApiTokenScope) {
+func (s *SiteCreateTokenInput) SetScopes(val []APITokenScope) {
 	s.Scopes = val
 }
 
@@ -75256,7 +76364,7 @@ func (s *SiteCreateTokenInput) SetExpiresAt(val OptNilTimestamp) {
 // Ref: #/components/schemas/SiteCreateTokenResponse
 type SiteCreateTokenResponse struct {
 	Token    string               `json:"token"`
-	Resource SiteApiTokenResource `json:"resource"`
+	Resource SiteAPITokenResource `json:"resource"`
 }
 
 // GetToken returns the value of Token.
@@ -75265,7 +76373,7 @@ func (s *SiteCreateTokenResponse) GetToken() string {
 }
 
 // GetResource returns the value of Resource.
-func (s *SiteCreateTokenResponse) GetResource() SiteApiTokenResource {
+func (s *SiteCreateTokenResponse) GetResource() SiteAPITokenResource {
 	return s.Resource
 }
 
@@ -75275,7 +76383,7 @@ func (s *SiteCreateTokenResponse) SetToken(val string) {
 }
 
 // SetResource sets the value of Resource.
-func (s *SiteCreateTokenResponse) SetResource(val SiteApiTokenResource) {
+func (s *SiteCreateTokenResponse) SetResource(val SiteAPITokenResource) {
 	s.Resource = val
 }
 
@@ -75301,7 +76409,7 @@ func (s *SiteCreateWorkspaceInput) SetName(val Name) {
 // Ref: #/components/schemas/SiteCustomFieldResource
 type SiteCustomFieldResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Machine key — how values are addressed in custom fields and segment conditions.
 	Key string `json:"key"`
 	// Display name (renameable).
@@ -75320,7 +76428,7 @@ type SiteCustomFieldResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteCustomFieldResource) GetID() EntityId {
+func (s *SiteCustomFieldResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -75360,7 +76468,7 @@ func (s *SiteCustomFieldResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteCustomFieldResource) SetID(val EntityId) {
+func (s *SiteCustomFieldResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -75466,7 +76574,7 @@ func (s *SiteCustomFieldsListOK) SetTotalPages(val int32) {
 // Observable activity and configuration across the current connections of one service.
 // Ref: #/components/schemas/SiteDataSourceSummary
 type SiteDataSourceSummary struct {
-	ProviderId      string `json:"providerId"`
+	ProviderID      string `json:"providerId"`
 	ConnectionCount int32  `json:"connectionCount"`
 	EnabledCount    int32  `json:"enabledCount"`
 	AttentionCount  int32  `json:"attentionCount"`
@@ -75478,9 +76586,9 @@ type SiteDataSourceSummary struct {
 	StoreActivity     []SiteStoreActivity `json:"storeActivity"`
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *SiteDataSourceSummary) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *SiteDataSourceSummary) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetConnectionCount returns the value of ConnectionCount.
@@ -75518,9 +76626,9 @@ func (s *SiteDataSourceSummary) GetStoreActivity() []SiteStoreActivity {
 	return s.StoreActivity
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *SiteDataSourceSummary) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *SiteDataSourceSummary) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetConnectionCount sets the value of ConnectionCount.
@@ -75563,7 +76671,7 @@ func (s *SiteDataSourceSummary) SetStoreActivity(val []SiteStoreActivity) {
 // Ref: #/components/schemas/SiteDeletedWorkspaceResource
 type SiteDeletedWorkspaceResource struct {
 	// The Workspace id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// When the Workspace was deleted.
@@ -75576,7 +76684,7 @@ type SiteDeletedWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteDeletedWorkspaceResource) GetID() EntityId {
+func (s *SiteDeletedWorkspaceResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -75601,7 +76709,7 @@ func (s *SiteDeletedWorkspaceResource) GetOnlyOwner() bool {
 }
 
 // SetID sets the value of ID.
-func (s *SiteDeletedWorkspaceResource) SetID(val EntityId) {
+func (s *SiteDeletedWorkspaceResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -76379,7 +77487,7 @@ func (s *SiteEmailBroadcastFigures) SetMailboxProviders(val []MailboxProviderFig
 // Ref: #/components/schemas/SiteEmailBroadcastResource
 type SiteEmailBroadcastResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Where the broadcast is in its sending.
 	SendState BroadcastSendState `json:"sendState"`
 	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
@@ -76415,15 +77523,15 @@ type SiteEmailBroadcastResource struct {
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
-	SegmentId NilEntityId `json:"segmentId"`
+	SegmentID NilEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
 	// written again is kept.
-	TopicId NilEntityId `json:"topicId"`
+	TopicID NilEntityID `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
-	IntegrationId NilEntityId `json:"integrationId"`
+	IntegrationID NilEntityID `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
 	Content SiteEmailBroadcastContent `json:"content"`
 	// Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the
@@ -76432,7 +77540,7 @@ type SiteEmailBroadcastResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteEmailBroadcastResource) GetID() EntityId {
+func (s *SiteEmailBroadcastResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -76501,19 +77609,19 @@ func (s *SiteEmailBroadcastResource) GetName() Name {
 	return s.Name
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteEmailBroadcastResource) GetSegmentId() NilEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteEmailBroadcastResource) GetSegmentID() NilEntityID {
+	return s.SegmentID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteEmailBroadcastResource) GetTopicId() NilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteEmailBroadcastResource) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteEmailBroadcastResource) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteEmailBroadcastResource) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
 }
 
 // GetContent returns the value of Content.
@@ -76527,7 +77635,7 @@ func (s *SiteEmailBroadcastResource) GetWarnings() []LintFinding {
 }
 
 // SetID sets the value of ID.
-func (s *SiteEmailBroadcastResource) SetID(val EntityId) {
+func (s *SiteEmailBroadcastResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -76596,19 +77704,19 @@ func (s *SiteEmailBroadcastResource) SetName(val Name) {
 	s.Name = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteEmailBroadcastResource) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteEmailBroadcastResource) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteEmailBroadcastResource) SetTopicId(val NilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteEmailBroadcastResource) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteEmailBroadcastResource) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteEmailBroadcastResource) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
 }
 
 // SetContent sets the value of Content.
@@ -76655,7 +77763,7 @@ func (s *SiteEmailChangeInput) SetCurrentPassword(val string) {
 // Ref: #/components/schemas/SiteEmailTemplateResource
 type SiteEmailTemplateResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Template name.
 	Name string `json:"name"`
 	// What the template is for, fixed when it was created.
@@ -76689,7 +77797,7 @@ type SiteEmailTemplateResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteEmailTemplateResource) GetID() EntityId {
+func (s *SiteEmailTemplateResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -76754,7 +77862,7 @@ func (s *SiteEmailTemplateResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteEmailTemplateResource) SetID(val EntityId) {
+func (s *SiteEmailTemplateResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -76946,7 +78054,7 @@ func (s *SiteEventActionsResult) SetMessageActions(val []string) {
 // Ref: #/components/schemas/SiteEventBroadcastReference
 type SiteEventBroadcastReference struct {
 	// The Broadcast's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 	// The Channel it sends on, whose pages open it.
@@ -76954,7 +78062,7 @@ type SiteEventBroadcastReference struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteEventBroadcastReference) GetID() EntityId {
+func (s *SiteEventBroadcastReference) GetID() EntityID {
 	return s.ID
 }
 
@@ -76969,7 +78077,7 @@ func (s *SiteEventBroadcastReference) GetChannel() BroadcastChannel {
 }
 
 // SetID sets the value of ID.
-func (s *SiteEventBroadcastReference) SetID(val EntityId) {
+func (s *SiteEventBroadcastReference) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -77004,13 +78112,13 @@ func (s *SiteEventPropertyKeysResult) SetKeys(val []string) {
 // Ref: #/components/schemas/SiteEventReference
 type SiteEventReference struct {
 	// The record's id; null once the Workspace no longer has it.
-	ID NilEntityId `json:"id"`
+	ID NilEntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SiteEventReference) GetID() NilEntityId {
+func (s *SiteEventReference) GetID() NilEntityID {
 	return s.ID
 }
 
@@ -77020,7 +78128,7 @@ func (s *SiteEventReference) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SiteEventReference) SetID(val NilEntityId) {
+func (s *SiteEventReference) SetID(val NilEntityID) {
 	s.ID = val
 }
 
@@ -77033,11 +78141,11 @@ func (s *SiteEventReference) SetName(val string) {
 // Ref: #/components/schemas/SiteEventResource
 type SiteEventResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Contact linked to the event, when identified.
-	ContactId NilEntityId `json:"contactId"`
+	ContactID NilEntityID `json:"contactId"`
 	// Subject (tracking profile / visitor) the event belongs to.
-	SubjectId string `json:"subjectId"`
+	SubjectID string `json:"subjectId"`
 	// Email associated with the event, if known.
 	Email NilString `json:"email"`
 	// Event action: a System event (`SystemEventAction`), an Instance activity Event
@@ -77048,7 +78156,7 @@ type SiteEventResource struct {
 	// Typed details for a System event. An Event can retain only its anonymous evidence after Erasure.
 	System OptSystemHistoryEvent `json:"system"`
 	// Event properties, including open properties of customer and Instance activity actions.
-	Properties NilJsonObject `json:"properties"`
+	Properties NilJSONObject `json:"properties"`
 	// The subject the Contact received on the email the event is about, merge tags filled; null for an
 	// event that is about no email, or whose email kept no subject (erased with the Contact).
 	EmailSubject NilString `json:"emailSubject"`
@@ -77074,18 +78182,18 @@ type SiteEventResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteEventResource) GetID() EntityId {
+func (s *SiteEventResource) GetID() EntityID {
 	return s.ID
 }
 
-// GetContactId returns the value of ContactId.
-func (s *SiteEventResource) GetContactId() NilEntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *SiteEventResource) GetContactID() NilEntityID {
+	return s.ContactID
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *SiteEventResource) GetSubjectId() string {
-	return s.SubjectId
+// GetSubjectID returns the value of SubjectID.
+func (s *SiteEventResource) GetSubjectID() string {
+	return s.SubjectID
 }
 
 // GetEmail returns the value of Email.
@@ -77109,7 +78217,7 @@ func (s *SiteEventResource) GetSystem() OptSystemHistoryEvent {
 }
 
 // GetProperties returns the value of Properties.
-func (s *SiteEventResource) GetProperties() NilJsonObject {
+func (s *SiteEventResource) GetProperties() NilJSONObject {
 	return s.Properties
 }
 
@@ -77154,18 +78262,18 @@ func (s *SiteEventResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteEventResource) SetID(val EntityId) {
+func (s *SiteEventResource) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetContactId sets the value of ContactId.
-func (s *SiteEventResource) SetContactId(val NilEntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *SiteEventResource) SetContactID(val NilEntityID) {
+	s.ContactID = val
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *SiteEventResource) SetSubjectId(val string) {
-	s.SubjectId = val
+// SetSubjectID sets the value of SubjectID.
+func (s *SiteEventResource) SetSubjectID(val string) {
+	s.SubjectID = val
 }
 
 // SetEmail sets the value of Email.
@@ -77189,7 +78297,7 @@ func (s *SiteEventResource) SetSystem(val OptSystemHistoryEvent) {
 }
 
 // SetProperties sets the value of Properties.
-func (s *SiteEventResource) SetProperties(val NilJsonObject) {
+func (s *SiteEventResource) SetProperties(val NilJSONObject) {
 	s.Properties = val
 }
 
@@ -77237,7 +78345,7 @@ func (s *SiteEventResource) SetCreatedAt(val Timestamp) {
 // Ref: #/components/schemas/SiteEventSourceKeyResource
 type SiteEventSourceKeyResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Public prefix of the Key.
 	Prefix string `json:"prefix"`
 	// When the Key was issued.
@@ -77250,7 +78358,7 @@ type SiteEventSourceKeyResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteEventSourceKeyResource) GetID() EntityId {
+func (s *SiteEventSourceKeyResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -77275,7 +78383,7 @@ func (s *SiteEventSourceKeyResource) GetLastUsedAt() NilTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteEventSourceKeyResource) SetID(val EntityId) {
+func (s *SiteEventSourceKeyResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -77369,7 +78477,7 @@ func (s *SiteEventSourcePaths) SetTestDelivery(val string) {
 // Ref: #/components/schemas/SiteEventSourcePreviousKey
 type SiteEventSourcePreviousKey struct {
 	// Unique identifier of the Key, to retire it at `…/keys/{keyId}`.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Public prefix of the previous Key.
 	Prefix string `json:"prefix"`
 	// When the previous Key was issued.
@@ -77381,7 +78489,7 @@ type SiteEventSourcePreviousKey struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteEventSourcePreviousKey) GetID() EntityId {
+func (s *SiteEventSourcePreviousKey) GetID() EntityID {
 	return s.ID
 }
 
@@ -77406,7 +78514,7 @@ func (s *SiteEventSourcePreviousKey) GetLastUsedAt() NilTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteEventSourcePreviousKey) SetID(val EntityId) {
+func (s *SiteEventSourcePreviousKey) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -77435,11 +78543,11 @@ func (s *SiteEventSourcePreviousKey) SetLastUsedAt(val NilTimestamp) {
 // Ref: #/components/schemas/SiteEventSourceResource
 type SiteEventSourceResource struct {
 	// Unique identifier of the platform's Event source, which its inputs share.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The platform it receives from.
 	Platform string `json:"platform"`
 	// Stable identifier of the input.
-	InputId EntityId `json:"inputId"`
+	InputID EntityID `json:"inputId"`
 	// Name of the input.
 	InputName string `json:"inputName"`
 	// Public prefix of the Key it holds; null while it is disconnected.
@@ -77470,7 +78578,7 @@ type SiteEventSourceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteEventSourceResource) GetID() EntityId {
+func (s *SiteEventSourceResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -77479,9 +78587,9 @@ func (s *SiteEventSourceResource) GetPlatform() string {
 	return s.Platform
 }
 
-// GetInputId returns the value of InputId.
-func (s *SiteEventSourceResource) GetInputId() EntityId {
-	return s.InputId
+// GetInputID returns the value of InputID.
+func (s *SiteEventSourceResource) GetInputID() EntityID {
+	return s.InputID
 }
 
 // GetInputName returns the value of InputName.
@@ -77540,7 +78648,7 @@ func (s *SiteEventSourceResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteEventSourceResource) SetID(val EntityId) {
+func (s *SiteEventSourceResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -77549,9 +78657,9 @@ func (s *SiteEventSourceResource) SetPlatform(val string) {
 	s.Platform = val
 }
 
-// SetInputId sets the value of InputId.
-func (s *SiteEventSourceResource) SetInputId(val EntityId) {
-	s.InputId = val
+// SetInputID sets the value of InputID.
+func (s *SiteEventSourceResource) SetInputID(val EntityID) {
+	s.InputID = val
 }
 
 // SetInputName sets the value of InputName.
@@ -77754,9 +78862,9 @@ func (s *SiteForgotPasswordInput) SetTurnstileToken(val OptString) {
 type SiteGenericConfig struct {
 	Kind SiteGenericConfigKind `json:"kind"`
 	// The Provider's id, as the provider catalog names it.
-	ProviderId string `json:"providerId"`
+	ProviderID string `json:"providerId"`
 	// The Connection the sender sends through; omitted for a Built-in provider.
-	ConnectionId OptEntityId `json:"connectionId"`
+	ConnectionID OptEntityID `json:"connectionId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
@@ -77773,14 +78881,14 @@ func (s *SiteGenericConfig) GetKind() SiteGenericConfigKind {
 	return s.Kind
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *SiteGenericConfig) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *SiteGenericConfig) GetProviderID() string {
+	return s.ProviderID
 }
 
-// GetConnectionId returns the value of ConnectionId.
-func (s *SiteGenericConfig) GetConnectionId() OptEntityId {
-	return s.ConnectionId
+// GetConnectionID returns the value of ConnectionID.
+func (s *SiteGenericConfig) GetConnectionID() OptEntityID {
+	return s.ConnectionID
 }
 
 // GetChannel returns the value of Channel.
@@ -77808,14 +78916,14 @@ func (s *SiteGenericConfig) SetKind(val SiteGenericConfigKind) {
 	s.Kind = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *SiteGenericConfig) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *SiteGenericConfig) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
-// SetConnectionId sets the value of ConnectionId.
-func (s *SiteGenericConfig) SetConnectionId(val OptEntityId) {
-	s.ConnectionId = val
+// SetConnectionID sets the value of ConnectionID.
+func (s *SiteGenericConfig) SetConnectionID(val OptEntityID) {
+	s.ConnectionID = val
 }
 
 // SetChannel sets the value of Channel.
@@ -77845,9 +78953,9 @@ func (s *SiteGenericConfig) SetCallbackSetup(val OptCallbackSetup) {
 type SiteGenericConfigInput struct {
 	Kind SiteGenericConfigInputKind `json:"kind"`
 	// The Provider's id, as the provider catalog names it.
-	ProviderId string `json:"providerId"`
+	ProviderID string `json:"providerId"`
 	// The Connection the sender sends through; omitted for a Built-in provider.
-	ConnectionId OptEntityId `json:"connectionId"`
+	ConnectionID OptEntityID `json:"connectionId"`
 	// The Channel the sender sends on.
 	Channel IntegrationChannel `json:"channel"`
 	// The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A
@@ -77860,14 +78968,14 @@ func (s *SiteGenericConfigInput) GetKind() SiteGenericConfigInputKind {
 	return s.Kind
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *SiteGenericConfigInput) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *SiteGenericConfigInput) GetProviderID() string {
+	return s.ProviderID
 }
 
-// GetConnectionId returns the value of ConnectionId.
-func (s *SiteGenericConfigInput) GetConnectionId() OptEntityId {
-	return s.ConnectionId
+// GetConnectionID returns the value of ConnectionID.
+func (s *SiteGenericConfigInput) GetConnectionID() OptEntityID {
+	return s.ConnectionID
 }
 
 // GetChannel returns the value of Channel.
@@ -77885,14 +78993,14 @@ func (s *SiteGenericConfigInput) SetKind(val SiteGenericConfigInputKind) {
 	s.Kind = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *SiteGenericConfigInput) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *SiteGenericConfigInput) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
-// SetConnectionId sets the value of ConnectionId.
-func (s *SiteGenericConfigInput) SetConnectionId(val OptEntityId) {
-	s.ConnectionId = val
+// SetConnectionID sets the value of ConnectionID.
+func (s *SiteGenericConfigInput) SetConnectionID(val OptEntityID) {
+	s.ConnectionID = val
 }
 
 // SetChannel sets the value of Channel.
@@ -78214,17 +79322,17 @@ func (s *SiteIdentityLinkInput) SetCurrentPassword(val OptString) {
 // Where to send the browser to link the provider account: the provider's authorization URL.
 // Ref: #/components/schemas/SiteIdentityLinkStarted
 type SiteIdentityLinkStarted struct {
-	RedirectUrl string `json:"redirectUrl"`
+	RedirectURL string `json:"redirectUrl"`
 }
 
-// GetRedirectUrl returns the value of RedirectUrl.
-func (s *SiteIdentityLinkStarted) GetRedirectUrl() string {
-	return s.RedirectUrl
+// GetRedirectURL returns the value of RedirectURL.
+func (s *SiteIdentityLinkStarted) GetRedirectURL() string {
+	return s.RedirectURL
 }
 
-// SetRedirectUrl sets the value of RedirectUrl.
-func (s *SiteIdentityLinkStarted) SetRedirectUrl(val string) {
-	s.RedirectUrl = val
+// SetRedirectURL sets the value of RedirectURL.
+func (s *SiteIdentityLinkStarted) SetRedirectURL(val string) {
+	s.RedirectURL = val
 }
 
 // SiteIdentityLinkStartedHeaders wraps SiteIdentityLinkStarted with response headers.
@@ -78276,7 +79384,7 @@ func (s *SiteIdentitySecretResource) SetSecret(val OptString) {
 // Ref: #/components/schemas/SiteImage
 type SiteImage struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The public address the picture is served at, chosen at upload and never changed: it carries no
 	// Workspace id and no file name.
 	URL  string    `json:"url"`
@@ -78288,7 +79396,7 @@ type SiteImage struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteImage) GetID() EntityId {
+func (s *SiteImage) GetID() EntityID {
 	return s.ID
 }
 
@@ -78313,7 +79421,7 @@ func (s *SiteImage) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteImage) SetID(val EntityId) {
+func (s *SiteImage) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -78607,7 +79715,7 @@ func NewSiteGenericConfigSiteIntegrationConfigSum(v SiteGenericConfig) SiteInteg
 // Ref: #/components/schemas/SiteIntegrationResource
 type SiteIntegrationResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Human-readable label.
 	Name string `json:"name"`
 	// Delivery channel.
@@ -78653,7 +79761,7 @@ type SiteIntegrationResource struct {
 	InboundAdapters []SiteProviderInboundAdapter `json:"inboundAdapters"`
 	// Where the provider posts this Integration's callbacks: paste it into the provider. The key in it is
 	// an address, not the authentication (the adapter's signature or secret is).
-	HookUrl string `json:"hookUrl"`
+	HookURL string `json:"hookUrl"`
 	// When the latest accepted Delivery notice arrived. The value is null until the first notice.
 	LastDeliveryNoticeAt NilTimestamp `json:"lastDeliveryNoticeAt"`
 	// When the integration was deleted (discarded); null while it is kept. A deleted integration is no
@@ -78672,7 +79780,7 @@ type SiteIntegrationResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteIntegrationResource) GetID() EntityId {
+func (s *SiteIntegrationResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -78761,9 +79869,9 @@ func (s *SiteIntegrationResource) GetInboundAdapters() []SiteProviderInboundAdap
 	return s.InboundAdapters
 }
 
-// GetHookUrl returns the value of HookUrl.
-func (s *SiteIntegrationResource) GetHookUrl() string {
-	return s.HookUrl
+// GetHookURL returns the value of HookURL.
+func (s *SiteIntegrationResource) GetHookURL() string {
+	return s.HookURL
 }
 
 // GetLastDeliveryNoticeAt returns the value of LastDeliveryNoticeAt.
@@ -78792,7 +79900,7 @@ func (s *SiteIntegrationResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteIntegrationResource) SetID(val EntityId) {
+func (s *SiteIntegrationResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -78881,9 +79989,9 @@ func (s *SiteIntegrationResource) SetInboundAdapters(val []SiteProviderInboundAd
 	s.InboundAdapters = val
 }
 
-// SetHookUrl sets the value of HookUrl.
-func (s *SiteIntegrationResource) SetHookUrl(val string) {
-	s.HookUrl = val
+// SetHookURL sets the value of HookURL.
+func (s *SiteIntegrationResource) SetHookURL(val string) {
+	s.HookURL = val
 }
 
 // SetLastDeliveryNoticeAt sets the value of LastDeliveryNoticeAt.
@@ -78992,7 +80100,7 @@ func (s *SiteInvitationLookupResult) SetEmail(val EmailAddress) {
 // Ref: #/components/schemas/SiteInvitationResource
 type SiteInvitationResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The invited email address.
 	Email EmailAddress `json:"email"`
 	// The role the invitee will receive on accept.
@@ -79006,7 +80114,7 @@ type SiteInvitationResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteInvitationResource) GetID() EntityId {
+func (s *SiteInvitationResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -79036,7 +80144,7 @@ func (s *SiteInvitationResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteInvitationResource) SetID(val EntityId) {
+func (s *SiteInvitationResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -79115,13 +80223,13 @@ type SiteInvitationsDeleteNoContent struct{}
 // Ref: #/components/schemas/SiteIssuedInvitation
 type SiteIssuedInvitation struct {
 	// The one-time accept link, shown only now: an email is also sent best-effort.
-	InviteUrl string                 `json:"inviteUrl"`
+	InviteURL string                 `json:"inviteUrl"`
 	Resource  SiteInvitationResource `json:"resource"`
 }
 
-// GetInviteUrl returns the value of InviteUrl.
-func (s *SiteIssuedInvitation) GetInviteUrl() string {
-	return s.InviteUrl
+// GetInviteURL returns the value of InviteURL.
+func (s *SiteIssuedInvitation) GetInviteURL() string {
+	return s.InviteURL
 }
 
 // GetResource returns the value of Resource.
@@ -79129,9 +80237,9 @@ func (s *SiteIssuedInvitation) GetResource() SiteInvitationResource {
 	return s.Resource
 }
 
-// SetInviteUrl sets the value of InviteUrl.
-func (s *SiteIssuedInvitation) SetInviteUrl(val string) {
-	s.InviteUrl = val
+// SetInviteURL sets the value of InviteURL.
+func (s *SiteIssuedInvitation) SetInviteURL(val string) {
+	s.InviteURL = val
 }
 
 // SetResource sets the value of Resource.
@@ -79146,7 +80254,7 @@ func (s *SiteIssuedInvitation) SetResource(val SiteInvitationResource) {
 // Ref: #/components/schemas/SiteJoinDomainResource
 type SiteJoinDomainResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The canonical domain: lower case, Unicode as punycode.
 	Domain string `json:"domain"`
 	// Whether the domain is verified now: its DNS record was found.
@@ -79157,7 +80265,7 @@ type SiteJoinDomainResource struct {
 	// the moment).
 	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// The TXT record to publish to prove the domain.
-	Record DnsRecord `json:"record"`
+	Record DNSRecord `json:"record"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -79165,7 +80273,7 @@ type SiteJoinDomainResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteJoinDomainResource) GetID() EntityId {
+func (s *SiteJoinDomainResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -79190,7 +80298,7 @@ func (s *SiteJoinDomainResource) GetVerifiedAt() NilTimestamp {
 }
 
 // GetRecord returns the value of Record.
-func (s *SiteJoinDomainResource) GetRecord() DnsRecord {
+func (s *SiteJoinDomainResource) GetRecord() DNSRecord {
 	return s.Record
 }
 
@@ -79205,7 +80313,7 @@ func (s *SiteJoinDomainResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteJoinDomainResource) SetID(val EntityId) {
+func (s *SiteJoinDomainResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -79230,7 +80338,7 @@ func (s *SiteJoinDomainResource) SetVerifiedAt(val NilTimestamp) {
 }
 
 // SetRecord sets the value of Record.
-func (s *SiteJoinDomainResource) SetRecord(val DnsRecord) {
+func (s *SiteJoinDomainResource) SetRecord(val DNSRecord) {
 	s.Record = val
 }
 
@@ -79313,17 +80421,17 @@ type SiteJoinLinkRevokeNoContent struct{}
 // The workspace a Join link put the person in.
 // Ref: #/components/schemas/SiteJoinedWorkspace
 type SiteJoinedWorkspace struct {
-	WorkspaceId EntityId `json:"workspaceId"`
+	WorkspaceID EntityID `json:"workspaceId"`
 }
 
-// GetWorkspaceId returns the value of WorkspaceId.
-func (s *SiteJoinedWorkspace) GetWorkspaceId() EntityId {
-	return s.WorkspaceId
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SiteJoinedWorkspace) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
 }
 
-// SetWorkspaceId sets the value of WorkspaceId.
-func (s *SiteJoinedWorkspace) SetWorkspaceId(val EntityId) {
-	s.WorkspaceId = val
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SiteJoinedWorkspace) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
 }
 
 // The current version of a Sign-up item's Legal document.
@@ -79481,7 +80589,7 @@ func (s *SiteLinkedIdentities) SetIdentityProofFresh(val bool) {
 // Ref: #/components/schemas/SiteLinkedIdentity
 type SiteLinkedIdentity struct {
 	// Unique identifier, the key of the unlink operation.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The provider's registry name.
 	Provider string `json:"provider"`
 	// What the provider is called to a person (the registry name when the Instance no longer offers it).
@@ -79491,7 +80599,7 @@ type SiteLinkedIdentity struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteLinkedIdentity) GetID() EntityId {
+func (s *SiteLinkedIdentity) GetID() EntityID {
 	return s.ID
 }
 
@@ -79511,7 +80619,7 @@ func (s *SiteLinkedIdentity) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteLinkedIdentity) SetID(val EntityId) {
+func (s *SiteLinkedIdentity) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -79771,9 +80879,9 @@ func (s *SiteMaskedDestination) SetLabel(val string) {
 // Ref: #/components/schemas/SiteMembershipResource
 type SiteMembershipResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The member's User id.
-	UserId EntityId `json:"userId"`
+	UserID EntityID `json:"userId"`
 	// The member's email.
 	Email EmailAddress `json:"email"`
 	// The member's display name.
@@ -79789,13 +80897,13 @@ type SiteMembershipResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteMembershipResource) GetID() EntityId {
+func (s *SiteMembershipResource) GetID() EntityID {
 	return s.ID
 }
 
-// GetUserId returns the value of UserId.
-func (s *SiteMembershipResource) GetUserId() EntityId {
-	return s.UserId
+// GetUserID returns the value of UserID.
+func (s *SiteMembershipResource) GetUserID() EntityID {
+	return s.UserID
 }
 
 // GetEmail returns the value of Email.
@@ -79829,13 +80937,13 @@ func (s *SiteMembershipResource) GetDeactivatedAt() NilTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteMembershipResource) SetID(val EntityId) {
+func (s *SiteMembershipResource) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetUserId sets the value of UserId.
-func (s *SiteMembershipResource) SetUserId(val EntityId) {
-	s.UserId = val
+// SetUserID sets the value of UserID.
+func (s *SiteMembershipResource) SetUserID(val EntityID) {
+	s.UserID = val
 }
 
 // SetEmail sets the value of Email.
@@ -80161,7 +81269,7 @@ type SiteOAuthAuthorizationRequest struct {
 	// Host of the client's metadata document URL when its client_id is one; absent for a registered client.
 	ClientHost OptString `json:"clientHost"`
 	// The URL the user is sent back to.
-	RedirectUri string `json:"redirectUri"`
+	RedirectURI string `json:"redirectUri"`
 	// The redirect URI is on a loopback host: any program on the user's machine can be listening there.
 	LocalRedirect bool `json:"localRedirect"`
 	// Scopes the client asked for that sphericon will grant by default.
@@ -80187,9 +81295,9 @@ func (s *SiteOAuthAuthorizationRequest) GetClientHost() OptString {
 	return s.ClientHost
 }
 
-// GetRedirectUri returns the value of RedirectUri.
-func (s *SiteOAuthAuthorizationRequest) GetRedirectUri() string {
-	return s.RedirectUri
+// GetRedirectURI returns the value of RedirectURI.
+func (s *SiteOAuthAuthorizationRequest) GetRedirectURI() string {
+	return s.RedirectURI
 }
 
 // GetLocalRedirect returns the value of LocalRedirect.
@@ -80227,9 +81335,9 @@ func (s *SiteOAuthAuthorizationRequest) SetClientHost(val OptString) {
 	s.ClientHost = val
 }
 
-// SetRedirectUri sets the value of RedirectUri.
-func (s *SiteOAuthAuthorizationRequest) SetRedirectUri(val string) {
-	s.RedirectUri = val
+// SetRedirectURI sets the value of RedirectURI.
+func (s *SiteOAuthAuthorizationRequest) SetRedirectURI(val string) {
+	s.RedirectURI = val
 }
 
 // SetLocalRedirect sets the value of LocalRedirect.
@@ -80274,8 +81382,8 @@ func (s *SiteOAuthAuthorizationRequestRequiredPermissions) init() SiteOAuthAutho
 // The user's decision on an authorization request.
 // Ref: #/components/schemas/SiteOAuthDecisionInput
 type SiteOAuthDecisionInput struct {
-	ClientId    string `json:"clientId"`
-	RedirectUri string `json:"redirectUri"`
+	ClientID    string `json:"clientId"`
+	RedirectURI string `json:"redirectUri"`
 	// Opaque client state, echoed back unchanged.
 	State OptString `json:"state"`
 	// PKCE S256 challenge from the authorization request.
@@ -80283,7 +81391,7 @@ type SiteOAuthDecisionInput struct {
 	// Space-delimited scopes from the authorization request.
 	Scope OptString `json:"scope"`
 	// Id of the Workspace the Agent connection will belong to (the signed-in User must be a member).
-	WorkspaceId EntityId `json:"workspaceId"`
+	WorkspaceID EntityID `json:"workspaceId"`
 	// True to approve, false to deny.
 	Approve bool `json:"approve"`
 	// Opt in to the requested send-class scopes (default: not granted).
@@ -80292,14 +81400,14 @@ type SiteOAuthDecisionInput struct {
 	AllowSetup OptBool `json:"allowSetup"`
 }
 
-// GetClientId returns the value of ClientId.
-func (s *SiteOAuthDecisionInput) GetClientId() string {
-	return s.ClientId
+// GetClientID returns the value of ClientID.
+func (s *SiteOAuthDecisionInput) GetClientID() string {
+	return s.ClientID
 }
 
-// GetRedirectUri returns the value of RedirectUri.
-func (s *SiteOAuthDecisionInput) GetRedirectUri() string {
-	return s.RedirectUri
+// GetRedirectURI returns the value of RedirectURI.
+func (s *SiteOAuthDecisionInput) GetRedirectURI() string {
+	return s.RedirectURI
 }
 
 // GetState returns the value of State.
@@ -80317,9 +81425,9 @@ func (s *SiteOAuthDecisionInput) GetScope() OptString {
 	return s.Scope
 }
 
-// GetWorkspaceId returns the value of WorkspaceId.
-func (s *SiteOAuthDecisionInput) GetWorkspaceId() EntityId {
-	return s.WorkspaceId
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SiteOAuthDecisionInput) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
 }
 
 // GetApprove returns the value of Approve.
@@ -80337,14 +81445,14 @@ func (s *SiteOAuthDecisionInput) GetAllowSetup() OptBool {
 	return s.AllowSetup
 }
 
-// SetClientId sets the value of ClientId.
-func (s *SiteOAuthDecisionInput) SetClientId(val string) {
-	s.ClientId = val
+// SetClientID sets the value of ClientID.
+func (s *SiteOAuthDecisionInput) SetClientID(val string) {
+	s.ClientID = val
 }
 
-// SetRedirectUri sets the value of RedirectUri.
-func (s *SiteOAuthDecisionInput) SetRedirectUri(val string) {
-	s.RedirectUri = val
+// SetRedirectURI sets the value of RedirectURI.
+func (s *SiteOAuthDecisionInput) SetRedirectURI(val string) {
+	s.RedirectURI = val
 }
 
 // SetState sets the value of State.
@@ -80362,9 +81470,9 @@ func (s *SiteOAuthDecisionInput) SetScope(val OptString) {
 	s.Scope = val
 }
 
-// SetWorkspaceId sets the value of WorkspaceId.
-func (s *SiteOAuthDecisionInput) SetWorkspaceId(val EntityId) {
-	s.WorkspaceId = val
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SiteOAuthDecisionInput) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
 }
 
 // SetApprove sets the value of Approve.
@@ -80385,17 +81493,17 @@ func (s *SiteOAuthDecisionInput) SetAllowSetup(val OptBool) {
 // Where to send the user's browser next (back to the client, with a code or an error).
 // Ref: #/components/schemas/SiteOAuthDecisionResult
 type SiteOAuthDecisionResult struct {
-	RedirectUrl string `json:"redirectUrl"`
+	RedirectURL string `json:"redirectUrl"`
 }
 
-// GetRedirectUrl returns the value of RedirectUrl.
-func (s *SiteOAuthDecisionResult) GetRedirectUrl() string {
-	return s.RedirectUrl
+// GetRedirectURL returns the value of RedirectURL.
+func (s *SiteOAuthDecisionResult) GetRedirectURL() string {
+	return s.RedirectURL
 }
 
-// SetRedirectUrl sets the value of RedirectUrl.
-func (s *SiteOAuthDecisionResult) SetRedirectUrl(val string) {
-	s.RedirectUrl = val
+// SetRedirectURL sets the value of RedirectURL.
+func (s *SiteOAuthDecisionResult) SetRedirectURL(val string) {
+	s.RedirectURL = val
 }
 
 // Whether an On-site form can be displayed.
@@ -80625,10 +81733,10 @@ type SiteOnsiteFormDefinition struct {
 	Audience SiteOnsiteFormAudience `json:"audience"`
 	// The Segment selected for a membership or exclusion audience. A published version reads the Segment's
 	// version it pinned at Publish, not its latest.
-	SegmentId     OptEntityId              `json:"segmentId"`
+	SegmentID     OptEntityID              `json:"segmentId"`
 	DelaySeconds  OptInt32                 `json:"delaySeconds"`
-	UrlInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
-	UrlExclude    OptSiteOnsiteFormURLRule `json:"urlExclude"`
+	URLInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
+	URLExclude    OptSiteOnsiteFormURLRule `json:"urlExclude"`
 	Device        OptSiteOnsiteFormDevice  `json:"device"`
 	Visitor       OptFormVisitKind         `json:"visitor"`
 	EntryCampaign OptFormEntryCampaign     `json:"entryCampaign"`
@@ -80662,9 +81770,9 @@ func (s *SiteOnsiteFormDefinition) GetAudience() SiteOnsiteFormAudience {
 	return s.Audience
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteOnsiteFormDefinition) GetSegmentId() OptEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteOnsiteFormDefinition) GetSegmentID() OptEntityID {
+	return s.SegmentID
 }
 
 // GetDelaySeconds returns the value of DelaySeconds.
@@ -80672,14 +81780,14 @@ func (s *SiteOnsiteFormDefinition) GetDelaySeconds() OptInt32 {
 	return s.DelaySeconds
 }
 
-// GetUrlInclude returns the value of UrlInclude.
-func (s *SiteOnsiteFormDefinition) GetUrlInclude() OptSiteOnsiteFormURLRule {
-	return s.UrlInclude
+// GetURLInclude returns the value of URLInclude.
+func (s *SiteOnsiteFormDefinition) GetURLInclude() OptSiteOnsiteFormURLRule {
+	return s.URLInclude
 }
 
-// GetUrlExclude returns the value of UrlExclude.
-func (s *SiteOnsiteFormDefinition) GetUrlExclude() OptSiteOnsiteFormURLRule {
-	return s.UrlExclude
+// GetURLExclude returns the value of URLExclude.
+func (s *SiteOnsiteFormDefinition) GetURLExclude() OptSiteOnsiteFormURLRule {
+	return s.URLExclude
 }
 
 // GetDevice returns the value of Device.
@@ -80772,9 +81880,9 @@ func (s *SiteOnsiteFormDefinition) SetAudience(val SiteOnsiteFormAudience) {
 	s.Audience = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteOnsiteFormDefinition) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteOnsiteFormDefinition) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
 }
 
 // SetDelaySeconds sets the value of DelaySeconds.
@@ -80782,14 +81890,14 @@ func (s *SiteOnsiteFormDefinition) SetDelaySeconds(val OptInt32) {
 	s.DelaySeconds = val
 }
 
-// SetUrlInclude sets the value of UrlInclude.
-func (s *SiteOnsiteFormDefinition) SetUrlInclude(val OptSiteOnsiteFormURLRule) {
-	s.UrlInclude = val
+// SetURLInclude sets the value of URLInclude.
+func (s *SiteOnsiteFormDefinition) SetURLInclude(val OptSiteOnsiteFormURLRule) {
+	s.URLInclude = val
 }
 
-// SetUrlExclude sets the value of UrlExclude.
-func (s *SiteOnsiteFormDefinition) SetUrlExclude(val OptSiteOnsiteFormURLRule) {
-	s.UrlExclude = val
+// SetURLExclude sets the value of URLExclude.
+func (s *SiteOnsiteFormDefinition) SetURLExclude(val OptSiteOnsiteFormURLRule) {
+	s.URLExclude = val
 }
 
 // SetDevice sets the value of Device.
@@ -80875,7 +81983,7 @@ func (s *SiteOnsiteFormDefinition) SetSchedule(val OptFormScheduleInput) {
 // Publication status and the draft definition, or the live definition when no draft exists.
 // Ref: #/components/schemas/SiteOnsiteFormDetail
 type SiteOnsiteFormDetail struct {
-	ID            EntityId                    `json:"id"`
+	ID            EntityID                    `json:"id"`
 	Name          string                      `json:"name"`
 	Format        SiteOnsiteFormFormat        `json:"format"`
 	Revision      Revision                    `json:"revision"`
@@ -80893,7 +82001,7 @@ type SiteOnsiteFormDetail struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteOnsiteFormDetail) GetID() EntityId {
+func (s *SiteOnsiteFormDetail) GetID() EntityID {
 	return s.ID
 }
 
@@ -80943,7 +82051,7 @@ func (s *SiteOnsiteFormDetail) GetLiveSegment() NilSiteOnsiteFormLiveSegment {
 }
 
 // SetID sets the value of ID.
-func (s *SiteOnsiteFormDetail) SetID(val EntityId) {
+func (s *SiteOnsiteFormDetail) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -81042,10 +82150,10 @@ type SiteOnsiteFormEditableDefinition struct {
 	Audience SiteOnsiteFormAudience `json:"audience"`
 	// The Segment selected for a membership or exclusion audience. A published version reads the Segment's
 	// version it pinned at Publish, not its latest.
-	SegmentId     OptEntityId                        `json:"segmentId"`
+	SegmentID     OptEntityID                        `json:"segmentId"`
 	DelaySeconds  OptInt32                           `json:"delaySeconds"`
-	UrlInclude    OptSiteOnsiteFormReadURLRule       `json:"urlInclude"`
-	UrlExclude    OptSiteOnsiteFormReadURLRule       `json:"urlExclude"`
+	URLInclude    OptSiteOnsiteFormReadURLRule       `json:"urlInclude"`
+	URLExclude    OptSiteOnsiteFormReadURLRule       `json:"urlExclude"`
 	Device        OptSiteOnsiteFormDevice            `json:"device"`
 	Visitor       OptFormVisitKind                   `json:"visitor"`
 	EntryCampaign OptSiteOnsiteFormReadEntryCampaign `json:"entryCampaign"`
@@ -81083,9 +82191,9 @@ func (s *SiteOnsiteFormEditableDefinition) GetAudience() SiteOnsiteFormAudience 
 	return s.Audience
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteOnsiteFormEditableDefinition) GetSegmentId() OptEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteOnsiteFormEditableDefinition) GetSegmentID() OptEntityID {
+	return s.SegmentID
 }
 
 // GetDelaySeconds returns the value of DelaySeconds.
@@ -81093,14 +82201,14 @@ func (s *SiteOnsiteFormEditableDefinition) GetDelaySeconds() OptInt32 {
 	return s.DelaySeconds
 }
 
-// GetUrlInclude returns the value of UrlInclude.
-func (s *SiteOnsiteFormEditableDefinition) GetUrlInclude() OptSiteOnsiteFormReadURLRule {
-	return s.UrlInclude
+// GetURLInclude returns the value of URLInclude.
+func (s *SiteOnsiteFormEditableDefinition) GetURLInclude() OptSiteOnsiteFormReadURLRule {
+	return s.URLInclude
 }
 
-// GetUrlExclude returns the value of UrlExclude.
-func (s *SiteOnsiteFormEditableDefinition) GetUrlExclude() OptSiteOnsiteFormReadURLRule {
-	return s.UrlExclude
+// GetURLExclude returns the value of URLExclude.
+func (s *SiteOnsiteFormEditableDefinition) GetURLExclude() OptSiteOnsiteFormReadURLRule {
+	return s.URLExclude
 }
 
 // GetDevice returns the value of Device.
@@ -81198,9 +82306,9 @@ func (s *SiteOnsiteFormEditableDefinition) SetAudience(val SiteOnsiteFormAudienc
 	s.Audience = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteOnsiteFormEditableDefinition) SetSegmentId(val OptEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteOnsiteFormEditableDefinition) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
 }
 
 // SetDelaySeconds sets the value of DelaySeconds.
@@ -81208,14 +82316,14 @@ func (s *SiteOnsiteFormEditableDefinition) SetDelaySeconds(val OptInt32) {
 	s.DelaySeconds = val
 }
 
-// SetUrlInclude sets the value of UrlInclude.
-func (s *SiteOnsiteFormEditableDefinition) SetUrlInclude(val OptSiteOnsiteFormReadURLRule) {
-	s.UrlInclude = val
+// SetURLInclude sets the value of URLInclude.
+func (s *SiteOnsiteFormEditableDefinition) SetURLInclude(val OptSiteOnsiteFormReadURLRule) {
+	s.URLInclude = val
 }
 
-// SetUrlExclude sets the value of UrlExclude.
-func (s *SiteOnsiteFormEditableDefinition) SetUrlExclude(val OptSiteOnsiteFormReadURLRule) {
-	s.UrlExclude = val
+// SetURLExclude sets the value of URLExclude.
+func (s *SiteOnsiteFormEditableDefinition) SetURLExclude(val OptSiteOnsiteFormReadURLRule) {
+	s.URLExclude = val
 }
 
 // SetDevice sets the value of Device.
@@ -81425,7 +82533,7 @@ func (s *SiteOnsiteFormInput) SetRevision(val jx.Raw) {
 
 // Ref: #/components/schemas/SiteOnsiteFormListItem
 type SiteOnsiteFormListItem struct {
-	ID            EntityId                    `json:"id"`
+	ID            EntityID                    `json:"id"`
 	Name          string                      `json:"name"`
 	Format        SiteOnsiteFormFormat        `json:"format"`
 	Revision      Revision                    `json:"revision"`
@@ -81445,7 +82553,7 @@ type SiteOnsiteFormListItem struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteOnsiteFormListItem) GetID() EntityId {
+func (s *SiteOnsiteFormListItem) GetID() EntityID {
 	return s.ID
 }
 
@@ -81500,7 +82608,7 @@ func (s *SiteOnsiteFormListItem) GetNewContacts() int64 {
 }
 
 // SetID sets the value of ID.
-func (s *SiteOnsiteFormListItem) SetID(val EntityId) {
+func (s *SiteOnsiteFormListItem) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -81558,14 +82666,14 @@ func (s *SiteOnsiteFormListItem) SetNewContacts(val int64) {
 // Ref: #/components/schemas/SiteOnsiteFormLiveSegment
 type SiteOnsiteFormLiveSegment struct {
 	// The id of the segment the live version's audience selects.
-	SegmentId EntityId `json:"segmentId"`
+	SegmentID EntityID `json:"segmentId"`
 	// The number of the segment version the live version pinned at Publish.
 	SegmentVersion VersionNumber `json:"segmentVersion"`
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteOnsiteFormLiveSegment) GetSegmentId() EntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteOnsiteFormLiveSegment) GetSegmentID() EntityID {
+	return s.SegmentID
 }
 
 // GetSegmentVersion returns the value of SegmentVersion.
@@ -81573,9 +82681,9 @@ func (s *SiteOnsiteFormLiveSegment) GetSegmentVersion() VersionNumber {
 	return s.SegmentVersion
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteOnsiteFormLiveSegment) SetSegmentId(val EntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteOnsiteFormLiveSegment) SetSegmentID(val EntityID) {
+	s.SegmentID = val
 }
 
 // SetSegmentVersion sets the value of SegmentVersion.
@@ -81764,14 +82872,14 @@ func (s *SiteOnsiteFormReadURLRule) SetValue(val string) {
 // An On-site form and the revision a Publish approves.
 // Ref: #/components/schemas/SiteOnsiteFormResource
 type SiteOnsiteFormResource struct {
-	ID       EntityId             `json:"id"`
+	ID       EntityID             `json:"id"`
 	Name     string               `json:"name"`
 	Format   SiteOnsiteFormFormat `json:"format"`
 	Revision Revision             `json:"revision"`
 }
 
 // GetID returns the value of ID.
-func (s *SiteOnsiteFormResource) GetID() EntityId {
+func (s *SiteOnsiteFormResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -81791,7 +82899,7 @@ func (s *SiteOnsiteFormResource) GetRevision() Revision {
 }
 
 // SetID sets the value of ID.
-func (s *SiteOnsiteFormResource) SetID(val EntityId) {
+func (s *SiteOnsiteFormResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -82273,7 +83381,7 @@ func (s *SiteOrdersInCurrency) SetOrders(val int32) {
 // Ref: #/components/schemas/SitePasskey
 type SitePasskey struct {
 	// Unique identifier, the key of the rename and remove operations.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// What the User calls it, to tell their Passkeys apart.
 	Name Name `json:"name"`
 	// When the Passkey was registered.
@@ -82283,7 +83391,7 @@ type SitePasskey struct {
 }
 
 // GetID returns the value of ID.
-func (s *SitePasskey) GetID() EntityId {
+func (s *SitePasskey) GetID() EntityID {
 	return s.ID
 }
 
@@ -82303,7 +83411,7 @@ func (s *SitePasskey) GetLastUsedAt() OptTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SitePasskey) SetID(val EntityId) {
+func (s *SitePasskey) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -83218,7 +84326,7 @@ type SitePasskeyRequestOptions struct {
 	// Milliseconds the ceremony may take.
 	Timeout OptInt32 `json:"timeout"`
 	// The relying party id: the host of the Instance's public URL.
-	RpId             OptString               `json:"rpId"`
+	RpID             OptString               `json:"rpId"`
 	AllowCredentials []SitePasskeyDescriptor `json:"allowCredentials"`
 	// Always `required`: an authenticator that cannot verify the person is refused.
 	UserVerification OptSitePasskeyRequestOptionsUserVerification `json:"userVerification"`
@@ -83234,9 +84342,9 @@ func (s *SitePasskeyRequestOptions) GetTimeout() OptInt32 {
 	return s.Timeout
 }
 
-// GetRpId returns the value of RpId.
-func (s *SitePasskeyRequestOptions) GetRpId() OptString {
-	return s.RpId
+// GetRpID returns the value of RpID.
+func (s *SitePasskeyRequestOptions) GetRpID() OptString {
+	return s.RpID
 }
 
 // GetAllowCredentials returns the value of AllowCredentials.
@@ -83259,9 +84367,9 @@ func (s *SitePasskeyRequestOptions) SetTimeout(val OptInt32) {
 	s.Timeout = val
 }
 
-// SetRpId sets the value of RpId.
-func (s *SitePasskeyRequestOptions) SetRpId(val OptString) {
-	s.RpId = val
+// SetRpID sets the value of RpID.
+func (s *SitePasskeyRequestOptions) SetRpID(val OptString) {
+	s.RpID = val
 }
 
 // SetAllowCredentials sets the value of AllowCredentials.
@@ -83472,7 +84580,7 @@ func (s *SitePendingSignup) SetName(val string) {
 // Ref: #/components/schemas/SitePersonalTokenResource
 type SitePersonalTokenResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Human-readable label.
 	Name string `json:"name"`
 	// Public prefix (the secret is never returned after creation).
@@ -83482,7 +84590,7 @@ type SitePersonalTokenResource struct {
 	// Expiry, if set.
 	ExpiresAt NilTimestamp `json:"expiresAt"`
 	// The User the Personal token belongs to.
-	UserId EntityId `json:"userId"`
+	UserID EntityID `json:"userId"`
 	// That User's display name.
 	UserName string `json:"userName"`
 	// That User's email.
@@ -83492,7 +84600,7 @@ type SitePersonalTokenResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SitePersonalTokenResource) GetID() EntityId {
+func (s *SitePersonalTokenResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -83516,9 +84624,9 @@ func (s *SitePersonalTokenResource) GetExpiresAt() NilTimestamp {
 	return s.ExpiresAt
 }
 
-// GetUserId returns the value of UserId.
-func (s *SitePersonalTokenResource) GetUserId() EntityId {
-	return s.UserId
+// GetUserID returns the value of UserID.
+func (s *SitePersonalTokenResource) GetUserID() EntityID {
+	return s.UserID
 }
 
 // GetUserName returns the value of UserName.
@@ -83537,7 +84645,7 @@ func (s *SitePersonalTokenResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SitePersonalTokenResource) SetID(val EntityId) {
+func (s *SitePersonalTokenResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -83561,9 +84669,9 @@ func (s *SitePersonalTokenResource) SetExpiresAt(val NilTimestamp) {
 	s.ExpiresAt = val
 }
 
-// SetUserId sets the value of UserId.
-func (s *SitePersonalTokenResource) SetUserId(val EntityId) {
-	s.UserId = val
+// SetUserID sets the value of UserID.
+func (s *SitePersonalTokenResource) SetUserID(val EntityID) {
+	s.UserID = val
 }
 
 // SetUserName sets the value of UserName.
@@ -84360,6 +85468,66 @@ func (s *SitePreviewEmailResult) SetBody(val string) {
 	s.Body = val
 }
 
+// Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210).
+// Ref: #/components/schemas/SitePreviewSmsInput
+type SitePreviewSMSInput struct {
+	// The text, plain, with Liquid merge tags, as the editor holds it.
+	Text string `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link, which the part count takes
+	// into account.
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetText returns the value of Text.
+func (s *SitePreviewSMSInput) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SitePreviewSMSInput) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetText sets the value of Text.
+func (s *SitePreviewSMSInput) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SitePreviewSMSInput) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// An SMS's content rendered for a sample Contact, as it would be sent.
+// Ref: #/components/schemas/SitePreviewSmsResult
+type SitePreviewSMSResult struct {
+	// The text with its merge tags, filters and conditions rendered for the sample Contact; its links as
+	// written.
+	Text string `json:"text"`
+	// The parts the text is sent in, its links counted as short links while link tracking is on.
+	Parts int32 `json:"parts"`
+}
+
+// GetText returns the value of Text.
+func (s *SitePreviewSMSResult) GetText() string {
+	return s.Text
+}
+
+// GetParts returns the value of Parts.
+func (s *SitePreviewSMSResult) GetParts() int32 {
+	return s.Parts
+}
+
+// SetText sets the value of Text.
+func (s *SitePreviewSMSResult) SetText(val string) {
+	s.Text = val
+}
+
+// SetParts sets the value of Parts.
+func (s *SitePreviewSMSResult) SetParts(val int32) {
+	s.Parts = val
+}
+
 // Request body for previewing a condition's segment.
 // Ref: #/components/schemas/SitePreviewSegmentInput
 type SitePreviewSegmentInput struct {
@@ -84370,11 +85538,11 @@ type SitePreviewSegmentInput struct {
 	Channel OptBroadcastChannel `json:"channel"`
 	// The Integration the Broadcast routes through; null or absent is the Channel's default. Only read
 	// with a channel.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationID OptNilEntityID `json:"integrationId"`
 	// The Topic of the Broadcast (ADR 0276); null or absent is none. Only read with a channel: on email
 	// and Telegram the recipients leave out the contacts who left the Topic, as the Broadcast's own
 	// audience does, and SMS is Channel-wide, so the Topic changes nothing there.
-	TopicId OptNilEntityId `json:"topicId"`
+	TopicID OptNilEntityID `json:"topicId"`
 }
 
 // GetCondition returns the value of Condition.
@@ -84387,14 +85555,14 @@ func (s *SitePreviewSegmentInput) GetChannel() OptBroadcastChannel {
 	return s.Channel
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SitePreviewSegmentInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SitePreviewSegmentInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SitePreviewSegmentInput) GetTopicId() OptNilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SitePreviewSegmentInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
 }
 
 // SetCondition sets the value of Condition.
@@ -84407,14 +85575,14 @@ func (s *SitePreviewSegmentInput) SetChannel(val OptBroadcastChannel) {
 	s.Channel = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SitePreviewSegmentInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SitePreviewSegmentInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SitePreviewSegmentInput) SetTopicId(val OptNilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SitePreviewSegmentInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
 }
 
 // Result of a segment preview: how many deliverable contacts match.
@@ -84460,66 +85628,6 @@ func (s *SitePreviewSegmentResult) SetUnknownEngagement(val int32) {
 // SetRecipients sets the value of Recipients.
 func (s *SitePreviewSegmentResult) SetRecipients(val OptInt32) {
 	s.Recipients = val
-}
-
-// Request body for a preview: an SMS's content as its editor holds it, unsaved (ADR 0210).
-// Ref: #/components/schemas/SitePreviewSmsInput
-type SitePreviewSmsInput struct {
-	// The text, plain, with Liquid merge tags, as the editor holds it.
-	Text string `json:"text"`
-	// Whether each http(s) link of the text goes out as a short tracked link, which the part count takes
-	// into account.
-	LinkTracking bool `json:"linkTracking"`
-}
-
-// GetText returns the value of Text.
-func (s *SitePreviewSmsInput) GetText() string {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SitePreviewSmsInput) GetLinkTracking() bool {
-	return s.LinkTracking
-}
-
-// SetText sets the value of Text.
-func (s *SitePreviewSmsInput) SetText(val string) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SitePreviewSmsInput) SetLinkTracking(val bool) {
-	s.LinkTracking = val
-}
-
-// An SMS's content rendered for a sample Contact, as it would be sent.
-// Ref: #/components/schemas/SitePreviewSmsResult
-type SitePreviewSmsResult struct {
-	// The text with its merge tags, filters and conditions rendered for the sample Contact; its links as
-	// written.
-	Text string `json:"text"`
-	// The parts the text is sent in, its links counted as short links while link tracking is on.
-	Parts int32 `json:"parts"`
-}
-
-// GetText returns the value of Text.
-func (s *SitePreviewSmsResult) GetText() string {
-	return s.Text
-}
-
-// GetParts returns the value of Parts.
-func (s *SitePreviewSmsResult) GetParts() int32 {
-	return s.Parts
-}
-
-// SetText sets the value of Text.
-func (s *SitePreviewSmsResult) SetText(val string) {
-	s.Text = val
-}
-
-// SetParts sets the value of Parts.
-func (s *SitePreviewSmsResult) SetParts(val int32) {
-	s.Parts = val
 }
 
 // Request body for a preview: a Telegram message's text as its editor holds it, unsaved (ADR 0210).
@@ -84642,14 +85750,14 @@ func (s *SitePrivacyRequestInput) SetEmail(val string) {
 
 // Ref: #/components/schemas/SiteProviderCatalogEntry
 type SiteProviderCatalogEntry struct {
-	IconUrl           OptString `json:"iconUrl"`
+	IconURL           OptString `json:"iconUrl"`
 	SetupInstructions OptString `json:"setupInstructions"`
 	// The selected adapter is available and supports Event source intake.
 	EventSourceAvailable OptBool `json:"eventSourceAvailable"`
-	ProviderId           string  `json:"providerId"`
+	ProviderID           string  `json:"providerId"`
 	DisplayName          string  `json:"displayName"`
 	Description          string  `json:"description"`
-	DocumentationUrl     string  `json:"documentationUrl"`
+	DocumentationURL     string  `json:"documentationUrl"`
 	// How far the adapter is along; absent when its manifest names none.
 	Maturity     OptProviderMaturity  `json:"maturity"`
 	Categories   []ProviderCategory   `json:"categories"`
@@ -84690,9 +85798,9 @@ type SiteProviderCatalogEntry struct {
 	SetupSections       []SiteProviderSetupSection `json:"setupSections"`
 }
 
-// GetIconUrl returns the value of IconUrl.
-func (s *SiteProviderCatalogEntry) GetIconUrl() OptString {
-	return s.IconUrl
+// GetIconURL returns the value of IconURL.
+func (s *SiteProviderCatalogEntry) GetIconURL() OptString {
+	return s.IconURL
 }
 
 // GetSetupInstructions returns the value of SetupInstructions.
@@ -84705,9 +85813,9 @@ func (s *SiteProviderCatalogEntry) GetEventSourceAvailable() OptBool {
 	return s.EventSourceAvailable
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *SiteProviderCatalogEntry) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *SiteProviderCatalogEntry) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetDisplayName returns the value of DisplayName.
@@ -84720,9 +85828,9 @@ func (s *SiteProviderCatalogEntry) GetDescription() string {
 	return s.Description
 }
 
-// GetDocumentationUrl returns the value of DocumentationUrl.
-func (s *SiteProviderCatalogEntry) GetDocumentationUrl() string {
-	return s.DocumentationUrl
+// GetDocumentationURL returns the value of DocumentationURL.
+func (s *SiteProviderCatalogEntry) GetDocumentationURL() string {
+	return s.DocumentationURL
 }
 
 // GetMaturity returns the value of Maturity.
@@ -84835,9 +85943,9 @@ func (s *SiteProviderCatalogEntry) GetSetupSections() []SiteProviderSetupSection
 	return s.SetupSections
 }
 
-// SetIconUrl sets the value of IconUrl.
-func (s *SiteProviderCatalogEntry) SetIconUrl(val OptString) {
-	s.IconUrl = val
+// SetIconURL sets the value of IconURL.
+func (s *SiteProviderCatalogEntry) SetIconURL(val OptString) {
+	s.IconURL = val
 }
 
 // SetSetupInstructions sets the value of SetupInstructions.
@@ -84850,9 +85958,9 @@ func (s *SiteProviderCatalogEntry) SetEventSourceAvailable(val OptBool) {
 	s.EventSourceAvailable = val
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *SiteProviderCatalogEntry) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *SiteProviderCatalogEntry) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetDisplayName sets the value of DisplayName.
@@ -84865,9 +85973,9 @@ func (s *SiteProviderCatalogEntry) SetDescription(val string) {
 	s.Description = val
 }
 
-// SetDocumentationUrl sets the value of DocumentationUrl.
-func (s *SiteProviderCatalogEntry) SetDocumentationUrl(val string) {
-	s.DocumentationUrl = val
+// SetDocumentationURL sets the value of DocumentationURL.
+func (s *SiteProviderCatalogEntry) SetDocumentationURL(val string) {
+	s.DocumentationURL = val
 }
 
 // SetMaturity sets the value of Maturity.
@@ -85075,7 +86183,7 @@ type SitePublicBrand struct {
 	// The corner radius of a button, in pixels.
 	ButtonRadius int32 `json:"buttonRadius"`
 	// The absolute URL of the logo; empty for none.
-	LogoUrl string `json:"logoUrl"`
+	LogoURL string `json:"logoUrl"`
 }
 
 // GetAccentColor returns the value of AccentColor.
@@ -85108,9 +86216,9 @@ func (s *SitePublicBrand) GetButtonRadius() int32 {
 	return s.ButtonRadius
 }
 
-// GetLogoUrl returns the value of LogoUrl.
-func (s *SitePublicBrand) GetLogoUrl() string {
-	return s.LogoUrl
+// GetLogoURL returns the value of LogoURL.
+func (s *SitePublicBrand) GetLogoURL() string {
+	return s.LogoURL
 }
 
 // SetAccentColor sets the value of AccentColor.
@@ -85143,9 +86251,9 @@ func (s *SitePublicBrand) SetButtonRadius(val int32) {
 	s.ButtonRadius = val
 }
 
-// SetLogoUrl sets the value of LogoUrl.
-func (s *SitePublicBrand) SetLogoUrl(val string) {
-	s.LogoUrl = val
+// SetLogoURL sets the value of LogoURL.
+func (s *SitePublicBrand) SetLogoURL(val string) {
+	s.LogoURL = val
 }
 
 // SitePublicConfirmationsPerformNoContent is response for SitePublicConfirmationsPerform operation.
@@ -85247,15 +86355,15 @@ func (s *SiteRecentActivity) SetItems(val []SiteRecentActivityItem) {
 // The last qualifying action of one identified Contact on the chosen Report day.
 // Ref: #/components/schemas/SiteRecentActivityItem
 type SiteRecentActivityItem struct {
-	ContactId    EntityId  `json:"contactId"`
+	ContactID    EntityID  `json:"contactId"`
 	ContactLabel string    `json:"contactLabel"`
 	Action       string    `json:"action"`
 	OccurredAt   Timestamp `json:"occurredAt"`
 }
 
-// GetContactId returns the value of ContactId.
-func (s *SiteRecentActivityItem) GetContactId() EntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *SiteRecentActivityItem) GetContactID() EntityID {
+	return s.ContactID
 }
 
 // GetContactLabel returns the value of ContactLabel.
@@ -85273,9 +86381,9 @@ func (s *SiteRecentActivityItem) GetOccurredAt() Timestamp {
 	return s.OccurredAt
 }
 
-// SetContactId sets the value of ContactId.
-func (s *SiteRecentActivityItem) SetContactId(val EntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *SiteRecentActivityItem) SetContactID(val EntityID) {
+	s.ContactID = val
 }
 
 // SetContactLabel sets the value of ContactLabel.
@@ -85648,10 +86756,10 @@ type SiteRuleAction struct {
 	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
 	Tag string `json:"tag"`
 	// Automation to enroll the Contact in, once ever (enroll); null while none is chosen.
-	AutomationId NilEntityId `json:"automationId"`
+	AutomationID NilEntityID `json:"automationId"`
 	// The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the
 	// Workspace's is refused on save, so a draft naming a Member who left must drop them first.
-	MembershipIds []EntityId `json:"membershipIds"`
+	MembershipIds []EntityID `json:"membershipIds"`
 	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
 	// fields and `event`. A text that does not parse is refused.
 	Text string `json:"text"`
@@ -85672,10 +86780,10 @@ type SiteRuleAction struct {
 	OptOutSourceKind SendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
-	OptOutAutomationId NilEntityId `json:"optOutAutomationId"`
+	OptOutAutomationID NilEntityID `json:"optOutAutomationId"`
 	// The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is
 	// chosen, and for any other kind.
-	OptOutTopicId NilEntityId `json:"optOutTopicId"`
+	OptOutTopicID NilEntityID `json:"optOutTopicId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -85693,7 +86801,7 @@ type SiteRuleAction struct {
 	// Whether a signing secret is stored (http); taken and ignored on a write.
 	HasSecret bool `json:"hasSecret"`
 	// Up to 5 request headers (http), each with its value blank.
-	Headers []SiteRuleHttpHeader `json:"headers"`
+	Headers []SiteRuleHTTPHeader `json:"headers"`
 }
 
 // GetType returns the value of Type.
@@ -85706,13 +86814,13 @@ func (s *SiteRuleAction) GetTag() string {
 	return s.Tag
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *SiteRuleAction) GetAutomationId() NilEntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *SiteRuleAction) GetAutomationID() NilEntityID {
+	return s.AutomationID
 }
 
 // GetMembershipIds returns the value of MembershipIds.
-func (s *SiteRuleAction) GetMembershipIds() []EntityId {
+func (s *SiteRuleAction) GetMembershipIds() []EntityID {
 	return s.MembershipIds
 }
 
@@ -85751,14 +86859,14 @@ func (s *SiteRuleAction) GetOptOutSourceKind() SendingSourceKind {
 	return s.OptOutSourceKind
 }
 
-// GetOptOutAutomationId returns the value of OptOutAutomationId.
-func (s *SiteRuleAction) GetOptOutAutomationId() NilEntityId {
-	return s.OptOutAutomationId
+// GetOptOutAutomationID returns the value of OptOutAutomationID.
+func (s *SiteRuleAction) GetOptOutAutomationID() NilEntityID {
+	return s.OptOutAutomationID
 }
 
-// GetOptOutTopicId returns the value of OptOutTopicId.
-func (s *SiteRuleAction) GetOptOutTopicId() NilEntityId {
-	return s.OptOutTopicId
+// GetOptOutTopicID returns the value of OptOutTopicID.
+func (s *SiteRuleAction) GetOptOutTopicID() NilEntityID {
+	return s.OptOutTopicID
 }
 
 // GetID returns the value of ID.
@@ -85792,7 +86900,7 @@ func (s *SiteRuleAction) GetHasSecret() bool {
 }
 
 // GetHeaders returns the value of Headers.
-func (s *SiteRuleAction) GetHeaders() []SiteRuleHttpHeader {
+func (s *SiteRuleAction) GetHeaders() []SiteRuleHTTPHeader {
 	return s.Headers
 }
 
@@ -85806,13 +86914,13 @@ func (s *SiteRuleAction) SetTag(val string) {
 	s.Tag = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *SiteRuleAction) SetAutomationId(val NilEntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *SiteRuleAction) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
 }
 
 // SetMembershipIds sets the value of MembershipIds.
-func (s *SiteRuleAction) SetMembershipIds(val []EntityId) {
+func (s *SiteRuleAction) SetMembershipIds(val []EntityID) {
 	s.MembershipIds = val
 }
 
@@ -85851,14 +86959,14 @@ func (s *SiteRuleAction) SetOptOutSourceKind(val SendingSourceKind) {
 	s.OptOutSourceKind = val
 }
 
-// SetOptOutAutomationId sets the value of OptOutAutomationId.
-func (s *SiteRuleAction) SetOptOutAutomationId(val NilEntityId) {
-	s.OptOutAutomationId = val
+// SetOptOutAutomationID sets the value of OptOutAutomationID.
+func (s *SiteRuleAction) SetOptOutAutomationID(val NilEntityID) {
+	s.OptOutAutomationID = val
 }
 
-// SetOptOutTopicId sets the value of OptOutTopicId.
-func (s *SiteRuleAction) SetOptOutTopicId(val NilEntityId) {
-	s.OptOutTopicId = val
+// SetOptOutTopicID sets the value of OptOutTopicID.
+func (s *SiteRuleAction) SetOptOutTopicID(val NilEntityID) {
+	s.OptOutTopicID = val
 }
 
 // SetID sets the value of ID.
@@ -85892,7 +87000,7 @@ func (s *SiteRuleAction) SetHasSecret(val bool) {
 }
 
 // SetHeaders sets the value of Headers.
-func (s *SiteRuleAction) SetHeaders(val []SiteRuleHttpHeader) {
+func (s *SiteRuleAction) SetHeaders(val []SiteRuleHTTPHeader) {
 	s.Headers = val
 }
 
@@ -85904,10 +87012,10 @@ type SiteRuleActionEdit struct {
 	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
 	Tag string `json:"tag"`
 	// Automation to enroll the Contact in, once ever (enroll); null while none is chosen.
-	AutomationId NilEntityId `json:"automationId"`
+	AutomationID NilEntityID `json:"automationId"`
 	// The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the
 	// Workspace's is refused on save, so a draft naming a Member who left must drop them first.
-	MembershipIds []EntityId `json:"membershipIds"`
+	MembershipIds []EntityID `json:"membershipIds"`
 	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
 	// fields and `event`. A text that does not parse is refused.
 	Text string `json:"text"`
@@ -85928,10 +87036,10 @@ type SiteRuleActionEdit struct {
 	OptOutSourceKind SendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
-	OptOutAutomationId NilEntityId `json:"optOutAutomationId"`
+	OptOutAutomationID NilEntityID `json:"optOutAutomationId"`
 	// The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is
 	// chosen, and for any other kind.
-	OptOutTopicId NilEntityId `json:"optOutTopicId"`
+	OptOutTopicID NilEntityID `json:"optOutTopicId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID string `json:"id"`
@@ -85939,7 +87047,7 @@ type SiteRuleActionEdit struct {
 	// URL.
 	URL string `json:"url"`
 	// Up to 5 request headers (http).
-	Headers []SiteRuleHttpHeaderInput `json:"headers"`
+	Headers []SiteRuleHTTPHeaderInput `json:"headers"`
 	// Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`,
 	// strings JSON-escaped, up to 64 KiB, must render to valid JSON.
 	Body string `json:"body"`
@@ -85962,13 +87070,13 @@ func (s *SiteRuleActionEdit) GetTag() string {
 	return s.Tag
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *SiteRuleActionEdit) GetAutomationId() NilEntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *SiteRuleActionEdit) GetAutomationID() NilEntityID {
+	return s.AutomationID
 }
 
 // GetMembershipIds returns the value of MembershipIds.
-func (s *SiteRuleActionEdit) GetMembershipIds() []EntityId {
+func (s *SiteRuleActionEdit) GetMembershipIds() []EntityID {
 	return s.MembershipIds
 }
 
@@ -86007,14 +87115,14 @@ func (s *SiteRuleActionEdit) GetOptOutSourceKind() SendingSourceKind {
 	return s.OptOutSourceKind
 }
 
-// GetOptOutAutomationId returns the value of OptOutAutomationId.
-func (s *SiteRuleActionEdit) GetOptOutAutomationId() NilEntityId {
-	return s.OptOutAutomationId
+// GetOptOutAutomationID returns the value of OptOutAutomationID.
+func (s *SiteRuleActionEdit) GetOptOutAutomationID() NilEntityID {
+	return s.OptOutAutomationID
 }
 
-// GetOptOutTopicId returns the value of OptOutTopicId.
-func (s *SiteRuleActionEdit) GetOptOutTopicId() NilEntityId {
-	return s.OptOutTopicId
+// GetOptOutTopicID returns the value of OptOutTopicID.
+func (s *SiteRuleActionEdit) GetOptOutTopicID() NilEntityID {
+	return s.OptOutTopicID
 }
 
 // GetID returns the value of ID.
@@ -86028,7 +87136,7 @@ func (s *SiteRuleActionEdit) GetURL() string {
 }
 
 // GetHeaders returns the value of Headers.
-func (s *SiteRuleActionEdit) GetHeaders() []SiteRuleHttpHeaderInput {
+func (s *SiteRuleActionEdit) GetHeaders() []SiteRuleHTTPHeaderInput {
 	return s.Headers
 }
 
@@ -86062,13 +87170,13 @@ func (s *SiteRuleActionEdit) SetTag(val string) {
 	s.Tag = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *SiteRuleActionEdit) SetAutomationId(val NilEntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *SiteRuleActionEdit) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
 }
 
 // SetMembershipIds sets the value of MembershipIds.
-func (s *SiteRuleActionEdit) SetMembershipIds(val []EntityId) {
+func (s *SiteRuleActionEdit) SetMembershipIds(val []EntityID) {
 	s.MembershipIds = val
 }
 
@@ -86107,14 +87215,14 @@ func (s *SiteRuleActionEdit) SetOptOutSourceKind(val SendingSourceKind) {
 	s.OptOutSourceKind = val
 }
 
-// SetOptOutAutomationId sets the value of OptOutAutomationId.
-func (s *SiteRuleActionEdit) SetOptOutAutomationId(val NilEntityId) {
-	s.OptOutAutomationId = val
+// SetOptOutAutomationID sets the value of OptOutAutomationID.
+func (s *SiteRuleActionEdit) SetOptOutAutomationID(val NilEntityID) {
+	s.OptOutAutomationID = val
 }
 
-// SetOptOutTopicId sets the value of OptOutTopicId.
-func (s *SiteRuleActionEdit) SetOptOutTopicId(val NilEntityId) {
-	s.OptOutTopicId = val
+// SetOptOutTopicID sets the value of OptOutTopicID.
+func (s *SiteRuleActionEdit) SetOptOutTopicID(val NilEntityID) {
+	s.OptOutTopicID = val
 }
 
 // SetID sets the value of ID.
@@ -86128,7 +87236,7 @@ func (s *SiteRuleActionEdit) SetURL(val string) {
 }
 
 // SetHeaders sets the value of Headers.
-func (s *SiteRuleActionEdit) SetHeaders(val []SiteRuleHttpHeaderInput) {
+func (s *SiteRuleActionEdit) SetHeaders(val []SiteRuleHTTPHeaderInput) {
 	s.Headers = val
 }
 
@@ -86161,10 +87269,10 @@ type SiteRuleActionInput struct {
 	// Tag name to apply to or remove from the Contact (apply_tag and remove_tag).
 	Tag OptString `json:"tag"`
 	// Automation to enroll the Contact in, once ever (enroll); null while none is chosen.
-	AutomationId OptNilEntityId `json:"automationId"`
+	AutomationID OptNilEntityID `json:"automationId"`
 	// The Memberships to mail (notify), one to ten of the Workspace's. A Membership that is not the
 	// Workspace's is refused on save, so a draft naming a Member who left must drop them first.
-	MembershipIds []EntityId `json:"membershipIds"`
+	MembershipIds []EntityID `json:"membershipIds"`
 	// The author's text (notify): Liquid in plain text, at most 1,000 characters, naming the Contact's
 	// fields and `event`. A text that does not parse is refused.
 	Text OptString `json:"text"`
@@ -86185,10 +87293,10 @@ type SiteRuleActionInput struct {
 	OptOutSourceKind OptSendingSourceKind `json:"optOutSourceKind"`
 	// The Automation an `automation` Sending source names (record_opt_out); null while none is chosen, and
 	// for any other kind.
-	OptOutAutomationId OptNilEntityId `json:"optOutAutomationId"`
+	OptOutAutomationID OptNilEntityID `json:"optOutAutomationId"`
 	// The Topic a `topic` Sending source names (record_opt_out), archived or not; null while none is
 	// chosen, and for any other kind.
-	OptOutTopicId OptNilEntityId `json:"optOutTopicId"`
+	OptOutTopicID OptNilEntityID `json:"optOutTopicId"`
 	// Action id (http): assigned on save, blank before. An http Action written with the id it was read
 	// with keeps the secrets it leaves blank.
 	ID OptString `json:"id"`
@@ -86196,7 +87304,7 @@ type SiteRuleActionInput struct {
 	// URL.
 	URL OptString `json:"url"`
 	// Up to 5 request headers (http).
-	Headers []SiteRuleHttpHeaderInput `json:"headers"`
+	Headers []SiteRuleHTTPHeaderInput `json:"headers"`
 	// Liquid JSON request body (http): Contact bindings plus `event.action` and `event.properties`,
 	// strings JSON-escaped, up to 64 KiB, must render to valid JSON.
 	Body OptString `json:"body"`
@@ -86219,13 +87327,13 @@ func (s *SiteRuleActionInput) GetTag() OptString {
 	return s.Tag
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *SiteRuleActionInput) GetAutomationId() OptNilEntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *SiteRuleActionInput) GetAutomationID() OptNilEntityID {
+	return s.AutomationID
 }
 
 // GetMembershipIds returns the value of MembershipIds.
-func (s *SiteRuleActionInput) GetMembershipIds() []EntityId {
+func (s *SiteRuleActionInput) GetMembershipIds() []EntityID {
 	return s.MembershipIds
 }
 
@@ -86264,14 +87372,14 @@ func (s *SiteRuleActionInput) GetOptOutSourceKind() OptSendingSourceKind {
 	return s.OptOutSourceKind
 }
 
-// GetOptOutAutomationId returns the value of OptOutAutomationId.
-func (s *SiteRuleActionInput) GetOptOutAutomationId() OptNilEntityId {
-	return s.OptOutAutomationId
+// GetOptOutAutomationID returns the value of OptOutAutomationID.
+func (s *SiteRuleActionInput) GetOptOutAutomationID() OptNilEntityID {
+	return s.OptOutAutomationID
 }
 
-// GetOptOutTopicId returns the value of OptOutTopicId.
-func (s *SiteRuleActionInput) GetOptOutTopicId() OptNilEntityId {
-	return s.OptOutTopicId
+// GetOptOutTopicID returns the value of OptOutTopicID.
+func (s *SiteRuleActionInput) GetOptOutTopicID() OptNilEntityID {
+	return s.OptOutTopicID
 }
 
 // GetID returns the value of ID.
@@ -86285,7 +87393,7 @@ func (s *SiteRuleActionInput) GetURL() OptString {
 }
 
 // GetHeaders returns the value of Headers.
-func (s *SiteRuleActionInput) GetHeaders() []SiteRuleHttpHeaderInput {
+func (s *SiteRuleActionInput) GetHeaders() []SiteRuleHTTPHeaderInput {
 	return s.Headers
 }
 
@@ -86319,13 +87427,13 @@ func (s *SiteRuleActionInput) SetTag(val OptString) {
 	s.Tag = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *SiteRuleActionInput) SetAutomationId(val OptNilEntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *SiteRuleActionInput) SetAutomationID(val OptNilEntityID) {
+	s.AutomationID = val
 }
 
 // SetMembershipIds sets the value of MembershipIds.
-func (s *SiteRuleActionInput) SetMembershipIds(val []EntityId) {
+func (s *SiteRuleActionInput) SetMembershipIds(val []EntityID) {
 	s.MembershipIds = val
 }
 
@@ -86364,14 +87472,14 @@ func (s *SiteRuleActionInput) SetOptOutSourceKind(val OptSendingSourceKind) {
 	s.OptOutSourceKind = val
 }
 
-// SetOptOutAutomationId sets the value of OptOutAutomationId.
-func (s *SiteRuleActionInput) SetOptOutAutomationId(val OptNilEntityId) {
-	s.OptOutAutomationId = val
+// SetOptOutAutomationID sets the value of OptOutAutomationID.
+func (s *SiteRuleActionInput) SetOptOutAutomationID(val OptNilEntityID) {
+	s.OptOutAutomationID = val
 }
 
-// SetOptOutTopicId sets the value of OptOutTopicId.
-func (s *SiteRuleActionInput) SetOptOutTopicId(val OptNilEntityId) {
-	s.OptOutTopicId = val
+// SetOptOutTopicID sets the value of OptOutTopicID.
+func (s *SiteRuleActionInput) SetOptOutTopicID(val OptNilEntityID) {
+	s.OptOutTopicID = val
 }
 
 // SetID sets the value of ID.
@@ -86385,7 +87493,7 @@ func (s *SiteRuleActionInput) SetURL(val OptString) {
 }
 
 // SetHeaders sets the value of Headers.
-func (s *SiteRuleActionInput) SetHeaders(val []SiteRuleHttpHeaderInput) {
+func (s *SiteRuleActionInput) SetHeaders(val []SiteRuleHTTPHeaderInput) {
 	s.Headers = val
 }
 
@@ -86530,7 +87638,7 @@ func (s *SiteRuleFiringsListOK) SetTotalPages(val int32) {
 // A request header of an http Action as the console reads it. Its value is a secret and is never read
 // back: it reads blank, which a write takes as the stored value of the header of this name.
 // Ref: #/components/schemas/SiteRuleHttpHeader
-type SiteRuleHttpHeader struct {
+type SiteRuleHTTPHeader struct {
 	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
 	Name string `json:"name"`
 	// Header value: blank on a read, and a blank value written keeps the stored value of the header with
@@ -86539,28 +87647,28 @@ type SiteRuleHttpHeader struct {
 }
 
 // GetName returns the value of Name.
-func (s *SiteRuleHttpHeader) GetName() string {
+func (s *SiteRuleHTTPHeader) GetName() string {
 	return s.Name
 }
 
 // GetValue returns the value of Value.
-func (s *SiteRuleHttpHeader) GetValue() string {
+func (s *SiteRuleHTTPHeader) GetValue() string {
 	return s.Value
 }
 
 // SetName sets the value of Name.
-func (s *SiteRuleHttpHeader) SetName(val string) {
+func (s *SiteRuleHTTPHeader) SetName(val string) {
 	s.Name = val
 }
 
 // SetValue sets the value of Value.
-func (s *SiteRuleHttpHeader) SetValue(val string) {
+func (s *SiteRuleHTTPHeader) SetValue(val string) {
 	s.Value = val
 }
 
 // A request header of an http Action as the console writes it.
 // Ref: #/components/schemas/SiteRuleHttpHeaderInput
-type SiteRuleHttpHeaderInput struct {
+type SiteRuleHTTPHeaderInput struct {
 	// Header name. Content-Type, Content-Length, Host and the webhook-* headers are set by sphericon.
 	Name string `json:"name"`
 	// Header value; blank keeps the stored value of the header with this name.
@@ -86568,22 +87676,22 @@ type SiteRuleHttpHeaderInput struct {
 }
 
 // GetName returns the value of Name.
-func (s *SiteRuleHttpHeaderInput) GetName() string {
+func (s *SiteRuleHTTPHeaderInput) GetName() string {
 	return s.Name
 }
 
 // GetValue returns the value of Value.
-func (s *SiteRuleHttpHeaderInput) GetValue() string {
+func (s *SiteRuleHTTPHeaderInput) GetValue() string {
 	return s.Value
 }
 
 // SetName sets the value of Name.
-func (s *SiteRuleHttpHeaderInput) SetName(val string) {
+func (s *SiteRuleHTTPHeaderInput) SetName(val string) {
 	s.Name = val
 }
 
 // SetValue sets the value of Value.
-func (s *SiteRuleHttpHeaderInput) SetValue(val string) {
+func (s *SiteRuleHTTPHeaderInput) SetValue(val string) {
 	s.Value = val
 }
 
@@ -86594,7 +87702,7 @@ func (s *SiteRuleHttpHeaderInput) SetValue(val string) {
 // Ref: #/components/schemas/SiteRuleResource
 type SiteRuleResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Rule name.
 	Name Name `json:"name"`
 	// The Event actions that make the Rule fire; any one of them does.
@@ -86629,7 +87737,7 @@ type SiteRuleResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteRuleResource) GetID() EntityId {
+func (s *SiteRuleResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -86704,7 +87812,7 @@ func (s *SiteRuleResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteRuleResource) SetID(val EntityId) {
+func (s *SiteRuleResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -86992,6 +88100,757 @@ func (s *SiteRulesSort) UnmarshalText(data []byte) error {
 	}
 }
 
+// SMS's content of a broadcast as its editor holds it (ADR 0203).
+// Ref: #/components/schemas/SiteSmsBroadcastContent
+type SiteSMSBroadcastContent struct {
+	// The Channel the content is for: the broadcast's own, which an update cannot change.
+	Channel SiteSMSBroadcastContentChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
+	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+	Text string `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
+	// clicks record `message.clicked` (ADR 0083).
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteSMSBroadcastContent) GetChannel() SiteSMSBroadcastContentChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SiteSMSBroadcastContent) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SiteSMSBroadcastContent) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteSMSBroadcastContent) SetChannel(val SiteSMSBroadcastContentChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteSMSBroadcastContent) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SiteSMSBroadcastContent) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for: the broadcast's own, which an update cannot change.
+type SiteSMSBroadcastContentChannel string
+
+const (
+	SiteSMSBroadcastContentChannelSMS SiteSMSBroadcastContentChannel = "sms"
+)
+
+// AllValues returns all SiteSMSBroadcastContentChannel values.
+func (SiteSMSBroadcastContentChannel) AllValues() []SiteSMSBroadcastContentChannel {
+	return []SiteSMSBroadcastContentChannel{
+		SiteSMSBroadcastContentChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSMSBroadcastContentChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSMSBroadcastContentChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSMSBroadcastContentChannel) UnmarshalText(data []byte) error {
+	switch SiteSMSBroadcastContentChannel(data) {
+	case SiteSMSBroadcastContentChannelSMS:
+		*s = SiteSMSBroadcastContentChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// SMS's content of a broadcast as its editor holds it (ADR 0203).
+// Ref: #/components/schemas/SiteSmsBroadcastContentInput
+type SiteSMSBroadcastContentInput struct {
+	// The Channel the content is for: the broadcast's own, which an update cannot change.
+	Channel SiteSMSBroadcastContentInputChannel `json:"channel"`
+	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
+	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
+	Text string `json:"text"`
+	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
+	// clicks record `message.clicked` (ADR 0083).
+	LinkTracking bool `json:"linkTracking"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteSMSBroadcastContentInput) GetChannel() SiteSMSBroadcastContentInputChannel {
+	return s.Channel
+}
+
+// GetText returns the value of Text.
+func (s *SiteSMSBroadcastContentInput) GetText() string {
+	return s.Text
+}
+
+// GetLinkTracking returns the value of LinkTracking.
+func (s *SiteSMSBroadcastContentInput) GetLinkTracking() bool {
+	return s.LinkTracking
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteSMSBroadcastContentInput) SetChannel(val SiteSMSBroadcastContentInputChannel) {
+	s.Channel = val
+}
+
+// SetText sets the value of Text.
+func (s *SiteSMSBroadcastContentInput) SetText(val string) {
+	s.Text = val
+}
+
+// SetLinkTracking sets the value of LinkTracking.
+func (s *SiteSMSBroadcastContentInput) SetLinkTracking(val bool) {
+	s.LinkTracking = val
+}
+
+// The Channel the content is for: the broadcast's own, which an update cannot change.
+type SiteSMSBroadcastContentInputChannel string
+
+const (
+	SiteSMSBroadcastContentInputChannelSMS SiteSMSBroadcastContentInputChannel = "sms"
+)
+
+// AllValues returns all SiteSMSBroadcastContentInputChannel values.
+func (SiteSMSBroadcastContentInputChannel) AllValues() []SiteSMSBroadcastContentInputChannel {
+	return []SiteSMSBroadcastContentInputChannel{
+		SiteSMSBroadcastContentInputChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteSMSBroadcastContentInputChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteSMSBroadcastContentInputChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteSMSBroadcastContentInputChannel) UnmarshalText(data []byte) error {
+	switch SiteSMSBroadcastContentInputChannel(data) {
+	case SiteSMSBroadcastContentInputChannelSMS:
+		*s = SiteSMSBroadcastContentInputChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
+// provider reports (ADR 0079) with the delivery rate built on them. SMS reports no opens, bounces or
+// complaints.
+// Ref: #/components/schemas/SiteSmsBroadcastFigures
+type SiteSMSBroadcastFigures struct {
+	// Number of recipients the broadcast targets.
+	RecipientsTotal int32 `json:"recipientsTotal"`
+	// Messages successfully handed to the provider.
+	SentCount int32 `json:"sentCount"`
+	// Recipients skipped at send time: no destination any more, or an opt-out that landed after planning.
+	SkippedCount int32 `json:"skippedCount"`
+	// The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order,
+	// one none was skipped for at zero; they add up to `skippedCount`.
+	SkippedByReason []SkippedReasonCount `json:"skippedByReason"`
+	// The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every
+	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
+	// longer sending.
+	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
+	// Messages that failed to send.
+	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
+	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
+	// over.
+	PendingCount int32 `json:"pendingCount"`
+	// Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the
+	// broadcast is cancelled.
+	CancelledCount int32 `json:"cancelledCount"`
+	// Tracked messages that were clicked.
+	ClickedCount int32 `json:"clickedCount"`
+	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
+	// 0120). They count in no click figure, and the tracked messages are the sent count less these.
+	UntrackedCount int32 `json:"untrackedCount"`
+	// Recipients that unsubscribed via this broadcast.
+	UnsubscribedCount int32 `json:"unsubscribedCount"`
+	// Unique clicks ÷ tracked messages sent (0–1).
+	ClickRate float32 `json:"clickRate"`
+	// Unsubscribes ÷ messages sent (0–1).
+	UnsubscribeRate float32 `json:"unsubscribeRate"`
+	// Send failures ÷ recipients targeted (0–1).
+	FailureRate float32 `json:"failureRate"`
+	// Orders credited to the Broadcast and their net revenue (ADR 0064).
+	Revenue MessageRevenue `json:"revenue"`
+	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
+	// excluded; not revenue per Contact.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
+	// broadcast has been frozen.
+	FirstDueAt NilTimestamp `json:"firstDueAt"`
+	// When the last recipient is due; null unless a local-time broadcast has been frozen.
+	LastDueAt NilTimestamp `json:"lastDueAt"`
+	// The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a
+	// local-time schedule.
+	NotYetDueCount int32 `json:"notYetDueCount"`
+	// Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could
+	// be in one zone only, so the window held exactly to its hours.
+	SingleZoneCount int32 `json:"singleZoneCount"`
+	// Messages the provider reported delivered, read from the delivery result stamped on each message.
+	DeliveredCount int32 `json:"deliveredCount"`
+	// Messages the carrier could not deliver, read from the delivery result stamped on each message.
+	UndeliveredCount int32 `json:"undeliveredCount"`
+	// Distinct texts the provider refused for their content (ADR 0290).
+	ContentRefusedCount int32 `json:"contentRefusedCount"`
+	// Messages the provider reported delivered ÷ messages sent (0–1).
+	DeliveryRate float32 `json:"deliveryRate"`
+}
+
+// GetRecipientsTotal returns the value of RecipientsTotal.
+func (s *SiteSMSBroadcastFigures) GetRecipientsTotal() int32 {
+	return s.RecipientsTotal
+}
+
+// GetSentCount returns the value of SentCount.
+func (s *SiteSMSBroadcastFigures) GetSentCount() int32 {
+	return s.SentCount
+}
+
+// GetSkippedCount returns the value of SkippedCount.
+func (s *SiteSMSBroadcastFigures) GetSkippedCount() int32 {
+	return s.SkippedCount
+}
+
+// GetSkippedByReason returns the value of SkippedByReason.
+func (s *SiteSMSBroadcastFigures) GetSkippedByReason() []SkippedReasonCount {
+	return s.SkippedByReason
+}
+
+// GetWaitingByCause returns the value of WaitingByCause.
+func (s *SiteSMSBroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
+	return s.WaitingByCause
+}
+
+// GetFailedCount returns the value of FailedCount.
+func (s *SiteSMSBroadcastFigures) GetFailedCount() int32 {
+	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *SiteSMSBroadcastFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
+}
+
+// GetPendingCount returns the value of PendingCount.
+func (s *SiteSMSBroadcastFigures) GetPendingCount() int32 {
+	return s.PendingCount
+}
+
+// GetCancelledCount returns the value of CancelledCount.
+func (s *SiteSMSBroadcastFigures) GetCancelledCount() int32 {
+	return s.CancelledCount
+}
+
+// GetClickedCount returns the value of ClickedCount.
+func (s *SiteSMSBroadcastFigures) GetClickedCount() int32 {
+	return s.ClickedCount
+}
+
+// GetUntrackedCount returns the value of UntrackedCount.
+func (s *SiteSMSBroadcastFigures) GetUntrackedCount() int32 {
+	return s.UntrackedCount
+}
+
+// GetUnsubscribedCount returns the value of UnsubscribedCount.
+func (s *SiteSMSBroadcastFigures) GetUnsubscribedCount() int32 {
+	return s.UnsubscribedCount
+}
+
+// GetClickRate returns the value of ClickRate.
+func (s *SiteSMSBroadcastFigures) GetClickRate() float32 {
+	return s.ClickRate
+}
+
+// GetUnsubscribeRate returns the value of UnsubscribeRate.
+func (s *SiteSMSBroadcastFigures) GetUnsubscribeRate() float32 {
+	return s.UnsubscribeRate
+}
+
+// GetFailureRate returns the value of FailureRate.
+func (s *SiteSMSBroadcastFigures) GetFailureRate() float32 {
+	return s.FailureRate
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *SiteSMSBroadcastFigures) GetRevenue() MessageRevenue {
+	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *SiteSMSBroadcastFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// GetFirstDueAt returns the value of FirstDueAt.
+func (s *SiteSMSBroadcastFigures) GetFirstDueAt() NilTimestamp {
+	return s.FirstDueAt
+}
+
+// GetLastDueAt returns the value of LastDueAt.
+func (s *SiteSMSBroadcastFigures) GetLastDueAt() NilTimestamp {
+	return s.LastDueAt
+}
+
+// GetNotYetDueCount returns the value of NotYetDueCount.
+func (s *SiteSMSBroadcastFigures) GetNotYetDueCount() int32 {
+	return s.NotYetDueCount
+}
+
+// GetSingleZoneCount returns the value of SingleZoneCount.
+func (s *SiteSMSBroadcastFigures) GetSingleZoneCount() int32 {
+	return s.SingleZoneCount
+}
+
+// GetDeliveredCount returns the value of DeliveredCount.
+func (s *SiteSMSBroadcastFigures) GetDeliveredCount() int32 {
+	return s.DeliveredCount
+}
+
+// GetUndeliveredCount returns the value of UndeliveredCount.
+func (s *SiteSMSBroadcastFigures) GetUndeliveredCount() int32 {
+	return s.UndeliveredCount
+}
+
+// GetContentRefusedCount returns the value of ContentRefusedCount.
+func (s *SiteSMSBroadcastFigures) GetContentRefusedCount() int32 {
+	return s.ContentRefusedCount
+}
+
+// GetDeliveryRate returns the value of DeliveryRate.
+func (s *SiteSMSBroadcastFigures) GetDeliveryRate() float32 {
+	return s.DeliveryRate
+}
+
+// SetRecipientsTotal sets the value of RecipientsTotal.
+func (s *SiteSMSBroadcastFigures) SetRecipientsTotal(val int32) {
+	s.RecipientsTotal = val
+}
+
+// SetSentCount sets the value of SentCount.
+func (s *SiteSMSBroadcastFigures) SetSentCount(val int32) {
+	s.SentCount = val
+}
+
+// SetSkippedCount sets the value of SkippedCount.
+func (s *SiteSMSBroadcastFigures) SetSkippedCount(val int32) {
+	s.SkippedCount = val
+}
+
+// SetSkippedByReason sets the value of SkippedByReason.
+func (s *SiteSMSBroadcastFigures) SetSkippedByReason(val []SkippedReasonCount) {
+	s.SkippedByReason = val
+}
+
+// SetWaitingByCause sets the value of WaitingByCause.
+func (s *SiteSMSBroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
+	s.WaitingByCause = val
+}
+
+// SetFailedCount sets the value of FailedCount.
+func (s *SiteSMSBroadcastFigures) SetFailedCount(val int32) {
+	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *SiteSMSBroadcastFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
+}
+
+// SetPendingCount sets the value of PendingCount.
+func (s *SiteSMSBroadcastFigures) SetPendingCount(val int32) {
+	s.PendingCount = val
+}
+
+// SetCancelledCount sets the value of CancelledCount.
+func (s *SiteSMSBroadcastFigures) SetCancelledCount(val int32) {
+	s.CancelledCount = val
+}
+
+// SetClickedCount sets the value of ClickedCount.
+func (s *SiteSMSBroadcastFigures) SetClickedCount(val int32) {
+	s.ClickedCount = val
+}
+
+// SetUntrackedCount sets the value of UntrackedCount.
+func (s *SiteSMSBroadcastFigures) SetUntrackedCount(val int32) {
+	s.UntrackedCount = val
+}
+
+// SetUnsubscribedCount sets the value of UnsubscribedCount.
+func (s *SiteSMSBroadcastFigures) SetUnsubscribedCount(val int32) {
+	s.UnsubscribedCount = val
+}
+
+// SetClickRate sets the value of ClickRate.
+func (s *SiteSMSBroadcastFigures) SetClickRate(val float32) {
+	s.ClickRate = val
+}
+
+// SetUnsubscribeRate sets the value of UnsubscribeRate.
+func (s *SiteSMSBroadcastFigures) SetUnsubscribeRate(val float32) {
+	s.UnsubscribeRate = val
+}
+
+// SetFailureRate sets the value of FailureRate.
+func (s *SiteSMSBroadcastFigures) SetFailureRate(val float32) {
+	s.FailureRate = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *SiteSMSBroadcastFigures) SetRevenue(val MessageRevenue) {
+	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *SiteSMSBroadcastFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// SetFirstDueAt sets the value of FirstDueAt.
+func (s *SiteSMSBroadcastFigures) SetFirstDueAt(val NilTimestamp) {
+	s.FirstDueAt = val
+}
+
+// SetLastDueAt sets the value of LastDueAt.
+func (s *SiteSMSBroadcastFigures) SetLastDueAt(val NilTimestamp) {
+	s.LastDueAt = val
+}
+
+// SetNotYetDueCount sets the value of NotYetDueCount.
+func (s *SiteSMSBroadcastFigures) SetNotYetDueCount(val int32) {
+	s.NotYetDueCount = val
+}
+
+// SetSingleZoneCount sets the value of SingleZoneCount.
+func (s *SiteSMSBroadcastFigures) SetSingleZoneCount(val int32) {
+	s.SingleZoneCount = val
+}
+
+// SetDeliveredCount sets the value of DeliveredCount.
+func (s *SiteSMSBroadcastFigures) SetDeliveredCount(val int32) {
+	s.DeliveredCount = val
+}
+
+// SetUndeliveredCount sets the value of UndeliveredCount.
+func (s *SiteSMSBroadcastFigures) SetUndeliveredCount(val int32) {
+	s.UndeliveredCount = val
+}
+
+// SetContentRefusedCount sets the value of ContentRefusedCount.
+func (s *SiteSMSBroadcastFigures) SetContentRefusedCount(val int32) {
+	s.ContentRefusedCount = val
+}
+
+// SetDeliveryRate sets the value of DeliveryRate.
+func (s *SiteSMSBroadcastFigures) SetDeliveryRate(val float32) {
+	s.DeliveryRate = val
+}
+
+// An SMS broadcast as its editor and its report read it (ADR 0210).
+// Ref: #/components/schemas/SiteSmsBroadcastResource
+type SiteSMSBroadcastResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Where the broadcast is in its sending.
+	SendState BroadcastSendState `json:"sendState"`
+	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
+	// recipients are resolved from that version's condition, so a later edit of the segment changes
+	// nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel
+	// to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one.
+	SegmentVersion NilVersionNumber `json:"segmentVersion"`
+	// Why sending is currently held, when it is.
+	HoldReason NilHoldReason `json:"holdReason"`
+	// When the broadcast is scheduled to send, or null while it is not scheduled.
+	Schedule NilBroadcastSchedule `json:"schedule"`
+	// When the broadcast finished sending.
+	SentAt NilTimestamp `json:"sentAt"`
+	// When the broadcast failed.
+	FailedAt NilTimestamp `json:"failedAt"`
+	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
+	// is unarchived.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may
+	// carry it, and it is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// Progress and ETA while the broadcast is sending; null otherwise.
+	Progress NilSiteBroadcastProgress `json:"progress"`
+	// Delivery figures, those of the broadcast's Channel.
+	Stats SiteSMSBroadcastFigures `json:"stats"`
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
+	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
+	// written again is kept.
+	TopicID NilEntityID `json:"topicId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
+	// again is kept.
+	IntegrationID NilEntityID `json:"integrationId"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteSMSBroadcastContent `json:"content"`
+	// When the broadcast was held for content refusals, if it ever was (ADR 0290).
+	ContentHeldAt OptTimestamp `json:"contentHeldAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteSMSBroadcastResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetSendState returns the value of SendState.
+func (s *SiteSMSBroadcastResource) GetSendState() BroadcastSendState {
+	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteSMSBroadcastResource) GetSegmentVersion() NilVersionNumber {
+	return s.SegmentVersion
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteSMSBroadcastResource) GetHoldReason() NilHoldReason {
+	return s.HoldReason
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SiteSMSBroadcastResource) GetSchedule() NilBroadcastSchedule {
+	return s.Schedule
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteSMSBroadcastResource) GetSentAt() NilTimestamp {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteSMSBroadcastResource) GetFailedAt() NilTimestamp {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteSMSBroadcastResource) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSMSBroadcastResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteSMSBroadcastResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteSMSBroadcastResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteSMSBroadcastResource) GetProgress() NilSiteBroadcastProgress {
+	return s.Progress
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteSMSBroadcastResource) GetStats() SiteSMSBroadcastFigures {
+	return s.Stats
+}
+
+// GetName returns the value of Name.
+func (s *SiteSMSBroadcastResource) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteSMSBroadcastResource) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *SiteSMSBroadcastResource) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteSMSBroadcastResource) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetContent returns the value of Content.
+func (s *SiteSMSBroadcastResource) GetContent() SiteSMSBroadcastContent {
+	return s.Content
+}
+
+// GetContentHeldAt returns the value of ContentHeldAt.
+func (s *SiteSMSBroadcastResource) GetContentHeldAt() OptTimestamp {
+	return s.ContentHeldAt
+}
+
+// SetID sets the value of ID.
+func (s *SiteSMSBroadcastResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetSendState sets the value of SendState.
+func (s *SiteSMSBroadcastResource) SetSendState(val BroadcastSendState) {
+	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteSMSBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
+	s.SegmentVersion = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteSMSBroadcastResource) SetHoldReason(val NilHoldReason) {
+	s.HoldReason = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteSMSBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
+	s.Schedule = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteSMSBroadcastResource) SetSentAt(val NilTimestamp) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteSMSBroadcastResource) SetFailedAt(val NilTimestamp) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteSMSBroadcastResource) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSMSBroadcastResource) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteSMSBroadcastResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteSMSBroadcastResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteSMSBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
+	s.Progress = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteSMSBroadcastResource) SetStats(val SiteSMSBroadcastFigures) {
+	s.Stats = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteSMSBroadcastResource) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteSMSBroadcastResource) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *SiteSMSBroadcastResource) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteSMSBroadcastResource) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteSMSBroadcastResource) SetContent(val SiteSMSBroadcastContent) {
+	s.Content = val
+}
+
+// SetContentHeldAt sets the value of ContentHeldAt.
+func (s *SiteSMSBroadcastResource) SetContentHeldAt(val OptTimestamp) {
+	s.ContentHeldAt = val
+}
+
+// SiteSMSBroadcastsTestSendNoContent is response for SiteSMSBroadcastsTestSend operation.
+type SiteSMSBroadcastsTestSendNoContent struct{}
+
+// The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2).
+// Ref: #/components/schemas/SiteSmsLengthLimit
+type SiteSMSLengthLimit struct {
+	// The most characters of a text in GSM-7, an extension character counting two.
+	Gsm7 int32 `json:"gsm7"`
+	// The most characters of a text in UCS-2, counted in UTF-16 code units.
+	Ucs2 int32 `json:"ucs2"`
+}
+
+// GetGsm7 returns the value of Gsm7.
+func (s *SiteSMSLengthLimit) GetGsm7() int32 {
+	return s.Gsm7
+}
+
+// GetUcs2 returns the value of Ucs2.
+func (s *SiteSMSLengthLimit) GetUcs2() int32 {
+	return s.Ucs2
+}
+
+// SetGsm7 sets the value of Gsm7.
+func (s *SiteSMSLengthLimit) SetGsm7(val int32) {
+	s.Gsm7 = val
+}
+
+// SetUcs2 sets the value of Ucs2.
+func (s *SiteSMSLengthLimit) SetUcs2(val int32) {
+	s.Ucs2 = val
+}
+
 // Save the Brand kit: the first save creates it and the starter Templates, a later one replaces its
 // values. The fonts, the logo and the website are taken as typed and stored trimmed (ADR 0206).
 // Ref: #/components/schemas/SiteSaveBrandKitInput
@@ -87007,10 +88866,10 @@ type SiteSaveBrandKitInput struct {
 	// Font of body text.
 	BodyFont FontFamily `json:"bodyFont"`
 	// Address (http or https) of the logo image; empty for none.
-	LogoUrl string `json:"logoUrl"`
+	LogoURL string `json:"logoUrl"`
 	// Absolute https address of the business's website, where the starter Templates' buttons link; empty
 	// for none.
-	WebsiteUrl string `json:"websiteUrl"`
+	WebsiteURL string `json:"websiteUrl"`
 	// Color of the text on a button.
 	ButtonTextColor HexColor `json:"buttonTextColor"`
 	// Corner radius of a button in pixels, 0 to 32.
@@ -87056,14 +88915,14 @@ func (s *SiteSaveBrandKitInput) GetBodyFont() FontFamily {
 	return s.BodyFont
 }
 
-// GetLogoUrl returns the value of LogoUrl.
-func (s *SiteSaveBrandKitInput) GetLogoUrl() string {
-	return s.LogoUrl
+// GetLogoURL returns the value of LogoURL.
+func (s *SiteSaveBrandKitInput) GetLogoURL() string {
+	return s.LogoURL
 }
 
-// GetWebsiteUrl returns the value of WebsiteUrl.
-func (s *SiteSaveBrandKitInput) GetWebsiteUrl() string {
-	return s.WebsiteUrl
+// GetWebsiteURL returns the value of WebsiteURL.
+func (s *SiteSaveBrandKitInput) GetWebsiteURL() string {
+	return s.WebsiteURL
 }
 
 // GetButtonTextColor returns the value of ButtonTextColor.
@@ -87131,14 +88990,14 @@ func (s *SiteSaveBrandKitInput) SetBodyFont(val FontFamily) {
 	s.BodyFont = val
 }
 
-// SetLogoUrl sets the value of LogoUrl.
-func (s *SiteSaveBrandKitInput) SetLogoUrl(val string) {
-	s.LogoUrl = val
+// SetLogoURL sets the value of LogoURL.
+func (s *SiteSaveBrandKitInput) SetLogoURL(val string) {
+	s.LogoURL = val
 }
 
-// SetWebsiteUrl sets the value of WebsiteUrl.
-func (s *SiteSaveBrandKitInput) SetWebsiteUrl(val string) {
-	s.WebsiteUrl = val
+// SetWebsiteURL sets the value of WebsiteURL.
+func (s *SiteSaveBrandKitInput) SetWebsiteURL(val string) {
+	s.WebsiteURL = val
 }
 
 // SetButtonTextColor sets the value of ButtonTextColor.
@@ -87237,7 +89096,7 @@ type SiteSchemaApplyMigrationsNoContent struct{}
 // Ref: #/components/schemas/SiteSecondFactorConfirmInput
 type SiteSecondFactorConfirmInput struct {
 	// Identity returned with the secret being confirmed. A replaced or reset enrollment is refused.
-	EnrollmentId EntityId `json:"enrollmentId"`
+	EnrollmentID EntityID `json:"enrollmentId"`
 	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
 	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
@@ -87245,9 +89104,9 @@ type SiteSecondFactorConfirmInput struct {
 	Code string `json:"code"`
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *SiteSecondFactorConfirmInput) GetEnrollmentId() EntityId {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *SiteSecondFactorConfirmInput) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
 }
 
 // GetCurrentPassword returns the value of CurrentPassword.
@@ -87260,9 +89119,9 @@ func (s *SiteSecondFactorConfirmInput) GetCode() string {
 	return s.Code
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *SiteSecondFactorConfirmInput) SetEnrollmentId(val EntityId) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *SiteSecondFactorConfirmInput) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
 }
 
 // SetCurrentPassword sets the value of CurrentPassword.
@@ -87325,16 +89184,16 @@ func (s *SiteSecondFactorDisableNoContent) SetSetCookie(val string) {
 // Ref: #/components/schemas/SiteSecondFactorEnrollment
 type SiteSecondFactorEnrollment struct {
 	// Identity of this enrollment, echoed when confirming it. A new start replaces it.
-	EnrollmentId EntityId `json:"enrollmentId"`
+	EnrollmentID EntityID `json:"enrollmentId"`
 	// The secret as a base32 key, for typing it into the app.
 	Secret string `json:"secret"`
 	// The otpauth:// URI the QR code encodes.
-	OtpauthUri string `json:"otpauthUri"`
+	OtpauthURI string `json:"otpauthUri"`
 }
 
-// GetEnrollmentId returns the value of EnrollmentId.
-func (s *SiteSecondFactorEnrollment) GetEnrollmentId() EntityId {
-	return s.EnrollmentId
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *SiteSecondFactorEnrollment) GetEnrollmentID() EntityID {
+	return s.EnrollmentID
 }
 
 // GetSecret returns the value of Secret.
@@ -87342,14 +89201,14 @@ func (s *SiteSecondFactorEnrollment) GetSecret() string {
 	return s.Secret
 }
 
-// GetOtpauthUri returns the value of OtpauthUri.
-func (s *SiteSecondFactorEnrollment) GetOtpauthUri() string {
-	return s.OtpauthUri
+// GetOtpauthURI returns the value of OtpauthURI.
+func (s *SiteSecondFactorEnrollment) GetOtpauthURI() string {
+	return s.OtpauthURI
 }
 
-// SetEnrollmentId sets the value of EnrollmentId.
-func (s *SiteSecondFactorEnrollment) SetEnrollmentId(val EntityId) {
-	s.EnrollmentId = val
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *SiteSecondFactorEnrollment) SetEnrollmentID(val EntityID) {
+	s.EnrollmentID = val
 }
 
 // SetSecret sets the value of Secret.
@@ -87357,9 +89216,9 @@ func (s *SiteSecondFactorEnrollment) SetSecret(val string) {
 	s.Secret = val
 }
 
-// SetOtpauthUri sets the value of OtpauthUri.
-func (s *SiteSecondFactorEnrollment) SetOtpauthUri(val string) {
-	s.OtpauthUri = val
+// SetOtpauthURI sets the value of OtpauthURI.
+func (s *SiteSecondFactorEnrollment) SetOtpauthURI(val string) {
+	s.OtpauthURI = val
 }
 
 // The Workspace's Two-factor requirement (ADR 0020).
@@ -87579,7 +89438,7 @@ func (s *SiteSegmentErasure) SetJob(val OptSiteSegmentErasureJob) {
 // Progress of the latest Segment Erasure.
 // Ref: #/components/schemas/SiteSegmentErasureJob
 type SiteSegmentErasureJob struct {
-	ID            EntityId                `json:"id"`
+	ID            EntityID                `json:"id"`
 	ProgressState SiteSegmentErasureState `json:"progressState"`
 	Total         int32                   `json:"total"`
 	Erased        int32                   `json:"erased"`
@@ -87587,7 +89446,7 @@ type SiteSegmentErasureJob struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteSegmentErasureJob) GetID() EntityId {
+func (s *SiteSegmentErasureJob) GetID() EntityID {
 	return s.ID
 }
 
@@ -87612,7 +89471,7 @@ func (s *SiteSegmentErasureJob) GetKept() int32 {
 }
 
 // SetID sets the value of ID.
-func (s *SiteSegmentErasureJob) SetID(val EntityId) {
+func (s *SiteSegmentErasureJob) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -87696,7 +89555,7 @@ func (s *SiteSegmentErasureState) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SiteSegmentResource
 type SiteSegmentResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Segment name.
 	Name string `json:"name"`
 	// Segment condition: the tree of tests; an empty group matches all contacts.
@@ -87719,7 +89578,7 @@ type SiteSegmentResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteSegmentResource) GetID() EntityId {
+func (s *SiteSegmentResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -87764,7 +89623,7 @@ func (s *SiteSegmentResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteSegmentResource) SetID(val EntityId) {
+func (s *SiteSegmentResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -87953,7 +89812,7 @@ func (s *SiteSenderValues) init() SiteSenderValues {
 // Ref: #/components/schemas/SiteSendingDomainDetail
 type SiteSendingDomainDetail struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The authenticated domain, e.g. "mail.acme.com".
 	Domain string `json:"domain"`
 	// DKIM selector; the record host is "._domainkey.".
@@ -87969,13 +89828,13 @@ type SiteSendingDomainDetail struct {
 	// the moment).
 	VerifiedAt NilTimestamp `json:"verifiedAt"`
 	// The required DKIM TXT record.
-	DkimRecord DnsRecord `json:"dkimRecord"`
+	DkimRecord DNSRecord `json:"dkimRecord"`
 	// The envelope of each email Integration of the Workspace, the Test inbox excepted, in the order of
 	// their ids (ADR 0184). SPF is checked on the envelope, not on the Sending domain, so the domain has
 	// no SPF record of its own; it never gates sending.
 	Envelopes []SendingDomainEnvelope `json:"envelopes"`
 	// The suggested DMARC TXT record (advisory bulk-readiness signal).
-	DmarcRecord DnsRecord `json:"dmarcRecord"`
+	DmarcRecord DNSRecord `json:"dmarcRecord"`
 	// When a DMARC lookup of the domain most recently answered, the record found or not (null = none has).
 	DmarcCheckedAt NilTimestamp `json:"dmarcCheckedAt"`
 	// When a lookup first found a DMARC record published for the domain, at the domain or a parent of it
@@ -87998,7 +89857,7 @@ type SiteSendingDomainDetail struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteSendingDomainDetail) GetID() EntityId {
+func (s *SiteSendingDomainDetail) GetID() EntityID {
 	return s.ID
 }
 
@@ -88033,7 +89892,7 @@ func (s *SiteSendingDomainDetail) GetVerifiedAt() NilTimestamp {
 }
 
 // GetDkimRecord returns the value of DkimRecord.
-func (s *SiteSendingDomainDetail) GetDkimRecord() DnsRecord {
+func (s *SiteSendingDomainDetail) GetDkimRecord() DNSRecord {
 	return s.DkimRecord
 }
 
@@ -88043,7 +89902,7 @@ func (s *SiteSendingDomainDetail) GetEnvelopes() []SendingDomainEnvelope {
 }
 
 // GetDmarcRecord returns the value of DmarcRecord.
-func (s *SiteSendingDomainDetail) GetDmarcRecord() DnsRecord {
+func (s *SiteSendingDomainDetail) GetDmarcRecord() DNSRecord {
 	return s.DmarcRecord
 }
 
@@ -88083,7 +89942,7 @@ func (s *SiteSendingDomainDetail) GetRecommendSeparateMarketingDomain() bool {
 }
 
 // SetID sets the value of ID.
-func (s *SiteSendingDomainDetail) SetID(val EntityId) {
+func (s *SiteSendingDomainDetail) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -88118,7 +89977,7 @@ func (s *SiteSendingDomainDetail) SetVerifiedAt(val NilTimestamp) {
 }
 
 // SetDkimRecord sets the value of DkimRecord.
-func (s *SiteSendingDomainDetail) SetDkimRecord(val DnsRecord) {
+func (s *SiteSendingDomainDetail) SetDkimRecord(val DNSRecord) {
 	s.DkimRecord = val
 }
 
@@ -88128,7 +89987,7 @@ func (s *SiteSendingDomainDetail) SetEnvelopes(val []SendingDomainEnvelope) {
 }
 
 // SetDmarcRecord sets the value of DmarcRecord.
-func (s *SiteSendingDomainDetail) SetDmarcRecord(val DnsRecord) {
+func (s *SiteSendingDomainDetail) SetDmarcRecord(val DNSRecord) {
 	s.DmarcRecord = val
 }
 
@@ -88171,7 +90030,7 @@ func (s *SiteSendingDomainDetail) SetRecommendSeparateMarketingDomain(val bool) 
 // Ref: #/components/schemas/SiteSendingDomainRates
 type SiteSendingDomainRates struct {
 	// Sending domain id.
-	SendingDomainId EntityId `json:"sendingDomainId"`
+	SendingDomainID EntityID `json:"sendingDomainId"`
 	// The domain the rates are for.
 	Domain string `json:"domain"`
 	// Complaints over deliveries, both to the mailbox providers that report complaints; the rate is null
@@ -88188,9 +90047,9 @@ type SiteSendingDomainRates struct {
 	SenderRejectionRate RateTriple `json:"senderRejectionRate"`
 }
 
-// GetSendingDomainId returns the value of SendingDomainId.
-func (s *SiteSendingDomainRates) GetSendingDomainId() EntityId {
-	return s.SendingDomainId
+// GetSendingDomainID returns the value of SendingDomainID.
+func (s *SiteSendingDomainRates) GetSendingDomainID() EntityID {
+	return s.SendingDomainID
 }
 
 // GetDomain returns the value of Domain.
@@ -88218,9 +90077,9 @@ func (s *SiteSendingDomainRates) GetSenderRejectionRate() RateTriple {
 	return s.SenderRejectionRate
 }
 
-// SetSendingDomainId sets the value of SendingDomainId.
-func (s *SiteSendingDomainRates) SetSendingDomainId(val EntityId) {
-	s.SendingDomainId = val
+// SetSendingDomainID sets the value of SendingDomainID.
+func (s *SiteSendingDomainRates) SetSendingDomainID(val EntityID) {
+	s.SendingDomainID = val
 }
 
 // SetDomain sets the value of Domain.
@@ -88450,23 +90309,23 @@ func (s *SiteSendingWindowForecast) SetSchedule(val NilBroadcastSchedule) {
 // Ref: #/components/schemas/SiteSendingWindowForecastInput
 type SiteSendingWindowForecastInput struct {
 	// The segment the broadcast goes to; the server reads its condition.
-	SegmentId EntityId `json:"segmentId"`
+	SegmentID EntityID `json:"segmentId"`
 	// The version of the segment to read: the one an armed broadcast pinned. Absent is the segment's
 	// latest, which a draft follows (ADR 0316).
 	SegmentVersion OptVersionNumber `json:"segmentVersion"`
 	// The broadcast's Channel.
 	Channel BroadcastChannel `json:"channel"`
 	// The Integration the broadcast routes through; null or absent is the Channel's default.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationID OptNilEntityID `json:"integrationId"`
 	// What the broadcast would be scheduled by, as Schedule reads it (ADR 0157): a local date and time on
 	// the Workspace's clock, or a local time in each recipient's zone, each of whom is judged at its own
 	// due moment. Absent is now.
 	Schedule OptSiteBroadcastScheduleInput `json:"schedule"`
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteSendingWindowForecastInput) GetSegmentId() EntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteSendingWindowForecastInput) GetSegmentID() EntityID {
+	return s.SegmentID
 }
 
 // GetSegmentVersion returns the value of SegmentVersion.
@@ -88479,9 +90338,9 @@ func (s *SiteSendingWindowForecastInput) GetChannel() BroadcastChannel {
 	return s.Channel
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteSendingWindowForecastInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteSendingWindowForecastInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
 }
 
 // GetSchedule returns the value of Schedule.
@@ -88489,9 +90348,9 @@ func (s *SiteSendingWindowForecastInput) GetSchedule() OptSiteBroadcastScheduleI
 	return s.Schedule
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteSendingWindowForecastInput) SetSegmentId(val EntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteSendingWindowForecastInput) SetSegmentID(val EntityID) {
+	s.SegmentID = val
 }
 
 // SetSegmentVersion sets the value of SegmentVersion.
@@ -88504,9 +90363,9 @@ func (s *SiteSendingWindowForecastInput) SetChannel(val BroadcastChannel) {
 	s.Channel = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteSendingWindowForecastInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteSendingWindowForecastInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
 }
 
 // SetSchedule sets the value of Schedule.
@@ -88779,7 +90638,7 @@ func (s *SiteSetupProgress) SetCompletedAt(val NilTimestamp) {
 
 // Ref: #/components/schemas/SiteSetupSender
 type SiteSetupSender struct {
-	ID      EntityId              `json:"id"`
+	ID      EntityID              `json:"id"`
 	Name    string                `json:"name"`
 	Channel IntegrationChannel    `json:"channel"`
 	Status  SiteSetupSenderStatus `json:"status"`
@@ -88796,7 +90655,7 @@ type SiteSetupSender struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteSetupSender) GetID() EntityId {
+func (s *SiteSetupSender) GetID() EntityID {
 	return s.ID
 }
 
@@ -88841,7 +90700,7 @@ func (s *SiteSetupSender) GetTransactionalReady() bool {
 }
 
 // SetID sets the value of ID.
-func (s *SiteSetupSender) SetID(val EntityId) {
+func (s *SiteSetupSender) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -88891,7 +90750,7 @@ type SiteSetupSenderStatus string
 
 const (
 	SiteSetupSenderStatusReady                  SiteSetupSenderStatus = "ready"
-	SiteSetupSenderStatusPendingDns             SiteSetupSenderStatus = "pendingDns"
+	SiteSetupSenderStatusPendingDNS             SiteSetupSenderStatus = "pendingDns"
 	SiteSetupSenderStatusMissingBusinessDetails SiteSetupSenderStatus = "missingBusinessDetails"
 	SiteSetupSenderStatusUnavailable            SiteSetupSenderStatus = "unavailable"
 )
@@ -88900,7 +90759,7 @@ const (
 func (SiteSetupSenderStatus) AllValues() []SiteSetupSenderStatus {
 	return []SiteSetupSenderStatus{
 		SiteSetupSenderStatusReady,
-		SiteSetupSenderStatusPendingDns,
+		SiteSetupSenderStatusPendingDNS,
 		SiteSetupSenderStatusMissingBusinessDetails,
 		SiteSetupSenderStatusUnavailable,
 	}
@@ -88911,7 +90770,7 @@ func (s SiteSetupSenderStatus) MarshalText() ([]byte, error) {
 	switch s {
 	case SiteSetupSenderStatusReady:
 		return []byte(s), nil
-	case SiteSetupSenderStatusPendingDns:
+	case SiteSetupSenderStatusPendingDNS:
 		return []byte(s), nil
 	case SiteSetupSenderStatusMissingBusinessDetails:
 		return []byte(s), nil
@@ -88928,8 +90787,8 @@ func (s *SiteSetupSenderStatus) UnmarshalText(data []byte) error {
 	case SiteSetupSenderStatusReady:
 		*s = SiteSetupSenderStatusReady
 		return nil
-	case SiteSetupSenderStatusPendingDns:
-		*s = SiteSetupSenderStatusPendingDns
+	case SiteSetupSenderStatusPendingDNS:
+		*s = SiteSetupSenderStatusPendingDNS
 		return nil
 	case SiteSetupSenderStatusMissingBusinessDetails:
 		*s = SiteSetupSenderStatusMissingBusinessDetails
@@ -89474,769 +91333,18 @@ func (s *SiteSkippedInvitation) SetReason(val SiteInvitationSkipReason) {
 	s.Reason = val
 }
 
-// SMS's content of a broadcast as its editor holds it (ADR 0203).
-// Ref: #/components/schemas/SiteSmsBroadcastContent
-type SiteSmsBroadcastContent struct {
-	// The Channel the content is for: the broadcast's own, which an update cannot change.
-	Channel SiteSmsBroadcastContentChannel `json:"channel"`
-	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
-	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
-	Text string `json:"text"`
-	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
-	// clicks record `message.clicked` (ADR 0083).
-	LinkTracking bool `json:"linkTracking"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *SiteSmsBroadcastContent) GetChannel() SiteSmsBroadcastContentChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *SiteSmsBroadcastContent) GetText() string {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SiteSmsBroadcastContent) GetLinkTracking() bool {
-	return s.LinkTracking
-}
-
-// SetChannel sets the value of Channel.
-func (s *SiteSmsBroadcastContent) SetChannel(val SiteSmsBroadcastContentChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *SiteSmsBroadcastContent) SetText(val string) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SiteSmsBroadcastContent) SetLinkTracking(val bool) {
-	s.LinkTracking = val
-}
-
-// The Channel the content is for: the broadcast's own, which an update cannot change.
-type SiteSmsBroadcastContentChannel string
-
-const (
-	SiteSmsBroadcastContentChannelSMS SiteSmsBroadcastContentChannel = "sms"
-)
-
-// AllValues returns all SiteSmsBroadcastContentChannel values.
-func (SiteSmsBroadcastContentChannel) AllValues() []SiteSmsBroadcastContentChannel {
-	return []SiteSmsBroadcastContentChannel{
-		SiteSmsBroadcastContentChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteSmsBroadcastContentChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteSmsBroadcastContentChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteSmsBroadcastContentChannel) UnmarshalText(data []byte) error {
-	switch SiteSmsBroadcastContentChannel(data) {
-	case SiteSmsBroadcastContentChannelSMS:
-		*s = SiteSmsBroadcastContentChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// SMS's content of a broadcast as its editor holds it (ADR 0203).
-// Ref: #/components/schemas/SiteSmsBroadcastContentInput
-type SiteSmsBroadcastContentInput struct {
-	// The Channel the content is for: the broadcast's own, which an update cannot change.
-	Channel SiteSmsBroadcastContentInputChannel `json:"channel"`
-	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
-	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
-	Text string `json:"text"`
-	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
-	// clicks record `message.clicked` (ADR 0083).
-	LinkTracking bool `json:"linkTracking"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *SiteSmsBroadcastContentInput) GetChannel() SiteSmsBroadcastContentInputChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *SiteSmsBroadcastContentInput) GetText() string {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SiteSmsBroadcastContentInput) GetLinkTracking() bool {
-	return s.LinkTracking
-}
-
-// SetChannel sets the value of Channel.
-func (s *SiteSmsBroadcastContentInput) SetChannel(val SiteSmsBroadcastContentInputChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *SiteSmsBroadcastContentInput) SetText(val string) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SiteSmsBroadcastContentInput) SetLinkTracking(val bool) {
-	s.LinkTracking = val
-}
-
-// The Channel the content is for: the broadcast's own, which an update cannot change.
-type SiteSmsBroadcastContentInputChannel string
-
-const (
-	SiteSmsBroadcastContentInputChannelSMS SiteSmsBroadcastContentInputChannel = "sms"
-)
-
-// AllValues returns all SiteSmsBroadcastContentInputChannel values.
-func (SiteSmsBroadcastContentInputChannel) AllValues() []SiteSmsBroadcastContentInputChannel {
-	return []SiteSmsBroadcastContentInputChannel{
-		SiteSmsBroadcastContentInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SiteSmsBroadcastContentInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SiteSmsBroadcastContentInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SiteSmsBroadcastContentInputChannel) UnmarshalText(data []byte) error {
-	switch SiteSmsBroadcastContentInputChannel(data) {
-	case SiteSmsBroadcastContentInputChannelSMS:
-		*s = SiteSmsBroadcastContentInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The delivery figures of an SMS broadcast: those every Channel reports, and the deliveries its
-// provider reports (ADR 0079) with the delivery rate built on them. SMS reports no opens, bounces or
-// complaints.
-// Ref: #/components/schemas/SiteSmsBroadcastFigures
-type SiteSmsBroadcastFigures struct {
-	// Number of recipients the broadcast targets.
-	RecipientsTotal int32 `json:"recipientsTotal"`
-	// Messages successfully handed to the provider.
-	SentCount int32 `json:"sentCount"`
-	// Recipients skipped at send time: no destination any more, or an opt-out that landed after planning.
-	SkippedCount int32 `json:"skippedCount"`
-	// The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order,
-	// one none was skipped for at zero; they add up to `skippedCount`.
-	SkippedByReason []SkippedReasonCount `json:"skippedByReason"`
-	// The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every
-	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
-	// longer sending.
-	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
-	// Messages that failed to send.
-	FailedCount int32 `json:"failedCount"`
-	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
-	// out, and are never sent again. Not in `sentCount`.
-	UnconfirmedCount int32 `json:"unconfirmedCount"`
-	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
-	// over.
-	PendingCount int32 `json:"pendingCount"`
-	// Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the
-	// broadcast is cancelled.
-	CancelledCount int32 `json:"cancelledCount"`
-	// Tracked messages that were clicked.
-	ClickedCount int32 `json:"clickedCount"`
-	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
-	// 0120). They count in no click figure, and the tracked messages are the sent count less these.
-	UntrackedCount int32 `json:"untrackedCount"`
-	// Recipients that unsubscribed via this broadcast.
-	UnsubscribedCount int32 `json:"unsubscribedCount"`
-	// Unique clicks ÷ tracked messages sent (0–1).
-	ClickRate float32 `json:"clickRate"`
-	// Unsubscribes ÷ messages sent (0–1).
-	UnsubscribeRate float32 `json:"unsubscribeRate"`
-	// Send failures ÷ recipients targeted (0–1).
-	FailureRate float32 `json:"failureRate"`
-	// Orders credited to the Broadcast and their net revenue (ADR 0064).
-	Revenue MessageRevenue `json:"revenue"`
-	// The Broadcast's attributed revenue over its tracked messages (ADR 0191), untracked messages
-	// excluded; not revenue per Contact.
-	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
-	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
-	// broadcast has been frozen.
-	FirstDueAt NilTimestamp `json:"firstDueAt"`
-	// When the last recipient is due; null unless a local-time broadcast has been frozen.
-	LastDueAt NilTimestamp `json:"lastDueAt"`
-	// The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a
-	// local-time schedule.
-	NotYetDueCount int32 `json:"notYetDueCount"`
-	// Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could
-	// be in one zone only, so the window held exactly to its hours.
-	SingleZoneCount int32 `json:"singleZoneCount"`
-	// Messages the provider reported delivered, read from the delivery result stamped on each message.
-	DeliveredCount int32 `json:"deliveredCount"`
-	// Messages the carrier could not deliver, read from the delivery result stamped on each message.
-	UndeliveredCount int32 `json:"undeliveredCount"`
-	// Distinct texts the provider refused for their content (ADR 0290).
-	ContentRefusedCount int32 `json:"contentRefusedCount"`
-	// Messages the provider reported delivered ÷ messages sent (0–1).
-	DeliveryRate float32 `json:"deliveryRate"`
-}
-
-// GetRecipientsTotal returns the value of RecipientsTotal.
-func (s *SiteSmsBroadcastFigures) GetRecipientsTotal() int32 {
-	return s.RecipientsTotal
-}
-
-// GetSentCount returns the value of SentCount.
-func (s *SiteSmsBroadcastFigures) GetSentCount() int32 {
-	return s.SentCount
-}
-
-// GetSkippedCount returns the value of SkippedCount.
-func (s *SiteSmsBroadcastFigures) GetSkippedCount() int32 {
-	return s.SkippedCount
-}
-
-// GetSkippedByReason returns the value of SkippedByReason.
-func (s *SiteSmsBroadcastFigures) GetSkippedByReason() []SkippedReasonCount {
-	return s.SkippedByReason
-}
-
-// GetWaitingByCause returns the value of WaitingByCause.
-func (s *SiteSmsBroadcastFigures) GetWaitingByCause() []DeferralCauseCount {
-	return s.WaitingByCause
-}
-
-// GetFailedCount returns the value of FailedCount.
-func (s *SiteSmsBroadcastFigures) GetFailedCount() int32 {
-	return s.FailedCount
-}
-
-// GetUnconfirmedCount returns the value of UnconfirmedCount.
-func (s *SiteSmsBroadcastFigures) GetUnconfirmedCount() int32 {
-	return s.UnconfirmedCount
-}
-
-// GetPendingCount returns the value of PendingCount.
-func (s *SiteSmsBroadcastFigures) GetPendingCount() int32 {
-	return s.PendingCount
-}
-
-// GetCancelledCount returns the value of CancelledCount.
-func (s *SiteSmsBroadcastFigures) GetCancelledCount() int32 {
-	return s.CancelledCount
-}
-
-// GetClickedCount returns the value of ClickedCount.
-func (s *SiteSmsBroadcastFigures) GetClickedCount() int32 {
-	return s.ClickedCount
-}
-
-// GetUntrackedCount returns the value of UntrackedCount.
-func (s *SiteSmsBroadcastFigures) GetUntrackedCount() int32 {
-	return s.UntrackedCount
-}
-
-// GetUnsubscribedCount returns the value of UnsubscribedCount.
-func (s *SiteSmsBroadcastFigures) GetUnsubscribedCount() int32 {
-	return s.UnsubscribedCount
-}
-
-// GetClickRate returns the value of ClickRate.
-func (s *SiteSmsBroadcastFigures) GetClickRate() float32 {
-	return s.ClickRate
-}
-
-// GetUnsubscribeRate returns the value of UnsubscribeRate.
-func (s *SiteSmsBroadcastFigures) GetUnsubscribeRate() float32 {
-	return s.UnsubscribeRate
-}
-
-// GetFailureRate returns the value of FailureRate.
-func (s *SiteSmsBroadcastFigures) GetFailureRate() float32 {
-	return s.FailureRate
-}
-
-// GetRevenue returns the value of Revenue.
-func (s *SiteSmsBroadcastFigures) GetRevenue() MessageRevenue {
-	return s.Revenue
-}
-
-// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
-func (s *SiteSmsBroadcastFigures) GetRevenuePerRecipient() RevenuePerRecipient {
-	return s.RevenuePerRecipient
-}
-
-// GetFirstDueAt returns the value of FirstDueAt.
-func (s *SiteSmsBroadcastFigures) GetFirstDueAt() NilTimestamp {
-	return s.FirstDueAt
-}
-
-// GetLastDueAt returns the value of LastDueAt.
-func (s *SiteSmsBroadcastFigures) GetLastDueAt() NilTimestamp {
-	return s.LastDueAt
-}
-
-// GetNotYetDueCount returns the value of NotYetDueCount.
-func (s *SiteSmsBroadcastFigures) GetNotYetDueCount() int32 {
-	return s.NotYetDueCount
-}
-
-// GetSingleZoneCount returns the value of SingleZoneCount.
-func (s *SiteSmsBroadcastFigures) GetSingleZoneCount() int32 {
-	return s.SingleZoneCount
-}
-
-// GetDeliveredCount returns the value of DeliveredCount.
-func (s *SiteSmsBroadcastFigures) GetDeliveredCount() int32 {
-	return s.DeliveredCount
-}
-
-// GetUndeliveredCount returns the value of UndeliveredCount.
-func (s *SiteSmsBroadcastFigures) GetUndeliveredCount() int32 {
-	return s.UndeliveredCount
-}
-
-// GetContentRefusedCount returns the value of ContentRefusedCount.
-func (s *SiteSmsBroadcastFigures) GetContentRefusedCount() int32 {
-	return s.ContentRefusedCount
-}
-
-// GetDeliveryRate returns the value of DeliveryRate.
-func (s *SiteSmsBroadcastFigures) GetDeliveryRate() float32 {
-	return s.DeliveryRate
-}
-
-// SetRecipientsTotal sets the value of RecipientsTotal.
-func (s *SiteSmsBroadcastFigures) SetRecipientsTotal(val int32) {
-	s.RecipientsTotal = val
-}
-
-// SetSentCount sets the value of SentCount.
-func (s *SiteSmsBroadcastFigures) SetSentCount(val int32) {
-	s.SentCount = val
-}
-
-// SetSkippedCount sets the value of SkippedCount.
-func (s *SiteSmsBroadcastFigures) SetSkippedCount(val int32) {
-	s.SkippedCount = val
-}
-
-// SetSkippedByReason sets the value of SkippedByReason.
-func (s *SiteSmsBroadcastFigures) SetSkippedByReason(val []SkippedReasonCount) {
-	s.SkippedByReason = val
-}
-
-// SetWaitingByCause sets the value of WaitingByCause.
-func (s *SiteSmsBroadcastFigures) SetWaitingByCause(val []DeferralCauseCount) {
-	s.WaitingByCause = val
-}
-
-// SetFailedCount sets the value of FailedCount.
-func (s *SiteSmsBroadcastFigures) SetFailedCount(val int32) {
-	s.FailedCount = val
-}
-
-// SetUnconfirmedCount sets the value of UnconfirmedCount.
-func (s *SiteSmsBroadcastFigures) SetUnconfirmedCount(val int32) {
-	s.UnconfirmedCount = val
-}
-
-// SetPendingCount sets the value of PendingCount.
-func (s *SiteSmsBroadcastFigures) SetPendingCount(val int32) {
-	s.PendingCount = val
-}
-
-// SetCancelledCount sets the value of CancelledCount.
-func (s *SiteSmsBroadcastFigures) SetCancelledCount(val int32) {
-	s.CancelledCount = val
-}
-
-// SetClickedCount sets the value of ClickedCount.
-func (s *SiteSmsBroadcastFigures) SetClickedCount(val int32) {
-	s.ClickedCount = val
-}
-
-// SetUntrackedCount sets the value of UntrackedCount.
-func (s *SiteSmsBroadcastFigures) SetUntrackedCount(val int32) {
-	s.UntrackedCount = val
-}
-
-// SetUnsubscribedCount sets the value of UnsubscribedCount.
-func (s *SiteSmsBroadcastFigures) SetUnsubscribedCount(val int32) {
-	s.UnsubscribedCount = val
-}
-
-// SetClickRate sets the value of ClickRate.
-func (s *SiteSmsBroadcastFigures) SetClickRate(val float32) {
-	s.ClickRate = val
-}
-
-// SetUnsubscribeRate sets the value of UnsubscribeRate.
-func (s *SiteSmsBroadcastFigures) SetUnsubscribeRate(val float32) {
-	s.UnsubscribeRate = val
-}
-
-// SetFailureRate sets the value of FailureRate.
-func (s *SiteSmsBroadcastFigures) SetFailureRate(val float32) {
-	s.FailureRate = val
-}
-
-// SetRevenue sets the value of Revenue.
-func (s *SiteSmsBroadcastFigures) SetRevenue(val MessageRevenue) {
-	s.Revenue = val
-}
-
-// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
-func (s *SiteSmsBroadcastFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
-	s.RevenuePerRecipient = val
-}
-
-// SetFirstDueAt sets the value of FirstDueAt.
-func (s *SiteSmsBroadcastFigures) SetFirstDueAt(val NilTimestamp) {
-	s.FirstDueAt = val
-}
-
-// SetLastDueAt sets the value of LastDueAt.
-func (s *SiteSmsBroadcastFigures) SetLastDueAt(val NilTimestamp) {
-	s.LastDueAt = val
-}
-
-// SetNotYetDueCount sets the value of NotYetDueCount.
-func (s *SiteSmsBroadcastFigures) SetNotYetDueCount(val int32) {
-	s.NotYetDueCount = val
-}
-
-// SetSingleZoneCount sets the value of SingleZoneCount.
-func (s *SiteSmsBroadcastFigures) SetSingleZoneCount(val int32) {
-	s.SingleZoneCount = val
-}
-
-// SetDeliveredCount sets the value of DeliveredCount.
-func (s *SiteSmsBroadcastFigures) SetDeliveredCount(val int32) {
-	s.DeliveredCount = val
-}
-
-// SetUndeliveredCount sets the value of UndeliveredCount.
-func (s *SiteSmsBroadcastFigures) SetUndeliveredCount(val int32) {
-	s.UndeliveredCount = val
-}
-
-// SetContentRefusedCount sets the value of ContentRefusedCount.
-func (s *SiteSmsBroadcastFigures) SetContentRefusedCount(val int32) {
-	s.ContentRefusedCount = val
-}
-
-// SetDeliveryRate sets the value of DeliveryRate.
-func (s *SiteSmsBroadcastFigures) SetDeliveryRate(val float32) {
-	s.DeliveryRate = val
-}
-
-// An SMS broadcast as its editor and its report read it (ADR 0210).
-// Ref: #/components/schemas/SiteSmsBroadcastResource
-type SiteSmsBroadcastResource struct {
-	// Unique identifier.
-	ID EntityId `json:"id"`
-	// Where the broadcast is in its sending.
-	SendState BroadcastSendState `json:"sendState"`
-	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
-	// recipients are resolved from that version's condition, so a later edit of the segment changes
-	// nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel
-	// to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one.
-	SegmentVersion NilVersionNumber `json:"segmentVersion"`
-	// Why sending is currently held, when it is.
-	HoldReason NilHoldReason `json:"holdReason"`
-	// When the broadcast is scheduled to send, or null while it is not scheduled.
-	Schedule NilBroadcastSchedule `json:"schedule"`
-	// When the broadcast finished sending.
-	SentAt NilTimestamp `json:"sentAt"`
-	// When the broadcast failed.
-	FailedAt NilTimestamp `json:"failedAt"`
-	// When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it
-	// is unarchived.
-	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may
-	// carry it, and it is ignored (ADR 0205).
-	Revision Revision `json:"revision"`
-	// Creation timestamp.
-	CreatedAt Timestamp `json:"createdAt"`
-	// Last update timestamp.
-	UpdatedAt Timestamp `json:"updatedAt"`
-	// Progress and ETA while the broadcast is sending; null otherwise.
-	Progress NilSiteBroadcastProgress `json:"progress"`
-	// Delivery figures, those of the broadcast's Channel.
-	Stats SiteSmsBroadcastFigures `json:"stats"`
-	// Internal broadcast name.
-	Name Name `json:"name"`
-	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
-	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
-	// refused with 400; the stored one written again is kept, archived or not.
-	SegmentId NilEntityId `json:"segmentId"`
-	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
-	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
-	// written again is kept.
-	TopicId NilEntityId `json:"topicId"`
-	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 400; the stored one written
-	// again is kept.
-	IntegrationId NilEntityId `json:"integrationId"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SiteSmsBroadcastContent `json:"content"`
-	// When the broadcast was held for content refusals, if it ever was (ADR 0290).
-	ContentHeldAt OptTimestamp `json:"contentHeldAt"`
-}
-
-// GetID returns the value of ID.
-func (s *SiteSmsBroadcastResource) GetID() EntityId {
-	return s.ID
-}
-
-// GetSendState returns the value of SendState.
-func (s *SiteSmsBroadcastResource) GetSendState() BroadcastSendState {
-	return s.SendState
-}
-
-// GetSegmentVersion returns the value of SegmentVersion.
-func (s *SiteSmsBroadcastResource) GetSegmentVersion() NilVersionNumber {
-	return s.SegmentVersion
-}
-
-// GetHoldReason returns the value of HoldReason.
-func (s *SiteSmsBroadcastResource) GetHoldReason() NilHoldReason {
-	return s.HoldReason
-}
-
-// GetSchedule returns the value of Schedule.
-func (s *SiteSmsBroadcastResource) GetSchedule() NilBroadcastSchedule {
-	return s.Schedule
-}
-
-// GetSentAt returns the value of SentAt.
-func (s *SiteSmsBroadcastResource) GetSentAt() NilTimestamp {
-	return s.SentAt
-}
-
-// GetFailedAt returns the value of FailedAt.
-func (s *SiteSmsBroadcastResource) GetFailedAt() NilTimestamp {
-	return s.FailedAt
-}
-
-// GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteSmsBroadcastResource) GetArchivedAt() NilTimestamp {
-	return s.ArchivedAt
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteSmsBroadcastResource) GetRevision() Revision {
-	return s.Revision
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteSmsBroadcastResource) GetCreatedAt() Timestamp {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *SiteSmsBroadcastResource) GetUpdatedAt() Timestamp {
-	return s.UpdatedAt
-}
-
-// GetProgress returns the value of Progress.
-func (s *SiteSmsBroadcastResource) GetProgress() NilSiteBroadcastProgress {
-	return s.Progress
-}
-
-// GetStats returns the value of Stats.
-func (s *SiteSmsBroadcastResource) GetStats() SiteSmsBroadcastFigures {
-	return s.Stats
-}
-
-// GetName returns the value of Name.
-func (s *SiteSmsBroadcastResource) GetName() Name {
-	return s.Name
-}
-
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteSmsBroadcastResource) GetSegmentId() NilEntityId {
-	return s.SegmentId
-}
-
-// GetTopicId returns the value of TopicId.
-func (s *SiteSmsBroadcastResource) GetTopicId() NilEntityId {
-	return s.TopicId
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteSmsBroadcastResource) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
-}
-
-// GetContent returns the value of Content.
-func (s *SiteSmsBroadcastResource) GetContent() SiteSmsBroadcastContent {
-	return s.Content
-}
-
-// GetContentHeldAt returns the value of ContentHeldAt.
-func (s *SiteSmsBroadcastResource) GetContentHeldAt() OptTimestamp {
-	return s.ContentHeldAt
-}
-
-// SetID sets the value of ID.
-func (s *SiteSmsBroadcastResource) SetID(val EntityId) {
-	s.ID = val
-}
-
-// SetSendState sets the value of SendState.
-func (s *SiteSmsBroadcastResource) SetSendState(val BroadcastSendState) {
-	s.SendState = val
-}
-
-// SetSegmentVersion sets the value of SegmentVersion.
-func (s *SiteSmsBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
-	s.SegmentVersion = val
-}
-
-// SetHoldReason sets the value of HoldReason.
-func (s *SiteSmsBroadcastResource) SetHoldReason(val NilHoldReason) {
-	s.HoldReason = val
-}
-
-// SetSchedule sets the value of Schedule.
-func (s *SiteSmsBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
-	s.Schedule = val
-}
-
-// SetSentAt sets the value of SentAt.
-func (s *SiteSmsBroadcastResource) SetSentAt(val NilTimestamp) {
-	s.SentAt = val
-}
-
-// SetFailedAt sets the value of FailedAt.
-func (s *SiteSmsBroadcastResource) SetFailedAt(val NilTimestamp) {
-	s.FailedAt = val
-}
-
-// SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteSmsBroadcastResource) SetArchivedAt(val NilTimestamp) {
-	s.ArchivedAt = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteSmsBroadcastResource) SetRevision(val Revision) {
-	s.Revision = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteSmsBroadcastResource) SetCreatedAt(val Timestamp) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *SiteSmsBroadcastResource) SetUpdatedAt(val Timestamp) {
-	s.UpdatedAt = val
-}
-
-// SetProgress sets the value of Progress.
-func (s *SiteSmsBroadcastResource) SetProgress(val NilSiteBroadcastProgress) {
-	s.Progress = val
-}
-
-// SetStats sets the value of Stats.
-func (s *SiteSmsBroadcastResource) SetStats(val SiteSmsBroadcastFigures) {
-	s.Stats = val
-}
-
-// SetName sets the value of Name.
-func (s *SiteSmsBroadcastResource) SetName(val Name) {
-	s.Name = val
-}
-
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteSmsBroadcastResource) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
-}
-
-// SetTopicId sets the value of TopicId.
-func (s *SiteSmsBroadcastResource) SetTopicId(val NilEntityId) {
-	s.TopicId = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteSmsBroadcastResource) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
-}
-
-// SetContent sets the value of Content.
-func (s *SiteSmsBroadcastResource) SetContent(val SiteSmsBroadcastContent) {
-	s.Content = val
-}
-
-// SetContentHeldAt sets the value of ContentHeldAt.
-func (s *SiteSmsBroadcastResource) SetContentHeldAt(val OptTimestamp) {
-	s.ContentHeldAt = val
-}
-
-// SiteSmsBroadcastsTestSendNoContent is response for SiteSmsBroadcastsTestSend operation.
-type SiteSmsBroadcastsTestSendNoContent struct{}
-
-// The longest text the SMS provider sends (Twilio: 1,600 characters in GSM-7, 700 in UCS-2).
-// Ref: #/components/schemas/SiteSmsLengthLimit
-type SiteSmsLengthLimit struct {
-	// The most characters of a text in GSM-7, an extension character counting two.
-	Gsm7 int32 `json:"gsm7"`
-	// The most characters of a text in UCS-2, counted in UTF-16 code units.
-	Ucs2 int32 `json:"ucs2"`
-}
-
-// GetGsm7 returns the value of Gsm7.
-func (s *SiteSmsLengthLimit) GetGsm7() int32 {
-	return s.Gsm7
-}
-
-// GetUcs2 returns the value of Ucs2.
-func (s *SiteSmsLengthLimit) GetUcs2() int32 {
-	return s.Ucs2
-}
-
-// SetGsm7 sets the value of Gsm7.
-func (s *SiteSmsLengthLimit) SetGsm7(val int32) {
-	s.Gsm7 = val
-}
-
-// SetUcs2 sets the value of Ucs2.
-func (s *SiteSmsLengthLimit) SetUcs2(val int32) {
-	s.Ucs2 = val
-}
-
 // Start a new Provider authorization or reauthorize a Connection.
 // Ref: #/components/schemas/SiteStartConnectionOAuthInput
 type SiteStartConnectionOAuthInput struct {
-	ProviderId   string      `json:"providerId"`
+	ProviderID   string      `json:"providerId"`
 	Name         string      `json:"name"`
 	Account      string      `json:"account"`
-	ConnectionId OptEntityId `json:"connectionId"`
+	ConnectionID OptEntityID `json:"connectionId"`
 }
 
-// GetProviderId returns the value of ProviderId.
-func (s *SiteStartConnectionOAuthInput) GetProviderId() string {
-	return s.ProviderId
+// GetProviderID returns the value of ProviderID.
+func (s *SiteStartConnectionOAuthInput) GetProviderID() string {
+	return s.ProviderID
 }
 
 // GetName returns the value of Name.
@@ -90249,14 +91357,14 @@ func (s *SiteStartConnectionOAuthInput) GetAccount() string {
 	return s.Account
 }
 
-// GetConnectionId returns the value of ConnectionId.
-func (s *SiteStartConnectionOAuthInput) GetConnectionId() OptEntityId {
-	return s.ConnectionId
+// GetConnectionID returns the value of ConnectionID.
+func (s *SiteStartConnectionOAuthInput) GetConnectionID() OptEntityID {
+	return s.ConnectionID
 }
 
-// SetProviderId sets the value of ProviderId.
-func (s *SiteStartConnectionOAuthInput) SetProviderId(val string) {
-	s.ProviderId = val
+// SetProviderID sets the value of ProviderID.
+func (s *SiteStartConnectionOAuthInput) SetProviderID(val string) {
+	s.ProviderID = val
 }
 
 // SetName sets the value of Name.
@@ -90269,9 +91377,9 @@ func (s *SiteStartConnectionOAuthInput) SetAccount(val string) {
 	s.Account = val
 }
 
-// SetConnectionId sets the value of ConnectionId.
-func (s *SiteStartConnectionOAuthInput) SetConnectionId(val OptEntityId) {
-	s.ConnectionId = val
+// SetConnectionID sets the value of ConnectionID.
+func (s *SiteStartConnectionOAuthInput) SetConnectionID(val OptEntityID) {
+	s.ConnectionID = val
 }
 
 // Ref: #/components/schemas/SiteStartSegmentErasureInput
@@ -90293,13 +91401,13 @@ func (s *SiteStartSegmentErasureInput) SetConfirmedCount(val uint32) {
 // Last activity observed for one connected store.
 // Ref: #/components/schemas/SiteStoreActivity
 type SiteStoreActivity struct {
-	ConnectionId   EntityId     `json:"connectionId"`
+	ConnectionID   EntityID     `json:"connectionId"`
 	LastActivityAt NilTimestamp `json:"lastActivityAt"`
 }
 
-// GetConnectionId returns the value of ConnectionId.
-func (s *SiteStoreActivity) GetConnectionId() EntityId {
-	return s.ConnectionId
+// GetConnectionID returns the value of ConnectionID.
+func (s *SiteStoreActivity) GetConnectionID() EntityID {
+	return s.ConnectionID
 }
 
 // GetLastActivityAt returns the value of LastActivityAt.
@@ -90307,9 +91415,9 @@ func (s *SiteStoreActivity) GetLastActivityAt() NilTimestamp {
 	return s.LastActivityAt
 }
 
-// SetConnectionId sets the value of ConnectionId.
-func (s *SiteStoreActivity) SetConnectionId(val EntityId) {
-	s.ConnectionId = val
+// SetConnectionID sets the value of ConnectionID.
+func (s *SiteStoreActivity) SetConnectionID(val EntityID) {
+	s.ConnectionID = val
 }
 
 // SetLastActivityAt sets the value of LastActivityAt.
@@ -90321,13 +91429,13 @@ func (s *SiteStoreActivity) SetLastActivityAt(val NilTimestamp) {
 // Ref: #/components/schemas/SiteSuppressionResource
 type SiteSuppressionResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The channel this suppression applies to.
 	Channel SuppressionChannel `json:"channel"`
 	// Normalized (lower-cased) channel-specific destination address.
 	Destination string `json:"destination"`
 	// The linked Contact, or null when the destination has no associated Contact.
-	ContactId NilEntityId `json:"contactId"`
+	ContactID NilEntityID `json:"contactId"`
 	// Why the destination is suppressed.
 	Reason SuppressionReason `json:"reason"`
 	// When the suppression was lifted; null while it is active. A lifted one no longer blocks sends.
@@ -90339,7 +91447,7 @@ type SiteSuppressionResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteSuppressionResource) GetID() EntityId {
+func (s *SiteSuppressionResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -90353,9 +91461,9 @@ func (s *SiteSuppressionResource) GetDestination() string {
 	return s.Destination
 }
 
-// GetContactId returns the value of ContactId.
-func (s *SiteSuppressionResource) GetContactId() NilEntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *SiteSuppressionResource) GetContactID() NilEntityID {
+	return s.ContactID
 }
 
 // GetReason returns the value of Reason.
@@ -90379,7 +91487,7 @@ func (s *SiteSuppressionResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteSuppressionResource) SetID(val EntityId) {
+func (s *SiteSuppressionResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -90393,9 +91501,9 @@ func (s *SiteSuppressionResource) SetDestination(val string) {
 	s.Destination = val
 }
 
-// SetContactId sets the value of ContactId.
-func (s *SiteSuppressionResource) SetContactId(val NilEntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *SiteSuppressionResource) SetContactID(val NilEntityID) {
+	s.ContactID = val
 }
 
 // SetReason sets the value of Reason.
@@ -90489,7 +91597,7 @@ func (s *SiteSuppressionsListOK) SetTotalPages(val int32) {
 // Ref: #/components/schemas/SiteTagResource
 type SiteTagResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The label; unique per workspace.
 	Name string `json:"name"`
 	// Creation timestamp.
@@ -90497,7 +91605,7 @@ type SiteTagResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteTagResource) GetID() EntityId {
+func (s *SiteTagResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -90512,7 +91620,7 @@ func (s *SiteTagResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteTagResource) SetID(val EntityId) {
+func (s *SiteTagResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -90670,7 +91778,7 @@ type SiteTelegramBroadcastContent struct {
 	Text string `json:"text"`
 	// An https image sent with the message, the text being its caption of at most 1024 characters; empty
 	// for a text message.
-	ImageUrl string `json:"imageUrl"`
+	ImageURL string `json:"imageUrl"`
 	// Up to 8 link buttons under the message, one per row, in order.
 	Buttons []TelegramButton `json:"buttons"`
 	// Whether a link in the text unfolds a preview; no effect with an image.
@@ -90690,9 +91798,9 @@ func (s *SiteTelegramBroadcastContent) GetText() string {
 	return s.Text
 }
 
-// GetImageUrl returns the value of ImageUrl.
-func (s *SiteTelegramBroadcastContent) GetImageUrl() string {
-	return s.ImageUrl
+// GetImageURL returns the value of ImageURL.
+func (s *SiteTelegramBroadcastContent) GetImageURL() string {
+	return s.ImageURL
 }
 
 // GetButtons returns the value of Buttons.
@@ -90720,9 +91828,9 @@ func (s *SiteTelegramBroadcastContent) SetText(val string) {
 	s.Text = val
 }
 
-// SetImageUrl sets the value of ImageUrl.
-func (s *SiteTelegramBroadcastContent) SetImageUrl(val string) {
-	s.ImageUrl = val
+// SetImageURL sets the value of ImageURL.
+func (s *SiteTelegramBroadcastContent) SetImageURL(val string) {
+	s.ImageURL = val
 }
 
 // SetButtons sets the value of Buttons.
@@ -90785,7 +91893,7 @@ type SiteTelegramBroadcastContentInput struct {
 	Text string `json:"text"`
 	// An https image sent with the message, the text being its caption of at most 1024 characters; empty
 	// for a text message.
-	ImageUrl string `json:"imageUrl"`
+	ImageURL string `json:"imageUrl"`
 	// Up to 8 link buttons under the message, one per row, in order.
 	Buttons []TelegramButtonInput `json:"buttons"`
 	// Whether a link in the text unfolds a preview; no effect with an image.
@@ -90805,9 +91913,9 @@ func (s *SiteTelegramBroadcastContentInput) GetText() string {
 	return s.Text
 }
 
-// GetImageUrl returns the value of ImageUrl.
-func (s *SiteTelegramBroadcastContentInput) GetImageUrl() string {
-	return s.ImageUrl
+// GetImageURL returns the value of ImageURL.
+func (s *SiteTelegramBroadcastContentInput) GetImageURL() string {
+	return s.ImageURL
 }
 
 // GetButtons returns the value of Buttons.
@@ -90835,9 +91943,9 @@ func (s *SiteTelegramBroadcastContentInput) SetText(val string) {
 	s.Text = val
 }
 
-// SetImageUrl sets the value of ImageUrl.
-func (s *SiteTelegramBroadcastContentInput) SetImageUrl(val string) {
-	s.ImageUrl = val
+// SetImageURL sets the value of ImageURL.
+func (s *SiteTelegramBroadcastContentInput) SetImageURL(val string) {
+	s.ImageURL = val
 }
 
 // SetButtons sets the value of Buttons.
@@ -91150,7 +92258,7 @@ func (s *SiteTelegramBroadcastFigures) SetNotYetDueCount(val int32) {
 // Ref: #/components/schemas/SiteTelegramBroadcastResource
 type SiteTelegramBroadcastResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Where the broadcast is in its sending.
 	SendState BroadcastSendState `json:"sendState"`
 	// The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its
@@ -91186,21 +92294,21 @@ type SiteTelegramBroadcastResource struct {
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
-	SegmentId NilEntityId `json:"segmentId"`
+	SegmentID NilEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
 	// written again is kept.
-	TopicId NilEntityId `json:"topicId"`
+	TopicID NilEntityID `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
-	IntegrationId NilEntityId `json:"integrationId"`
+	IntegrationID NilEntityID `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
 	Content SiteTelegramBroadcastContent `json:"content"`
 }
 
 // GetID returns the value of ID.
-func (s *SiteTelegramBroadcastResource) GetID() EntityId {
+func (s *SiteTelegramBroadcastResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -91269,19 +92377,19 @@ func (s *SiteTelegramBroadcastResource) GetName() Name {
 	return s.Name
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteTelegramBroadcastResource) GetSegmentId() NilEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteTelegramBroadcastResource) GetSegmentID() NilEntityID {
+	return s.SegmentID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteTelegramBroadcastResource) GetTopicId() NilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteTelegramBroadcastResource) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteTelegramBroadcastResource) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteTelegramBroadcastResource) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
 }
 
 // GetContent returns the value of Content.
@@ -91290,7 +92398,7 @@ func (s *SiteTelegramBroadcastResource) GetContent() SiteTelegramBroadcastConten
 }
 
 // SetID sets the value of ID.
-func (s *SiteTelegramBroadcastResource) SetID(val EntityId) {
+func (s *SiteTelegramBroadcastResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -91359,19 +92467,19 @@ func (s *SiteTelegramBroadcastResource) SetName(val Name) {
 	s.Name = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteTelegramBroadcastResource) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteTelegramBroadcastResource) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteTelegramBroadcastResource) SetTopicId(val NilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteTelegramBroadcastResource) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteTelegramBroadcastResource) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteTelegramBroadcastResource) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
 }
 
 // SetContent sets the value of Content.
@@ -91465,19 +92573,19 @@ func (s *SiteTestSendEmailBroadcastInput) SetEmail(val EmailAddress) {
 
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/SiteTestSendSmsBroadcastInput
-type SiteTestSendSmsBroadcastInput struct {
+type SiteTestSendSMSBroadcastInput struct {
 	// Phone number to send the rendered text to, in international format with its country code
 	// (+14155550100); a value that is no such number is a 400.
 	Phone string `json:"phone"`
 }
 
 // GetPhone returns the value of Phone.
-func (s *SiteTestSendSmsBroadcastInput) GetPhone() string {
+func (s *SiteTestSendSMSBroadcastInput) GetPhone() string {
 	return s.Phone
 }
 
 // SetPhone sets the value of Phone.
-func (s *SiteTestSendSmsBroadcastInput) SetPhone(val string) {
+func (s *SiteTestSendSMSBroadcastInput) SetPhone(val string) {
 	s.Phone = val
 }
 
@@ -91488,7 +92596,7 @@ type SiteTokensDeleteNoContent struct{}
 // Ref: #/components/schemas/SiteTopicAutomation
 type SiteTopicAutomation struct {
 	// The Automation's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Automation's name.
 	Name string `json:"name"`
 	// Whether the Automation is sending: only an active one holds its topic against an archive.
@@ -91496,7 +92604,7 @@ type SiteTopicAutomation struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteTopicAutomation) GetID() EntityId {
+func (s *SiteTopicAutomation) GetID() EntityID {
 	return s.ID
 }
 
@@ -91511,7 +92619,7 @@ func (s *SiteTopicAutomation) GetActivityState() AutomationActivityState {
 }
 
 // SetID sets the value of ID.
-func (s *SiteTopicAutomation) SetID(val EntityId) {
+func (s *SiteTopicAutomation) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -91529,7 +92637,7 @@ func (s *SiteTopicAutomation) SetActivityState(val AutomationActivityState) {
 // Ref: #/components/schemas/SiteTopicBroadcast
 type SiteTopicBroadcast struct {
 	// The Broadcast's id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The Broadcast's name.
 	Name string `json:"name"`
 	// The Channel the Broadcast sends on.
@@ -91540,7 +92648,7 @@ type SiteTopicBroadcast struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteTopicBroadcast) GetID() EntityId {
+func (s *SiteTopicBroadcast) GetID() EntityID {
 	return s.ID
 }
 
@@ -91560,7 +92668,7 @@ func (s *SiteTopicBroadcast) GetSendState() BroadcastSendState {
 }
 
 // SetID sets the value of ID.
-func (s *SiteTopicBroadcast) SetID(val EntityId) {
+func (s *SiteTopicBroadcast) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -91583,7 +92691,7 @@ func (s *SiteTopicBroadcast) SetSendState(val BroadcastSendState) {
 // Ref: #/components/schemas/SiteTopicResource
 type SiteTopicResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The name a person reads when they leave the topic.
 	Name string `json:"name"`
 	// When the topic was archived; null while it is kept.
@@ -91604,7 +92712,7 @@ type SiteTopicResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteTopicResource) GetID() EntityId {
+func (s *SiteTopicResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -91644,7 +92752,7 @@ func (s *SiteTopicResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteTopicResource) SetID(val EntityId) {
+func (s *SiteTopicResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -91780,32 +92888,32 @@ func (s *SiteTrackerConsentResource) SetRevision(val Revision) {
 // A tracking item as received, including unsuccessful submissions (ADR 0199).
 // Ref: #/components/schemas/SiteTrackingAttempt
 type SiteTrackingAttempt struct {
-	ID         EntityId  `json:"id"`
-	RequestId  string    `json:"requestId"`
+	ID         EntityID  `json:"id"`
+	RequestID  string    `json:"requestId"`
 	ReceivedAt Timestamp `json:"receivedAt"`
 	// Browser, server, backfill or the permanent platform ID of an Event source.
 	Source string `json:"source"`
 	// The authenticated Event source input, when the attempt came through one.
-	InputId OptEntityId `json:"inputId"`
+	InputID OptEntityID `json:"inputId"`
 	// The call the attempt records.
 	Call SiteTrackingCall `json:"call"`
 	// The Event's action; empty for any other call.
 	Action               string              `json:"action"`
 	Outcome              SiteTrackingOutcome `json:"outcome"`
 	Reason               string              `json:"reason"`
-	Payload              NilJsonObject       `json:"payload"`
+	Payload              NilJSONObject       `json:"payload"`
 	IdentityTokenPresent bool                `json:"identityTokenPresent"`
 	IdentityVerification string              `json:"identityVerification"`
 }
 
 // GetID returns the value of ID.
-func (s *SiteTrackingAttempt) GetID() EntityId {
+func (s *SiteTrackingAttempt) GetID() EntityID {
 	return s.ID
 }
 
-// GetRequestId returns the value of RequestId.
-func (s *SiteTrackingAttempt) GetRequestId() string {
-	return s.RequestId
+// GetRequestID returns the value of RequestID.
+func (s *SiteTrackingAttempt) GetRequestID() string {
+	return s.RequestID
 }
 
 // GetReceivedAt returns the value of ReceivedAt.
@@ -91818,9 +92926,9 @@ func (s *SiteTrackingAttempt) GetSource() string {
 	return s.Source
 }
 
-// GetInputId returns the value of InputId.
-func (s *SiteTrackingAttempt) GetInputId() OptEntityId {
-	return s.InputId
+// GetInputID returns the value of InputID.
+func (s *SiteTrackingAttempt) GetInputID() OptEntityID {
+	return s.InputID
 }
 
 // GetCall returns the value of Call.
@@ -91844,7 +92952,7 @@ func (s *SiteTrackingAttempt) GetReason() string {
 }
 
 // GetPayload returns the value of Payload.
-func (s *SiteTrackingAttempt) GetPayload() NilJsonObject {
+func (s *SiteTrackingAttempt) GetPayload() NilJSONObject {
 	return s.Payload
 }
 
@@ -91859,13 +92967,13 @@ func (s *SiteTrackingAttempt) GetIdentityVerification() string {
 }
 
 // SetID sets the value of ID.
-func (s *SiteTrackingAttempt) SetID(val EntityId) {
+func (s *SiteTrackingAttempt) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetRequestId sets the value of RequestId.
-func (s *SiteTrackingAttempt) SetRequestId(val string) {
-	s.RequestId = val
+// SetRequestID sets the value of RequestID.
+func (s *SiteTrackingAttempt) SetRequestID(val string) {
+	s.RequestID = val
 }
 
 // SetReceivedAt sets the value of ReceivedAt.
@@ -91878,9 +92986,9 @@ func (s *SiteTrackingAttempt) SetSource(val string) {
 	s.Source = val
 }
 
-// SetInputId sets the value of InputId.
-func (s *SiteTrackingAttempt) SetInputId(val OptEntityId) {
-	s.InputId = val
+// SetInputID sets the value of InputID.
+func (s *SiteTrackingAttempt) SetInputID(val OptEntityID) {
+	s.InputID = val
 }
 
 // SetCall sets the value of Call.
@@ -91904,7 +93012,7 @@ func (s *SiteTrackingAttempt) SetReason(val string) {
 }
 
 // SetPayload sets the value of Payload.
-func (s *SiteTrackingAttempt) SetPayload(val NilJsonObject) {
+func (s *SiteTrackingAttempt) SetPayload(val NilJSONObject) {
 	s.Payload = val
 }
 
@@ -92165,16 +93273,16 @@ func (s *SiteTransactionalEmailDeliveryState) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SiteTransactionalEmailResource
 type SiteTransactionalEmailResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The channel this send went out on.
 	Channel SiteTransactionalEmailChannel `json:"channel"`
 	// Normalized (lower-cased) destination address.
 	Destination string `json:"destination"`
 	// The id of the Template rendered at send time (bound by reference), null once that Template is
 	// deleted.
-	TemplateId NilEntityId `json:"templateId"`
+	TemplateID NilEntityID `json:"templateId"`
 	// The contact this destination resolved to, when one existed.
-	ContactId NilEntityId `json:"contactId"`
+	ContactID NilEntityID `json:"contactId"`
 	// Outcome of the send.
 	DeliveryState SiteTransactionalEmailDeliveryState `json:"deliveryState"`
 	// Provider error message, present when the delivery state is `failed`.
@@ -92186,7 +93294,7 @@ type SiteTransactionalEmailResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteTransactionalEmailResource) GetID() EntityId {
+func (s *SiteTransactionalEmailResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -92200,14 +93308,14 @@ func (s *SiteTransactionalEmailResource) GetDestination() string {
 	return s.Destination
 }
 
-// GetTemplateId returns the value of TemplateId.
-func (s *SiteTransactionalEmailResource) GetTemplateId() NilEntityId {
-	return s.TemplateId
+// GetTemplateID returns the value of TemplateID.
+func (s *SiteTransactionalEmailResource) GetTemplateID() NilEntityID {
+	return s.TemplateID
 }
 
-// GetContactId returns the value of ContactId.
-func (s *SiteTransactionalEmailResource) GetContactId() NilEntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *SiteTransactionalEmailResource) GetContactID() NilEntityID {
+	return s.ContactID
 }
 
 // GetDeliveryState returns the value of DeliveryState.
@@ -92231,7 +93339,7 @@ func (s *SiteTransactionalEmailResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteTransactionalEmailResource) SetID(val EntityId) {
+func (s *SiteTransactionalEmailResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -92245,14 +93353,14 @@ func (s *SiteTransactionalEmailResource) SetDestination(val string) {
 	s.Destination = val
 }
 
-// SetTemplateId sets the value of TemplateId.
-func (s *SiteTransactionalEmailResource) SetTemplateId(val NilEntityId) {
-	s.TemplateId = val
+// SetTemplateID sets the value of TemplateID.
+func (s *SiteTransactionalEmailResource) SetTemplateID(val NilEntityID) {
+	s.TemplateID = val
 }
 
-// SetContactId sets the value of ContactId.
-func (s *SiteTransactionalEmailResource) SetContactId(val NilEntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *SiteTransactionalEmailResource) SetContactID(val NilEntityID) {
+	s.ContactID = val
 }
 
 // SetDeliveryState sets the value of DeliveryState.
@@ -92365,7 +93473,7 @@ type SiteUpdateAutomationInput struct {
 	// message of the automation was sent: a change or a removal is then refused with 409 `topic_fixed`,
 	// and a new automation is the way. Adding one to an automation with none is always allowed, a Test
 	// send does not count as a message sent, and an archived topic cannot be given.
-	TopicId OptNilEntityId `json:"topicId"`
+	TopicID OptNilEntityID `json:"topicId"`
 	// The name recipients see on their Preference page. Changes at once. Null clears it when the live
 	// version has no Send step.
 	PublicName OptNilName `json:"publicName"`
@@ -92413,9 +93521,9 @@ func (s *SiteUpdateAutomationInput) GetName() OptName {
 	return s.Name
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteUpdateAutomationInput) GetTopicId() OptNilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteUpdateAutomationInput) GetTopicID() OptNilEntityID {
+	return s.TopicID
 }
 
 // GetPublicName returns the value of PublicName.
@@ -92518,9 +93626,9 @@ func (s *SiteUpdateAutomationInput) SetName(val OptName) {
 	s.Name = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteUpdateAutomationInput) SetTopicId(val OptNilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteUpdateAutomationInput) SetTopicID(val OptNilEntityID) {
+	s.TopicID = val
 }
 
 // SetPublicName sets the value of PublicName.
@@ -92716,7 +93824,7 @@ type SiteUpdateContactInput struct {
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `subjectId` as read: taken and ignored.
-	SubjectId jx.Raw `json:"subjectId"`
+	SubjectID jx.Raw `json:"subjectId"`
 	// The resource's `customFields` as read: taken and ignored.
 	CustomFields jx.Raw `json:"customFields"`
 	// The resource's `revision` as read: taken and ignored.
@@ -92787,9 +93895,9 @@ func (s *SiteUpdateContactInput) GetID() jx.Raw {
 	return s.ID
 }
 
-// GetSubjectId returns the value of SubjectId.
-func (s *SiteUpdateContactInput) GetSubjectId() jx.Raw {
-	return s.SubjectId
+// GetSubjectID returns the value of SubjectID.
+func (s *SiteUpdateContactInput) GetSubjectID() jx.Raw {
+	return s.SubjectID
 }
 
 // GetCustomFields returns the value of CustomFields.
@@ -92872,9 +93980,9 @@ func (s *SiteUpdateContactInput) SetID(val jx.Raw) {
 	s.ID = val
 }
 
-// SetSubjectId sets the value of SubjectId.
-func (s *SiteUpdateContactInput) SetSubjectId(val jx.Raw) {
-	s.SubjectId = val
+// SetSubjectID sets the value of SubjectID.
+func (s *SiteUpdateContactInput) SetSubjectID(val jx.Raw) {
+	s.SubjectID = val
 }
 
 // SetCustomFields sets the value of CustomFields.
@@ -93077,15 +94185,15 @@ type SiteUpdateEmailBroadcastInput struct {
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
-	SegmentId NilEntityId `json:"segmentId"`
+	SegmentID NilEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
 	// written again is kept.
-	TopicId NilEntityId `json:"topicId"`
+	TopicID NilEntityID `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
-	IntegrationId NilEntityId `json:"integrationId"`
+	IntegrationID NilEntityID `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
 	Content SiteEmailBroadcastContentInput `json:"content"`
 	// The resource's `id` as read: taken and ignored.
@@ -93123,19 +94231,19 @@ func (s *SiteUpdateEmailBroadcastInput) GetName() Name {
 	return s.Name
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteUpdateEmailBroadcastInput) GetSegmentId() NilEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteUpdateEmailBroadcastInput) GetSegmentID() NilEntityID {
+	return s.SegmentID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteUpdateEmailBroadcastInput) GetTopicId() NilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteUpdateEmailBroadcastInput) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteUpdateEmailBroadcastInput) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteUpdateEmailBroadcastInput) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
 }
 
 // GetContent returns the value of Content.
@@ -93218,19 +94326,19 @@ func (s *SiteUpdateEmailBroadcastInput) SetName(val Name) {
 	s.Name = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteUpdateEmailBroadcastInput) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteUpdateEmailBroadcastInput) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteUpdateEmailBroadcastInput) SetTopicId(val NilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteUpdateEmailBroadcastInput) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteUpdateEmailBroadcastInput) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteUpdateEmailBroadcastInput) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
 }
 
 // SetContent sets the value of Content.
@@ -93381,7 +94489,7 @@ type SiteUpdateIntegrationInput struct {
 	// The resource's `inboundAdapters` as read: taken and ignored.
 	InboundAdapters jx.Raw `json:"inboundAdapters"`
 	// The resource's `hookUrl` as read: taken and ignored.
-	HookUrl jx.Raw `json:"hookUrl"`
+	HookURL jx.Raw `json:"hookUrl"`
 	// The resource's `lastDeliveryNoticeAt` as read: taken and ignored.
 	LastDeliveryNoticeAt jx.Raw `json:"lastDeliveryNoticeAt"`
 	// The resource's `discardedAt` as read: taken and ignored.
@@ -93489,9 +94597,9 @@ func (s *SiteUpdateIntegrationInput) GetInboundAdapters() jx.Raw {
 	return s.InboundAdapters
 }
 
-// GetHookUrl returns the value of HookUrl.
-func (s *SiteUpdateIntegrationInput) GetHookUrl() jx.Raw {
-	return s.HookUrl
+// GetHookURL returns the value of HookURL.
+func (s *SiteUpdateIntegrationInput) GetHookURL() jx.Raw {
+	return s.HookURL
 }
 
 // GetLastDeliveryNoticeAt returns the value of LastDeliveryNoticeAt.
@@ -93614,9 +94722,9 @@ func (s *SiteUpdateIntegrationInput) SetInboundAdapters(val jx.Raw) {
 	s.InboundAdapters = val
 }
 
-// SetHookUrl sets the value of HookUrl.
-func (s *SiteUpdateIntegrationInput) SetHookUrl(val jx.Raw) {
-	s.HookUrl = val
+// SetHookURL sets the value of HookURL.
+func (s *SiteUpdateIntegrationInput) SetHookURL(val jx.Raw) {
+	s.HookURL = val
 }
 
 // SetLastDeliveryNoticeAt sets the value of LastDeliveryNoticeAt.
@@ -93780,7 +94888,7 @@ type SiteUpdateMembershipInput struct {
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `userId` as read: taken and ignored.
-	UserId jx.Raw `json:"userId"`
+	UserID jx.Raw `json:"userId"`
 	// The resource's `email` as read: taken and ignored.
 	Email jx.Raw `json:"email"`
 	// The resource's `name` as read: taken and ignored.
@@ -93803,9 +94911,9 @@ func (s *SiteUpdateMembershipInput) GetID() jx.Raw {
 	return s.ID
 }
 
-// GetUserId returns the value of UserId.
-func (s *SiteUpdateMembershipInput) GetUserId() jx.Raw {
-	return s.UserId
+// GetUserID returns the value of UserID.
+func (s *SiteUpdateMembershipInput) GetUserID() jx.Raw {
+	return s.UserID
 }
 
 // GetEmail returns the value of Email.
@@ -93843,9 +94951,9 @@ func (s *SiteUpdateMembershipInput) SetID(val jx.Raw) {
 	s.ID = val
 }
 
-// SetUserId sets the value of UserId.
-func (s *SiteUpdateMembershipInput) SetUserId(val jx.Raw) {
-	s.UserId = val
+// SetUserID sets the value of UserID.
+func (s *SiteUpdateMembershipInput) SetUserID(val jx.Raw) {
+	s.UserID = val
 }
 
 // SetEmail sets the value of Email.
@@ -94117,6 +95225,247 @@ func (s *SiteUpdateRuleInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
 }
 
+// Request body for updating a draft SMS broadcast: every field its editor writes, as the editor holds
+// them (ADR 0203).
+// Ref: #/components/schemas/SiteUpdateSmsBroadcastInput
+type SiteUpdateSMSBroadcastInput struct {
+	// Internal broadcast name.
+	Name Name `json:"name"`
+	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
+	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
+	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
+	// refused with 400; the stored one written again is kept, archived or not.
+	SegmentID NilEntityID `json:"segmentId"`
+	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
+	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
+	// written again is kept.
+	TopicID NilEntityID `json:"topicId"`
+	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
+	// archived integration, or to one of another Channel, is refused with 400; the stored one written
+	// again is kept.
+	IntegrationID NilEntityID `json:"integrationId"`
+	// What the broadcast says, in the shape of its Channel.
+	Content SiteSMSBroadcastContentInput `json:"content"`
+	// The resource's `id` as read: taken and ignored.
+	ID jx.Raw `json:"id"`
+	// The resource's `sendState` as read: taken and ignored.
+	SendState jx.Raw `json:"sendState"`
+	// The resource's `segmentVersion` as read: taken and ignored.
+	SegmentVersion jx.Raw `json:"segmentVersion"`
+	// The resource's `holdReason` as read: taken and ignored.
+	HoldReason jx.Raw `json:"holdReason"`
+	// The resource's `schedule` as read: taken and ignored.
+	Schedule jx.Raw `json:"schedule"`
+	// The resource's `sentAt` as read: taken and ignored.
+	SentAt jx.Raw `json:"sentAt"`
+	// The resource's `failedAt` as read: taken and ignored.
+	FailedAt jx.Raw `json:"failedAt"`
+	// The resource's `archivedAt` as read: taken and ignored.
+	ArchivedAt jx.Raw `json:"archivedAt"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+	// The resource's `createdAt` as read: taken and ignored.
+	CreatedAt jx.Raw `json:"createdAt"`
+	// The resource's `updatedAt` as read: taken and ignored.
+	UpdatedAt jx.Raw `json:"updatedAt"`
+	// The resource's `progress` as read: taken and ignored.
+	Progress jx.Raw `json:"progress"`
+	// The resource's `stats` as read: taken and ignored.
+	Stats jx.Raw `json:"stats"`
+	// The resource's `contentHeldAt` as read: taken and ignored.
+	ContentHeldAt jx.Raw `json:"contentHeldAt"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteUpdateSMSBroadcastInput) GetName() Name {
+	return s.Name
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteUpdateSMSBroadcastInput) GetSegmentID() NilEntityID {
+	return s.SegmentID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *SiteUpdateSMSBroadcastInput) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteUpdateSMSBroadcastInput) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
+}
+
+// GetContent returns the value of Content.
+func (s *SiteUpdateSMSBroadcastInput) GetContent() SiteSMSBroadcastContentInput {
+	return s.Content
+}
+
+// GetID returns the value of ID.
+func (s *SiteUpdateSMSBroadcastInput) GetID() jx.Raw {
+	return s.ID
+}
+
+// GetSendState returns the value of SendState.
+func (s *SiteUpdateSMSBroadcastInput) GetSendState() jx.Raw {
+	return s.SendState
+}
+
+// GetSegmentVersion returns the value of SegmentVersion.
+func (s *SiteUpdateSMSBroadcastInput) GetSegmentVersion() jx.Raw {
+	return s.SegmentVersion
+}
+
+// GetHoldReason returns the value of HoldReason.
+func (s *SiteUpdateSMSBroadcastInput) GetHoldReason() jx.Raw {
+	return s.HoldReason
+}
+
+// GetSchedule returns the value of Schedule.
+func (s *SiteUpdateSMSBroadcastInput) GetSchedule() jx.Raw {
+	return s.Schedule
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *SiteUpdateSMSBroadcastInput) GetSentAt() jx.Raw {
+	return s.SentAt
+}
+
+// GetFailedAt returns the value of FailedAt.
+func (s *SiteUpdateSMSBroadcastInput) GetFailedAt() jx.Raw {
+	return s.FailedAt
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SiteUpdateSMSBroadcastInput) GetArchivedAt() jx.Raw {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateSMSBroadcastInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SiteUpdateSMSBroadcastInput) GetCreatedAt() jx.Raw {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SiteUpdateSMSBroadcastInput) GetUpdatedAt() jx.Raw {
+	return s.UpdatedAt
+}
+
+// GetProgress returns the value of Progress.
+func (s *SiteUpdateSMSBroadcastInput) GetProgress() jx.Raw {
+	return s.Progress
+}
+
+// GetStats returns the value of Stats.
+func (s *SiteUpdateSMSBroadcastInput) GetStats() jx.Raw {
+	return s.Stats
+}
+
+// GetContentHeldAt returns the value of ContentHeldAt.
+func (s *SiteUpdateSMSBroadcastInput) GetContentHeldAt() jx.Raw {
+	return s.ContentHeldAt
+}
+
+// SetName sets the value of Name.
+func (s *SiteUpdateSMSBroadcastInput) SetName(val Name) {
+	s.Name = val
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteUpdateSMSBroadcastInput) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *SiteUpdateSMSBroadcastInput) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteUpdateSMSBroadcastInput) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
+}
+
+// SetContent sets the value of Content.
+func (s *SiteUpdateSMSBroadcastInput) SetContent(val SiteSMSBroadcastContentInput) {
+	s.Content = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteUpdateSMSBroadcastInput) SetID(val jx.Raw) {
+	s.ID = val
+}
+
+// SetSendState sets the value of SendState.
+func (s *SiteUpdateSMSBroadcastInput) SetSendState(val jx.Raw) {
+	s.SendState = val
+}
+
+// SetSegmentVersion sets the value of SegmentVersion.
+func (s *SiteUpdateSMSBroadcastInput) SetSegmentVersion(val jx.Raw) {
+	s.SegmentVersion = val
+}
+
+// SetHoldReason sets the value of HoldReason.
+func (s *SiteUpdateSMSBroadcastInput) SetHoldReason(val jx.Raw) {
+	s.HoldReason = val
+}
+
+// SetSchedule sets the value of Schedule.
+func (s *SiteUpdateSMSBroadcastInput) SetSchedule(val jx.Raw) {
+	s.Schedule = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *SiteUpdateSMSBroadcastInput) SetSentAt(val jx.Raw) {
+	s.SentAt = val
+}
+
+// SetFailedAt sets the value of FailedAt.
+func (s *SiteUpdateSMSBroadcastInput) SetFailedAt(val jx.Raw) {
+	s.FailedAt = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SiteUpdateSMSBroadcastInput) SetArchivedAt(val jx.Raw) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateSMSBroadcastInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SiteUpdateSMSBroadcastInput) SetCreatedAt(val jx.Raw) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SiteUpdateSMSBroadcastInput) SetUpdatedAt(val jx.Raw) {
+	s.UpdatedAt = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *SiteUpdateSMSBroadcastInput) SetProgress(val jx.Raw) {
+	s.Progress = val
+}
+
+// SetStats sets the value of Stats.
+func (s *SiteUpdateSMSBroadcastInput) SetStats(val jx.Raw) {
+	s.Stats = val
+}
+
+// SetContentHeldAt sets the value of ContentHeldAt.
+func (s *SiteUpdateSMSBroadcastInput) SetContentHeldAt(val jx.Raw) {
+	s.ContentHeldAt = val
+}
+
 // Request body for updating a segment from the console: the /api body without its `revision`, which a
 // console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateSegmentInput
@@ -94231,247 +95580,6 @@ func (s *SiteUpdateSegmentInput) SetUpdatedAt(val jx.Raw) {
 	s.UpdatedAt = val
 }
 
-// Request body for updating a draft SMS broadcast: every field its editor writes, as the editor holds
-// them (ADR 0203).
-// Ref: #/components/schemas/SiteUpdateSmsBroadcastInput
-type SiteUpdateSmsBroadcastInput struct {
-	// Internal broadcast name.
-	Name Name `json:"name"`
-	// The segment the broadcast goes to; null while its audience is not chosen, which Send, Schedule and
-	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
-	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
-	// refused with 400; the stored one written again is kept, archived or not.
-	SegmentId NilEntityId `json:"segmentId"`
-	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
-	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
-	// written again is kept.
-	TopicId NilEntityId `json:"topicId"`
-	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
-	// archived integration, or to one of another Channel, is refused with 400; the stored one written
-	// again is kept.
-	IntegrationId NilEntityId `json:"integrationId"`
-	// What the broadcast says, in the shape of its Channel.
-	Content SiteSmsBroadcastContentInput `json:"content"`
-	// The resource's `id` as read: taken and ignored.
-	ID jx.Raw `json:"id"`
-	// The resource's `sendState` as read: taken and ignored.
-	SendState jx.Raw `json:"sendState"`
-	// The resource's `segmentVersion` as read: taken and ignored.
-	SegmentVersion jx.Raw `json:"segmentVersion"`
-	// The resource's `holdReason` as read: taken and ignored.
-	HoldReason jx.Raw `json:"holdReason"`
-	// The resource's `schedule` as read: taken and ignored.
-	Schedule jx.Raw `json:"schedule"`
-	// The resource's `sentAt` as read: taken and ignored.
-	SentAt jx.Raw `json:"sentAt"`
-	// The resource's `failedAt` as read: taken and ignored.
-	FailedAt jx.Raw `json:"failedAt"`
-	// The resource's `archivedAt` as read: taken and ignored.
-	ArchivedAt jx.Raw `json:"archivedAt"`
-	// The resource's `revision` as read: taken and ignored.
-	Revision jx.Raw `json:"revision"`
-	// The resource's `createdAt` as read: taken and ignored.
-	CreatedAt jx.Raw `json:"createdAt"`
-	// The resource's `updatedAt` as read: taken and ignored.
-	UpdatedAt jx.Raw `json:"updatedAt"`
-	// The resource's `progress` as read: taken and ignored.
-	Progress jx.Raw `json:"progress"`
-	// The resource's `stats` as read: taken and ignored.
-	Stats jx.Raw `json:"stats"`
-	// The resource's `contentHeldAt` as read: taken and ignored.
-	ContentHeldAt jx.Raw `json:"contentHeldAt"`
-}
-
-// GetName returns the value of Name.
-func (s *SiteUpdateSmsBroadcastInput) GetName() Name {
-	return s.Name
-}
-
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteUpdateSmsBroadcastInput) GetSegmentId() NilEntityId {
-	return s.SegmentId
-}
-
-// GetTopicId returns the value of TopicId.
-func (s *SiteUpdateSmsBroadcastInput) GetTopicId() NilEntityId {
-	return s.TopicId
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteUpdateSmsBroadcastInput) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
-}
-
-// GetContent returns the value of Content.
-func (s *SiteUpdateSmsBroadcastInput) GetContent() SiteSmsBroadcastContentInput {
-	return s.Content
-}
-
-// GetID returns the value of ID.
-func (s *SiteUpdateSmsBroadcastInput) GetID() jx.Raw {
-	return s.ID
-}
-
-// GetSendState returns the value of SendState.
-func (s *SiteUpdateSmsBroadcastInput) GetSendState() jx.Raw {
-	return s.SendState
-}
-
-// GetSegmentVersion returns the value of SegmentVersion.
-func (s *SiteUpdateSmsBroadcastInput) GetSegmentVersion() jx.Raw {
-	return s.SegmentVersion
-}
-
-// GetHoldReason returns the value of HoldReason.
-func (s *SiteUpdateSmsBroadcastInput) GetHoldReason() jx.Raw {
-	return s.HoldReason
-}
-
-// GetSchedule returns the value of Schedule.
-func (s *SiteUpdateSmsBroadcastInput) GetSchedule() jx.Raw {
-	return s.Schedule
-}
-
-// GetSentAt returns the value of SentAt.
-func (s *SiteUpdateSmsBroadcastInput) GetSentAt() jx.Raw {
-	return s.SentAt
-}
-
-// GetFailedAt returns the value of FailedAt.
-func (s *SiteUpdateSmsBroadcastInput) GetFailedAt() jx.Raw {
-	return s.FailedAt
-}
-
-// GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteUpdateSmsBroadcastInput) GetArchivedAt() jx.Raw {
-	return s.ArchivedAt
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateSmsBroadcastInput) GetRevision() jx.Raw {
-	return s.Revision
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteUpdateSmsBroadcastInput) GetCreatedAt() jx.Raw {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *SiteUpdateSmsBroadcastInput) GetUpdatedAt() jx.Raw {
-	return s.UpdatedAt
-}
-
-// GetProgress returns the value of Progress.
-func (s *SiteUpdateSmsBroadcastInput) GetProgress() jx.Raw {
-	return s.Progress
-}
-
-// GetStats returns the value of Stats.
-func (s *SiteUpdateSmsBroadcastInput) GetStats() jx.Raw {
-	return s.Stats
-}
-
-// GetContentHeldAt returns the value of ContentHeldAt.
-func (s *SiteUpdateSmsBroadcastInput) GetContentHeldAt() jx.Raw {
-	return s.ContentHeldAt
-}
-
-// SetName sets the value of Name.
-func (s *SiteUpdateSmsBroadcastInput) SetName(val Name) {
-	s.Name = val
-}
-
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteUpdateSmsBroadcastInput) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
-}
-
-// SetTopicId sets the value of TopicId.
-func (s *SiteUpdateSmsBroadcastInput) SetTopicId(val NilEntityId) {
-	s.TopicId = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteUpdateSmsBroadcastInput) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
-}
-
-// SetContent sets the value of Content.
-func (s *SiteUpdateSmsBroadcastInput) SetContent(val SiteSmsBroadcastContentInput) {
-	s.Content = val
-}
-
-// SetID sets the value of ID.
-func (s *SiteUpdateSmsBroadcastInput) SetID(val jx.Raw) {
-	s.ID = val
-}
-
-// SetSendState sets the value of SendState.
-func (s *SiteUpdateSmsBroadcastInput) SetSendState(val jx.Raw) {
-	s.SendState = val
-}
-
-// SetSegmentVersion sets the value of SegmentVersion.
-func (s *SiteUpdateSmsBroadcastInput) SetSegmentVersion(val jx.Raw) {
-	s.SegmentVersion = val
-}
-
-// SetHoldReason sets the value of HoldReason.
-func (s *SiteUpdateSmsBroadcastInput) SetHoldReason(val jx.Raw) {
-	s.HoldReason = val
-}
-
-// SetSchedule sets the value of Schedule.
-func (s *SiteUpdateSmsBroadcastInput) SetSchedule(val jx.Raw) {
-	s.Schedule = val
-}
-
-// SetSentAt sets the value of SentAt.
-func (s *SiteUpdateSmsBroadcastInput) SetSentAt(val jx.Raw) {
-	s.SentAt = val
-}
-
-// SetFailedAt sets the value of FailedAt.
-func (s *SiteUpdateSmsBroadcastInput) SetFailedAt(val jx.Raw) {
-	s.FailedAt = val
-}
-
-// SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteUpdateSmsBroadcastInput) SetArchivedAt(val jx.Raw) {
-	s.ArchivedAt = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateSmsBroadcastInput) SetRevision(val jx.Raw) {
-	s.Revision = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteUpdateSmsBroadcastInput) SetCreatedAt(val jx.Raw) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *SiteUpdateSmsBroadcastInput) SetUpdatedAt(val jx.Raw) {
-	s.UpdatedAt = val
-}
-
-// SetProgress sets the value of Progress.
-func (s *SiteUpdateSmsBroadcastInput) SetProgress(val jx.Raw) {
-	s.Progress = val
-}
-
-// SetStats sets the value of Stats.
-func (s *SiteUpdateSmsBroadcastInput) SetStats(val jx.Raw) {
-	s.Stats = val
-}
-
-// SetContentHeldAt sets the value of ContentHeldAt.
-func (s *SiteUpdateSmsBroadcastInput) SetContentHeldAt(val jx.Raw) {
-	s.ContentHeldAt = val
-}
-
 // Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor
 // holds them (ADR 0203).
 // Ref: #/components/schemas/SiteUpdateTelegramBroadcastInput
@@ -94482,15 +95590,15 @@ type SiteUpdateTelegramBroadcastInput struct {
 	// the review refuse (ADR 0202). Once the broadcast leaves draft it pins the segment's latest version
 	// (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is
 	// refused with 400; the stored one written again is kept, archived or not.
-	SegmentId NilEntityId `json:"segmentId"`
+	SegmentID NilEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a
 	// draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one
 	// written again is kept.
-	TopicId NilEntityId `json:"topicId"`
+	TopicID NilEntityID `json:"topicId"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
-	IntegrationId NilEntityId `json:"integrationId"`
+	IntegrationID NilEntityID `json:"integrationId"`
 	// What the broadcast says, in the shape of its Channel.
 	Content SiteTelegramBroadcastContentInput `json:"content"`
 	// The resource's `id` as read: taken and ignored.
@@ -94526,19 +95634,19 @@ func (s *SiteUpdateTelegramBroadcastInput) GetName() Name {
 	return s.Name
 }
 
-// GetSegmentId returns the value of SegmentId.
-func (s *SiteUpdateTelegramBroadcastInput) GetSegmentId() NilEntityId {
-	return s.SegmentId
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteUpdateTelegramBroadcastInput) GetSegmentID() NilEntityID {
+	return s.SegmentID
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *SiteUpdateTelegramBroadcastInput) GetTopicId() NilEntityId {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *SiteUpdateTelegramBroadcastInput) GetTopicID() NilEntityID {
+	return s.TopicID
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SiteUpdateTelegramBroadcastInput) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SiteUpdateTelegramBroadcastInput) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
 }
 
 // GetContent returns the value of Content.
@@ -94616,19 +95724,19 @@ func (s *SiteUpdateTelegramBroadcastInput) SetName(val Name) {
 	s.Name = val
 }
 
-// SetSegmentId sets the value of SegmentId.
-func (s *SiteUpdateTelegramBroadcastInput) SetSegmentId(val NilEntityId) {
-	s.SegmentId = val
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteUpdateTelegramBroadcastInput) SetSegmentID(val NilEntityID) {
+	s.SegmentID = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *SiteUpdateTelegramBroadcastInput) SetTopicId(val NilEntityId) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *SiteUpdateTelegramBroadcastInput) SetTopicID(val NilEntityID) {
+	s.TopicID = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SiteUpdateTelegramBroadcastInput) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SiteUpdateTelegramBroadcastInput) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
 }
 
 // SetContent sets the value of Content.
@@ -95264,17 +96372,17 @@ type SiteUpdateWorkspaceInput struct {
 	// The resource's `supportEmail` as read: taken and ignored.
 	SupportEmail jx.Raw `json:"supportEmail"`
 	// The resource's `mcpUrl` as read: taken and ignored.
-	McpUrl jx.Raw `json:"mcpUrl"`
+	McpURL jx.Raw `json:"mcpUrl"`
 	// The resource's `trackerUrl` as read: taken and ignored.
-	TrackerUrl jx.Raw `json:"trackerUrl"`
+	TrackerURL jx.Raw `json:"trackerUrl"`
 	// The resource's `formUrl` as read: taken and ignored.
-	FormUrl jx.Raw `json:"formUrl"`
+	FormURL jx.Raw `json:"formUrl"`
 	// The resource's `trackingTarget` as read: taken and ignored.
 	TrackingTarget jx.Raw `json:"trackingTarget"`
 	// The resource's `shortLinkLength` as read: taken and ignored.
 	ShortLinkLength jx.Raw `json:"shortLinkLength"`
 	// The resource's `smsMaxLength` as read: taken and ignored.
-	SmsMaxLength jx.Raw `json:"smsMaxLength"`
+	SMSMaxLength jx.Raw `json:"smsMaxLength"`
 	// The resource's `holds` as read: taken and ignored.
 	Holds jx.Raw `json:"holds"`
 	// The resource's `secondFactorRequiredAt` as read: taken and ignored.
@@ -95389,19 +96497,19 @@ func (s *SiteUpdateWorkspaceInput) GetSupportEmail() jx.Raw {
 	return s.SupportEmail
 }
 
-// GetMcpUrl returns the value of McpUrl.
-func (s *SiteUpdateWorkspaceInput) GetMcpUrl() jx.Raw {
-	return s.McpUrl
+// GetMcpURL returns the value of McpURL.
+func (s *SiteUpdateWorkspaceInput) GetMcpURL() jx.Raw {
+	return s.McpURL
 }
 
-// GetTrackerUrl returns the value of TrackerUrl.
-func (s *SiteUpdateWorkspaceInput) GetTrackerUrl() jx.Raw {
-	return s.TrackerUrl
+// GetTrackerURL returns the value of TrackerURL.
+func (s *SiteUpdateWorkspaceInput) GetTrackerURL() jx.Raw {
+	return s.TrackerURL
 }
 
-// GetFormUrl returns the value of FormUrl.
-func (s *SiteUpdateWorkspaceInput) GetFormUrl() jx.Raw {
-	return s.FormUrl
+// GetFormURL returns the value of FormURL.
+func (s *SiteUpdateWorkspaceInput) GetFormURL() jx.Raw {
+	return s.FormURL
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -95414,9 +96522,9 @@ func (s *SiteUpdateWorkspaceInput) GetShortLinkLength() jx.Raw {
 	return s.ShortLinkLength
 }
 
-// GetSmsMaxLength returns the value of SmsMaxLength.
-func (s *SiteUpdateWorkspaceInput) GetSmsMaxLength() jx.Raw {
-	return s.SmsMaxLength
+// GetSMSMaxLength returns the value of SMSMaxLength.
+func (s *SiteUpdateWorkspaceInput) GetSMSMaxLength() jx.Raw {
+	return s.SMSMaxLength
 }
 
 // GetHolds returns the value of Holds.
@@ -95564,19 +96672,19 @@ func (s *SiteUpdateWorkspaceInput) SetSupportEmail(val jx.Raw) {
 	s.SupportEmail = val
 }
 
-// SetMcpUrl sets the value of McpUrl.
-func (s *SiteUpdateWorkspaceInput) SetMcpUrl(val jx.Raw) {
-	s.McpUrl = val
+// SetMcpURL sets the value of McpURL.
+func (s *SiteUpdateWorkspaceInput) SetMcpURL(val jx.Raw) {
+	s.McpURL = val
 }
 
-// SetTrackerUrl sets the value of TrackerUrl.
-func (s *SiteUpdateWorkspaceInput) SetTrackerUrl(val jx.Raw) {
-	s.TrackerUrl = val
+// SetTrackerURL sets the value of TrackerURL.
+func (s *SiteUpdateWorkspaceInput) SetTrackerURL(val jx.Raw) {
+	s.TrackerURL = val
 }
 
-// SetFormUrl sets the value of FormUrl.
-func (s *SiteUpdateWorkspaceInput) SetFormUrl(val jx.Raw) {
-	s.FormUrl = val
+// SetFormURL sets the value of FormURL.
+func (s *SiteUpdateWorkspaceInput) SetFormURL(val jx.Raw) {
+	s.FormURL = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.
@@ -95589,9 +96697,9 @@ func (s *SiteUpdateWorkspaceInput) SetShortLinkLength(val jx.Raw) {
 	s.ShortLinkLength = val
 }
 
-// SetSmsMaxLength sets the value of SmsMaxLength.
-func (s *SiteUpdateWorkspaceInput) SetSmsMaxLength(val jx.Raw) {
-	s.SmsMaxLength = val
+// SetSMSMaxLength sets the value of SMSMaxLength.
+func (s *SiteUpdateWorkspaceInput) SetSMSMaxLength(val jx.Raw) {
+	s.SMSMaxLength = val
 }
 
 // SetHolds sets the value of Holds.
@@ -95704,7 +96812,7 @@ func (s *SiteUserPasswordProofsCreateNoContent) SetSetCookie(val string) {
 // Ref: #/components/schemas/SiteUserResource
 type SiteUserResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// Email address (login identity; change it via the email-change flow).
@@ -95728,7 +96836,7 @@ type SiteUserResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteUserResource) GetID() EntityId {
+func (s *SiteUserResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -95768,7 +96876,7 @@ func (s *SiteUserResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteUserResource) SetID(val EntityId) {
+func (s *SiteUserResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -95926,17 +97034,17 @@ func (s *SiteVerifyEmailInput) SetPassword(val OptString) {
 type SiteVerifyEmailResult struct {
 	// The Workspace to open: the one the User joined by its Join domain (ADR 0051), else the first
 	// Workspace made for them.
-	LandingWorkspaceId EntityId `json:"landingWorkspaceId"`
+	LandingWorkspaceID EntityID `json:"landingWorkspaceId"`
 }
 
-// GetLandingWorkspaceId returns the value of LandingWorkspaceId.
-func (s *SiteVerifyEmailResult) GetLandingWorkspaceId() EntityId {
-	return s.LandingWorkspaceId
+// GetLandingWorkspaceID returns the value of LandingWorkspaceID.
+func (s *SiteVerifyEmailResult) GetLandingWorkspaceID() EntityID {
+	return s.LandingWorkspaceID
 }
 
-// SetLandingWorkspaceId sets the value of LandingWorkspaceId.
-func (s *SiteVerifyEmailResult) SetLandingWorkspaceId(val EntityId) {
-	s.LandingWorkspaceId = val
+// SetLandingWorkspaceID sets the value of LandingWorkspaceID.
+func (s *SiteVerifyEmailResult) SetLandingWorkspaceID(val EntityID) {
+	s.LandingWorkspaceID = val
 }
 
 // SiteVerifyEmailResultHeaders wraps SiteVerifyEmailResult with response headers.
@@ -95968,22 +97076,22 @@ func (s *SiteVerifyEmailResultHeaders) SetResponse(val SiteVerifyEmailResult) {
 // The outcome of one request, including a repeated or test delivery.
 // Ref: #/components/schemas/SiteWebhookAttempt
 type SiteWebhookAttempt struct {
-	ID         EntityId            `json:"id"`
-	DeliveryId string              `json:"deliveryId"`
+	ID         EntityID            `json:"id"`
+	DeliveryID string              `json:"deliveryId"`
 	EventType  string              `json:"eventType"`
 	CreatedAt  Timestamp           `json:"createdAt"`
-	HttpStatus OptInt32            `json:"httpStatus"`
+	HTTPStatus OptInt32            `json:"httpStatus"`
 	ErrorKind  OptWebhookErrorKind `json:"errorKind"`
 }
 
 // GetID returns the value of ID.
-func (s *SiteWebhookAttempt) GetID() EntityId {
+func (s *SiteWebhookAttempt) GetID() EntityID {
 	return s.ID
 }
 
-// GetDeliveryId returns the value of DeliveryId.
-func (s *SiteWebhookAttempt) GetDeliveryId() string {
-	return s.DeliveryId
+// GetDeliveryID returns the value of DeliveryID.
+func (s *SiteWebhookAttempt) GetDeliveryID() string {
+	return s.DeliveryID
 }
 
 // GetEventType returns the value of EventType.
@@ -95996,9 +97104,9 @@ func (s *SiteWebhookAttempt) GetCreatedAt() Timestamp {
 	return s.CreatedAt
 }
 
-// GetHttpStatus returns the value of HttpStatus.
-func (s *SiteWebhookAttempt) GetHttpStatus() OptInt32 {
-	return s.HttpStatus
+// GetHTTPStatus returns the value of HTTPStatus.
+func (s *SiteWebhookAttempt) GetHTTPStatus() OptInt32 {
+	return s.HTTPStatus
 }
 
 // GetErrorKind returns the value of ErrorKind.
@@ -96007,13 +97115,13 @@ func (s *SiteWebhookAttempt) GetErrorKind() OptWebhookErrorKind {
 }
 
 // SetID sets the value of ID.
-func (s *SiteWebhookAttempt) SetID(val EntityId) {
+func (s *SiteWebhookAttempt) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetDeliveryId sets the value of DeliveryId.
-func (s *SiteWebhookAttempt) SetDeliveryId(val string) {
-	s.DeliveryId = val
+// SetDeliveryID sets the value of DeliveryID.
+func (s *SiteWebhookAttempt) SetDeliveryID(val string) {
+	s.DeliveryID = val
 }
 
 // SetEventType sets the value of EventType.
@@ -96026,9 +97134,9 @@ func (s *SiteWebhookAttempt) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// SetHttpStatus sets the value of HttpStatus.
-func (s *SiteWebhookAttempt) SetHttpStatus(val OptInt32) {
-	s.HttpStatus = val
+// SetHTTPStatus sets the value of HTTPStatus.
+func (s *SiteWebhookAttempt) SetHTTPStatus(val OptInt32) {
+	s.HTTPStatus = val
 }
 
 // SetErrorKind sets the value of ErrorKind.
@@ -96040,7 +97148,7 @@ func (s *SiteWebhookAttempt) SetErrorKind(val OptWebhookErrorKind) {
 // Ref: #/components/schemas/SiteWebhookEndpointResource
 type SiteWebhookEndpointResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Destination URL events are POSTed to.
 	URL string `json:"url"`
 	// HMAC signing secret (receivers verify the webhook-id, webhook-timestamp and webhook-signature
@@ -96069,7 +97177,7 @@ type SiteWebhookEndpointResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteWebhookEndpointResource) GetID() EntityId {
+func (s *SiteWebhookEndpointResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -96129,7 +97237,7 @@ func (s *SiteWebhookEndpointResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SiteWebhookEndpointResource) SetID(val EntityId) {
+func (s *SiteWebhookEndpointResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -96261,7 +97369,7 @@ func (s *SiteWebhooksListOK) SetTotalPages(val int32) {
 // Ref: #/components/schemas/SiteWorkspaceHold
 type SiteWorkspaceHold struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The setter's key, unique per Workspace.
 	Key string `json:"key"`
 	// Machine reason code the setter gave.
@@ -96271,11 +97379,11 @@ type SiteWorkspaceHold struct {
 	// When the hold was set.
 	Since Timestamp `json:"since"`
 	// Where an Owner or Admin can resolve the hold, as the setter gave it; null when none was given.
-	ActionUrl NilString `json:"actionUrl"`
+	ActionURL NilString `json:"actionUrl"`
 }
 
 // GetID returns the value of ID.
-func (s *SiteWorkspaceHold) GetID() EntityId {
+func (s *SiteWorkspaceHold) GetID() EntityID {
 	return s.ID
 }
 
@@ -96299,13 +97407,13 @@ func (s *SiteWorkspaceHold) GetSince() Timestamp {
 	return s.Since
 }
 
-// GetActionUrl returns the value of ActionUrl.
-func (s *SiteWorkspaceHold) GetActionUrl() NilString {
-	return s.ActionUrl
+// GetActionURL returns the value of ActionURL.
+func (s *SiteWorkspaceHold) GetActionURL() NilString {
+	return s.ActionURL
 }
 
 // SetID sets the value of ID.
-func (s *SiteWorkspaceHold) SetID(val EntityId) {
+func (s *SiteWorkspaceHold) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -96329,9 +97437,9 @@ func (s *SiteWorkspaceHold) SetSince(val Timestamp) {
 	s.Since = val
 }
 
-// SetActionUrl sets the value of ActionUrl.
-func (s *SiteWorkspaceHold) SetActionUrl(val NilString) {
-	s.ActionUrl = val
+// SetActionURL sets the value of ActionURL.
+func (s *SiteWorkspaceHold) SetActionURL(val NilString) {
+	s.ActionURL = val
 }
 
 // Workspace the current user belongs to.
@@ -96339,7 +97447,7 @@ func (s *SiteWorkspaceHold) SetActionUrl(val NilString) {
 type SiteWorkspaceResource struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 	// Per-workspace collect write-key (x-collect-key) for the tracking snippet.
@@ -96395,13 +97503,13 @@ type SiteWorkspaceResource struct {
 	SupportEmail NilString `json:"supportEmail"`
 	// The public origin an AI agent connects to as `<mcpUrl>/mcp`: SPHERICON_MCP_URL when MCP has its own
 	// host, otherwise the app origin.
-	McpUrl string `json:"mcpUrl"`
+	McpURL string `json:"mcpUrl"`
 	// The default public origin for `/collect` when the Workspace has no serving Tracking domain:
 	// SPHERICON_TRACKER_URL when set, otherwise the app origin.
-	TrackerUrl string `json:"trackerUrl"`
+	TrackerURL string `json:"trackerUrl"`
 	// The public Form origin from which customer sites load the browser SDK at `/t.js`: SPHERICON_FORM_URL
 	// when set, otherwise the app origin.
-	FormUrl string `json:"formUrl"`
+	FormURL string `json:"formUrl"`
 	// The edge host a Tracking domain's CNAME points at (ADR 0071); absent when the Instance offers no
 	// Tracking domains (SPHERICON_TRACKING_CNAME_TARGET unset).
 	TrackingTarget OptString `json:"trackingTarget"`
@@ -96411,7 +97519,7 @@ type SiteWorkspaceResource struct {
 	ShortLinkLength int32 `json:"shortLinkLength"`
 	// The longest text an SMS goes out as, in characters of each encoding as the SMS counter counts them:
 	// the counter flags a text over it, as the save refuses it.
-	SmsMaxLength SiteSmsLengthLimit `json:"smsMaxLength"`
+	SMSMaxLength SiteSMSLengthLimit `json:"smsMaxLength"`
 	// The Staff holds active now, oldest key first; empty while nothing holds sending. Any one freezes
 	// every send surface, like a suspension, but a lapsed hold is never listed.
 	Holds []SiteWorkspaceHold `json:"holds"`
@@ -96454,7 +97562,7 @@ type SiteWorkspaceResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SiteWorkspaceResource) GetID() EntityId {
+func (s *SiteWorkspaceResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -96543,19 +97651,19 @@ func (s *SiteWorkspaceResource) GetSupportEmail() NilString {
 	return s.SupportEmail
 }
 
-// GetMcpUrl returns the value of McpUrl.
-func (s *SiteWorkspaceResource) GetMcpUrl() string {
-	return s.McpUrl
+// GetMcpURL returns the value of McpURL.
+func (s *SiteWorkspaceResource) GetMcpURL() string {
+	return s.McpURL
 }
 
-// GetTrackerUrl returns the value of TrackerUrl.
-func (s *SiteWorkspaceResource) GetTrackerUrl() string {
-	return s.TrackerUrl
+// GetTrackerURL returns the value of TrackerURL.
+func (s *SiteWorkspaceResource) GetTrackerURL() string {
+	return s.TrackerURL
 }
 
-// GetFormUrl returns the value of FormUrl.
-func (s *SiteWorkspaceResource) GetFormUrl() string {
-	return s.FormUrl
+// GetFormURL returns the value of FormURL.
+func (s *SiteWorkspaceResource) GetFormURL() string {
+	return s.FormURL
 }
 
 // GetTrackingTarget returns the value of TrackingTarget.
@@ -96568,9 +97676,9 @@ func (s *SiteWorkspaceResource) GetShortLinkLength() int32 {
 	return s.ShortLinkLength
 }
 
-// GetSmsMaxLength returns the value of SmsMaxLength.
-func (s *SiteWorkspaceResource) GetSmsMaxLength() SiteSmsLengthLimit {
-	return s.SmsMaxLength
+// GetSMSMaxLength returns the value of SMSMaxLength.
+func (s *SiteWorkspaceResource) GetSMSMaxLength() SiteSMSLengthLimit {
+	return s.SMSMaxLength
 }
 
 // GetHolds returns the value of Holds.
@@ -96629,7 +97737,7 @@ func (s *SiteWorkspaceResource) GetRevision() Revision {
 }
 
 // SetID sets the value of ID.
-func (s *SiteWorkspaceResource) SetID(val EntityId) {
+func (s *SiteWorkspaceResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -96718,19 +97826,19 @@ func (s *SiteWorkspaceResource) SetSupportEmail(val NilString) {
 	s.SupportEmail = val
 }
 
-// SetMcpUrl sets the value of McpUrl.
-func (s *SiteWorkspaceResource) SetMcpUrl(val string) {
-	s.McpUrl = val
+// SetMcpURL sets the value of McpURL.
+func (s *SiteWorkspaceResource) SetMcpURL(val string) {
+	s.McpURL = val
 }
 
-// SetTrackerUrl sets the value of TrackerUrl.
-func (s *SiteWorkspaceResource) SetTrackerUrl(val string) {
-	s.TrackerUrl = val
+// SetTrackerURL sets the value of TrackerURL.
+func (s *SiteWorkspaceResource) SetTrackerURL(val string) {
+	s.TrackerURL = val
 }
 
-// SetFormUrl sets the value of FormUrl.
-func (s *SiteWorkspaceResource) SetFormUrl(val string) {
-	s.FormUrl = val
+// SetFormURL sets the value of FormURL.
+func (s *SiteWorkspaceResource) SetFormURL(val string) {
+	s.FormURL = val
 }
 
 // SetTrackingTarget sets the value of TrackingTarget.
@@ -96743,9 +97851,9 @@ func (s *SiteWorkspaceResource) SetShortLinkLength(val int32) {
 	s.ShortLinkLength = val
 }
 
-// SetSmsMaxLength sets the value of SmsMaxLength.
-func (s *SiteWorkspaceResource) SetSmsMaxLength(val SiteSmsLengthLimit) {
-	s.SmsMaxLength = val
+// SetSMSMaxLength sets the value of SMSMaxLength.
+func (s *SiteWorkspaceResource) SetSMSMaxLength(val SiteSMSLengthLimit) {
+	s.SMSMaxLength = val
 }
 
 // SetHolds sets the value of Holds.
@@ -96949,18 +98057,18 @@ func (s *SkippedEntryReason) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SkippedEntryResource
 type SkippedEntryResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The automation the contact was not enrolled in.
-	AutomationId EntityId `json:"automationId"`
+	AutomationID EntityID `json:"automationId"`
 	// The contact.
-	ContactId EntityId `json:"contactId"`
+	ContactID EntityID `json:"contactId"`
 	// Why the entry was skipped.
 	Reason SkippedEntryReason `json:"reason"`
 	// The source id of the triggering Event (its dedupKey when it had one); absent when a rule's enroll
 	// action or a date Trigger's occurrence tried.
-	EventSourceId OptString `json:"eventSourceId"`
+	EventSourceID OptString `json:"eventSourceId"`
 	// The rule firing whose enroll action tried; absent when the automation's trigger did.
-	FiringId OptEntityId `json:"firingId"`
+	FiringID OptEntityID `json:"firingId"`
 	// When the enrollment would have begun: when its Event occurred, or the moment of the date Trigger's
 	// occurrence.
 	OccurredAt Timestamp `json:"occurredAt"`
@@ -96969,18 +98077,18 @@ type SkippedEntryResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *SkippedEntryResource) GetID() EntityId {
+func (s *SkippedEntryResource) GetID() EntityID {
 	return s.ID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *SkippedEntryResource) GetAutomationId() EntityId {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *SkippedEntryResource) GetAutomationID() EntityID {
+	return s.AutomationID
 }
 
-// GetContactId returns the value of ContactId.
-func (s *SkippedEntryResource) GetContactId() EntityId {
-	return s.ContactId
+// GetContactID returns the value of ContactID.
+func (s *SkippedEntryResource) GetContactID() EntityID {
+	return s.ContactID
 }
 
 // GetReason returns the value of Reason.
@@ -96988,14 +98096,14 @@ func (s *SkippedEntryResource) GetReason() SkippedEntryReason {
 	return s.Reason
 }
 
-// GetEventSourceId returns the value of EventSourceId.
-func (s *SkippedEntryResource) GetEventSourceId() OptString {
-	return s.EventSourceId
+// GetEventSourceID returns the value of EventSourceID.
+func (s *SkippedEntryResource) GetEventSourceID() OptString {
+	return s.EventSourceID
 }
 
-// GetFiringId returns the value of FiringId.
-func (s *SkippedEntryResource) GetFiringId() OptEntityId {
-	return s.FiringId
+// GetFiringID returns the value of FiringID.
+func (s *SkippedEntryResource) GetFiringID() OptEntityID {
+	return s.FiringID
 }
 
 // GetOccurredAt returns the value of OccurredAt.
@@ -97009,18 +98117,18 @@ func (s *SkippedEntryResource) GetCreatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *SkippedEntryResource) SetID(val EntityId) {
+func (s *SkippedEntryResource) SetID(val EntityID) {
 	s.ID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *SkippedEntryResource) SetAutomationId(val EntityId) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *SkippedEntryResource) SetAutomationID(val EntityID) {
+	s.AutomationID = val
 }
 
-// SetContactId sets the value of ContactId.
-func (s *SkippedEntryResource) SetContactId(val EntityId) {
-	s.ContactId = val
+// SetContactID sets the value of ContactID.
+func (s *SkippedEntryResource) SetContactID(val EntityID) {
+	s.ContactID = val
 }
 
 // SetReason sets the value of Reason.
@@ -97028,14 +98136,14 @@ func (s *SkippedEntryResource) SetReason(val SkippedEntryReason) {
 	s.Reason = val
 }
 
-// SetEventSourceId sets the value of EventSourceId.
-func (s *SkippedEntryResource) SetEventSourceId(val OptString) {
-	s.EventSourceId = val
+// SetEventSourceID sets the value of EventSourceID.
+func (s *SkippedEntryResource) SetEventSourceID(val OptString) {
+	s.EventSourceID = val
 }
 
-// SetFiringId sets the value of FiringId.
-func (s *SkippedEntryResource) SetFiringId(val OptEntityId) {
-	s.FiringId = val
+// SetFiringID sets the value of FiringID.
+func (s *SkippedEntryResource) SetFiringID(val OptEntityID) {
+	s.FiringID = val
 }
 
 // SetOccurredAt sets the value of OccurredAt.
@@ -97170,1125 +98278,17 @@ func (s *SkippedReasonCount) SetCount(val int32) {
 	s.Count = val
 }
 
-// SMS's content of a Broadcast (ADR 0078), the same Message content as an SMS step. On create an
-// omitted field takes its default (an empty text, link tracking on); on update an omitted field keeps
-// its value.
-// Ref: #/components/schemas/SmsBroadcastContentInput
-type SmsBroadcastContentInput struct {
-	// The Channel the content is for: the Broadcast's own, which an update cannot change.
-	Channel SmsBroadcastContentInputChannel `json:"channel"`
-	// The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one,
-	// and a save one over the part limit, its links counted as short links while `linkTracking` is on.
-	Text OptString `json:"text"`
-	// Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose
-	// clicks record `message.clicked` (ADR 0083). On when omitted.
-	LinkTracking OptBool `json:"linkTracking"`
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsBroadcastContentInput) GetChannel() SmsBroadcastContentInputChannel {
-	return s.Channel
-}
-
-// GetText returns the value of Text.
-func (s *SmsBroadcastContentInput) GetText() OptString {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SmsBroadcastContentInput) GetLinkTracking() OptBool {
-	return s.LinkTracking
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsBroadcastContentInput) SetChannel(val SmsBroadcastContentInputChannel) {
-	s.Channel = val
-}
-
-// SetText sets the value of Text.
-func (s *SmsBroadcastContentInput) SetText(val OptString) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SmsBroadcastContentInput) SetLinkTracking(val OptBool) {
-	s.LinkTracking = val
-}
-
-// The Channel the content is for: the Broadcast's own, which an update cannot change.
-type SmsBroadcastContentInputChannel string
-
-const (
-	SmsBroadcastContentInputChannelSMS SmsBroadcastContentInputChannel = "sms"
-)
-
-// AllValues returns all SmsBroadcastContentInputChannel values.
-func (SmsBroadcastContentInputChannel) AllValues() []SmsBroadcastContentInputChannel {
-	return []SmsBroadcastContentInputChannel{
-		SmsBroadcastContentInputChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsBroadcastContentInputChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsBroadcastContentInputChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsBroadcastContentInputChannel) UnmarshalText(data []byte) error {
-	switch SmsBroadcastContentInputChannel(data) {
-	case SmsBroadcastContentInputChannelSMS:
-		*s = SmsBroadcastContentInputChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The SMS Confirmation of a contact's phone: when and how the number consented, with the evidence it
-// carries.
-// Ref: #/components/schemas/SmsConfirmation
-type SmsConfirmation struct {
-	// How the consent was obtained.
-	Provenance ConfirmationProvenance `json:"provenance"`
-	// The consent wording the person was shown; null when the confirmation carries no evidence.
-	Wording NilString `json:"wording"`
-	// Where the consent was collected; null when the confirmation carries no evidence.
-	Source NilString `json:"source"`
-	// The brand the person agreed to hear from; null when the confirmation carries no evidence.
-	Brand NilString `json:"brand"`
-	// When the consent was recorded.
-	ConfirmedAt Timestamp `json:"confirmedAt"`
-}
-
-// GetProvenance returns the value of Provenance.
-func (s *SmsConfirmation) GetProvenance() ConfirmationProvenance {
-	return s.Provenance
-}
-
-// GetWording returns the value of Wording.
-func (s *SmsConfirmation) GetWording() NilString {
-	return s.Wording
-}
-
-// GetSource returns the value of Source.
-func (s *SmsConfirmation) GetSource() NilString {
-	return s.Source
-}
-
-// GetBrand returns the value of Brand.
-func (s *SmsConfirmation) GetBrand() NilString {
-	return s.Brand
-}
-
-// GetConfirmedAt returns the value of ConfirmedAt.
-func (s *SmsConfirmation) GetConfirmedAt() Timestamp {
-	return s.ConfirmedAt
-}
-
-// SetProvenance sets the value of Provenance.
-func (s *SmsConfirmation) SetProvenance(val ConfirmationProvenance) {
-	s.Provenance = val
-}
-
-// SetWording sets the value of Wording.
-func (s *SmsConfirmation) SetWording(val NilString) {
-	s.Wording = val
-}
-
-// SetSource sets the value of Source.
-func (s *SmsConfirmation) SetSource(val NilString) {
-	s.Source = val
-}
-
-// SetBrand sets the value of Brand.
-func (s *SmsConfirmation) SetBrand(val NilString) {
-	s.Brand = val
-}
-
-// SetConfirmedAt sets the value of ConfirmedAt.
-func (s *SmsConfirmation) SetConfirmedAt(val Timestamp) {
-	s.ConfirmedAt = val
-}
-
-// Ref: #/components/schemas/SmsConfirmationEventProperties
-type SmsConfirmationEventProperties struct {
-	Provenance OptConfirmationProvenance `json:"provenance"`
-	Wording    OptString                 `json:"wording"`
-	Source     OptString                 `json:"source"`
-	Brand      OptString                 `json:"brand"`
-	// Whether the START that established consent also lifted an SMS opt-out.
-	LiftedRefusal OptBool `json:"liftedRefusal"`
-}
-
-// GetProvenance returns the value of Provenance.
-func (s *SmsConfirmationEventProperties) GetProvenance() OptConfirmationProvenance {
-	return s.Provenance
-}
-
-// GetWording returns the value of Wording.
-func (s *SmsConfirmationEventProperties) GetWording() OptString {
-	return s.Wording
-}
-
-// GetSource returns the value of Source.
-func (s *SmsConfirmationEventProperties) GetSource() OptString {
-	return s.Source
-}
-
-// GetBrand returns the value of Brand.
-func (s *SmsConfirmationEventProperties) GetBrand() OptString {
-	return s.Brand
-}
-
-// GetLiftedRefusal returns the value of LiftedRefusal.
-func (s *SmsConfirmationEventProperties) GetLiftedRefusal() OptBool {
-	return s.LiftedRefusal
-}
-
-// SetProvenance sets the value of Provenance.
-func (s *SmsConfirmationEventProperties) SetProvenance(val OptConfirmationProvenance) {
-	s.Provenance = val
-}
-
-// SetWording sets the value of Wording.
-func (s *SmsConfirmationEventProperties) SetWording(val OptString) {
-	s.Wording = val
-}
-
-// SetSource sets the value of Source.
-func (s *SmsConfirmationEventProperties) SetSource(val OptString) {
-	s.Source = val
-}
-
-// SetBrand sets the value of Brand.
-func (s *SmsConfirmationEventProperties) SetBrand(val OptString) {
-	s.Brand = val
-}
-
-// SetLiftedRefusal sets the value of LiftedRefusal.
-func (s *SmsConfirmationEventProperties) SetLiftedRefusal(val OptBool) {
-	s.LiftedRefusal = val
-}
-
-// The public details of a System event. The containing history row supplies identity and time.
-// Ref: #/components/schemas/SmsConfirmedHistoryEvent
-type SmsConfirmedHistoryEvent struct {
-	Action     SmsConfirmedHistoryEventAction    `json:"action"`
-	Channel    SmsConfirmedHistoryEventChannel   `json:"channel"`
-	Properties NilSmsConfirmationEventProperties `json:"properties"`
-	// True when Erasure has removed the identity and personal properties.
-	Redacted OptBool `json:"redacted"`
-}
-
-// GetAction returns the value of Action.
-func (s *SmsConfirmedHistoryEvent) GetAction() SmsConfirmedHistoryEventAction {
-	return s.Action
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsConfirmedHistoryEvent) GetChannel() SmsConfirmedHistoryEventChannel {
-	return s.Channel
-}
-
-// GetProperties returns the value of Properties.
-func (s *SmsConfirmedHistoryEvent) GetProperties() NilSmsConfirmationEventProperties {
-	return s.Properties
-}
-
-// GetRedacted returns the value of Redacted.
-func (s *SmsConfirmedHistoryEvent) GetRedacted() OptBool {
-	return s.Redacted
-}
-
-// SetAction sets the value of Action.
-func (s *SmsConfirmedHistoryEvent) SetAction(val SmsConfirmedHistoryEventAction) {
-	s.Action = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsConfirmedHistoryEvent) SetChannel(val SmsConfirmedHistoryEventChannel) {
-	s.Channel = val
-}
-
-// SetProperties sets the value of Properties.
-func (s *SmsConfirmedHistoryEvent) SetProperties(val NilSmsConfirmationEventProperties) {
-	s.Properties = val
-}
-
-// SetRedacted sets the value of Redacted.
-func (s *SmsConfirmedHistoryEvent) SetRedacted(val OptBool) {
-	s.Redacted = val
-}
-
-type SmsConfirmedHistoryEventAction string
-
-const (
-	SmsConfirmedHistoryEventActionSMSConfirmed SmsConfirmedHistoryEventAction = "sms.confirmed"
-)
-
-// AllValues returns all SmsConfirmedHistoryEventAction values.
-func (SmsConfirmedHistoryEventAction) AllValues() []SmsConfirmedHistoryEventAction {
-	return []SmsConfirmedHistoryEventAction{
-		SmsConfirmedHistoryEventActionSMSConfirmed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsConfirmedHistoryEventAction) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsConfirmedHistoryEventActionSMSConfirmed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsConfirmedHistoryEventAction) UnmarshalText(data []byte) error {
-	switch SmsConfirmedHistoryEventAction(data) {
-	case SmsConfirmedHistoryEventActionSMSConfirmed:
-		*s = SmsConfirmedHistoryEventActionSMSConfirmed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsConfirmedHistoryEventChannel string
-
-const (
-	SmsConfirmedHistoryEventChannelSMS SmsConfirmedHistoryEventChannel = "sms"
-)
-
-// AllValues returns all SmsConfirmedHistoryEventChannel values.
-func (SmsConfirmedHistoryEventChannel) AllValues() []SmsConfirmedHistoryEventChannel {
-	return []SmsConfirmedHistoryEventChannel{
-		SmsConfirmedHistoryEventChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsConfirmedHistoryEventChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsConfirmedHistoryEventChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsConfirmedHistoryEventChannel) UnmarshalText(data []byte) error {
-	switch SmsConfirmedHistoryEventChannel(data) {
-	case SmsConfirmedHistoryEventChannelSMS:
-		*s = SmsConfirmedHistoryEventChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Whether a contact's phone may be texted (ADR 0077): its SMS Confirmation and its SMS opt-out, both
-// keyed by the number.
-// Ref: #/components/schemas/SmsConsent
-type SmsConsent struct {
-	// The contact's phone in E.164; null when it has none, and then nothing else is.
-	Phone NilString `json:"phone"`
-	// The phone's SMS Confirmation; null when the number never consented, and a text does not go to it.
-	Confirmation NilSmsConfirmation `json:"confirmation"`
-	// The phone's opt-out of every SMS of the Workspace; null while it has none.
-	OptOut NilSmsOptOut `json:"optOut"`
-}
-
-// GetPhone returns the value of Phone.
-func (s *SmsConsent) GetPhone() NilString {
-	return s.Phone
-}
-
-// GetConfirmation returns the value of Confirmation.
-func (s *SmsConsent) GetConfirmation() NilSmsConfirmation {
-	return s.Confirmation
-}
-
-// GetOptOut returns the value of OptOut.
-func (s *SmsConsent) GetOptOut() NilSmsOptOut {
-	return s.OptOut
-}
-
-// SetPhone sets the value of Phone.
-func (s *SmsConsent) SetPhone(val NilString) {
-	s.Phone = val
-}
-
-// SetConfirmation sets the value of Confirmation.
-func (s *SmsConsent) SetConfirmation(val NilSmsConfirmation) {
-	s.Confirmation = val
-}
-
-// SetOptOut sets the value of OptOut.
-func (s *SmsConsent) SetOptOut(val NilSmsOptOut) {
-	s.OptOut = val
-}
-
-// The public details of a System event. The containing history row supplies identity and time.
-// Ref: #/components/schemas/SmsEngagementTrackingDeniedHistoryEvent
-type SmsEngagementTrackingDeniedHistoryEvent struct {
-	Action     SmsEngagementTrackingDeniedHistoryEventAction  `json:"action"`
-	Channel    SmsEngagementTrackingDeniedHistoryEventChannel `json:"channel"`
-	Properties NilTrackingDecisionEventProperties             `json:"properties"`
-	// True when Erasure has removed the identity and personal properties.
-	Redacted OptBool `json:"redacted"`
-}
-
-// GetAction returns the value of Action.
-func (s *SmsEngagementTrackingDeniedHistoryEvent) GetAction() SmsEngagementTrackingDeniedHistoryEventAction {
-	return s.Action
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsEngagementTrackingDeniedHistoryEvent) GetChannel() SmsEngagementTrackingDeniedHistoryEventChannel {
-	return s.Channel
-}
-
-// GetProperties returns the value of Properties.
-func (s *SmsEngagementTrackingDeniedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
-	return s.Properties
-}
-
-// GetRedacted returns the value of Redacted.
-func (s *SmsEngagementTrackingDeniedHistoryEvent) GetRedacted() OptBool {
-	return s.Redacted
-}
-
-// SetAction sets the value of Action.
-func (s *SmsEngagementTrackingDeniedHistoryEvent) SetAction(val SmsEngagementTrackingDeniedHistoryEventAction) {
-	s.Action = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsEngagementTrackingDeniedHistoryEvent) SetChannel(val SmsEngagementTrackingDeniedHistoryEventChannel) {
-	s.Channel = val
-}
-
-// SetProperties sets the value of Properties.
-func (s *SmsEngagementTrackingDeniedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
-	s.Properties = val
-}
-
-// SetRedacted sets the value of Redacted.
-func (s *SmsEngagementTrackingDeniedHistoryEvent) SetRedacted(val OptBool) {
-	s.Redacted = val
-}
-
-type SmsEngagementTrackingDeniedHistoryEventAction string
-
-const (
-	SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied SmsEngagementTrackingDeniedHistoryEventAction = "sms.engagement_tracking_denied"
-)
-
-// AllValues returns all SmsEngagementTrackingDeniedHistoryEventAction values.
-func (SmsEngagementTrackingDeniedHistoryEventAction) AllValues() []SmsEngagementTrackingDeniedHistoryEventAction {
-	return []SmsEngagementTrackingDeniedHistoryEventAction{
-		SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsEngagementTrackingDeniedHistoryEventAction) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsEngagementTrackingDeniedHistoryEventAction) UnmarshalText(data []byte) error {
-	switch SmsEngagementTrackingDeniedHistoryEventAction(data) {
-	case SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied:
-		*s = SmsEngagementTrackingDeniedHistoryEventActionSMSEngagementTrackingDenied
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsEngagementTrackingDeniedHistoryEventChannel string
-
-const (
-	SmsEngagementTrackingDeniedHistoryEventChannelSMS SmsEngagementTrackingDeniedHistoryEventChannel = "sms"
-)
-
-// AllValues returns all SmsEngagementTrackingDeniedHistoryEventChannel values.
-func (SmsEngagementTrackingDeniedHistoryEventChannel) AllValues() []SmsEngagementTrackingDeniedHistoryEventChannel {
-	return []SmsEngagementTrackingDeniedHistoryEventChannel{
-		SmsEngagementTrackingDeniedHistoryEventChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsEngagementTrackingDeniedHistoryEventChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsEngagementTrackingDeniedHistoryEventChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsEngagementTrackingDeniedHistoryEventChannel) UnmarshalText(data []byte) error {
-	switch SmsEngagementTrackingDeniedHistoryEventChannel(data) {
-	case SmsEngagementTrackingDeniedHistoryEventChannelSMS:
-		*s = SmsEngagementTrackingDeniedHistoryEventChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The public details of a System event. The containing history row supplies identity and time.
-// Ref: #/components/schemas/SmsEngagementTrackingGrantedHistoryEvent
-type SmsEngagementTrackingGrantedHistoryEvent struct {
-	Action     SmsEngagementTrackingGrantedHistoryEventAction  `json:"action"`
-	Channel    SmsEngagementTrackingGrantedHistoryEventChannel `json:"channel"`
-	Properties NilTrackingDecisionEventProperties              `json:"properties"`
-	// True when Erasure has removed the identity and personal properties.
-	Redacted OptBool `json:"redacted"`
-}
-
-// GetAction returns the value of Action.
-func (s *SmsEngagementTrackingGrantedHistoryEvent) GetAction() SmsEngagementTrackingGrantedHistoryEventAction {
-	return s.Action
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsEngagementTrackingGrantedHistoryEvent) GetChannel() SmsEngagementTrackingGrantedHistoryEventChannel {
-	return s.Channel
-}
-
-// GetProperties returns the value of Properties.
-func (s *SmsEngagementTrackingGrantedHistoryEvent) GetProperties() NilTrackingDecisionEventProperties {
-	return s.Properties
-}
-
-// GetRedacted returns the value of Redacted.
-func (s *SmsEngagementTrackingGrantedHistoryEvent) GetRedacted() OptBool {
-	return s.Redacted
-}
-
-// SetAction sets the value of Action.
-func (s *SmsEngagementTrackingGrantedHistoryEvent) SetAction(val SmsEngagementTrackingGrantedHistoryEventAction) {
-	s.Action = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsEngagementTrackingGrantedHistoryEvent) SetChannel(val SmsEngagementTrackingGrantedHistoryEventChannel) {
-	s.Channel = val
-}
-
-// SetProperties sets the value of Properties.
-func (s *SmsEngagementTrackingGrantedHistoryEvent) SetProperties(val NilTrackingDecisionEventProperties) {
-	s.Properties = val
-}
-
-// SetRedacted sets the value of Redacted.
-func (s *SmsEngagementTrackingGrantedHistoryEvent) SetRedacted(val OptBool) {
-	s.Redacted = val
-}
-
-type SmsEngagementTrackingGrantedHistoryEventAction string
-
-const (
-	SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted SmsEngagementTrackingGrantedHistoryEventAction = "sms.engagement_tracking_granted"
-)
-
-// AllValues returns all SmsEngagementTrackingGrantedHistoryEventAction values.
-func (SmsEngagementTrackingGrantedHistoryEventAction) AllValues() []SmsEngagementTrackingGrantedHistoryEventAction {
-	return []SmsEngagementTrackingGrantedHistoryEventAction{
-		SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsEngagementTrackingGrantedHistoryEventAction) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsEngagementTrackingGrantedHistoryEventAction) UnmarshalText(data []byte) error {
-	switch SmsEngagementTrackingGrantedHistoryEventAction(data) {
-	case SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted:
-		*s = SmsEngagementTrackingGrantedHistoryEventActionSMSEngagementTrackingGranted
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsEngagementTrackingGrantedHistoryEventChannel string
-
-const (
-	SmsEngagementTrackingGrantedHistoryEventChannelSMS SmsEngagementTrackingGrantedHistoryEventChannel = "sms"
-)
-
-// AllValues returns all SmsEngagementTrackingGrantedHistoryEventChannel values.
-func (SmsEngagementTrackingGrantedHistoryEventChannel) AllValues() []SmsEngagementTrackingGrantedHistoryEventChannel {
-	return []SmsEngagementTrackingGrantedHistoryEventChannel{
-		SmsEngagementTrackingGrantedHistoryEventChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsEngagementTrackingGrantedHistoryEventChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsEngagementTrackingGrantedHistoryEventChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(data []byte) error {
-	switch SmsEngagementTrackingGrantedHistoryEventChannel(data) {
-	case SmsEngagementTrackingGrantedHistoryEventChannelSMS:
-		*s = SmsEngagementTrackingGrantedHistoryEventChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The opt-out of a contact's phone from every SMS of the Workspace: when, and how the person stopped.
-// Ref: #/components/schemas/SmsOptOut
-type SmsOptOut struct {
-	// How the person stopped: a STOP texted to the Workspace (keyword), a text's unsubscribe link (link),
-	// a send Twilio refused because the number had texted STOP to the sender there (refused_send),
-	// recorded by hand (manual), brought by an import (imported), or carried over when the Contact's phone
-	// changed (address_change).
-	Via OptOutVia `json:"via"`
-	// When the phone opted out.
-	OptedOutAt Timestamp `json:"optedOutAt"`
-}
-
-// GetVia returns the value of Via.
-func (s *SmsOptOut) GetVia() OptOutVia {
-	return s.Via
-}
-
-// GetOptedOutAt returns the value of OptedOutAt.
-func (s *SmsOptOut) GetOptedOutAt() Timestamp {
-	return s.OptedOutAt
-}
-
-// SetVia sets the value of Via.
-func (s *SmsOptOut) SetVia(val OptOutVia) {
-	s.Via = val
-}
-
-// SetOptedOutAt sets the value of OptedOutAt.
-func (s *SmsOptOut) SetOptedOutAt(val Timestamp) {
-	s.OptedOutAt = val
-}
-
-// Ref: #/components/schemas/SmsOptOutEventProperties
-type SmsOptOutEventProperties struct {
-	BroadcastId  OptInt64 `json:"broadcastId"`
-	AutomationId OptInt64 `json:"automationId"`
-	Via          string   `json:"via"`
-}
-
-// GetBroadcastId returns the value of BroadcastId.
-func (s *SmsOptOutEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
-}
-
-// GetAutomationId returns the value of AutomationId.
-func (s *SmsOptOutEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
-}
-
-// GetVia returns the value of Via.
-func (s *SmsOptOutEventProperties) GetVia() string {
-	return s.Via
-}
-
-// SetBroadcastId sets the value of BroadcastId.
-func (s *SmsOptOutEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
-}
-
-// SetAutomationId sets the value of AutomationId.
-func (s *SmsOptOutEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
-}
-
-// SetVia sets the value of Via.
-func (s *SmsOptOutEventProperties) SetVia(val string) {
-	s.Via = val
-}
-
-// The public details of a System event. The containing history row supplies identity and time.
-// Ref: #/components/schemas/SmsReceivedHistoryEvent
-type SmsReceivedHistoryEvent struct {
-	Action     SmsReceivedHistoryEventAction  `json:"action"`
-	Channel    SmsReceivedHistoryEventChannel `json:"channel"`
-	Properties NilInboundEventProperties      `json:"properties"`
-	// True when Erasure has removed the identity and personal properties.
-	Redacted OptBool `json:"redacted"`
-}
-
-// GetAction returns the value of Action.
-func (s *SmsReceivedHistoryEvent) GetAction() SmsReceivedHistoryEventAction {
-	return s.Action
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsReceivedHistoryEvent) GetChannel() SmsReceivedHistoryEventChannel {
-	return s.Channel
-}
-
-// GetProperties returns the value of Properties.
-func (s *SmsReceivedHistoryEvent) GetProperties() NilInboundEventProperties {
-	return s.Properties
-}
-
-// GetRedacted returns the value of Redacted.
-func (s *SmsReceivedHistoryEvent) GetRedacted() OptBool {
-	return s.Redacted
-}
-
-// SetAction sets the value of Action.
-func (s *SmsReceivedHistoryEvent) SetAction(val SmsReceivedHistoryEventAction) {
-	s.Action = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsReceivedHistoryEvent) SetChannel(val SmsReceivedHistoryEventChannel) {
-	s.Channel = val
-}
-
-// SetProperties sets the value of Properties.
-func (s *SmsReceivedHistoryEvent) SetProperties(val NilInboundEventProperties) {
-	s.Properties = val
-}
-
-// SetRedacted sets the value of Redacted.
-func (s *SmsReceivedHistoryEvent) SetRedacted(val OptBool) {
-	s.Redacted = val
-}
-
-type SmsReceivedHistoryEventAction string
-
-const (
-	SmsReceivedHistoryEventActionSMSReceived SmsReceivedHistoryEventAction = "sms.received"
-)
-
-// AllValues returns all SmsReceivedHistoryEventAction values.
-func (SmsReceivedHistoryEventAction) AllValues() []SmsReceivedHistoryEventAction {
-	return []SmsReceivedHistoryEventAction{
-		SmsReceivedHistoryEventActionSMSReceived,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsReceivedHistoryEventAction) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsReceivedHistoryEventActionSMSReceived:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsReceivedHistoryEventAction) UnmarshalText(data []byte) error {
-	switch SmsReceivedHistoryEventAction(data) {
-	case SmsReceivedHistoryEventActionSMSReceived:
-		*s = SmsReceivedHistoryEventActionSMSReceived
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsReceivedHistoryEventChannel string
-
-const (
-	SmsReceivedHistoryEventChannelSMS SmsReceivedHistoryEventChannel = "sms"
-)
-
-// AllValues returns all SmsReceivedHistoryEventChannel values.
-func (SmsReceivedHistoryEventChannel) AllValues() []SmsReceivedHistoryEventChannel {
-	return []SmsReceivedHistoryEventChannel{
-		SmsReceivedHistoryEventChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsReceivedHistoryEventChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsReceivedHistoryEventChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsReceivedHistoryEventChannel) UnmarshalText(data []byte) error {
-	switch SmsReceivedHistoryEventChannel(data) {
-	case SmsReceivedHistoryEventChannelSMS:
-		*s = SmsReceivedHistoryEventChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// A Step that sends an SMS through the Integration it names.
-// Ref: #/components/schemas/SmsStep
-type SmsStep struct {
-	// The Step's id.
-	ID   StepId      `json:"id"`
-	Type SmsStepType `json:"type"`
-	// The text: plain text with Liquid merge tags (the Contact's fields, `event.action` and
-	// `event.properties`, `unsubscribe_url`), whose values are written as they are. It is sent to the
-	// Contact's phone with nothing appended.
-	Text string `json:"text"`
-	// Whether the links of the text go out as short tracked links, whose clicks record `message.clicked`
-	// (ADR 0083).
-	LinkTracking bool `json:"linkTracking"`
-	// The Integration the Step sends through, of the SMS Channel; null is the Channel's default.
-	IntegrationId NilEntityId `json:"integrationId"`
-}
-
-// GetID returns the value of ID.
-func (s *SmsStep) GetID() StepId {
-	return s.ID
-}
-
-// GetType returns the value of Type.
-func (s *SmsStep) GetType() SmsStepType {
-	return s.Type
-}
-
-// GetText returns the value of Text.
-func (s *SmsStep) GetText() string {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SmsStep) GetLinkTracking() bool {
-	return s.LinkTracking
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SmsStep) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
-}
-
-// SetID sets the value of ID.
-func (s *SmsStep) SetID(val StepId) {
-	s.ID = val
-}
-
-// SetType sets the value of Type.
-func (s *SmsStep) SetType(val SmsStepType) {
-	s.Type = val
-}
-
-// SetText sets the value of Text.
-func (s *SmsStep) SetText(val string) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SmsStep) SetLinkTracking(val bool) {
-	s.LinkTracking = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SmsStep) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
-}
-
-// A Step that sends an SMS, as a request writes it.
-// Ref: #/components/schemas/SmsStepInput
-type SmsStepInput struct {
-	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId        `json:"id"`
-	Type SmsStepInputType `json:"type"`
-	// The text, as on a stored SMS Step: each http(s) link a short tracked link on the Tracking domain
-	// unless `linkTracking` is false; the save refuses a text over the part limit, its links counted as
-	// short links.
-	Text string `json:"text"`
-	// Whether the links of the text go out as short tracked links (ADR 0083). On when omitted.
-	LinkTracking OptBool `json:"linkTracking"`
-	// The Integration the Step sends through, of the SMS Channel; null or omitted is the Channel's default.
-	IntegrationId OptNilEntityId `json:"integrationId"`
-}
-
-// GetID returns the value of ID.
-func (s *SmsStepInput) GetID() OptStepId {
-	return s.ID
-}
-
-// GetType returns the value of Type.
-func (s *SmsStepInput) GetType() SmsStepInputType {
-	return s.Type
-}
-
-// GetText returns the value of Text.
-func (s *SmsStepInput) GetText() string {
-	return s.Text
-}
-
-// GetLinkTracking returns the value of LinkTracking.
-func (s *SmsStepInput) GetLinkTracking() OptBool {
-	return s.LinkTracking
-}
-
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SmsStepInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
-}
-
-// SetID sets the value of ID.
-func (s *SmsStepInput) SetID(val OptStepId) {
-	s.ID = val
-}
-
-// SetType sets the value of Type.
-func (s *SmsStepInput) SetType(val SmsStepInputType) {
-	s.Type = val
-}
-
-// SetText sets the value of Text.
-func (s *SmsStepInput) SetText(val string) {
-	s.Text = val
-}
-
-// SetLinkTracking sets the value of LinkTracking.
-func (s *SmsStepInput) SetLinkTracking(val OptBool) {
-	s.LinkTracking = val
-}
-
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SmsStepInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
-}
-
-type SmsStepInputType string
-
-const (
-	SmsStepInputTypeSMS SmsStepInputType = "sms"
-)
-
-// AllValues returns all SmsStepInputType values.
-func (SmsStepInputType) AllValues() []SmsStepInputType {
-	return []SmsStepInputType{
-		SmsStepInputTypeSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsStepInputType) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsStepInputTypeSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsStepInputType) UnmarshalText(data []byte) error {
-	switch SmsStepInputType(data) {
-	case SmsStepInputTypeSMS:
-		*s = SmsStepInputTypeSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsStepType string
-
-const (
-	SmsStepTypeSMS SmsStepType = "sms"
-)
-
-// AllValues returns all SmsStepType values.
-func (SmsStepType) AllValues() []SmsStepType {
-	return []SmsStepType{
-		SmsStepTypeSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsStepType) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsStepTypeSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsStepType) UnmarshalText(data []byte) error {
-	switch SmsStepType(data) {
-	case SmsStepTypeSMS:
-		*s = SmsStepTypeSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The public details of a System event. The containing history row supplies identity and time.
-// Ref: #/components/schemas/SmsUnsubscribedHistoryEvent
-type SmsUnsubscribedHistoryEvent struct {
-	Action     SmsUnsubscribedHistoryEventAction  `json:"action"`
-	Channel    SmsUnsubscribedHistoryEventChannel `json:"channel"`
-	Properties NilSmsOptOutEventProperties        `json:"properties"`
-	// True when Erasure has removed the identity and personal properties.
-	Redacted OptBool `json:"redacted"`
-}
-
-// GetAction returns the value of Action.
-func (s *SmsUnsubscribedHistoryEvent) GetAction() SmsUnsubscribedHistoryEventAction {
-	return s.Action
-}
-
-// GetChannel returns the value of Channel.
-func (s *SmsUnsubscribedHistoryEvent) GetChannel() SmsUnsubscribedHistoryEventChannel {
-	return s.Channel
-}
-
-// GetProperties returns the value of Properties.
-func (s *SmsUnsubscribedHistoryEvent) GetProperties() NilSmsOptOutEventProperties {
-	return s.Properties
-}
-
-// GetRedacted returns the value of Redacted.
-func (s *SmsUnsubscribedHistoryEvent) GetRedacted() OptBool {
-	return s.Redacted
-}
-
-// SetAction sets the value of Action.
-func (s *SmsUnsubscribedHistoryEvent) SetAction(val SmsUnsubscribedHistoryEventAction) {
-	s.Action = val
-}
-
-// SetChannel sets the value of Channel.
-func (s *SmsUnsubscribedHistoryEvent) SetChannel(val SmsUnsubscribedHistoryEventChannel) {
-	s.Channel = val
-}
-
-// SetProperties sets the value of Properties.
-func (s *SmsUnsubscribedHistoryEvent) SetProperties(val NilSmsOptOutEventProperties) {
-	s.Properties = val
-}
-
-// SetRedacted sets the value of Redacted.
-func (s *SmsUnsubscribedHistoryEvent) SetRedacted(val OptBool) {
-	s.Redacted = val
-}
-
-type SmsUnsubscribedHistoryEventAction string
-
-const (
-	SmsUnsubscribedHistoryEventActionSMSUnsubscribed SmsUnsubscribedHistoryEventAction = "sms.unsubscribed"
-)
-
-// AllValues returns all SmsUnsubscribedHistoryEventAction values.
-func (SmsUnsubscribedHistoryEventAction) AllValues() []SmsUnsubscribedHistoryEventAction {
-	return []SmsUnsubscribedHistoryEventAction{
-		SmsUnsubscribedHistoryEventActionSMSUnsubscribed,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsUnsubscribedHistoryEventAction) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsUnsubscribedHistoryEventActionSMSUnsubscribed:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsUnsubscribedHistoryEventAction) UnmarshalText(data []byte) error {
-	switch SmsUnsubscribedHistoryEventAction(data) {
-	case SmsUnsubscribedHistoryEventActionSMSUnsubscribed:
-		*s = SmsUnsubscribedHistoryEventActionSMSUnsubscribed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-type SmsUnsubscribedHistoryEventChannel string
-
-const (
-	SmsUnsubscribedHistoryEventChannelSMS SmsUnsubscribedHistoryEventChannel = "sms"
-)
-
-// AllValues returns all SmsUnsubscribedHistoryEventChannel values.
-func (SmsUnsubscribedHistoryEventChannel) AllValues() []SmsUnsubscribedHistoryEventChannel {
-	return []SmsUnsubscribedHistoryEventChannel{
-		SmsUnsubscribedHistoryEventChannelSMS,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s SmsUnsubscribedHistoryEventChannel) MarshalText() ([]byte, error) {
-	switch s {
-	case SmsUnsubscribedHistoryEventChannelSMS:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *SmsUnsubscribedHistoryEventChannel) UnmarshalText(data []byte) error {
-	switch SmsUnsubscribedHistoryEventChannel(data) {
-	case SmsUnsubscribedHistoryEventChannelSMS:
-		*s = SmsUnsubscribedHistoryEventChannelSMS
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // A Workspace the User is the only Owner of, which blocks User deletion.
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() EntityId {
+func (s *SoleOwnedWorkspace) GetID() EntityID {
 	return s.ID
 }
 
@@ -98298,7 +98298,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val EntityId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -98355,7 +98355,7 @@ func (s *SortDirection) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/SplitPath
 type SplitPath struct {
 	// The path's id.
-	ID StepId `json:"id"`
+	ID StepID `json:"id"`
 	// The path's share of the Contacts that reach the Split, a whole percentage.
 	Weight int32 `json:"weight"`
 	// The path's Steps, in order; none is a holdout, sent nothing, that goes on to the Step after the
@@ -98364,7 +98364,7 @@ type SplitPath struct {
 }
 
 // GetID returns the value of ID.
-func (s *SplitPath) GetID() StepId {
+func (s *SplitPath) GetID() StepID {
 	return s.ID
 }
 
@@ -98379,7 +98379,7 @@ func (s *SplitPath) GetSteps() []SplitPathStep {
 }
 
 // SetID sets the value of ID.
-func (s *SplitPath) SetID(val StepId) {
+func (s *SplitPath) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -98397,7 +98397,7 @@ func (s *SplitPath) SetSteps(val []SplitPathStep) {
 // Ref: #/components/schemas/SplitPathInput
 type SplitPathInput struct {
 	// The path's id; omitted, the path is given one.
-	ID OptStepId `json:"id"`
+	ID OptStepID `json:"id"`
 	// The path's share of the Contacts that reach the Split, a whole percentage. The weights of a Split's
 	// paths sum to 100, or the save is refused, naming the Split.
 	Weight int32 `json:"weight"`
@@ -98407,7 +98407,7 @@ type SplitPathInput struct {
 }
 
 // GetID returns the value of ID.
-func (s *SplitPathInput) GetID() OptStepId {
+func (s *SplitPathInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -98422,7 +98422,7 @@ func (s *SplitPathInput) GetSteps() []SplitPathStepInput {
 }
 
 // SetID sets the value of ID.
-func (s *SplitPathInput) SetID(val OptStepId) {
+func (s *SplitPathInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -98474,12 +98474,12 @@ type SplitPathStepInputSum struct {
 	Type                  SplitPathStepInputSumType
 	EmailStepInput        EmailStepInput
 	TelegramStepInput     TelegramStepInput
-	SmsStepInput          SmsStepInput
+	SMSStepInput          SMSStepInput
 	WaitStepInput         WaitStepInput
 	WaitUntilStepInput    WaitUntilStepInput
 	ApplyTagStepInput     ApplyTagStepInput
 	RemoveTagStepInput    RemoveTagStepInput
-	HttpStepInput         HttpStepInput
+	HTTPStepInput         HTTPStepInput
 	EndStepInput          EndStepInput
 	BranchStepInput       BranchStepInput
 	SplitStepInput        SplitStepInput
@@ -98497,12 +98497,12 @@ type SplitPathStepInputSumType string
 const (
 	EmailStepInputSplitPathStepInputSum        SplitPathStepInputSumType = "email"
 	TelegramStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "telegram"
-	SmsStepInputSplitPathStepInputSum          SplitPathStepInputSumType = "sms"
+	SMSStepInputSplitPathStepInputSum          SplitPathStepInputSumType = "sms"
 	WaitStepInputSplitPathStepInputSum         SplitPathStepInputSumType = "wait"
 	WaitUntilStepInputSplitPathStepInputSum    SplitPathStepInputSumType = "wait_until"
 	ApplyTagStepInputSplitPathStepInputSum     SplitPathStepInputSumType = "apply_tag"
 	RemoveTagStepInputSplitPathStepInputSum    SplitPathStepInputSumType = "remove_tag"
-	HttpStepInputSplitPathStepInputSum         SplitPathStepInputSumType = "http"
+	HTTPStepInputSplitPathStepInputSum         SplitPathStepInputSumType = "http"
 	EndStepInputSplitPathStepInputSum          SplitPathStepInputSumType = "end"
 	BranchStepInputSplitPathStepInputSum       SplitPathStepInputSumType = "branch"
 	SplitStepInputSplitPathStepInputSum        SplitPathStepInputSumType = "split"
@@ -98523,9 +98523,9 @@ func (s SplitPathStepInputSum) IsTelegramStepInput() bool {
 	return s.Type == TelegramStepInputSplitPathStepInputSum
 }
 
-// IsSmsStepInput reports whether SplitPathStepInputSum is SmsStepInput.
-func (s SplitPathStepInputSum) IsSmsStepInput() bool {
-	return s.Type == SmsStepInputSplitPathStepInputSum
+// IsSMSStepInput reports whether SplitPathStepInputSum is SMSStepInput.
+func (s SplitPathStepInputSum) IsSMSStepInput() bool {
+	return s.Type == SMSStepInputSplitPathStepInputSum
 }
 
 // IsWaitStepInput reports whether SplitPathStepInputSum is WaitStepInput.
@@ -98548,9 +98548,9 @@ func (s SplitPathStepInputSum) IsRemoveTagStepInput() bool {
 	return s.Type == RemoveTagStepInputSplitPathStepInputSum
 }
 
-// IsHttpStepInput reports whether SplitPathStepInputSum is HttpStepInput.
-func (s SplitPathStepInputSum) IsHttpStepInput() bool {
-	return s.Type == HttpStepInputSplitPathStepInputSum
+// IsHTTPStepInput reports whether SplitPathStepInputSum is HTTPStepInput.
+func (s SplitPathStepInputSum) IsHTTPStepInput() bool {
+	return s.Type == HTTPStepInputSplitPathStepInputSum
 }
 
 // IsEndStepInput reports whether SplitPathStepInputSum is EndStepInput.
@@ -98635,24 +98635,24 @@ func NewTelegramStepInputSplitPathStepInputSum(v TelegramStepInput) SplitPathSte
 	return s
 }
 
-// SetSmsStepInput sets SplitPathStepInputSum to SmsStepInput.
-func (s *SplitPathStepInputSum) SetSmsStepInput(v SmsStepInput) {
-	s.Type = SmsStepInputSplitPathStepInputSum
-	s.SmsStepInput = v
+// SetSMSStepInput sets SplitPathStepInputSum to SMSStepInput.
+func (s *SplitPathStepInputSum) SetSMSStepInput(v SMSStepInput) {
+	s.Type = SMSStepInputSplitPathStepInputSum
+	s.SMSStepInput = v
 }
 
-// GetSmsStepInput returns SmsStepInput and true boolean if SplitPathStepInputSum is SmsStepInput.
-func (s SplitPathStepInputSum) GetSmsStepInput() (v SmsStepInput, ok bool) {
-	if !s.IsSmsStepInput() {
+// GetSMSStepInput returns SMSStepInput and true boolean if SplitPathStepInputSum is SMSStepInput.
+func (s SplitPathStepInputSum) GetSMSStepInput() (v SMSStepInput, ok bool) {
+	if !s.IsSMSStepInput() {
 		return v, false
 	}
-	return s.SmsStepInput, true
+	return s.SMSStepInput, true
 }
 
-// NewSmsStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from SmsStepInput.
-func NewSmsStepInputSplitPathStepInputSum(v SmsStepInput) SplitPathStepInputSum {
+// NewSMSStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from SMSStepInput.
+func NewSMSStepInputSplitPathStepInputSum(v SMSStepInput) SplitPathStepInputSum {
 	var s SplitPathStepInputSum
-	s.SetSmsStepInput(v)
+	s.SetSMSStepInput(v)
 	return s
 }
 
@@ -98740,24 +98740,24 @@ func NewRemoveTagStepInputSplitPathStepInputSum(v RemoveTagStepInput) SplitPathS
 	return s
 }
 
-// SetHttpStepInput sets SplitPathStepInputSum to HttpStepInput.
-func (s *SplitPathStepInputSum) SetHttpStepInput(v HttpStepInput) {
-	s.Type = HttpStepInputSplitPathStepInputSum
-	s.HttpStepInput = v
+// SetHTTPStepInput sets SplitPathStepInputSum to HTTPStepInput.
+func (s *SplitPathStepInputSum) SetHTTPStepInput(v HTTPStepInput) {
+	s.Type = HTTPStepInputSplitPathStepInputSum
+	s.HTTPStepInput = v
 }
 
-// GetHttpStepInput returns HttpStepInput and true boolean if SplitPathStepInputSum is HttpStepInput.
-func (s SplitPathStepInputSum) GetHttpStepInput() (v HttpStepInput, ok bool) {
-	if !s.IsHttpStepInput() {
+// GetHTTPStepInput returns HTTPStepInput and true boolean if SplitPathStepInputSum is HTTPStepInput.
+func (s SplitPathStepInputSum) GetHTTPStepInput() (v HTTPStepInput, ok bool) {
+	if !s.IsHTTPStepInput() {
 		return v, false
 	}
-	return s.HttpStepInput, true
+	return s.HTTPStepInput, true
 }
 
-// NewHttpStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from HttpStepInput.
-func NewHttpStepInputSplitPathStepInputSum(v HttpStepInput) SplitPathStepInputSum {
+// NewHTTPStepInputSplitPathStepInputSum returns new SplitPathStepInputSum from HTTPStepInput.
+func NewHTTPStepInputSplitPathStepInputSum(v HTTPStepInput) SplitPathStepInputSum {
 	var s SplitPathStepInputSum
-	s.SetHttpStepInput(v)
+	s.SetHTTPStepInput(v)
 	return s
 }
 
@@ -98935,12 +98935,12 @@ type SplitPathStepSum struct {
 	Type             SplitPathStepSumType
 	EmailStep        EmailStep
 	TelegramStep     TelegramStep
-	SmsStep          SmsStep
+	SMSStep          SMSStep
 	WaitStep         WaitStep
 	WaitUntilStep    WaitUntilStep
 	ApplyTagStep     ApplyTagStep
 	RemoveTagStep    RemoveTagStep
-	HttpStep         HttpStep
+	HTTPStep         HTTPStep
 	EndStep          EndStep
 	BranchStep       BranchStep
 	SplitStep        SplitStep
@@ -98958,12 +98958,12 @@ type SplitPathStepSumType string
 const (
 	EmailStepSplitPathStepSum        SplitPathStepSumType = "email"
 	TelegramStepSplitPathStepSum     SplitPathStepSumType = "telegram"
-	SmsStepSplitPathStepSum          SplitPathStepSumType = "sms"
+	SMSStepSplitPathStepSum          SplitPathStepSumType = "sms"
 	WaitStepSplitPathStepSum         SplitPathStepSumType = "wait"
 	WaitUntilStepSplitPathStepSum    SplitPathStepSumType = "wait_until"
 	ApplyTagStepSplitPathStepSum     SplitPathStepSumType = "apply_tag"
 	RemoveTagStepSplitPathStepSum    SplitPathStepSumType = "remove_tag"
-	HttpStepSplitPathStepSum         SplitPathStepSumType = "http"
+	HTTPStepSplitPathStepSum         SplitPathStepSumType = "http"
 	EndStepSplitPathStepSum          SplitPathStepSumType = "end"
 	BranchStepSplitPathStepSum       SplitPathStepSumType = "branch"
 	SplitStepSplitPathStepSum        SplitPathStepSumType = "split"
@@ -98980,8 +98980,8 @@ func (s SplitPathStepSum) IsEmailStep() bool { return s.Type == EmailStepSplitPa
 // IsTelegramStep reports whether SplitPathStepSum is TelegramStep.
 func (s SplitPathStepSum) IsTelegramStep() bool { return s.Type == TelegramStepSplitPathStepSum }
 
-// IsSmsStep reports whether SplitPathStepSum is SmsStep.
-func (s SplitPathStepSum) IsSmsStep() bool { return s.Type == SmsStepSplitPathStepSum }
+// IsSMSStep reports whether SplitPathStepSum is SMSStep.
+func (s SplitPathStepSum) IsSMSStep() bool { return s.Type == SMSStepSplitPathStepSum }
 
 // IsWaitStep reports whether SplitPathStepSum is WaitStep.
 func (s SplitPathStepSum) IsWaitStep() bool { return s.Type == WaitStepSplitPathStepSum }
@@ -98995,8 +98995,8 @@ func (s SplitPathStepSum) IsApplyTagStep() bool { return s.Type == ApplyTagStepS
 // IsRemoveTagStep reports whether SplitPathStepSum is RemoveTagStep.
 func (s SplitPathStepSum) IsRemoveTagStep() bool { return s.Type == RemoveTagStepSplitPathStepSum }
 
-// IsHttpStep reports whether SplitPathStepSum is HttpStep.
-func (s SplitPathStepSum) IsHttpStep() bool { return s.Type == HttpStepSplitPathStepSum }
+// IsHTTPStep reports whether SplitPathStepSum is HTTPStep.
+func (s SplitPathStepSum) IsHTTPStep() bool { return s.Type == HTTPStepSplitPathStepSum }
 
 // IsEndStep reports whether SplitPathStepSum is EndStep.
 func (s SplitPathStepSum) IsEndStep() bool { return s.Type == EndStepSplitPathStepSum }
@@ -99068,24 +99068,24 @@ func NewTelegramStepSplitPathStepSum(v TelegramStep) SplitPathStepSum {
 	return s
 }
 
-// SetSmsStep sets SplitPathStepSum to SmsStep.
-func (s *SplitPathStepSum) SetSmsStep(v SmsStep) {
-	s.Type = SmsStepSplitPathStepSum
-	s.SmsStep = v
+// SetSMSStep sets SplitPathStepSum to SMSStep.
+func (s *SplitPathStepSum) SetSMSStep(v SMSStep) {
+	s.Type = SMSStepSplitPathStepSum
+	s.SMSStep = v
 }
 
-// GetSmsStep returns SmsStep and true boolean if SplitPathStepSum is SmsStep.
-func (s SplitPathStepSum) GetSmsStep() (v SmsStep, ok bool) {
-	if !s.IsSmsStep() {
+// GetSMSStep returns SMSStep and true boolean if SplitPathStepSum is SMSStep.
+func (s SplitPathStepSum) GetSMSStep() (v SMSStep, ok bool) {
+	if !s.IsSMSStep() {
 		return v, false
 	}
-	return s.SmsStep, true
+	return s.SMSStep, true
 }
 
-// NewSmsStepSplitPathStepSum returns new SplitPathStepSum from SmsStep.
-func NewSmsStepSplitPathStepSum(v SmsStep) SplitPathStepSum {
+// NewSMSStepSplitPathStepSum returns new SplitPathStepSum from SMSStep.
+func NewSMSStepSplitPathStepSum(v SMSStep) SplitPathStepSum {
 	var s SplitPathStepSum
-	s.SetSmsStep(v)
+	s.SetSMSStep(v)
 	return s
 }
 
@@ -99173,24 +99173,24 @@ func NewRemoveTagStepSplitPathStepSum(v RemoveTagStep) SplitPathStepSum {
 	return s
 }
 
-// SetHttpStep sets SplitPathStepSum to HttpStep.
-func (s *SplitPathStepSum) SetHttpStep(v HttpStep) {
-	s.Type = HttpStepSplitPathStepSum
-	s.HttpStep = v
+// SetHTTPStep sets SplitPathStepSum to HTTPStep.
+func (s *SplitPathStepSum) SetHTTPStep(v HTTPStep) {
+	s.Type = HTTPStepSplitPathStepSum
+	s.HTTPStep = v
 }
 
-// GetHttpStep returns HttpStep and true boolean if SplitPathStepSum is HttpStep.
-func (s SplitPathStepSum) GetHttpStep() (v HttpStep, ok bool) {
-	if !s.IsHttpStep() {
+// GetHTTPStep returns HTTPStep and true boolean if SplitPathStepSum is HTTPStep.
+func (s SplitPathStepSum) GetHTTPStep() (v HTTPStep, ok bool) {
+	if !s.IsHTTPStep() {
 		return v, false
 	}
-	return s.HttpStep, true
+	return s.HTTPStep, true
 }
 
-// NewHttpStepSplitPathStepSum returns new SplitPathStepSum from HttpStep.
-func NewHttpStepSplitPathStepSum(v HttpStep) SplitPathStepSum {
+// NewHTTPStepSplitPathStepSum returns new SplitPathStepSum from HTTPStep.
+func NewHTTPStepSplitPathStepSum(v HTTPStep) SplitPathStepSum {
 	var s SplitPathStepSum
-	s.SetHttpStep(v)
+	s.SetHTTPStep(v)
 	return s
 }
 
@@ -99370,7 +99370,7 @@ func NewRecordOptOutStepSplitPathStepSum(v RecordOptOutStep) SplitPathStepSum {
 // Ref: #/components/schemas/SplitStep
 type SplitStep struct {
 	// The Step's id.
-	ID   StepId        `json:"id"`
+	ID   StepID        `json:"id"`
 	Type SplitStepType `json:"type"`
 	// How long after an Enrollment passes the Split its goal still counts for the Split's path, in days
 	// (ADR 0192).
@@ -99380,7 +99380,7 @@ type SplitStep struct {
 }
 
 // GetID returns the value of ID.
-func (s *SplitStep) GetID() StepId {
+func (s *SplitStep) GetID() StepID {
 	return s.ID
 }
 
@@ -99400,7 +99400,7 @@ func (s *SplitStep) GetPaths() []SplitPath {
 }
 
 // SetID sets the value of ID.
-func (s *SplitStep) SetID(val StepId) {
+func (s *SplitStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -99423,7 +99423,7 @@ func (s *SplitStep) SetPaths(val []SplitPath) {
 // Ref: #/components/schemas/SplitStepInput
 type SplitStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId          `json:"id"`
+	ID   OptStepID          `json:"id"`
 	Type SplitStepInputType `json:"type"`
 	// How long after an Enrollment passes the Split its goal still counts for the Split's path, in days, 1
 	// to 30 (ADR 0192). 7 when omitted.
@@ -99433,7 +99433,7 @@ type SplitStepInput struct {
 }
 
 // GetID returns the value of ID.
-func (s *SplitStepInput) GetID() OptStepId {
+func (s *SplitStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -99453,7 +99453,7 @@ func (s *SplitStepInput) GetPaths() []SplitPathInput {
 }
 
 // SetID sets the value of ID.
-func (s *SplitStepInput) SetID(val OptStepId) {
+func (s *SplitStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -99639,7 +99639,7 @@ func (s *StateOperator) UnmarshalText(data []byte) error {
 	}
 }
 
-type StepId uuid.UUID
+type StepID uuid.UUID
 
 // A test of the message a send Step of the Automation sent to this Enrollment (ADR 0122): whether it
 // was opened or clicked, by the first human open or click stamped on it, so an open or click by a
@@ -99652,7 +99652,7 @@ type StepId uuid.UUID
 type StepMessageLeaf struct {
 	Kind StepMessageLeafKind `json:"kind"`
 	// The send Step's id.
-	Step StepId `json:"step"`
+	Step StepID `json:"step"`
 	// Whether the message was opened or clicked.
 	Engagement MessageEngagement `json:"engagement"`
 }
@@ -99663,7 +99663,7 @@ func (s *StepMessageLeaf) GetKind() StepMessageLeafKind {
 }
 
 // GetStep returns the value of Step.
-func (s *StepMessageLeaf) GetStep() StepId {
+func (s *StepMessageLeaf) GetStep() StepID {
 	return s.Step
 }
 
@@ -99678,7 +99678,7 @@ func (s *StepMessageLeaf) SetKind(val StepMessageLeafKind) {
 }
 
 // SetStep sets the value of Step.
-func (s *StepMessageLeaf) SetStep(val StepId) {
+func (s *StepMessageLeaf) SetStep(val StepID) {
 	s.Step = val
 }
 
@@ -99698,7 +99698,7 @@ func (s *StepMessageLeaf) SetEngagement(val MessageEngagement) {
 type StepMessageLeafInput struct {
 	Kind StepMessageLeafInputKind `json:"kind"`
 	// The send Step's id.
-	Step StepId `json:"step"`
+	Step StepID `json:"step"`
 	// Whether the message was opened or clicked.
 	Engagement MessageEngagement `json:"engagement"`
 }
@@ -99709,7 +99709,7 @@ func (s *StepMessageLeafInput) GetKind() StepMessageLeafInputKind {
 }
 
 // GetStep returns the value of Step.
-func (s *StepMessageLeafInput) GetStep() StepId {
+func (s *StepMessageLeafInput) GetStep() StepID {
 	return s.Step
 }
 
@@ -99724,7 +99724,7 @@ func (s *StepMessageLeafInput) SetKind(val StepMessageLeafInputKind) {
 }
 
 // SetStep sets the value of Step.
-func (s *StepMessageLeafInput) SetStep(val StepId) {
+func (s *StepMessageLeafInput) SetStep(val StepID) {
 	s.Step = val
 }
 
@@ -99960,7 +99960,7 @@ type StepPropertySourceInputSum struct {
 	Type               StepPropertySourceInputSumType
 	TriggerSourceInput TriggerSourceInput
 	AwaitedSourceInput AwaitedSourceInput
-	HttpSourceInput    HttpSourceInput
+	HTTPSourceInput    HTTPSourceInput
 }
 
 // StepPropertySourceInputSumType is oneOf type of StepPropertySourceInputSum.
@@ -99970,7 +99970,7 @@ type StepPropertySourceInputSumType string
 const (
 	TriggerSourceInputStepPropertySourceInputSum StepPropertySourceInputSumType = "trigger"
 	AwaitedSourceInputStepPropertySourceInputSum StepPropertySourceInputSumType = "awaited"
-	HttpSourceInputStepPropertySourceInputSum    StepPropertySourceInputSumType = "http"
+	HTTPSourceInputStepPropertySourceInputSum    StepPropertySourceInputSumType = "http"
 )
 
 // IsTriggerSourceInput reports whether StepPropertySourceInputSum is TriggerSourceInput.
@@ -99983,9 +99983,9 @@ func (s StepPropertySourceInputSum) IsAwaitedSourceInput() bool {
 	return s.Type == AwaitedSourceInputStepPropertySourceInputSum
 }
 
-// IsHttpSourceInput reports whether StepPropertySourceInputSum is HttpSourceInput.
-func (s StepPropertySourceInputSum) IsHttpSourceInput() bool {
-	return s.Type == HttpSourceInputStepPropertySourceInputSum
+// IsHTTPSourceInput reports whether StepPropertySourceInputSum is HTTPSourceInput.
+func (s StepPropertySourceInputSum) IsHTTPSourceInput() bool {
+	return s.Type == HTTPSourceInputStepPropertySourceInputSum
 }
 
 // SetTriggerSourceInput sets StepPropertySourceInputSum to TriggerSourceInput.
@@ -100030,24 +100030,24 @@ func NewAwaitedSourceInputStepPropertySourceInputSum(v AwaitedSourceInput) StepP
 	return s
 }
 
-// SetHttpSourceInput sets StepPropertySourceInputSum to HttpSourceInput.
-func (s *StepPropertySourceInputSum) SetHttpSourceInput(v HttpSourceInput) {
-	s.Type = HttpSourceInputStepPropertySourceInputSum
-	s.HttpSourceInput = v
+// SetHTTPSourceInput sets StepPropertySourceInputSum to HTTPSourceInput.
+func (s *StepPropertySourceInputSum) SetHTTPSourceInput(v HTTPSourceInput) {
+	s.Type = HTTPSourceInputStepPropertySourceInputSum
+	s.HTTPSourceInput = v
 }
 
-// GetHttpSourceInput returns HttpSourceInput and true boolean if StepPropertySourceInputSum is HttpSourceInput.
-func (s StepPropertySourceInputSum) GetHttpSourceInput() (v HttpSourceInput, ok bool) {
-	if !s.IsHttpSourceInput() {
+// GetHTTPSourceInput returns HTTPSourceInput and true boolean if StepPropertySourceInputSum is HTTPSourceInput.
+func (s StepPropertySourceInputSum) GetHTTPSourceInput() (v HTTPSourceInput, ok bool) {
+	if !s.IsHTTPSourceInput() {
 		return v, false
 	}
-	return s.HttpSourceInput, true
+	return s.HTTPSourceInput, true
 }
 
-// NewHttpSourceInputStepPropertySourceInputSum returns new StepPropertySourceInputSum from HttpSourceInput.
-func NewHttpSourceInputStepPropertySourceInputSum(v HttpSourceInput) StepPropertySourceInputSum {
+// NewHTTPSourceInputStepPropertySourceInputSum returns new StepPropertySourceInputSum from HTTPSourceInput.
+func NewHTTPSourceInputStepPropertySourceInputSum(v HTTPSourceInput) StepPropertySourceInputSum {
 	var s StepPropertySourceInputSum
-	s.SetHttpSourceInput(v)
+	s.SetHTTPSourceInput(v)
 	return s
 }
 
@@ -100057,7 +100057,7 @@ type StepPropertySourceSum struct {
 	Type          StepPropertySourceSumType
 	TriggerSource TriggerSource
 	AwaitedSource AwaitedSource
-	HttpSource    HttpSource
+	HTTPSource    HTTPSource
 }
 
 // StepPropertySourceSumType is oneOf type of StepPropertySourceSum.
@@ -100067,7 +100067,7 @@ type StepPropertySourceSumType string
 const (
 	TriggerSourceStepPropertySourceSum StepPropertySourceSumType = "trigger"
 	AwaitedSourceStepPropertySourceSum StepPropertySourceSumType = "awaited"
-	HttpSourceStepPropertySourceSum    StepPropertySourceSumType = "http"
+	HTTPSourceStepPropertySourceSum    StepPropertySourceSumType = "http"
 )
 
 // IsTriggerSource reports whether StepPropertySourceSum is TriggerSource.
@@ -100080,8 +100080,8 @@ func (s StepPropertySourceSum) IsAwaitedSource() bool {
 	return s.Type == AwaitedSourceStepPropertySourceSum
 }
 
-// IsHttpSource reports whether StepPropertySourceSum is HttpSource.
-func (s StepPropertySourceSum) IsHttpSource() bool { return s.Type == HttpSourceStepPropertySourceSum }
+// IsHTTPSource reports whether StepPropertySourceSum is HTTPSource.
+func (s StepPropertySourceSum) IsHTTPSource() bool { return s.Type == HTTPSourceStepPropertySourceSum }
 
 // SetTriggerSource sets StepPropertySourceSum to TriggerSource.
 func (s *StepPropertySourceSum) SetTriggerSource(v TriggerSource) {
@@ -100125,24 +100125,24 @@ func NewAwaitedSourceStepPropertySourceSum(v AwaitedSource) StepPropertySourceSu
 	return s
 }
 
-// SetHttpSource sets StepPropertySourceSum to HttpSource.
-func (s *StepPropertySourceSum) SetHttpSource(v HttpSource) {
-	s.Type = HttpSourceStepPropertySourceSum
-	s.HttpSource = v
+// SetHTTPSource sets StepPropertySourceSum to HTTPSource.
+func (s *StepPropertySourceSum) SetHTTPSource(v HTTPSource) {
+	s.Type = HTTPSourceStepPropertySourceSum
+	s.HTTPSource = v
 }
 
-// GetHttpSource returns HttpSource and true boolean if StepPropertySourceSum is HttpSource.
-func (s StepPropertySourceSum) GetHttpSource() (v HttpSource, ok bool) {
-	if !s.IsHttpSource() {
+// GetHTTPSource returns HTTPSource and true boolean if StepPropertySourceSum is HTTPSource.
+func (s StepPropertySourceSum) GetHTTPSource() (v HTTPSource, ok bool) {
+	if !s.IsHTTPSource() {
 		return v, false
 	}
-	return s.HttpSource, true
+	return s.HTTPSource, true
 }
 
-// NewHttpSourceStepPropertySourceSum returns new StepPropertySourceSum from HttpSource.
-func NewHttpSourceStepPropertySourceSum(v HttpSource) StepPropertySourceSum {
+// NewHTTPSourceStepPropertySourceSum returns new StepPropertySourceSum from HTTPSource.
+func NewHTTPSourceStepPropertySourceSum(v HTTPSource) StepPropertySourceSum {
 	var s StepPropertySourceSum
-	s.SetHttpSource(v)
+	s.SetHTTPSource(v)
 	return s
 }
 
@@ -100347,14 +100347,14 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 // Safe processing details for a verified store order delivery.
 // Ref: #/components/schemas/StoreOrderEvent
 type StoreOrderEvent struct {
-	ID         EntityId               `json:"id"`
+	ID         EntityID               `json:"id"`
 	Kind       string                 `json:"kind"`
 	Outcome    StoreOrderEventOutcome `json:"outcome"`
 	ReceivedAt Timestamp              `json:"receivedAt"`
 }
 
 // GetID returns the value of ID.
-func (s *StoreOrderEvent) GetID() EntityId {
+func (s *StoreOrderEvent) GetID() EntityID {
 	return s.ID
 }
 
@@ -100374,7 +100374,7 @@ func (s *StoreOrderEvent) GetReceivedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *StoreOrderEvent) SetID(val EntityId) {
+func (s *StoreOrderEvent) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -100396,7 +100396,7 @@ func (s *StoreOrderEvent) SetReceivedAt(val Timestamp) {
 // Ref: #/components/schemas/StoreOrderEventHistory
 type StoreOrderEventHistory struct {
 	Items      []StoreOrderEvent `json:"items"`
-	NextBefore OptEntityId       `json:"nextBefore"`
+	NextBefore OptEntityID       `json:"nextBefore"`
 }
 
 // GetItems returns the value of Items.
@@ -100405,7 +100405,7 @@ func (s *StoreOrderEventHistory) GetItems() []StoreOrderEvent {
 }
 
 // GetNextBefore returns the value of NextBefore.
-func (s *StoreOrderEventHistory) GetNextBefore() OptEntityId {
+func (s *StoreOrderEventHistory) GetNextBefore() OptEntityID {
 	return s.NextBefore
 }
 
@@ -100415,7 +100415,7 @@ func (s *StoreOrderEventHistory) SetItems(val []StoreOrderEvent) {
 }
 
 // SetNextBefore sets the value of NextBefore.
-func (s *StoreOrderEventHistory) SetNextBefore(val OptEntityId) {
+func (s *StoreOrderEventHistory) SetNextBefore(val OptEntityID) {
 	s.NextBefore = val
 }
 
@@ -100489,7 +100489,7 @@ type SupersededConsentEventProperties struct {
 	Observation   string              `json:"observation"`
 	Via           OptString           `json:"via"`
 	Provenance    OptString           `json:"provenance"`
-	IntegrationId OptInt64            `json:"integrationId"`
+	IntegrationID OptInt64            `json:"integrationId"`
 	Scope         OptString           `json:"scope"`
 }
 
@@ -100513,9 +100513,9 @@ func (s *SupersededConsentEventProperties) GetProvenance() OptString {
 	return s.Provenance
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *SupersededConsentEventProperties) GetIntegrationId() OptInt64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *SupersededConsentEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
 }
 
 // GetScope returns the value of Scope.
@@ -100543,9 +100543,9 @@ func (s *SupersededConsentEventProperties) SetProvenance(val OptString) {
 	s.Provenance = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *SupersededConsentEventProperties) SetIntegrationId(val OptInt64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *SupersededConsentEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
 }
 
 // SetScope sets the value of Scope.
@@ -101129,14 +101129,14 @@ type SystemHistoryEventSum struct {
 	TelegramReceivedHistoryEvent                  TelegramReceivedHistoryEvent
 	TelegramUnsubscribedHistoryEvent              TelegramUnsubscribedHistoryEvent
 	TelegramResubscribedHistoryEvent              TelegramResubscribedHistoryEvent
-	SmsReceivedHistoryEvent                       SmsReceivedHistoryEvent
+	SMSReceivedHistoryEvent                       SMSReceivedHistoryEvent
 	MessageUndeliveredHistoryEvent                MessageUndeliveredHistoryEvent
-	SmsConfirmedHistoryEvent                      SmsConfirmedHistoryEvent
-	SmsUnsubscribedHistoryEvent                   SmsUnsubscribedHistoryEvent
+	SMSConfirmedHistoryEvent                      SMSConfirmedHistoryEvent
+	SMSUnsubscribedHistoryEvent                   SMSUnsubscribedHistoryEvent
 	EmailEngagementTrackingGrantedHistoryEvent    EmailEngagementTrackingGrantedHistoryEvent
 	EmailEngagementTrackingDeniedHistoryEvent     EmailEngagementTrackingDeniedHistoryEvent
-	SmsEngagementTrackingGrantedHistoryEvent      SmsEngagementTrackingGrantedHistoryEvent
-	SmsEngagementTrackingDeniedHistoryEvent       SmsEngagementTrackingDeniedHistoryEvent
+	SMSEngagementTrackingGrantedHistoryEvent      SMSEngagementTrackingGrantedHistoryEvent
+	SMSEngagementTrackingDeniedHistoryEvent       SMSEngagementTrackingDeniedHistoryEvent
 	TelegramEngagementTrackingGrantedHistoryEvent TelegramEngagementTrackingGrantedHistoryEvent
 	TelegramEngagementTrackingDeniedHistoryEvent  TelegramEngagementTrackingDeniedHistoryEvent
 	EmailResubscribedHistoryEvent                 EmailResubscribedHistoryEvent
@@ -101181,14 +101181,14 @@ const (
 	TelegramReceivedHistoryEventSystemHistoryEventSum                  SystemHistoryEventSumType = "telegram.received"
 	TelegramUnsubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "telegram.unsubscribed"
 	TelegramResubscribedHistoryEventSystemHistoryEventSum              SystemHistoryEventSumType = "telegram.resubscribed"
-	SmsReceivedHistoryEventSystemHistoryEventSum                       SystemHistoryEventSumType = "sms.received"
+	SMSReceivedHistoryEventSystemHistoryEventSum                       SystemHistoryEventSumType = "sms.received"
 	MessageUndeliveredHistoryEventSystemHistoryEventSum                SystemHistoryEventSumType = "message.undelivered"
-	SmsConfirmedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "sms.confirmed"
-	SmsUnsubscribedHistoryEventSystemHistoryEventSum                   SystemHistoryEventSumType = "sms.unsubscribed"
+	SMSConfirmedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "sms.confirmed"
+	SMSUnsubscribedHistoryEventSystemHistoryEventSum                   SystemHistoryEventSumType = "sms.unsubscribed"
 	EmailEngagementTrackingGrantedHistoryEventSystemHistoryEventSum    SystemHistoryEventSumType = "email.engagement_tracking_granted"
 	EmailEngagementTrackingDeniedHistoryEventSystemHistoryEventSum     SystemHistoryEventSumType = "email.engagement_tracking_denied"
-	SmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum      SystemHistoryEventSumType = "sms.engagement_tracking_granted"
-	SmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum       SystemHistoryEventSumType = "sms.engagement_tracking_denied"
+	SMSEngagementTrackingGrantedHistoryEventSystemHistoryEventSum      SystemHistoryEventSumType = "sms.engagement_tracking_granted"
+	SMSEngagementTrackingDeniedHistoryEventSystemHistoryEventSum       SystemHistoryEventSumType = "sms.engagement_tracking_denied"
 	TelegramEngagementTrackingGrantedHistoryEventSystemHistoryEventSum SystemHistoryEventSumType = "telegram.engagement_tracking_granted"
 	TelegramEngagementTrackingDeniedHistoryEventSystemHistoryEventSum  SystemHistoryEventSumType = "telegram.engagement_tracking_denied"
 	EmailResubscribedHistoryEventSystemHistoryEventSum                 SystemHistoryEventSumType = "email.resubscribed"
@@ -101356,9 +101356,9 @@ func (s SystemHistoryEventSum) IsTelegramResubscribedHistoryEvent() bool {
 	return s.Type == TelegramResubscribedHistoryEventSystemHistoryEventSum
 }
 
-// IsSmsReceivedHistoryEvent reports whether SystemHistoryEventSum is SmsReceivedHistoryEvent.
-func (s SystemHistoryEventSum) IsSmsReceivedHistoryEvent() bool {
-	return s.Type == SmsReceivedHistoryEventSystemHistoryEventSum
+// IsSMSReceivedHistoryEvent reports whether SystemHistoryEventSum is SMSReceivedHistoryEvent.
+func (s SystemHistoryEventSum) IsSMSReceivedHistoryEvent() bool {
+	return s.Type == SMSReceivedHistoryEventSystemHistoryEventSum
 }
 
 // IsMessageUndeliveredHistoryEvent reports whether SystemHistoryEventSum is MessageUndeliveredHistoryEvent.
@@ -101366,14 +101366,14 @@ func (s SystemHistoryEventSum) IsMessageUndeliveredHistoryEvent() bool {
 	return s.Type == MessageUndeliveredHistoryEventSystemHistoryEventSum
 }
 
-// IsSmsConfirmedHistoryEvent reports whether SystemHistoryEventSum is SmsConfirmedHistoryEvent.
-func (s SystemHistoryEventSum) IsSmsConfirmedHistoryEvent() bool {
-	return s.Type == SmsConfirmedHistoryEventSystemHistoryEventSum
+// IsSMSConfirmedHistoryEvent reports whether SystemHistoryEventSum is SMSConfirmedHistoryEvent.
+func (s SystemHistoryEventSum) IsSMSConfirmedHistoryEvent() bool {
+	return s.Type == SMSConfirmedHistoryEventSystemHistoryEventSum
 }
 
-// IsSmsUnsubscribedHistoryEvent reports whether SystemHistoryEventSum is SmsUnsubscribedHistoryEvent.
-func (s SystemHistoryEventSum) IsSmsUnsubscribedHistoryEvent() bool {
-	return s.Type == SmsUnsubscribedHistoryEventSystemHistoryEventSum
+// IsSMSUnsubscribedHistoryEvent reports whether SystemHistoryEventSum is SMSUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) IsSMSUnsubscribedHistoryEvent() bool {
+	return s.Type == SMSUnsubscribedHistoryEventSystemHistoryEventSum
 }
 
 // IsEmailEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is EmailEngagementTrackingGrantedHistoryEvent.
@@ -101386,14 +101386,14 @@ func (s SystemHistoryEventSum) IsEmailEngagementTrackingDeniedHistoryEvent() boo
 	return s.Type == EmailEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
 }
 
-// IsSmsEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is SmsEngagementTrackingGrantedHistoryEvent.
-func (s SystemHistoryEventSum) IsSmsEngagementTrackingGrantedHistoryEvent() bool {
-	return s.Type == SmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+// IsSMSEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is SMSEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) IsSMSEngagementTrackingGrantedHistoryEvent() bool {
+	return s.Type == SMSEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
 }
 
-// IsSmsEngagementTrackingDeniedHistoryEvent reports whether SystemHistoryEventSum is SmsEngagementTrackingDeniedHistoryEvent.
-func (s SystemHistoryEventSum) IsSmsEngagementTrackingDeniedHistoryEvent() bool {
-	return s.Type == SmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+// IsSMSEngagementTrackingDeniedHistoryEvent reports whether SystemHistoryEventSum is SMSEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) IsSMSEngagementTrackingDeniedHistoryEvent() bool {
+	return s.Type == SMSEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
 }
 
 // IsTelegramEngagementTrackingGrantedHistoryEvent reports whether SystemHistoryEventSum is TelegramEngagementTrackingGrantedHistoryEvent.
@@ -102093,24 +102093,24 @@ func NewTelegramResubscribedHistoryEventSystemHistoryEventSum(v TelegramResubscr
 	return s
 }
 
-// SetSmsReceivedHistoryEvent sets SystemHistoryEventSum to SmsReceivedHistoryEvent.
-func (s *SystemHistoryEventSum) SetSmsReceivedHistoryEvent(v SmsReceivedHistoryEvent) {
-	s.Type = SmsReceivedHistoryEventSystemHistoryEventSum
-	s.SmsReceivedHistoryEvent = v
+// SetSMSReceivedHistoryEvent sets SystemHistoryEventSum to SMSReceivedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSMSReceivedHistoryEvent(v SMSReceivedHistoryEvent) {
+	s.Type = SMSReceivedHistoryEventSystemHistoryEventSum
+	s.SMSReceivedHistoryEvent = v
 }
 
-// GetSmsReceivedHistoryEvent returns SmsReceivedHistoryEvent and true boolean if SystemHistoryEventSum is SmsReceivedHistoryEvent.
-func (s SystemHistoryEventSum) GetSmsReceivedHistoryEvent() (v SmsReceivedHistoryEvent, ok bool) {
-	if !s.IsSmsReceivedHistoryEvent() {
+// GetSMSReceivedHistoryEvent returns SMSReceivedHistoryEvent and true boolean if SystemHistoryEventSum is SMSReceivedHistoryEvent.
+func (s SystemHistoryEventSum) GetSMSReceivedHistoryEvent() (v SMSReceivedHistoryEvent, ok bool) {
+	if !s.IsSMSReceivedHistoryEvent() {
 		return v, false
 	}
-	return s.SmsReceivedHistoryEvent, true
+	return s.SMSReceivedHistoryEvent, true
 }
 
-// NewSmsReceivedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsReceivedHistoryEvent.
-func NewSmsReceivedHistoryEventSystemHistoryEventSum(v SmsReceivedHistoryEvent) SystemHistoryEventSum {
+// NewSMSReceivedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SMSReceivedHistoryEvent.
+func NewSMSReceivedHistoryEventSystemHistoryEventSum(v SMSReceivedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
-	s.SetSmsReceivedHistoryEvent(v)
+	s.SetSMSReceivedHistoryEvent(v)
 	return s
 }
 
@@ -102135,45 +102135,45 @@ func NewMessageUndeliveredHistoryEventSystemHistoryEventSum(v MessageUndelivered
 	return s
 }
 
-// SetSmsConfirmedHistoryEvent sets SystemHistoryEventSum to SmsConfirmedHistoryEvent.
-func (s *SystemHistoryEventSum) SetSmsConfirmedHistoryEvent(v SmsConfirmedHistoryEvent) {
-	s.Type = SmsConfirmedHistoryEventSystemHistoryEventSum
-	s.SmsConfirmedHistoryEvent = v
+// SetSMSConfirmedHistoryEvent sets SystemHistoryEventSum to SMSConfirmedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSMSConfirmedHistoryEvent(v SMSConfirmedHistoryEvent) {
+	s.Type = SMSConfirmedHistoryEventSystemHistoryEventSum
+	s.SMSConfirmedHistoryEvent = v
 }
 
-// GetSmsConfirmedHistoryEvent returns SmsConfirmedHistoryEvent and true boolean if SystemHistoryEventSum is SmsConfirmedHistoryEvent.
-func (s SystemHistoryEventSum) GetSmsConfirmedHistoryEvent() (v SmsConfirmedHistoryEvent, ok bool) {
-	if !s.IsSmsConfirmedHistoryEvent() {
+// GetSMSConfirmedHistoryEvent returns SMSConfirmedHistoryEvent and true boolean if SystemHistoryEventSum is SMSConfirmedHistoryEvent.
+func (s SystemHistoryEventSum) GetSMSConfirmedHistoryEvent() (v SMSConfirmedHistoryEvent, ok bool) {
+	if !s.IsSMSConfirmedHistoryEvent() {
 		return v, false
 	}
-	return s.SmsConfirmedHistoryEvent, true
+	return s.SMSConfirmedHistoryEvent, true
 }
 
-// NewSmsConfirmedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsConfirmedHistoryEvent.
-func NewSmsConfirmedHistoryEventSystemHistoryEventSum(v SmsConfirmedHistoryEvent) SystemHistoryEventSum {
+// NewSMSConfirmedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SMSConfirmedHistoryEvent.
+func NewSMSConfirmedHistoryEventSystemHistoryEventSum(v SMSConfirmedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
-	s.SetSmsConfirmedHistoryEvent(v)
+	s.SetSMSConfirmedHistoryEvent(v)
 	return s
 }
 
-// SetSmsUnsubscribedHistoryEvent sets SystemHistoryEventSum to SmsUnsubscribedHistoryEvent.
-func (s *SystemHistoryEventSum) SetSmsUnsubscribedHistoryEvent(v SmsUnsubscribedHistoryEvent) {
-	s.Type = SmsUnsubscribedHistoryEventSystemHistoryEventSum
-	s.SmsUnsubscribedHistoryEvent = v
+// SetSMSUnsubscribedHistoryEvent sets SystemHistoryEventSum to SMSUnsubscribedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSMSUnsubscribedHistoryEvent(v SMSUnsubscribedHistoryEvent) {
+	s.Type = SMSUnsubscribedHistoryEventSystemHistoryEventSum
+	s.SMSUnsubscribedHistoryEvent = v
 }
 
-// GetSmsUnsubscribedHistoryEvent returns SmsUnsubscribedHistoryEvent and true boolean if SystemHistoryEventSum is SmsUnsubscribedHistoryEvent.
-func (s SystemHistoryEventSum) GetSmsUnsubscribedHistoryEvent() (v SmsUnsubscribedHistoryEvent, ok bool) {
-	if !s.IsSmsUnsubscribedHistoryEvent() {
+// GetSMSUnsubscribedHistoryEvent returns SMSUnsubscribedHistoryEvent and true boolean if SystemHistoryEventSum is SMSUnsubscribedHistoryEvent.
+func (s SystemHistoryEventSum) GetSMSUnsubscribedHistoryEvent() (v SMSUnsubscribedHistoryEvent, ok bool) {
+	if !s.IsSMSUnsubscribedHistoryEvent() {
 		return v, false
 	}
-	return s.SmsUnsubscribedHistoryEvent, true
+	return s.SMSUnsubscribedHistoryEvent, true
 }
 
-// NewSmsUnsubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsUnsubscribedHistoryEvent.
-func NewSmsUnsubscribedHistoryEventSystemHistoryEventSum(v SmsUnsubscribedHistoryEvent) SystemHistoryEventSum {
+// NewSMSUnsubscribedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SMSUnsubscribedHistoryEvent.
+func NewSMSUnsubscribedHistoryEventSystemHistoryEventSum(v SMSUnsubscribedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
-	s.SetSmsUnsubscribedHistoryEvent(v)
+	s.SetSMSUnsubscribedHistoryEvent(v)
 	return s
 }
 
@@ -102219,45 +102219,45 @@ func NewEmailEngagementTrackingDeniedHistoryEventSystemHistoryEventSum(v EmailEn
 	return s
 }
 
-// SetSmsEngagementTrackingGrantedHistoryEvent sets SystemHistoryEventSum to SmsEngagementTrackingGrantedHistoryEvent.
-func (s *SystemHistoryEventSum) SetSmsEngagementTrackingGrantedHistoryEvent(v SmsEngagementTrackingGrantedHistoryEvent) {
-	s.Type = SmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
-	s.SmsEngagementTrackingGrantedHistoryEvent = v
+// SetSMSEngagementTrackingGrantedHistoryEvent sets SystemHistoryEventSum to SMSEngagementTrackingGrantedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSMSEngagementTrackingGrantedHistoryEvent(v SMSEngagementTrackingGrantedHistoryEvent) {
+	s.Type = SMSEngagementTrackingGrantedHistoryEventSystemHistoryEventSum
+	s.SMSEngagementTrackingGrantedHistoryEvent = v
 }
 
-// GetSmsEngagementTrackingGrantedHistoryEvent returns SmsEngagementTrackingGrantedHistoryEvent and true boolean if SystemHistoryEventSum is SmsEngagementTrackingGrantedHistoryEvent.
-func (s SystemHistoryEventSum) GetSmsEngagementTrackingGrantedHistoryEvent() (v SmsEngagementTrackingGrantedHistoryEvent, ok bool) {
-	if !s.IsSmsEngagementTrackingGrantedHistoryEvent() {
+// GetSMSEngagementTrackingGrantedHistoryEvent returns SMSEngagementTrackingGrantedHistoryEvent and true boolean if SystemHistoryEventSum is SMSEngagementTrackingGrantedHistoryEvent.
+func (s SystemHistoryEventSum) GetSMSEngagementTrackingGrantedHistoryEvent() (v SMSEngagementTrackingGrantedHistoryEvent, ok bool) {
+	if !s.IsSMSEngagementTrackingGrantedHistoryEvent() {
 		return v, false
 	}
-	return s.SmsEngagementTrackingGrantedHistoryEvent, true
+	return s.SMSEngagementTrackingGrantedHistoryEvent, true
 }
 
-// NewSmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsEngagementTrackingGrantedHistoryEvent.
-func NewSmsEngagementTrackingGrantedHistoryEventSystemHistoryEventSum(v SmsEngagementTrackingGrantedHistoryEvent) SystemHistoryEventSum {
+// NewSMSEngagementTrackingGrantedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SMSEngagementTrackingGrantedHistoryEvent.
+func NewSMSEngagementTrackingGrantedHistoryEventSystemHistoryEventSum(v SMSEngagementTrackingGrantedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
-	s.SetSmsEngagementTrackingGrantedHistoryEvent(v)
+	s.SetSMSEngagementTrackingGrantedHistoryEvent(v)
 	return s
 }
 
-// SetSmsEngagementTrackingDeniedHistoryEvent sets SystemHistoryEventSum to SmsEngagementTrackingDeniedHistoryEvent.
-func (s *SystemHistoryEventSum) SetSmsEngagementTrackingDeniedHistoryEvent(v SmsEngagementTrackingDeniedHistoryEvent) {
-	s.Type = SmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
-	s.SmsEngagementTrackingDeniedHistoryEvent = v
+// SetSMSEngagementTrackingDeniedHistoryEvent sets SystemHistoryEventSum to SMSEngagementTrackingDeniedHistoryEvent.
+func (s *SystemHistoryEventSum) SetSMSEngagementTrackingDeniedHistoryEvent(v SMSEngagementTrackingDeniedHistoryEvent) {
+	s.Type = SMSEngagementTrackingDeniedHistoryEventSystemHistoryEventSum
+	s.SMSEngagementTrackingDeniedHistoryEvent = v
 }
 
-// GetSmsEngagementTrackingDeniedHistoryEvent returns SmsEngagementTrackingDeniedHistoryEvent and true boolean if SystemHistoryEventSum is SmsEngagementTrackingDeniedHistoryEvent.
-func (s SystemHistoryEventSum) GetSmsEngagementTrackingDeniedHistoryEvent() (v SmsEngagementTrackingDeniedHistoryEvent, ok bool) {
-	if !s.IsSmsEngagementTrackingDeniedHistoryEvent() {
+// GetSMSEngagementTrackingDeniedHistoryEvent returns SMSEngagementTrackingDeniedHistoryEvent and true boolean if SystemHistoryEventSum is SMSEngagementTrackingDeniedHistoryEvent.
+func (s SystemHistoryEventSum) GetSMSEngagementTrackingDeniedHistoryEvent() (v SMSEngagementTrackingDeniedHistoryEvent, ok bool) {
+	if !s.IsSMSEngagementTrackingDeniedHistoryEvent() {
 		return v, false
 	}
-	return s.SmsEngagementTrackingDeniedHistoryEvent, true
+	return s.SMSEngagementTrackingDeniedHistoryEvent, true
 }
 
-// NewSmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SmsEngagementTrackingDeniedHistoryEvent.
-func NewSmsEngagementTrackingDeniedHistoryEventSystemHistoryEventSum(v SmsEngagementTrackingDeniedHistoryEvent) SystemHistoryEventSum {
+// NewSMSEngagementTrackingDeniedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from SMSEngagementTrackingDeniedHistoryEvent.
+func NewSMSEngagementTrackingDeniedHistoryEventSystemHistoryEventSum(v SMSEngagementTrackingDeniedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
-	s.SetSmsEngagementTrackingDeniedHistoryEvent(v)
+	s.SetSMSEngagementTrackingDeniedHistoryEvent(v)
 	return s
 }
 
@@ -102717,7 +102717,7 @@ type TelegramBroadcastContentInput struct {
 	Text OptString `json:"text"`
 	// An https image sent with the message; the text becomes its caption, of at most 1024 characters as
 	// written. An empty string removes the image.
-	ImageUrl OptString `json:"imageUrl"`
+	ImageURL OptString `json:"imageUrl"`
 	// Up to 8 link buttons under the message, one per row, in order. An empty list removes them.
 	Buttons []TelegramButtonInput `json:"buttons"`
 	// Whether a link in the text unfolds a preview. On when omitted; no effect with an image.
@@ -102737,9 +102737,9 @@ func (s *TelegramBroadcastContentInput) GetText() OptString {
 	return s.Text
 }
 
-// GetImageUrl returns the value of ImageUrl.
-func (s *TelegramBroadcastContentInput) GetImageUrl() OptString {
-	return s.ImageUrl
+// GetImageURL returns the value of ImageURL.
+func (s *TelegramBroadcastContentInput) GetImageURL() OptString {
+	return s.ImageURL
 }
 
 // GetButtons returns the value of Buttons.
@@ -102767,9 +102767,9 @@ func (s *TelegramBroadcastContentInput) SetText(val OptString) {
 	s.Text = val
 }
 
-// SetImageUrl sets the value of ImageUrl.
-func (s *TelegramBroadcastContentInput) SetImageUrl(val OptString) {
-	s.ImageUrl = val
+// SetImageURL sets the value of ImageURL.
+func (s *TelegramBroadcastContentInput) SetImageURL(val OptString) {
+	s.ImageURL = val
 }
 
 // SetButtons sets the value of Buttons.
@@ -103118,22 +103118,22 @@ func (s *TelegramEngagementTrackingGrantedHistoryEventChannel) UnmarshalText(dat
 
 // Ref: #/components/schemas/TelegramOptOutEventProperties
 type TelegramOptOutEventProperties struct {
-	BroadcastId   OptInt64  `json:"broadcastId"`
-	AutomationId  OptInt64  `json:"automationId"`
+	BroadcastID   OptInt64  `json:"broadcastId"`
+	AutomationID  OptInt64  `json:"automationId"`
 	Via           string    `json:"via"`
 	Destination   string    `json:"destination"`
-	IntegrationId OptInt64  `json:"integrationId"`
+	IntegrationID OptInt64  `json:"integrationId"`
 	Scope         OptString `json:"scope"`
 }
 
-// GetBroadcastId returns the value of BroadcastId.
-func (s *TelegramOptOutEventProperties) GetBroadcastId() OptInt64 {
-	return s.BroadcastId
+// GetBroadcastID returns the value of BroadcastID.
+func (s *TelegramOptOutEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *TelegramOptOutEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *TelegramOptOutEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
 // GetVia returns the value of Via.
@@ -103146,9 +103146,9 @@ func (s *TelegramOptOutEventProperties) GetDestination() string {
 	return s.Destination
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *TelegramOptOutEventProperties) GetIntegrationId() OptInt64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramOptOutEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
 }
 
 // GetScope returns the value of Scope.
@@ -103156,14 +103156,14 @@ func (s *TelegramOptOutEventProperties) GetScope() OptString {
 	return s.Scope
 }
 
-// SetBroadcastId sets the value of BroadcastId.
-func (s *TelegramOptOutEventProperties) SetBroadcastId(val OptInt64) {
-	s.BroadcastId = val
+// SetBroadcastID sets the value of BroadcastID.
+func (s *TelegramOptOutEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *TelegramOptOutEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *TelegramOptOutEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
 // SetVia sets the value of Via.
@@ -103176,9 +103176,9 @@ func (s *TelegramOptOutEventProperties) SetDestination(val string) {
 	s.Destination = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *TelegramOptOutEventProperties) SetIntegrationId(val OptInt64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramOptOutEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
 }
 
 // SetScope sets the value of Scope.
@@ -103426,10 +103426,10 @@ func (s *TelegramResubscribedHistoryEventChannel) UnmarshalText(data []byte) err
 type TelegramReturnEventProperties struct {
 	Source        SendingSourceKind   `json:"source"`
 	Via           OptConsentReturnVia `json:"via"`
-	IntegrationId OptInt64            `json:"integrationId"`
+	IntegrationID OptInt64            `json:"integrationId"`
 	Destination   string              `json:"destination"`
-	TopicId       OptInt64            `json:"topicId"`
-	AutomationId  OptInt64            `json:"automationId"`
+	TopicID       OptInt64            `json:"topicId"`
+	AutomationID  OptInt64            `json:"automationId"`
 }
 
 // GetSource returns the value of Source.
@@ -103442,9 +103442,9 @@ func (s *TelegramReturnEventProperties) GetVia() OptConsentReturnVia {
 	return s.Via
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *TelegramReturnEventProperties) GetIntegrationId() OptInt64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramReturnEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
 }
 
 // GetDestination returns the value of Destination.
@@ -103452,14 +103452,14 @@ func (s *TelegramReturnEventProperties) GetDestination() string {
 	return s.Destination
 }
 
-// GetTopicId returns the value of TopicId.
-func (s *TelegramReturnEventProperties) GetTopicId() OptInt64 {
-	return s.TopicId
+// GetTopicID returns the value of TopicID.
+func (s *TelegramReturnEventProperties) GetTopicID() OptInt64 {
+	return s.TopicID
 }
 
-// GetAutomationId returns the value of AutomationId.
-func (s *TelegramReturnEventProperties) GetAutomationId() OptInt64 {
-	return s.AutomationId
+// GetAutomationID returns the value of AutomationID.
+func (s *TelegramReturnEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
 }
 
 // SetSource sets the value of Source.
@@ -103472,9 +103472,9 @@ func (s *TelegramReturnEventProperties) SetVia(val OptConsentReturnVia) {
 	s.Via = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *TelegramReturnEventProperties) SetIntegrationId(val OptInt64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramReturnEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
 }
 
 // SetDestination sets the value of Destination.
@@ -103482,14 +103482,14 @@ func (s *TelegramReturnEventProperties) SetDestination(val string) {
 	s.Destination = val
 }
 
-// SetTopicId sets the value of TopicId.
-func (s *TelegramReturnEventProperties) SetTopicId(val OptInt64) {
-	s.TopicId = val
+// SetTopicID sets the value of TopicID.
+func (s *TelegramReturnEventProperties) SetTopicID(val OptInt64) {
+	s.TopicID = val
 }
 
-// SetAutomationId sets the value of AutomationId.
-func (s *TelegramReturnEventProperties) SetAutomationId(val OptInt64) {
-	s.AutomationId = val
+// SetAutomationID sets the value of AutomationID.
+func (s *TelegramReturnEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
 }
 
 // A Telegram start link: the person who opens it and presses Start binds their chat to the contact it
@@ -103527,7 +103527,7 @@ func (s *TelegramStartLinkResource) SetExpiresAt(val Timestamp) {
 // Ref: #/components/schemas/TelegramStep
 type TelegramStep struct {
 	// The Step's id.
-	ID   StepId           `json:"id"`
+	ID   StepID           `json:"id"`
 	Type TelegramStepType `json:"type"`
 	// The message: Telegram's HTML subset (b, strong, i, em, u, ins, s, strike, del, a with an http(s)
 	// href, code, pre, tg-spoiler, blockquote) with Liquid merge tags, whose values are escaped. With an
@@ -103536,17 +103536,17 @@ type TelegramStep struct {
 	// The label of an unsubscribe button under the message; empty for none.
 	UnsubscribeButton string `json:"unsubscribeButton"`
 	// The https image sent with the message; empty for a text message.
-	ImageUrl string `json:"imageUrl"`
+	ImageURL string `json:"imageUrl"`
 	// The link buttons under the message, one per row, in order.
 	Buttons []TelegramButton `json:"buttons"`
 	// Whether a link in the text unfolds a preview; no effect with an image.
 	LinkPreview bool `json:"linkPreview"`
 	// The Integration the Step sends through, of the Telegram Channel; null is the Channel's default.
-	IntegrationId NilEntityId `json:"integrationId"`
+	IntegrationID NilEntityID `json:"integrationId"`
 }
 
 // GetID returns the value of ID.
-func (s *TelegramStep) GetID() StepId {
+func (s *TelegramStep) GetID() StepID {
 	return s.ID
 }
 
@@ -103565,9 +103565,9 @@ func (s *TelegramStep) GetUnsubscribeButton() string {
 	return s.UnsubscribeButton
 }
 
-// GetImageUrl returns the value of ImageUrl.
-func (s *TelegramStep) GetImageUrl() string {
-	return s.ImageUrl
+// GetImageURL returns the value of ImageURL.
+func (s *TelegramStep) GetImageURL() string {
+	return s.ImageURL
 }
 
 // GetButtons returns the value of Buttons.
@@ -103580,13 +103580,13 @@ func (s *TelegramStep) GetLinkPreview() bool {
 	return s.LinkPreview
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *TelegramStep) GetIntegrationId() NilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramStep) GetIntegrationID() NilEntityID {
+	return s.IntegrationID
 }
 
 // SetID sets the value of ID.
-func (s *TelegramStep) SetID(val StepId) {
+func (s *TelegramStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -103605,9 +103605,9 @@ func (s *TelegramStep) SetUnsubscribeButton(val string) {
 	s.UnsubscribeButton = val
 }
 
-// SetImageUrl sets the value of ImageUrl.
-func (s *TelegramStep) SetImageUrl(val string) {
-	s.ImageUrl = val
+// SetImageURL sets the value of ImageURL.
+func (s *TelegramStep) SetImageURL(val string) {
+	s.ImageURL = val
 }
 
 // SetButtons sets the value of Buttons.
@@ -103620,16 +103620,16 @@ func (s *TelegramStep) SetLinkPreview(val bool) {
 	s.LinkPreview = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *TelegramStep) SetIntegrationId(val NilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramStep) SetIntegrationID(val NilEntityID) {
+	s.IntegrationID = val
 }
 
 // A Step that sends a Telegram message, as a request writes it.
 // Ref: #/components/schemas/TelegramStepInput
 type TelegramStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId             `json:"id"`
+	ID   OptStepID             `json:"id"`
 	Type TelegramStepInputType `json:"type"`
 	// The message, as on a stored Telegram Step. Up to 4096 characters as written, or 1024 with an image
 	// (its caption): publishing a longer one is refused.
@@ -103639,18 +103639,18 @@ type TelegramStepInput struct {
 	UnsubscribeButton OptString `json:"unsubscribeButton"`
 	// An https image sent with the message; the text becomes its caption. Omitted or empty for a text
 	// message.
-	ImageUrl OptString `json:"imageUrl"`
+	ImageURL OptString `json:"imageUrl"`
 	// Up to 8 link buttons under the message, one per row, in order.
 	Buttons []TelegramButtonInput `json:"buttons"`
 	// Whether a link in the text unfolds a preview. On when omitted; no effect with an image.
 	LinkPreview OptBool `json:"linkPreview"`
 	// The Integration the Step sends through, of the Telegram Channel; null or omitted is the Channel's
 	// default.
-	IntegrationId OptNilEntityId `json:"integrationId"`
+	IntegrationID OptNilEntityID `json:"integrationId"`
 }
 
 // GetID returns the value of ID.
-func (s *TelegramStepInput) GetID() OptStepId {
+func (s *TelegramStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -103669,9 +103669,9 @@ func (s *TelegramStepInput) GetUnsubscribeButton() OptString {
 	return s.UnsubscribeButton
 }
 
-// GetImageUrl returns the value of ImageUrl.
-func (s *TelegramStepInput) GetImageUrl() OptString {
-	return s.ImageUrl
+// GetImageURL returns the value of ImageURL.
+func (s *TelegramStepInput) GetImageURL() OptString {
+	return s.ImageURL
 }
 
 // GetButtons returns the value of Buttons.
@@ -103684,13 +103684,13 @@ func (s *TelegramStepInput) GetLinkPreview() OptBool {
 	return s.LinkPreview
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *TelegramStepInput) GetIntegrationId() OptNilEntityId {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramStepInput) GetIntegrationID() OptNilEntityID {
+	return s.IntegrationID
 }
 
 // SetID sets the value of ID.
-func (s *TelegramStepInput) SetID(val OptStepId) {
+func (s *TelegramStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -103709,9 +103709,9 @@ func (s *TelegramStepInput) SetUnsubscribeButton(val OptString) {
 	s.UnsubscribeButton = val
 }
 
-// SetImageUrl sets the value of ImageUrl.
-func (s *TelegramStepInput) SetImageUrl(val OptString) {
-	s.ImageUrl = val
+// SetImageURL sets the value of ImageURL.
+func (s *TelegramStepInput) SetImageURL(val OptString) {
+	s.ImageURL = val
 }
 
 // SetButtons sets the value of Buttons.
@@ -103724,9 +103724,9 @@ func (s *TelegramStepInput) SetLinkPreview(val OptBool) {
 	s.LinkPreview = val
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *TelegramStepInput) SetIntegrationId(val OptNilEntityId) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramStepInput) SetIntegrationID(val OptNilEntityID) {
+	s.IntegrationID = val
 }
 
 type TelegramStepInputType string
@@ -103799,15 +103799,15 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/TelegramUnboundEventProperties
 type TelegramUnboundEventProperties struct {
-	IntegrationId int64              `json:"integrationId"`
+	IntegrationID int64              `json:"integrationId"`
 	Via           TelegramUnboundVia `json:"via"`
 	// Set on `gone`, a machine observation (ADR 0301).
 	Machine bool `json:"machine"`
 }
 
-// GetIntegrationId returns the value of IntegrationId.
-func (s *TelegramUnboundEventProperties) GetIntegrationId() int64 {
-	return s.IntegrationId
+// GetIntegrationID returns the value of IntegrationID.
+func (s *TelegramUnboundEventProperties) GetIntegrationID() int64 {
+	return s.IntegrationID
 }
 
 // GetVia returns the value of Via.
@@ -103820,9 +103820,9 @@ func (s *TelegramUnboundEventProperties) GetMachine() bool {
 	return s.Machine
 }
 
-// SetIntegrationId sets the value of IntegrationId.
-func (s *TelegramUnboundEventProperties) SetIntegrationId(val int64) {
-	s.IntegrationId = val
+// SetIntegrationID sets the value of IntegrationID.
+func (s *TelegramUnboundEventProperties) SetIntegrationID(val int64) {
+	s.IntegrationID = val
 }
 
 // SetVia sets the value of Via.
@@ -104497,7 +104497,7 @@ func (s *TrackingDecisionEventProperties) SetProvenance(val string) {
 // Ref: #/components/schemas/TrackingDomainResource
 type TrackingDomainResource struct {
 	// Unique identifier.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// The host, lower case with IDN as punycode, e.g. "t.example.com".
 	Host string `json:"host"`
 	// What the host does for the Workspace.
@@ -104510,7 +104510,7 @@ type TrackingDomainResource struct {
 	Record CnameRecord `json:"record"`
 	// The TXT record to publish beside the CNAME, which shows the host is this Workspace's: every check
 	// needs both (ADR 0173).
-	OwnershipRecord DnsRecord `json:"ownershipRecord"`
+	OwnershipRecord DNSRecord `json:"ownershipRecord"`
 	// When the host first served (null = never): only a host that served is retired rather than deleted.
 	ServedAt NilTimestamp `json:"servedAt"`
 	// When the host was most recently checked (null = never).
@@ -104524,7 +104524,7 @@ type TrackingDomainResource struct {
 }
 
 // GetID returns the value of ID.
-func (s *TrackingDomainResource) GetID() EntityId {
+func (s *TrackingDomainResource) GetID() EntityID {
 	return s.ID
 }
 
@@ -104554,7 +104554,7 @@ func (s *TrackingDomainResource) GetRecord() CnameRecord {
 }
 
 // GetOwnershipRecord returns the value of OwnershipRecord.
-func (s *TrackingDomainResource) GetOwnershipRecord() DnsRecord {
+func (s *TrackingDomainResource) GetOwnershipRecord() DNSRecord {
 	return s.OwnershipRecord
 }
 
@@ -104584,7 +104584,7 @@ func (s *TrackingDomainResource) GetUpdatedAt() Timestamp {
 }
 
 // SetID sets the value of ID.
-func (s *TrackingDomainResource) SetID(val EntityId) {
+func (s *TrackingDomainResource) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -104614,7 +104614,7 @@ func (s *TrackingDomainResource) SetRecord(val CnameRecord) {
 }
 
 // SetOwnershipRecord sets the value of OwnershipRecord.
-func (s *TrackingDomainResource) SetOwnershipRecord(val DnsRecord) {
+func (s *TrackingDomainResource) SetOwnershipRecord(val DNSRecord) {
 	s.OwnershipRecord = val
 }
 
@@ -104935,7 +104935,7 @@ type UsedBy struct {
 	// What kind of row it is.
 	Kind UsedByKind `json:"kind"`
 	// Its id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 	// How many rows the entry stands for; absent means one. An `enrollment` entry names the Automation
@@ -104949,7 +104949,7 @@ func (s *UsedBy) GetKind() UsedByKind {
 }
 
 // GetID returns the value of ID.
-func (s *UsedBy) GetID() EntityId {
+func (s *UsedBy) GetID() EntityID {
 	return s.ID
 }
 
@@ -104969,7 +104969,7 @@ func (s *UsedBy) SetKind(val UsedByKind) {
 }
 
 // SetID sets the value of ID.
-func (s *UsedBy) SetID(val EntityId) {
+func (s *UsedBy) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -106448,7 +106448,7 @@ func NewAwaitedSourceWaitForEventPropertySourceSum(v AwaitedSource) WaitForEvent
 // Ref: #/components/schemas/WaitForEventStep
 type WaitForEventStep struct {
 	// The Step's id.
-	ID   StepId               `json:"id"`
+	ID   StepID               `json:"id"`
 	Type WaitForEventStepType `json:"type"`
 	// The Step's name, fixed when it is created.
 	Name StepName `json:"name"`
@@ -106466,7 +106466,7 @@ type WaitForEventStep struct {
 }
 
 // GetID returns the value of ID.
-func (s *WaitForEventStep) GetID() StepId {
+func (s *WaitForEventStep) GetID() StepID {
 	return s.ID
 }
 
@@ -106506,7 +106506,7 @@ func (s *WaitForEventStep) GetUnknown() OptAutomationPath {
 }
 
 // SetID sets the value of ID.
-func (s *WaitForEventStep) SetID(val StepId) {
+func (s *WaitForEventStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -106551,7 +106551,7 @@ type WaitForEventStepInput struct {
 	// The Step's id; omitted, the Step is given one. A Step saved before keeps its name: send its id back,
 	// since a save that gives a name another Step id of the Automation holds, in any version, is refused,
 	// naming the Step.
-	ID   OptStepId                 `json:"id"`
+	ID   OptStepID                 `json:"id"`
 	Type WaitForEventStepInputType `json:"type"`
 	// The Step's name, fixed when it is created: a save that renames the Step, or gives two Wait for event
 	// Steps of the Automation the same name, is refused, naming the Step.
@@ -106571,7 +106571,7 @@ type WaitForEventStepInput struct {
 }
 
 // GetID returns the value of ID.
-func (s *WaitForEventStepInput) GetID() OptStepId {
+func (s *WaitForEventStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -106611,7 +106611,7 @@ func (s *WaitForEventStepInput) GetUnknown() OptAutomationPathInput {
 }
 
 // SetID sets the value of ID.
-func (s *WaitForEventStepInput) SetID(val OptStepId) {
+func (s *WaitForEventStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -106722,14 +106722,14 @@ func (s *WaitForEventStepType) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/WaitStep
 type WaitStep struct {
 	// The Step's id.
-	ID   StepId       `json:"id"`
+	ID   StepID       `json:"id"`
 	Type WaitStepType `json:"type"`
 	// Delay before the next Step, in seconds.
 	Seconds int32 `json:"seconds"`
 }
 
 // GetID returns the value of ID.
-func (s *WaitStep) GetID() StepId {
+func (s *WaitStep) GetID() StepID {
 	return s.ID
 }
 
@@ -106744,7 +106744,7 @@ func (s *WaitStep) GetSeconds() int32 {
 }
 
 // SetID sets the value of ID.
-func (s *WaitStep) SetID(val StepId) {
+func (s *WaitStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -106762,14 +106762,14 @@ func (s *WaitStep) SetSeconds(val int32) {
 // Ref: #/components/schemas/WaitStepInput
 type WaitStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId         `json:"id"`
+	ID   OptStepID         `json:"id"`
 	Type WaitStepInputType `json:"type"`
 	// Delay before the next Step, in seconds.
 	Seconds int32 `json:"seconds"`
 }
 
 // GetID returns the value of ID.
-func (s *WaitStepInput) GetID() OptStepId {
+func (s *WaitStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -106784,7 +106784,7 @@ func (s *WaitStepInput) GetSeconds() int32 {
 }
 
 // SetID sets the value of ID.
-func (s *WaitStepInput) SetID(val OptStepId) {
+func (s *WaitStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 
@@ -107243,14 +107243,14 @@ func NewWaitUntilDateWaitUntilMomentSum(v WaitUntilDate) WaitUntilMomentSum {
 // Ref: #/components/schemas/WaitUntilStep
 type WaitUntilStep struct {
 	// The Step's id.
-	ID   StepId            `json:"id"`
+	ID   StepID            `json:"id"`
 	Type WaitUntilStepType `json:"type"`
 	// The moment the Enrollment waits for.
 	Until WaitUntilMoment `json:"until"`
 }
 
 // GetID returns the value of ID.
-func (s *WaitUntilStep) GetID() StepId {
+func (s *WaitUntilStep) GetID() StepID {
 	return s.ID
 }
 
@@ -107265,7 +107265,7 @@ func (s *WaitUntilStep) GetUntil() WaitUntilMoment {
 }
 
 // SetID sets the value of ID.
-func (s *WaitUntilStep) SetID(val StepId) {
+func (s *WaitUntilStep) SetID(val StepID) {
 	s.ID = val
 }
 
@@ -107283,14 +107283,14 @@ func (s *WaitUntilStep) SetUntil(val WaitUntilMoment) {
 // Ref: #/components/schemas/WaitUntilStepInput
 type WaitUntilStepInput struct {
 	// The Step's id; omitted, the Step is given one.
-	ID   OptStepId              `json:"id"`
+	ID   OptStepID              `json:"id"`
 	Type WaitUntilStepInputType `json:"type"`
 	// The moment the Enrollment waits for.
 	Until WaitUntilMomentInput `json:"until"`
 }
 
 // GetID returns the value of ID.
-func (s *WaitUntilStepInput) GetID() OptStepId {
+func (s *WaitUntilStepInput) GetID() OptStepID {
 	return s.ID
 }
 
@@ -107305,7 +107305,7 @@ func (s *WaitUntilStepInput) GetUntil() WaitUntilMomentInput {
 }
 
 // SetID sets the value of ID.
-func (s *WaitUntilStepInput) SetID(val OptStepId) {
+func (s *WaitUntilStepInput) SetID(val OptStepID) {
 	s.ID = val
 }
 

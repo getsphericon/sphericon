@@ -35,7 +35,7 @@ func (h *Handlers) SiteContactsCreate(ctx context.Context, req *siteapi.SiteCrea
 func (h *Handlers) SiteContactsGet(ctx context.Context, params siteapi.SiteContactsGetParams) (*siteapi.SiteContactResource, error) {
 	scoped := workspaceScope(ctx)
 
-	c, err := h.Contacts.Get(ctx, scoped, resources.EntityKey(params.ContactId))
+	c, err := h.Contacts.Get(ctx, scoped, resources.EntityKey(params.ContactID))
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func (h *Handlers) SiteContactsGet(ctx context.Context, params siteapi.SiteConta
 func (h *Handlers) SiteContactsUpdate(ctx context.Context, req *siteapi.SiteUpdateContactInput, params siteapi.SiteContactsUpdateParams) (*siteapi.SiteContactResource, error) {
 	scoped := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ContactId)
+	id := resources.EntityKey(params.ContactID)
 	in := inputs.ContactUpdate(req)
 	in.Origin = contactsource.Manual
 	c, err := h.Contacts.Update(ctx, scoped, id, in)
@@ -59,6 +59,6 @@ func (h *Handlers) SiteContactsUpdate(ctx context.Context, req *siteapi.SiteUpda
 func (h *Handlers) SiteContactsDelete(ctx context.Context, params siteapi.SiteContactsDeleteParams) error {
 	scoped := workspaceScope(ctx)
 
-	id := resources.EntityKey(params.ContactId)
+	id := resources.EntityKey(params.ContactID)
 	return h.Erasure.Erase(ctx, scoped, contacterasure.Identifier{ContactID: id}, erasureRequester(ctx))
 }

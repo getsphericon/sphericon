@@ -168,7 +168,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   generated constants, and a display order is a rank map keyed by the generated type. A number that
   only equals one the contract declares (a sidebar's width in pixels) opts its line out (the table
   above). Typed Go `const` blocks are domain vocabulary and are not read. Tests use the generated constants
-  (`externalapi.ApiTokenScope…`, `tokenscope.…`) or the generated zod (`zSiteMembershipRole.options`), not
+  (`externalapi.APITokenScope…`, `tokenscope.…`) or the generated zod (`zSiteMembershipRole.options`), not
   string lists.
   It also compiles the TypeSpec itself (`typespec/lib/enumcopies.ts`, since the generated OpenAPI
   cannot tell a spread from a copy): the compiler records the member a spread came from, and an `enum`

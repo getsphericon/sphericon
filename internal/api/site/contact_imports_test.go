@@ -37,7 +37,7 @@ func uploadCSV(t *testing.T, client *siteapi.Client, file string) (*siteapi.Site
 	// test writes: the CSV upload is the operation under test: every caller asserts what the upload reads or the refusal of its file
 	return client.SiteContactImportsUpload(t.Context(),
 		siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteContactImportsUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 // uploaded is the import of file, uploaded by the owner.
@@ -66,7 +66,7 @@ func skipImportColumn() siteapi.ContactImportColumnInput {
 func saveMapping(t *testing.T, client *siteapi.Client, imp *siteapi.SiteContactImport, in *siteapi.ContactImportMappingInput) (*siteapi.SiteContactImport, error) {
 	t.Helper()
 	// test writes: saving the mapping is the operation under test: every caller asserts what it saves, previews or the refusal naming the field
-	return client.SiteContactImportsSaveMapping(t.Context(), in, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	return client.SiteContactImportsSaveMapping(t.Context(), in, siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 }
 
 // runImport saves in, runs the import and works its job: the import as it ended.
@@ -75,10 +75,10 @@ func runImport(t *testing.T, env *testhelper.TestEnv, client *siteapi.Client, im
 	_, err := saveMapping(t, client, imp, in)
 	require.NoError(t, err)
 	// test writes: running the import is the operation under test: every caller asserts the Contacts it writes, the refusals it records or its report
-	_, err = client.SiteContactImportsRun(t.Context(), siteapi.SiteContactImportsRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	_, err = client.SiteContactImportsRun(t.Context(), siteapi.SiteContactImportsRunParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t)
-	done, err := client.SiteContactImportsGet(t.Context(), siteapi.SiteContactImportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	done, err := client.SiteContactImportsGet(t.Context(), siteapi.SiteContactImportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 	require.NoError(t, err)
 	return done
 }
@@ -109,16 +109,16 @@ func TestAContactImportIsForMembersHoldingContactsImport(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ws := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityId](999999)
+	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	id := testhelper.EID[siteapi.EntityID](999999)
 
 	_, upload := uploadCSV(t, member, "email\na@example.com\n")
-	_, get := member.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: ws, ImportId: id})
-	_, save := member.SiteContactImportsSaveMapping(ctx, &siteapi.ContactImportMappingInput{Columns: []siteapi.ContactImportColumnInput{}, DecimalSeparator: siteapi.ContactImportDecimalSeparatorPoint, DefaultCountry: siteapi.NilCountryCode{Null: true}, Tag: ""}, siteapi.SiteContactImportsSaveMappingParams{WorkspaceId: ws, ImportId: id})
-	_, preview := member.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: ws, ImportId: id})
-	_, run := member.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: ws, ImportId: id})
-	_, link := member.SiteContactImportsReportLink(ctx, siteapi.SiteContactImportsReportLinkParams{WorkspaceId: ws, ImportId: id})
-	_, report := member.SiteContactImportsReport(ctx, siteapi.SiteContactImportsReportParams{WorkspaceId: ws, ImportId: id, Token: "x"})
+	_, get := member.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceID: ws, ImportID: id})
+	_, save := member.SiteContactImportsSaveMapping(ctx, &siteapi.ContactImportMappingInput{Columns: []siteapi.ContactImportColumnInput{}, DecimalSeparator: siteapi.ContactImportDecimalSeparatorPoint, DefaultCountry: siteapi.NilCountryCode{Null: true}, Tag: ""}, siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: ws, ImportID: id})
+	_, preview := member.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceID: ws, ImportID: id})
+	_, run := member.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceID: ws, ImportID: id})
+	_, link := member.SiteContactImportsReportLink(ctx, siteapi.SiteContactImportsReportLinkParams{WorkspaceID: ws, ImportID: id})
+	_, report := member.SiteContactImportsReport(ctx, siteapi.SiteContactImportsReportParams{WorkspaceID: ws, ImportID: id, Token: "x"})
 
 	for _, err := range []error{upload, get, save, preview, run, link, report} {
 		refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -155,10 +155,10 @@ func TestAContactImportRequiresEveryColumnDecision(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	const address = "csv-decisions@example.com"
 	imp := uploaded(t, owner, "email,Status,,first name,First Name,\n"+address+",unsubscribed,Boston,Ignored,Ann,Unused\n")
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	run := siteapi.SiteContactImportsRunParams{WorkspaceId: workspaceID, ImportId: imp.ID}
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	run := siteapi.SiteContactImportsRunParams{WorkspaceID: workspaceID, ImportID: imp.ID}
 
-	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceId: workspaceID, ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(ctx, siteapi.SiteContactImportsPreviewParams{WorkspaceID: workspaceID, ImportID: imp.ID})
 	require.NoError(t, err)
 	rowNumbers := previewRowNumbers(preview.Rows)
 	require.Equal(t, []int32{1}, rowNumbers)
@@ -243,7 +243,7 @@ func TestAContactImportPreviewShowsDroppedValuesAndRefusedRows(t *testing.T) {
 	_, err := saveMapping(t, owner, imp, in)
 	require.NoError(t, err)
 
-	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	preview, err := owner.SiteContactImportsPreview(t.Context(), siteapi.SiteContactImportsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 	require.NoError(t, err)
 
 	rowNumbers := previewRowNumbers(preview.Rows)
@@ -269,7 +269,7 @@ func TestAnAmbiguousDateColumnBlocksTheRunUntilAFormatIsChosen(t *testing.T) {
 	in := mappingInput(t, imp)
 
 	_, unsaved := saveMapping(t, owner, imp, in)
-	_, notReady := owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+	_, notReady := owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 	in.Columns[1].OneOf.ContactImportAttributeColumnInput.DateFormat = siteapi.NewNilContactImportDateFormat(siteapi.ContactImportDateFormatMmSlashDdSlashYyyy)
 	done := runImport(t, env, owner, imp, in)
 	ann := contactByEmail(t, env, "ann@example.com")
@@ -350,7 +350,7 @@ func TestAContactImportOfNewSignUpsPublishesLiveEvents(t *testing.T) {
 			imp := uploaded(t, owner, "email\nsigned-up@example.com\n")
 			in := mappingInput(t, imp)
 			in.AsNewSignUps = tc.asNewSignUps
-			params := siteapi.SiteContactImportsRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID}
+			params := siteapi.SiteContactImportsRunParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID}
 
 			saved, err := saveMapping(t, owner, imp, in)
 			require.NoError(t, err)
@@ -398,13 +398,13 @@ func TestAContactImportReportDownloadsOnceInItsSession(t *testing.T) {
 	}))
 	imp := uploaded(t, session, "email,first_name\nann@example.com,Ann\n,=Nobody\nnot an address,Bad\n")
 	done := runImport(t, env, session, imp, mappingInput(t, imp))
-	linkParams := siteapi.SiteContactImportsReportLinkParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID}
+	linkParams := siteapi.SiteContactImportsReportLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID}
 
 	link, err := session.SiteContactImportsReportLink(ctx, linkParams)
 	require.NoError(t, err)
 	u, err := url.Parse(link.URL)
 	require.NoError(t, err)
-	params := siteapi.SiteContactImportsReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID, Token: path.Base(u.Path)}
+	params := siteapi.SiteContactImportsReportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID, Token: path.Base(u.Path)}
 	_, elsewhere := other.SiteContactImportsReport(ctx, params)
 	res, err := session.SiteContactImportsReport(ctx, params)
 	require.NoError(t, err)
@@ -439,11 +439,11 @@ func TestAContactImportRunsAloneAndIsCancelledOnce(t *testing.T) {
 	_, err = saveMapping(t, owner, second, mappingInput(t, second))
 	require.NoError(t, err)
 	run := func(imp *siteapi.SiteContactImport) error {
-		_, err := owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+		_, err := owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 		return err
 	}
 	cancel := func(imp *siteapi.SiteContactImport) (*siteapi.SiteContactImport, error) {
-		return owner.SiteContactImportsCancel(ctx, siteapi.SiteContactImportsCancelParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: imp.ID})
+		return owner.SiteContactImportsCancel(ctx, siteapi.SiteContactImportsCancelParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
 	}
 
 	require.NoError(t, run(first))
@@ -453,7 +453,7 @@ func TestAContactImportRunsAloneAndIsCancelledOnce(t *testing.T) {
 	_, twice := cancel(first)
 	_, notRunning := cancel(second)
 	env.PerformEnqueuedJobs(t)
-	ended, err := owner.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ImportId: first.ID})
+	ended, err := owner.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: first.ID})
 	require.NoError(t, err)
 
 	testhelper.SiteRefusal(t, alongside, http.StatusConflict)

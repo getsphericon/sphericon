@@ -1,0 +1,15 @@
+# The external surface: ogen.yml's options (read there why each is on), and server/spec. The
+# embedded document (`externalapi.SpecJSON`) is the one the server is built from, as written
+# (`spec_source: raw` keeps the examples and the `x-` extensions), which the MCP surface projects its
+# tools from (ADR 0016) and the contract's tests read.
+generator:
+  convenient_errors: 'on'
+  spec_source: raw
+  features:
+    enable:
+      - schema/optional_pointers
+      - naming/camel_initialisms
+      - server/response/validation
+      - client/request/options
+      - client/editors
+      - server/spec

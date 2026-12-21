@@ -86,7 +86,7 @@ func publishedKeys(t *testing.T, env *testhelper.TestEnv) receiver {
 func mintAccountLink(t *testing.T, env *testhelper.TestEnv, email string) (*siteapi.SiteAccountLinkResource, error) {
 	t.Helper()
 	// test writes: minting the account link is the operation under test: every caller asserts the token it carries or its refusal
-	return env.SiteActor(t, email).SiteWorkspacesMintAccountLinkToken(t.Context(), siteapi.SiteWorkspacesMintAccountLinkTokenParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	return env.SiteActor(t, email).SiteWorkspacesMintAccountLinkToken(t.Context(), siteapi.SiteWorkspacesMintAccountLinkTokenParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 func TestOwnerOpensAccountLinkWithVerifiableToken(t *testing.T) {
@@ -126,10 +126,10 @@ func TestAccountLinkIsForTheOwnerOnly(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ownerView := workspaceOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	ownerView := workspaceOf(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	assert.True(t, ownerView.AccountLinkAvailable)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	memberView := workspaceOf(t, member, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	memberView := workspaceOf(t, member, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	assert.False(t, memberView.AccountLinkAvailable)
 }
 
@@ -139,7 +139,7 @@ func TestAccountLinkIsAbsentWhenNotConfigured(t *testing.T) {
 	_, err := mintAccountLink(t, env, fixtures.OwnerJohnEmail)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ownerView := workspaceOf(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
+	ownerView := workspaceOf(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 	assert.False(t, ownerView.AccountLinkAvailable)
 
 	rec := httptest.NewRecorder()

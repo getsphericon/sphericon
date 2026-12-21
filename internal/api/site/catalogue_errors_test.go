@@ -20,33 +20,33 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	known := idStr(fixtures.AutomationWelcomeSeriesID)
 	missing := idStr(99999)
 
 	t.Run("create", func(t *testing.T) {
 		in := &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated)}
-		_, err := c.SiteAutomationsCreate(ctx, in, siteapi.SiteAutomationsCreateParams{WorkspaceId: foreign})
+		_, err := c.SiteAutomationsCreate(ctx, in, siteapi.SiteAutomationsCreateParams{WorkspaceID: foreign})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 		bad := &siteapi.CreateAutomationInput{Name: "x", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated), Steps: testhelper.SitePathEdit(siteapi.ApplyTagStepInput{Tag: "  "})}
-		_, err = c.SiteAutomationsCreate(ctx, bad, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme})
+		_, err = c.SiteAutomationsCreate(ctx, bad, siteapi.SiteAutomationsCreateParams{WorkspaceID: acme})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a tag step without a tag is invalid")
 		stored, err := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.Name("x")).IDs(ctx)
 		require.NoError(t, err)
 		assert.Empty(t, stored, "a refused create stores nothing")
 
 		// Steps are optional: no steps creates an empty draft.
-		_, err = c.SiteAutomationsCreate(ctx, in, siteapi.SiteAutomationsCreateParams{WorkspaceId: acme})
+		_, err = c.SiteAutomationsCreate(ctx, in, siteapi.SiteAutomationsCreateParams{WorkspaceID: acme})
 		require.NoError(t, err)
 	})
 
 	t.Run("get", func(t *testing.T) {
-		_, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: foreign, AutomationId: known})
+		_, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: foreign, AutomationID: known})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: acme, AutomationId: missing})
+		_, err = c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: acme, AutomationID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		r4, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceId: acme, AutomationId: known})
+		r4, err := c.SiteAutomationsGet(ctx, siteapi.SiteAutomationsGetParams{WorkspaceID: acme, AutomationID: known})
 		require.NoError(t, err)
 		got := r4
 		assert.Equal(t, fixtures.AutomationWelcomeSeriesName, got.Name)
@@ -54,18 +54,18 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 
 	t.Run("update", func(t *testing.T) {
 		rename := &siteapi.SiteUpdateAutomationInput{Name: siteapi.NewOptName("Renamed")}
-		_, err := c.SiteAutomationsUpdate(ctx, rename, siteapi.SiteAutomationsUpdateParams{WorkspaceId: foreign, AutomationId: known})
+		_, err := c.SiteAutomationsUpdate(ctx, rename, siteapi.SiteAutomationsUpdateParams{WorkspaceID: foreign, AutomationID: known})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteAutomationsUpdate(ctx, rename, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, AutomationId: missing})
+		_, err = c.SiteAutomationsUpdate(ctx, rename, siteapi.SiteAutomationsUpdateParams{WorkspaceID: acme, AutomationID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: testhelper.SitePathEdit(siteapi.RemoveTagStepInput{Tag: "  "})}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, AutomationId: known})
+		_, err = c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{Steps: testhelper.SitePathEdit(siteapi.RemoveTagStepInput{Tag: "  "})}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: acme, AutomationID: known})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 		// Valid step edit round-trips.
 		r5, err := c.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 			Name:  siteapi.NewOptName("Renamed"),
 			Steps: testhelper.SitePathEdit(siteapi.WaitStepInput{Seconds: 60}),
-		}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: acme, AutomationId: known})
+		}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: acme, AutomationID: known})
 		require.NoError(t, err)
 		upd := r5
 		assert.Equal(t, "Renamed", upd.Name)
@@ -77,21 +77,21 @@ func TestSiteAutomationsErrorBranches(t *testing.T) {
 	})
 
 	t.Run("activate and deactivate", func(t *testing.T) {
-		_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(known)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: foreign, AutomationId: known})
+		_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(known)))}, siteapi.SiteAutomationsPublishParams{WorkspaceID: foreign, AutomationID: known})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(missing)))}, siteapi.SiteAutomationsPublishParams{WorkspaceId: acme, AutomationId: missing})
+		_, err = c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(missing)))}, siteapi.SiteAutomationsPublishParams{WorkspaceID: acme, AutomationID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-		_, err = c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: foreign, AutomationId: known})
+		_, err = c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceID: foreign, AutomationID: known})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceId: acme, AutomationId: missing})
+		_, err = c.SiteAutomationsDeactivate(ctx, siteapi.SiteAutomationsDeactivateParams{WorkspaceID: acme, AutomationID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	})
 
 	t.Run("archive", func(t *testing.T) {
-		_, err := c.SiteAutomationsArchive(ctx, siteapi.SiteAutomationsArchiveParams{WorkspaceId: foreign, AutomationId: known})
+		_, err := c.SiteAutomationsArchive(ctx, siteapi.SiteAutomationsArchiveParams{WorkspaceID: foreign, AutomationID: known})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = c.SiteAutomationsArchive(ctx, siteapi.SiteAutomationsArchiveParams{WorkspaceId: acme, AutomationId: missing})
+		_, err = c.SiteAutomationsArchive(ctx, siteapi.SiteAutomationsArchiveParams{WorkspaceID: acme, AutomationID: missing})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	})
 }
@@ -100,43 +100,43 @@ func TestSiteSegmentsErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	known := idStr(fixtures.SegmentProPlanID)
 	missing := idStr(99999)
 
-	_, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "x", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)}, siteapi.SiteSegmentsCreateParams{WorkspaceId: foreign})
+	_, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "x", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`)}, siteapi.SiteSegmentsCreateParams{WorkspaceID: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "x", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`)}, siteapi.SiteSegmentsCreateParams{WorkspaceId: acme})
+	_, err = c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "x", Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`)}, siteapi.SiteSegmentsCreateParams{WorkspaceID: acme})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
-	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: foreign, SegmentId: known})
+	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: foreign, SegmentID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: acme, SegmentId: idStr(fixtures.SegmentGlobexID)})
+	_, err = c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: acme, SegmentID: idStr(fixtures.SegmentGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another workspace's segment is invisible")
-	g4, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: acme, SegmentId: known})
+	g4, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: acme, SegmentID: known})
 	require.NoError(t, err)
 	got := g4
 	assert.Equal(t, fixtures.SegmentProPlanName, got.Name)
 
 	rename := &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed")}
-	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: foreign, SegmentId: known})
+	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceID: foreign, SegmentID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, SegmentId: missing})
+	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceID: acme, SegmentID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, SegmentId: known})
+	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: acme, SegmentID: known})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceId: acme, SegmentId: known})
+	_, err = c.SiteSegmentsUpdate(ctx, rename, siteapi.SiteSegmentsUpdateParams{WorkspaceID: acme, SegmentID: known})
 	require.NoError(t, err)
 
 	stored, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentProPlanID)
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", stored.Name)
 
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: foreign, SegmentId: known})
+	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: foreign, SegmentID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: acme, SegmentId: missing})
+	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: acme, SegmentID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceId: acme, SegmentId: idStr(fixtures.SegmentBlackFridayID)})
+	_, err = c.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: acme, SegmentID: idStr(fixtures.SegmentBlackFridayID)})
 	require.NoError(t, err)
 
 	archived, err := env.Unscoped.Segment.Get(ctx, fixtures.SegmentBlackFridayID)
@@ -148,39 +148,39 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	known := idStr(fixtures.TemplateWelcomeID)
 	missing := idStr(99999)
 
-	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurposeMarketing, Name: "x"}, siteapi.SiteTemplatesCreateParams{WorkspaceId: foreign})
+	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{Purpose: siteapi.TemplatePurposeMarketing, Name: "x"}, siteapi.SiteTemplatesCreateParams{WorkspaceID: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	r2, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Purpose: siteapi.TemplatePurposeMarketing,
 		Name:    "Fresh", Subject: siteapi.NewOptString("S"), Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Hi")),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceId: acme})
+	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	created := r2
 	stored, err := env.Unscoped.EmailTemplate.Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "S", stored.Subject)
 
-	_, err = c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: foreign, TemplateId: known})
+	_, err = c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceID: foreign, TemplateID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: acme, TemplateId: idStr(fixtures.TemplateGlobexID)})
+	_, err = c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceID: acme, TemplateID: idStr(fixtures.TemplateGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	g4, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: acme, TemplateId: known})
+	g4, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceID: acme, TemplateID: known})
 	require.NoError(t, err)
 	got := g4
 	assert.Equal(t, fixtures.TemplateWelcomeName, got.Name)
 
 	rename := &siteapi.SiteUpdateTemplateInput{Name: siteapi.NewOptName("Renamed")}
-	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceId: foreign, TemplateId: known})
+	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceID: foreign, TemplateID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme, TemplateId: missing})
+	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceID: acme, TemplateID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme, TemplateId: idStr(fixtures.TemplateGlobexID)})
+	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceID: acme, TemplateID: idStr(fixtures.TemplateGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceId: acme, TemplateId: known})
+	_, err = c.SiteTemplatesUpdate(ctx, rename, siteapi.SiteTemplatesUpdateParams{WorkspaceID: acme, TemplateID: known})
 	require.NoError(t, err)
 
 	tpl, err := env.Unscoped.EmailTemplate.Get(ctx, fixtures.TemplateWelcomeID)
@@ -190,11 +190,11 @@ func TestSiteTemplatesErrorBranches(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.TemplateGlobexName, other.Name)
 
-	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: foreign, TemplateId: known})
+	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceID: foreign, TemplateID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: acme, TemplateId: missing})
+	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceID: acme, TemplateID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceId: acme, TemplateId: known})
+	err = c.SiteTemplatesDelete(ctx, siteapi.SiteTemplatesDeleteParams{WorkspaceID: acme, TemplateID: known})
 	require.NoError(t, err)
 	exists, err := env.Unscoped.EmailTemplate.Query().Where(emailtemplate.ID(fixtures.TemplateWelcomeID)).Exist(ctx)
 	require.NoError(t, err)
@@ -205,16 +205,16 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	acme, foreign := testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
+	acme, foreign := testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
 	known := idStr(fixtures.WebhookCodebasicsID)
 	missing := idStr(99999)
 	events := []siteapi.WebhookEventSelectionInput{testhelper.SiteSystemWebhook(systemevent.ContactCreated)}
 
-	_, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events}, siteapi.SiteWebhooksCreateParams{WorkspaceId: foreign})
+	_, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events}, siteapi.SiteWebhooksCreateParams{WorkspaceID: foreign})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "not a url", EventTypes: events}, siteapi.SiteWebhooksCreateParams{WorkspaceId: acme})
+	_, err = c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "not a url", EventTypes: events}, siteapi.SiteWebhooksCreateParams{WorkspaceID: acme})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	r3, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events, Enabled: siteapi.NewOptBool(false)}, siteapi.SiteWebhooksCreateParams{WorkspaceId: acme})
+	r3, err := c.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://x.test/h", EventTypes: events, Enabled: siteapi.NewOptBool(false)}, siteapi.SiteWebhooksCreateParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	created := r3
 	stored, err := env.Unscoped.WebhookEndpoint.Get(ctx, testhelper.Key(created.ID))
@@ -222,25 +222,25 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	assert.NotNil(t, stored.DisabledAt)
 	assert.NotEmpty(t, stored.SecretEncrypted)
 
-	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: foreign, WebhookId: known})
+	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: foreign, WebhookID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: acme, WebhookId: idStr(fixtures.WebhookGlobexID)})
+	_, err = c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: acme, WebhookID: idStr(fixtures.WebhookGlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	g4, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceId: acme, WebhookId: known})
+	g4, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: acme, WebhookID: known})
 	require.NoError(t, err)
 	got := g4
 	assert.Equal(t, fixtures.WebhookCodebasicsURL, got.URL)
 
 	off := &siteapi.SiteUpdateWebhookInput{Enabled: siteapi.NewOptBool(false)}
-	_, err = c.SiteWebhooksUpdate(ctx, off, siteapi.SiteWebhooksUpdateParams{WorkspaceId: foreign, WebhookId: known})
+	_, err = c.SiteWebhooksUpdate(ctx, off, siteapi.SiteWebhooksUpdateParams{WorkspaceID: foreign, WebhookID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteWebhooksUpdate(ctx, off, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, WebhookId: missing})
+	_, err = c.SiteWebhooksUpdate(ctx, off, siteapi.SiteWebhooksUpdateParams{WorkspaceID: acme, WebhookID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("nope")}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, WebhookId: known})
+	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{URL: siteapi.NewOptString("nope")}, siteapi.SiteWebhooksUpdateParams{WorkspaceID: acme, WebhookID: known})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{
 		URL: siteapi.NewOptString("https://new.test/h"), Enabled: siteapi.NewOptBool(false), EventTypes: events,
-	}, siteapi.SiteWebhooksUpdateParams{WorkspaceId: acme, WebhookId: known})
+	}, siteapi.SiteWebhooksUpdateParams{WorkspaceID: acme, WebhookID: known})
 	require.NoError(t, err)
 
 	hook, err := env.Unscoped.WebhookEndpoint.Get(ctx, fixtures.WebhookCodebasicsID)
@@ -249,11 +249,11 @@ func TestSiteWebhooksErrorBranches(t *testing.T) {
 	assert.NotNil(t, hook.DisabledAt)
 	assert.Equal(t, []string{systemevent.ContactCreated}, hook.EventTypes)
 
-	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: foreign, WebhookId: known})
+	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceID: foreign, WebhookID: known})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: acme, WebhookId: missing})
+	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceID: acme, WebhookID: missing})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceId: acme, WebhookId: known})
+	err = c.SiteWebhooksDelete(ctx, siteapi.SiteWebhooksDeleteParams{WorkspaceID: acme, WebhookID: known})
 	require.NoError(t, err)
 	exists, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).Exist(ctx)
 	require.NoError(t, err)

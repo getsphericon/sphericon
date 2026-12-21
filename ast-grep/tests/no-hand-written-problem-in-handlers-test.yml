@@ -2,7 +2,7 @@ id: no-hand-written-problem-in-handlers
 valid:
   - |
     func (h *ServiceHandlers) ServiceHoldsList(ctx context.Context, params serviceapi.ServiceHoldsListParams) (*serviceapi.HoldList, error) {
-    	rows, err := h.module.ActiveHolds(ctx, string(params.WorkspaceId))
+    	rows, err := h.module.ActiveHolds(ctx, string(params.WorkspaceID))
     	if err != nil {
     		return nil, err
     	}

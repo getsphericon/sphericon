@@ -34,7 +34,7 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 	report := func() []siteapi.SiteTrackingAttempt {
 		t.Helper()
 		list, err := member.SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{
-			WorkspaceId: acme(), InputId: siteapi.NewOptEntityId(issued.Resource.InputId),
+			WorkspaceID: acme(), InputID: siteapi.NewOptEntityID(issued.Resource.InputID),
 		})
 		require.NoError(t, err)
 		raw, err := json.Marshal(list.Items)
@@ -65,7 +65,7 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 	assert.ElementsMatch(t, sampleOutcomes, attemptOutcomes(report()))
 
 	contacts, err := member.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{
-		WorkspaceId: acme(), Search: siteapi.NewOptString(sampleEmail),
+		WorkspaceID: acme(), Search: siteapi.NewOptString(sampleEmail),
 	})
 	require.NoError(t, err)
 	assert.Empty(t, contacts.Items)
@@ -79,7 +79,7 @@ func TestEventSourceTestDeliveryReportsParsingWithoutConsumingTheLiveMessage(t *
 
 	// test writes: exercise the disabled input through both test endpoints.
 	require.NoError(t, owner.SiteEventSourcesDisable(t.Context(), siteapi.SiteEventSourcesDisableParams{
-		WorkspaceId: acme(), InputId: issued.Resource.InputId,
+		WorkspaceID: acme(), InputID: issued.Resource.InputID,
 	}))
 	send(live+"/test-auth", issued.Key, "", http.StatusForbidden)
 	send(live+"/test", issued.Key, track, http.StatusForbidden)

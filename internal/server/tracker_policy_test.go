@@ -16,12 +16,12 @@ import (
 func TestTrackerConsentSettingChangesOnlyTheOwnersWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	params := siteapi.SiteWorkspacesSetTrackerConsentParams{WorkspaceId: acme}
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	params := siteapi.SiteWorkspacesSetTrackerConsentParams{WorkspaceID: acme}
 	acmeConfig := "/forms/config?key=" + fixtures.AcmeCollectKey
 	globexConfig := "/forms/config?key=" + fixtures.GlobexCollectKey
 
-	view, err := owner.SiteWorkspacesGetTrackerConsent(t.Context(), siteapi.SiteWorkspacesGetTrackerConsentParams{WorkspaceId: acme})
+	view, err := owner.SiteWorkspacesGetTrackerConsent(t.Context(), siteapi.SiteWorkspacesGetTrackerConsentParams{WorkspaceID: acme})
 	require.NoError(t, err)
 	assert.False(t, view.RequireTrackerConsent)
 

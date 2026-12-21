@@ -35,7 +35,7 @@ func sendLinked(t *testing.T, env *testhelper.TestEnv, dest string, track extern
 	t.Helper()
 	// test writes: the tracked transactional send through /api is the operation under test: every caller asserts the tracking it records or the send it refuses
 	res, err := env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateId:  entityIDString(fixtures.TemplateWithLinkID),
+		TemplateID:  entityIDString(fixtures.TemplateWithLinkID),
 		Destination: externalapi.EmailAddress(dest),
 		Track:       track,
 	}, externalapi.EmailsSendParams{})

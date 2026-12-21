@@ -23,11 +23,11 @@ func TestSiteOutsideWindowHoldsTheRecipientsOutsideTheirWindowUntilItOpens(t *te
 	newYork := lo.Must(time.LoadLocation("America/New_York"))
 
 	got, err := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail).SiteSendingWindowForecastsCreate(ctx, &siteapi.SiteSendingWindowForecastInput{
-		SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
+		SegmentID:      testhelper.EID[siteapi.EntityID](fixtures.SegmentWindowedAllID),
 		SegmentVersion: siteapi.NewOptVersionNumber(1),
 		Channel:        siteapi.BroadcastChannelSMS,
 		Schedule:       siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))),
-	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
+	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.WindowedID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(4), got.Held)
@@ -41,10 +41,10 @@ func TestSiteOutsideWindowHoldsNoneOfAnEmailBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSendingWindowForecastsCreate(t.Context(), &siteapi.SiteSendingWindowForecastInput{
-		SegmentId: testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID),
+		SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID),
 		Channel:   siteapi.BroadcastChannelEmail,
 		Schedule:  siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 16, 3, 0, 0, 0, time.UTC))),
-	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	assert.Zero(t, got.Held)
@@ -58,10 +58,10 @@ func TestSiteOutsideWindowRefusesASegmentWhoseConditionDoesNotCompile(t *testing
 	env := testhelper.Setup(t)
 
 	_, err := env.SiteActor(t, fixtures.CrackedOwnerEmail).SiteSendingWindowForecastsCreate(t.Context(), &siteapi.SiteSendingWindowForecastInput{
-		SegmentId: testhelper.EID[siteapi.EntityId](fixtures.SegmentCrackedMissingFieldID),
+		SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentCrackedMissingFieldID),
 		Channel:   siteapi.BroadcastChannelSMS,
 		Schedule:  siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 15, 21, 0, 0, 0, time.UTC))),
-	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.CrackedID)})
+	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CrackedID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
@@ -75,11 +75,11 @@ func TestSiteOutsideWindowReadsTheLatestVersionUnlessOneIsNamed(t *testing.T) {
 	newYork := lo.Must(time.LoadLocation("America/New_York"))
 	ask := func(version siteapi.OptVersionNumber) int32 {
 		got, err := actor.SiteSendingWindowForecastsCreate(t.Context(), &siteapi.SiteSendingWindowForecastInput{
-			SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
+			SegmentID:      testhelper.EID[siteapi.EntityID](fixtures.SegmentWindowedAllID),
 			SegmentVersion: version,
 			Channel:        siteapi.BroadcastChannelSMS,
 			Schedule:       siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteMoment(time.Date(2027, time.January, 15, 21, 0, 0, 0, newYork))),
-		}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
+		}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.WindowedID)})
 		require.NoError(t, err)
 		return got.Held
 	}
@@ -96,11 +96,11 @@ func TestSiteOutsideWindowJudgesEachRecipientAtItsDueMomentUnderALocalTime(t *te
 	actor := env.SiteActor(t, fixtures.WindowedOwnerWendyEmail)
 	ask := func(timeOfDay string) *siteapi.SiteSendingWindowForecast {
 		got, err := actor.SiteSendingWindowForecastsCreate(t.Context(), &siteapi.SiteSendingWindowForecastInput{
-			SegmentId:      testhelper.EID[siteapi.EntityId](fixtures.SegmentWindowedAllID),
+			SegmentID:      testhelper.EID[siteapi.EntityID](fixtures.SegmentWindowedAllID),
 			SegmentVersion: siteapi.NewOptVersionNumber(1),
 			Channel:        siteapi.BroadcastChannelSMS,
 			Schedule:       siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteLocalTime(time.Date(2027, time.January, 15, 0, 0, 0, 0, time.UTC), timeOfDay)),
-		}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.WindowedID)})
+		}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.WindowedID)})
 		require.NoError(t, err)
 		return got
 	}
@@ -123,10 +123,10 @@ func TestSiteOutsideWindowAnswersTheSpanOfALocalTimeOnEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSendingWindowForecastsCreate(t.Context(), &siteapi.SiteSendingWindowForecastInput{
-		SegmentId: testhelper.EID[siteapi.EntityId](fixtures.SegmentAllContactsAcmeID),
+		SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID),
 		Channel:   siteapi.BroadcastChannelEmail,
 		Schedule:  siteapi.NewOptSiteBroadcastScheduleInput(testhelper.SiteLocalTime(time.Date(2020, time.January, 15, 0, 0, 0, 0, time.UTC), "10:00")),
-	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteSendingWindowForecastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Zero(t, got.Held)

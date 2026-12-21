@@ -20,7 +20,7 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 	c := env.ExternalAnchor(t)
 
 	_, err := c.TagsApply(t.Context(), &externalapi.ApplyTagInput{Name: "api-tag"},
-		externalapi.TagsApplyParams{ContactId: entityIDString(fixtures.ContactBobID)})
+		externalapi.TagsApplyParams{ContactID: entityIDString(fixtures.ContactBobID)})
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
@@ -36,7 +36,7 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 
 	// The owner reads it on /site, attributed to the token.
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
-	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	page := list
 	require.NotEmpty(t, page.Items)
@@ -46,6 +46,6 @@ func TestExternalTagCreateIsAuditedUnderTheToken(t *testing.T) {
 	assert.Equal(t, testhelper.ID(fixtures.AnchorTokenID), listed.Actor.ID.Value)
 	credential := listed.Credential.Value
 	assert.Equal(t, siteapi.AuditCredentialKindAPIToken, credential.Kind, "the Workspace's API token is its own credential")
-	assert.Equal(t, testhelper.ID(fixtures.AnchorTokenID), credential.TokenId.Value)
+	assert.Equal(t, testhelper.ID(fixtures.AnchorTokenID), credential.TokenID.Value)
 	assert.Equal(t, fixtures.AnchorTokenName, credential.TokenName.Value)
 }

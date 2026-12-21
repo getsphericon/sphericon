@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	ht "github.com/ogen-go/ogen/http"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -24,16 +23,16 @@ import (
 
 // mintPersonal mints, as the User email, a Personal token named name with scopes in the Workspace
 // workspaceID, and returns the answer.
-func mintPersonal(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityId, name string, scopes ...siteapi.PersonalScope) (*siteapi.SiteCreatePersonalTokenResponse, error) {
+func mintPersonal(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityID, name string, scopes ...siteapi.PersonalScope) (*siteapi.SiteCreatePersonalTokenResponse, error) {
 	t.Helper()
 	// test writes: minting the personal token is the operation under test: both callers assert the scopes it carries and the role it is limited to
 	return env.SiteActor(t, email).SitePersonalTokensCreate(t.Context(),
 		&siteapi.SiteCreatePersonalTokenInput{Name: siteapi.Name(name), Scopes: scopes},
-		siteapi.SitePersonalTokensCreateParams{WorkspaceId: workspaceID})
+		siteapi.SitePersonalTokensCreateParams{WorkspaceID: workspaceID})
 }
 
 // mintedPersonal is mintPersonal that must succeed, and returns the token and its resource.
-func mintedPersonal(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityId, scopes ...siteapi.PersonalScope) *siteapi.SiteCreatePersonalTokenResponse {
+func mintedPersonal(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityID, scopes ...siteapi.PersonalScope) *siteapi.SiteCreatePersonalTokenResponse {
 	t.Helper()
 	minted, err := mintPersonal(t, env, email, workspaceID, "import script", scopes...)
 	require.NoError(t, err)
@@ -41,9 +40,9 @@ func mintedPersonal(t *testing.T, env *testhelper.TestEnv, email string, workspa
 }
 
 // personalTokensOf is what the User email sees in the Personal tokens of the Workspace workspaceID.
-func personalTokensOf(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityId) []siteapi.SitePersonalTokenResource {
+func personalTokensOf(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityID) []siteapi.SitePersonalTokenResource {
 	t.Helper()
-	listed, err := env.SiteActor(t, email).SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceId: workspaceID})
+	listed, err := env.SiteActor(t, email).SitePersonalTokensList(t.Context(), siteapi.SitePersonalTokensListParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	return listed
 }
@@ -61,11 +60,11 @@ var (
 func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	minted := mintedPersonal(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
+	minted := mintedPersonal(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
 
 	assert.Equal(t, "import script", minted.Resource.Name)
 	assert.Equal(t, []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}, minted.Resource.Scopes)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.MemberMaryID), minted.Resource.UserId)
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.MemberMaryID), minted.Resource.UserID)
 	assert.Equal(t, fixtures.MemberMaryName, minted.Resource.UserName)
 	listed := env.ListContactsWith(t, minted.Token)
 	require.NoError(t, listed)
@@ -75,18 +74,18 @@ func TestAMemberMintsAPersonalTokenOfHerOwn(t *testing.T) {
 	marysMembership := new(int64(fixtures.AcmeMemberMembershipID))
 	assert.Equal(t, marysMembership, row.MembershipID)
 
-	marys := personalTokensOf(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID))
-	marysIDs := lo.Map(marys, func(r siteapi.SitePersonalTokenResource, _ int) siteapi.EntityId { return r.ID })
-	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.AcmeMaryPersonalTokenID), minted.Resource.ID}, marysIDs, "the one Mary holds already, then the minted one")
+	marys := personalTokensOf(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
+	marysIDs := lo.Map(marys, func(r siteapi.SitePersonalTokenResource, _ int) siteapi.EntityID { return r.ID })
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeMaryPersonalTokenID), minted.Resource.ID}, marysIDs, "the one Mary holds already, then the minted one")
 
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceTokens, err := john.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	workspaceTokens, err := john.SiteTokensList(t.Context(), siteapi.SiteTokensListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	tokenIDs := lo.Map(workspaceTokens, func(r siteapi.SiteApiTokenResource, _ int) siteapi.EntityId { return r.ID })
+	tokenIDs := lo.Map(workspaceTokens, func(r siteapi.SiteAPITokenResource, _ int) siteapi.EntityID { return r.ID })
 	assert.NotContains(t, tokenIDs, minted.Resource.ID, "a Personal token is not the Workspace's API token")
-	connected, err := john.SiteAgentConnectionsList(t.Context(), siteapi.SiteAgentConnectionsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	connected, err := john.SiteAgentConnectionsList(t.Context(), siteapi.SiteAgentConnectionsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	connectedIDs := lo.Map(connected, func(r siteapi.SiteAgentConnectionResource, _ int) siteapi.EntityId { return r.ID })
+	connectedIDs := lo.Map(connected, func(r siteapi.SiteAgentConnectionResource, _ int) siteapi.EntityID { return r.ID })
 	assert.NotContains(t, connectedIDs, minted.Resource.ID, "a Personal token is not an Agent connection")
 }
 
@@ -96,7 +95,7 @@ func TestAPersonalTokenLastsTheDaysItIsMintedFor(t *testing.T) {
 	now := time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SitePersonalTokensCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	params := siteapi.SitePersonalTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	scopes := []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}
 
 	monthly, err := mary.SitePersonalTokensCreate(t.Context(), &siteapi.SiteCreatePersonalTokenInput{
@@ -127,7 +126,7 @@ func TestAPersonalTokenIsBoundedByItsScopes(t *testing.T) {
 // lacks, an admin every one.
 func TestTheGrantableScopesFollowTheRole(t *testing.T) {
 	env := testhelper.Setup(t)
-	params := siteapi.SitePersonalTokensGrantableScopesParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	params := siteapi.SitePersonalTokensGrantableScopesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
 	memberScopes, err := env.SiteActor(t, fixtures.MemberMaryEmail).SitePersonalTokensGrantableScopes(t.Context(), params)
 	require.NoError(t, err)
@@ -148,7 +147,7 @@ func TestTheGrantableScopesFollowTheRole(t *testing.T) {
 func TestAPersonalTokenCarriesOnlyWhatTheRoleMayGrant(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := mintPersonal(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "hooks",
+	_, err := mintPersonal(t, env, fixtures.MemberMaryEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "hooks",
 		siteapi.PersonalScopeContactsRead, siteapi.PersonalScopeWebhooksRead)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -163,16 +162,14 @@ func TestAPersonalTokenCarriesOnlyWhatTheRoleMayGrant(t *testing.T) {
 // audit:read are no User's to give (ADR 0061). The contract types the scopes as PersonalScope, so
 // even an owner's request naming one is not decoded (400), and nothing is stored.
 func TestAPersonalTokenNeverCarriesATokenOnlyScope(t *testing.T) {
-	for _, scope := range []externalapi.ApiTokenScope{externalapi.ApiTokenScopeTokensWrite, externalapi.ApiTokenScopeContactsErase, externalapi.ApiTokenScopeAuditRead} {
+	for _, scope := range []externalapi.APITokenScope{externalapi.APITokenScopeTokensWrite, externalapi.APITokenScopeContactsErase, externalapi.APITokenScopeAuditRead} {
 		t.Run(string(scope), func(t *testing.T) {
 			env := testhelper.Setup(t)
 			body := `{"name":"script","scopes":["contacts:read","` + string(scope) + `"]}`
-			owner := env.SiteActorVia(t, fixtures.OwnerJohnEmail, func(inner ht.Client) ht.Client {
-				return rawBody{inner: inner, body: body}
-			})
+			owner := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RawBody(body)))
 			valid := &siteapi.SiteCreatePersonalTokenInput{Name: "script", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}}
 
-			_, mintErr := owner.SitePersonalTokensCreate(t.Context(), valid, siteapi.SitePersonalTokensCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+			_, mintErr := owner.SitePersonalTokensCreate(t.Context(), valid, siteapi.SitePersonalTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 			stored, err := env.Unscoped.ApiToken.Query().Where(apitoken.MembershipID(fixtures.AcmeOwnerMembershipID), apitoken.Name("script")).Exist(t.Context())
 			require.NoError(t, err)
 
@@ -213,7 +210,7 @@ func TestAPersonalTokenEndsWithItsMembership(t *testing.T) {
 	for name, end := range map[string]func(t *testing.T, env *testhelper.TestEnv){
 		"leaving": func(t *testing.T, env *testhelper.TestEnv) {
 			t.Helper()
-			err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID)})
+			err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VehementID)})
 			require.NoError(t, err)
 		},
 		"user deletion": func(t *testing.T, env *testhelper.TestEnv) {
@@ -244,15 +241,15 @@ func TestDeactivationRevokesThePersonalTokenForGood(t *testing.T) {
 	before := env.ListContactsWith(t, melsToken)
 	require.NoError(t, before)
 	admin := env.SiteActor(t, fixtures.VehementAdminAdaEmail)
-	vehement := testhelper.EID[siteapi.EntityId](fixtures.VehementID)
-	member := testhelper.EID[siteapi.EntityId](fixtures.VehementMemberMembershipID)
+	vehement := testhelper.EID[siteapi.EntityID](fixtures.VehementID)
+	member := testhelper.EID[siteapi.EntityID](fixtures.VehementMemberMembershipID)
 
 	// test writes: the Deactivation and the Reactivation are the operations under test: neither returns the token
-	_, err := admin.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceId: vehement, MembershipId: member})
+	_, err := admin.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceID: vehement, MembershipID: member})
 	require.NoError(t, err)
 	testhelper.ExternalRefusal(t, env.ListContactsWith(t, melsToken), http.StatusUnauthorized)
 	// test writes: see above
-	_, err = admin.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams{WorkspaceId: vehement, MembershipId: member})
+	_, err = admin.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams{WorkspaceID: vehement, MembershipID: member})
 	require.NoError(t, err)
 
 	testhelper.ExternalRefusal(t, env.ListContactsWith(t, melsToken), http.StatusUnauthorized)
@@ -269,7 +266,7 @@ func TestAPersonalTokenActsAsItsUser(t *testing.T) {
 	// test writes: the update with the personal token is the operation under test: it acts as its User
 	_, err := env.ExternalWithToken(t, melsToken).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
-		externalapi.ContactsUpdateParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityId](fixtures.ContactVehementVicID))))})
+		externalapi.ContactsUpdateParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityID](fixtures.ContactVehementVicID))))})
 	require.NoError(t, err)
 
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) bool {
@@ -293,25 +290,25 @@ func TestPersonalTokensAreTheirUsersOrAManagersToRevoke(t *testing.T) {
 	env := testhelper.Setup(t)
 	mel := env.SiteActor(t, fixtures.VehementMemberMelEmail)
 	admin := env.SiteActor(t, fixtures.VehementAdminAdaEmail)
-	mels := testhelper.EID[siteapi.EntityId](fixtures.VehementMemberPersonalTokenID)
-	adas := testhelper.EID[siteapi.EntityId](fixtures.VehementAdminPersonalTokenID)
+	mels := testhelper.EID[siteapi.EntityID](fixtures.VehementMemberPersonalTokenID)
+	adas := testhelper.EID[siteapi.EntityID](fixtures.VehementAdminPersonalTokenID)
 
-	tokenIDs := func(r siteapi.SitePersonalTokenResource, _ int) siteapi.EntityId { return r.ID }
+	tokenIDs := func(r siteapi.SitePersonalTokenResource, _ int) siteapi.EntityID { return r.ID }
 
-	melsView := personalTokensOf(t, env, fixtures.VehementMemberMelEmail, testhelper.EID[siteapi.EntityId](fixtures.VehementID))
+	melsView := personalTokensOf(t, env, fixtures.VehementMemberMelEmail, testhelper.EID[siteapi.EntityID](fixtures.VehementID))
 	melIDs := lo.Map(melsView, tokenIDs)
-	assert.Equal(t, []siteapi.EntityId{mels}, melIDs, "a member sees only her own")
-	err := mel.SitePersonalTokensDelete(t.Context(), siteapi.SitePersonalTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), PersonalTokenId: adas})
+	assert.Equal(t, []siteapi.EntityID{mels}, melIDs, "a member sees only her own")
+	err := mel.SitePersonalTokensDelete(t.Context(), siteapi.SitePersonalTokensDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VehementID), PersonalTokenID: adas})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another User's Personal token is not the member's to find")
 	adasStillWorks := env.ListContactsWith(t, adasToken)
 	require.NoError(t, adasStillWorks)
 
-	adminsView := personalTokensOf(t, env, fixtures.VehementAdminAdaEmail, testhelper.EID[siteapi.EntityId](fixtures.VehementID))
+	adminsView := personalTokensOf(t, env, fixtures.VehementAdminAdaEmail, testhelper.EID[siteapi.EntityID](fixtures.VehementID))
 	adminIDs := lo.Map(adminsView, tokenIDs)
-	assert.ElementsMatch(t, []siteapi.EntityId{mels, adas}, adminIDs, "members:manage sees anyone's")
-	revoked := admin.SitePersonalTokensDelete(t.Context(), siteapi.SitePersonalTokensDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VehementID), PersonalTokenId: mels})
+	assert.ElementsMatch(t, []siteapi.EntityID{mels, adas}, adminIDs, "members:manage sees anyone's")
+	revoked := admin.SitePersonalTokensDelete(t.Context(), siteapi.SitePersonalTokensDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VehementID), PersonalTokenID: mels})
 	melsAfter := env.ListContactsWith(t, melsToken)
-	melsViewAfter := personalTokensOf(t, env, fixtures.VehementMemberMelEmail, testhelper.EID[siteapi.EntityId](fixtures.VehementID))
+	melsViewAfter := personalTokensOf(t, env, fixtures.VehementMemberMelEmail, testhelper.EID[siteapi.EntityID](fixtures.VehementID))
 
 	require.NoError(t, revoked)
 	testhelper.ExternalRefusal(t, melsAfter, http.StatusUnauthorized)

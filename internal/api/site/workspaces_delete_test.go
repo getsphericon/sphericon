@@ -19,7 +19,7 @@ func deleteWorkspace(t *testing.T, c *siteapi.Client, id int64) *siteapi.SiteDel
 	t.Helper()
 	// test writes: the Workspace delete is the operation under test: every caller asserts its result, its audit entry or what it leaves of the other Workspaces
 	res, err := c.SiteWorkspacesDelete(t.Context(),
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteWorkspacesDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	return res
 }
@@ -29,7 +29,7 @@ func tryDeleteWorkspace(t *testing.T, c *siteapi.Client, id int64) error {
 	t.Helper()
 	// test writes: the Workspace delete is the operation under test: both callers assert its refusal
 	_, err := c.SiteWorkspacesDelete(t.Context(),
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](id)})
+		siteapi.SiteWorkspacesDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](id)})
 	return err
 }
 
@@ -39,7 +39,7 @@ func TestOwnerDeletesWorkspace(t *testing.T) {
 	ctx := t.Context()
 
 	deleted := deleteWorkspace(t, c, fixtures.InitechID)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.InitechID), deleted.ID)
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.InitechID), deleted.ID)
 	assert.False(t, deleted.OnlyOwner, "Initech has two Owners")
 	assert.WithinDuration(t, time.Now(), time.Time(deleted.DiscardedAt), time.Minute)
 	assert.Equal(t, time.Time(deleted.DiscardedAt).Add(testhelper.DeletionWindow), time.Time(deleted.EraseAt),
@@ -50,7 +50,7 @@ func TestOwnerDeletesWorkspace(t *testing.T) {
 	assert.Empty(t, list, "a deleted Workspace leaves the list")
 
 	// The paths of the deleted Workspace answers 404, for its Owner as well.
-	_, err = c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	_, err = c.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -81,8 +81,8 @@ func TestDeletedWorkspaceIsHiddenFromEveryMemberAndListedForOwners(t *testing.T)
 	for _, email := range []string{fixtures.InitechOwnerOlgaEmail, fixtures.InitechCoOwnerOwenEmail} {
 		got, err := env.SiteActor(t, email).SiteWorkspaceDeletionsList(ctx)
 		require.NoError(t, err)
-		ids := lo.Map(got, func(w siteapi.SiteDeletedWorkspaceResource, _ int) siteapi.EntityId { return w.ID })
-		require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.InitechID)}, ids, email)
+		ids := lo.Map(got, func(w siteapi.SiteDeletedWorkspaceResource, _ int) siteapi.EntityID { return w.ID })
+		require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.InitechID)}, ids, email)
 		assert.Equal(t, "Initech", got[0].Name)
 		assert.Equal(t, time.Time(got[0].DiscardedAt).Add(testhelper.DeletionWindow), time.Time(got[0].EraseAt))
 		assert.False(t, got[0].OnlyOwner, "Initech has two Owners, either can restore it: "+email)
@@ -100,8 +100,8 @@ func TestADeletedWorkspaceOfItsOnlyOwnerSaysSo(t *testing.T) {
 	got, err := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail).SiteWorkspaceDeletionsList(t.Context())
 
 	require.NoError(t, err)
-	ids := lo.Map(got, func(w siteapi.SiteDeletedWorkspaceResource, _ int) siteapi.EntityId { return w.ID })
-	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.BluthID)}, ids)
+	ids := lo.Map(got, func(w siteapi.SiteDeletedWorkspaceResource, _ int) siteapi.EntityID { return w.ID })
+	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.BluthID)}, ids)
 	assert.Equal(t, fixtures.BluthName, got[0].Name)
 	assert.True(t, got[0].OnlyOwner)
 }
@@ -116,7 +116,7 @@ func TestDeletingOneWorkspaceLeavesTheOthers(t *testing.T) {
 	list, err := dora.SiteWorkspacesList(ctx)
 	require.NoError(t, err)
 	ids := listedWorkspaceIDs(list)
-	assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.PiedPiperID)}, ids)
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.PiedPiperID)}, ids)
 }
 
 func TestOwnerRestoresADeletedWorkspaceWithItsMembers(t *testing.T) {
@@ -126,9 +126,9 @@ func TestOwnerRestoresADeletedWorkspaceWithItsMembers(t *testing.T) {
 	deleteWorkspace(t, owner, fixtures.InitechID)
 
 	// The Workspace's own paths answer 404 while its restore answers.
-	_, err := owner.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	_, err := owner.SiteTagsList(ctx, siteapi.SiteTagsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	restored, err := owner.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	restored, err := owner.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteMembershipRoleOwner, restored.Role)
 
@@ -139,7 +139,7 @@ func TestOwnerRestoresADeletedWorkspaceWithItsMembers(t *testing.T) {
 		list, err := env.SiteActor(t, email).SiteWorkspacesList(ctx)
 		require.NoError(t, err)
 		ids := listedWorkspaceIDs(list)
-		assert.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.InitechID)}, ids, email)
+		assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.InitechID)}, ids, email)
 	}
 }
 
@@ -147,7 +147,7 @@ func TestOnlyAnOwnerRestoresAndOnlyInsideTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	deleteWorkspace(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), fixtures.InitechID)
-	params := siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)}
+	params := siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)}
 
 	_, err := env.SiteActor(t, fixtures.InitechAdminAdaEmail).SiteWorkspaceDeletionsRestore(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a Member cannot tell the deleted Workspace exists")
@@ -162,7 +162,7 @@ func TestAWorkspaceIsNotRestorablePastItsWindow(t *testing.T) {
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.RazedOwnerEmail)
 
-	_, err := owner.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.RazedID)})
+	_, err := owner.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.RazedID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict, "a Workspace past its window is a conflict")
 	deleted, err := owner.SiteWorkspaceDeletionsList(ctx)
@@ -176,7 +176,7 @@ func TestRestoreKeepsASuspensionInPlace(t *testing.T) {
 	sally := env.SiteActor(t, fixtures.OwnerSallyEmail) // Owner of Hooli, suspended by a Staff member
 	deleteWorkspace(t, sally, fixtures.HooliID)
 
-	restored, err := sally.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.HooliID)})
+	restored, err := sally.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.HooliID)})
 	require.NoError(t, err)
 	_, suspended := restored.SuspendedAt.Get()
 	assert.True(t, suspended, "restoring never lifts a suspension")
@@ -197,11 +197,11 @@ func TestDeleteAndRestoreAreAuditEntries(t *testing.T) {
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	deleteWorkspace(t, c, fixtures.AcmeID)
-	_, err := c.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SiteWorkspaceDeletionsRestore(ctx, siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	for _, action := range []string{events.ActionWorkspaceDelete, events.ActionWorkspaceRestore} {
-		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), action)
+		got := entriesNamed(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), action)
 		targets := auditTargetIDs(got)
 		require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets, action)
 		assert.Equal(t, siteapi.AuditActorKindUser, got[0].Actor.Kind)

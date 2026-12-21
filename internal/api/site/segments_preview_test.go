@@ -2,14 +2,11 @@ package site_test
 
 import (
 	"errors"
-	"io"
 	"net/http"
 	"slices"
-	"strings"
 	"testing"
 	"time"
 
-	ht "github.com/ogen-go/ogen/http"
 	"github.com/samber/lo"
 
 	"github.com/stretchr/testify/assert"
@@ -32,7 +29,7 @@ func TestSiteSegmentsPreviewCountsMatchingActiveContacts(t *testing.T) {
 	def := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"preview-pro"}}]}`
 	res, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID)})
 	require.NoError(t, err)
 	assert.Equal(t, int32(1), res.Count)
 }
@@ -52,7 +49,7 @@ func tryPreviewOne(t *testing.T, c *siteapi.Client, leaf string) (*siteapi.SiteP
 	// test writes: the Segment preview is the operation under test: every caller asserts the count it reads or the refusal of a test that does not fit
 	return c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID)})
 }
 
 func TestSiteSegmentsPreviewEventCondition(t *testing.T) {
@@ -118,9 +115,9 @@ func TestSiteSegmentsStoreAnEventCount(t *testing.T) {
 	sent := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)
 
 	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Opened twice", Condition: sent},
-		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: created.ID})
+	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: created.ID})
 	require.NoError(t, err)
 	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
 
@@ -200,7 +197,7 @@ func refusedWith(err error, status int) bool {
 func TestSiteCustomFieldsListTheTestsAConditionTakes(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-	listed, err := c.SiteCustomFieldsList(t.Context(), siteapi.SiteCustomFieldsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
+	listed, err := c.SiteCustomFieldsList(t.Context(), siteapi.SiteCustomFieldsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID)})
 	require.NoError(t, err)
 	seats, found := lo.Find(listed.Items, func(f siteapi.SiteCustomFieldResource) bool { return f.Key == "seats" })
 	require.True(t, found)
@@ -262,9 +259,9 @@ func TestSiteSegmentsStoreNumberAndMomentTests(t *testing.T) {
 	sent := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)
 
 	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Small and renewing", Condition: sent},
-		siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID)})
+		siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID)})
 	require.NoError(t, err)
-	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DunderID), SegmentId: created.ID})
+	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID), SegmentID: created.ID})
 	require.NoError(t, err)
 	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
 
@@ -278,7 +275,7 @@ func TestSiteSegmentsPreviewRejectsInvalidDefinition(t *testing.T) {
 
 	_, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -290,7 +287,7 @@ func TestSiteSegmentsCreateRejectsInvalidRuleDefinition(t *testing.T) {
 	_, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name:      "Bad rule",
 		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -303,25 +300,12 @@ func TestSiteSegmentsCreateAndUpdateShareValidation(t *testing.T) {
 	// Create rejects a bad definition.
 	_, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
 		Name: "Bad", Condition: bad,
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(bad)},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentActiveID)})
+		siteapi.SiteSegmentsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentActiveID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
-
-// rawBody replaces the encoded request body with a literal JSON document, so a
-// test can send what the typed client cannot express (an explicit null).
-type rawBody struct {
-	inner ht.Client
-	body  string
-}
-
-func (r rawBody) Do(req *http.Request) (*http.Response, error) {
-	req.Body = io.NopCloser(strings.NewReader(r.body))
-	req.ContentLength = int64(len(r.body))
-	return r.inner.Do(req)
 }
 
 // A Segment is always a Condition: the contract types condition as a non-nullable
@@ -331,14 +315,12 @@ func (r rawBody) Do(req *http.Request) (*http.Response, error) {
 func TestSiteSegmentsUpdateContractRejectsNullCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	params := siteapi.SiteSegmentsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), SegmentId: idStr(fixtures.SegmentActiveID)}
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentActiveID)}
 	reader := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	stored, err := reader.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams(params))
 	require.NoError(t, err)
 
-	raw := env.SiteActorVia(t, fixtures.OwnerJohnEmail, func(inner ht.Client) ht.Client {
-		return rawBody{inner: inner, body: `{"revision": 1, "condition": null}`}
-	})
+	raw := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RawBody(`{"revision": 1, "condition": null}`)))
 	_, err = raw.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{}, params)
 	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, siteapi.NewOptInt32(http.StatusBadRequest), bad.Status)
@@ -359,8 +341,8 @@ func TestSiteSegmentsPreviewCountsTheRecipientsOfATelegramBroadcast(t *testing.T
 
 	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Channel:       siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelTelegram),
-		IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationDuffTelegramID)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DuffID)})
+		IntegrationID: siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationDuffTelegramID)),
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DuffID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.NewOptInt32(2), res.Recipients, "the two bound Contacts, whatever the chats each has")
@@ -375,18 +357,18 @@ func TestSiteSegmentsPreviewLeavesOutWhoLeftTheBroadcastsTopic(t *testing.T) {
 	// test writes: the opt-out of the Topic by the chat of the Contact bound in one chat is the state the preview reads
 	env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.DuffID).SetDestination("77003").SetChannel(channels.Telegram).
 		SetSendingSource(sendingsource.KindTopic).SetTopicID(fixtures.TopicDuffID).ExecX(t.Context())
-	preview := func(topic siteapi.OptNilEntityId) *siteapi.SitePreviewSegmentResult {
+	preview := func(topic siteapi.OptNilEntityID) *siteapi.SitePreviewSegmentResult {
 		res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Channel:       siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelTelegram),
-			IntegrationId: siteapi.NewOptNilEntityId(idStr(fixtures.IntegrationDuffTelegramID)),
-			TopicId:       topic,
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.DuffID)})
+			IntegrationID: siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationDuffTelegramID)),
+			TopicID:       topic,
+		}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DuffID)})
 		require.NoError(t, err)
 		return res
 	}
 
-	without := preview(siteapi.OptNilEntityId{})
-	under := preview(siteapi.NewOptNilEntityId(idStr(fixtures.TopicDuffID)))
+	without := preview(siteapi.OptNilEntityID{})
+	under := preview(siteapi.NewOptNilEntityID(idStr(fixtures.TopicDuffID)))
 
 	assert.Equal(t, siteapi.NewOptInt32(2), without.Recipients)
 	assert.Equal(t, siteapi.NewOptInt32(1), under.Recipients, "the Contact who left the Topic is not a recipient")
@@ -411,7 +393,7 @@ func TestSiteSegmentsPreviewReportsTheContactsLeftOutForUnknownEngagement(t *tes
 		t.Helper()
 		res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 		require.NoError(t, err)
 		return res
 	}

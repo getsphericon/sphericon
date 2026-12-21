@@ -36,7 +36,7 @@ func emailReportOf(t *testing.T, env *testhelper.TestEnv, owner string, workspac
 	t.Helper()
 	jane := env.SiteActor(t, owner)
 	report, err := jane.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
@@ -73,10 +73,10 @@ func TestABroadcastsFiguresReportItsUntrackedCount(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 
 	owner := env.SiteActor(t, fixtures.MailUntrackedOwnerEmail)
-	site, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MailUntrackedID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastMailUntrackedID)})
+	site, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MailUntrackedID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastMailUntrackedID)})
 	require.NoError(t, err)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.MailUntrackedID, apitokens.ScopeBroadcastsRead))
-	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastMailUntrackedID)})
+	report, err := api.BroadcastsReport(ctx, externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastMailUntrackedID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, siteapi.FigureConfidenceLow, site.Stats.OpenedCount.Confidence)
@@ -98,7 +98,7 @@ func TestABroadcastsOpenedAndClickedAreCountedOverItsTrackedMessages(t *testing.
 	env := testhelper.Setup(t)
 	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UmbrellaID, apitokens.ScopeBroadcastsRead))
 
-	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastId: testhelper.EID[externalapi.EntityId](fixtures.BroadcastUmbrellaTrackingMixID)})
+	report, err := api.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastUmbrellaTrackingMixID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, int32(3), report.SentCount)

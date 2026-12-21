@@ -200,7 +200,7 @@ func (s *TelemetryReport) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("instanceId")
-		e.Str(s.InstanceId)
+		e.Str(s.InstanceID)
 	}
 	{
 		e.FieldStart("appVersion")
@@ -323,7 +323,7 @@ func (s *TelemetryReport) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
-				s.InstanceId = string(v)
+				s.InstanceID = string(v)
 				if err != nil {
 					return err
 				}

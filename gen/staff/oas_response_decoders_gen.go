@@ -3127,7 +3127,7 @@ func decodeStaffInstanceListAuditEntriesResponse(resp *http.Response) (res *Staf
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffInstancePreviewTelemetryReportResponse(resp *http.Response) (res JsonObject, _ error) {
+func decodeStaffInstancePreviewTelemetryReportResponse(resp *http.Response) (res JSONObject, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3143,7 +3143,7 @@ func decodeStaffInstancePreviewTelemetryReportResponse(resp *http.Response) (res
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response JsonObject
+			var response JSONObject
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

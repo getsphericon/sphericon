@@ -24,16 +24,16 @@ import (
 
 func externalFact(id, action string, props map[string]string) externalapi.EventInput {
 	in := orderInput("alice", action, props)
-	in.ClientEventId = externalapi.NewOptNilClientEventId(externalapi.ClientEventId(id))
+	in.ClientEventID = externalapi.NewOptNilClientEventID(externalapi.ClientEventID(id))
 	return in
 }
 
 func trackerFact(id, action string, props map[string]string) collectapi.CollectEventInput {
-	raw := make(collectapi.JsonObject, len(props))
+	raw := make(collectapi.JSONObject, len(props))
 	for key, value := range props {
 		raw[key] = jx.Raw(value)
 	}
-	return collectapi.CollectEventInput{VisitorId: "shopper", ClientEventId: collectapi.NewOptNilClientEventId(collectapi.ClientEventId(id)), Action: action, Properties: collectapi.NewOptNilJsonObject(raw)}
+	return collectapi.CollectEventInput{VisitorID: "shopper", ClientEventID: collectapi.NewOptNilClientEventID(collectapi.ClientEventID(id)), Action: action, Properties: collectapi.NewOptNilJSONObject(raw)}
 }
 
 func TestRacingCompletionAndItsRetriesPreserveOnePurchase(t *testing.T) {
@@ -176,7 +176,7 @@ func TestRevenueUsesTheSelectedFeedForEachStore(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: the key enables a forwarded copy of the order whose revenue the test asserts
 	key, err := owner.SiteEventSourcesAddInput(t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"}, siteapi.SiteEventSourcesAddInputParams{
-		WorkspaceId: acme(), Platform: "segment",
+		WorkspaceID: acme(), Platform: "segment",
 	})
 	require.NoError(t, err)
 	direct := siteapi.SiteOrderFeedRuleInput{System: "storefront", Store: "alpine", Feed: siteapi.OrderFeedDirect}

@@ -1,8 +1,19 @@
 # The Telemetry spec is client-only: the receiver is a separate service outside this repository.
+# - naming/camel_initialisms: Go's initialisms, as in ogen.yml.
+# - client/request/validation: a report is checked against the contract before it is sent.
+# - client/request/options, client/editors: ogen's options to edit a request or a response.
+# - server/spec: the contract is embedded as written (`telemetryapi.SpecJSON`, `spec_source: raw`),
+#   and every built report is validated against it (internal/telemetryschema).
 generator:
+  spec_source: raw
   features:
     enable:
       - schema/optional_pointers
+      - naming/camel_initialisms
+      - client/request/validation
+      - client/request/options
+      - client/editors
+      - server/spec
     disable:
       - paths/server
       - webhooks/server

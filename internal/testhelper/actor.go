@@ -3,10 +3,8 @@ package testhelper
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"slices"
 	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
@@ -83,11 +81,11 @@ func (env *TestEnv) SiteWithToken(t *testing.T, token string) *siteapi.Client {
 	return env.siteClient(t, token)
 }
 
-// SiteActorVia is SiteActor with the in-memory transport wrapped by wrap, for
-// tests that observe the wire (e.g. raw response bodies).
-func (env *TestEnv) SiteActorVia(t *testing.T, email string, wrap func(inner ht.Client) ht.Client) *siteapi.Client {
+// SiteActorVia is SiteActor with options after the harness's own, for tests that change the
+// request or observe the response on the wire (siteapi.WithRequestEditor, WithResponseEditor).
+func (env *TestEnv) SiteActorVia(t *testing.T, email string, options ...siteapi.ClientOption) *siteapi.Client {
 	t.Helper()
-	c, err := siteapi.NewClient(siteBase, sessionSource{env, email}, siteapi.WithClient(wrap(env.Transport(nil))))
+	c, err := siteapi.NewClient(siteBase, sessionSource{env, email}, append([]siteapi.ClientOption{siteapi.WithClient(env.Transport(nil))}, options...)...)
 	require.NoError(t, err)
 	return c
 }
@@ -286,42 +284,13 @@ func (env *TestEnv) ExternalWithBootstrapToken(t *testing.T, bootstrap string) *
 	return c
 }
 
-// ExternalVia is ExternalWithToken with the in-memory transport wrapped by wrap, for
-// tests that change the request on the wire (e.g. RewriteURL).
-func (env *TestEnv) ExternalVia(t *testing.T, bearer string, wrap func(inner ht.Client) ht.Client) *externalapi.Client {
+// ExternalVia is ExternalWithToken with options after the harness's own, for tests that change
+// the request or observe the response on the wire (externalapi.WithRequestEditor, WithResponseEditor).
+func (env *TestEnv) ExternalVia(t *testing.T, bearer string, options ...externalapi.ClientOption) *externalapi.Client {
 	t.Helper()
-	c, err := externalapi.NewClient(externalBase, bearerSource{token: bearer}, externalapi.WithClient(wrap(env.Transport(nil))))
+	c, err := externalapi.NewClient(externalBase, bearerSource{token: bearer}, append([]externalapi.ClientOption{externalapi.WithClient(env.Transport(nil))}, options...)...)
 	require.NoError(t, err)
 	return c
-}
-
-// RewriteURL wraps a transport so every occurrence of from in a request's URL (path and
-// query) becomes to. A typed client cannot spell a malformed id, so a test sends a valid
-// sentinel id and swaps it on the wire.
-func RewriteURL(from, to string) func(inner ht.Client) ht.Client {
-	return func(inner ht.Client) ht.Client {
-		return rewriteClient{inner: inner, from: from, to: to}
-	}
-}
-
-type rewriteClient struct {
-	inner    ht.Client
-	from, to string
-}
-
-func (c rewriteClient) Do(r *http.Request) (*http.Response, error) {
-	r = r.Clone(r.Context())
-	r.URL.Path = strings.ReplaceAll(r.URL.Path, c.from, c.to)
-	r.URL.RawPath = ""
-	r.URL.RawQuery = strings.ReplaceAll(r.URL.RawQuery, c.from, c.to)
-	return c.inner.Do(r)
-}
-
-// DropField wraps a transport so the JSON object body of every request loses its top-level field
-// name. A typed client cannot leave out a required field, so a test sets it and drops it on the
-// wire.
-func DropField(name string) func(inner ht.Client) ht.Client {
-	return EditBody(func(body map[string]any) { delete(body, name) })
 }
 
 // CollectAcme returns a /collect client carrying the Acme collect key.
@@ -350,16 +319,16 @@ func (env *TestEnv) CollectWithKey(t *testing.T, key string) *collectapi.Client 
 	return env.collectClient(t, key, env.Transport(nil))
 }
 
-// CollectVia is CollectAcme with the in-memory transport wrapped by wrap, for tests that change
-// the request on the wire (EditBody).
-func (env *TestEnv) CollectVia(t *testing.T, wrap func(inner ht.Client) ht.Client) *collectapi.Client {
+// CollectVia is CollectAcme with options after the harness's own, for tests that change the
+// request on the wire (collectapi.WithRequestEditor with EditBody).
+func (env *TestEnv) CollectVia(t *testing.T, options ...collectapi.ClientOption) *collectapi.Client {
 	t.Helper()
-	return env.collectClient(t, fixtures.AcmeCollectKey, wrap(env.Transport(nil)))
+	return env.collectClient(t, fixtures.AcmeCollectKey, env.Transport(nil), options...)
 }
 
-func (env *TestEnv) collectClient(t *testing.T, key string, transport ht.Client) *collectapi.Client {
+func (env *TestEnv) collectClient(t *testing.T, key string, transport ht.Client, options ...collectapi.ClientOption) *collectapi.Client {
 	t.Helper()
-	c, err := collectapi.NewClient(collectBase, collectKeySource{key}, collectapi.WithClient(transport))
+	c, err := collectapi.NewClient(collectBase, collectKeySource{key}, append([]collectapi.ClientOption{collectapi.WithClient(transport)}, options...)...)
 	require.NoError(t, err)
 	return c
 }
@@ -412,15 +381,15 @@ type sessionSource struct {
 	email string
 }
 
-func (s sessionSource) ApiKeyAuth(ctx context.Context, _ siteapi.OperationName) (siteapi.ApiKeyAuth, error) {
+func (s sessionSource) APIKeyAuth(ctx context.Context, _ siteapi.OperationName) (siteapi.APIKeyAuth, error) {
 	tk, err := s.env.mintSiteToken(ctx, s.email, nil)
-	return siteapi.ApiKeyAuth{APIKey: tk}, err
+	return siteapi.APIKeyAuth{APIKey: tk}, err
 }
 
 type cookieSource struct{ token string }
 
-func (s cookieSource) ApiKeyAuth(context.Context, siteapi.OperationName) (siteapi.ApiKeyAuth, error) {
-	return siteapi.ApiKeyAuth{APIKey: s.token}, nil
+func (s cookieSource) APIKeyAuth(context.Context, siteapi.OperationName) (siteapi.APIKeyAuth, error) {
+	return siteapi.APIKeyAuth{APIKey: s.token}, nil
 }
 
 type bearerSource struct{ token, bootstrap string }
@@ -435,8 +404,8 @@ func (s bearerSource) BearerAuth(context.Context, externalapi.OperationName) (ex
 
 type collectKeySource struct{ key string }
 
-func (s collectKeySource) ApiKeyAuth(context.Context, collectapi.OperationName) (collectapi.ApiKeyAuth, error) {
-	return collectapi.ApiKeyAuth{APIKey: s.key}, nil
+func (s collectKeySource) APIKeyAuth(context.Context, collectapi.OperationName) (collectapi.APIKeyAuth, error) {
+	return collectapi.APIKeyAuth{APIKey: s.key}, nil
 }
 
 // revisionOr1 is the revision rev reads off a row a read returned with err, or 1 for an id the
@@ -522,8 +491,8 @@ func (env *TestEnv) WorkspaceRevision(ctx context.Context, tb testing.TB, worksp
 
 // SiteWorkspaceRevision is the revision of the Workspace as c reads it, for a test helper with no
 // TestEnv at hand: 1 when c may not read it, a call the test expects refused for its own reason.
-func SiteWorkspaceRevision(ctx context.Context, c *siteapi.Client, workspaceID siteapi.EntityId) siteapi.Revision {
-	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceId: workspaceID})
+func SiteWorkspaceRevision(ctx context.Context, c *siteapi.Client, workspaceID siteapi.EntityID) siteapi.Revision {
+	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceID: workspaceID})
 	if err != nil {
 		return 1
 	}

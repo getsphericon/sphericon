@@ -56,41 +56,41 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			ctx := t.Context()
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-			acme := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-			globex := testhelper.EID[siteapi.EntityId](fixtures.GlobexID)
-			bounced := testhelper.EID[siteapi.EntityId](fixtures.ContactBouncedID)
+			acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+			globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+			bounced := testhelper.EID[siteapi.EntityID](fixtures.ContactBouncedID)
 
 			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderId: provider, Name: "Customer store", Account: shopifyFixtureShop,
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceId: acme})
+				ProviderID: provider, Name: "Customer store", Account: shopifyFixtureShop,
+			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
-			redirect, err := url.Parse(start.AuthorizationUrl)
+			redirect, err := url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
 			// test writes: this store obtains its own OAuth credentials and saves the customer import's mode and field selection.
 			account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: shopifyCallback(t, shopifyFixtureShop, redirect.Query().Get("state")),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceId: acme})
+			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			require.NoError(t, err)
 
 			pageInput := &siteapi.CustomerImportPageInput{}
-			_, err = other.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, siteapi.SiteConnectionsCreateCustomerImportPreviewParams{WorkspaceId: globex, ConnectionId: account.ID})
+			_, err = other.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, siteapi.SiteConnectionsCreateCustomerImportPreviewParams{WorkspaceID: globex, ConnectionID: account.ID})
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			assert.Zero(t, reads.Load())
 
-			previewParams := siteapi.SiteConnectionsCreateCustomerImportPreviewParams{WorkspaceId: acme, ConnectionId: account.ID}
+			previewParams := siteapi.SiteConnectionsCreateCustomerImportPreviewParams{WorkspaceID: acme, ConnectionID: account.ID}
 			preview, err := owner.SiteConnectionsCreateCustomerImportPreview(ctx, pageInput, previewParams)
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.CustomerImportModeDisabled, preview.Settings.Mode)
 			assert.Contains(t, preview.Fields, siteapi.CustomerImportField{Key: provider + ".custom.loyalty", Example: "gold"})
 			assert.NotContains(t, fmt.Sprint(preview.Fields), "fixture-never-import")
 
-			runParams := siteapi.SiteConnectionsRunCustomerImportParams{WorkspaceId: acme, ConnectionId: account.ID}
+			runParams := siteapi.SiteConnectionsRunCustomerImportParams{WorkspaceID: acme, ConnectionID: account.ID}
 			_, err = owner.SiteConnectionsRunCustomerImport(ctx, pageInput, runParams)
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 			settings := &siteapi.SetCustomerImportInput{
 				Mode: siteapi.CustomerImportModeManual, Fields: []string{"email", "firstName", provider + ".custom.loyalty"},
 			}
-			setParams := siteapi.SiteConnectionsUpdateCustomerImportParams{WorkspaceId: acme, ConnectionId: account.ID}
+			setParams := siteapi.SiteConnectionsUpdateCustomerImportParams{WorkspaceID: acme, ConnectionID: account.ID}
 			saved, err := owner.SiteConnectionsUpdateCustomerImport(ctx, settings, setParams)
 			require.NoError(t, err)
 			assert.Equal(t, settings.Mode, saved.Mode)
@@ -100,14 +100,14 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			assert.Equal(t, saved, read)
 			lastSync := func() siteapi.NilTimestamp {
 				t.Helper()
-				rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceId: acme})
+				rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: acme})
 				require.NoError(t, err)
 				for _, row := range rows {
-					if row.ProviderId != account.ProviderId {
+					if row.ProviderID != account.ProviderID {
 						continue
 					}
 					for _, store := range row.StoreActivity {
-						if store.ConnectionId == account.ID {
+						if store.ConnectionID == account.ID {
 							return store.LastActivityAt
 						}
 					}
@@ -122,7 +122,7 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			assert.False(t, lastSync().Null)
 			assert.Equal(t, &siteapi.CustomerImportPage{Updated: 1}, page)
 
-			contactParams := siteapi.SiteContactsGetParams{WorkspaceId: acme, ContactId: bounced}
+			contactParams := siteapi.SiteContactsGetParams{WorkspaceID: acme, ContactID: bounced}
 			first, err := owner.SiteContactsGet(ctx, contactParams)
 			require.NoError(t, err)
 			assert.Equal(t, "Ada", first.FirstName)
@@ -147,7 +147,7 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			assert.JSONEq(t, `"platinum"`, string(updated.CustomFields.Value[provider+".custom.loyalty"]))
 			assert.JSONEq(t, `"europe"`, string(updated.CustomFields.Value[provider+".custom.region"]))
 
-			email := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{WorkspaceId: acme, ContactId: bounced}, siteapi.ChannelStateChannelEmail)
+			email := siteChannelOf(t, owner, siteapi.SiteContactConsentsGetParams{WorkspaceID: acme, ContactID: bounced}, siteapi.ChannelStateChannelEmail)
 			assert.Equal(t, siteapi.ChannelStateSuppressed, email.State)
 		})
 	}

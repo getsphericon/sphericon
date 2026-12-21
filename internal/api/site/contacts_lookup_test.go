@@ -14,10 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func lookup(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, address string) *siteapi.SiteContactHoldings {
+func lookup(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID, address string) *siteapi.SiteContactHoldings {
 	t.Helper()
 	// test writes: the lookup is a POST that stores nothing: its answer is what every caller checks
-	res, err := c.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: address}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceId: workspaceID})
+	res, err := c.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: address}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	return inUTC(*res)
 }
@@ -52,7 +52,7 @@ func TestSiteContactsLookupCountsWhatIsHeldForAContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
+	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactExportSubjectEmail)
 	assert.True(t, got.ContactHeld)
 	assert.Equal(t, int32(3), got.Events)
 	assert.Equal(t, int32(2), got.DeliveryRecords)
@@ -65,7 +65,7 @@ func TestSiteContactsLookupNormalizesTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "Export.Subject@Example.com")
+	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "Export.Subject@Example.com")
 	assert.True(t, got.ContactHeld)
 }
 
@@ -74,7 +74,7 @@ func TestSiteContactsLookupAddressWithoutContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.InitechID), fixtures.OutboundMessageStrangerDestination)
+	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.InitechID), fixtures.OutboundMessageStrangerDestination)
 	assert.False(t, got.ContactHeld)
 	assert.Equal(t, int32(1), got.DeliveryRecords)
 	assert.Equal(t, int32(0), got.Events)
@@ -85,7 +85,7 @@ func TestSiteContactsLookupUnknownAddressIsZeros(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "nobody@nowhere.test")
+	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "nobody@nowhere.test")
 	assert.Equal(t, heldOnEmail(siteapi.SiteContactHoldings{}), *got)
 }
 
@@ -94,7 +94,7 @@ func TestSiteContactsLookupNeverMatchesAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), fixtures.ContactGlobexEmail)
+	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactGlobexEmail)
 	assert.Equal(t, heldOnEmail(siteapi.SiteContactHoldings{}), *got)
 }
 
@@ -103,10 +103,10 @@ func TestSiteContactsLookupIsOwnerAndAdminOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	admin := env.SiteActor(t, fixtures.InitechAdminAdaEmail)
-	lookup(t, admin, testhelper.EID[siteapi.EntityId](fixtures.InitechID), fixtures.ContactErasableEmail)
+	lookup(t, admin, testhelper.EID[siteapi.EntityID](fixtures.InitechID), fixtures.ContactErasableEmail)
 
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	_, err := member.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: fixtures.ContactExportSubjectEmail}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := member.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: fixtures.ContactExportSubjectEmail}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
@@ -115,7 +115,7 @@ func TestSiteContactsLookupRejectsAnInvalidAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, err := c.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: "not an address"}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	_, err := c.SitePrivacyLookupsCreate(t.Context(), &siteapi.SitePrivacyLookupInput{Address: "not an address"}, siteapi.SitePrivacyLookupsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
@@ -126,6 +126,6 @@ func TestSiteContactsLookupAcceptsAPaddedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	got := lookup(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), " Export.Subject@Example.com ")
+	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), " Export.Subject@Example.com ")
 	assert.True(t, got.ContactHeld)
 }

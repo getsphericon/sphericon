@@ -21,16 +21,16 @@ func (h *Handlers) StaffMembersList(ctx context.Context) (*staffapi.StaffMemberL
 
 func (h *Handlers) StaffMembersGrant(ctx context.Context, params staffapi.StaffMembersGrantParams) error {
 	return h.module.Grant(ctx, auth.StaffSession(ctx), staffmembers.GrantChange{
-		MemberID: resources.EntityKey(params.MemberId), Permission: inputs.StaffInvitationPermission(params.Permission),
+		MemberID: resources.EntityKey(params.MemberID), Permission: inputs.StaffInvitationPermission(params.Permission),
 	})
 }
 
 func (h *Handlers) StaffMembersRevoke(ctx context.Context, params staffapi.StaffMembersRevokeParams) error {
 	return h.module.Revoke(ctx, auth.StaffSession(ctx), staffmembers.GrantChange{
-		MemberID: resources.EntityKey(params.MemberId), Permission: inputs.StaffInvitationPermission(params.Permission),
+		MemberID: resources.EntityKey(params.MemberID), Permission: inputs.StaffInvitationPermission(params.Permission),
 	})
 }
 
 func (h *Handlers) StaffMembersDisable(ctx context.Context, params staffapi.StaffMembersDisableParams) error {
-	return h.module.Disable(ctx, auth.StaffSession(ctx), resources.EntityKey(params.MemberId))
+	return h.module.Disable(ctx, auth.StaffSession(ctx), resources.EntityKey(params.MemberID))
 }

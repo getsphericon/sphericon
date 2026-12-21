@@ -16,7 +16,7 @@ func SetActivityDestination(t *testing.T, c *staffapi.Client, workspaceID int64)
 	t.Helper()
 	// test writes: the selection of the destination is what each caller asserts: where the activity is recorded after it, or its audit entry and refusal
 	err := c.StaffInstanceSetActivityDestination(t.Context(), &staffapi.StaffActivityDestinationInput{
-		WorkspaceId: EID[staffapi.EntityId](workspaceID),
+		WorkspaceID: EID[staffapi.EntityID](workspaceID),
 	})
 	require.NoError(t, err)
 }
@@ -27,7 +27,7 @@ func (env *TestEnv) ActivityEvents(t *testing.T, reader *siteapi.Client, workspa
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
 	list, err := reader.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceId: EID[siteapi.EntityId](workspaceID),
+		WorkspaceID: EID[siteapi.EntityID](workspaceID),
 		Action:      siteapi.NewOptString(action),
 	})
 	require.NoError(t, err)

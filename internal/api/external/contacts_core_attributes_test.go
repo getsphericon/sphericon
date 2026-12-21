@@ -34,7 +34,7 @@ func TestExternalUpsertOverwritesCoreAttributes(t *testing.T) {
 		Locale:    externalapi.NewOptNilLocaleTag("pt-br"),
 		Birthday:  externalapi.NewOptNilDate(time.Date(1990, time.May, 1, 0, 0, 0, 0, time.UTC)),
 		City:      externalapi.NewOptNilContactCity("Lisbon"),
-		Avatar:    externalapi.NewOptNilImageUrl("https://example.com/alice.png"),
+		Avatar:    externalapi.NewOptNilImageURL("https://example.com/alice.png"),
 	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
@@ -54,7 +54,7 @@ func TestExternalContactRefusesACustomFieldNamedAfterACoreAttribute(t *testing.T
 
 	_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress("reserved.key@example.com"),
-		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"city": jx.Raw(`"Berlin"`)}),
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"city": jx.Raw(`"Berlin"`)}),
 	}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
@@ -65,7 +65,7 @@ func TestExternalContactRefusesAPhotoThatIsNotHTTPS(t *testing.T) {
 
 	_, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email:  externalapi.NewOptNilEmailAddress("plain.http@example.com"),
-		Avatar: externalapi.NewOptNilImageUrl("http://example.com/a.png"),
+		Avatar: externalapi.NewOptNilImageURL("http://example.com/a.png"),
 	}, externalapi.ContactsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "the contract's pattern refuses it")
 }
@@ -79,16 +79,16 @@ func TestExternalUpsertReplacesTheKeysOfAContactFoundBySubjectID(t *testing.T) {
 
 	out, err := c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
 		{
-			SubjectId: externalapi.NewOptNilString("replace-1"),
+			SubjectID: externalapi.NewOptNilString("replace-1"),
 			Email:     externalapi.NewOptNilEmailAddress("new.replace1@example.com"),
 			Phone:     externalapi.NewOptNilString("+14155572852"),
 		},
 		{
-			SubjectId: externalapi.NewOptNilString("replace-1"),
+			SubjectID: externalapi.NewOptNilString("replace-1"),
 			Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactAddress2OtherEmail),
 		},
 		{
-			SubjectId: externalapi.NewOptNilString("replace-1"),
+			SubjectID: externalapi.NewOptNilString("replace-1"),
 			Email:     externalapi.OptNilEmailAddress{Set: true, Null: true},
 		},
 	}}, externalapi.ContactsBatchUpsertParams{})
@@ -118,7 +118,7 @@ func TestExternalUpsertCarriesTheUnsubscribesOfAReplacedAddress(t *testing.T) {
 	c := relocationClient(t, env)
 
 	_, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
-		SubjectId: externalapi.NewOptNilString("carry-1"),
+		SubjectID: externalapi.NewOptNilString("carry-1"),
 		Email:     externalapi.NewOptNilEmailAddress("new.carry1@example.com"),
 	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
@@ -142,7 +142,7 @@ func TestExternalUpsertThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *t
 
 	// test writes: the upsert that replaces the address is the operation under test
 	_, err = c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
-		SubjectId: externalapi.NewOptNilString("sq-confirmed"),
+		SubjectID: externalapi.NewOptNilString("sq-confirmed"),
 		Email:     externalapi.NewOptNilEmailAddress("moved@sqconfirmer.test"),
 	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
@@ -159,10 +159,10 @@ func TestExternalUpsertWarnsWhenItReplacesAConfirmedPhoneAndNotWhenItSendsItsCon
 	ctx := t.Context()
 	c := relocationClient(t, env)
 	out, err := c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
-		{SubjectId: externalapi.NewOptNilString("vouch-1"), Phone: externalapi.NewOptNilString("+14155572951")},
+		{SubjectID: externalapi.NewOptNilString("vouch-1"), Phone: externalapi.NewOptNilString("+14155572951")},
 		{
-			SubjectId: externalapi.NewOptNilString("vouch-1"), Phone: externalapi.NewOptNilString("+14155572952"),
-			SmsConsent: externalapi.NewOptImportedConsentEvidence(externalapi.ImportedConsentEvidence{Wording: "I agree", Source: "form", Brand: "Stark"}),
+			SubjectID: externalapi.NewOptNilString("vouch-1"), Phone: externalapi.NewOptNilString("+14155572952"),
+			SMSConsent: externalapi.NewOptImportedConsentEvidence(externalapi.ImportedConsentEvidence{Wording: "I agree", Source: "form", Brand: "Stark"}),
 		},
 	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)

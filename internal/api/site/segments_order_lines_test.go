@@ -204,7 +204,7 @@ func TestASaveRefusesALineFilterOnAKeyALineNeverKeeps(t *testing.T) {
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 	save := func(filter string) error {
 		_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{Name: "Mug buyers", Condition: oneLeaf(t, orderWithLine(filter))},
-			siteapi.SiteSegmentsCreateParams{WorkspaceId: acme()})
+			siteapi.SiteSegmentsCreateParams{WorkspaceID: acme()})
 		return err
 	}
 

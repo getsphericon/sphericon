@@ -86,14 +86,14 @@ func preferenceToken(t *testing.T, env *testhelper.TestEnv, channel channels.Cha
 func topicSource(id int64) siteapi.SendingSource {
 	return siteapi.SendingSource{
 		Kind:    siteapi.SendingSourceKindTopic,
-		TopicId: siteapi.NewOptEntityId(siteapi.EntityId(strconv.FormatInt(id, 10))),
+		TopicID: siteapi.NewOptEntityID(siteapi.EntityID(strconv.FormatInt(id, 10))),
 	}
 }
 
 func automationSource(id int64) siteapi.SendingSource {
 	return siteapi.SendingSource{
 		Kind:         siteapi.SendingSourceKindAutomation,
-		AutomationId: siteapi.NewOptEntityId(siteapi.EntityId(strconv.FormatInt(id, 10))),
+		AutomationID: siteapi.NewOptEntityID(siteapi.EntityID(strconv.FormatInt(id, 10))),
 	}
 }
 
@@ -144,7 +144,7 @@ func TestLeavingATopicFromThePageCoversWhatIsUnderIt(t *testing.T) {
 
 	// test writes: the Preference page's opt-out is the operation under test, and the Topic is one the person never received from.
 	_, err := visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput{
-		Kind: siteapi.SendingSourceKindTopic, TopicId: siteapi.NewOptEntityId(siteapi.EntityId(strconv.FormatInt(fixtures.TopicPromotionsID, 10))),
+		Kind: siteapi.SendingSourceKindTopic, TopicID: siteapi.NewOptEntityID(siteapi.EntityID(strconv.FormatInt(fixtures.TopicPromotionsID, 10))),
 	})}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
 	require.NoError(t, err)
 

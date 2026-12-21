@@ -18,7 +18,7 @@ import (
 
 func listIntegrations(t *testing.T, c *siteapi.Client) []siteapi.SiteIntegrationResource {
 	t.Helper()
-	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	return list
 }
@@ -29,14 +29,14 @@ func integrationIDs(items []siteapi.SiteIntegrationResource) []int64 {
 
 func deleteIntegration(t *testing.T, c *siteapi.Client, id int64) error {
 	t.Helper()
-	return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), id)
+	return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), id)
 }
 
 // deleteIntegrationOf deletes the Integration id of the Workspace as c: nil, or the refusal.
-func deleteIntegrationOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityId, id int64) error {
+func deleteIntegrationOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, id int64) error {
 	t.Helper()
 	// test writes: the Integration delete is the operation under test: every caller asserts its refusal while live work uses it or the archive when only history does
-	return c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceId: ws, IntegrationId: idStr(id)})
+	return c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceID: ws, IntegrationID: idStr(id)})
 }
 
 // A deleted Integration is discarded, not removed physically (ADR 0049): it leaves the list for
@@ -55,7 +55,7 @@ func TestSiteIntegrationsDelete(t *testing.T) {
 	assert.NotContains(t, listed, int64(fixtures.IntegrationAcmeArchivedID))
 	assert.Contains(t, listed, int64(fixtures.IntegrationAcmeDefaultID))
 
-	opened, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: idStr(id)})
+	opened, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: idStr(id)})
 	require.NoError(t, err)
 	assert.False(t, opened.DiscardedAt.IsNull())
 
@@ -74,14 +74,14 @@ func TestSiteIntegrationsDeletingTheDefaultLeavesTheChannelWithout(t *testing.T)
 	id := idStr(fixtures.IntegrationUmbrellaDefaultID)
 	const workspace = fixtures.UmbrellaID
 
-	err := c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace), IntegrationId: id})
+	err := c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace), IntegrationID: id})
 	require.NoError(t, err)
 
-	deleted, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace), IntegrationId: id})
+	deleted, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace), IntegrationID: id})
 	require.NoError(t, err)
 	assert.False(t, deleted.IsDefault)
 
-	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspace)})
+	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace)})
 	require.NoError(t, err)
 	defaults := lo.Filter(list, func(i siteapi.SiteIntegrationResource, _ int) bool { return i.IsDefault })
 	assert.Empty(t, defaults)
@@ -94,7 +94,7 @@ func TestSiteIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	id := idStr(fixtures.IntegrationAcmeArchivedID)
-	path := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id}
+	path := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id}
 
 	_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")}, path)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
@@ -102,10 +102,10 @@ func TestSiteIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)}, path)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id})
+	_, err = c.SiteIntegrationsRegenerateKey(ctx, siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
-	row, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id})
+	row, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
 	require.NoError(t, err)
 	assert.Equal(t, "Old relay (archived)", row.Name, "the refused edit left it as it was")
 }
@@ -117,13 +117,13 @@ func TestSiteSentBroadcastStillNamesItsDeletedIntegration(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), BroadcastId: testhelper.EID[siteapi.EntityId](fixtures.BroadcastSentViaArchivedIntegrationID)})
+	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentViaArchivedIntegrationID)})
 	require.NoError(t, err)
-	id, named := b.IntegrationId.Get()
+	id, named := b.IntegrationID.Get()
 	require.True(t, named)
-	assert.Equal(t, testhelper.EID[siteapi.EntityId](fixtures.IntegrationAcmeArchivedID), id)
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeArchivedID), id)
 
-	row, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: id})
+	row, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
 	require.NoError(t, err)
 	assert.Equal(t, "Old relay (archived)", row.Name)
 	assert.False(t, row.DiscardedAt.IsNull())
@@ -160,10 +160,10 @@ func TestAnEmptyStoredDefinitionAllowsPublishingAndRemovingItsUnusedIntegration(
 	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
 
 	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(idStr(fixtures.AutomationMeridianEmptyID))))}, siteapi.SiteAutomationsPublishParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.MeridianID), AutomationId: idStr(fixtures.AutomationMeridianEmptyID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MeridianID), AutomationID: idStr(fixtures.AutomationMeridianEmptyID),
 	})
 	require.NoError(t, err)
-	items := attentionOf(t, c, testhelper.EID[siteapi.EntityId](fixtures.MeridianID))
+	items := attentionOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID))
 	_, needsAttention := testhelper.AttentionItemAbout(items, siteapi.AttentionKindAutomationCannotSend, fixtures.AutomationMeridianEmptyID)
 	assert.False(t, needsAttention, "no Step sends through the disabled Integration")
 

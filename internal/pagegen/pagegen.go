@@ -91,7 +91,7 @@ func Generate(tree []byte) ([]byte, error) {
 }
 
 // parse is the page of route: its name is each segment's words in Pascal case (`/signin-not-me` is
-// SigninNotMe, `$workspaceId` is WorkspaceId), Home for the root, and its parameters are its `$`
+// SigninNotMe, `$workspaceId` is WorkspaceID), Home for the root, and its parameters are its `$`
 // segments.
 func parse(route string) page {
 	p := page{route: route}

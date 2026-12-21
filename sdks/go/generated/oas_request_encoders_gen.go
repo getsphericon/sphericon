@@ -11,7 +11,7 @@ import (
 )
 
 func encodeAuthInitialTokensCreateRequest(
-	req *CreateApiTokenInput,
+	req *CreateAPITokenInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -25,7 +25,7 @@ func encodeAuthInitialTokensCreateRequest(
 }
 
 func encodeAuthTokensCreateRequest(
-	req *CreateApiTokenInput,
+	req *CreateAPITokenInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -66,8 +66,8 @@ func encodeAutomationsCreateRequest(
 	return nil
 }
 
-func encodeAutomationsPreviewHttpStepRequest(
-	req *DryRunHttpStepInput,
+func encodeAutomationsPreviewHTTPStepRequest(
+	req *DryRunHTTPStepInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -514,6 +514,48 @@ func encodeRulesUpdateRequest(
 	return nil
 }
 
+func encodeSMSBroadcastsCreateRequest(
+	req *CreateSMSBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSMSBroadcastsTestSendRequest(
+	req *TestSendSMSBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSMSBroadcastsUpdateRequest(
+	req *UpdateSMSBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSegmentsCreateRequest(
 	req *CreateSegmentInput,
 	r *http.Request,
@@ -572,48 +614,6 @@ func encodeSendingDomainsCreateRequest(
 
 func encodeSendingDomainsUpdateRequest(
 	req *UpdateSendingDomainInput,
-	r *http.Request,
-) error {
-	const contentType = "application/merge-patch+json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSmsBroadcastsCreateRequest(
-	req *CreateSmsBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSmsBroadcastsTestSendRequest(
-	req *TestSendSmsBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeSmsBroadcastsUpdateRequest(
-	req *UpdateSmsBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/merge-patch+json"

@@ -21,31 +21,31 @@ import (
 // the external API: the site API writes no custom fields (ADR 0203).
 func writeFields(t *testing.T, api *externalapi.Client, email string, values map[string]string) {
 	t.Helper()
-	fields := externalapi.JsonObject{}
+	fields := externalapi.JSONObject{}
 	for key, raw := range values {
 		fields[key] = jx.Raw(raw)
 	}
 	// test writes: the Contact write is the operation under test: its first value of a new key makes the field and its type
 	_, err := api.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
-		CustomFields: externalapi.NewOptNilJsonObject(fields),
+		CustomFields: externalapi.NewOptNilJSONObject(fields),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 }
 
 // fieldByKey is the Workspace's Custom field with the key, read from the catalogue.
-func fieldByKey(t *testing.T, c *siteapi.Client, workspace siteapi.EntityId, key string) siteapi.SiteCustomFieldResource {
+func fieldByKey(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, key string) siteapi.SiteCustomFieldResource {
 	t.Helper()
-	list, err := c.SiteCustomFieldsList(t.Context(), siteapi.SiteCustomFieldsListParams{WorkspaceId: workspace})
+	list, err := c.SiteCustomFieldsList(t.Context(), siteapi.SiteCustomFieldsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	field, found := lo.Find(list.Items, func(f siteapi.SiteCustomFieldResource) bool { return f.Key == key })
 	require.Truef(t, found, "no custom field %q", key)
 	return field
 }
 
-func updateField(c *siteapi.Client, workspace, id siteapi.EntityId, in *siteapi.SiteUpdateCustomFieldInput) (*siteapi.SiteCustomFieldResource, error) {
+func updateField(c *siteapi.Client, workspace, id siteapi.EntityID, in *siteapi.SiteUpdateCustomFieldInput) (*siteapi.SiteCustomFieldResource, error) {
 	// test writes: the Custom field update is the operation under test: every caller asserts what it changes, its refusal or the revision it writes over
-	return c.SiteCustomFieldsUpdate(context.Background(), in, siteapi.SiteCustomFieldsUpdateParams{WorkspaceId: workspace, CustomFieldId: id})
+	return c.SiteCustomFieldsUpdate(context.Background(), in, siteapi.SiteCustomFieldsUpdateParams{WorkspaceID: workspace, CustomFieldID: id})
 }
 
 // previewDuff counts Duff's Contacts that match the leaf.
@@ -61,7 +61,7 @@ func previewIn(t *testing.T, c *siteapi.Client, workspaceID int64, leaf string) 
 	// test writes: the Segment preview is the operation under test: every caller asserts the count its date leaf reads in the Workspace's time zone
 	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceId: testhelper.EID[siteapi.EntityId](workspaceID)})
+	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
 	require.NoError(t, err)
 	return res.Count
 }
@@ -85,7 +85,7 @@ func TestAContactWriteMakesADatetimeFieldFromAnISODate(t *testing.T) {
 		"d_number": siteapi.CustomFieldTypeNumber,
 	}
 	made := lo.MapValues(want, func(_ siteapi.CustomFieldType, key string) siteapi.CustomFieldType {
-		return fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), key).Type
+		return fieldByKey(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), key).Type
 	})
 	assert.Equal(t, want, made)
 }
@@ -118,10 +118,10 @@ func TestADateLeafReadsEachISOFormOnItsDay(t *testing.T) {
 func TestChangingATypeToDatetimeMakesEarlierISOStringsMatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
-	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), "renewal")
+	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityID](fixtures.DuffID), "renewal")
 	require.Equal(t, siteapi.CustomFieldTypeString, field.Type)
 
-	updated, err := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeDatetime)})
+	updated, err := updateField(c, testhelper.EID[siteapi.EntityID](fixtures.DuffID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeDatetime)})
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.CustomFieldTypeDatetime, updated.Type)
@@ -136,21 +136,21 @@ func TestChangingATypeToDatetimeMakesEarlierISOStringsMatch(t *testing.T) {
 func TestChangingATypeIsRefusedWhileASegmentUsesTheField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
-	toString := func(key string) (siteapi.EntityId, *siteapi.SiteUpdateCustomFieldInput) {
-		field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), key)
+	toString := func(key string) (siteapi.EntityID, *siteapi.SiteUpdateCustomFieldInput) {
+		field := fieldByKey(t, c, testhelper.EID[siteapi.EntityID](fixtures.DuffID), key)
 		return field.ID, &siteapi.SiteUpdateCustomFieldInput{Type: siteapi.NewOptCustomFieldType(siteapi.CustomFieldTypeString)}
 	}
 
 	endsOn, in := toString("ends_on")
-	_, err := updateField(c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), endsOn, in)
+	_, err := updateField(c, testhelper.EID[siteapi.EntityID](fixtures.DuffID), endsOn, in)
 	problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	hasIt, in := toString("has_it")
-	_, err = updateField(c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), hasIt, in)
+	_, err = updateField(c, testhelper.EID[siteapi.EntityID](fixtures.DuffID), hasIt, in)
 	require.NoError(t, err)
 
 	assert.Equal(t, []string{"Ends soon"}, lo.Map(problem.UsedBy, func(u siteapi.UsedBy, _ int) string { return u.Name }))
 	assert.Equal(t, siteapi.UsedByKindSegment, problem.UsedBy[0].Kind)
-	endsOnField := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.DuffID), "ends_on")
+	endsOnField := fieldByKey(t, c, testhelper.EID[siteapi.EntityID](fixtures.DuffID), "ends_on")
 	assert.Equal(t, siteapi.CustomFieldTypeDatetime, endsOnField.Type, "the refused field keeps its type")
 }
 
@@ -161,13 +161,13 @@ func TestOnlyOwnersAndAdminsUpdateACustomField(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	field := fieldByKey(t, owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "plan")
+	field := fieldByKey(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "plan")
 
-	_, err := updateField(member, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Alias")})
+	_, err := updateField(member, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Alias")})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	renamed, err := updateField(admin, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Alias")})
+	renamed, err := updateField(admin, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Alias")})
 	require.NoError(t, err)
-	final, err := updateField(owner, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Nick")})
+	final, err := updateField(owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), field.ID, &siteapi.SiteUpdateCustomFieldInput{Name: siteapi.NewOptName("Nick")})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Alias", renamed.Name)
@@ -185,12 +185,12 @@ func TestOnlyOwnersAndAdminsUpdateACustomField(t *testing.T) {
 func TestSiteCustomFieldGetReadsOneField(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), "plan")
+	field := fieldByKey(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "plan")
 
-	got, err := c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), CustomFieldId: field.ID})
+	got, err := c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), CustomFieldID: field.ID})
 	require.NoError(t, err)
 	assert.Equal(t, field, *got)
 
-	_, err = c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GlobexID), CustomFieldId: field.ID})
+	_, err = c.SiteCustomFieldsGet(t.Context(), siteapi.SiteCustomFieldsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), CustomFieldID: field.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

@@ -17,7 +17,7 @@ func firstSender(values siteapi.SiteSenderValues) siteapi.OptFirstSenderInput {
 	return siteapi.NewOptFirstSenderInput(siteapi.FirstSenderInput{
 		Config: siteapi.FirstSenderConfigInput{OneOf: siteapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
 			siteapi.FirstSenderGenericConfig{
-				Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderId: testhelper.FixtureSendingProviderID,
+				Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderID: testhelper.FixtureSendingProviderID,
 				Channel: siteapi.IntegrationChannelEmail, Values: values,
 			},
 		)},
@@ -30,17 +30,17 @@ func TestSiteConnectionCreatesWithItsFirstSender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	params := siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace}
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace}
 	input := func(authorization siteapi.ConnectionSettings, sender siteapi.OptFirstSenderInput) *siteapi.SiteCreateConnectionInput {
 		return &siteapi.SiteCreateConnectionInput{
-			Name: "Fixture account", ProviderId: testhelper.FixtureSendingProviderID, Authorization: authorization, Sender: sender,
+			Name: "Fixture account", ProviderID: testhelper.FixtureSendingProviderID, Authorization: authorization, Sender: sender,
 		}
 	}
 	counts := func() (connections, senders int) {
-		accounts, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: workspace})
+		accounts, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: workspace})
 		require.NoError(t, err)
-		rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+		rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		return len(accounts), len(rows)
 	}
@@ -71,11 +71,11 @@ func TestSiteConnectionCreatesWithItsFirstSender(t *testing.T) {
 		assert.Equal(t, accountsBefore+1, accounts)
 		assert.Equal(t, sendersBefore+1, senders)
 
-		rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+		rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		sent := lo.Filter(rows, func(row siteapi.SiteIntegrationResource, _ int) bool {
 			config, ok := row.Config.OneOf.GetSiteGenericConfig()
-			return ok && config.ConnectionId.Or("") == created.ID
+			return ok && config.ConnectionID.Or("") == created.ID
 		})
 		addresses := lo.Map(sent, func(row siteapi.SiteIntegrationResource, _ int) string {
 			config, _ := row.Config.OneOf.GetSiteGenericConfig()
@@ -99,18 +99,18 @@ func TestSiteConnectionPreviewSenderOptionsStoresNothing(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	before, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: workspace})
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	before, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
 	// The made-up Provider lists no options: the refusal is the app's, not a stored account's.
 	_, err = owner.SiteConnectionsPreviewSenderOptions(ctx, &siteapi.PreviewSenderOptionsInput{
-		ProviderId: testhelper.FixtureSendingProviderID, Authorization: siteapi.ConnectionSettings{}, Lookup: siteapi.ConnectionOptionsInput{},
-	}, siteapi.SiteConnectionsPreviewSenderOptionsParams{WorkspaceId: workspace})
+		ProviderID: testhelper.FixtureSendingProviderID, Authorization: siteapi.ConnectionSettings{}, Lookup: siteapi.ConnectionOptionsInput{},
+	}, siteapi.SiteConnectionsPreviewSenderOptionsParams{WorkspaceID: workspace})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/authorization/apiKey", "the access is checked as a save would")
 
-	after, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceId: workspace})
+	after, err := owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	assert.Equal(t, before, after)
 }
@@ -119,7 +119,7 @@ func TestSiteConnectionPreviewSenderOptionsStoresNothing(t *testing.T) {
 func firstSenderOf(provider string, channel siteapi.IntegrationChannel, values siteapi.SiteSenderValues) siteapi.OptFirstSenderInput {
 	return siteapi.NewOptFirstSenderInput(siteapi.FirstSenderInput{
 		Config: siteapi.FirstSenderConfigInput{OneOf: siteapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(
-			siteapi.FirstSenderGenericConfig{Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderId: provider, Channel: channel, Values: values},
+			siteapi.FirstSenderGenericConfig{Kind: siteapi.FirstSenderGenericConfigKindGeneric, ProviderID: provider, Channel: channel, Values: values},
 		)},
 	})
 }
@@ -134,15 +134,15 @@ func TestSiteAccountOfAOneSenderProviderTakesNoSecondSender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: an account with its first sender is the precondition of the refusal.
 	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "One sender", ProviderId: testhelper.FixtureSendingProviderID,
+		Name: "One sender", ProviderID: testhelper.FixtureSendingProviderID,
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key"}, Sender: firstSender(siteapi.SiteSenderValues{"from": "first@example.com"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	sendersOf := func() int {
-		rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+		rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		return len(lo.Filter(rows, func(row siteapi.SiteIntegrationResource, _ int) bool {
 			return row.Provider == testhelper.FixtureSendingProviderID
@@ -155,7 +155,7 @@ func TestSiteAccountOfAOneSenderProviderTakesNoSecondSender(t *testing.T) {
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 			genericSender(account.ID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "second@example.com"}),
 		)},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/connectionId")
 	assert.Equal(t, 1, sendersOf(), "the refusal saves nothing")
@@ -167,20 +167,20 @@ func TestSiteSenderAndAccountReportWhatNeedsAttention(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
-	account := func(name string, sender siteapi.OptFirstSenderInput) siteapi.EntityId {
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	account := func(name string, sender siteapi.OptFirstSenderInput) siteapi.EntityID {
 		// test writes: an account with its first sender is the fixture of the attention it reports.
 		created, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-			Name: siteapi.Name(name), ProviderId: testhelper.FixtureSendingProviderID,
+			Name: siteapi.Name(name), ProviderID: testhelper.FixtureSendingProviderID,
 			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key"}, Sender: sender,
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		return created.ID
 	}
 	unfinished := account("Email without notifications", firstSender(siteapi.SiteSenderValues{"from": "hello@example.com"}))
 	healthy := account("Telegram bot", telegramFirstSender())
 
-	rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: workspace})
+	rows, err := owner.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	attention := func(channel siteapi.IntegrationChannel) bool {
 		row, ok := lo.Find(rows, func(row siteapi.SiteIntegrationResource) bool {
@@ -192,8 +192,8 @@ func TestSiteSenderAndAccountReportWhatNeedsAttention(t *testing.T) {
 	assert.True(t, attention(siteapi.IntegrationChannelEmail), "an email sender with no Inbound adapter and an unverified sending domain")
 	assert.False(t, attention(siteapi.IntegrationChannelTelegram), "a sender with nothing left to set up")
 
-	details := func(id siteapi.EntityId) bool {
-		got, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceId: workspace, ConnectionId: id})
+	details := func(id siteapi.EntityID) bool {
+		got, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: id})
 		require.NoError(t, err)
 		return got.NeedsAttention
 	}

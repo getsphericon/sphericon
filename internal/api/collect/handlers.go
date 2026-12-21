@@ -73,8 +73,8 @@ func (*Handlers) NewError(ctx context.Context, err error) *collectapi.ProblemDet
 
 func (h *Handlers) CollectOnsiteFormObservationsCreate(ctx context.Context, req *collectapi.OnsiteFormObservationInput) error {
 	return h.forms.Observe(ctx, auth.CollectScoped(ctx), onsiteforms.Observation{
-		ID: convert.Key(req.FormId), Version: convert.Key(req.VersionId),
-		VisitorID: req.VisitorId, ClientEventID: string(req.ClientEventId),
+		ID: convert.Key(req.FormID), Version: convert.Key(req.VersionID),
+		VisitorID: req.VisitorID, ClientEventID: string(req.ClientEventID),
 		Kind: converter.ObservationKind(req.Kind), Step: converter.ObservationStep(req.Step),
 		Device: converter.ObservationDevice(req.Device), Context: converter.ResponseContext(req.Context.Value),
 	})

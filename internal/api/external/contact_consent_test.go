@@ -20,7 +20,7 @@ import (
 // consentOf reads, through the API, the consent of a Contact.
 func consentOf(t *testing.T, c *externalapi.Client, contactID int64) *externalapi.ContactConsent {
 	t.Helper()
-	read, err := c.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: entityIDString(contactID)})
+	read, err := c.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactID: entityIDString(contactID)})
 	require.NoError(t, err)
 	return read
 }
@@ -86,13 +86,13 @@ func TestTheConsentReadListsAnOptOutOfOneAutomationWithItsMessage(t *testing.T) 
 	assert.Equal(t, []externalapi.StandingOptOut{{
 		SendingSource: externalapi.SendingSource{
 			Kind:         externalapi.SendingSourceKindAutomation,
-			AutomationId: externalapi.NewOptEntityId(entityIDString(fixtures.AutomationVantageWelcomeID)),
+			AutomationID: externalapi.NewOptEntityID(entityIDString(fixtures.AutomationVantageWelcomeID)),
 		},
 		OptedOutAt: externalapi.Timestamp(at),
 		Via:        externalapi.NewNilOptOutVia(externalapi.OptOutViaLink),
 		Message: externalapi.NewNilOptOutMessage(externalapi.OptOutMessage{
-			BroadcastId:  externalapi.NilEntityId{Null: true},
-			AutomationId: externalapi.NewNilEntityId(entityIDString(fixtures.AutomationVantageWelcomeID)),
+			BroadcastID:  externalapi.NilEntityID{Null: true},
+			AutomationID: externalapi.NewNilEntityID(entityIDString(fixtures.AutomationVantageWelcomeID)),
 		}),
 	}}, email.OptOuts)
 	assert.Equal(t, externalapi.NewNilDestinationConfirmation(externalapi.DestinationConfirmation{
@@ -147,7 +147,7 @@ func TestTheConsentReadNamesNoMessageForAnAutomationOptOutRecordedByHand(t *test
 	email := channelOf(t, consentOf(t, c, fixtures.VantageReachableID), externalapi.ChannelStateChannelEmail)
 
 	optOuts := lo.Map(email.OptOuts, func(o externalapi.StandingOptOut, _ int) [3]any {
-		return [3]any{o.SendingSource.AutomationId.Value, o.Via.Value, o.Message.Null}
+		return [3]any{o.SendingSource.AutomationID.Value, o.Via.Value, o.Message.Null}
 	})
 	assert.Equal(t, [][3]any{{entityIDString(fixtures.AutomationVantageWelcomeID), externalapi.OptOutViaAPI, true}}, optOuts)
 	assert.Equal(t, externalapi.ChannelStateMayReceive, email.State)
@@ -159,8 +159,8 @@ func TestTheConsentReadNeedsContactsReadAndAContactOfTheWorkspace(t *testing.T) 
 	writer := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsWrite))
 	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VantageID, apitokens.ScopeContactsRead))
 
-	_, withoutScope := writer.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: entityIDString(fixtures.VantageReachableID)})
-	_, elsewhere := reader.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactId: entityIDString(fixtures.ContactAliceID)})
+	_, withoutScope := writer.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactID: entityIDString(fixtures.VantageReachableID)})
+	_, elsewhere := reader.ContactConsentsGet(t.Context(), externalapi.ContactConsentsGetParams{ContactID: entityIDString(fixtures.ContactAliceID)})
 
 	testhelper.ExternalRefusal(t, withoutScope, 403)
 	testhelper.ExternalRefusal(t, elsewhere, 404)

@@ -19,12 +19,12 @@ import (
 func TestSiteSegmentUsesListTheArmedUsesWithTheirPinnedVersions(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	segment := testhelper.EID[siteapi.EntityId](fixtures.SegmentRenewalAudienceID)
-	uses := func(id siteapi.EntityId) []siteapi.SegmentUse {
+	segment := testhelper.EID[siteapi.EntityID](fixtures.SegmentRenewalAudienceID)
+	uses := func(id siteapi.EntityID) []siteapi.SegmentUse {
 		t.Helper()
-		list, err := owner.SiteSegmentUsesList(ctx, siteapi.SiteSegmentUsesListParams{WorkspaceId: workspace, SegmentId: id})
+		list, err := owner.SiteSegmentUsesList(ctx, siteapi.SiteSegmentUsesListParams{WorkspaceID: workspace, SegmentID: id})
 		require.NoError(t, err)
 		return list.Items
 	}
@@ -38,36 +38,36 @@ func TestSiteSegmentUsesListTheArmedUsesWithTheirPinnedVersions(t *testing.T) {
 	trigger := testhelper.ConditionInput[siteapi.AutomationTriggerInput](t, fmt.Sprintf(`{"kind":"segment","segmentId":%q}`, segment))
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
 	armed, err := owner.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Renewal follow-up", Trigger: trigger},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: workspace})
+		siteapi.SiteAutomationsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
-	_, err = owner.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: armed.Revision}, siteapi.SiteAutomationsPublishParams{WorkspaceId: workspace, AutomationId: armed.ID})
+	_, err = owner.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: armed.Revision}, siteapi.SiteAutomationsPublishParams{WorkspaceID: workspace, AutomationID: armed.ID})
 	require.NoError(t, err)
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
 	_, err = owner.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{Name: "Unpublished follow-up", Trigger: trigger},
-		siteapi.SiteAutomationsCreateParams{WorkspaceId: workspace})
+		siteapi.SiteAutomationsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
 	// test writes: a form published on the Segment's version 2, and one left a draft.
 	definition := siteapi.SiteOnsiteFormDefinition{
-		Content: signupFormDocument(false, ""), Audience: siteapi.SiteOnsiteFormAudienceInSegment, SegmentId: siteapi.NewOptEntityId(segment),
+		Content: signupFormDocument(false, ""), Audience: siteapi.SiteOnsiteFormAudienceInSegment, SegmentID: siteapi.NewOptEntityID(segment),
 	}
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
 	published, err := owner.SiteOnsiteFormsCreate(ctx, &siteapi.SiteOnsiteFormCreateInput{Name: "Renewal form", Definition: definition},
-		siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+		siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
-	_, err = owner.SiteOnsiteFormsPublish(ctx, &siteapi.RevisionInput{Revision: published.Revision}, siteapi.SiteOnsiteFormsPublishParams{WorkspaceId: workspace, OnsiteFormId: published.ID})
+	_, err = owner.SiteOnsiteFormsPublish(ctx, &siteapi.RevisionInput{Revision: published.Revision}, siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: published.ID})
 	require.NoError(t, err)
 	// test writes: arming and leaving unarmed the uses that the read lists is the setup of this test.
 	_, err = owner.SiteOnsiteFormsCreate(ctx, &siteapi.SiteOnsiteFormCreateInput{Name: "Unpublished form", Definition: definition},
-		siteapi.SiteOnsiteFormsCreateParams{WorkspaceId: workspace})
+		siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 
 	assert.ElementsMatch(t, []string{
-		fmt.Sprintf("broadcast %s Renewal reminder v1", testhelper.EID[siteapi.EntityId](fixtures.BroadcastScheduledRenewalID)),
+		fmt.Sprintf("broadcast %s Renewal reminder v1", testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledRenewalID)),
 		fmt.Sprintf("automation %s Renewal follow-up v2", armed.ID),
 		fmt.Sprintf("onsiteForm %s Renewal form v2", published.ID),
 	}, brief(uses(segment)))
-	assert.Empty(t, uses(testhelper.EID[siteapi.EntityId](fixtures.SegmentRetiredID)), "a failed Broadcast is not an armed use")
+	assert.Empty(t, uses(testhelper.EID[siteapi.EntityID](fixtures.SegmentRetiredID)), "a failed Broadcast is not an armed use")
 }

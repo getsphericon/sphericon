@@ -17,7 +17,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	agent := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsPublish, apitokens.ScopeMcpSend))
 
 	// test writes: Publish a sending Automation from the console and MCP before and after naming it.
@@ -26,10 +26,10 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{
 			Subject: "Welcome", Doc: testhelper.SiteBlocks(t, testhelper.ParagraphBlocks("Your first lesson is ready")),
 		}),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceId: workspaceID})
+	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 
-	params := siteapi.SiteAutomationsPublishParams{WorkspaceId: workspaceID, AutomationId: draft.ID}
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceID: workspaceID, AutomationID: draft.ID}
 	// test writes: verify that Publish through the console refuses the missing Public name.
 	_, err = console.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision}, params)
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -43,7 +43,7 @@ func TestAutomationPublishRequiresPublicNameInConsoleAndMCP(t *testing.T) {
 	// test writes: save the Public name whose effect the MCP Publish below verifies.
 	named, err := console.SiteAutomationsUpdate(ctx, &siteapi.SiteUpdateAutomationInput{
 		PublicName: siteapi.NewOptNilName("Welcome messages"),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceId: workspaceID, AutomationId: draft.ID})
+	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: workspaceID, AutomationID: draft.ID})
 	require.NoError(t, err)
 	published := call(t, agent, "automations_publish", map[string]any{
 		"automationId": draft.ID, "ifMatch": testhelper.ETag(int64(named.Revision)),

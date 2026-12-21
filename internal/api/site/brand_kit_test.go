@@ -29,8 +29,8 @@ func brandKitInput() *siteapi.SiteSaveBrandKitInput {
 		BackgroundColor: "#f0f4f8",
 		HeadingFont:     "Georgia, serif",
 		BodyFont:        "Verdana, sans-serif",
-		LogoUrl:         "https://cdn.example.com/logo.png",
-		WebsiteUrl:      "https://vandelay.industries/shop",
+		LogoURL:         "https://cdn.example.com/logo.png",
+		WebsiteURL:      "https://vandelay.industries/shop",
 		ButtonTextColor: "#fefefe",
 		ButtonRadius:    12,
 		Footer:          footerOf("Vandelay Industries, 1 Main St"),
@@ -46,17 +46,17 @@ func footerOf(text string) []siteapi.EmailBlock {
 }
 
 // saveBrandKit saves in as the Brand kit of the Workspace.
-func saveBrandKit(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId, in *siteapi.SiteSaveBrandKitInput) *siteapi.BrandKitResource {
+func saveBrandKit(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID, in *siteapi.SiteSaveBrandKitInput) *siteapi.BrandKitResource {
 	t.Helper()
 	// test writes: the Brand kit save is the operation under test: every caller asserts what it stores, the templates it makes, its refusal or its authors
-	res, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceId: workspaceID})
+	res, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	return res
 }
 
-func getBrandKit(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityId) *siteapi.BrandKitResource {
+func getBrandKit(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) *siteapi.BrandKitResource {
 	t.Helper()
-	res, err := c.SiteBrandKitGet(t.Context(), siteapi.SiteBrandKitGetParams{WorkspaceId: workspaceID})
+	res, err := c.SiteBrandKitGet(t.Context(), siteapi.SiteBrandKitGetParams{WorkspaceID: workspaceID})
 	require.NoError(t, err)
 	kit := res
 	return kit
@@ -66,19 +66,19 @@ func TestSiteBrandKitIsTheDefaultsUntilItsFirstSave(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 
-	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
+	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
 	assert.False(t, kit.Saved)
 	assert.NotEmpty(t, kit.AccentColor)
 	assert.NotEqual(t, "#cc0000", kit.AccentColor, "another Workspace's Brand kit is never shown")
 	assert.True(t, kit.UpdatedAt.Null)
 
-	saved := saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), brandKitInput())
+	saved := saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), brandKitInput())
 	assert.True(t, saved.Saved)
 	assert.Equal(t, "#ff5500", saved.AccentColor, "colors are stored in lower case")
 	assert.Equal(t, int32(12), saved.ButtonRadius)
-	assert.Equal(t, "https://vandelay.industries/shop", saved.WebsiteUrl)
+	assert.Equal(t, "https://vandelay.industries/shop", saved.WebsiteURL)
 
-	again := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
+	again := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
 	assert.Equal(t, *saved, *again)
 }
 
@@ -90,7 +90,7 @@ func TestSiteBrandKitFirstSaveMakesTheStarterTemplatesAndLaterSavesDoNot(t *test
 	before := s.EmailTemplate().Query().IDsX(ctx)
 	lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
 
-	saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), brandKitInput())
+	saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), brandKitInput())
 
 	starters := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).Order(ent.Asc(emailtemplate.FieldID)).AllX(ctx)
 	names := make([]string, 0, len(starters))
@@ -112,12 +112,12 @@ func TestSiteBrandKitFirstSaveMakesTheStarterTemplatesAndLaterSavesDoNot(t *test
 
 	changed := brandKitInput()
 	changed.AccentColor = "#00aa00"
-	saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), changed)
+	saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), changed)
 
 	starterIDs := lo.Map(starters, func(tpl *ent.EmailTemplate, _ int) int64 { return tpl.ID })
 	after := s.EmailTemplate().Query().IDsX(ctx)
 	assert.ElementsMatch(t, append(before, starterIDs...), after, "a later save makes no Template")
-	changedKit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
+	changedKit := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
 	assert.Equal(t, "#00aa00", changedKit.AccentColor)
 	for _, tpl := range s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).AllX(ctx) {
 		assert.Equal(t, "#ff5500", tpl.Style.AccentColor, "the starters keep the brand they were made in")
@@ -128,10 +128,10 @@ func TestSiteBrandKitSaveIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 
-	saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), brandKitInput())
+	saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), brandKitInput())
 	changed := brandKitInput()
 	changed.TextColor = "#000000"
-	saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), changed)
+	saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), changed)
 
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	actions := lo.Map(entries, func(entry *events.AuditEntry, _ int) string { return entry.Action })
@@ -149,7 +149,7 @@ func TestSiteBrandKitRecreateMakesNewStartersInTheSavedBrandAndTouchesNothing(t 
 	s := env.DB.Scoped(fixtures.InitechID)
 	before := s.EmailTemplate().Query().IDsX(ctx)
 
-	made, err := c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	made, err := c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	require.NoError(t, err)
 	names := lo.Map(made, func(tpl siteapi.SiteEmailTemplateResource, _ int) string { return tpl.Name })
 	require.ElementsMatch(t, []string{"Welcome", "Receipt", "Digest", "One button"}, names)
@@ -170,7 +170,7 @@ func TestSiteBrandKitRecreateMakesNewStartersInTheSavedBrandAndTouchesNothing(t 
 	assert.ElementsMatch(t, expected, storedIDs)
 
 	// Recreating again adds another set and still rewrites nothing.
-	additional, err := c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	additional, err := c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	require.NoError(t, err)
 	moreNames := lo.Map(additional, func(tpl siteapi.SiteEmailTemplateResource, _ int) string { return tpl.Name })
 	assert.ElementsMatch(t, names, moreNames)
@@ -182,7 +182,7 @@ func TestSiteBrandKitRecreateNeedsASavedBrandKit(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 
-	_, err := c.SiteBrandKitRecreateStarterTemplates(t.Context(), siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
+	_, err := c.SiteBrandKitRecreateStarterTemplates(t.Context(), siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -192,7 +192,7 @@ func TestSiteBrandKitEditChangesNoMessageAlreadyWritten(t *testing.T) {
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
-	_, err := c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	_, err := c.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	require.NoError(t, err)
 
 	type snapshot struct {
@@ -218,9 +218,9 @@ func TestSiteBrandKitEditChangesNoMessageAlreadyWritten(t *testing.T) {
 	require.NotEmpty(t, before.automation)
 
 	changed := brandKitInput()
-	changed.LogoUrl = ""
+	changed.LogoURL = ""
 	changed.Footer = []siteapi.EmailBlock{}
-	saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.InitechID), changed)
+	saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.InitechID), changed)
 
 	assert.Equal(t, before, take())
 }
@@ -230,31 +230,31 @@ func TestSiteBrandKitIsReadByEveryMemberAndWrittenByOwnersAndAdmins(t *testing.T
 	ctx := t.Context()
 
 	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
-	kit := getBrandKit(t, member, testhelper.EID[siteapi.EntityId](fixtures.InitechID))
+	kit := getBrandKit(t, member, testhelper.EID[siteapi.EntityID](fixtures.InitechID))
 	assert.True(t, kit.Saved)
 	assert.Equal(t, "#0a7d5a", kit.AccentColor)
-	_, err := member.SiteBrandKitSave(ctx, brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	_, err := member.SiteBrandKitSave(ctx, brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = member.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.InitechID)})
+	_, err = member.SiteBrandKitRecreateStarterTemplates(ctx, siteapi.SiteBrandKitRecreateStarterTemplatesParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	unchanged := getBrandKit(t, member, testhelper.EID[siteapi.EntityId](fixtures.InitechID))
+	unchanged := getBrandKit(t, member, testhelper.EID[siteapi.EntityID](fixtures.InitechID))
 	assert.Equal(t, "#0a7d5a", unchanged.AccentColor, "a refused save changes nothing")
 
-	saveBrandKit(t, env.SiteActor(t, fixtures.InitechAdminAdaEmail), testhelper.EID[siteapi.EntityId](fixtures.InitechID), brandKitInput())
-	saveBrandKit(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), testhelper.EID[siteapi.EntityId](fixtures.InitechID), brandKitInput())
+	saveBrandKit(t, env.SiteActor(t, fixtures.InitechAdminAdaEmail), testhelper.EID[siteapi.EntityID](fixtures.InitechID), brandKitInput())
+	saveBrandKit(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), testhelper.EID[siteapi.EntityID](fixtures.InitechID), brandKitInput())
 }
 
 func TestSiteBrandKitIsWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	_, err := outsider.SiteBrandKitGet(t.Context(), siteapi.SiteBrandKitGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
+	_, err := outsider.SiteBrandKitGet(t.Context(), siteapi.SiteBrandKitGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = outsider.SiteBrandKitSave(t.Context(), brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
+	_, err = outsider.SiteBrandKitSave(t.Context(), brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	owner := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
-	saveBrandKit(t, owner, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), brandKitInput())
+	saveBrandKit(t, owner, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), brandKitInput())
 	globex := env.Unscoped.BrandKit.GetX(t.Context(), fixtures.BrandKitGlobexID)
 	assert.Equal(t, "#cc0000", globex.AccentColor, "saving Acme's kit leaves Globex's alone")
 }
@@ -273,14 +273,14 @@ func TestSiteBrandKitRefusesAValueThatCannotBeWrittenIntoAMessage(t *testing.T) 
 		"color breaks out":     {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.TextColor = "#fff;background:url(x)" }},
 		"font has a semicolon": {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.HeadingFont = "Arial; color: red" }},
 		"font imports":         {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.BodyFont = "Arial, url(//evil)" }},
-		"logo is javascript":   {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = "javascript:alert(1)" }},
-		"logo has a quote":     {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = `https://x.test/a" onerror="b` }},
-		"logo is liquid":       {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoUrl = "https://x.test/{{ a }}" }},
-		"website is http":      {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "http://vandelay.industries" }},
-		"website is relative":  {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "/shop" }},
-		"website has no host":  {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "https:shop" }},
-		"website has a quote":  {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = `https://x.test/a" onclick="b` }},
-		"website is liquid":    {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteUrl = "https://{{ host }}" }},
+		"logo is javascript":   {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoURL = "javascript:alert(1)" }},
+		"logo has a quote":     {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoURL = `https://x.test/a" onerror="b` }},
+		"logo is liquid":       {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.LogoURL = "https://x.test/{{ a }}" }},
+		"website is http":      {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteURL = "http://vandelay.industries" }},
+		"website is relative":  {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteURL = "/shop" }},
+		"website has no host":  {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteURL = "https:shop" }},
+		"website has a quote":  {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteURL = `https://x.test/a" onclick="b` }},
+		"website is liquid":    {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) { in.WebsiteURL = "https://{{ host }}" }},
 		"footer is not blocks": {http.StatusBadRequest, func(in *siteapi.SiteSaveBrandKitInput) {
 			in.Footer = []siteapi.EmailBlock{{"type": jx.Raw(`"carousel"`)}}
 		}},
@@ -288,9 +288,9 @@ func TestSiteBrandKitRefusesAValueThatCannotBeWrittenIntoAMessage(t *testing.T) 
 		t.Run(name, func(t *testing.T) {
 			in := brandKitInput()
 			tc.mutate(in)
-			_, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
+			_, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
 			testhelper.SiteRefusal(t, err, tc.status)
-			kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
+			kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
 			assert.False(t, kit.Saved, "a refused save stores nothing")
 		})
 	}
@@ -301,7 +301,7 @@ func TestSiteBrandKitRefusesAValueThatCannotBeWrittenIntoAMessage(t *testing.T) 
 func TestSiteBrandKitSavesAndReadsTheFooterAndAnswersTheDefaultWhileNoneIsSet(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
-	vandelay := testhelper.EID[siteapi.EntityId](fixtures.VandelayID)
+	vandelay := testhelper.EID[siteapi.EntityID](fixtures.VandelayID)
 
 	unsaved := getBrandKit(t, c, vandelay)
 	defaultJSON := blocksJSON(t, unsaved.DefaultFooter)
@@ -331,7 +331,7 @@ func TestSiteBrandKitSavesAndReadsTheFooterAndAnswersTheDefaultWhileNoneIsSet(t 
 func TestSiteBrandKitWarnsOfAFooterLackingATag(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
-	vandelay := testhelper.EID[siteapi.EntityId](fixtures.VandelayID)
+	vandelay := testhelper.EID[siteapi.EntityID](fixtures.VandelayID)
 	codes := func(kit *siteapi.BrandKitResource) []siteapi.LintCode {
 		return lo.Map(kit.FooterWarnings, func(f siteapi.LintFinding, _ int) siteapi.LintCode { return f.Code })
 	}
@@ -361,7 +361,7 @@ func TestSiteBrandKitRefusesAnInvalidFooterOnItsOwnField(t *testing.T) {
 		{"type": jx.Raw(`"carousel"`)},
 	}
 
-	_, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
+	_, err := c.SiteBrandKitSave(t.Context(), in, siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
 
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	require.NotEmpty(t, problem.Errors)
@@ -390,15 +390,15 @@ func TestSiteBrandKitTakesItsTextsAsTyped(t *testing.T) {
 	in := brandKitInput()
 	in.HeadingFont = "  Georgia, serif "
 	in.BodyFont = "Verdana, sans-serif  "
-	in.LogoUrl = " https://cdn.example.com/logo.png\t"
-	in.WebsiteUrl = "  https://vandelay.industries/shop "
-	saved := saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), in)
+	in.LogoURL = " https://cdn.example.com/logo.png\t"
+	in.WebsiteURL = "  https://vandelay.industries/shop "
+	saved := saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), in)
 
 	assert.Equal(t, "Georgia, serif", saved.HeadingFont)
 	assert.Equal(t, "Verdana, sans-serif", saved.BodyFont)
-	assert.Equal(t, "https://cdn.example.com/logo.png", saved.LogoUrl)
-	assert.Equal(t, "https://vandelay.industries/shop", saved.WebsiteUrl)
-	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
+	assert.Equal(t, "https://cdn.example.com/logo.png", saved.LogoURL)
+	assert.Equal(t, "https://vandelay.industries/shop", saved.WebsiteURL)
+	read := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
 	assert.Equal(t, *saved, *read)
 	welcome := s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore), emailtemplate.Name("Welcome")).OnlyX(ctx)
 	assert.Contains(t, string(welcome.Doc), `"url": "https://vandelay.industries/shop"`)
@@ -442,19 +442,19 @@ func TestSiteBrandKitLogoIsAnUploadedPicture(t *testing.T) {
 	ctx := t.Context()
 	logo, err := art.SiteImagesUpload(ctx,
 		siteapi.SiteImagesUploadReq{Data: bytes.NewReader(pngFile(t, 2, 2))},
-		siteapi.SiteImagesUploadParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID)})
+		siteapi.SiteImagesUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
 	require.NoError(t, err)
 
 	in := brandKitInput()
-	in.LogoUrl = logo.URL
-	saved := saveBrandKit(t, art, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), in)
-	assert.Equal(t, logo.URL, saved.LogoUrl)
+	in.LogoURL = logo.URL
+	saved := saveBrandKit(t, art, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), in)
+	assert.Equal(t, logo.URL, saved.LogoURL)
 
-	list, err := art.SiteTemplatesList(ctx, siteapi.SiteTemplatesListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID), Search: siteapi.NewOptString("Welcome")})
+	list, err := art.SiteTemplatesList(ctx, siteapi.SiteTemplatesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID), Search: siteapi.NewOptString("Welcome")})
 	require.NoError(t, err)
 	starter, ok := lo.Find(list.Items, func(tpl siteapi.SiteEmailTemplateResource) bool { return tpl.Name == "Welcome" })
 	require.True(t, ok, "the first save made the Welcome starter")
-	welcome, err := art.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID), TemplateId: starter.ID})
+	welcome, err := art.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID), TemplateID: starter.ID})
 	require.NoError(t, err)
 	require.NotNil(t, welcome.Doc)
 	pictures := imageSources(t, welcome.Doc)
@@ -479,21 +479,21 @@ func TestSiteBrandKitStartersWarnOnlyOfAButtonWithoutAWebsite(t *testing.T) {
 			c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
 			ctx := t.Context()
 			// The default colors and fonts, no logo, no footer (the default one) and the website of the case.
-			defaults := getBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID))
+			defaults := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
 			in := &siteapi.SiteSaveBrandKitInput{
 				AccentColor: siteapi.HexColor(defaults.AccentColor), TextColor: siteapi.HexColor(defaults.TextColor),
 				BackgroundColor: siteapi.HexColor(defaults.BackgroundColor), HeadingFont: siteapi.FontFamily(defaults.HeadingFont),
 				BodyFont: siteapi.FontFamily(defaults.BodyFont), ButtonTextColor: siteapi.HexColor(defaults.ButtonTextColor),
-				ButtonRadius: defaults.ButtonRadius, WebsiteUrl: tc.website, Footer: []siteapi.EmailBlock{},
+				ButtonRadius: defaults.ButtonRadius, WebsiteURL: tc.website, Footer: []siteapi.EmailBlock{},
 			}
 			s := env.DB.Scoped(fixtures.VandelayID)
 			lastBefore := s.EmailTemplate().Query().Order(ent.Desc(emailtemplate.FieldID)).FirstX(ctx).ID
 
-			saveBrandKit(t, c, testhelper.EID[siteapi.EntityId](fixtures.VandelayID), in)
+			saveBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID), in)
 
 			warned := map[string][]siteapi.LintCode{}
 			for _, id := range s.EmailTemplate().Query().Where(emailtemplate.IDGT(lastBefore)).IDsX(ctx) {
-				starter, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.VandelayID), TemplateId: testhelper.EID[siteapi.EntityId](id)})
+				starter, err := c.SiteTemplatesGet(ctx, siteapi.SiteTemplatesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID), TemplateID: testhelper.EID[siteapi.EntityID](id)})
 				require.NoError(t, err)
 				got := lo.Map(starter.Warnings, func(f siteapi.LintFinding, _ int) siteapi.LintCode { return f.Code })
 				warned[starter.Name] = got

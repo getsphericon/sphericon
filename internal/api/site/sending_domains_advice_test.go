@@ -25,8 +25,8 @@ func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	clock.Set(now.Add(-2 * time.Hour))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteSendingDomainsGetParams{
-		WorkspaceId:     testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
-		SendingDomainId: testhelper.EID[siteapi.EntityId](fixtures.SendingDomainVerifiedID),
+		WorkspaceID:     testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		SendingDomainID: testhelper.EID[siteapi.EntityID](fixtures.SendingDomainVerifiedID),
 	}
 
 	advice := func() bool {
@@ -50,10 +50,10 @@ func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	assert.False(t, advice(), "foreign sends and repeated delivery callbacks do not add to the count")
 
-	setupParams := siteapi.SiteSetupChecklistGetParams{WorkspaceId: params.WorkspaceId}
+	setupParams := siteapi.SiteSetupChecklistGetParams{WorkspaceID: params.WorkspaceID}
 	checklist, err := actor.SiteSetupChecklistGet(ctx, setupParams)
 	require.NoError(t, err)
-	attention := attentionOf(t, actor, params.WorkspaceId)
+	attention := attentionOf(t, actor, params.WorkspaceID)
 
 	clock.Set(now)
 	assert.True(t, advice(), "50,001 mixed-stream sends")
@@ -61,18 +61,18 @@ func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	after, err := actor.SiteSetupChecklistGet(ctx, setupParams)
 	require.NoError(t, err)
 	assert.Equal(t, checklist, after)
-	afterAttention := attentionOf(t, actor, params.WorkspaceId)
+	afterAttention := attentionOf(t, actor, params.WorkspaceID)
 	assert.Equal(t, attention, afterAttention)
 
 	// The Broadcast sends from the same domain while the recommendation is visible.
 	revision := env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftOnSesID)
-	broadcastID := testhelper.EID[siteapi.EntityId](fixtures.BroadcastDraftOnSesID)
+	broadcastID := testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftOnSesID)
 	// test writes: the Broadcast must still send while the advice is visible.
 	_, err = actor.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(revision)},
-		siteapi.SiteBroadcastsSendParams{WorkspaceId: params.WorkspaceId, BroadcastId: broadcastID})
+		siteapi.SiteBroadcastsSendParams{WorkspaceID: params.WorkspaceID, BroadcastID: broadcastID})
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-	sent, err := actor.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: params.WorkspaceId, BroadcastId: broadcastID})
+	sent, err := actor.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: params.WorkspaceID, BroadcastID: broadcastID})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
 	assert.Contains(t, testhelper.MailRecipients(env.CustomerMail.Messages()), fixtures.ContactAliceEmail)

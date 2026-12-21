@@ -13,7 +13,7 @@ import (
 
 // Segment is a Segment the console saved, as a later step names it.
 type Segment struct {
-	ID siteapi.EntityId
+	ID siteapi.EntityID
 }
 
 // SaveSegment is a person building a Segment in the console: its Condition is the typed tree of a
@@ -23,7 +23,7 @@ func (w *Workspace) SaveSegment(condition string) Segment {
 	res, err := w.site.SiteSegmentsCreate(w.t.Context(), &siteapi.CreateSegmentInput{
 		Name:      siteapi.Name("e2e segment " + uniq()),
 		Condition: conditionOf[siteapi.SegmentConditionInput](w.t, condition),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceId: w.workspaceID})
+	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: w.workspaceID})
 	saved := ok[siteapi.SiteSegmentResource](w.t, "create segment", res, err)
 	requireCondition(w.t, condition, &saved.Condition)
 	return Segment{ID: saved.ID}
@@ -35,7 +35,7 @@ func (w *Workspace) EditSegment(s Segment, condition string) {
 	ctx := w.t.Context()
 	res, err := w.site.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(conditionOf[siteapi.SegmentConditionInput](w.t, condition)),
-	}, siteapi.SiteSegmentsUpdateParams{WorkspaceId: w.workspaceID, SegmentId: s.ID})
+	}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: w.workspaceID, SegmentID: s.ID})
 	saved := ok[siteapi.SiteSegmentResource](w.t, "edit segment", res, err)
 	requireCondition(w.t, condition, &saved.Condition)
 }

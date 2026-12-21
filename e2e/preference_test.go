@@ -82,7 +82,7 @@ func TestAnOlderLinkCanRequestAFreshLinkAndReturnToBroadcasts(t *testing.T) {
 	assert.Equal(t, "email.resubscribed", body.Type)
 	assert.Equal(t, to, body.Subject)
 
-	w.activate(draft, externalapi.EntityId(segment.ID))
+	w.activate(draft, externalapi.EntityID(segment.ID))
 	w.Inbox.Wait(Match{To: to, Subject: next})
 
 	env.clockOffset.Store(int64(8 * 24 * time.Hour))
@@ -174,7 +174,7 @@ func TestAnOlderPreferenceLinkRequestsConfirmationToReturnFromEverything(t *test
 
 	w.ConfirmFromEmail(confirmation)
 	w.requireEverythingReturn(hook, to, "confirmation")
-	w.activate(draft, externalapi.EntityId(segment.ID))
+	w.activate(draft, externalapi.EntityID(segment.ID))
 	w.Inbox.Wait(Match{To: to, Subject: next})
 }
 

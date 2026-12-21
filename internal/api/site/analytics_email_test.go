@@ -23,7 +23,7 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
 	report, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GothamID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
@@ -65,7 +65,7 @@ func TestSiteAnalyticsOpensByHourRequiresAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteAnonymous(t)
 
-	_, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceId: acme()})
+	_, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceID: acme()})
 	require.Error(t, err)
 }
 
@@ -73,7 +73,7 @@ func TestSiteAnalyticsOpensByHourMapsTheModule(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceId: acme()})
+	res, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	report := res
 
@@ -108,7 +108,7 @@ func TestTheEmailReportsMachineOpensAreKnownForBothPeriods(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
 	client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
 
-	report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.GothamID)})
+	report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, zero, report.Current.MachineOpened)
@@ -123,7 +123,7 @@ func TestTheEmailReportsMachineOpensAreKnownForAPeriodStarting500DaysAgo(t *test
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
 	report, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceId: acme(),
+		WorkspaceID: acme(),
 		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)

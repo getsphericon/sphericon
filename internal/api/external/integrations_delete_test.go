@@ -14,11 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func listedIntegrationIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityId {
+func listedIntegrationIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityID {
 	t.Helper()
 	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{Limit: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(i externalapi.IntegrationResource, _ int) externalapi.EntityId { return i.ID })
+	return lo.Map(list.Items, func(i externalapi.IntegrationResource, _ int) externalapi.EntityID { return i.ID })
 }
 
 // /api deletes an Integration for good (ADR 0049: it is discarded). The default one is refused

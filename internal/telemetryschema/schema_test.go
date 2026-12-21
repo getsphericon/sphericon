@@ -13,7 +13,7 @@ import (
 func sampleReport() telemetryapi.TelemetryReport {
 	return telemetryapi.TelemetryReport{
 		SchemaVersion:      1,
-		InstanceId:         "6f1c1d0e-8a5b-4f43-9a52-2b1f2f6a7c10",
+		InstanceID:         "6f1c1d0e-8a5b-4f43-9a52-2b1f2f6a7c10",
 		AppVersion:         "1.4.2",
 		Edition:            telemetryapi.TelemetryEditionCore,
 		Os:                 "linux",

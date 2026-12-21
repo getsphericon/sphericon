@@ -18,12 +18,12 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	ctx := t.Context()
 
 	// Unlimited by default: both limits read back as null.
-	def, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: testhelper.EID[siteapi.EntityId](1)})
+	def, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: testhelper.EID[siteapi.EntityID](1)})
 	require.NoError(t, err)
 	assert.True(t, def.MaxPerSecond.Null)
 	assert.True(t, def.MaxPerDay.Null)
 
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: def.ID}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: def.ID}
 	updated, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(50000),
@@ -46,7 +46,7 @@ func TestSiteIntegrationsProviderLimitRoundTrips(t *testing.T) {
 	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Name: siteapi.NewOptName("Limited SMTP"), Config: smtpInput(t, c, "smtp.example.com", "pw"),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(2),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.Equal(t, int32(2), created.MaxPerSecond.Or(0))
 }
@@ -57,7 +57,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
-	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: testhelper.EID[siteapi.EntityId](1)}
+	upd := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: testhelper.EID[siteapi.EntityID](1)}
 
 	for name, in := range map[string]*siteapi.SiteUpdateIntegrationInput{
 		"zero per second":   {MaxPerSecond: siteapi.NewOptNilMaxPerSecond(0)},
@@ -71,7 +71,7 @@ func TestSiteIntegrationsProviderLimitIsBounded(t *testing.T) {
 		})
 	}
 
-	got, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), IntegrationId: testhelper.EID[siteapi.EntityId](1)})
+	got, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: testhelper.EID[siteapi.EntityID](1)})
 	require.NoError(t, err)
 	assert.True(t, got.MaxPerSecond.Null, "a rejected update changed nothing")
 
@@ -86,7 +86,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.QuotaOwnerQuinnEmail)
 	ctx := t.Context()
-	params := siteapi.SiteIntegrationsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID), IntegrationId: testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)}
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.QuotaID), IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationQuotaDefaultID)}
 
 	// No limit: nothing effective, no source, an "unlimited" warning, and the two
 	// fixture sends of the last 24 hours of Quota (a third is older, SES's is another row).
@@ -102,7 +102,7 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	// A manual limit is the effective one, sourced "manual", and the warning goes.
 	upd, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID), IntegrationId: testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.QuotaID), IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationQuotaDefaultID)})
 	require.NoError(t, err)
 	status = upd.ProviderLimit
 	assert.Equal(t, int32(14), status.PerSecond.Limit.Or(0))
@@ -111,14 +111,14 @@ func TestSiteIntegrationsReportEffectiveLimitAndUsage(t *testing.T) {
 	assert.Empty(t, status.Warnings, "one ceiling is enough: nothing to warn about")
 
 	// The list carries the same status and each row's own usage.
-	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.QuotaID)})
+	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.QuotaID)})
 	require.NoError(t, err)
-	usage := map[siteapi.EntityId]int32{}
+	usage := map[siteapi.EntityID]int32{}
 	for _, row := range list {
 		usage[row.ID] = row.ProviderLimit.SentLast24h
 	}
-	assert.Equal(t, int32(2), usage[testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaDefaultID)])
-	assert.Equal(t, int32(1), usage[testhelper.EID[siteapi.EntityId](fixtures.IntegrationQuotaSesID)])
+	assert.Equal(t, int32(2), usage[testhelper.EID[siteapi.EntityID](fixtures.IntegrationQuotaDefaultID)])
+	assert.Equal(t, int32(1), usage[testhelper.EID[siteapi.EntityID](fixtures.IntegrationQuotaSesID)])
 }
 
 // The create form sends no adapter for an SES sender: it is saved with none, to be
@@ -131,7 +131,7 @@ func TestSiteIntegrationsSESSavesWithoutAnAdapter(t *testing.T) {
 		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, ""),
 		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
 		MaxPerDay:    siteapi.NewOptNilMaxPerDay(200),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	assert.True(t, created.Inbound.Null)
 }

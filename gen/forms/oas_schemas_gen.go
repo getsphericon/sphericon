@@ -16,7 +16,7 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
 
 type EmailAddress string
 
-type EntityId string
+type EntityID string
 
 // One field of the request a problem is about (ADR 0222).
 // Ref: #/components/schemas/FieldProblem
@@ -64,8 +64,8 @@ func (s *FieldProblem) SetDetail(val string) {
 // Ref: #/components/schemas/FormAudienceGrantInput
 type FormAudienceGrantInput struct {
 	Key       string     `json:"key"`
-	VisitorId string     `json:"visitorId"`
-	Versions  []EntityId `json:"versions"`
+	VisitorID string     `json:"visitorId"`
+	Versions  []EntityID `json:"versions"`
 }
 
 // GetKey returns the value of Key.
@@ -73,13 +73,13 @@ func (s *FormAudienceGrantInput) GetKey() string {
 	return s.Key
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *FormAudienceGrantInput) GetVisitorId() string {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *FormAudienceGrantInput) GetVisitorID() string {
+	return s.VisitorID
 }
 
 // GetVersions returns the value of Versions.
-func (s *FormAudienceGrantInput) GetVersions() []EntityId {
+func (s *FormAudienceGrantInput) GetVersions() []EntityID {
 	return s.Versions
 }
 
@@ -88,13 +88,13 @@ func (s *FormAudienceGrantInput) SetKey(val string) {
 	s.Key = val
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *FormAudienceGrantInput) SetVisitorId(val string) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *FormAudienceGrantInput) SetVisitorID(val string) {
+	s.VisitorID = val
 }
 
 // SetVersions sets the value of Versions.
-func (s *FormAudienceGrantInput) SetVersions(val []EntityId) {
+func (s *FormAudienceGrantInput) SetVersions(val []EntityID) {
 	s.Versions = val
 }
 
@@ -102,7 +102,7 @@ func (s *FormAudienceGrantInput) SetVersions(val []EntityId) {
 // Ref: #/components/schemas/FormAudienceRefusalInput
 type FormAudienceRefusalInput struct {
 	Key       string `json:"key"`
-	VisitorId string `json:"visitorId"`
+	VisitorID string `json:"visitorId"`
 }
 
 // GetKey returns the value of Key.
@@ -110,9 +110,9 @@ func (s *FormAudienceRefusalInput) GetKey() string {
 	return s.Key
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *FormAudienceRefusalInput) GetVisitorId() string {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *FormAudienceRefusalInput) GetVisitorID() string {
+	return s.VisitorID
 }
 
 // SetKey sets the value of Key.
@@ -120,9 +120,9 @@ func (s *FormAudienceRefusalInput) SetKey(val string) {
 	s.Key = val
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *FormAudienceRefusalInput) SetVisitorId(val string) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *FormAudienceRefusalInput) SetVisitorID(val string) {
+	s.VisitorID = val
 }
 
 // Ref: #/components/schemas/FormChallenge
@@ -320,8 +320,8 @@ func (*FormContentReadNotModified) formContentReadRes() {}
 // Ref: #/components/schemas/FormDisplayRules
 type FormDisplayRules struct {
 	DelaySeconds  OptInt32                 `json:"delaySeconds"`
-	UrlInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
-	UrlExclude    OptSiteOnsiteFormURLRule `json:"urlExclude"`
+	URLInclude    OptSiteOnsiteFormURLRule `json:"urlInclude"`
+	URLExclude    OptSiteOnsiteFormURLRule `json:"urlExclude"`
 	Device        OptSiteOnsiteFormDevice  `json:"device"`
 	Visitor       OptFormVisitKind         `json:"visitor"`
 	EntryCampaign OptFormEntryCampaign     `json:"entryCampaign"`
@@ -348,14 +348,14 @@ func (s *FormDisplayRules) GetDelaySeconds() OptInt32 {
 	return s.DelaySeconds
 }
 
-// GetUrlInclude returns the value of UrlInclude.
-func (s *FormDisplayRules) GetUrlInclude() OptSiteOnsiteFormURLRule {
-	return s.UrlInclude
+// GetURLInclude returns the value of URLInclude.
+func (s *FormDisplayRules) GetURLInclude() OptSiteOnsiteFormURLRule {
+	return s.URLInclude
 }
 
-// GetUrlExclude returns the value of UrlExclude.
-func (s *FormDisplayRules) GetUrlExclude() OptSiteOnsiteFormURLRule {
-	return s.UrlExclude
+// GetURLExclude returns the value of URLExclude.
+func (s *FormDisplayRules) GetURLExclude() OptSiteOnsiteFormURLRule {
+	return s.URLExclude
 }
 
 // GetDevice returns the value of Device.
@@ -438,14 +438,14 @@ func (s *FormDisplayRules) SetDelaySeconds(val OptInt32) {
 	s.DelaySeconds = val
 }
 
-// SetUrlInclude sets the value of UrlInclude.
-func (s *FormDisplayRules) SetUrlInclude(val OptSiteOnsiteFormURLRule) {
-	s.UrlInclude = val
+// SetURLInclude sets the value of URLInclude.
+func (s *FormDisplayRules) SetURLInclude(val OptSiteOnsiteFormURLRule) {
+	s.URLInclude = val
 }
 
-// SetUrlExclude sets the value of UrlExclude.
-func (s *FormDisplayRules) SetUrlExclude(val OptSiteOnsiteFormURLRule) {
-	s.UrlExclude = val
+// SetURLExclude sets the value of URLExclude.
+func (s *FormDisplayRules) SetURLExclude(val OptSiteOnsiteFormURLRule) {
+	s.URLExclude = val
 }
 
 // SetDevice sets the value of Device.
@@ -855,15 +855,15 @@ func (s *FormSubmissionOutcome) UnmarshalText(data []byte) error {
 type FormSubmitInput struct {
 	// Public Workspace collect key from the snippet.
 	Key          string          `json:"key"`
-	ID           EntityId        `json:"id"`
-	Version      EntityId        `json:"version"`
-	SubmissionId string          `json:"submissionId"`
+	ID           EntityID        `json:"id"`
+	Version      EntityID        `json:"version"`
+	SubmissionID string          `json:"submissionId"`
 	Proof        FormProof       `json:"proof"`
 	Email        OptEmailAddress `json:"email"`
 	// The exact email the visitor explicitly chose after reviewing a suggestion.
 	ReviewedEmail OptEmailAddress         `json:"reviewedEmail"`
 	FirstName     OptString               `json:"firstName"`
-	VisitorId     OptString               `json:"visitorId"`
+	VisitorID     OptString               `json:"visitorId"`
 	Permission    OptBool                 `json:"permission"`
 	Device        OptSiteOnsiteFormDevice `json:"device"`
 	// Page context collected only with Tracker consent.
@@ -876,18 +876,18 @@ func (s *FormSubmitInput) GetKey() string {
 }
 
 // GetID returns the value of ID.
-func (s *FormSubmitInput) GetID() EntityId {
+func (s *FormSubmitInput) GetID() EntityID {
 	return s.ID
 }
 
 // GetVersion returns the value of Version.
-func (s *FormSubmitInput) GetVersion() EntityId {
+func (s *FormSubmitInput) GetVersion() EntityID {
 	return s.Version
 }
 
-// GetSubmissionId returns the value of SubmissionId.
-func (s *FormSubmitInput) GetSubmissionId() string {
-	return s.SubmissionId
+// GetSubmissionID returns the value of SubmissionID.
+func (s *FormSubmitInput) GetSubmissionID() string {
+	return s.SubmissionID
 }
 
 // GetProof returns the value of Proof.
@@ -910,9 +910,9 @@ func (s *FormSubmitInput) GetFirstName() OptString {
 	return s.FirstName
 }
 
-// GetVisitorId returns the value of VisitorId.
-func (s *FormSubmitInput) GetVisitorId() OptString {
-	return s.VisitorId
+// GetVisitorID returns the value of VisitorID.
+func (s *FormSubmitInput) GetVisitorID() OptString {
+	return s.VisitorID
 }
 
 // GetPermission returns the value of Permission.
@@ -936,18 +936,18 @@ func (s *FormSubmitInput) SetKey(val string) {
 }
 
 // SetID sets the value of ID.
-func (s *FormSubmitInput) SetID(val EntityId) {
+func (s *FormSubmitInput) SetID(val EntityID) {
 	s.ID = val
 }
 
 // SetVersion sets the value of Version.
-func (s *FormSubmitInput) SetVersion(val EntityId) {
+func (s *FormSubmitInput) SetVersion(val EntityID) {
 	s.Version = val
 }
 
-// SetSubmissionId sets the value of SubmissionId.
-func (s *FormSubmitInput) SetSubmissionId(val string) {
-	s.SubmissionId = val
+// SetSubmissionID sets the value of SubmissionID.
+func (s *FormSubmitInput) SetSubmissionID(val string) {
+	s.SubmissionID = val
 }
 
 // SetProof sets the value of Proof.
@@ -970,9 +970,9 @@ func (s *FormSubmitInput) SetFirstName(val OptString) {
 	s.FirstName = val
 }
 
-// SetVisitorId sets the value of VisitorId.
-func (s *FormSubmitInput) SetVisitorId(val OptString) {
-	s.VisitorId = val
+// SetVisitorID sets the value of VisitorID.
+func (s *FormSubmitInput) SetVisitorID(val OptString) {
+	s.VisitorID = val
 }
 
 // SetPermission sets the value of Permission.
@@ -2213,7 +2213,7 @@ type ProblemDebug struct {
 	// The goroutine stack of a panic; absent for an error a handler returned.
 	Stack OptString `json:"stack"`
 	// The request id the server log carries for this request.
-	RequestId OptString `json:"requestId"`
+	RequestID OptString `json:"requestId"`
 	// The HTTP method of the failed request.
 	Method string `json:"method"`
 	// The path of the failed request.
@@ -2230,9 +2230,9 @@ func (s *ProblemDebug) GetStack() OptString {
 	return s.Stack
 }
 
-// GetRequestId returns the value of RequestId.
-func (s *ProblemDebug) GetRequestId() OptString {
-	return s.RequestId
+// GetRequestID returns the value of RequestID.
+func (s *ProblemDebug) GetRequestID() OptString {
+	return s.RequestID
 }
 
 // GetMethod returns the value of Method.
@@ -2255,9 +2255,9 @@ func (s *ProblemDebug) SetStack(val OptString) {
 	s.Stack = val
 }
 
-// SetRequestId sets the value of RequestId.
-func (s *ProblemDebug) SetRequestId(val OptString) {
-	s.RequestId = val
+// SetRequestID sets the value of RequestID.
+func (s *ProblemDebug) SetRequestID(val OptString) {
+	s.RequestID = val
 }
 
 // SetMethod sets the value of Method.
@@ -2497,8 +2497,8 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 
 // Ref: #/components/schemas/PublishedForm
 type PublishedForm struct {
-	ID          EntityId             `json:"id"`
-	Version     EntityId             `json:"version"`
+	ID          EntityID             `json:"id"`
+	Version     EntityID             `json:"version"`
 	Format      SiteOnsiteFormFormat `json:"format"`
 	PublishedAt Timestamp            `json:"publishedAt"`
 	Audience    FormPublicAudience   `json:"audience"`
@@ -2509,12 +2509,12 @@ type PublishedForm struct {
 }
 
 // GetID returns the value of ID.
-func (s *PublishedForm) GetID() EntityId {
+func (s *PublishedForm) GetID() EntityID {
 	return s.ID
 }
 
 // GetVersion returns the value of Version.
-func (s *PublishedForm) GetVersion() EntityId {
+func (s *PublishedForm) GetVersion() EntityID {
 	return s.Version
 }
 
@@ -2549,12 +2549,12 @@ func (s *PublishedForm) GetEndsAt() OptTimestamp {
 }
 
 // SetID sets the value of ID.
-func (s *PublishedForm) SetID(val EntityId) {
+func (s *PublishedForm) SetID(val EntityID) {
 	s.ID = val
 }
 
 // SetVersion sets the value of Version.
-func (s *PublishedForm) SetVersion(val EntityId) {
+func (s *PublishedForm) SetVersion(val EntityID) {
 	s.Version = val
 }
 
@@ -2590,19 +2590,19 @@ func (s *PublishedForm) SetEndsAt(val OptTimestamp) {
 
 // Ref: #/components/schemas/PublishedFormContent
 type PublishedFormContent struct {
-	ID      EntityId `json:"id"`
-	Version EntityId `json:"version"`
+	ID      EntityID `json:"id"`
+	Version EntityID `json:"version"`
 	// The exact document approved for this version.
 	Content jx.Raw `json:"content"`
 }
 
 // GetID returns the value of ID.
-func (s *PublishedFormContent) GetID() EntityId {
+func (s *PublishedFormContent) GetID() EntityID {
 	return s.ID
 }
 
 // GetVersion returns the value of Version.
-func (s *PublishedFormContent) GetVersion() EntityId {
+func (s *PublishedFormContent) GetVersion() EntityID {
 	return s.Version
 }
 
@@ -2612,12 +2612,12 @@ func (s *PublishedFormContent) GetContent() jx.Raw {
 }
 
 // SetID sets the value of ID.
-func (s *PublishedFormContent) SetID(val EntityId) {
+func (s *PublishedFormContent) SetID(val EntityID) {
 	s.ID = val
 }
 
 // SetVersion sets the value of Version.
-func (s *PublishedFormContent) SetVersion(val EntityId) {
+func (s *PublishedFormContent) SetVersion(val EntityID) {
 	s.Version = val
 }
 
@@ -2952,13 +2952,13 @@ func (s *SiteOnsiteFormURLRule) SetValue(val string) {
 // Ref: #/components/schemas/SoleOwnedWorkspace
 type SoleOwnedWorkspace struct {
 	// The Workspace id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Display name.
 	Name string `json:"name"`
 }
 
 // GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() EntityId {
+func (s *SoleOwnedWorkspace) GetID() EntityID {
 	return s.ID
 }
 
@@ -2968,7 +2968,7 @@ func (s *SoleOwnedWorkspace) GetName() string {
 }
 
 // SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val EntityId) {
+func (s *SoleOwnedWorkspace) SetID(val EntityID) {
 	s.ID = val
 }
 
@@ -2985,7 +2985,7 @@ type UsedBy struct {
 	// What kind of row it is.
 	Kind UsedByKind `json:"kind"`
 	// Its id.
-	ID EntityId `json:"id"`
+	ID EntityID `json:"id"`
 	// Its name.
 	Name string `json:"name"`
 	// How many rows the entry stands for; absent means one. An `enrollment` entry names the Automation
@@ -2999,7 +2999,7 @@ func (s *UsedBy) GetKind() UsedByKind {
 }
 
 // GetID returns the value of ID.
-func (s *UsedBy) GetID() EntityId {
+func (s *UsedBy) GetID() EntityID {
 	return s.ID
 }
 
@@ -3019,7 +3019,7 @@ func (s *UsedBy) SetKind(val UsedByKind) {
 }
 
 // SetID sets the value of ID.
-func (s *UsedBy) SetID(val EntityId) {
+func (s *UsedBy) SetID(val EntityID) {
 	s.ID = val
 }
 

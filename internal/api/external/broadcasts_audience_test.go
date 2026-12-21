@@ -42,32 +42,32 @@ func recipientEmails(t *testing.T, env *testhelper.TestEnv, broadcastID int64) [
 	return lo.Map(rows, func(r *ent.BroadcastRecipient, _ int) string { return lo.FromPtr(r.Edges.Contact.Email).String() })
 }
 
-func scheduleBroadcast(t *testing.T, c *externalapi.Client, id externalapi.EntityId) {
+func scheduleBroadcast(t *testing.T, c *externalapi.Client, id externalapi.EntityID) {
 	t.Helper()
 	// A Schedule names the revision it was made on (ADR 0119), so the client reads the Broadcast first.
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 	require.NoError(t, err)
 	// test writes: scheduling through /api is the operation under test: the callers assert the version the schedule pins and the one a reschedule pins
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), BroadcastId: id})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), BroadcastID: id})
 	require.NoError(t, err)
 }
 
-func setSegmentCondition(t *testing.T, c *externalapi.Client, id externalapi.EntityId, def string) {
+func setSegmentCondition(t *testing.T, c *externalapi.Client, id externalapi.EntityID, def string) {
 	t.Helper()
 	// An edit names the revision it was made on (ADR 0119), so the client reads the Segment first.
-	seg, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentId: id})
+	seg, err := c.SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentID: id})
 	require.NoError(t, err)
 	// test writes: the Segment update through /api is the operation under test: the callers assert that a scheduled Broadcast keeps the version pinned at schedule and a reschedule pins the new one
 	_, err = c.SegmentsUpdate(t.Context(), &externalapi.UpdateSegmentInput{Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, def))},
-		externalapi.SegmentsUpdateParams{SegmentId: id, IfMatch: testhelper.ETag(int64(seg.Response.Revision))})
+		externalapi.SegmentsUpdateParams{SegmentID: id, IfMatch: testhelper.ETag(int64(seg.Response.Revision))})
 	require.NoError(t, err)
 }
 
 // assertPinnedVersion checks the Segment version the Broadcast answers it pinned.
-func assertPinnedVersion(t *testing.T, c *externalapi.Client, id externalapi.EntityId, want int64) {
+func assertPinnedVersion(t *testing.T, c *externalapi.Client, id externalapi.EntityID, want int64) {
 	t.Helper()
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 	require.NoError(t, err)
 	got, ok := read.SegmentVersion.Get()
 	require.True(t, ok, "an armed Broadcast names the version it pinned")
@@ -78,12 +78,12 @@ func assertPinnedVersion(t *testing.T, c *externalapi.Client, id externalapi.Ent
 func moveToPro(t *testing.T, c *externalapi.Client, contactID int64) {
 	t.Helper()
 	// An edit names the revision it was made on (ADR 0119), so the client reads the Contact first.
-	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ContactId: entityIDString(contactID)})
+	read, err := c.ContactsGet(t.Context(), externalapi.ContactsGetParams{ContactID: entityIDString(contactID)})
 	require.NoError(t, err)
 	// test writes: the Contact update through /api is the operation under test: the caller asserts that the schedule's pinned version, not the Contact's new plan, picks who gets the send
 	_, err = c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
-		CustomFields: externalapi.NewOptNilJsonObject(externalapi.JsonObject{"plan": jx.Raw(`"pro"`)}),
-	}, externalapi.ContactsUpdateParams{ContactId: entityIDString(contactID), IfMatch: read.ETag})
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"pro"`)}),
+	}, externalapi.ContactsUpdateParams{ContactID: entityIDString(contactID), IfMatch: read.ETag})
 	require.NoError(t, err)
 }
 
@@ -114,12 +114,12 @@ func TestExternalTagNamedInAScheduledBroadcastsPinnedVersionIsInDefinitionUse(t 
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsWrite)
 
-	err := c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{TagId: entityIDString(fixtures.TagRenewalDueID)})
+	err := c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{TagID: entityIDString(fixtures.TagRenewalDueID)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	users := lo.Map(refused.UsedBy, func(u externalapi.UsedBy, _ int) string { return string(u.Kind) + ":" + u.Name })
 	assert.Equal(t, []string{string(externalapi.UsedByKindBroadcast) + ":" + fixtures.BroadcastScheduledRenewalName}, users)
 
-	_, err = c.SegmentsArchive(t.Context(), externalapi.SegmentsArchiveParams{SegmentId: entityIDString(fixtures.SegmentRenewalAudienceID)})
+	_, err = c.SegmentsArchive(t.Context(), externalapi.SegmentsArchiveParams{SegmentID: entityIDString(fixtures.SegmentRenewalAudienceID)})
 	require.NoError(t, err)
 }
 
@@ -130,11 +130,11 @@ func TestExternalTagIsReleasedWhenTheBroadcastThatPinnedItsVersionIsUnscheduled(
 	c := env.ExternalScoped(t, audienceScopes...)
 
 	// test writes: unscheduling over /api is the operation under test: it drops the pin that held the Tag
-	_, err := c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastId: entityIDString(fixtures.BroadcastScheduledRenewalID)})
+	_, err := c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastID: entityIDString(fixtures.BroadcastScheduledRenewalID)})
 	require.NoError(t, err)
 
 	// test writes: the Tag delete over /api is the operation under test: nothing pins the version that named it
-	require.NoError(t, c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{TagId: entityIDString(fixtures.TagRenewalDueID)}))
+	require.NoError(t, c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{TagID: entityIDString(fixtures.TagRenewalDueID)}))
 }
 
 // An archived Segment takes no part in new work (ADR 0049): a Broadcast unscheduled after its
@@ -144,13 +144,13 @@ func TestExternalBroadcastOfAnArchivedSegmentIsNotScheduledAgain(t *testing.T) {
 	c := env.ExternalScoped(t, audienceScopes...)
 	id := entityIDString(fixtures.BroadcastScheduledRenewalID)
 
-	_, err := c.SegmentsArchive(t.Context(), externalapi.SegmentsArchiveParams{SegmentId: entityIDString(fixtures.SegmentRenewalAudienceID)})
+	_, err := c.SegmentsArchive(t.Context(), externalapi.SegmentsArchiveParams{SegmentID: entityIDString(fixtures.SegmentRenewalAudienceID)})
 	require.NoError(t, err)
-	_, err = c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastId: id})
+	_, err = c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastID: id})
 	require.NoError(t, err)
 
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id))))), BroadcastId: id})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(externalapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(id))))), BroadcastID: id})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -181,7 +181,7 @@ func TestExternalRescheduledBroadcastPinsTheSegmentsLatestVersion(t *testing.T) 
 
 	scheduleBroadcast(t, c, id)
 	setSegmentCondition(t, c, proSegment, freePlanCondition)
-	_, err := c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastId: id})
+	_, err := c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastID: id})
 	require.NoError(t, err)
 
 	scheduleBroadcast(t, c, id)
@@ -212,9 +212,9 @@ func TestExternalDraftsReviewCountFollowsTheSegmentsLatestVersion(t *testing.T) 
 }
 
 // assertNoPin checks that the Broadcast answers it pinned no Segment version.
-func assertNoPin(t *testing.T, c *externalapi.Client, id externalapi.EntityId) {
+func assertNoPin(t *testing.T, c *externalapi.Client, id externalapi.EntityID) {
 	t.Helper()
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 	require.NoError(t, err)
 	assert.True(t, read.SegmentVersion.IsNull(), "a draft follows the latest version")
 }
@@ -236,13 +236,13 @@ func TestExternalTagOfAPinnedVersionIsReleasedOnceTheBroadcastIsSent(t *testing.
 	created, err := testhelper.CreateEmailBroadcast(t.Context(), c, &externalapi.CreateEmailBroadcastInput{
 		Name:      "Unused tag news",
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("News")}),
-		SegmentId: externalapi.NewOptEntityId(seg.Response.ID),
+		SegmentID: externalapi.NewOptEntityID(seg.Response.ID),
 	})
 	require.NoError(t, err)
 	scheduleBroadcast(t, c, created.Response.ID)
 	setSegmentCondition(t, c, seg.Response.ID, `{"kind":"group","combinator":"and","entries":[]}`)
 	deleteTag := func() error {
-		return c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{TagId: entityIDString(fixtures.TagUnusedID)})
+		return c.TagsDelete(t.Context(), externalapi.TagsDeleteParams{TagID: entityIDString(fixtures.TagUnusedID)})
 	}
 
 	testhelper.ExternalRefusal(t, deleteTag(), http.StatusConflict)
@@ -255,11 +255,11 @@ func TestExternalTagOfAPinnedVersionIsReleasedOnceTheBroadcastIsSent(t *testing.
 // out, the draft names no Segment and Schedule refuses it until a change of its Segment chooses one.
 // All contacts is a Segment like any other.
 func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
-	draft := func(segment externalapi.OptEntityId) *externalapi.CreateEmailBroadcastInput {
+	draft := func(segment externalapi.OptEntityID) *externalapi.CreateEmailBroadcastInput {
 		return &externalapi.CreateEmailBroadcastInput{
 			Name:      "Spring news",
 			Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Spring")}),
-			SegmentId: segment,
+			SegmentID: segment,
 		}
 	}
 
@@ -267,19 +267,19 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 		env := testhelper.Setup(t)
 		c := env.ExternalScoped(t, audienceScopes...)
 		// test writes: the create over /api is the operation under test: the audience the Broadcast is created with
-		created, err := testhelper.CreateEmailBroadcast(t.Context(), c, draft(externalapi.OptEntityId{}))
+		created, err := testhelper.CreateEmailBroadcast(t.Context(), c, draft(externalapi.OptEntityID{}))
 		require.NoError(t, err)
-		require.True(t, created.Response.SegmentId.IsNull())
-		params := externalapi.BroadcastsScheduleParams{BroadcastId: created.Response.ID}
+		require.True(t, created.Response.SegmentID.IsNull())
+		params := externalapi.BroadcastsScheduleParams{BroadcastID: created.Response.ID}
 		at := externalapi.Timestamp(time.Now().Add(time.Hour))
 
-		_, refusedErr := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Time(at))}, externalapi.BroadcastsScheduleParams{BroadcastId: params.BroadcastId, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
-		chosen, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentId: entityIDString(fixtures.SegmentAllContactsAcmeID)},
-			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(created.Response.Revision)), BroadcastId: created.Response.ID})
+		_, refusedErr := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Time(at))}, externalapi.BroadcastsScheduleParams{BroadcastID: params.BroadcastID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
+		chosen, err := c.BroadcastsSetSegment(t.Context(), &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentAllContactsAcmeID)},
+			externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(created.Response.Revision)), BroadcastID: created.Response.ID})
 		require.NoError(t, err)
 
 		testhelper.ExternalRefusal(t, refusedErr, http.StatusBadRequest, "a draft with no audience is not scheduled")
-		_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Time(at))}, externalapi.BroadcastsScheduleParams{BroadcastId: params.BroadcastId, IfMatch: testhelper.ETag(int64(chosen.Response.Revision))})
+		_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Time(at))}, externalapi.BroadcastsScheduleParams{BroadcastID: params.BroadcastID, IfMatch: testhelper.ETag(int64(chosen.Response.Revision))})
 		require.NoError(t, err)
 	})
 
@@ -288,11 +288,11 @@ func TestExternalBroadcastCreateNamesItsAudience(t *testing.T) {
 		c := env.ExternalScoped(t, audienceScopes...)
 
 		// test writes: the create over /api is the operation under test: the audience the Broadcast is created with
-		created, err := testhelper.CreateEmailBroadcast(t.Context(), c, draft(externalapi.NewOptEntityId(proSegment)))
+		created, err := testhelper.CreateEmailBroadcast(t.Context(), c, draft(externalapi.NewOptEntityID(proSegment)))
 
 		require.NoError(t, err)
-		assert.Equal(t, proSegment, created.Response.SegmentId.Value)
-		assert.False(t, created.Response.SegmentId.Null)
+		assert.Equal(t, proSegment, created.Response.SegmentID.Value)
+		assert.False(t, created.Response.SegmentID.Null)
 	})
 }
 
@@ -309,11 +309,11 @@ func TestExternalScheduleAnswersTheRecipientsAtThatMoment(t *testing.T) {
 	require.EqualValues(t, 2, preview.Count, "Reach has two pro Contacts")
 	require.EqualValues(t, 1, preview.Recipients.Value, "the suppressed pro Contact is matched but not reached")
 	id := entityIDString(fixtures.BroadcastReachProDraftID)
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 	require.NoError(t, err)
 
 	scheduled, err := c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), BroadcastId: id})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), BroadcastID: id})
 
 	require.NoError(t, err)
 	assert.Equal(t, preview.Recipients, scheduled.Response.Recipients)
@@ -326,12 +326,12 @@ func TestExternalScheduleRefusesAnAudienceItCannotCount(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CrackedID, audienceScopes...))
 	id := entityIDString(fixtures.BroadcastCrackedDraftID)
-	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
+	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 	require.NoError(t, err)
 
 	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), BroadcastId: id})
-	after, getErr := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastId: id})
+		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(read.Revision)), BroadcastID: id})
+	after, getErr := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: id})
 
 	require.NoError(t, getErr)
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "audience cannot be counted")

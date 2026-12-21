@@ -21,7 +21,7 @@ func TestContactBindingsAreItsOwn(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	list := func(contactID int64) []siteapi.SiteBindingResource {
 		bound, err := owner.SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
-			WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](contactID),
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](contactID),
 		})
 		require.NoError(t, err)
 		return bound
@@ -31,8 +31,8 @@ func TestContactBindingsAreItsOwn(t *testing.T) {
 	emmas := list(101)
 	noones := list(fixtures.ContactBobID)
 
-	liamBindingIDs := lo.Map(liams, func(b siteapi.SiteBindingResource, _ int) siteapi.EntityId { return b.ID })
-	require.Equal(t, []siteapi.EntityId{testhelper.EID[siteapi.EntityId](fixtures.BindingLiamID)}, liamBindingIDs)
+	liamBindingIDs := lo.Map(liams, func(b siteapi.SiteBindingResource, _ int) siteapi.EntityID { return b.ID })
+	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.BindingLiamID)}, liamBindingIDs)
 	assert.Equal(t, "acme_fixture_bot", liams[0].BotUsername.Or(""))
 	assert.Equal(t, "Acme bot", liams[0].IntegrationName)
 	assert.Empty(t, emmas)
@@ -46,8 +46,8 @@ func TestTheSiteIssuesAStartLinkForAContact(t *testing.T) {
 	id := bot.Integration.ID
 
 	link, err := owner.SiteTelegramIssueStartLink(t.Context(),
-		&siteapi.IssueTelegramStartLinkInput{IntegrationId: siteapi.NewOptNilEntityId(id)},
-		siteapi.SiteTelegramIssueStartLinkParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), ContactId: testhelper.EID[siteapi.EntityId](fixtures.ContactBobID)})
+		&siteapi.IssueTelegramStartLinkInput{IntegrationID: siteapi.NewOptNilEntityID(id)},
+		siteapi.SiteTelegramIssueStartLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactBobID)})
 
 	require.NoError(t, err)
 	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")

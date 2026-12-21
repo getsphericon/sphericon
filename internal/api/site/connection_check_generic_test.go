@@ -16,19 +16,19 @@ import (
 func TestSiteConnectionCheckReportsAMadeUpProvidersWarningAsACodeAndProperty(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	// test writes: an account of the made-up Provider with a key the check warns of, and one without.
-	create := func(name, key string) siteapi.EntityId {
+	create := func(name, key string) siteapi.EntityID {
 		created, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderId: testhelper.FixtureSendingProviderID, Name: siteapi.Name(name),
+			ProviderID: testhelper.FixtureSendingProviderID, Name: siteapi.Name(name),
 			Authorization: siteapi.ConnectionSettings{"apiKey": key},
 			Sender:        firstSender(siteapi.SiteSenderValues{"from": "checked@example.com"}),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 		require.NoError(t, err)
 		return created.ID
 	}
-	check := func(id siteapi.EntityId) *siteapi.ConnectionCheck {
-		report, err := owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceId: workspace, ConnectionId: id})
+	check := func(id siteapi.EntityID) *siteapi.ConnectionCheck {
+		report, err := owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: id})
 		require.NoError(t, err)
 		return report
 	}

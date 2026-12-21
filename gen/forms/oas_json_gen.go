@@ -53,17 +53,17 @@ func (s *EmailAddress) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes EntityId as json.
-func (s EntityId) Encode(e *jx.Encoder) {
+// Encode encodes EntityID as json.
+func (s EntityID) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
 
 	e.Str(unwrapped)
 }
 
-// Decode decodes EntityId from json.
-func (s *EntityId) Decode(d *jx.Decoder) error {
+// Decode decodes EntityID from json.
+func (s *EntityID) Decode(d *jx.Decoder) error {
 	if s == nil {
-		return errors.New("invalid: unable to decode EntityId to nil")
+		return errors.New("invalid: unable to decode EntityID to nil")
 	}
 	var unwrapped string
 	if err := func() error {
@@ -76,19 +76,19 @@ func (s *EntityId) Decode(d *jx.Decoder) error {
 	}(); err != nil {
 		return errors.Wrap(err, "alias")
 	}
-	*s = EntityId(unwrapped)
+	*s = EntityID(unwrapped)
 	return nil
 }
 
 // MarshalJSON implements stdjson.Marshaler.
-func (s EntityId) MarshalJSON() ([]byte, error) {
+func (s EntityID) MarshalJSON() ([]byte, error) {
 	e := jx.Encoder{}
 	s.Encode(&e)
 	return e.Bytes(), nil
 }
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *EntityId) UnmarshalJSON(data []byte) error {
+func (s *EntityID) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -236,7 +236,7 @@ func (s *FormAudienceGrantInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("visitorId")
-		e.Str(s.VisitorId)
+		e.Str(s.VisitorID)
 	}
 	{
 		e.FieldStart("versions")
@@ -279,7 +279,7 @@ func (s *FormAudienceGrantInput) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
-				s.VisitorId = string(v)
+				s.VisitorID = string(v)
 				if err != nil {
 					return err
 				}
@@ -290,9 +290,9 @@ func (s *FormAudienceGrantInput) Decode(d *jx.Decoder) error {
 		case "versions":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				s.Versions = make([]EntityId, 0)
+				s.Versions = make([]EntityID, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem EntityId
+					var elem EntityID
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -376,7 +376,7 @@ func (s *FormAudienceRefusalInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("visitorId")
-		e.Str(s.VisitorId)
+		e.Str(s.VisitorID)
 	}
 }
 
@@ -410,7 +410,7 @@ func (s *FormAudienceRefusalInput) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				v, err := d.Str()
-				s.VisitorId = string(v)
+				s.VisitorID = string(v)
 				if err != nil {
 					return err
 				}
@@ -777,15 +777,15 @@ func (s *FormDisplayRules) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.UrlInclude.Set {
+		if s.URLInclude.Set {
 			e.FieldStart("urlInclude")
-			s.UrlInclude.Encode(e)
+			s.URLInclude.Encode(e)
 		}
 	}
 	{
-		if s.UrlExclude.Set {
+		if s.URLExclude.Set {
 			e.FieldStart("urlExclude")
-			s.UrlExclude.Encode(e)
+			s.URLExclude.Encode(e)
 		}
 	}
 	{
@@ -921,8 +921,8 @@ func (s *FormDisplayRules) Decode(d *jx.Decoder) error {
 			}
 		case "urlInclude":
 			if err := func() error {
-				s.UrlInclude.Reset()
-				if err := s.UrlInclude.Decode(d); err != nil {
+				s.URLInclude.Reset()
+				if err := s.URLInclude.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -931,8 +931,8 @@ func (s *FormDisplayRules) Decode(d *jx.Decoder) error {
 			}
 		case "urlExclude":
 			if err := func() error {
-				s.UrlExclude.Reset()
-				if err := s.UrlExclude.Decode(d); err != nil {
+				s.URLExclude.Reset()
+				if err := s.URLExclude.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -1947,7 +1947,7 @@ func (s *FormSubmitInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("submissionId")
-		e.Str(s.SubmissionId)
+		e.Str(s.SubmissionID)
 	}
 	{
 		e.FieldStart("proof")
@@ -1972,9 +1972,9 @@ func (s *FormSubmitInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.VisitorId.Set {
+		if s.VisitorID.Set {
 			e.FieldStart("visitorId")
-			s.VisitorId.Encode(e)
+			s.VisitorID.Encode(e)
 		}
 	}
 	{
@@ -2057,7 +2057,7 @@ func (s *FormSubmitInput) Decode(d *jx.Decoder) error {
 			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
-				s.SubmissionId = string(v)
+				s.SubmissionID = string(v)
 				if err != nil {
 					return err
 				}
@@ -2107,8 +2107,8 @@ func (s *FormSubmitInput) Decode(d *jx.Decoder) error {
 			}
 		case "visitorId":
 			if err := func() error {
-				s.VisitorId.Reset()
-				if err := s.VisitorId.Decode(d); err != nil {
+				s.VisitorID.Reset()
+				if err := s.VisitorID.Decode(d); err != nil {
 					return err
 				}
 				return nil
@@ -2908,9 +2908,9 @@ func (s *ProblemDebug) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.RequestId.Set {
+		if s.RequestID.Set {
 			e.FieldStart("requestId")
-			s.RequestId.Encode(e)
+			s.RequestID.Encode(e)
 		}
 	}
 	{
@@ -2964,8 +2964,8 @@ func (s *ProblemDebug) Decode(d *jx.Decoder) error {
 			}
 		case "requestId":
 			if err := func() error {
-				s.RequestId.Reset()
-				if err := s.RequestId.Decode(d); err != nil {
+				s.RequestID.Reset()
+				if err := s.RequestID.Decode(d); err != nil {
 					return err
 				}
 				return nil

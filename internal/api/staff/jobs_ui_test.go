@@ -75,7 +75,7 @@ func TestStaffCannotDeleteARunningJob(t *testing.T) {
 	index := slices.IndexFunc(list.Items, func(row staffapi.StaffJob) bool { return row.Kind == (jobs.ReleaseCheckArgs{}).Kind() })
 	require.NotEqual(t, -1, index)
 	id := list.Items[index].ID
-	requireProblem(t, operator.StaffJobsDelete(t.Context(), staffapi.StaffJobsDeleteParams{JobId: id}), http.StatusConflict)
+	requireProblem(t, operator.StaffJobsDelete(t.Context(), staffapi.StaffJobsDeleteParams{JobID: id}), http.StatusConflict)
 }
 
 func TestTheJobQueueAPIRequiresEachActionGrant(t *testing.T) {
@@ -128,21 +128,21 @@ func TestTheStaffJobQueueExposesRetryOnlyToStaffWhoCanUseIt(t *testing.T) {
 	require.NotEqual(t, -1, index, "the job queue lists the discarded job")
 	id := list.Items[index].ID
 
-	readerRetry := reader.StaffJobsRetry(t.Context(), staffapi.StaffJobsRetryParams{JobId: id})
+	readerRetry := reader.StaffJobsRetry(t.Context(), staffapi.StaffJobsRetryParams{JobID: id})
 	requireProblem(t, readerRetry, http.StatusForbidden)
-	readerCancel := reader.StaffJobsCancel(t.Context(), staffapi.StaffJobsCancelParams{JobId: id})
+	readerCancel := reader.StaffJobsCancel(t.Context(), staffapi.StaffJobsCancelParams{JobID: id})
 	requireProblem(t, readerCancel, http.StatusForbidden)
 	retrierPause := retrier.StaffJobsPauseQueue(t.Context(), staffapi.StaffJobsPauseQueueParams{QueueName: "default"})
 	requireProblem(t, retrierPause, http.StatusForbidden)
-	retrierDelete := retrier.StaffJobsDelete(t.Context(), staffapi.StaffJobsDeleteParams{JobId: id})
+	retrierDelete := retrier.StaffJobsDelete(t.Context(), staffapi.StaffJobsDeleteParams{JobID: id})
 	requireProblem(t, retrierDelete, http.StatusForbidden)
-	discarded, err := reader.StaffJobsGet(t.Context(), staffapi.StaffJobsGetParams{JobId: id})
+	discarded, err := reader.StaffJobsGet(t.Context(), staffapi.StaffJobsGetParams{JobID: id})
 	require.NoError(t, err)
 	assert.Equal(t, staffapi.StaffJobStateDiscarded, discarded.State)
 
-	err = retrier.StaffJobsRetry(t.Context(), staffapi.StaffJobsRetryParams{JobId: id})
+	err = retrier.StaffJobsRetry(t.Context(), staffapi.StaffJobsRetryParams{JobID: id})
 	require.NoError(t, err)
-	retried, err := reader.StaffJobsGet(t.Context(), staffapi.StaffJobsGetParams{JobId: id})
+	retried, err := reader.StaffJobsGet(t.Context(), staffapi.StaffJobsGetParams{JobID: id})
 	require.NoError(t, err)
 	assert.Equal(t, staffapi.StaffJobStateAvailable, retried.State)
 }

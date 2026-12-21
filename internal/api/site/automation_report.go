@@ -12,7 +12,7 @@ import (
 // default fills it in when the request names none) and its Splits on the version it names, the
 // live one by default.
 func (h *Handlers) SiteAutomationReportsGet(ctx context.Context, params siteapi.SiteAutomationReportsGetParams) (*siteapi.AutomationReport, error) {
-	report, err := h.Automations.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.AutomationId), inputs.AutomationReportInput(params))
+	report, err := h.Automations.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.AutomationID), inputs.AutomationReportInput(params))
 	if err != nil {
 		return nil, err
 	}

@@ -16,7 +16,7 @@ import (
 func TestExternalContactsExportShowsTheEventSourceContactSource(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactGothamEventSourceID)})
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactID: entityIDString(fixtures.ContactGothamEventSourceID)})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
 
@@ -30,10 +30,10 @@ func TestExternalContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *t
 	// SqExportSource's Contact holds both Visitors of this anonymousId and an Event on each (fixtures).
 	const sameID = "same-anonymous-id"
 
-	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SqExportSourceID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactId: entityIDString(fixtures.ContactSqExportSourceSubjectID)})
+	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SqExportSourceID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactID: entityIDString(fixtures.ContactSqExportSourceSubjectID)})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
-	ofSameID := lo.Filter(doc.Visitors, func(v externalapi.ContactExportVisitor, _ int) bool { return v.VisitorId == sameID })
+	ofSameID := lo.Filter(doc.Visitors, func(v externalapi.ContactExportVisitor, _ int) bool { return v.VisitorID == sameID })
 	namespaces := lo.Map(ofSameID, func(v externalapi.ContactExportVisitor, _ int) string { return v.Namespace })
 	assert.ElementsMatch(t, []string{"tracker", "rudderstack"}, namespaces)
 	ofTheTest := lo.Filter(doc.Events, func(e externalapi.ContactExportEvent, _ int) bool {

@@ -13,8 +13,8 @@ import (
 
 // SecurityHandler is handler for security parameters.
 type SecurityHandler interface {
-	// HandleApiKeyAuth handles ApiKeyAuth security.
-	HandleApiKeyAuth(ctx context.Context, operationName OperationName, t ApiKeyAuth) (context.Context, error)
+	// HandleAPIKeyAuth handles ApiKeyAuth security.
+	HandleAPIKeyAuth(ctx context.Context, operationName OperationName, t APIKeyAuth) (context.Context, error)
 }
 
 func findAuthorization(h http.Header, prefix string) (string, bool) {
@@ -32,8 +32,8 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 	return "", false
 }
 
-// operationRolesApiKeyAuth is a private map storing roles per operation.
-var operationRolesApiKeyAuth = map[string][]string{
+// operationRolesAPIKeyAuth is a private map storing roles per operation.
+var operationRolesAPIKeyAuth = map[string][]string{
 	CollectEventsCreateOperation:                 []string{},
 	CollectIdentifyCreateOperation:               []string{},
 	CollectLinkIdentitiesCreateOperation:         []string{},
@@ -41,18 +41,18 @@ var operationRolesApiKeyAuth = map[string][]string{
 	CollectTelegramStartLinksCreateOperation:     []string{},
 }
 
-// GetRolesForApiKeyAuth returns the required roles for the given operation.
+// GetRolesForAPIKeyAuth returns the required roles for the given operation.
 //
 // This is useful for authorization scenarios where you need to know which roles
 // are required for an operation.
 //
 // Example:
 //
-//	requiredRoles := GetRolesForApiKeyAuth(AddPetOperation)
+//	requiredRoles := GetRolesForAPIKeyAuth(AddPetOperation)
 //
 // Returns nil if the operation has no role requirements or if the operation is unknown.
-func GetRolesForApiKeyAuth(operation string) []string {
-	roles, ok := operationRolesApiKeyAuth[operation]
+func GetRolesForAPIKeyAuth(operation string) []string {
+	roles, ok := operationRolesAPIKeyAuth[operation]
 	if !ok {
 		return nil
 	}
@@ -62,16 +62,16 @@ func GetRolesForApiKeyAuth(operation string) []string {
 	return result
 }
 
-func (s *Server) securityApiKeyAuth(ctx context.Context, operationName OperationName, req *http.Request) (context.Context, bool, error) {
-	var t ApiKeyAuth
+func (s *Server) securityAPIKeyAuth(ctx context.Context, operationName OperationName, req *http.Request) (context.Context, bool, error) {
+	var t APIKeyAuth
 	const parameterName = "x-collect-key"
 	value := req.Header.Get(parameterName)
 	if value == "" {
 		return ctx, false, nil
 	}
 	t.APIKey = value
-	t.Roles = operationRolesApiKeyAuth[operationName]
-	rctx, err := s.sec.HandleApiKeyAuth(ctx, operationName, t)
+	t.Roles = operationRolesAPIKeyAuth[operationName]
+	rctx, err := s.sec.HandleAPIKeyAuth(ctx, operationName, t)
 	if errors.Is(err, ogenerrors.ErrSkipServerSecurity) {
 		return nil, false, nil
 	} else if err != nil {
@@ -82,14 +82,14 @@ func (s *Server) securityApiKeyAuth(ctx context.Context, operationName Operation
 
 // SecuritySource is provider of security values (tokens, passwords, etc.).
 type SecuritySource interface {
-	// ApiKeyAuth provides ApiKeyAuth security value.
-	ApiKeyAuth(ctx context.Context, operationName OperationName) (ApiKeyAuth, error)
+	// APIKeyAuth provides ApiKeyAuth security value.
+	APIKeyAuth(ctx context.Context, operationName OperationName) (APIKeyAuth, error)
 }
 
-func (s *Client) securityApiKeyAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
-	t, err := s.sec.ApiKeyAuth(ctx, operationName)
+func (s *Client) securityAPIKeyAuth(ctx context.Context, operationName OperationName, req *http.Request) error {
+	t, err := s.sec.APIKeyAuth(ctx, operationName)
 	if err != nil {
-		return errors.Wrap(err, "security source \"ApiKeyAuth\"")
+		return errors.Wrap(err, "security source \"APIKeyAuth\"")
 	}
 	req.Header.Set("x-collect-key", t.APIKey)
 	return nil

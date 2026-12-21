@@ -8,12 +8,12 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
-// SiteAutomationsPreviewHttpStep renders an HTTP step's body for a Contact and
+// SiteAutomationsPreviewHTTPStep renders an HTTP step's body for a Contact and
 // validates it; nothing is called.
-func (h *Handlers) SiteAutomationsPreviewHttpStep(ctx context.Context, req *siteapi.DryRunHttpStepInput, _ siteapi.SiteAutomationsPreviewHttpStepParams) (*siteapi.DryRunHttpStepResult, error) {
+func (h *Handlers) SiteAutomationsPreviewHTTPStep(ctx context.Context, req *siteapi.DryRunHTTPStepInput, _ siteapi.SiteAutomationsPreviewHTTPStepParams) (*siteapi.DryRunHTTPStepResult, error) {
 	ws := workspaceScope(ctx)
 
-	res, err := h.Automations.DryRun(ctx, ws, resources.EntityKey(req.ContactId), req.Body)
+	res, err := h.Automations.DryRun(ctx, ws, resources.EntityKey(req.ContactID), req.Body)
 	if err != nil {
 		return nil, err
 	}

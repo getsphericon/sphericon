@@ -15,14 +15,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func listedAutomationIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityId {
+func listedAutomationIDs(t *testing.T, c *externalapi.Client, archived bool) []externalapi.EntityID {
 	t.Helper()
 	list, err := c.AutomationsList(t.Context(), externalapi.AutomationsListParams{
 		Limit:    externalapi.NewOptInt32(100),
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(a externalapi.AutomationResource, _ int) externalapi.EntityId { return a.ID })
+	return lo.Map(list.Items, func(a externalapi.AutomationResource, _ int) externalapi.EntityID { return a.ID })
 }
 
 // /api archives, lists and unarchives an Automation; active Enrollments refuse the archive with 409
@@ -32,7 +32,7 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsRead)
 	ctx := t.Context()
 
-	_, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationId: entityIDString(fixtures.AutomationWelcomeSeriesID)})
+	_, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	kinds := lo.Map(refused.UsedBy, func(u externalapi.UsedBy, _ int) externalapi.UsedByKind { return u.Kind })
 	require.Equal(t, []externalapi.UsedByKind{externalapi.UsedByKindEnrollment}, kinds)
@@ -40,7 +40,7 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 	assert.EqualValues(t, 3, refused.UsedBy[0].Count.Or(0))
 
 	id := entityIDString(fixtures.AutomationNotifySlackID)
-	archived, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationId: id})
+	archived, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationID: id})
 	require.NoError(t, err)
 	assert.False(t, archived.Response.ArchivedAt.IsNull())
 	live := listedAutomationIDs(t, c, false)
@@ -48,10 +48,10 @@ func TestExternalAutomationsArchiveAndUnarchive(t *testing.T) {
 	archivedIDs := listedAutomationIDs(t, c, true)
 	assert.Contains(t, archivedIDs, id)
 
-	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("Renamed")}, externalapi.AutomationsUpdateParams{AutomationId: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
+	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("Renamed")}, externalapi.AutomationsUpdateParams{AutomationID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
 	testhelper.ExternalRefusal(t, err, http.StatusConflict, "an archived automation is read-only")
 
-	restored, err := c.AutomationsUnarchive(ctx, externalapi.AutomationsUnarchiveParams{AutomationId: id})
+	restored, err := c.AutomationsUnarchive(ctx, externalapi.AutomationsUnarchiveParams{AutomationID: id})
 	require.NoError(t, err)
 	assert.True(t, restored.Response.ArchivedAt.IsNull())
 	relisted := listedAutomationIDs(t, c, false)
@@ -66,9 +66,9 @@ func TestExternalAutomationsArchiveKeepsOneThatSentMail(t *testing.T) {
 	ctx := t.Context()
 	id := entityIDString(fixtures.AutomationOnOpenID)
 
-	_, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationId: id})
+	_, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationID: id})
 	require.NoError(t, err)
-	_, err = c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationId: id})
+	_, err = c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: id})
 	require.NoError(t, err, "an archived automation is still read by id")
 
 	live := listedAutomationIDs(t, c, false)

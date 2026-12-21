@@ -105,26 +105,26 @@ const (
 )
 
 var (
-	capableAccount = testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeVonageID)
-	plainAccount   = testhelper.EID[siteapi.EntityId](fixtures.ConnectionAcmeCallbackPlainID)
+	capableAccount = testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
+	plainAccount   = testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeCallbackPlainID)
 )
 
 type callbackSetupFixture struct {
 	owner     *siteapi.Client
-	workspace siteapi.EntityId
+	workspace siteapi.EntityID
 }
 
-func (f callbackSetupFixture) sender(connection siteapi.EntityId, from string) (*siteapi.SiteIntegrationResource, error) {
+func (f callbackSetupFixture) sender(connection siteapi.EntityID, from string) (*siteapi.SiteIntegrationResource, error) {
 	// test writes: a sender on the Connection, whose callbacks the app sets or leaves to the user.
 	return f.owner.SiteIntegrationsCreate(context.Background(), &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
 			smsSender(providerOf(connection), connection, siteapi.SiteSenderValues{"from": from}),
 		)},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: f.workspace})
+	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: f.workspace})
 }
 
 // providerOf is the Provider of the fixture Connection.
-func providerOf(connection siteapi.EntityId) string {
+func providerOf(connection siteapi.EntityID) string {
 	if connection == plainAccount {
 		return plainProvider
 	}
@@ -144,21 +144,21 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	require.NoError(t, registry.Register(capable))
 	require.NoError(t, registry.Register(plain))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
 	// A sender on a Provider that declares the capability is registered on save.
 	registered, err := f.sender(capableAccount, "SENDER1")
 	require.NoError(t, err)
 	state := callbackSetupOf(t, registered)
 	assert.Equal(t, siteapi.CallbackSetupRegistered, state)
-	assert.Equal(t, registered.HookUrl, capable.held("SENDER1"))
+	assert.Equal(t, registered.HookURL, capable.held("SENDER1"))
 
 	// The same adapter without the capability is never asked: the user pastes the hook URL.
 	manual, err := f.sender(plainAccount, "SENDER1")
 	require.NoError(t, err)
 	state = callbackSetupOf(t, manual)
 	assert.Equal(t, siteapi.CallbackSetupManual, state)
-	assert.NotEmpty(t, manual.HookUrl)
+	assert.NotEmpty(t, manual.HookURL)
 
 	// UNSUPPORTED is a sender with no callback; a write the Provider forbids is manual.
 	capable.answer("ALPHA", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED})
@@ -174,25 +174,25 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 
 	// A new hook key moves a registered sender first; a manual or a callback-less sender is left alone.
 	before := capable.held("ALPHA")
-	moved, err := f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, IntegrationId: registered.ID})
+	moved, err := f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	require.NoError(t, err)
-	require.NotEqual(t, registered.HookUrl, moved.HookUrl)
-	assert.Equal(t, moved.HookUrl, capable.held("SENDER1"))
+	require.NotEqual(t, registered.HookURL, moved.HookURL)
+	assert.Equal(t, moved.HookURL, capable.held("SENDER1"))
 	state = callbackSetupOf(t, moved)
 	assert.Equal(t, siteapi.CallbackSetupRegistered, state)
-	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, IntegrationId: none.ID})
+	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: f.workspace, IntegrationID: none.ID})
 	require.NoError(t, err)
 	assert.Equal(t, before, capable.held("ALPHA"))
 
 	// A move the Provider refuses keeps the old key.
 	capable.answer("SENDER1", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS})
-	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceId: f.workspace, IntegrationId: registered.ID})
+	_, err = f.owner.SiteIntegrationsRegenerateKey(t.Context(), siteapi.SiteIntegrationsRegenerateKeyParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/config/connectionId")
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors)["/config/connectionId"][0], "Fixture SMS vonage")
-	kept, err := f.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceId: f.workspace, IntegrationId: registered.ID})
+	kept, err := f.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
 	require.NoError(t, err)
-	assert.Equal(t, moved.HookUrl, kept.HookUrl)
+	assert.Equal(t, moved.HookURL, kept.HookURL)
 }
 
 func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
@@ -200,7 +200,7 @@ func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(capable))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 	account := capableAccount
 
 	for _, want := range []struct {
@@ -230,7 +230,7 @@ func TestSiteSMSCallbackSetupRefusalCarriesTheProviderErrorCode(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(capable))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)}
+	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
 
 	capable.answer("CODED", &integrationv1.ConfigureSMSCallbackResponse{Issue: integrationv1.CheckIssue(99), ErrorCode: 20003})
 	_, err := f.sender(capableAccount, "CODED")

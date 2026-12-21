@@ -21,9 +21,9 @@ import (
 type SiteAgentConnectionsDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AgentConnectionId EntityId
+	AgentConnectionID EntityID
 }
 
 func unpackSiteAgentConnectionsDeleteParams(packed middleware.Parameters) (params SiteAgentConnectionsDeleteParams) {
@@ -32,14 +32,14 @@ func unpackSiteAgentConnectionsDeleteParams(packed middleware.Parameters) (param
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "agentConnectionId",
 			In:   "path",
 		}
-		params.AgentConnectionId = packed[key].(EntityId)
+		params.AgentConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -64,7 +64,7 @@ func decodeSiteAgentConnectionsDeleteParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -76,18 +76,18 @@ func decodeSiteAgentConnectionsDeleteParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -124,7 +124,7 @@ func decodeSiteAgentConnectionsDeleteParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotAgentConnectionIdVal string
+				var paramsDotAgentConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -136,18 +136,18 @@ func decodeSiteAgentConnectionsDeleteParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotAgentConnectionIdVal = c
+					paramsDotAgentConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AgentConnectionId = EntityId(paramsDotAgentConnectionIdVal)
+				params.AgentConnectionID = EntityID(paramsDotAgentConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AgentConnectionId.Validate(); err != nil {
+				if err := params.AgentConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -172,7 +172,7 @@ func decodeSiteAgentConnectionsDeleteParams(args [2]string, argsEscaped bool, r 
 type SiteAgentConnectionsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteAgentConnectionsListParams(packed middleware.Parameters) (params SiteAgentConnectionsListParams) {
@@ -181,7 +181,7 @@ func unpackSiteAgentConnectionsListParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -206,7 +206,7 @@ func decodeSiteAgentConnectionsListParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -218,18 +218,18 @@ func decodeSiteAgentConnectionsListParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -252,7 +252,7 @@ func decodeSiteAgentConnectionsListParams(args [1]string, argsEscaped bool, r *h
 
 // SiteAnalyticsClicksByLinkParams is parameters of SiteAnalytics_clicksByLink operation.
 type SiteAnalyticsClicksByLinkParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to aggregate over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -263,7 +263,7 @@ func unpackSiteAnalyticsClicksByLinkParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -298,7 +298,7 @@ func decodeSiteAnalyticsClicksByLinkParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -310,18 +310,18 @@ func decodeSiteAnalyticsClicksByLinkParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -405,7 +405,7 @@ func decodeSiteAnalyticsClicksByLinkParams(args [1]string, argsEscaped bool, r *
 
 // SiteAnalyticsDeliverabilityParams is parameters of SiteAnalytics_deliverability operation.
 type SiteAnalyticsDeliverabilityParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -416,7 +416,7 @@ func unpackSiteAnalyticsDeliverabilityParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -451,7 +451,7 @@ func decodeSiteAnalyticsDeliverabilityParams(args [1]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -463,18 +463,18 @@ func decodeSiteAnalyticsDeliverabilityParams(args [1]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -558,7 +558,7 @@ func decodeSiteAnalyticsDeliverabilityParams(args [1]string, argsEscaped bool, r
 
 // SiteAnalyticsEmailReportParams is parameters of SiteAnalytics_emailReport operation.
 type SiteAnalyticsEmailReportParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -569,7 +569,7 @@ func unpackSiteAnalyticsEmailReportParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -604,7 +604,7 @@ func decodeSiteAnalyticsEmailReportParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -616,18 +616,18 @@ func decodeSiteAnalyticsEmailReportParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -711,7 +711,7 @@ func decodeSiteAnalyticsEmailReportParams(args [1]string, argsEscaped bool, r *h
 
 // SiteAnalyticsEventsParams is parameters of SiteAnalytics_events operation.
 type SiteAnalyticsEventsParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -722,7 +722,7 @@ func unpackSiteAnalyticsEventsParams(packed middleware.Parameters) (params SiteA
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -757,7 +757,7 @@ func decodeSiteAnalyticsEventsParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -769,18 +769,18 @@ func decodeSiteAnalyticsEventsParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -864,7 +864,7 @@ func decodeSiteAnalyticsEventsParams(args [1]string, argsEscaped bool, r *http.R
 
 // SiteAnalyticsNewPeopleParams is parameters of SiteAnalytics_newPeople operation.
 type SiteAnalyticsNewPeopleParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to aggregate over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -875,7 +875,7 @@ func unpackSiteAnalyticsNewPeopleParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -910,7 +910,7 @@ func decodeSiteAnalyticsNewPeopleParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -922,18 +922,18 @@ func decodeSiteAnalyticsNewPeopleParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1017,7 +1017,7 @@ func decodeSiteAnalyticsNewPeopleParams(args [1]string, argsEscaped bool, r *htt
 
 // SiteAnalyticsOpensByHourParams is parameters of SiteAnalytics_opensByHour operation.
 type SiteAnalyticsOpensByHourParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to aggregate over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -1028,7 +1028,7 @@ func unpackSiteAnalyticsOpensByHourParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1063,7 +1063,7 @@ func decodeSiteAnalyticsOpensByHourParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1075,18 +1075,18 @@ func decodeSiteAnalyticsOpensByHourParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1170,7 +1170,7 @@ func decodeSiteAnalyticsOpensByHourParams(args [1]string, argsEscaped bool, r *h
 
 // SiteAnalyticsOverviewParams is parameters of SiteAnalytics_overview operation.
 type SiteAnalyticsOverviewParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to aggregate over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -1181,7 +1181,7 @@ func unpackSiteAnalyticsOverviewParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1216,7 +1216,7 @@ func decodeSiteAnalyticsOverviewParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1228,18 +1228,18 @@ func decodeSiteAnalyticsOverviewParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1323,7 +1323,7 @@ func decodeSiteAnalyticsOverviewParams(args [1]string, argsEscaped bool, r *http
 
 // SiteAnalyticsRecentActivityParams is parameters of SiteAnalytics_recentActivity operation.
 type SiteAnalyticsRecentActivityParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	Day         OptString `json:",omitempty,omitzero"`
 }
 
@@ -1333,7 +1333,7 @@ func unpackSiteAnalyticsRecentActivityParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1368,7 +1368,7 @@ func decodeSiteAnalyticsRecentActivityParams(args [1]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1380,18 +1380,18 @@ func decodeSiteAnalyticsRecentActivityParams(args [1]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1455,7 +1455,7 @@ func decodeSiteAnalyticsRecentActivityParams(args [1]string, argsEscaped bool, r
 
 // SiteAnalyticsRevenueParams is parameters of SiteAnalytics_revenue operation.
 type SiteAnalyticsRevenueParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to sum over (defaults to 30d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -1466,7 +1466,7 @@ func unpackSiteAnalyticsRevenueParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1501,7 +1501,7 @@ func decodeSiteAnalyticsRevenueParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1513,18 +1513,18 @@ func decodeSiteAnalyticsRevenueParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1606,20 +1606,20 @@ func decodeSiteAnalyticsRevenueParams(args [1]string, argsEscaped bool, r *http.
 	return params, nil
 }
 
-// SiteAnalyticsSmsReportParams is parameters of SiteAnalytics_smsReport operation.
-type SiteAnalyticsSmsReportParams struct {
-	WorkspaceId EntityId
+// SiteAnalyticsSMSReportParams is parameters of SiteAnalytics_smsReport operation.
+type SiteAnalyticsSMSReportParams struct {
+	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
 
-func unpackSiteAnalyticsSmsReportParams(packed middleware.Parameters) (params SiteAnalyticsSmsReportParams) {
+func unpackSiteAnalyticsSMSReportParams(packed middleware.Parameters) (params SiteAnalyticsSMSReportParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1633,7 +1633,7 @@ func unpackSiteAnalyticsSmsReportParams(packed middleware.Parameters) (params Si
 	return params
 }
 
-func decodeSiteAnalyticsSmsReportParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAnalyticsSmsReportParams, _ error) {
+func decodeSiteAnalyticsSMSReportParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAnalyticsSMSReportParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
@@ -1654,7 +1654,7 @@ func decodeSiteAnalyticsSmsReportParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1666,18 +1666,18 @@ func decodeSiteAnalyticsSmsReportParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1761,7 +1761,7 @@ func decodeSiteAnalyticsSmsReportParams(args [1]string, argsEscaped bool, r *htt
 
 // SiteAnalyticsSubscribedPeopleParams is parameters of SiteAnalytics_subscribedPeople operation.
 type SiteAnalyticsSubscribedPeopleParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -1772,7 +1772,7 @@ func unpackSiteAnalyticsSubscribedPeopleParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1807,7 +1807,7 @@ func decodeSiteAnalyticsSubscribedPeopleParams(args [1]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1819,18 +1819,18 @@ func decodeSiteAnalyticsSubscribedPeopleParams(args [1]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1914,7 +1914,7 @@ func decodeSiteAnalyticsSubscribedPeopleParams(args [1]string, argsEscaped bool,
 
 // SiteAnalyticsTelegramReportParams is parameters of SiteAnalytics_telegramReport operation.
 type SiteAnalyticsTelegramReportParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
 }
@@ -1925,7 +1925,7 @@ func unpackSiteAnalyticsTelegramReportParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -1960,7 +1960,7 @@ func decodeSiteAnalyticsTelegramReportParams(args [1]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1972,18 +1972,18 @@ func decodeSiteAnalyticsTelegramReportParams(args [1]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2067,7 +2067,7 @@ func decodeSiteAnalyticsTelegramReportParams(args [1]string, argsEscaped bool, r
 
 // SiteAttentionGetParams is parameters of SiteAttention_get operation.
 type SiteAttentionGetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteAttentionGetParams(packed middleware.Parameters) (params SiteAttentionGetParams) {
@@ -2076,7 +2076,7 @@ func unpackSiteAttentionGetParams(packed middleware.Parameters) (params SiteAtte
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -2101,7 +2101,7 @@ func decodeSiteAttentionGetParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2113,18 +2113,18 @@ func decodeSiteAttentionGetParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2147,7 +2147,7 @@ func decodeSiteAttentionGetParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // SiteAuditExportParams is parameters of SiteAudit_export operation.
 type SiteAuditExportParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Only entries at or after this time.
 	From OptTimestamp `json:",omitempty,omitzero"`
 	// Only entries strictly before this time.
@@ -2156,17 +2156,17 @@ type SiteAuditExportParams struct {
 	ActorKind OptAuditActorKind `json:",omitempty,omitzero"`
 	// Only entries by the actor with this id (a User id or an API token id); ignored for the staff member
 	// kind.
-	ActorId OptString `json:",omitempty,omitzero"`
+	ActorID OptString `json:",omitempty,omitzero"`
 	// Only entries with exactly this action.
 	Action OptAuditAction `json:",omitempty,omitzero"`
 	// Only entries about this target type, e.g. integration.
 	TargetType OptString `json:",omitempty,omitzero"`
 	// Only entries about the target with this id.
-	TargetId OptString `json:",omitempty,omitzero"`
+	TargetID OptString `json:",omitempty,omitzero"`
 	// Only entries from this client address.
 	IP OptString `json:",omitempty,omitzero"`
 	// Only entries made under this request id.
-	RequestId OptString `json:",omitempty,omitzero"`
+	RequestID OptString `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAuditExportParams(packed middleware.Parameters) (params SiteAuditExportParams) {
@@ -2175,7 +2175,7 @@ func unpackSiteAuditExportParams(packed middleware.Parameters) (params SiteAudit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -2210,7 +2210,7 @@ func unpackSiteAuditExportParams(packed middleware.Parameters) (params SiteAudit
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ActorId = v.(OptString)
+			params.ActorID = v.(OptString)
 		}
 	}
 	{
@@ -2237,7 +2237,7 @@ func unpackSiteAuditExportParams(packed middleware.Parameters) (params SiteAudit
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.TargetId = v.(OptString)
+			params.TargetID = v.(OptString)
 		}
 	}
 	{
@@ -2255,7 +2255,7 @@ func unpackSiteAuditExportParams(packed middleware.Parameters) (params SiteAudit
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.RequestId = v.(OptString)
+			params.RequestID = v.(OptString)
 		}
 	}
 	return params
@@ -2282,7 +2282,7 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2294,18 +2294,18 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2485,7 +2485,7 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotActorIdVal string
+				var paramsDotActorIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2497,12 +2497,12 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotActorIdVal = c
+					paramsDotActorIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ActorId.SetTo(paramsDotActorIdVal)
+				params.ActorID.SetTo(paramsDotActorIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -2623,7 +2623,7 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotTargetIdVal string
+				var paramsDotTargetIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2635,12 +2635,12 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotTargetIdVal = c
+					paramsDotTargetIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TargetId.SetTo(paramsDotTargetIdVal)
+				params.TargetID.SetTo(paramsDotTargetIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -2705,7 +2705,7 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotRequestIdVal string
+				var paramsDotRequestIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2717,12 +2717,12 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotRequestIdVal = c
+					paramsDotRequestIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RequestId.SetTo(paramsDotRequestIdVal)
+				params.RequestID.SetTo(paramsDotRequestIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -2741,7 +2741,7 @@ func decodeSiteAuditExportParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // SiteAuditFacetsParams is parameters of SiteAudit_facets operation.
 type SiteAuditFacetsParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteAuditFacetsParams(packed middleware.Parameters) (params SiteAuditFacetsParams) {
@@ -2750,7 +2750,7 @@ func unpackSiteAuditFacetsParams(packed middleware.Parameters) (params SiteAudit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -2775,7 +2775,7 @@ func decodeSiteAuditFacetsParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2787,18 +2787,18 @@ func decodeSiteAuditFacetsParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2821,7 +2821,7 @@ func decodeSiteAuditFacetsParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // SiteAuditGetRetentionParams is parameters of SiteAudit_getRetention operation.
 type SiteAuditGetRetentionParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteAuditGetRetentionParams(packed middleware.Parameters) (params SiteAuditGetRetentionParams) {
@@ -2830,7 +2830,7 @@ func unpackSiteAuditGetRetentionParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -2855,7 +2855,7 @@ func decodeSiteAuditGetRetentionParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -2867,18 +2867,18 @@ func decodeSiteAuditGetRetentionParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -2901,7 +2901,7 @@ func decodeSiteAuditGetRetentionParams(args [1]string, argsEscaped bool, r *http
 
 // SiteAuditListParams is parameters of SiteAudit_list operation.
 type SiteAuditListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Only entries at or after this time.
 	From OptTimestamp `json:",omitempty,omitzero"`
 	// Only entries strictly before this time.
@@ -2910,17 +2910,17 @@ type SiteAuditListParams struct {
 	ActorKind OptAuditActorKind `json:",omitempty,omitzero"`
 	// Only entries by the actor with this id (a User id or an API token id); ignored for the staff member
 	// kind.
-	ActorId OptString `json:",omitempty,omitzero"`
+	ActorID OptString `json:",omitempty,omitzero"`
 	// Only entries with exactly this action.
 	Action OptAuditAction `json:",omitempty,omitzero"`
 	// Only entries about this target type, e.g. integration.
 	TargetType OptString `json:",omitempty,omitzero"`
 	// Only entries about the target with this id.
-	TargetId OptString `json:",omitempty,omitzero"`
+	TargetID OptString `json:",omitempty,omitzero"`
 	// Only entries from this client address.
 	IP OptString `json:",omitempty,omitzero"`
 	// Only entries made under this request id.
-	RequestId OptString `json:",omitempty,omitzero"`
+	RequestID OptString `json:",omitempty,omitzero"`
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
@@ -2933,7 +2933,7 @@ func unpackSiteAuditListParams(packed middleware.Parameters) (params SiteAuditLi
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -2968,7 +2968,7 @@ func unpackSiteAuditListParams(packed middleware.Parameters) (params SiteAuditLi
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ActorId = v.(OptString)
+			params.ActorID = v.(OptString)
 		}
 	}
 	{
@@ -2995,7 +2995,7 @@ func unpackSiteAuditListParams(packed middleware.Parameters) (params SiteAuditLi
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.TargetId = v.(OptString)
+			params.TargetID = v.(OptString)
 		}
 	}
 	{
@@ -3013,7 +3013,7 @@ func unpackSiteAuditListParams(packed middleware.Parameters) (params SiteAuditLi
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.RequestId = v.(OptString)
+			params.RequestID = v.(OptString)
 		}
 	}
 	{
@@ -3058,7 +3058,7 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3070,18 +3070,18 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -3261,7 +3261,7 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotActorIdVal string
+				var paramsDotActorIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3273,12 +3273,12 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotActorIdVal = c
+					paramsDotActorIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ActorId.SetTo(paramsDotActorIdVal)
+				params.ActorID.SetTo(paramsDotActorIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -3399,7 +3399,7 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotTargetIdVal string
+				var paramsDotTargetIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3411,12 +3411,12 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotTargetIdVal = c
+					paramsDotTargetIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TargetId.SetTo(paramsDotTargetIdVal)
+				params.TargetID.SetTo(paramsDotTargetIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -3481,7 +3481,7 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotRequestIdVal string
+				var paramsDotRequestIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3493,12 +3493,12 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotRequestIdVal = c
+					paramsDotRequestIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RequestId.SetTo(paramsDotRequestIdVal)
+				params.RequestID.SetTo(paramsDotRequestIDVal)
 				return nil
 			}); err != nil {
 				return err
@@ -3629,7 +3629,7 @@ func decodeSiteAuditListParams(args [1]string, argsEscaped bool, r *http.Request
 
 // SiteAuditSetRetentionParams is parameters of SiteAudit_setRetention operation.
 type SiteAuditSetRetentionParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteAuditSetRetentionParams(packed middleware.Parameters) (params SiteAuditSetRetentionParams) {
@@ -3638,7 +3638,7 @@ func unpackSiteAuditSetRetentionParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -3663,7 +3663,7 @@ func decodeSiteAuditSetRetentionParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -3675,18 +3675,18 @@ func decodeSiteAuditSetRetentionParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -4571,9 +4571,9 @@ func decodeSiteAuthVerificationEmailsCreateParams(args [0]string, argsEscaped bo
 
 // SiteAutomationEnrollmentTargetsGetParams is parameters of SiteAutomationEnrollmentTargets_get operation.
 type SiteAutomationEnrollmentTargetsGetParams struct {
-	WorkspaceId        EntityId
-	TargetId           EntityId
-	SourceAutomationId OptEntityId `json:",omitempty,omitzero"`
+	WorkspaceID        EntityID
+	TargetID           EntityID
+	SourceAutomationID OptEntityID `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAutomationEnrollmentTargetsGetParams(packed middleware.Parameters) (params SiteAutomationEnrollmentTargetsGetParams) {
@@ -4582,14 +4582,14 @@ func unpackSiteAutomationEnrollmentTargetsGetParams(packed middleware.Parameters
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "targetId",
 			In:   "path",
 		}
-		params.TargetId = packed[key].(EntityId)
+		params.TargetID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -4597,7 +4597,7 @@ func unpackSiteAutomationEnrollmentTargetsGetParams(packed middleware.Parameters
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.SourceAutomationId = v.(OptEntityId)
+			params.SourceAutomationID = v.(OptEntityID)
 		}
 	}
 	return params
@@ -4624,7 +4624,7 @@ func decodeSiteAutomationEnrollmentTargetsGetParams(args [2]string, argsEscaped 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4636,18 +4636,18 @@ func decodeSiteAutomationEnrollmentTargetsGetParams(args [2]string, argsEscaped 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -4684,7 +4684,7 @@ func decodeSiteAutomationEnrollmentTargetsGetParams(args [2]string, argsEscaped 
 			})
 
 			if err := func() error {
-				var paramsDotTargetIdVal string
+				var paramsDotTargetIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4696,18 +4696,18 @@ func decodeSiteAutomationEnrollmentTargetsGetParams(args [2]string, argsEscaped 
 						return err
 					}
 
-					paramsDotTargetIdVal = c
+					paramsDotTargetIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TargetId = EntityId(paramsDotTargetIdVal)
+				params.TargetID = EntityID(paramsDotTargetIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TargetId.Validate(); err != nil {
+				if err := params.TargetID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -4735,9 +4735,9 @@ func decodeSiteAutomationEnrollmentTargetsGetParams(args [2]string, argsEscaped 
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotSourceAutomationIdVal EntityId
+				var paramsDotSourceAutomationIDVal EntityID
 				if err := func() error {
-					var paramsDotSourceAutomationIdValVal string
+					var paramsDotSourceAutomationIDValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -4749,23 +4749,23 @@ func decodeSiteAutomationEnrollmentTargetsGetParams(args [2]string, argsEscaped 
 							return err
 						}
 
-						paramsDotSourceAutomationIdValVal = c
+						paramsDotSourceAutomationIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotSourceAutomationIdVal = EntityId(paramsDotSourceAutomationIdValVal)
+					paramsDotSourceAutomationIDVal = EntityID(paramsDotSourceAutomationIDValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SourceAutomationId.SetTo(paramsDotSourceAutomationIdVal)
+				params.SourceAutomationID.SetTo(paramsDotSourceAutomationIDVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.SourceAutomationId.Get(); ok {
+				if value, ok := params.SourceAutomationID.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -4793,12 +4793,12 @@ func decodeSiteAutomationEnrollmentTargetsGetParams(args [2]string, argsEscaped 
 
 // SiteAutomationEnrollmentTargetsListParams is parameters of SiteAutomationEnrollmentTargets_list operation.
 type SiteAutomationEnrollmentTargetsListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize           OptInt32    `json:",omitempty,omitzero"`
-	SourceAutomationId OptEntityId `json:",omitempty,omitzero"`
+	SourceAutomationID OptEntityID `json:",omitempty,omitzero"`
 	Search             OptString   `json:",omitempty,omitzero"`
 }
 
@@ -4808,7 +4808,7 @@ func unpackSiteAutomationEnrollmentTargetsListParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -4834,7 +4834,7 @@ func unpackSiteAutomationEnrollmentTargetsListParams(packed middleware.Parameter
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.SourceAutomationId = v.(OptEntityId)
+			params.SourceAutomationID = v.(OptEntityID)
 		}
 	}
 	{
@@ -4870,7 +4870,7 @@ func decodeSiteAutomationEnrollmentTargetsListParams(args [1]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -4882,18 +4882,18 @@ func decodeSiteAutomationEnrollmentTargetsListParams(args [1]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5063,9 +5063,9 @@ func decodeSiteAutomationEnrollmentTargetsListParams(args [1]string, argsEscaped
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotSourceAutomationIdVal EntityId
+				var paramsDotSourceAutomationIDVal EntityID
 				if err := func() error {
-					var paramsDotSourceAutomationIdValVal string
+					var paramsDotSourceAutomationIDValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -5077,23 +5077,23 @@ func decodeSiteAutomationEnrollmentTargetsListParams(args [1]string, argsEscaped
 							return err
 						}
 
-						paramsDotSourceAutomationIdValVal = c
+						paramsDotSourceAutomationIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotSourceAutomationIdVal = EntityId(paramsDotSourceAutomationIdValVal)
+					paramsDotSourceAutomationIDVal = EntityID(paramsDotSourceAutomationIDValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SourceAutomationId.SetTo(paramsDotSourceAutomationIdVal)
+				params.SourceAutomationID.SetTo(paramsDotSourceAutomationIDVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.SourceAutomationId.Get(); ok {
+				if value, ok := params.SourceAutomationID.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -5162,8 +5162,8 @@ func decodeSiteAutomationEnrollmentTargetsListParams(args [1]string, argsEscaped
 
 // SiteAutomationPathPreviewsPreviewParams is parameters of SiteAutomationPathPreviews_preview operation.
 type SiteAutomationPathPreviewsPreviewParams struct {
-	WorkspaceId  EntityId
-	AutomationId EntityId
+	WorkspaceID  EntityID
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationPathPreviewsPreviewParams(packed middleware.Parameters) (params SiteAutomationPathPreviewsPreviewParams) {
@@ -5172,14 +5172,14 @@ func unpackSiteAutomationPathPreviewsPreviewParams(packed middleware.Parameters)
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5204,7 +5204,7 @@ func decodeSiteAutomationPathPreviewsPreviewParams(args [2]string, argsEscaped b
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5216,18 +5216,18 @@ func decodeSiteAutomationPathPreviewsPreviewParams(args [2]string, argsEscaped b
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5264,7 +5264,7 @@ func decodeSiteAutomationPathPreviewsPreviewParams(args [2]string, argsEscaped b
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5276,18 +5276,18 @@ func decodeSiteAutomationPathPreviewsPreviewParams(args [2]string, argsEscaped b
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5310,8 +5310,8 @@ func decodeSiteAutomationPathPreviewsPreviewParams(args [2]string, argsEscaped b
 
 // SiteAutomationReportsGetParams is parameters of SiteAutomationReports_get operation.
 type SiteAutomationReportsGetParams struct {
-	WorkspaceId  EntityId
-	AutomationId EntityId
+	WorkspaceID  EntityID
+	AutomationID EntityID
 	// The period the results are read over (defaults to 30d).
 	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
 	// The version whose Splits are read, by number (defaults to the live one); 404 when the automation has
@@ -5325,14 +5325,14 @@ func unpackSiteAutomationReportsGetParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -5376,7 +5376,7 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5388,18 +5388,18 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5436,7 +5436,7 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5448,18 +5448,18 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5586,9 +5586,9 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 type SiteAutomationsArchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationsArchiveParams(packed middleware.Parameters) (params SiteAutomationsArchiveParams) {
@@ -5597,14 +5597,14 @@ func unpackSiteAutomationsArchiveParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5629,7 +5629,7 @@ func decodeSiteAutomationsArchiveParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5641,18 +5641,18 @@ func decodeSiteAutomationsArchiveParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5689,7 +5689,7 @@ func decodeSiteAutomationsArchiveParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5701,18 +5701,18 @@ func decodeSiteAutomationsArchiveParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5735,7 +5735,7 @@ func decodeSiteAutomationsArchiveParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteAutomationsCheckUnknownPathParams is parameters of SiteAutomations_checkUnknownPath operation.
 type SiteAutomationsCheckUnknownPathParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteAutomationsCheckUnknownPathParams(packed middleware.Parameters) (params SiteAutomationsCheckUnknownPathParams) {
@@ -5744,7 +5744,7 @@ func unpackSiteAutomationsCheckUnknownPathParams(packed middleware.Parameters) (
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5769,7 +5769,7 @@ func decodeSiteAutomationsCheckUnknownPathParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5781,18 +5781,18 @@ func decodeSiteAutomationsCheckUnknownPathParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5817,7 +5817,7 @@ func decodeSiteAutomationsCheckUnknownPathParams(args [1]string, argsEscaped boo
 type SiteAutomationsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteAutomationsCreateParams(packed middleware.Parameters) (params SiteAutomationsCreateParams) {
@@ -5826,7 +5826,7 @@ func unpackSiteAutomationsCreateParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5851,7 +5851,7 @@ func decodeSiteAutomationsCreateParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5863,18 +5863,18 @@ func decodeSiteAutomationsCreateParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -5899,9 +5899,9 @@ func decodeSiteAutomationsCreateParams(args [1]string, argsEscaped bool, r *http
 type SiteAutomationsDeactivateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationsDeactivateParams(packed middleware.Parameters) (params SiteAutomationsDeactivateParams) {
@@ -5910,14 +5910,14 @@ func unpackSiteAutomationsDeactivateParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -5942,7 +5942,7 @@ func decodeSiteAutomationsDeactivateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5954,18 +5954,18 @@ func decodeSiteAutomationsDeactivateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6002,7 +6002,7 @@ func decodeSiteAutomationsDeactivateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6014,18 +6014,18 @@ func decodeSiteAutomationsDeactivateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6050,9 +6050,9 @@ func decodeSiteAutomationsDeactivateParams(args [2]string, argsEscaped bool, r *
 type SiteAutomationsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationsGetParams(packed middleware.Parameters) (params SiteAutomationsGetParams) {
@@ -6061,14 +6061,14 @@ func unpackSiteAutomationsGetParams(packed middleware.Parameters) (params SiteAu
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -6093,7 +6093,7 @@ func decodeSiteAutomationsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6105,18 +6105,18 @@ func decodeSiteAutomationsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6153,7 +6153,7 @@ func decodeSiteAutomationsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6165,18 +6165,18 @@ func decodeSiteAutomationsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6201,7 +6201,7 @@ func decodeSiteAutomationsGetParams(args [2]string, argsEscaped bool, r *http.Re
 type SiteAutomationsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -6226,7 +6226,7 @@ func unpackSiteAutomationsListParams(packed middleware.Parameters) (params SiteA
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -6324,7 +6324,7 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6336,18 +6336,18 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6811,23 +6811,23 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
-// SiteAutomationsPreviewHttpStepParams is parameters of SiteAutomations_previewHttpStep operation.
-type SiteAutomationsPreviewHttpStepParams struct {
-	WorkspaceId EntityId
+// SiteAutomationsPreviewHTTPStepParams is parameters of SiteAutomations_previewHttpStep operation.
+type SiteAutomationsPreviewHTTPStepParams struct {
+	WorkspaceID EntityID
 }
 
-func unpackSiteAutomationsPreviewHttpStepParams(packed middleware.Parameters) (params SiteAutomationsPreviewHttpStepParams) {
+func unpackSiteAutomationsPreviewHTTPStepParams(packed middleware.Parameters) (params SiteAutomationsPreviewHTTPStepParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeSiteAutomationsPreviewHttpStepParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAutomationsPreviewHttpStepParams, _ error) {
+func decodeSiteAutomationsPreviewHTTPStepParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteAutomationsPreviewHTTPStepParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -6847,7 +6847,7 @@ func decodeSiteAutomationsPreviewHttpStepParams(args [1]string, argsEscaped bool
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6859,18 +6859,18 @@ func decodeSiteAutomationsPreviewHttpStepParams(args [1]string, argsEscaped bool
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6895,9 +6895,9 @@ func decodeSiteAutomationsPreviewHttpStepParams(args [1]string, argsEscaped bool
 type SiteAutomationsPublishParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationsPublishParams(packed middleware.Parameters) (params SiteAutomationsPublishParams) {
@@ -6906,14 +6906,14 @@ func unpackSiteAutomationsPublishParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -6938,7 +6938,7 @@ func decodeSiteAutomationsPublishParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -6950,18 +6950,18 @@ func decodeSiteAutomationsPublishParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -6998,7 +6998,7 @@ func decodeSiteAutomationsPublishParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7010,18 +7010,18 @@ func decodeSiteAutomationsPublishParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7046,9 +7046,9 @@ func decodeSiteAutomationsPublishParams(args [2]string, argsEscaped bool, r *htt
 type SiteAutomationsRevertParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationsRevertParams(packed middleware.Parameters) (params SiteAutomationsRevertParams) {
@@ -7057,14 +7057,14 @@ func unpackSiteAutomationsRevertParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7089,7 +7089,7 @@ func decodeSiteAutomationsRevertParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7101,18 +7101,18 @@ func decodeSiteAutomationsRevertParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7149,7 +7149,7 @@ func decodeSiteAutomationsRevertParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7161,18 +7161,18 @@ func decodeSiteAutomationsRevertParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7197,9 +7197,9 @@ func decodeSiteAutomationsRevertParams(args [2]string, argsEscaped bool, r *http
 type SiteAutomationsReviewParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationsReviewParams(packed middleware.Parameters) (params SiteAutomationsReviewParams) {
@@ -7208,14 +7208,14 @@ func unpackSiteAutomationsReviewParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7240,7 +7240,7 @@ func decodeSiteAutomationsReviewParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7252,18 +7252,18 @@ func decodeSiteAutomationsReviewParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7300,7 +7300,7 @@ func decodeSiteAutomationsReviewParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7312,18 +7312,18 @@ func decodeSiteAutomationsReviewParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7348,9 +7348,9 @@ func decodeSiteAutomationsReviewParams(args [2]string, argsEscaped bool, r *http
 type SiteAutomationsUnarchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationsUnarchiveParams(packed middleware.Parameters) (params SiteAutomationsUnarchiveParams) {
@@ -7359,14 +7359,14 @@ func unpackSiteAutomationsUnarchiveParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7391,7 +7391,7 @@ func decodeSiteAutomationsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7403,18 +7403,18 @@ func decodeSiteAutomationsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7451,7 +7451,7 @@ func decodeSiteAutomationsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7463,18 +7463,18 @@ func decodeSiteAutomationsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7499,9 +7499,9 @@ func decodeSiteAutomationsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 type SiteAutomationsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	AutomationId EntityId
+	AutomationID EntityID
 }
 
 func unpackSiteAutomationsUpdateParams(packed middleware.Parameters) (params SiteAutomationsUpdateParams) {
@@ -7510,14 +7510,14 @@ func unpackSiteAutomationsUpdateParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7542,7 +7542,7 @@ func decodeSiteAutomationsUpdateParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7554,18 +7554,18 @@ func decodeSiteAutomationsUpdateParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7602,7 +7602,7 @@ func decodeSiteAutomationsUpdateParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7614,18 +7614,18 @@ func decodeSiteAutomationsUpdateParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7648,7 +7648,7 @@ func decodeSiteAutomationsUpdateParams(args [2]string, argsEscaped bool, r *http
 
 // SiteBrandKitGetParams is parameters of SiteBrandKit_get operation.
 type SiteBrandKitGetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteBrandKitGetParams(packed middleware.Parameters) (params SiteBrandKitGetParams) {
@@ -7657,7 +7657,7 @@ func unpackSiteBrandKitGetParams(packed middleware.Parameters) (params SiteBrand
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7682,7 +7682,7 @@ func decodeSiteBrandKitGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7694,18 +7694,18 @@ func decodeSiteBrandKitGetParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7728,7 +7728,7 @@ func decodeSiteBrandKitGetParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // SiteBrandKitRecreateStarterTemplatesParams is parameters of SiteBrandKit_recreateStarterTemplates operation.
 type SiteBrandKitRecreateStarterTemplatesParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteBrandKitRecreateStarterTemplatesParams(packed middleware.Parameters) (params SiteBrandKitRecreateStarterTemplatesParams) {
@@ -7737,7 +7737,7 @@ func unpackSiteBrandKitRecreateStarterTemplatesParams(packed middleware.Paramete
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7762,7 +7762,7 @@ func decodeSiteBrandKitRecreateStarterTemplatesParams(args [1]string, argsEscape
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7774,18 +7774,18 @@ func decodeSiteBrandKitRecreateStarterTemplatesParams(args [1]string, argsEscape
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7808,7 +7808,7 @@ func decodeSiteBrandKitRecreateStarterTemplatesParams(args [1]string, argsEscape
 
 // SiteBrandKitSaveParams is parameters of SiteBrandKit_save operation.
 type SiteBrandKitSaveParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteBrandKitSaveParams(packed middleware.Parameters) (params SiteBrandKitSaveParams) {
@@ -7817,7 +7817,7 @@ func unpackSiteBrandKitSaveParams(packed middleware.Parameters) (params SiteBran
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7842,7 +7842,7 @@ func decodeSiteBrandKitSaveParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7854,18 +7854,18 @@ func decodeSiteBrandKitSaveParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7888,8 +7888,8 @@ func decodeSiteBrandKitSaveParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // SiteBroadcastLinksListParams is parameters of SiteBroadcastLinks_list operation.
 type SiteBroadcastLinksListParams struct {
-	WorkspaceId EntityId
-	BroadcastId EntityId
+	WorkspaceID EntityID
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastLinksListParams(packed middleware.Parameters) (params SiteBroadcastLinksListParams) {
@@ -7898,14 +7898,14 @@ func unpackSiteBroadcastLinksListParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -7930,7 +7930,7 @@ func decodeSiteBroadcastLinksListParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -7942,18 +7942,18 @@ func decodeSiteBroadcastLinksListParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -7990,7 +7990,7 @@ func decodeSiteBroadcastLinksListParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8002,18 +8002,18 @@ func decodeSiteBroadcastLinksListParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8038,9 +8038,9 @@ func decodeSiteBroadcastLinksListParams(args [2]string, argsEscaped bool, r *htt
 type SiteBroadcastsArchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastsArchiveParams(packed middleware.Parameters) (params SiteBroadcastsArchiveParams) {
@@ -8049,14 +8049,14 @@ func unpackSiteBroadcastsArchiveParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -8081,7 +8081,7 @@ func decodeSiteBroadcastsArchiveParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8093,18 +8093,18 @@ func decodeSiteBroadcastsArchiveParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8141,7 +8141,7 @@ func decodeSiteBroadcastsArchiveParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8153,18 +8153,18 @@ func decodeSiteBroadcastsArchiveParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8189,9 +8189,9 @@ func decodeSiteBroadcastsArchiveParams(args [2]string, argsEscaped bool, r *http
 type SiteBroadcastsCancelParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastsCancelParams(packed middleware.Parameters) (params SiteBroadcastsCancelParams) {
@@ -8200,14 +8200,14 @@ func unpackSiteBroadcastsCancelParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -8232,7 +8232,7 @@ func decodeSiteBroadcastsCancelParams(args [2]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8244,18 +8244,18 @@ func decodeSiteBroadcastsCancelParams(args [2]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8292,7 +8292,7 @@ func decodeSiteBroadcastsCancelParams(args [2]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8304,18 +8304,18 @@ func decodeSiteBroadcastsCancelParams(args [2]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8340,9 +8340,9 @@ func decodeSiteBroadcastsCancelParams(args [2]string, argsEscaped bool, r *http.
 type SiteBroadcastsContinueParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastsContinueParams(packed middleware.Parameters) (params SiteBroadcastsContinueParams) {
@@ -8351,14 +8351,14 @@ func unpackSiteBroadcastsContinueParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -8383,7 +8383,7 @@ func decodeSiteBroadcastsContinueParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8395,18 +8395,18 @@ func decodeSiteBroadcastsContinueParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8443,7 +8443,7 @@ func decodeSiteBroadcastsContinueParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8455,18 +8455,18 @@ func decodeSiteBroadcastsContinueParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8491,9 +8491,9 @@ func decodeSiteBroadcastsContinueParams(args [2]string, argsEscaped bool, r *htt
 type SiteBroadcastsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastsGetParams(packed middleware.Parameters) (params SiteBroadcastsGetParams) {
@@ -8502,14 +8502,14 @@ func unpackSiteBroadcastsGetParams(packed middleware.Parameters) (params SiteBro
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -8534,7 +8534,7 @@ func decodeSiteBroadcastsGetParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8546,18 +8546,18 @@ func decodeSiteBroadcastsGetParams(args [2]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8594,7 +8594,7 @@ func decodeSiteBroadcastsGetParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8606,18 +8606,18 @@ func decodeSiteBroadcastsGetParams(args [2]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -8642,7 +8642,7 @@ func decodeSiteBroadcastsGetParams(args [2]string, argsEscaped bool, r *http.Req
 type SiteBroadcastsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -8665,7 +8665,7 @@ func unpackSiteBroadcastsListParams(packed middleware.Parameters) (params SiteBr
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -8754,7 +8754,7 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -8766,18 +8766,18 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9219,9 +9219,9 @@ func decodeSiteBroadcastsListParams(args [1]string, argsEscaped bool, r *http.Re
 type SiteBroadcastsReviewParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastsReviewParams(packed middleware.Parameters) (params SiteBroadcastsReviewParams) {
@@ -9230,14 +9230,14 @@ func unpackSiteBroadcastsReviewParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -9262,7 +9262,7 @@ func decodeSiteBroadcastsReviewParams(args [2]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9274,18 +9274,18 @@ func decodeSiteBroadcastsReviewParams(args [2]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9322,7 +9322,7 @@ func decodeSiteBroadcastsReviewParams(args [2]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9334,18 +9334,18 @@ func decodeSiteBroadcastsReviewParams(args [2]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9370,9 +9370,9 @@ func decodeSiteBroadcastsReviewParams(args [2]string, argsEscaped bool, r *http.
 type SiteBroadcastsScheduleParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastsScheduleParams(packed middleware.Parameters) (params SiteBroadcastsScheduleParams) {
@@ -9381,14 +9381,14 @@ func unpackSiteBroadcastsScheduleParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -9413,7 +9413,7 @@ func decodeSiteBroadcastsScheduleParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9425,18 +9425,18 @@ func decodeSiteBroadcastsScheduleParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9473,7 +9473,7 @@ func decodeSiteBroadcastsScheduleParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9485,18 +9485,18 @@ func decodeSiteBroadcastsScheduleParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9521,9 +9521,9 @@ func decodeSiteBroadcastsScheduleParams(args [2]string, argsEscaped bool, r *htt
 type SiteBroadcastsSendParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastsSendParams(packed middleware.Parameters) (params SiteBroadcastsSendParams) {
@@ -9532,14 +9532,14 @@ func unpackSiteBroadcastsSendParams(packed middleware.Parameters) (params SiteBr
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -9564,7 +9564,7 @@ func decodeSiteBroadcastsSendParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9576,18 +9576,18 @@ func decodeSiteBroadcastsSendParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9624,7 +9624,7 @@ func decodeSiteBroadcastsSendParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9636,18 +9636,18 @@ func decodeSiteBroadcastsSendParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9672,9 +9672,9 @@ func decodeSiteBroadcastsSendParams(args [2]string, argsEscaped bool, r *http.Re
 type SiteBroadcastsUnarchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteBroadcastsUnarchiveParams(packed middleware.Parameters) (params SiteBroadcastsUnarchiveParams) {
@@ -9683,14 +9683,14 @@ func unpackSiteBroadcastsUnarchiveParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -9715,7 +9715,7 @@ func decodeSiteBroadcastsUnarchiveParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9727,18 +9727,18 @@ func decodeSiteBroadcastsUnarchiveParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9775,7 +9775,7 @@ func decodeSiteBroadcastsUnarchiveParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9787,18 +9787,18 @@ func decodeSiteBroadcastsUnarchiveParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9823,9 +9823,9 @@ func decodeSiteBroadcastsUnarchiveParams(args [2]string, argsEscaped bool, r *ht
 type SiteCapturedMessagesDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	CapturedMessageId EntityId
+	CapturedMessageID EntityID
 }
 
 func unpackSiteCapturedMessagesDeleteParams(packed middleware.Parameters) (params SiteCapturedMessagesDeleteParams) {
@@ -9834,14 +9834,14 @@ func unpackSiteCapturedMessagesDeleteParams(packed middleware.Parameters) (param
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "capturedMessageId",
 			In:   "path",
 		}
-		params.CapturedMessageId = packed[key].(EntityId)
+		params.CapturedMessageID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -9866,7 +9866,7 @@ func decodeSiteCapturedMessagesDeleteParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9878,18 +9878,18 @@ func decodeSiteCapturedMessagesDeleteParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9926,7 +9926,7 @@ func decodeSiteCapturedMessagesDeleteParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotCapturedMessageIdVal string
+				var paramsDotCapturedMessageIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -9938,18 +9938,18 @@ func decodeSiteCapturedMessagesDeleteParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotCapturedMessageIdVal = c
+					paramsDotCapturedMessageIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CapturedMessageId = EntityId(paramsDotCapturedMessageIdVal)
+				params.CapturedMessageID = EntityID(paramsDotCapturedMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CapturedMessageId.Validate(); err != nil {
+				if err := params.CapturedMessageID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -9972,7 +9972,7 @@ func decodeSiteCapturedMessagesDeleteParams(args [2]string, argsEscaped bool, r 
 
 // SiteCapturedMessagesDeleteAllParams is parameters of SiteCapturedMessages_deleteAll operation.
 type SiteCapturedMessagesDeleteAllParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteCapturedMessagesDeleteAllParams(packed middleware.Parameters) (params SiteCapturedMessagesDeleteAllParams) {
@@ -9981,7 +9981,7 @@ func unpackSiteCapturedMessagesDeleteAllParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10006,7 +10006,7 @@ func decodeSiteCapturedMessagesDeleteAllParams(args [1]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10018,18 +10018,18 @@ func decodeSiteCapturedMessagesDeleteAllParams(args [1]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10054,9 +10054,9 @@ func decodeSiteCapturedMessagesDeleteAllParams(args [1]string, argsEscaped bool,
 type SiteCapturedMessagesGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	CapturedMessageId EntityId
+	CapturedMessageID EntityID
 }
 
 func unpackSiteCapturedMessagesGetParams(packed middleware.Parameters) (params SiteCapturedMessagesGetParams) {
@@ -10065,14 +10065,14 @@ func unpackSiteCapturedMessagesGetParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "capturedMessageId",
 			In:   "path",
 		}
-		params.CapturedMessageId = packed[key].(EntityId)
+		params.CapturedMessageID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10097,7 +10097,7 @@ func decodeSiteCapturedMessagesGetParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10109,18 +10109,18 @@ func decodeSiteCapturedMessagesGetParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10157,7 +10157,7 @@ func decodeSiteCapturedMessagesGetParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotCapturedMessageIdVal string
+				var paramsDotCapturedMessageIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10169,18 +10169,18 @@ func decodeSiteCapturedMessagesGetParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotCapturedMessageIdVal = c
+					paramsDotCapturedMessageIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CapturedMessageId = EntityId(paramsDotCapturedMessageIdVal)
+				params.CapturedMessageID = EntityID(paramsDotCapturedMessageIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CapturedMessageId.Validate(); err != nil {
+				if err := params.CapturedMessageID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10205,7 +10205,7 @@ func decodeSiteCapturedMessagesGetParams(args [2]string, argsEscaped bool, r *ht
 type SiteCapturedMessagesListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -10220,7 +10220,7 @@ func unpackSiteCapturedMessagesListParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -10273,7 +10273,7 @@ func decodeSiteCapturedMessagesListParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10285,18 +10285,18 @@ func decodeSiteCapturedMessagesListParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10502,8 +10502,8 @@ func decodeSiteCapturedMessagesListParams(args [1]string, argsEscaped bool, r *h
 
 // SiteConfirmationRequestsCreateParams is parameters of SiteConfirmationRequests_create operation.
 type SiteConfirmationRequestsCreateParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 }
 
 func unpackSiteConfirmationRequestsCreateParams(packed middleware.Parameters) (params SiteConfirmationRequestsCreateParams) {
@@ -10512,14 +10512,14 @@ func unpackSiteConfirmationRequestsCreateParams(packed middleware.Parameters) (p
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10544,7 +10544,7 @@ func decodeSiteConfirmationRequestsCreateParams(args [2]string, argsEscaped bool
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10556,18 +10556,18 @@ func decodeSiteConfirmationRequestsCreateParams(args [2]string, argsEscaped bool
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10604,7 +10604,7 @@ func decodeSiteConfirmationRequestsCreateParams(args [2]string, argsEscaped bool
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10616,18 +10616,18 @@ func decodeSiteConfirmationRequestsCreateParams(args [2]string, argsEscaped bool
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10650,7 +10650,7 @@ func decodeSiteConfirmationRequestsCreateParams(args [2]string, argsEscaped bool
 
 // SiteConnectionsCatalogParams is parameters of SiteConnections_catalog operation.
 type SiteConnectionsCatalogParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteConnectionsCatalogParams(packed middleware.Parameters) (params SiteConnectionsCatalogParams) {
@@ -10659,7 +10659,7 @@ func unpackSiteConnectionsCatalogParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10684,7 +10684,7 @@ func decodeSiteConnectionsCatalogParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10696,18 +10696,18 @@ func decodeSiteConnectionsCatalogParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10732,8 +10732,8 @@ func decodeSiteConnectionsCatalogParams(args [1]string, argsEscaped bool, r *htt
 type SiteConnectionsCheckParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsCheckParams(packed middleware.Parameters) (params SiteConnectionsCheckParams) {
@@ -10742,14 +10742,14 @@ func unpackSiteConnectionsCheckParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10774,7 +10774,7 @@ func decodeSiteConnectionsCheckParams(args [2]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10786,18 +10786,18 @@ func decodeSiteConnectionsCheckParams(args [2]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10834,7 +10834,7 @@ func decodeSiteConnectionsCheckParams(args [2]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10846,18 +10846,18 @@ func decodeSiteConnectionsCheckParams(args [2]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10882,7 +10882,7 @@ func decodeSiteConnectionsCheckParams(args [2]string, argsEscaped bool, r *http.
 type SiteConnectionsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteConnectionsCreateParams(packed middleware.Parameters) (params SiteConnectionsCreateParams) {
@@ -10891,7 +10891,7 @@ func unpackSiteConnectionsCreateParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -10916,7 +10916,7 @@ func decodeSiteConnectionsCreateParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10928,18 +10928,18 @@ func decodeSiteConnectionsCreateParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10964,8 +10964,8 @@ func decodeSiteConnectionsCreateParams(args [1]string, argsEscaped bool, r *http
 type SiteConnectionsCreateCustomerImportPreviewParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsCreateCustomerImportPreviewParams(packed middleware.Parameters) (params SiteConnectionsCreateCustomerImportPreviewParams) {
@@ -10974,14 +10974,14 @@ func unpackSiteConnectionsCreateCustomerImportPreviewParams(packed middleware.Pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11006,7 +11006,7 @@ func decodeSiteConnectionsCreateCustomerImportPreviewParams(args [2]string, args
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11018,18 +11018,18 @@ func decodeSiteConnectionsCreateCustomerImportPreviewParams(args [2]string, args
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11066,7 +11066,7 @@ func decodeSiteConnectionsCreateCustomerImportPreviewParams(args [2]string, args
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11078,18 +11078,18 @@ func decodeSiteConnectionsCreateCustomerImportPreviewParams(args [2]string, args
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11112,7 +11112,7 @@ func decodeSiteConnectionsCreateCustomerImportPreviewParams(args [2]string, args
 
 // SiteConnectionsCreateOAuthAttemptParams is parameters of SiteConnections_createOAuthAttempt operation.
 type SiteConnectionsCreateOAuthAttemptParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteConnectionsCreateOAuthAttemptParams(packed middleware.Parameters) (params SiteConnectionsCreateOAuthAttemptParams) {
@@ -11121,7 +11121,7 @@ func unpackSiteConnectionsCreateOAuthAttemptParams(packed middleware.Parameters)
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11146,7 +11146,7 @@ func decodeSiteConnectionsCreateOAuthAttemptParams(args [1]string, argsEscaped b
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11158,18 +11158,18 @@ func decodeSiteConnectionsCreateOAuthAttemptParams(args [1]string, argsEscaped b
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11192,7 +11192,7 @@ func decodeSiteConnectionsCreateOAuthAttemptParams(args [1]string, argsEscaped b
 
 // SiteConnectionsCreateOAuthAttemptCompletionParams is parameters of SiteConnections_createOAuthAttemptCompletion operation.
 type SiteConnectionsCreateOAuthAttemptCompletionParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteConnectionsCreateOAuthAttemptCompletionParams(packed middleware.Parameters) (params SiteConnectionsCreateOAuthAttemptCompletionParams) {
@@ -11201,7 +11201,7 @@ func unpackSiteConnectionsCreateOAuthAttemptCompletionParams(packed middleware.P
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11226,7 +11226,7 @@ func decodeSiteConnectionsCreateOAuthAttemptCompletionParams(args [1]string, arg
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11238,18 +11238,18 @@ func decodeSiteConnectionsCreateOAuthAttemptCompletionParams(args [1]string, arg
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11274,8 +11274,8 @@ func decodeSiteConnectionsCreateOAuthAttemptCompletionParams(args [1]string, arg
 type SiteConnectionsDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsDeleteParams(packed middleware.Parameters) (params SiteConnectionsDeleteParams) {
@@ -11284,14 +11284,14 @@ func unpackSiteConnectionsDeleteParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11316,7 +11316,7 @@ func decodeSiteConnectionsDeleteParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11328,18 +11328,18 @@ func decodeSiteConnectionsDeleteParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11376,7 +11376,7 @@ func decodeSiteConnectionsDeleteParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11388,18 +11388,18 @@ func decodeSiteConnectionsDeleteParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11424,8 +11424,8 @@ func decodeSiteConnectionsDeleteParams(args [2]string, argsEscaped bool, r *http
 type SiteConnectionsDeleteAuthorizationParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsDeleteAuthorizationParams(packed middleware.Parameters) (params SiteConnectionsDeleteAuthorizationParams) {
@@ -11434,14 +11434,14 @@ func unpackSiteConnectionsDeleteAuthorizationParams(packed middleware.Parameters
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11466,7 +11466,7 @@ func decodeSiteConnectionsDeleteAuthorizationParams(args [2]string, argsEscaped 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11478,18 +11478,18 @@ func decodeSiteConnectionsDeleteAuthorizationParams(args [2]string, argsEscaped 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11526,7 +11526,7 @@ func decodeSiteConnectionsDeleteAuthorizationParams(args [2]string, argsEscaped 
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11538,18 +11538,18 @@ func decodeSiteConnectionsDeleteAuthorizationParams(args [2]string, argsEscaped 
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11574,8 +11574,8 @@ func decodeSiteConnectionsDeleteAuthorizationParams(args [2]string, argsEscaped 
 type SiteConnectionsDeleteOrderSubscriptionParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsDeleteOrderSubscriptionParams(packed middleware.Parameters) (params SiteConnectionsDeleteOrderSubscriptionParams) {
@@ -11584,14 +11584,14 @@ func unpackSiteConnectionsDeleteOrderSubscriptionParams(packed middleware.Parame
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11616,7 +11616,7 @@ func decodeSiteConnectionsDeleteOrderSubscriptionParams(args [2]string, argsEsca
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11628,18 +11628,18 @@ func decodeSiteConnectionsDeleteOrderSubscriptionParams(args [2]string, argsEsca
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11676,7 +11676,7 @@ func decodeSiteConnectionsDeleteOrderSubscriptionParams(args [2]string, argsEsca
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11688,18 +11688,18 @@ func decodeSiteConnectionsDeleteOrderSubscriptionParams(args [2]string, argsEsca
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11724,8 +11724,8 @@ func decodeSiteConnectionsDeleteOrderSubscriptionParams(args [2]string, argsEsca
 type SiteConnectionsDependenciesParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsDependenciesParams(packed middleware.Parameters) (params SiteConnectionsDependenciesParams) {
@@ -11734,14 +11734,14 @@ func unpackSiteConnectionsDependenciesParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11766,7 +11766,7 @@ func decodeSiteConnectionsDependenciesParams(args [2]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11778,18 +11778,18 @@ func decodeSiteConnectionsDependenciesParams(args [2]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11826,7 +11826,7 @@ func decodeSiteConnectionsDependenciesParams(args [2]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11838,18 +11838,18 @@ func decodeSiteConnectionsDependenciesParams(args [2]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11874,8 +11874,8 @@ func decodeSiteConnectionsDependenciesParams(args [2]string, argsEscaped bool, r
 type SiteConnectionsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsGetParams(packed middleware.Parameters) (params SiteConnectionsGetParams) {
@@ -11884,14 +11884,14 @@ func unpackSiteConnectionsGetParams(packed middleware.Parameters) (params SiteCo
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -11916,7 +11916,7 @@ func decodeSiteConnectionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11928,18 +11928,18 @@ func decodeSiteConnectionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -11976,7 +11976,7 @@ func decodeSiteConnectionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -11988,18 +11988,18 @@ func decodeSiteConnectionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12024,8 +12024,8 @@ func decodeSiteConnectionsGetParams(args [2]string, argsEscaped bool, r *http.Re
 type SiteConnectionsGetCustomerImportParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsGetCustomerImportParams(packed middleware.Parameters) (params SiteConnectionsGetCustomerImportParams) {
@@ -12034,14 +12034,14 @@ func unpackSiteConnectionsGetCustomerImportParams(packed middleware.Parameters) 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -12066,7 +12066,7 @@ func decodeSiteConnectionsGetCustomerImportParams(args [2]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12078,18 +12078,18 @@ func decodeSiteConnectionsGetCustomerImportParams(args [2]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12126,7 +12126,7 @@ func decodeSiteConnectionsGetCustomerImportParams(args [2]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12138,18 +12138,18 @@ func decodeSiteConnectionsGetCustomerImportParams(args [2]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12174,8 +12174,8 @@ func decodeSiteConnectionsGetCustomerImportParams(args [2]string, argsEscaped bo
 type SiteConnectionsGetOrderImportParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsGetOrderImportParams(packed middleware.Parameters) (params SiteConnectionsGetOrderImportParams) {
@@ -12184,14 +12184,14 @@ func unpackSiteConnectionsGetOrderImportParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -12216,7 +12216,7 @@ func decodeSiteConnectionsGetOrderImportParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12228,18 +12228,18 @@ func decodeSiteConnectionsGetOrderImportParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12276,7 +12276,7 @@ func decodeSiteConnectionsGetOrderImportParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12288,18 +12288,18 @@ func decodeSiteConnectionsGetOrderImportParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12324,8 +12324,8 @@ func decodeSiteConnectionsGetOrderImportParams(args [2]string, argsEscaped bool,
 type SiteConnectionsGetOrderSubscriptionParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsGetOrderSubscriptionParams(packed middleware.Parameters) (params SiteConnectionsGetOrderSubscriptionParams) {
@@ -12334,14 +12334,14 @@ func unpackSiteConnectionsGetOrderSubscriptionParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -12366,7 +12366,7 @@ func decodeSiteConnectionsGetOrderSubscriptionParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12378,18 +12378,18 @@ func decodeSiteConnectionsGetOrderSubscriptionParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12426,7 +12426,7 @@ func decodeSiteConnectionsGetOrderSubscriptionParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12438,18 +12438,18 @@ func decodeSiteConnectionsGetOrderSubscriptionParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12474,7 +12474,7 @@ func decodeSiteConnectionsGetOrderSubscriptionParams(args [2]string, argsEscaped
 type SiteConnectionsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteConnectionsListParams(packed middleware.Parameters) (params SiteConnectionsListParams) {
@@ -12483,7 +12483,7 @@ func unpackSiteConnectionsListParams(packed middleware.Parameters) (params SiteC
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -12508,7 +12508,7 @@ func decodeSiteConnectionsListParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12520,18 +12520,18 @@ func decodeSiteConnectionsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12556,9 +12556,9 @@ func decodeSiteConnectionsListParams(args [1]string, argsEscaped bool, r *http.R
 type SiteConnectionsListStoreOrderEventsParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
-	Before       OptEntityId `json:",omitempty,omitzero"`
+	WorkspaceID  EntityID
+	ConnectionID EntityID
+	Before       OptEntityID `json:",omitempty,omitzero"`
 }
 
 func unpackSiteConnectionsListStoreOrderEventsParams(packed middleware.Parameters) (params SiteConnectionsListStoreOrderEventsParams) {
@@ -12567,14 +12567,14 @@ func unpackSiteConnectionsListStoreOrderEventsParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -12582,7 +12582,7 @@ func unpackSiteConnectionsListStoreOrderEventsParams(packed middleware.Parameter
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Before = v.(OptEntityId)
+			params.Before = v.(OptEntityID)
 		}
 	}
 	return params
@@ -12609,7 +12609,7 @@ func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12621,18 +12621,18 @@ func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12669,7 +12669,7 @@ func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12681,18 +12681,18 @@ func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12720,7 +12720,7 @@ func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotBeforeVal EntityId
+				var paramsDotBeforeVal EntityID
 				if err := func() error {
 					var paramsDotBeforeValVal string
 					if err := func() error {
@@ -12739,7 +12739,7 @@ func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped
 					}(); err != nil {
 						return err
 					}
-					paramsDotBeforeVal = EntityId(paramsDotBeforeValVal)
+					paramsDotBeforeVal = EntityID(paramsDotBeforeValVal)
 					return nil
 				}(); err != nil {
 					return err
@@ -12778,7 +12778,7 @@ func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped
 
 // SiteConnectionsLogoParams is parameters of SiteConnections_logo operation.
 type SiteConnectionsLogoParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	Hash        string
 	IfNoneMatch OptString `json:",omitempty,omitzero"`
 }
@@ -12789,7 +12789,7 @@ func unpackSiteConnectionsLogoParams(packed middleware.Parameters) (params SiteC
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -12831,7 +12831,7 @@ func decodeSiteConnectionsLogoParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12843,18 +12843,18 @@ func decodeSiteConnectionsLogoParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12963,8 +12963,8 @@ func decodeSiteConnectionsLogoParams(args [2]string, argsEscaped bool, r *http.R
 type SiteConnectionsPauseParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsPauseParams(packed middleware.Parameters) (params SiteConnectionsPauseParams) {
@@ -12973,14 +12973,14 @@ func unpackSiteConnectionsPauseParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13005,7 +13005,7 @@ func decodeSiteConnectionsPauseParams(args [2]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13017,18 +13017,18 @@ func decodeSiteConnectionsPauseParams(args [2]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13065,7 +13065,7 @@ func decodeSiteConnectionsPauseParams(args [2]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13077,18 +13077,18 @@ func decodeSiteConnectionsPauseParams(args [2]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13111,7 +13111,7 @@ func decodeSiteConnectionsPauseParams(args [2]string, argsEscaped bool, r *http.
 
 // SiteConnectionsPreviewSenderOptionsParams is parameters of SiteConnections_previewSenderOptions operation.
 type SiteConnectionsPreviewSenderOptionsParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteConnectionsPreviewSenderOptionsParams(packed middleware.Parameters) (params SiteConnectionsPreviewSenderOptionsParams) {
@@ -13120,7 +13120,7 @@ func unpackSiteConnectionsPreviewSenderOptionsParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13145,7 +13145,7 @@ func decodeSiteConnectionsPreviewSenderOptionsParams(args [1]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13157,18 +13157,18 @@ func decodeSiteConnectionsPreviewSenderOptionsParams(args [1]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13193,8 +13193,8 @@ func decodeSiteConnectionsPreviewSenderOptionsParams(args [1]string, argsEscaped
 type SiteConnectionsPutOrderSubscriptionParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsPutOrderSubscriptionParams(packed middleware.Parameters) (params SiteConnectionsPutOrderSubscriptionParams) {
@@ -13203,14 +13203,14 @@ func unpackSiteConnectionsPutOrderSubscriptionParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13235,7 +13235,7 @@ func decodeSiteConnectionsPutOrderSubscriptionParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13247,18 +13247,18 @@ func decodeSiteConnectionsPutOrderSubscriptionParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13295,7 +13295,7 @@ func decodeSiteConnectionsPutOrderSubscriptionParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13307,18 +13307,18 @@ func decodeSiteConnectionsPutOrderSubscriptionParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13343,8 +13343,8 @@ func decodeSiteConnectionsPutOrderSubscriptionParams(args [2]string, argsEscaped
 type SiteConnectionsResumeParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsResumeParams(packed middleware.Parameters) (params SiteConnectionsResumeParams) {
@@ -13353,14 +13353,14 @@ func unpackSiteConnectionsResumeParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13385,7 +13385,7 @@ func decodeSiteConnectionsResumeParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13397,18 +13397,18 @@ func decodeSiteConnectionsResumeParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13445,7 +13445,7 @@ func decodeSiteConnectionsResumeParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13457,18 +13457,18 @@ func decodeSiteConnectionsResumeParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13491,8 +13491,8 @@ func decodeSiteConnectionsResumeParams(args [2]string, argsEscaped bool, r *http
 
 // SiteConnectionsRetryStoreOrderEventParams is parameters of SiteConnections_retryStoreOrderEvent operation.
 type SiteConnectionsRetryStoreOrderEventParams struct {
-	WorkspaceId  EntityId
-	OrderEventId EntityId
+	WorkspaceID  EntityID
+	OrderEventID EntityID
 }
 
 func unpackSiteConnectionsRetryStoreOrderEventParams(packed middleware.Parameters) (params SiteConnectionsRetryStoreOrderEventParams) {
@@ -13501,14 +13501,14 @@ func unpackSiteConnectionsRetryStoreOrderEventParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "orderEventId",
 			In:   "path",
 		}
-		params.OrderEventId = packed[key].(EntityId)
+		params.OrderEventID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13533,7 +13533,7 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13545,18 +13545,18 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13593,7 +13593,7 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotOrderEventIdVal string
+				var paramsDotOrderEventIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13605,18 +13605,18 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotOrderEventIdVal = c
+					paramsDotOrderEventIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OrderEventId = EntityId(paramsDotOrderEventIdVal)
+				params.OrderEventID = EntityID(paramsDotOrderEventIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OrderEventId.Validate(); err != nil {
+				if err := params.OrderEventID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13641,8 +13641,8 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 type SiteConnectionsRunCustomerImportParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsRunCustomerImportParams(packed middleware.Parameters) (params SiteConnectionsRunCustomerImportParams) {
@@ -13651,14 +13651,14 @@ func unpackSiteConnectionsRunCustomerImportParams(packed middleware.Parameters) 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13683,7 +13683,7 @@ func decodeSiteConnectionsRunCustomerImportParams(args [2]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13695,18 +13695,18 @@ func decodeSiteConnectionsRunCustomerImportParams(args [2]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13743,7 +13743,7 @@ func decodeSiteConnectionsRunCustomerImportParams(args [2]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13755,18 +13755,18 @@ func decodeSiteConnectionsRunCustomerImportParams(args [2]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13791,8 +13791,8 @@ func decodeSiteConnectionsRunCustomerImportParams(args [2]string, argsEscaped bo
 type SiteConnectionsRunOrderImportParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsRunOrderImportParams(packed middleware.Parameters) (params SiteConnectionsRunOrderImportParams) {
@@ -13801,14 +13801,14 @@ func unpackSiteConnectionsRunOrderImportParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13833,7 +13833,7 @@ func decodeSiteConnectionsRunOrderImportParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13845,18 +13845,18 @@ func decodeSiteConnectionsRunOrderImportParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13893,7 +13893,7 @@ func decodeSiteConnectionsRunOrderImportParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13905,18 +13905,18 @@ func decodeSiteConnectionsRunOrderImportParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -13941,8 +13941,8 @@ func decodeSiteConnectionsRunOrderImportParams(args [2]string, argsEscaped bool,
 type SiteConnectionsSenderOptionsParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsSenderOptionsParams(packed middleware.Parameters) (params SiteConnectionsSenderOptionsParams) {
@@ -13951,14 +13951,14 @@ func unpackSiteConnectionsSenderOptionsParams(packed middleware.Parameters) (par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -13983,7 +13983,7 @@ func decodeSiteConnectionsSenderOptionsParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -13995,18 +13995,18 @@ func decodeSiteConnectionsSenderOptionsParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14043,7 +14043,7 @@ func decodeSiteConnectionsSenderOptionsParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14055,18 +14055,18 @@ func decodeSiteConnectionsSenderOptionsParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14091,8 +14091,8 @@ func decodeSiteConnectionsSenderOptionsParams(args [2]string, argsEscaped bool, 
 type SiteConnectionsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsUpdateParams(packed middleware.Parameters) (params SiteConnectionsUpdateParams) {
@@ -14101,14 +14101,14 @@ func unpackSiteConnectionsUpdateParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -14133,7 +14133,7 @@ func decodeSiteConnectionsUpdateParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14145,18 +14145,18 @@ func decodeSiteConnectionsUpdateParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14193,7 +14193,7 @@ func decodeSiteConnectionsUpdateParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14205,18 +14205,18 @@ func decodeSiteConnectionsUpdateParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14241,8 +14241,8 @@ func decodeSiteConnectionsUpdateParams(args [2]string, argsEscaped bool, r *http
 type SiteConnectionsUpdateCustomerImportParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	ConnectionId EntityId
+	WorkspaceID  EntityID
+	ConnectionID EntityID
 }
 
 func unpackSiteConnectionsUpdateCustomerImportParams(packed middleware.Parameters) (params SiteConnectionsUpdateCustomerImportParams) {
@@ -14251,14 +14251,14 @@ func unpackSiteConnectionsUpdateCustomerImportParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "connectionId",
 			In:   "path",
 		}
-		params.ConnectionId = packed[key].(EntityId)
+		params.ConnectionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -14283,7 +14283,7 @@ func decodeSiteConnectionsUpdateCustomerImportParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14295,18 +14295,18 @@ func decodeSiteConnectionsUpdateCustomerImportParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14343,7 +14343,7 @@ func decodeSiteConnectionsUpdateCustomerImportParams(args [2]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotConnectionIdVal string
+				var paramsDotConnectionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14355,18 +14355,18 @@ func decodeSiteConnectionsUpdateCustomerImportParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotConnectionIdVal = c
+					paramsDotConnectionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ConnectionId = EntityId(paramsDotConnectionIdVal)
+				params.ConnectionID = EntityID(paramsDotConnectionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ConnectionId.Validate(); err != nil {
+				if err := params.ConnectionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14389,8 +14389,8 @@ func decodeSiteConnectionsUpdateCustomerImportParams(args [2]string, argsEscaped
 
 // SiteContactConsentsGetParams is parameters of SiteContactConsents_get operation.
 type SiteContactConsentsGetParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 }
 
 func unpackSiteContactConsentsGetParams(packed middleware.Parameters) (params SiteContactConsentsGetParams) {
@@ -14399,14 +14399,14 @@ func unpackSiteContactConsentsGetParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -14431,7 +14431,7 @@ func decodeSiteContactConsentsGetParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14443,18 +14443,18 @@ func decodeSiteContactConsentsGetParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14491,7 +14491,7 @@ func decodeSiteContactConsentsGetParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14503,18 +14503,18 @@ func decodeSiteContactConsentsGetParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14537,7 +14537,7 @@ func decodeSiteContactConsentsGetParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteContactCsvExportsCreateParams is parameters of SiteContactCsvExports_create operation.
 type SiteContactCsvExportsCreateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Keeps the contacts whose email address, first name or last name contains this text, ignoring case.
 	Search OptString `json:",omitempty,omitzero"`
 	// Keeps the contacts that carry any of these Tags, by exact name.
@@ -14547,13 +14547,13 @@ type SiteContactCsvExportsCreateParams struct {
 	// Keeps the contacts whose `emailState` is one of these; every state when absent.
 	EmailState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose `smsState` is one of these; every state when absent.
-	SmsState []ChannelState `json:",omitempty"`
+	SMSState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose `telegramState` is one of these; every state when absent.
 	TelegramState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of
 	// exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not
 	// kept. A Topic of another Workspace keeps nobody; every contact when absent.
-	LeftTopic []EntityId `json:",omitempty"`
+	LeftTopic []EntityID `json:",omitempty"`
 }
 
 func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (params SiteContactCsvExportsCreateParams) {
@@ -14562,7 +14562,7 @@ func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -14606,7 +14606,7 @@ func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (para
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.SmsState = v.([]ChannelState)
+			params.SMSState = v.([]ChannelState)
 		}
 	}
 	{
@@ -14624,7 +14624,7 @@ func unpackSiteContactCsvExportsCreateParams(packed middleware.Parameters) (para
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.LeftTopic = v.([]EntityId)
+			params.LeftTopic = v.([]EntityID)
 		}
 	}
 	return params
@@ -14651,7 +14651,7 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14663,18 +14663,18 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14926,9 +14926,9 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.SmsState = nil
+				params.SMSState = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotSmsStateVal ChannelState
+					var paramsDotSMSStateVal ChannelState
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -14940,12 +14940,12 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 							return err
 						}
 
-						paramsDotSmsStateVal = ChannelState(c)
+						paramsDotSMSStateVal = ChannelState(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
-					params.SmsState = append(params.SmsState, paramsDotSmsStateVal)
+					params.SMSState = append(params.SMSState, paramsDotSMSStateVal)
 					return nil
 				})
 			}); err != nil {
@@ -14953,7 +14953,7 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 			}
 			if err := func() error {
 				var failures []validate.FieldError
-				for i, elem := range params.SmsState {
+				for i, elem := range params.SMSState {
 					if err := func() error {
 						if err := elem.Validate(); err != nil {
 							return err
@@ -15060,7 +15060,7 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
 				params.LeftTopic = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotLeftTopicVal EntityId
+					var paramsDotLeftTopicVal EntityID
 					if err := func() error {
 						var paramsDotLeftTopicValVal string
 						if err := func() error {
@@ -15079,7 +15079,7 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 						}(); err != nil {
 							return err
 						}
-						paramsDotLeftTopicVal = EntityId(paramsDotLeftTopicValVal)
+						paramsDotLeftTopicVal = EntityID(paramsDotLeftTopicValVal)
 						return nil
 					}(); err != nil {
 						return err
@@ -15126,7 +15126,7 @@ func decodeSiteContactCsvExportsCreateParams(args [1]string, argsEscaped bool, r
 
 // SiteContactCsvExportsDownloadParams is parameters of SiteContactCsvExports_download operation.
 type SiteContactCsvExportsDownloadParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// The token of the link.
 	Token string
 }
@@ -15137,7 +15137,7 @@ func unpackSiteContactCsvExportsDownloadParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -15169,7 +15169,7 @@ func decodeSiteContactCsvExportsDownloadParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15181,18 +15181,18 @@ func decodeSiteContactCsvExportsDownloadParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15260,9 +15260,9 @@ func decodeSiteContactCsvExportsDownloadParams(args [2]string, argsEscaped bool,
 
 // SiteContactDataExportsCreateParams is parameters of SiteContactDataExports_create operation.
 type SiteContactDataExportsCreateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// The id of the contact.
-	ContactId EntityId
+	ContactID EntityID
 	// Auto-generated parameter for the Accept header.
 	Accept ht.AcceptHeader
 }
@@ -15273,14 +15273,14 @@ func unpackSiteContactDataExportsCreateParams(packed middleware.Parameters) (par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -15315,7 +15315,7 @@ func decodeSiteContactDataExportsCreateParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15327,18 +15327,18 @@ func decodeSiteContactDataExportsCreateParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15375,7 +15375,7 @@ func decodeSiteContactDataExportsCreateParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15387,18 +15387,18 @@ func decodeSiteContactDataExportsCreateParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15442,8 +15442,8 @@ func decodeSiteContactDataExportsCreateParams(args [2]string, argsEscaped bool, 
 
 // SiteContactImportsCancelParams is parameters of SiteContactImports_cancel operation.
 type SiteContactImportsCancelParams struct {
-	WorkspaceId EntityId
-	ImportId    EntityId
+	WorkspaceID EntityID
+	ImportID    EntityID
 }
 
 func unpackSiteContactImportsCancelParams(packed middleware.Parameters) (params SiteContactImportsCancelParams) {
@@ -15452,14 +15452,14 @@ func unpackSiteContactImportsCancelParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "importId",
 			In:   "path",
 		}
-		params.ImportId = packed[key].(EntityId)
+		params.ImportID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -15484,7 +15484,7 @@ func decodeSiteContactImportsCancelParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15496,18 +15496,18 @@ func decodeSiteContactImportsCancelParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15544,7 +15544,7 @@ func decodeSiteContactImportsCancelParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotImportIdVal string
+				var paramsDotImportIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15556,18 +15556,18 @@ func decodeSiteContactImportsCancelParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotImportIdVal = c
+					paramsDotImportIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ImportId = EntityId(paramsDotImportIdVal)
+				params.ImportID = EntityID(paramsDotImportIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ImportId.Validate(); err != nil {
+				if err := params.ImportID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15590,8 +15590,8 @@ func decodeSiteContactImportsCancelParams(args [2]string, argsEscaped bool, r *h
 
 // SiteContactImportsGetParams is parameters of SiteContactImports_get operation.
 type SiteContactImportsGetParams struct {
-	WorkspaceId EntityId
-	ImportId    EntityId
+	WorkspaceID EntityID
+	ImportID    EntityID
 }
 
 func unpackSiteContactImportsGetParams(packed middleware.Parameters) (params SiteContactImportsGetParams) {
@@ -15600,14 +15600,14 @@ func unpackSiteContactImportsGetParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "importId",
 			In:   "path",
 		}
-		params.ImportId = packed[key].(EntityId)
+		params.ImportID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -15632,7 +15632,7 @@ func decodeSiteContactImportsGetParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15644,18 +15644,18 @@ func decodeSiteContactImportsGetParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15692,7 +15692,7 @@ func decodeSiteContactImportsGetParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotImportIdVal string
+				var paramsDotImportIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15704,18 +15704,18 @@ func decodeSiteContactImportsGetParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotImportIdVal = c
+					paramsDotImportIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ImportId = EntityId(paramsDotImportIdVal)
+				params.ImportID = EntityID(paramsDotImportIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ImportId.Validate(); err != nil {
+				if err := params.ImportID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15738,8 +15738,8 @@ func decodeSiteContactImportsGetParams(args [2]string, argsEscaped bool, r *http
 
 // SiteContactImportsPreviewParams is parameters of SiteContactImports_preview operation.
 type SiteContactImportsPreviewParams struct {
-	WorkspaceId EntityId
-	ImportId    EntityId
+	WorkspaceID EntityID
+	ImportID    EntityID
 }
 
 func unpackSiteContactImportsPreviewParams(packed middleware.Parameters) (params SiteContactImportsPreviewParams) {
@@ -15748,14 +15748,14 @@ func unpackSiteContactImportsPreviewParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "importId",
 			In:   "path",
 		}
-		params.ImportId = packed[key].(EntityId)
+		params.ImportID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -15780,7 +15780,7 @@ func decodeSiteContactImportsPreviewParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15792,18 +15792,18 @@ func decodeSiteContactImportsPreviewParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15840,7 +15840,7 @@ func decodeSiteContactImportsPreviewParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotImportIdVal string
+				var paramsDotImportIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15852,18 +15852,18 @@ func decodeSiteContactImportsPreviewParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotImportIdVal = c
+					paramsDotImportIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ImportId = EntityId(paramsDotImportIdVal)
+				params.ImportID = EntityID(paramsDotImportIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ImportId.Validate(); err != nil {
+				if err := params.ImportID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15886,8 +15886,8 @@ func decodeSiteContactImportsPreviewParams(args [2]string, argsEscaped bool, r *
 
 // SiteContactImportsReportParams is parameters of SiteContactImports_report operation.
 type SiteContactImportsReportParams struct {
-	WorkspaceId EntityId
-	ImportId    EntityId
+	WorkspaceID EntityID
+	ImportID    EntityID
 	Token       string
 }
 
@@ -15897,14 +15897,14 @@ func unpackSiteContactImportsReportParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "importId",
 			In:   "path",
 		}
-		params.ImportId = packed[key].(EntityId)
+		params.ImportID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -15936,7 +15936,7 @@ func decodeSiteContactImportsReportParams(args [3]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -15948,18 +15948,18 @@ func decodeSiteContactImportsReportParams(args [3]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -15996,7 +15996,7 @@ func decodeSiteContactImportsReportParams(args [3]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotImportIdVal string
+				var paramsDotImportIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16008,18 +16008,18 @@ func decodeSiteContactImportsReportParams(args [3]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotImportIdVal = c
+					paramsDotImportIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ImportId = EntityId(paramsDotImportIdVal)
+				params.ImportID = EntityID(paramsDotImportIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ImportId.Validate(); err != nil {
+				if err := params.ImportID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16087,8 +16087,8 @@ func decodeSiteContactImportsReportParams(args [3]string, argsEscaped bool, r *h
 
 // SiteContactImportsReportLinkParams is parameters of SiteContactImports_reportLink operation.
 type SiteContactImportsReportLinkParams struct {
-	WorkspaceId EntityId
-	ImportId    EntityId
+	WorkspaceID EntityID
+	ImportID    EntityID
 }
 
 func unpackSiteContactImportsReportLinkParams(packed middleware.Parameters) (params SiteContactImportsReportLinkParams) {
@@ -16097,14 +16097,14 @@ func unpackSiteContactImportsReportLinkParams(packed middleware.Parameters) (par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "importId",
 			In:   "path",
 		}
-		params.ImportId = packed[key].(EntityId)
+		params.ImportID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16129,7 +16129,7 @@ func decodeSiteContactImportsReportLinkParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16141,18 +16141,18 @@ func decodeSiteContactImportsReportLinkParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16189,7 +16189,7 @@ func decodeSiteContactImportsReportLinkParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotImportIdVal string
+				var paramsDotImportIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16201,18 +16201,18 @@ func decodeSiteContactImportsReportLinkParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotImportIdVal = c
+					paramsDotImportIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ImportId = EntityId(paramsDotImportIdVal)
+				params.ImportID = EntityID(paramsDotImportIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ImportId.Validate(); err != nil {
+				if err := params.ImportID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16235,8 +16235,8 @@ func decodeSiteContactImportsReportLinkParams(args [2]string, argsEscaped bool, 
 
 // SiteContactImportsRunParams is parameters of SiteContactImports_run operation.
 type SiteContactImportsRunParams struct {
-	WorkspaceId EntityId
-	ImportId    EntityId
+	WorkspaceID EntityID
+	ImportID    EntityID
 }
 
 func unpackSiteContactImportsRunParams(packed middleware.Parameters) (params SiteContactImportsRunParams) {
@@ -16245,14 +16245,14 @@ func unpackSiteContactImportsRunParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "importId",
 			In:   "path",
 		}
-		params.ImportId = packed[key].(EntityId)
+		params.ImportID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16277,7 +16277,7 @@ func decodeSiteContactImportsRunParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16289,18 +16289,18 @@ func decodeSiteContactImportsRunParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16337,7 +16337,7 @@ func decodeSiteContactImportsRunParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotImportIdVal string
+				var paramsDotImportIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16349,18 +16349,18 @@ func decodeSiteContactImportsRunParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotImportIdVal = c
+					paramsDotImportIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ImportId = EntityId(paramsDotImportIdVal)
+				params.ImportID = EntityID(paramsDotImportIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ImportId.Validate(); err != nil {
+				if err := params.ImportID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16383,8 +16383,8 @@ func decodeSiteContactImportsRunParams(args [2]string, argsEscaped bool, r *http
 
 // SiteContactImportsSaveMappingParams is parameters of SiteContactImports_saveMapping operation.
 type SiteContactImportsSaveMappingParams struct {
-	WorkspaceId EntityId
-	ImportId    EntityId
+	WorkspaceID EntityID
+	ImportID    EntityID
 }
 
 func unpackSiteContactImportsSaveMappingParams(packed middleware.Parameters) (params SiteContactImportsSaveMappingParams) {
@@ -16393,14 +16393,14 @@ func unpackSiteContactImportsSaveMappingParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "importId",
 			In:   "path",
 		}
-		params.ImportId = packed[key].(EntityId)
+		params.ImportID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16425,7 +16425,7 @@ func decodeSiteContactImportsSaveMappingParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16437,18 +16437,18 @@ func decodeSiteContactImportsSaveMappingParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16485,7 +16485,7 @@ func decodeSiteContactImportsSaveMappingParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotImportIdVal string
+				var paramsDotImportIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16497,18 +16497,18 @@ func decodeSiteContactImportsSaveMappingParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotImportIdVal = c
+					paramsDotImportIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ImportId = EntityId(paramsDotImportIdVal)
+				params.ImportID = EntityID(paramsDotImportIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ImportId.Validate(); err != nil {
+				if err := params.ImportID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16531,7 +16531,7 @@ func decodeSiteContactImportsSaveMappingParams(args [2]string, argsEscaped bool,
 
 // SiteContactImportsUploadParams is parameters of SiteContactImports_upload operation.
 type SiteContactImportsUploadParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteContactImportsUploadParams(packed middleware.Parameters) (params SiteContactImportsUploadParams) {
@@ -16540,7 +16540,7 @@ func unpackSiteContactImportsUploadParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16565,7 +16565,7 @@ func decodeSiteContactImportsUploadParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16577,18 +16577,18 @@ func decodeSiteContactImportsUploadParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16611,8 +16611,8 @@ func decodeSiteContactImportsUploadParams(args [1]string, argsEscaped bool, r *h
 
 // SiteContactOptOutsCreateParams is parameters of SiteContactOptOuts_create operation.
 type SiteContactOptOutsCreateParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 }
 
 func unpackSiteContactOptOutsCreateParams(packed middleware.Parameters) (params SiteContactOptOutsCreateParams) {
@@ -16621,14 +16621,14 @@ func unpackSiteContactOptOutsCreateParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16653,7 +16653,7 @@ func decodeSiteContactOptOutsCreateParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16665,18 +16665,18 @@ func decodeSiteContactOptOutsCreateParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16713,7 +16713,7 @@ func decodeSiteContactOptOutsCreateParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16725,18 +16725,18 @@ func decodeSiteContactOptOutsCreateParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16759,9 +16759,9 @@ func decodeSiteContactOptOutsCreateParams(args [2]string, argsEscaped bool, r *h
 
 // SiteContactTimelinesGetParams is parameters of SiteContactTimelines_get operation.
 type SiteContactTimelinesGetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// The id of the contact.
-	ContactId      EntityId
+	ContactID      EntityID
 	IncludeMachine OptBool `json:",omitempty,omitzero"`
 }
 
@@ -16771,14 +16771,14 @@ func unpackSiteContactTimelinesGetParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -16813,7 +16813,7 @@ func decodeSiteContactTimelinesGetParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16825,18 +16825,18 @@ func decodeSiteContactTimelinesGetParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16873,7 +16873,7 @@ func decodeSiteContactTimelinesGetParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -16885,18 +16885,18 @@ func decodeSiteContactTimelinesGetParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -16962,7 +16962,7 @@ func decodeSiteContactTimelinesGetParams(args [2]string, argsEscaped bool, r *ht
 type SiteContactsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteContactsCreateParams(packed middleware.Parameters) (params SiteContactsCreateParams) {
@@ -16971,7 +16971,7 @@ func unpackSiteContactsCreateParams(packed middleware.Parameters) (params SiteCo
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -16996,7 +16996,7 @@ func decodeSiteContactsCreateParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17008,18 +17008,18 @@ func decodeSiteContactsCreateParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17044,9 +17044,9 @@ func decodeSiteContactsCreateParams(args [1]string, argsEscaped bool, r *http.Re
 type SiteContactsDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackSiteContactsDeleteParams(packed middleware.Parameters) (params SiteContactsDeleteParams) {
@@ -17055,14 +17055,14 @@ func unpackSiteContactsDeleteParams(packed middleware.Parameters) (params SiteCo
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -17087,7 +17087,7 @@ func decodeSiteContactsDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17099,18 +17099,18 @@ func decodeSiteContactsDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17147,7 +17147,7 @@ func decodeSiteContactsDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17159,18 +17159,18 @@ func decodeSiteContactsDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17195,9 +17195,9 @@ func decodeSiteContactsDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 type SiteContactsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackSiteContactsGetParams(packed middleware.Parameters) (params SiteContactsGetParams) {
@@ -17206,14 +17206,14 @@ func unpackSiteContactsGetParams(packed middleware.Parameters) (params SiteConta
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -17238,7 +17238,7 @@ func decodeSiteContactsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17250,18 +17250,18 @@ func decodeSiteContactsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17298,7 +17298,7 @@ func decodeSiteContactsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17310,18 +17310,18 @@ func decodeSiteContactsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17346,7 +17346,7 @@ func decodeSiteContactsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 type SiteContactsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -17360,13 +17360,13 @@ type SiteContactsListParams struct {
 	// Keeps the contacts whose `emailState` is one of these; every state when absent.
 	EmailState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose `smsState` is one of these; every state when absent.
-	SmsState []ChannelState `json:",omitempty"`
+	SMSState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose `telegramState` is one of these; every state when absent.
 	TelegramState []ChannelState `json:",omitempty"`
 	// Keeps the contacts whose email address has left one of these Topics (ADR 0276): an opt-out of
 	// exactly it, so a contact that left another Topic, an Automation, all Broadcasts or everything is not
 	// kept. A Topic of another Workspace keeps nobody; every contact when absent.
-	LeftTopic []EntityId `json:",omitempty"`
+	LeftTopic []EntityID `json:",omitempty"`
 }
 
 func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteContactsListParams) {
@@ -17375,7 +17375,7 @@ func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteCont
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -17437,7 +17437,7 @@ func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteCont
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.SmsState = v.([]ChannelState)
+			params.SMSState = v.([]ChannelState)
 		}
 	}
 	{
@@ -17455,7 +17455,7 @@ func unpackSiteContactsListParams(packed middleware.Parameters) (params SiteCont
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.LeftTopic = v.([]EntityId)
+			params.LeftTopic = v.([]EntityID)
 		}
 	}
 	return params
@@ -17482,7 +17482,7 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -17494,18 +17494,18 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -17899,9 +17899,9 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				params.SmsState = nil
+				params.SMSState = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotSmsStateVal ChannelState
+					var paramsDotSMSStateVal ChannelState
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -17913,12 +17913,12 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 							return err
 						}
 
-						paramsDotSmsStateVal = ChannelState(c)
+						paramsDotSMSStateVal = ChannelState(c)
 						return nil
 					}(); err != nil {
 						return err
 					}
-					params.SmsState = append(params.SmsState, paramsDotSmsStateVal)
+					params.SMSState = append(params.SMSState, paramsDotSMSStateVal)
 					return nil
 				})
 			}); err != nil {
@@ -17926,7 +17926,7 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 			}
 			if err := func() error {
 				var failures []validate.FieldError
-				for i, elem := range params.SmsState {
+				for i, elem := range params.SMSState {
 					if err := func() error {
 						if err := elem.Validate(); err != nil {
 							return err
@@ -18033,7 +18033,7 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
 				params.LeftTopic = nil
 				return d.DecodeArray(func(d uri.Decoder) error {
-					var paramsDotLeftTopicVal EntityId
+					var paramsDotLeftTopicVal EntityID
 					if err := func() error {
 						var paramsDotLeftTopicValVal string
 						if err := func() error {
@@ -18052,7 +18052,7 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 						}(); err != nil {
 							return err
 						}
-						paramsDotLeftTopicVal = EntityId(paramsDotLeftTopicValVal)
+						paramsDotLeftTopicVal = EntityID(paramsDotLeftTopicValVal)
 						return nil
 					}(); err != nil {
 						return err
@@ -18101,9 +18101,9 @@ func decodeSiteContactsListParams(args [1]string, argsEscaped bool, r *http.Requ
 type SiteContactsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	ContactId EntityId
+	ContactID EntityID
 }
 
 func unpackSiteContactsUpdateParams(packed middleware.Parameters) (params SiteContactsUpdateParams) {
@@ -18112,14 +18112,14 @@ func unpackSiteContactsUpdateParams(packed middleware.Parameters) (params SiteCo
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18144,7 +18144,7 @@ func decodeSiteContactsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18156,18 +18156,18 @@ func decodeSiteContactsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18204,7 +18204,7 @@ func decodeSiteContactsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18216,18 +18216,18 @@ func decodeSiteContactsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18252,9 +18252,9 @@ func decodeSiteContactsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 type SiteCustomFieldsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	CustomFieldId EntityId
+	CustomFieldID EntityID
 }
 
 func unpackSiteCustomFieldsGetParams(packed middleware.Parameters) (params SiteCustomFieldsGetParams) {
@@ -18263,14 +18263,14 @@ func unpackSiteCustomFieldsGetParams(packed middleware.Parameters) (params SiteC
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "customFieldId",
 			In:   "path",
 		}
-		params.CustomFieldId = packed[key].(EntityId)
+		params.CustomFieldID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18295,7 +18295,7 @@ func decodeSiteCustomFieldsGetParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18307,18 +18307,18 @@ func decodeSiteCustomFieldsGetParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18355,7 +18355,7 @@ func decodeSiteCustomFieldsGetParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotCustomFieldIdVal string
+				var paramsDotCustomFieldIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18367,18 +18367,18 @@ func decodeSiteCustomFieldsGetParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotCustomFieldIdVal = c
+					paramsDotCustomFieldIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CustomFieldId = EntityId(paramsDotCustomFieldIdVal)
+				params.CustomFieldID = EntityID(paramsDotCustomFieldIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CustomFieldId.Validate(); err != nil {
+				if err := params.CustomFieldID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18403,7 +18403,7 @@ func decodeSiteCustomFieldsGetParams(args [2]string, argsEscaped bool, r *http.R
 type SiteCustomFieldsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteCustomFieldsListParams(packed middleware.Parameters) (params SiteCustomFieldsListParams) {
@@ -18412,7 +18412,7 @@ func unpackSiteCustomFieldsListParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18437,7 +18437,7 @@ func decodeSiteCustomFieldsListParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18449,18 +18449,18 @@ func decodeSiteCustomFieldsListParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18485,9 +18485,9 @@ func decodeSiteCustomFieldsListParams(args [1]string, argsEscaped bool, r *http.
 type SiteCustomFieldsUnreadCountParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	CustomFieldId EntityId
+	CustomFieldID EntityID
 	// The candidate type.
 	Type CustomFieldType
 }
@@ -18498,14 +18498,14 @@ func unpackSiteCustomFieldsUnreadCountParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "customFieldId",
 			In:   "path",
 		}
-		params.CustomFieldId = packed[key].(EntityId)
+		params.CustomFieldID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -18538,7 +18538,7 @@ func decodeSiteCustomFieldsUnreadCountParams(args [2]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18550,18 +18550,18 @@ func decodeSiteCustomFieldsUnreadCountParams(args [2]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18598,7 +18598,7 @@ func decodeSiteCustomFieldsUnreadCountParams(args [2]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotCustomFieldIdVal string
+				var paramsDotCustomFieldIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18610,18 +18610,18 @@ func decodeSiteCustomFieldsUnreadCountParams(args [2]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotCustomFieldIdVal = c
+					paramsDotCustomFieldIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CustomFieldId = EntityId(paramsDotCustomFieldIdVal)
+				params.CustomFieldID = EntityID(paramsDotCustomFieldIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CustomFieldId.Validate(); err != nil {
+				if err := params.CustomFieldID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18690,9 +18690,9 @@ func decodeSiteCustomFieldsUnreadCountParams(args [2]string, argsEscaped bool, r
 type SiteCustomFieldsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	CustomFieldId EntityId
+	CustomFieldID EntityID
 }
 
 func unpackSiteCustomFieldsUpdateParams(packed middleware.Parameters) (params SiteCustomFieldsUpdateParams) {
@@ -18701,14 +18701,14 @@ func unpackSiteCustomFieldsUpdateParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "customFieldId",
 			In:   "path",
 		}
-		params.CustomFieldId = packed[key].(EntityId)
+		params.CustomFieldID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18733,7 +18733,7 @@ func decodeSiteCustomFieldsUpdateParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18745,18 +18745,18 @@ func decodeSiteCustomFieldsUpdateParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18793,7 +18793,7 @@ func decodeSiteCustomFieldsUpdateParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotCustomFieldIdVal string
+				var paramsDotCustomFieldIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18805,18 +18805,18 @@ func decodeSiteCustomFieldsUpdateParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotCustomFieldIdVal = c
+					paramsDotCustomFieldIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.CustomFieldId = EntityId(paramsDotCustomFieldIdVal)
+				params.CustomFieldID = EntityID(paramsDotCustomFieldIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.CustomFieldId.Validate(); err != nil {
+				if err := params.CustomFieldID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18839,7 +18839,7 @@ func decodeSiteCustomFieldsUpdateParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteDataSourcesListParams is parameters of SiteDataSources_list operation.
 type SiteDataSourcesListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteDataSourcesListParams(packed middleware.Parameters) (params SiteDataSourcesListParams) {
@@ -18848,7 +18848,7 @@ func unpackSiteDataSourcesListParams(packed middleware.Parameters) (params SiteD
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18873,7 +18873,7 @@ func decodeSiteDataSourcesListParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18885,18 +18885,18 @@ func decodeSiteDataSourcesListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18919,7 +18919,7 @@ func decodeSiteDataSourcesListParams(args [1]string, argsEscaped bool, r *http.R
 
 // SiteDomainJoinGetParams is parameters of SiteDomainJoin_get operation.
 type SiteDomainJoinGetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteDomainJoinGetParams(packed middleware.Parameters) (params SiteDomainJoinGetParams) {
@@ -18928,7 +18928,7 @@ func unpackSiteDomainJoinGetParams(packed middleware.Parameters) (params SiteDom
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -18953,7 +18953,7 @@ func decodeSiteDomainJoinGetParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -18965,18 +18965,18 @@ func decodeSiteDomainJoinGetParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -18999,7 +18999,7 @@ func decodeSiteDomainJoinGetParams(args [1]string, argsEscaped bool, r *http.Req
 
 // SiteDomainJoinSetParams is parameters of SiteDomainJoin_set operation.
 type SiteDomainJoinSetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteDomainJoinSetParams(packed middleware.Parameters) (params SiteDomainJoinSetParams) {
@@ -19008,7 +19008,7 @@ func unpackSiteDomainJoinSetParams(packed middleware.Parameters) (params SiteDom
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19033,7 +19033,7 @@ func decodeSiteDomainJoinSetParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19045,18 +19045,18 @@ func decodeSiteDomainJoinSetParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19081,7 +19081,7 @@ func decodeSiteDomainJoinSetParams(args [1]string, argsEscaped bool, r *http.Req
 type SiteEmailBroadcastsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteEmailBroadcastsCreateParams(packed middleware.Parameters) (params SiteEmailBroadcastsCreateParams) {
@@ -19090,7 +19090,7 @@ func unpackSiteEmailBroadcastsCreateParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19115,7 +19115,7 @@ func decodeSiteEmailBroadcastsCreateParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19127,18 +19127,18 @@ func decodeSiteEmailBroadcastsCreateParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19163,9 +19163,9 @@ func decodeSiteEmailBroadcastsCreateParams(args [1]string, argsEscaped bool, r *
 type SiteEmailBroadcastsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteEmailBroadcastsGetParams(packed middleware.Parameters) (params SiteEmailBroadcastsGetParams) {
@@ -19174,14 +19174,14 @@ func unpackSiteEmailBroadcastsGetParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19206,7 +19206,7 @@ func decodeSiteEmailBroadcastsGetParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19218,18 +19218,18 @@ func decodeSiteEmailBroadcastsGetParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19266,7 +19266,7 @@ func decodeSiteEmailBroadcastsGetParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19278,18 +19278,18 @@ func decodeSiteEmailBroadcastsGetParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19314,9 +19314,9 @@ func decodeSiteEmailBroadcastsGetParams(args [2]string, argsEscaped bool, r *htt
 type SiteEmailBroadcastsTestSendParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteEmailBroadcastsTestSendParams(packed middleware.Parameters) (params SiteEmailBroadcastsTestSendParams) {
@@ -19325,14 +19325,14 @@ func unpackSiteEmailBroadcastsTestSendParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19357,7 +19357,7 @@ func decodeSiteEmailBroadcastsTestSendParams(args [2]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19369,18 +19369,18 @@ func decodeSiteEmailBroadcastsTestSendParams(args [2]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19417,7 +19417,7 @@ func decodeSiteEmailBroadcastsTestSendParams(args [2]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19429,18 +19429,18 @@ func decodeSiteEmailBroadcastsTestSendParams(args [2]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19465,9 +19465,9 @@ func decodeSiteEmailBroadcastsTestSendParams(args [2]string, argsEscaped bool, r
 type SiteEmailBroadcastsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteEmailBroadcastsUpdateParams(packed middleware.Parameters) (params SiteEmailBroadcastsUpdateParams) {
@@ -19476,14 +19476,14 @@ func unpackSiteEmailBroadcastsUpdateParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19508,7 +19508,7 @@ func decodeSiteEmailBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19520,18 +19520,18 @@ func decodeSiteEmailBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19568,7 +19568,7 @@ func decodeSiteEmailBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19580,18 +19580,18 @@ func decodeSiteEmailBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19614,7 +19614,7 @@ func decodeSiteEmailBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *
 
 // SiteEmailPreviewRenderParams is parameters of SiteEmailPreview_render operation.
 type SiteEmailPreviewRenderParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteEmailPreviewRenderParams(packed middleware.Parameters) (params SiteEmailPreviewRenderParams) {
@@ -19623,7 +19623,7 @@ func unpackSiteEmailPreviewRenderParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19648,7 +19648,7 @@ func decodeSiteEmailPreviewRenderParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19660,18 +19660,18 @@ func decodeSiteEmailPreviewRenderParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19694,8 +19694,8 @@ func decodeSiteEmailPreviewRenderParams(args [1]string, argsEscaped bool, r *htt
 
 // SiteEngagementTrackingGrantsCreateParams is parameters of SiteEngagementTrackingGrants_create operation.
 type SiteEngagementTrackingGrantsCreateParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 }
 
 func unpackSiteEngagementTrackingGrantsCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingGrantsCreateParams) {
@@ -19704,14 +19704,14 @@ func unpackSiteEngagementTrackingGrantsCreateParams(packed middleware.Parameters
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19736,7 +19736,7 @@ func decodeSiteEngagementTrackingGrantsCreateParams(args [2]string, argsEscaped 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19748,18 +19748,18 @@ func decodeSiteEngagementTrackingGrantsCreateParams(args [2]string, argsEscaped 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19796,7 +19796,7 @@ func decodeSiteEngagementTrackingGrantsCreateParams(args [2]string, argsEscaped 
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19808,18 +19808,18 @@ func decodeSiteEngagementTrackingGrantsCreateParams(args [2]string, argsEscaped 
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19842,8 +19842,8 @@ func decodeSiteEngagementTrackingGrantsCreateParams(args [2]string, argsEscaped 
 
 // SiteEngagementTrackingRefusalsCreateParams is parameters of SiteEngagementTrackingRefusals_create operation.
 type SiteEngagementTrackingRefusalsCreateParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 }
 
 func unpackSiteEngagementTrackingRefusalsCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingRefusalsCreateParams) {
@@ -19852,14 +19852,14 @@ func unpackSiteEngagementTrackingRefusalsCreateParams(packed middleware.Paramete
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -19884,7 +19884,7 @@ func decodeSiteEngagementTrackingRefusalsCreateParams(args [2]string, argsEscape
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19896,18 +19896,18 @@ func decodeSiteEngagementTrackingRefusalsCreateParams(args [2]string, argsEscape
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19944,7 +19944,7 @@ func decodeSiteEngagementTrackingRefusalsCreateParams(args [2]string, argsEscape
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -19956,18 +19956,18 @@ func decodeSiteEngagementTrackingRefusalsCreateParams(args [2]string, argsEscape
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -19990,8 +19990,8 @@ func decodeSiteEngagementTrackingRefusalsCreateParams(args [2]string, argsEscape
 
 // SiteEnrollmentsGetParams is parameters of SiteEnrollments_get operation.
 type SiteEnrollmentsGetParams struct {
-	WorkspaceId  EntityId
-	EnrollmentId EntityId
+	WorkspaceID  EntityID
+	EnrollmentID EntityID
 }
 
 func unpackSiteEnrollmentsGetParams(packed middleware.Parameters) (params SiteEnrollmentsGetParams) {
@@ -20000,14 +20000,14 @@ func unpackSiteEnrollmentsGetParams(packed middleware.Parameters) (params SiteEn
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "enrollmentId",
 			In:   "path",
 		}
-		params.EnrollmentId = packed[key].(EntityId)
+		params.EnrollmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -20032,7 +20032,7 @@ func decodeSiteEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20044,18 +20044,18 @@ func decodeSiteEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -20092,7 +20092,7 @@ func decodeSiteEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotEnrollmentIdVal string
+				var paramsDotEnrollmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20104,18 +20104,18 @@ func decodeSiteEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotEnrollmentIdVal = c
+					paramsDotEnrollmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.EnrollmentId = EntityId(paramsDotEnrollmentIdVal)
+				params.EnrollmentID = EntityID(paramsDotEnrollmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.EnrollmentId.Validate(); err != nil {
+				if err := params.EnrollmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -20138,8 +20138,8 @@ func decodeSiteEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Re
 
 // SiteEnrollmentsListParams is parameters of SiteEnrollments_list operation.
 type SiteEnrollmentsListParams struct {
-	WorkspaceId  EntityId
-	AutomationId EntityId
+	WorkspaceID  EntityID
+	AutomationID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -20158,14 +20158,14 @@ func unpackSiteEnrollmentsListParams(packed middleware.Parameters) (params SiteE
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -20236,7 +20236,7 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20248,18 +20248,18 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -20296,7 +20296,7 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20308,18 +20308,18 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -20622,7 +20622,7 @@ func decodeSiteEnrollmentsListParams(args [2]string, argsEscaped bool, r *http.R
 
 // SiteEventSourcesAddInputParams is parameters of SiteEventSources_addInput operation.
 type SiteEventSourcesAddInputParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	Platform    string
 }
 
@@ -20632,7 +20632,7 @@ func unpackSiteEventSourcesAddInputParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -20664,7 +20664,7 @@ func decodeSiteEventSourcesAddInputParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20676,18 +20676,18 @@ func decodeSiteEventSourcesAddInputParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -20757,9 +20757,9 @@ func decodeSiteEventSourcesAddInputParams(args [2]string, argsEscaped bool, r *h
 type SiteEventSourcesArchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesArchiveParams(packed middleware.Parameters) (params SiteEventSourcesArchiveParams) {
@@ -20768,14 +20768,14 @@ func unpackSiteEventSourcesArchiveParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -20800,7 +20800,7 @@ func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20812,18 +20812,18 @@ func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -20860,7 +20860,7 @@ func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20872,18 +20872,18 @@ func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -20908,9 +20908,9 @@ func decodeSiteEventSourcesArchiveParams(args [2]string, argsEscaped bool, r *ht
 type SiteEventSourcesDisableParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesDisableParams(packed middleware.Parameters) (params SiteEventSourcesDisableParams) {
@@ -20919,14 +20919,14 @@ func unpackSiteEventSourcesDisableParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -20951,7 +20951,7 @@ func decodeSiteEventSourcesDisableParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -20963,18 +20963,18 @@ func decodeSiteEventSourcesDisableParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21011,7 +21011,7 @@ func decodeSiteEventSourcesDisableParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21023,18 +21023,18 @@ func decodeSiteEventSourcesDisableParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21059,9 +21059,9 @@ func decodeSiteEventSourcesDisableParams(args [2]string, argsEscaped bool, r *ht
 type SiteEventSourcesEnableParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesEnableParams(packed middleware.Parameters) (params SiteEventSourcesEnableParams) {
@@ -21070,14 +21070,14 @@ func unpackSiteEventSourcesEnableParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -21102,7 +21102,7 @@ func decodeSiteEventSourcesEnableParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21114,18 +21114,18 @@ func decodeSiteEventSourcesEnableParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21162,7 +21162,7 @@ func decodeSiteEventSourcesEnableParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21174,18 +21174,18 @@ func decodeSiteEventSourcesEnableParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21210,9 +21210,9 @@ func decodeSiteEventSourcesEnableParams(args [2]string, argsEscaped bool, r *htt
 type SiteEventSourcesIssueKeyParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesIssueKeyParams(packed middleware.Parameters) (params SiteEventSourcesIssueKeyParams) {
@@ -21221,14 +21221,14 @@ func unpackSiteEventSourcesIssueKeyParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -21253,7 +21253,7 @@ func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21265,18 +21265,18 @@ func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21313,7 +21313,7 @@ func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21325,18 +21325,18 @@ func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21359,7 +21359,7 @@ func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *h
 
 // SiteEventSourcesListParams is parameters of SiteEventSources_list operation.
 type SiteEventSourcesListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteEventSourcesListParams(packed middleware.Parameters) (params SiteEventSourcesListParams) {
@@ -21368,7 +21368,7 @@ func unpackSiteEventSourcesListParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -21393,7 +21393,7 @@ func decodeSiteEventSourcesListParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21405,18 +21405,18 @@ func decodeSiteEventSourcesListParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21441,9 +21441,9 @@ func decodeSiteEventSourcesListParams(args [1]string, argsEscaped bool, r *http.
 type SiteEventSourcesListKeysParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesListKeysParams(packed middleware.Parameters) (params SiteEventSourcesListKeysParams) {
@@ -21452,14 +21452,14 @@ func unpackSiteEventSourcesListKeysParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -21484,7 +21484,7 @@ func decodeSiteEventSourcesListKeysParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21496,18 +21496,18 @@ func decodeSiteEventSourcesListKeysParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21544,7 +21544,7 @@ func decodeSiteEventSourcesListKeysParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21556,18 +21556,18 @@ func decodeSiteEventSourcesListKeysParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21592,11 +21592,11 @@ func decodeSiteEventSourcesListKeysParams(args [2]string, argsEscaped bool, r *h
 type SiteEventSourcesRetireKeyParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 	// Unique identifier.
-	KeyId EntityId
+	KeyID EntityID
 }
 
 func unpackSiteEventSourcesRetireKeyParams(packed middleware.Parameters) (params SiteEventSourcesRetireKeyParams) {
@@ -21605,21 +21605,21 @@ func unpackSiteEventSourcesRetireKeyParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "keyId",
 			In:   "path",
 		}
-		params.KeyId = packed[key].(EntityId)
+		params.KeyID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -21644,7 +21644,7 @@ func decodeSiteEventSourcesRetireKeyParams(args [3]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21656,18 +21656,18 @@ func decodeSiteEventSourcesRetireKeyParams(args [3]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21704,7 +21704,7 @@ func decodeSiteEventSourcesRetireKeyParams(args [3]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21716,18 +21716,18 @@ func decodeSiteEventSourcesRetireKeyParams(args [3]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21764,7 +21764,7 @@ func decodeSiteEventSourcesRetireKeyParams(args [3]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotKeyIdVal string
+				var paramsDotKeyIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21776,18 +21776,18 @@ func decodeSiteEventSourcesRetireKeyParams(args [3]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotKeyIdVal = c
+					paramsDotKeyIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.KeyId = EntityId(paramsDotKeyIdVal)
+				params.KeyID = EntityID(paramsDotKeyIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.KeyId.Validate(); err != nil {
+				if err := params.KeyID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21812,9 +21812,9 @@ func decodeSiteEventSourcesRetireKeyParams(args [3]string, argsEscaped bool, r *
 type SiteEventSourcesRevokeKeysParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesRevokeKeysParams(packed middleware.Parameters) (params SiteEventSourcesRevokeKeysParams) {
@@ -21823,14 +21823,14 @@ func unpackSiteEventSourcesRevokeKeysParams(packed middleware.Parameters) (param
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -21855,7 +21855,7 @@ func decodeSiteEventSourcesRevokeKeysParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21867,18 +21867,18 @@ func decodeSiteEventSourcesRevokeKeysParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21915,7 +21915,7 @@ func decodeSiteEventSourcesRevokeKeysParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -21927,18 +21927,18 @@ func decodeSiteEventSourcesRevokeKeysParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -21963,9 +21963,9 @@ func decodeSiteEventSourcesRevokeKeysParams(args [2]string, argsEscaped bool, r 
 type SiteEventSourcesRotateKeyParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesRotateKeyParams(packed middleware.Parameters) (params SiteEventSourcesRotateKeyParams) {
@@ -21974,14 +21974,14 @@ func unpackSiteEventSourcesRotateKeyParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -22006,7 +22006,7 @@ func decodeSiteEventSourcesRotateKeyParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -22018,18 +22018,18 @@ func decodeSiteEventSourcesRotateKeyParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -22066,7 +22066,7 @@ func decodeSiteEventSourcesRotateKeyParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -22078,18 +22078,18 @@ func decodeSiteEventSourcesRotateKeyParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -22114,9 +22114,9 @@ func decodeSiteEventSourcesRotateKeyParams(args [2]string, argsEscaped bool, r *
 type SiteEventSourcesUnarchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesUnarchiveParams(packed middleware.Parameters) (params SiteEventSourcesUnarchiveParams) {
@@ -22125,14 +22125,14 @@ func unpackSiteEventSourcesUnarchiveParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -22157,7 +22157,7 @@ func decodeSiteEventSourcesUnarchiveParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -22169,18 +22169,18 @@ func decodeSiteEventSourcesUnarchiveParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -22217,7 +22217,7 @@ func decodeSiteEventSourcesUnarchiveParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -22229,18 +22229,18 @@ func decodeSiteEventSourcesUnarchiveParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -22265,9 +22265,9 @@ func decodeSiteEventSourcesUnarchiveParams(args [2]string, argsEscaped bool, r *
 type SiteEventSourcesUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Stable identifier of the input.
-	InputId EntityId
+	InputID EntityID
 }
 
 func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params SiteEventSourcesUpdateParams) {
@@ -22276,14 +22276,14 @@ func unpackSiteEventSourcesUpdateParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "inputId",
 			In:   "path",
 		}
-		params.InputId = packed[key].(EntityId)
+		params.InputID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -22308,7 +22308,7 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -22320,18 +22320,18 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -22368,7 +22368,7 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotInputIdVal string
+				var paramsDotInputIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -22380,18 +22380,18 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotInputIdVal = c
+					paramsDotInputIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId = EntityId(paramsDotInputIdVal)
+				params.InputID = EntityID(paramsDotInputIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InputId.Validate(); err != nil {
+				if err := params.InputID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -22416,7 +22416,7 @@ func decodeSiteEventSourcesUpdateParams(args [2]string, argsEscaped bool, r *htt
 type SiteEventsActionsParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteEventsActionsParams(packed middleware.Parameters) (params SiteEventsActionsParams) {
@@ -22425,7 +22425,7 @@ func unpackSiteEventsActionsParams(packed middleware.Parameters) (params SiteEve
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -22450,7 +22450,7 @@ func decodeSiteEventsActionsParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -22462,18 +22462,18 @@ func decodeSiteEventsActionsParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -22498,7 +22498,7 @@ func decodeSiteEventsActionsParams(args [1]string, argsEscaped bool, r *http.Req
 type SiteEventsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -22506,13 +22506,13 @@ type SiteEventsListParams struct {
 	// Filter by event action.
 	Action OptString `json:",omitempty,omitzero"`
 	// Filter by the Contact the event resolved to (the stable identity link).
-	ContactId OptEntityId `json:",omitempty,omitzero"`
+	ContactID OptEntityID `json:",omitempty,omitzero"`
 	// Filter by the email associated with the event.
 	Email OptString `json:",omitempty,omitzero"`
 	// Filter by the Broadcast whose message the event is about.
-	BroadcastId OptEntityId `json:",omitempty,omitzero"`
+	BroadcastID OptEntityID `json:",omitempty,omitzero"`
 	// Filter by the Automation the event is about (an Enrollment's, or the one whose message it is about).
-	AutomationId OptEntityId `json:",omitempty,omitzero"`
+	AutomationID OptEntityID `json:",omitempty,omitzero"`
 	// List the opens and clicks made by software (machine engagement) too; omitted, they are left out.
 	IncludeMachine OptBool `json:",omitempty,omitzero"`
 }
@@ -22523,7 +22523,7 @@ func unpackSiteEventsListParams(packed middleware.Parameters) (params SiteEvents
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -22558,7 +22558,7 @@ func unpackSiteEventsListParams(packed middleware.Parameters) (params SiteEvents
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ContactId = v.(OptEntityId)
+			params.ContactID = v.(OptEntityID)
 		}
 	}
 	{
@@ -22576,7 +22576,7 @@ func unpackSiteEventsListParams(packed middleware.Parameters) (params SiteEvents
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.BroadcastId = v.(OptEntityId)
+			params.BroadcastID = v.(OptEntityID)
 		}
 	}
 	{
@@ -22585,7 +22585,7 @@ func unpackSiteEventsListParams(packed middleware.Parameters) (params SiteEvents
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.AutomationId = v.(OptEntityId)
+			params.AutomationID = v.(OptEntityID)
 		}
 	}
 	{
@@ -22621,7 +22621,7 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -22633,18 +22633,18 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -22855,9 +22855,9 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotContactIdVal EntityId
+				var paramsDotContactIDVal EntityID
 				if err := func() error {
-					var paramsDotContactIdValVal string
+					var paramsDotContactIDValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -22869,23 +22869,23 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 							return err
 						}
 
-						paramsDotContactIdValVal = c
+						paramsDotContactIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotContactIdVal = EntityId(paramsDotContactIdValVal)
+					paramsDotContactIDVal = EntityID(paramsDotContactIDValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId.SetTo(paramsDotContactIdVal)
+				params.ContactID.SetTo(paramsDotContactIDVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.ContactId.Get(); ok {
+				if value, ok := params.ContactID.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -22959,9 +22959,9 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotBroadcastIdVal EntityId
+				var paramsDotBroadcastIDVal EntityID
 				if err := func() error {
-					var paramsDotBroadcastIdValVal string
+					var paramsDotBroadcastIDValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -22973,23 +22973,23 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 							return err
 						}
 
-						paramsDotBroadcastIdValVal = c
+						paramsDotBroadcastIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotBroadcastIdVal = EntityId(paramsDotBroadcastIdValVal)
+					paramsDotBroadcastIDVal = EntityID(paramsDotBroadcastIDValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId.SetTo(paramsDotBroadcastIdVal)
+				params.BroadcastID.SetTo(paramsDotBroadcastIDVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.BroadcastId.Get(); ok {
+				if value, ok := params.BroadcastID.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -23022,9 +23022,9 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotAutomationIdVal EntityId
+				var paramsDotAutomationIDVal EntityID
 				if err := func() error {
-					var paramsDotAutomationIdValVal string
+					var paramsDotAutomationIDValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -23036,23 +23036,23 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 							return err
 						}
 
-						paramsDotAutomationIdValVal = c
+						paramsDotAutomationIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotAutomationIdVal = EntityId(paramsDotAutomationIdValVal)
+					paramsDotAutomationIDVal = EntityID(paramsDotAutomationIDValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId.SetTo(paramsDotAutomationIdVal)
+				params.AutomationID.SetTo(paramsDotAutomationIDVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.AutomationId.Get(); ok {
+				if value, ok := params.AutomationID.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -23123,7 +23123,7 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 type SiteEventsPropertyKeysParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// The event action whose recent events are read.
 	Action string
 }
@@ -23134,7 +23134,7 @@ func unpackSiteEventsPropertyKeysParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -23167,7 +23167,7 @@ func decodeSiteEventsPropertyKeysParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23179,18 +23179,18 @@ func decodeSiteEventsPropertyKeysParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -23249,7 +23249,7 @@ func decodeSiteEventsPropertyKeysParams(args [1]string, argsEscaped bool, r *htt
 
 // SiteIdentitiesUnlinkParams is parameters of SiteIdentities_unlink operation.
 type SiteIdentitiesUnlinkParams struct {
-	IdentityId EntityId
+	IdentityID EntityID
 }
 
 func unpackSiteIdentitiesUnlinkParams(packed middleware.Parameters) (params SiteIdentitiesUnlinkParams) {
@@ -23258,7 +23258,7 @@ func unpackSiteIdentitiesUnlinkParams(packed middleware.Parameters) (params Site
 			Name: "identityId",
 			In:   "path",
 		}
-		params.IdentityId = packed[key].(EntityId)
+		params.IdentityID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -23283,7 +23283,7 @@ func decodeSiteIdentitiesUnlinkParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotIdentityIdVal string
+				var paramsDotIdentityIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23295,18 +23295,18 @@ func decodeSiteIdentitiesUnlinkParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotIdentityIdVal = c
+					paramsDotIdentityIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IdentityId = EntityId(paramsDotIdentityIdVal)
+				params.IdentityID = EntityID(paramsDotIdentityIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IdentityId.Validate(); err != nil {
+				if err := params.IdentityID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -23329,7 +23329,7 @@ func decodeSiteIdentitiesUnlinkParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteIdentitySecretGetParams is parameters of SiteIdentitySecret_get operation.
 type SiteIdentitySecretGetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteIdentitySecretGetParams(packed middleware.Parameters) (params SiteIdentitySecretGetParams) {
@@ -23338,7 +23338,7 @@ func unpackSiteIdentitySecretGetParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -23363,7 +23363,7 @@ func decodeSiteIdentitySecretGetParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23375,18 +23375,18 @@ func decodeSiteIdentitySecretGetParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -23409,7 +23409,7 @@ func decodeSiteIdentitySecretGetParams(args [1]string, argsEscaped bool, r *http
 
 // SiteIdentitySecretRegenerateParams is parameters of SiteIdentitySecret_regenerate operation.
 type SiteIdentitySecretRegenerateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteIdentitySecretRegenerateParams(packed middleware.Parameters) (params SiteIdentitySecretRegenerateParams) {
@@ -23418,7 +23418,7 @@ func unpackSiteIdentitySecretRegenerateParams(packed middleware.Parameters) (par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -23443,7 +23443,7 @@ func decodeSiteIdentitySecretRegenerateParams(args [1]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23455,18 +23455,18 @@ func decodeSiteIdentitySecretRegenerateParams(args [1]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -23489,7 +23489,7 @@ func decodeSiteIdentitySecretRegenerateParams(args [1]string, argsEscaped bool, 
 
 // SiteImagesListParams is parameters of SiteImages_list operation.
 type SiteImagesListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -23502,7 +23502,7 @@ func unpackSiteImagesListParams(packed middleware.Parameters) (params SiteImages
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -23546,7 +23546,7 @@ func decodeSiteImagesListParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23558,18 +23558,18 @@ func decodeSiteImagesListParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -23734,7 +23734,7 @@ func decodeSiteImagesListParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // SiteImagesUploadParams is parameters of SiteImages_upload operation.
 type SiteImagesUploadParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteImagesUploadParams(packed middleware.Parameters) (params SiteImagesUploadParams) {
@@ -23743,7 +23743,7 @@ func unpackSiteImagesUploadParams(packed middleware.Parameters) (params SiteImag
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -23768,7 +23768,7 @@ func decodeSiteImagesUploadParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23780,18 +23780,18 @@ func decodeSiteImagesUploadParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -23816,7 +23816,7 @@ func decodeSiteImagesUploadParams(args [1]string, argsEscaped bool, r *http.Requ
 type SiteIntegrationsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteIntegrationsCreateParams(packed middleware.Parameters) (params SiteIntegrationsCreateParams) {
@@ -23825,7 +23825,7 @@ func unpackSiteIntegrationsCreateParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -23850,7 +23850,7 @@ func decodeSiteIntegrationsCreateParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23862,18 +23862,18 @@ func decodeSiteIntegrationsCreateParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -23898,9 +23898,9 @@ func decodeSiteIntegrationsCreateParams(args [1]string, argsEscaped bool, r *htt
 type SiteIntegrationsDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackSiteIntegrationsDeleteParams(packed middleware.Parameters) (params SiteIntegrationsDeleteParams) {
@@ -23909,14 +23909,14 @@ func unpackSiteIntegrationsDeleteParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -23941,7 +23941,7 @@ func decodeSiteIntegrationsDeleteParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -23953,18 +23953,18 @@ func decodeSiteIntegrationsDeleteParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24001,7 +24001,7 @@ func decodeSiteIntegrationsDeleteParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24013,18 +24013,18 @@ func decodeSiteIntegrationsDeleteParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24049,9 +24049,9 @@ func decodeSiteIntegrationsDeleteParams(args [2]string, argsEscaped bool, r *htt
 type SiteIntegrationsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackSiteIntegrationsGetParams(packed middleware.Parameters) (params SiteIntegrationsGetParams) {
@@ -24060,14 +24060,14 @@ func unpackSiteIntegrationsGetParams(packed middleware.Parameters) (params SiteI
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -24092,7 +24092,7 @@ func decodeSiteIntegrationsGetParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24104,18 +24104,18 @@ func decodeSiteIntegrationsGetParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24152,7 +24152,7 @@ func decodeSiteIntegrationsGetParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24164,18 +24164,18 @@ func decodeSiteIntegrationsGetParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24200,7 +24200,7 @@ func decodeSiteIntegrationsGetParams(args [2]string, argsEscaped bool, r *http.R
 type SiteIntegrationsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteIntegrationsListParams(packed middleware.Parameters) (params SiteIntegrationsListParams) {
@@ -24209,7 +24209,7 @@ func unpackSiteIntegrationsListParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -24234,7 +24234,7 @@ func decodeSiteIntegrationsListParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24246,18 +24246,18 @@ func decodeSiteIntegrationsListParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24282,9 +24282,9 @@ func decodeSiteIntegrationsListParams(args [1]string, argsEscaped bool, r *http.
 type SiteIntegrationsRegenerateKeyParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackSiteIntegrationsRegenerateKeyParams(packed middleware.Parameters) (params SiteIntegrationsRegenerateKeyParams) {
@@ -24293,14 +24293,14 @@ func unpackSiteIntegrationsRegenerateKeyParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -24325,7 +24325,7 @@ func decodeSiteIntegrationsRegenerateKeyParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24337,18 +24337,18 @@ func decodeSiteIntegrationsRegenerateKeyParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24385,7 +24385,7 @@ func decodeSiteIntegrationsRegenerateKeyParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24397,18 +24397,18 @@ func decodeSiteIntegrationsRegenerateKeyParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24433,9 +24433,9 @@ func decodeSiteIntegrationsRegenerateKeyParams(args [2]string, argsEscaped bool,
 type SiteIntegrationsSaveCredentialsParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackSiteIntegrationsSaveCredentialsParams(packed middleware.Parameters) (params SiteIntegrationsSaveCredentialsParams) {
@@ -24444,14 +24444,14 @@ func unpackSiteIntegrationsSaveCredentialsParams(packed middleware.Parameters) (
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -24476,7 +24476,7 @@ func decodeSiteIntegrationsSaveCredentialsParams(args [2]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24488,18 +24488,18 @@ func decodeSiteIntegrationsSaveCredentialsParams(args [2]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24536,7 +24536,7 @@ func decodeSiteIntegrationsSaveCredentialsParams(args [2]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24548,18 +24548,18 @@ func decodeSiteIntegrationsSaveCredentialsParams(args [2]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24584,9 +24584,9 @@ func decodeSiteIntegrationsSaveCredentialsParams(args [2]string, argsEscaped boo
 type SiteIntegrationsTestSendParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackSiteIntegrationsTestSendParams(packed middleware.Parameters) (params SiteIntegrationsTestSendParams) {
@@ -24595,14 +24595,14 @@ func unpackSiteIntegrationsTestSendParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -24627,7 +24627,7 @@ func decodeSiteIntegrationsTestSendParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24639,18 +24639,18 @@ func decodeSiteIntegrationsTestSendParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24687,7 +24687,7 @@ func decodeSiteIntegrationsTestSendParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24699,18 +24699,18 @@ func decodeSiteIntegrationsTestSendParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24735,9 +24735,9 @@ func decodeSiteIntegrationsTestSendParams(args [2]string, argsEscaped bool, r *h
 type SiteIntegrationsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	IntegrationId EntityId
+	IntegrationID EntityID
 }
 
 func unpackSiteIntegrationsUpdateParams(packed middleware.Parameters) (params SiteIntegrationsUpdateParams) {
@@ -24746,14 +24746,14 @@ func unpackSiteIntegrationsUpdateParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "integrationId",
 			In:   "path",
 		}
-		params.IntegrationId = packed[key].(EntityId)
+		params.IntegrationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -24778,7 +24778,7 @@ func decodeSiteIntegrationsUpdateParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24790,18 +24790,18 @@ func decodeSiteIntegrationsUpdateParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24838,7 +24838,7 @@ func decodeSiteIntegrationsUpdateParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotIntegrationIdVal string
+				var paramsDotIntegrationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24850,18 +24850,18 @@ func decodeSiteIntegrationsUpdateParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotIntegrationIdVal = c
+					paramsDotIntegrationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.IntegrationId = EntityId(paramsDotIntegrationIdVal)
+				params.IntegrationID = EntityID(paramsDotIntegrationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.IntegrationId.Validate(); err != nil {
+				if err := params.IntegrationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24886,7 +24886,7 @@ func decodeSiteIntegrationsUpdateParams(args [2]string, argsEscaped bool, r *htt
 type SiteInvitationsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteInvitationsCreateParams(packed middleware.Parameters) (params SiteInvitationsCreateParams) {
@@ -24895,7 +24895,7 @@ func unpackSiteInvitationsCreateParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -24920,7 +24920,7 @@ func decodeSiteInvitationsCreateParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -24932,18 +24932,18 @@ func decodeSiteInvitationsCreateParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -24968,9 +24968,9 @@ func decodeSiteInvitationsCreateParams(args [1]string, argsEscaped bool, r *http
 type SiteInvitationsDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	InvitationId EntityId
+	InvitationID EntityID
 }
 
 func unpackSiteInvitationsDeleteParams(packed middleware.Parameters) (params SiteInvitationsDeleteParams) {
@@ -24979,14 +24979,14 @@ func unpackSiteInvitationsDeleteParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "invitationId",
 			In:   "path",
 		}
-		params.InvitationId = packed[key].(EntityId)
+		params.InvitationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25011,7 +25011,7 @@ func decodeSiteInvitationsDeleteParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25023,18 +25023,18 @@ func decodeSiteInvitationsDeleteParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25071,7 +25071,7 @@ func decodeSiteInvitationsDeleteParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotInvitationIdVal string
+				var paramsDotInvitationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25083,18 +25083,18 @@ func decodeSiteInvitationsDeleteParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotInvitationIdVal = c
+					paramsDotInvitationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InvitationId = EntityId(paramsDotInvitationIdVal)
+				params.InvitationID = EntityID(paramsDotInvitationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InvitationId.Validate(); err != nil {
+				if err := params.InvitationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25119,7 +25119,7 @@ func decodeSiteInvitationsDeleteParams(args [2]string, argsEscaped bool, r *http
 type SiteInvitationsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteInvitationsListParams(packed middleware.Parameters) (params SiteInvitationsListParams) {
@@ -25128,7 +25128,7 @@ func unpackSiteInvitationsListParams(packed middleware.Parameters) (params SiteI
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25153,7 +25153,7 @@ func decodeSiteInvitationsListParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25165,18 +25165,18 @@ func decodeSiteInvitationsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25201,9 +25201,9 @@ func decodeSiteInvitationsListParams(args [1]string, argsEscaped bool, r *http.R
 type SiteInvitationsResendParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	InvitationId EntityId
+	InvitationID EntityID
 }
 
 func unpackSiteInvitationsResendParams(packed middleware.Parameters) (params SiteInvitationsResendParams) {
@@ -25212,14 +25212,14 @@ func unpackSiteInvitationsResendParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "invitationId",
 			In:   "path",
 		}
-		params.InvitationId = packed[key].(EntityId)
+		params.InvitationID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25244,7 +25244,7 @@ func decodeSiteInvitationsResendParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25256,18 +25256,18 @@ func decodeSiteInvitationsResendParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25304,7 +25304,7 @@ func decodeSiteInvitationsResendParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotInvitationIdVal string
+				var paramsDotInvitationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25316,18 +25316,18 @@ func decodeSiteInvitationsResendParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotInvitationIdVal = c
+					paramsDotInvitationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InvitationId = EntityId(paramsDotInvitationIdVal)
+				params.InvitationID = EntityID(paramsDotInvitationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.InvitationId.Validate(); err != nil {
+				if err := params.InvitationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25350,7 +25350,7 @@ func decodeSiteInvitationsResendParams(args [2]string, argsEscaped bool, r *http
 
 // SiteJoinDomainsAddParams is parameters of SiteJoinDomains_add operation.
 type SiteJoinDomainsAddParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteJoinDomainsAddParams(packed middleware.Parameters) (params SiteJoinDomainsAddParams) {
@@ -25359,7 +25359,7 @@ func unpackSiteJoinDomainsAddParams(packed middleware.Parameters) (params SiteJo
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25384,7 +25384,7 @@ func decodeSiteJoinDomainsAddParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25396,18 +25396,18 @@ func decodeSiteJoinDomainsAddParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25430,7 +25430,7 @@ func decodeSiteJoinDomainsAddParams(args [1]string, argsEscaped bool, r *http.Re
 
 // SiteJoinDomainsListParams is parameters of SiteJoinDomains_list operation.
 type SiteJoinDomainsListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteJoinDomainsListParams(packed middleware.Parameters) (params SiteJoinDomainsListParams) {
@@ -25439,7 +25439,7 @@ func unpackSiteJoinDomainsListParams(packed middleware.Parameters) (params SiteJ
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25464,7 +25464,7 @@ func decodeSiteJoinDomainsListParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25476,18 +25476,18 @@ func decodeSiteJoinDomainsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25510,8 +25510,8 @@ func decodeSiteJoinDomainsListParams(args [1]string, argsEscaped bool, r *http.R
 
 // SiteJoinDomainsRemoveParams is parameters of SiteJoinDomains_remove operation.
 type SiteJoinDomainsRemoveParams struct {
-	WorkspaceId  EntityId
-	JoinDomainId EntityId
+	WorkspaceID  EntityID
+	JoinDomainID EntityID
 }
 
 func unpackSiteJoinDomainsRemoveParams(packed middleware.Parameters) (params SiteJoinDomainsRemoveParams) {
@@ -25520,14 +25520,14 @@ func unpackSiteJoinDomainsRemoveParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "joinDomainId",
 			In:   "path",
 		}
-		params.JoinDomainId = packed[key].(EntityId)
+		params.JoinDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25552,7 +25552,7 @@ func decodeSiteJoinDomainsRemoveParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25564,18 +25564,18 @@ func decodeSiteJoinDomainsRemoveParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25612,7 +25612,7 @@ func decodeSiteJoinDomainsRemoveParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotJoinDomainIdVal string
+				var paramsDotJoinDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25624,18 +25624,18 @@ func decodeSiteJoinDomainsRemoveParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotJoinDomainIdVal = c
+					paramsDotJoinDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.JoinDomainId = EntityId(paramsDotJoinDomainIdVal)
+				params.JoinDomainID = EntityID(paramsDotJoinDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.JoinDomainId.Validate(); err != nil {
+				if err := params.JoinDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25658,8 +25658,8 @@ func decodeSiteJoinDomainsRemoveParams(args [2]string, argsEscaped bool, r *http
 
 // SiteJoinDomainsVerifyParams is parameters of SiteJoinDomains_verify operation.
 type SiteJoinDomainsVerifyParams struct {
-	WorkspaceId  EntityId
-	JoinDomainId EntityId
+	WorkspaceID  EntityID
+	JoinDomainID EntityID
 }
 
 func unpackSiteJoinDomainsVerifyParams(packed middleware.Parameters) (params SiteJoinDomainsVerifyParams) {
@@ -25668,14 +25668,14 @@ func unpackSiteJoinDomainsVerifyParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "joinDomainId",
 			In:   "path",
 		}
-		params.JoinDomainId = packed[key].(EntityId)
+		params.JoinDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25700,7 +25700,7 @@ func decodeSiteJoinDomainsVerifyParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25712,18 +25712,18 @@ func decodeSiteJoinDomainsVerifyParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25760,7 +25760,7 @@ func decodeSiteJoinDomainsVerifyParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotJoinDomainIdVal string
+				var paramsDotJoinDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25772,18 +25772,18 @@ func decodeSiteJoinDomainsVerifyParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotJoinDomainIdVal = c
+					paramsDotJoinDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.JoinDomainId = EntityId(paramsDotJoinDomainIdVal)
+				params.JoinDomainID = EntityID(paramsDotJoinDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.JoinDomainId.Validate(); err != nil {
+				if err := params.JoinDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25806,7 +25806,7 @@ func decodeSiteJoinDomainsVerifyParams(args [2]string, argsEscaped bool, r *http
 
 // SiteJoinLinkCreateParams is parameters of SiteJoinLink_create operation.
 type SiteJoinLinkCreateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteJoinLinkCreateParams(packed middleware.Parameters) (params SiteJoinLinkCreateParams) {
@@ -25815,7 +25815,7 @@ func unpackSiteJoinLinkCreateParams(packed middleware.Parameters) (params SiteJo
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25840,7 +25840,7 @@ func decodeSiteJoinLinkCreateParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25852,18 +25852,18 @@ func decodeSiteJoinLinkCreateParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25886,7 +25886,7 @@ func decodeSiteJoinLinkCreateParams(args [1]string, argsEscaped bool, r *http.Re
 
 // SiteJoinLinkGetParams is parameters of SiteJoinLink_get operation.
 type SiteJoinLinkGetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteJoinLinkGetParams(packed middleware.Parameters) (params SiteJoinLinkGetParams) {
@@ -25895,7 +25895,7 @@ func unpackSiteJoinLinkGetParams(packed middleware.Parameters) (params SiteJoinL
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -25920,7 +25920,7 @@ func decodeSiteJoinLinkGetParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -25932,18 +25932,18 @@ func decodeSiteJoinLinkGetParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -25966,7 +25966,7 @@ func decodeSiteJoinLinkGetParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // SiteJoinLinkRevokeParams is parameters of SiteJoinLink_revoke operation.
 type SiteJoinLinkRevokeParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteJoinLinkRevokeParams(packed middleware.Parameters) (params SiteJoinLinkRevokeParams) {
@@ -25975,7 +25975,7 @@ func unpackSiteJoinLinkRevokeParams(packed middleware.Parameters) (params SiteJo
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -26000,7 +26000,7 @@ func decodeSiteJoinLinkRevokeParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -26012,18 +26012,18 @@ func decodeSiteJoinLinkRevokeParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -26126,14 +26126,14 @@ func decodeSiteLegalDocumentsGetParams(args [1]string, argsEscaped bool, r *http
 
 // SiteLiveEventsListParams is parameters of SiteLiveEvents_list operation.
 type SiteLiveEventsListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize OptInt32  `json:",omitempty,omitzero"`
 	Source   OptString `json:",omitempty,omitzero"`
 	// The Event source input whose attempts are listed.
-	InputId    OptEntityId            `json:",omitempty,omitzero"`
+	InputID    OptEntityID            `json:",omitempty,omitzero"`
 	Call       OptSiteTrackingCall    `json:",omitempty,omitzero"`
 	Action     OptString              `json:",omitempty,omitzero"`
 	Outcome    OptSiteTrackingOutcome `json:",omitempty,omitzero"`
@@ -26146,7 +26146,7 @@ func unpackSiteLiveEventsListParams(packed middleware.Parameters) (params SiteLi
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -26181,7 +26181,7 @@ func unpackSiteLiveEventsListParams(packed middleware.Parameters) (params SiteLi
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.InputId = v.(OptEntityId)
+			params.InputID = v.(OptEntityID)
 		}
 	}
 	{
@@ -26244,7 +26244,7 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -26256,18 +26256,18 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -26478,9 +26478,9 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotInputIdVal EntityId
+				var paramsDotInputIDVal EntityID
 				if err := func() error {
-					var paramsDotInputIdValVal string
+					var paramsDotInputIDValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -26492,23 +26492,23 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 							return err
 						}
 
-						paramsDotInputIdValVal = c
+						paramsDotInputIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotInputIdVal = EntityId(paramsDotInputIdValVal)
+					paramsDotInputIDVal = EntityID(paramsDotInputIDValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.InputId.SetTo(paramsDotInputIdVal)
+				params.InputID.SetTo(paramsDotInputIDVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.InputId.Get(); ok {
+				if value, ok := params.InputID.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -26732,9 +26732,9 @@ func decodeSiteLiveEventsListParams(args [1]string, argsEscaped bool, r *http.Re
 type SiteMembershipsDeactivateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	MembershipId EntityId
+	MembershipID EntityID
 }
 
 func unpackSiteMembershipsDeactivateParams(packed middleware.Parameters) (params SiteMembershipsDeactivateParams) {
@@ -26743,14 +26743,14 @@ func unpackSiteMembershipsDeactivateParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "membershipId",
 			In:   "path",
 		}
-		params.MembershipId = packed[key].(EntityId)
+		params.MembershipID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -26775,7 +26775,7 @@ func decodeSiteMembershipsDeactivateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -26787,18 +26787,18 @@ func decodeSiteMembershipsDeactivateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -26835,7 +26835,7 @@ func decodeSiteMembershipsDeactivateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotMembershipIdVal string
+				var paramsDotMembershipIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -26847,18 +26847,18 @@ func decodeSiteMembershipsDeactivateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotMembershipIdVal = c
+					paramsDotMembershipIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MembershipId = EntityId(paramsDotMembershipIdVal)
+				params.MembershipID = EntityID(paramsDotMembershipIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MembershipId.Validate(); err != nil {
+				if err := params.MembershipID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -26883,9 +26883,9 @@ func decodeSiteMembershipsDeactivateParams(args [2]string, argsEscaped bool, r *
 type SiteMembershipsDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	MembershipId EntityId
+	MembershipID EntityID
 }
 
 func unpackSiteMembershipsDeleteParams(packed middleware.Parameters) (params SiteMembershipsDeleteParams) {
@@ -26894,14 +26894,14 @@ func unpackSiteMembershipsDeleteParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "membershipId",
 			In:   "path",
 		}
-		params.MembershipId = packed[key].(EntityId)
+		params.MembershipID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -26926,7 +26926,7 @@ func decodeSiteMembershipsDeleteParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -26938,18 +26938,18 @@ func decodeSiteMembershipsDeleteParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -26986,7 +26986,7 @@ func decodeSiteMembershipsDeleteParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotMembershipIdVal string
+				var paramsDotMembershipIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -26998,18 +26998,18 @@ func decodeSiteMembershipsDeleteParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotMembershipIdVal = c
+					paramsDotMembershipIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MembershipId = EntityId(paramsDotMembershipIdVal)
+				params.MembershipID = EntityID(paramsDotMembershipIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MembershipId.Validate(); err != nil {
+				if err := params.MembershipID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27034,7 +27034,7 @@ func decodeSiteMembershipsDeleteParams(args [2]string, argsEscaped bool, r *http
 type SiteMembershipsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteMembershipsListParams(packed middleware.Parameters) (params SiteMembershipsListParams) {
@@ -27043,7 +27043,7 @@ func unpackSiteMembershipsListParams(packed middleware.Parameters) (params SiteM
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -27068,7 +27068,7 @@ func decodeSiteMembershipsListParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27080,18 +27080,18 @@ func decodeSiteMembershipsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27116,9 +27116,9 @@ func decodeSiteMembershipsListParams(args [1]string, argsEscaped bool, r *http.R
 type SiteMembershipsReactivateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	MembershipId EntityId
+	MembershipID EntityID
 }
 
 func unpackSiteMembershipsReactivateParams(packed middleware.Parameters) (params SiteMembershipsReactivateParams) {
@@ -27127,14 +27127,14 @@ func unpackSiteMembershipsReactivateParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "membershipId",
 			In:   "path",
 		}
-		params.MembershipId = packed[key].(EntityId)
+		params.MembershipID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -27159,7 +27159,7 @@ func decodeSiteMembershipsReactivateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27171,18 +27171,18 @@ func decodeSiteMembershipsReactivateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27219,7 +27219,7 @@ func decodeSiteMembershipsReactivateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotMembershipIdVal string
+				var paramsDotMembershipIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27231,18 +27231,18 @@ func decodeSiteMembershipsReactivateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotMembershipIdVal = c
+					paramsDotMembershipIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MembershipId = EntityId(paramsDotMembershipIdVal)
+				params.MembershipID = EntityID(paramsDotMembershipIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MembershipId.Validate(); err != nil {
+				if err := params.MembershipID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27267,9 +27267,9 @@ func decodeSiteMembershipsReactivateParams(args [2]string, argsEscaped bool, r *
 type SiteMembershipsResetSecondFactorParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	MembershipId EntityId
+	MembershipID EntityID
 }
 
 func unpackSiteMembershipsResetSecondFactorParams(packed middleware.Parameters) (params SiteMembershipsResetSecondFactorParams) {
@@ -27278,14 +27278,14 @@ func unpackSiteMembershipsResetSecondFactorParams(packed middleware.Parameters) 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "membershipId",
 			In:   "path",
 		}
-		params.MembershipId = packed[key].(EntityId)
+		params.MembershipID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -27310,7 +27310,7 @@ func decodeSiteMembershipsResetSecondFactorParams(args [2]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27322,18 +27322,18 @@ func decodeSiteMembershipsResetSecondFactorParams(args [2]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27370,7 +27370,7 @@ func decodeSiteMembershipsResetSecondFactorParams(args [2]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotMembershipIdVal string
+				var paramsDotMembershipIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27382,18 +27382,18 @@ func decodeSiteMembershipsResetSecondFactorParams(args [2]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotMembershipIdVal = c
+					paramsDotMembershipIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MembershipId = EntityId(paramsDotMembershipIdVal)
+				params.MembershipID = EntityID(paramsDotMembershipIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MembershipId.Validate(); err != nil {
+				if err := params.MembershipID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27418,9 +27418,9 @@ func decodeSiteMembershipsResetSecondFactorParams(args [2]string, argsEscaped bo
 type SiteMembershipsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	MembershipId EntityId
+	MembershipID EntityID
 }
 
 func unpackSiteMembershipsUpdateParams(packed middleware.Parameters) (params SiteMembershipsUpdateParams) {
@@ -27429,14 +27429,14 @@ func unpackSiteMembershipsUpdateParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "membershipId",
 			In:   "path",
 		}
-		params.MembershipId = packed[key].(EntityId)
+		params.MembershipID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -27461,7 +27461,7 @@ func decodeSiteMembershipsUpdateParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27473,18 +27473,18 @@ func decodeSiteMembershipsUpdateParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27521,7 +27521,7 @@ func decodeSiteMembershipsUpdateParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotMembershipIdVal string
+				var paramsDotMembershipIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27533,18 +27533,18 @@ func decodeSiteMembershipsUpdateParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotMembershipIdVal = c
+					paramsDotMembershipIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.MembershipId = EntityId(paramsDotMembershipIdVal)
+				params.MembershipID = EntityID(paramsDotMembershipIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.MembershipId.Validate(); err != nil {
+				if err := params.MembershipID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27567,8 +27567,8 @@ func decodeSiteMembershipsUpdateParams(args [2]string, argsEscaped bool, r *http
 
 // SiteOAuthDescribeParams is parameters of SiteOAuth_describe operation.
 type SiteOAuthDescribeParams struct {
-	ClientId    string
-	RedirectUri string
+	ClientID    string
+	RedirectURI string
 	Scope       OptString `json:",omitempty,omitzero"`
 }
 
@@ -27578,14 +27578,14 @@ func unpackSiteOAuthDescribeParams(packed middleware.Parameters) (params SiteOAu
 			Name: "clientId",
 			In:   "query",
 		}
-		params.ClientId = packed[key].(string)
+		params.ClientID = packed[key].(string)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "redirectUri",
 			In:   "query",
 		}
-		params.RedirectUri = packed[key].(string)
+		params.RedirectURI = packed[key].(string)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -27621,7 +27621,7 @@ func decodeSiteOAuthDescribeParams(args [0]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				params.ClientId = c
+				params.ClientID = c
 				return nil
 			}); err != nil {
 				return err
@@ -27657,7 +27657,7 @@ func decodeSiteOAuthDescribeParams(args [0]string, argsEscaped bool, r *http.Req
 					return err
 				}
 
-				params.RedirectUri = c
+				params.RedirectURI = c
 				return nil
 			}); err != nil {
 				return err
@@ -27719,8 +27719,8 @@ func decodeSiteOAuthDescribeParams(args [0]string, argsEscaped bool, r *http.Req
 
 // SiteOnsiteFormReportsGetParams is parameters of SiteOnsiteFormReports_get operation.
 type SiteOnsiteFormReportsGetParams struct {
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormReportsGetParams(packed middleware.Parameters) (params SiteOnsiteFormReportsGetParams) {
@@ -27729,14 +27729,14 @@ func unpackSiteOnsiteFormReportsGetParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -27761,7 +27761,7 @@ func decodeSiteOnsiteFormReportsGetParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27773,18 +27773,18 @@ func decodeSiteOnsiteFormReportsGetParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27821,7 +27821,7 @@ func decodeSiteOnsiteFormReportsGetParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27833,18 +27833,18 @@ func decodeSiteOnsiteFormReportsGetParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27869,8 +27869,8 @@ func decodeSiteOnsiteFormReportsGetParams(args [2]string, argsEscaped bool, r *h
 type SiteOnsiteFormsArchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsArchiveParams(packed middleware.Parameters) (params SiteOnsiteFormsArchiveParams) {
@@ -27879,14 +27879,14 @@ func unpackSiteOnsiteFormsArchiveParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -27911,7 +27911,7 @@ func decodeSiteOnsiteFormsArchiveParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27923,18 +27923,18 @@ func decodeSiteOnsiteFormsArchiveParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -27971,7 +27971,7 @@ func decodeSiteOnsiteFormsArchiveParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -27983,18 +27983,18 @@ func decodeSiteOnsiteFormsArchiveParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28019,7 +28019,7 @@ func decodeSiteOnsiteFormsArchiveParams(args [2]string, argsEscaped bool, r *htt
 type SiteOnsiteFormsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteOnsiteFormsCreateParams(packed middleware.Parameters) (params SiteOnsiteFormsCreateParams) {
@@ -28028,7 +28028,7 @@ func unpackSiteOnsiteFormsCreateParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -28053,7 +28053,7 @@ func decodeSiteOnsiteFormsCreateParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28065,18 +28065,18 @@ func decodeSiteOnsiteFormsCreateParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28101,8 +28101,8 @@ func decodeSiteOnsiteFormsCreateParams(args [1]string, argsEscaped bool, r *http
 type SiteOnsiteFormsDeactivateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsDeactivateParams(packed middleware.Parameters) (params SiteOnsiteFormsDeactivateParams) {
@@ -28111,14 +28111,14 @@ func unpackSiteOnsiteFormsDeactivateParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -28143,7 +28143,7 @@ func decodeSiteOnsiteFormsDeactivateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28155,18 +28155,18 @@ func decodeSiteOnsiteFormsDeactivateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28203,7 +28203,7 @@ func decodeSiteOnsiteFormsDeactivateParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28215,18 +28215,18 @@ func decodeSiteOnsiteFormsDeactivateParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28251,8 +28251,8 @@ func decodeSiteOnsiteFormsDeactivateParams(args [2]string, argsEscaped bool, r *
 type SiteOnsiteFormsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsGetParams(packed middleware.Parameters) (params SiteOnsiteFormsGetParams) {
@@ -28261,14 +28261,14 @@ func unpackSiteOnsiteFormsGetParams(packed middleware.Parameters) (params SiteOn
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -28293,7 +28293,7 @@ func decodeSiteOnsiteFormsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28305,18 +28305,18 @@ func decodeSiteOnsiteFormsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28353,7 +28353,7 @@ func decodeSiteOnsiteFormsGetParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28365,18 +28365,18 @@ func decodeSiteOnsiteFormsGetParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28401,7 +28401,7 @@ func decodeSiteOnsiteFormsGetParams(args [2]string, argsEscaped bool, r *http.Re
 type SiteOnsiteFormsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -28418,7 +28418,7 @@ func unpackSiteOnsiteFormsListParams(packed middleware.Parameters) (params SiteO
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -28480,7 +28480,7 @@ func decodeSiteOnsiteFormsListParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28492,18 +28492,18 @@ func decodeSiteOnsiteFormsListParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28752,8 +28752,8 @@ func decodeSiteOnsiteFormsListParams(args [1]string, argsEscaped bool, r *http.R
 type SiteOnsiteFormsPreviewParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsPreviewParams(packed middleware.Parameters) (params SiteOnsiteFormsPreviewParams) {
@@ -28762,14 +28762,14 @@ func unpackSiteOnsiteFormsPreviewParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -28794,7 +28794,7 @@ func decodeSiteOnsiteFormsPreviewParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28806,18 +28806,18 @@ func decodeSiteOnsiteFormsPreviewParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28854,7 +28854,7 @@ func decodeSiteOnsiteFormsPreviewParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28866,18 +28866,18 @@ func decodeSiteOnsiteFormsPreviewParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -28902,8 +28902,8 @@ func decodeSiteOnsiteFormsPreviewParams(args [2]string, argsEscaped bool, r *htt
 type SiteOnsiteFormsPublishParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsPublishParams(packed middleware.Parameters) (params SiteOnsiteFormsPublishParams) {
@@ -28912,14 +28912,14 @@ func unpackSiteOnsiteFormsPublishParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -28944,7 +28944,7 @@ func decodeSiteOnsiteFormsPublishParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -28956,18 +28956,18 @@ func decodeSiteOnsiteFormsPublishParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29004,7 +29004,7 @@ func decodeSiteOnsiteFormsPublishParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29016,18 +29016,18 @@ func decodeSiteOnsiteFormsPublishParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29052,8 +29052,8 @@ func decodeSiteOnsiteFormsPublishParams(args [2]string, argsEscaped bool, r *htt
 type SiteOnsiteFormsRevertParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsRevertParams(packed middleware.Parameters) (params SiteOnsiteFormsRevertParams) {
@@ -29062,14 +29062,14 @@ func unpackSiteOnsiteFormsRevertParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -29094,7 +29094,7 @@ func decodeSiteOnsiteFormsRevertParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29106,18 +29106,18 @@ func decodeSiteOnsiteFormsRevertParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29154,7 +29154,7 @@ func decodeSiteOnsiteFormsRevertParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29166,18 +29166,18 @@ func decodeSiteOnsiteFormsRevertParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29202,8 +29202,8 @@ func decodeSiteOnsiteFormsRevertParams(args [2]string, argsEscaped bool, r *http
 type SiteOnsiteFormsReviewParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsReviewParams(packed middleware.Parameters) (params SiteOnsiteFormsReviewParams) {
@@ -29212,14 +29212,14 @@ func unpackSiteOnsiteFormsReviewParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -29244,7 +29244,7 @@ func decodeSiteOnsiteFormsReviewParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29256,18 +29256,18 @@ func decodeSiteOnsiteFormsReviewParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29304,7 +29304,7 @@ func decodeSiteOnsiteFormsReviewParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29316,18 +29316,18 @@ func decodeSiteOnsiteFormsReviewParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29352,8 +29352,8 @@ func decodeSiteOnsiteFormsReviewParams(args [2]string, argsEscaped bool, r *http
 type SiteOnsiteFormsUnarchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsUnarchiveParams(packed middleware.Parameters) (params SiteOnsiteFormsUnarchiveParams) {
@@ -29362,14 +29362,14 @@ func unpackSiteOnsiteFormsUnarchiveParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -29394,7 +29394,7 @@ func decodeSiteOnsiteFormsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29406,18 +29406,18 @@ func decodeSiteOnsiteFormsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29454,7 +29454,7 @@ func decodeSiteOnsiteFormsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29466,18 +29466,18 @@ func decodeSiteOnsiteFormsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29502,8 +29502,8 @@ func decodeSiteOnsiteFormsUnarchiveParams(args [2]string, argsEscaped bool, r *h
 type SiteOnsiteFormsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId  EntityId
-	OnsiteFormId EntityId
+	WorkspaceID  EntityID
+	OnsiteFormID EntityID
 }
 
 func unpackSiteOnsiteFormsUpdateParams(packed middleware.Parameters) (params SiteOnsiteFormsUpdateParams) {
@@ -29512,14 +29512,14 @@ func unpackSiteOnsiteFormsUpdateParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "onsiteFormId",
 			In:   "path",
 		}
-		params.OnsiteFormId = packed[key].(EntityId)
+		params.OnsiteFormID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -29544,7 +29544,7 @@ func decodeSiteOnsiteFormsUpdateParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29556,18 +29556,18 @@ func decodeSiteOnsiteFormsUpdateParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29604,7 +29604,7 @@ func decodeSiteOnsiteFormsUpdateParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotOnsiteFormIdVal string
+				var paramsDotOnsiteFormIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29616,18 +29616,18 @@ func decodeSiteOnsiteFormsUpdateParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotOnsiteFormIdVal = c
+					paramsDotOnsiteFormIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OnsiteFormId = EntityId(paramsDotOnsiteFormIdVal)
+				params.OnsiteFormID = EntityID(paramsDotOnsiteFormIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OnsiteFormId.Validate(); err != nil {
+				if err := params.OnsiteFormID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -29936,7 +29936,7 @@ func decodeSitePasskeysCreateParams(args [0]string, argsEscaped bool, r *http.Re
 
 // SitePasskeysRemoveParams is parameters of SitePasskeys_remove operation.
 type SitePasskeysRemoveParams struct {
-	PasskeyId EntityId
+	PasskeyID EntityID
 }
 
 func unpackSitePasskeysRemoveParams(packed middleware.Parameters) (params SitePasskeysRemoveParams) {
@@ -29945,7 +29945,7 @@ func unpackSitePasskeysRemoveParams(packed middleware.Parameters) (params SitePa
 			Name: "passkeyId",
 			In:   "path",
 		}
-		params.PasskeyId = packed[key].(EntityId)
+		params.PasskeyID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -29970,7 +29970,7 @@ func decodeSitePasskeysRemoveParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotPasskeyIdVal string
+				var paramsDotPasskeyIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -29982,18 +29982,18 @@ func decodeSitePasskeysRemoveParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotPasskeyIdVal = c
+					paramsDotPasskeyIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.PasskeyId = EntityId(paramsDotPasskeyIdVal)
+				params.PasskeyID = EntityID(paramsDotPasskeyIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.PasskeyId.Validate(); err != nil {
+				if err := params.PasskeyID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30016,7 +30016,7 @@ func decodeSitePasskeysRemoveParams(args [1]string, argsEscaped bool, r *http.Re
 
 // SitePasskeysRenameParams is parameters of SitePasskeys_rename operation.
 type SitePasskeysRenameParams struct {
-	PasskeyId EntityId
+	PasskeyID EntityID
 }
 
 func unpackSitePasskeysRenameParams(packed middleware.Parameters) (params SitePasskeysRenameParams) {
@@ -30025,7 +30025,7 @@ func unpackSitePasskeysRenameParams(packed middleware.Parameters) (params SitePa
 			Name: "passkeyId",
 			In:   "path",
 		}
-		params.PasskeyId = packed[key].(EntityId)
+		params.PasskeyID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -30050,7 +30050,7 @@ func decodeSitePasskeysRenameParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotPasskeyIdVal string
+				var paramsDotPasskeyIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30062,18 +30062,18 @@ func decodeSitePasskeysRenameParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotPasskeyIdVal = c
+					paramsDotPasskeyIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.PasskeyId = EntityId(paramsDotPasskeyIdVal)
+				params.PasskeyID = EntityID(paramsDotPasskeyIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.PasskeyId.Validate(); err != nil {
+				if err := params.PasskeyID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30098,7 +30098,7 @@ func decodeSitePasskeysRenameParams(args [1]string, argsEscaped bool, r *http.Re
 type SitePersonalTokensCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSitePersonalTokensCreateParams(packed middleware.Parameters) (params SitePersonalTokensCreateParams) {
@@ -30107,7 +30107,7 @@ func unpackSitePersonalTokensCreateParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -30132,7 +30132,7 @@ func decodeSitePersonalTokensCreateParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30144,18 +30144,18 @@ func decodeSitePersonalTokensCreateParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30180,9 +30180,9 @@ func decodeSitePersonalTokensCreateParams(args [1]string, argsEscaped bool, r *h
 type SitePersonalTokensDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	PersonalTokenId EntityId
+	PersonalTokenID EntityID
 }
 
 func unpackSitePersonalTokensDeleteParams(packed middleware.Parameters) (params SitePersonalTokensDeleteParams) {
@@ -30191,14 +30191,14 @@ func unpackSitePersonalTokensDeleteParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "personalTokenId",
 			In:   "path",
 		}
-		params.PersonalTokenId = packed[key].(EntityId)
+		params.PersonalTokenID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -30223,7 +30223,7 @@ func decodeSitePersonalTokensDeleteParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30235,18 +30235,18 @@ func decodeSitePersonalTokensDeleteParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30283,7 +30283,7 @@ func decodeSitePersonalTokensDeleteParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotPersonalTokenIdVal string
+				var paramsDotPersonalTokenIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30295,18 +30295,18 @@ func decodeSitePersonalTokensDeleteParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotPersonalTokenIdVal = c
+					paramsDotPersonalTokenIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.PersonalTokenId = EntityId(paramsDotPersonalTokenIdVal)
+				params.PersonalTokenID = EntityID(paramsDotPersonalTokenIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.PersonalTokenId.Validate(); err != nil {
+				if err := params.PersonalTokenID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30329,7 +30329,7 @@ func decodeSitePersonalTokensDeleteParams(args [2]string, argsEscaped bool, r *h
 
 // SitePersonalTokensGrantableScopesParams is parameters of SitePersonalTokens_grantableScopes operation.
 type SitePersonalTokensGrantableScopesParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSitePersonalTokensGrantableScopesParams(packed middleware.Parameters) (params SitePersonalTokensGrantableScopesParams) {
@@ -30338,7 +30338,7 @@ func unpackSitePersonalTokensGrantableScopesParams(packed middleware.Parameters)
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -30363,7 +30363,7 @@ func decodeSitePersonalTokensGrantableScopesParams(args [1]string, argsEscaped b
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30375,18 +30375,18 @@ func decodeSitePersonalTokensGrantableScopesParams(args [1]string, argsEscaped b
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30411,7 +30411,7 @@ func decodeSitePersonalTokensGrantableScopesParams(args [1]string, argsEscaped b
 type SitePersonalTokensListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSitePersonalTokensListParams(packed middleware.Parameters) (params SitePersonalTokensListParams) {
@@ -30420,7 +30420,7 @@ func unpackSitePersonalTokensListParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -30445,7 +30445,7 @@ func decodeSitePersonalTokensListParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30457,18 +30457,18 @@ func decodeSitePersonalTokensListParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30571,7 +30571,7 @@ func decodeSitePostalAddressFormatsGetParams(args [1]string, argsEscaped bool, r
 
 // SitePrivacyDataExportsCreateParams is parameters of SitePrivacyDataExports_create operation.
 type SitePrivacyDataExportsCreateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Auto-generated parameter for the Accept header.
 	Accept ht.AcceptHeader
 }
@@ -30582,7 +30582,7 @@ func unpackSitePrivacyDataExportsCreateParams(packed middleware.Parameters) (par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -30617,7 +30617,7 @@ func decodeSitePrivacyDataExportsCreateParams(args [1]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30629,18 +30629,18 @@ func decodeSitePrivacyDataExportsCreateParams(args [1]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30684,7 +30684,7 @@ func decodeSitePrivacyDataExportsCreateParams(args [1]string, argsEscaped bool, 
 
 // SitePrivacyErasuresCreateParams is parameters of SitePrivacyErasures_create operation.
 type SitePrivacyErasuresCreateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSitePrivacyErasuresCreateParams(packed middleware.Parameters) (params SitePrivacyErasuresCreateParams) {
@@ -30693,7 +30693,7 @@ func unpackSitePrivacyErasuresCreateParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -30718,7 +30718,7 @@ func decodeSitePrivacyErasuresCreateParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30730,18 +30730,18 @@ func decodeSitePrivacyErasuresCreateParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -30764,7 +30764,7 @@ func decodeSitePrivacyErasuresCreateParams(args [1]string, argsEscaped bool, r *
 
 // SitePrivacyLookupsCreateParams is parameters of SitePrivacyLookups_create operation.
 type SitePrivacyLookupsCreateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSitePrivacyLookupsCreateParams(packed middleware.Parameters) (params SitePrivacyLookupsCreateParams) {
@@ -30773,7 +30773,7 @@ func unpackSitePrivacyLookupsCreateParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -30798,7 +30798,7 @@ func decodeSitePrivacyLookupsCreateParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -30810,18 +30810,18 @@ func decodeSitePrivacyLookupsCreateParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -31754,8 +31754,8 @@ func decodeSitePublicPreferencesReturnToSourceParams(args [1]string, argsEscaped
 
 // SiteRuleFiringsListParams is parameters of SiteRuleFirings_list operation.
 type SiteRuleFiringsListParams struct {
-	WorkspaceId EntityId
-	RuleId      EntityId
+	WorkspaceID EntityID
+	RuleID      EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -31772,14 +31772,14 @@ func unpackSiteRuleFiringsListParams(packed middleware.Parameters) (params SiteR
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -31841,7 +31841,7 @@ func decodeSiteRuleFiringsListParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -31853,18 +31853,18 @@ func decodeSiteRuleFiringsListParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -31901,7 +31901,7 @@ func decodeSiteRuleFiringsListParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -31913,18 +31913,18 @@ func decodeSiteRuleFiringsListParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -32173,7 +32173,7 @@ func decodeSiteRuleFiringsListParams(args [2]string, argsEscaped bool, r *http.R
 type SiteRulesCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteRulesCreateParams(packed middleware.Parameters) (params SiteRulesCreateParams) {
@@ -32182,7 +32182,7 @@ func unpackSiteRulesCreateParams(packed middleware.Parameters) (params SiteRules
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -32207,7 +32207,7 @@ func decodeSiteRulesCreateParams(args [1]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -32219,18 +32219,18 @@ func decodeSiteRulesCreateParams(args [1]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -32255,9 +32255,9 @@ func decodeSiteRulesCreateParams(args [1]string, argsEscaped bool, r *http.Reque
 type SiteRulesDeactivateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackSiteRulesDeactivateParams(packed middleware.Parameters) (params SiteRulesDeactivateParams) {
@@ -32266,14 +32266,14 @@ func unpackSiteRulesDeactivateParams(packed middleware.Parameters) (params SiteR
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -32298,7 +32298,7 @@ func decodeSiteRulesDeactivateParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -32310,18 +32310,18 @@ func decodeSiteRulesDeactivateParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -32358,7 +32358,7 @@ func decodeSiteRulesDeactivateParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -32370,18 +32370,18 @@ func decodeSiteRulesDeactivateParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -32406,9 +32406,9 @@ func decodeSiteRulesDeactivateParams(args [2]string, argsEscaped bool, r *http.R
 type SiteRulesDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackSiteRulesDeleteParams(packed middleware.Parameters) (params SiteRulesDeleteParams) {
@@ -32417,14 +32417,14 @@ func unpackSiteRulesDeleteParams(packed middleware.Parameters) (params SiteRules
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -32449,7 +32449,7 @@ func decodeSiteRulesDeleteParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -32461,18 +32461,18 @@ func decodeSiteRulesDeleteParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -32509,7 +32509,7 @@ func decodeSiteRulesDeleteParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -32521,18 +32521,18 @@ func decodeSiteRulesDeleteParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -32557,9 +32557,9 @@ func decodeSiteRulesDeleteParams(args [2]string, argsEscaped bool, r *http.Reque
 type SiteRulesGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackSiteRulesGetParams(packed middleware.Parameters) (params SiteRulesGetParams) {
@@ -32568,14 +32568,14 @@ func unpackSiteRulesGetParams(packed middleware.Parameters) (params SiteRulesGet
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -32600,7 +32600,7 @@ func decodeSiteRulesGetParams(args [2]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -32612,18 +32612,18 @@ func decodeSiteRulesGetParams(args [2]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -32660,7 +32660,7 @@ func decodeSiteRulesGetParams(args [2]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -32672,18 +32672,18 @@ func decodeSiteRulesGetParams(args [2]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -32708,7 +32708,7 @@ func decodeSiteRulesGetParams(args [2]string, argsEscaped bool, r *http.Request)
 type SiteRulesListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -32729,7 +32729,7 @@ func unpackSiteRulesListParams(packed middleware.Parameters) (params SiteRulesLi
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -32809,7 +32809,7 @@ func decodeSiteRulesListParams(args [1]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -32821,18 +32821,18 @@ func decodeSiteRulesListParams(args [1]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33216,8 +33216,8 @@ func decodeSiteRulesListParams(args [1]string, argsEscaped bool, r *http.Request
 
 // SiteRulesPreviewFiringParams is parameters of SiteRules_previewFiring operation.
 type SiteRulesPreviewFiringParams struct {
-	WorkspaceId EntityId
-	RuleId      EntityId
+	WorkspaceID EntityID
+	RuleID      EntityID
 }
 
 func unpackSiteRulesPreviewFiringParams(packed middleware.Parameters) (params SiteRulesPreviewFiringParams) {
@@ -33226,14 +33226,14 @@ func unpackSiteRulesPreviewFiringParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -33258,7 +33258,7 @@ func decodeSiteRulesPreviewFiringParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33270,18 +33270,18 @@ func decodeSiteRulesPreviewFiringParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33318,7 +33318,7 @@ func decodeSiteRulesPreviewFiringParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33330,18 +33330,18 @@ func decodeSiteRulesPreviewFiringParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33366,9 +33366,9 @@ func decodeSiteRulesPreviewFiringParams(args [2]string, argsEscaped bool, r *htt
 type SiteRulesPublishParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackSiteRulesPublishParams(packed middleware.Parameters) (params SiteRulesPublishParams) {
@@ -33377,14 +33377,14 @@ func unpackSiteRulesPublishParams(packed middleware.Parameters) (params SiteRule
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -33409,7 +33409,7 @@ func decodeSiteRulesPublishParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33421,18 +33421,18 @@ func decodeSiteRulesPublishParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33469,7 +33469,7 @@ func decodeSiteRulesPublishParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33481,18 +33481,18 @@ func decodeSiteRulesPublishParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33517,9 +33517,9 @@ func decodeSiteRulesPublishParams(args [2]string, argsEscaped bool, r *http.Requ
 type SiteRulesRevertParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackSiteRulesRevertParams(packed middleware.Parameters) (params SiteRulesRevertParams) {
@@ -33528,14 +33528,14 @@ func unpackSiteRulesRevertParams(packed middleware.Parameters) (params SiteRules
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -33560,7 +33560,7 @@ func decodeSiteRulesRevertParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33572,18 +33572,18 @@ func decodeSiteRulesRevertParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33620,7 +33620,7 @@ func decodeSiteRulesRevertParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33632,18 +33632,18 @@ func decodeSiteRulesRevertParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33668,9 +33668,9 @@ func decodeSiteRulesRevertParams(args [2]string, argsEscaped bool, r *http.Reque
 type SiteRulesReviewParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackSiteRulesReviewParams(packed middleware.Parameters) (params SiteRulesReviewParams) {
@@ -33679,14 +33679,14 @@ func unpackSiteRulesReviewParams(packed middleware.Parameters) (params SiteRules
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -33711,7 +33711,7 @@ func decodeSiteRulesReviewParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33723,18 +33723,18 @@ func decodeSiteRulesReviewParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33771,7 +33771,7 @@ func decodeSiteRulesReviewParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33783,18 +33783,18 @@ func decodeSiteRulesReviewParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33819,9 +33819,9 @@ func decodeSiteRulesReviewParams(args [2]string, argsEscaped bool, r *http.Reque
 type SiteRulesUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	RuleId EntityId
+	RuleID EntityID
 }
 
 func unpackSiteRulesUpdateParams(packed middleware.Parameters) (params SiteRulesUpdateParams) {
@@ -33830,14 +33830,14 @@ func unpackSiteRulesUpdateParams(packed middleware.Parameters) (params SiteRules
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "ruleId",
 			In:   "path",
 		}
-		params.RuleId = packed[key].(EntityId)
+		params.RuleID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -33862,7 +33862,7 @@ func decodeSiteRulesUpdateParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33874,18 +33874,18 @@ func decodeSiteRulesUpdateParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33922,7 +33922,7 @@ func decodeSiteRulesUpdateParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotRuleIdVal string
+				var paramsDotRuleIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -33934,18 +33934,18 @@ func decodeSiteRulesUpdateParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotRuleIdVal = c
+					paramsDotRuleIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.RuleId = EntityId(paramsDotRuleIdVal)
+				params.RuleID = EntityID(paramsDotRuleIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.RuleId.Validate(); err != nil {
+				if err := params.RuleID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -33966,10 +33966,773 @@ func decodeSiteRulesUpdateParams(args [2]string, argsEscaped bool, r *http.Reque
 	return params, nil
 }
 
+// SiteSMSBroadcastsCreateParams is parameters of SiteSmsBroadcasts_create operation.
+type SiteSMSBroadcastsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+}
+
+func unpackSiteSMSBroadcastsCreateParams(packed middleware.Parameters) (params SiteSMSBroadcastsCreateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteSMSBroadcastsCreateParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteSMSBroadcastsCreateParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteSMSBroadcastsGetParams is parameters of SiteSmsBroadcasts_get operation.
+type SiteSMSBroadcastsGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+func unpackSiteSMSBroadcastsGetParams(packed middleware.Parameters) (params SiteSMSBroadcastsGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "path",
+		}
+		params.BroadcastID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteSMSBroadcastsGetParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSMSBroadcastsGetParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: broadcastId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "broadcastId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBroadcastIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBroadcastIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BroadcastID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteSMSBroadcastsTestSendParams is parameters of SiteSmsBroadcasts_testSend operation.
+type SiteSMSBroadcastsTestSendParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+func unpackSiteSMSBroadcastsTestSendParams(packed middleware.Parameters) (params SiteSMSBroadcastsTestSendParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "path",
+		}
+		params.BroadcastID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteSMSBroadcastsTestSendParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSMSBroadcastsTestSendParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: broadcastId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "broadcastId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBroadcastIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBroadcastIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BroadcastID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteSMSBroadcastsUpdateParams is parameters of SiteSmsBroadcasts_update operation.
+type SiteSMSBroadcastsUpdateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
+	BroadcastID EntityID
+}
+
+func unpackSiteSMSBroadcastsUpdateParams(packed middleware.Parameters) (params SiteSMSBroadcastsUpdateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "broadcastId",
+			In:   "path",
+		}
+		params.BroadcastID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteSMSBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSMSBroadcastsUpdateParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: broadcastId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "broadcastId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotBroadcastIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotBroadcastIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.BroadcastID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "broadcastId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteSMSConsentsConfirmParams is parameters of SiteSmsConsents_confirm operation.
+type SiteSMSConsentsConfirmParams struct {
+	WorkspaceID EntityID
+	ContactID   EntityID
+}
+
+func unpackSiteSMSConsentsConfirmParams(packed middleware.Parameters) (params SiteSMSConsentsConfirmParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "contactId",
+			In:   "path",
+		}
+		params.ContactID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteSMSConsentsConfirmParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSMSConsentsConfirmParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: contactId.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "contactId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotContactIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotContactIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.ContactID = EntityID(paramsDotContactIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.ContactID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "contactId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteSMSPreviewRenderParams is parameters of SiteSmsPreview_render operation.
+type SiteSMSPreviewRenderParams struct {
+	WorkspaceID EntityID
+}
+
+func unpackSiteSMSPreviewRenderParams(packed middleware.Parameters) (params SiteSMSPreviewRenderParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteSMSPreviewRenderParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteSMSPreviewRenderParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteSegmentContactsListParams is parameters of SiteSegmentContacts_list operation.
 type SiteSegmentContactsListParams struct {
-	WorkspaceId EntityId
-	SegmentId   EntityId
+	WorkspaceID EntityID
+	SegmentID   EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
@@ -33984,14 +34747,14 @@ func unpackSiteSegmentContactsListParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -34044,7 +34807,7 @@ func decodeSiteSegmentContactsListParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34056,18 +34819,18 @@ func decodeSiteSegmentContactsListParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34104,7 +34867,7 @@ func decodeSiteSegmentContactsListParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34116,18 +34879,18 @@ func decodeSiteSegmentContactsListParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34303,8 +35066,8 @@ func decodeSiteSegmentContactsListParams(args [2]string, argsEscaped bool, r *ht
 
 // SiteSegmentErasureJobsGetParams is parameters of SiteSegmentErasureJobs_get operation.
 type SiteSegmentErasureJobsGetParams struct {
-	WorkspaceId EntityId
-	ErasureId   EntityId
+	WorkspaceID EntityID
+	ErasureID   EntityID
 }
 
 func unpackSiteSegmentErasureJobsGetParams(packed middleware.Parameters) (params SiteSegmentErasureJobsGetParams) {
@@ -34313,14 +35076,14 @@ func unpackSiteSegmentErasureJobsGetParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "erasureId",
 			In:   "path",
 		}
-		params.ErasureId = packed[key].(EntityId)
+		params.ErasureID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -34345,7 +35108,7 @@ func decodeSiteSegmentErasureJobsGetParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34357,18 +35120,18 @@ func decodeSiteSegmentErasureJobsGetParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34405,7 +35168,7 @@ func decodeSiteSegmentErasureJobsGetParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotErasureIdVal string
+				var paramsDotErasureIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34417,18 +35180,18 @@ func decodeSiteSegmentErasureJobsGetParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotErasureIdVal = c
+					paramsDotErasureIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ErasureId = EntityId(paramsDotErasureIdVal)
+				params.ErasureID = EntityID(paramsDotErasureIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ErasureId.Validate(); err != nil {
+				if err := params.ErasureID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34451,8 +35214,8 @@ func decodeSiteSegmentErasureJobsGetParams(args [2]string, argsEscaped bool, r *
 
 // SiteSegmentErasureJobsStopParams is parameters of SiteSegmentErasureJobs_stop operation.
 type SiteSegmentErasureJobsStopParams struct {
-	WorkspaceId EntityId
-	ErasureId   EntityId
+	WorkspaceID EntityID
+	ErasureID   EntityID
 }
 
 func unpackSiteSegmentErasureJobsStopParams(packed middleware.Parameters) (params SiteSegmentErasureJobsStopParams) {
@@ -34461,14 +35224,14 @@ func unpackSiteSegmentErasureJobsStopParams(packed middleware.Parameters) (param
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "erasureId",
 			In:   "path",
 		}
-		params.ErasureId = packed[key].(EntityId)
+		params.ErasureID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -34493,7 +35256,7 @@ func decodeSiteSegmentErasureJobsStopParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34505,18 +35268,18 @@ func decodeSiteSegmentErasureJobsStopParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34553,7 +35316,7 @@ func decodeSiteSegmentErasureJobsStopParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotErasureIdVal string
+				var paramsDotErasureIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34565,18 +35328,18 @@ func decodeSiteSegmentErasureJobsStopParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotErasureIdVal = c
+					paramsDotErasureIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ErasureId = EntityId(paramsDotErasureIdVal)
+				params.ErasureID = EntityID(paramsDotErasureIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ErasureId.Validate(); err != nil {
+				if err := params.ErasureID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34599,8 +35362,8 @@ func decodeSiteSegmentErasureJobsStopParams(args [2]string, argsEscaped bool, r 
 
 // SiteSegmentErasurePreviewsGetParams is parameters of SiteSegmentErasurePreviews_get operation.
 type SiteSegmentErasurePreviewsGetParams struct {
-	WorkspaceId EntityId
-	SegmentId   EntityId
+	WorkspaceID EntityID
+	SegmentID   EntityID
 }
 
 func unpackSiteSegmentErasurePreviewsGetParams(packed middleware.Parameters) (params SiteSegmentErasurePreviewsGetParams) {
@@ -34609,14 +35372,14 @@ func unpackSiteSegmentErasurePreviewsGetParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -34641,7 +35404,7 @@ func decodeSiteSegmentErasurePreviewsGetParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34653,18 +35416,18 @@ func decodeSiteSegmentErasurePreviewsGetParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34701,7 +35464,7 @@ func decodeSiteSegmentErasurePreviewsGetParams(args [2]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34713,18 +35476,18 @@ func decodeSiteSegmentErasurePreviewsGetParams(args [2]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34747,8 +35510,8 @@ func decodeSiteSegmentErasurePreviewsGetParams(args [2]string, argsEscaped bool,
 
 // SiteSegmentErasuresStartParams is parameters of SiteSegmentErasures_start operation.
 type SiteSegmentErasuresStartParams struct {
-	WorkspaceId EntityId
-	SegmentId   EntityId
+	WorkspaceID EntityID
+	SegmentID   EntityID
 }
 
 func unpackSiteSegmentErasuresStartParams(packed middleware.Parameters) (params SiteSegmentErasuresStartParams) {
@@ -34757,14 +35520,14 @@ func unpackSiteSegmentErasuresStartParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -34789,7 +35552,7 @@ func decodeSiteSegmentErasuresStartParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34801,18 +35564,18 @@ func decodeSiteSegmentErasuresStartParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34849,7 +35612,7 @@ func decodeSiteSegmentErasuresStartParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34861,18 +35624,18 @@ func decodeSiteSegmentErasuresStartParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34895,8 +35658,8 @@ func decodeSiteSegmentErasuresStartParams(args [2]string, argsEscaped bool, r *h
 
 // SiteSegmentUsesListParams is parameters of SiteSegmentUses_list operation.
 type SiteSegmentUsesListParams struct {
-	WorkspaceId EntityId
-	SegmentId   EntityId
+	WorkspaceID EntityID
+	SegmentID   EntityID
 }
 
 func unpackSiteSegmentUsesListParams(packed middleware.Parameters) (params SiteSegmentUsesListParams) {
@@ -34905,14 +35668,14 @@ func unpackSiteSegmentUsesListParams(packed middleware.Parameters) (params SiteS
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -34937,7 +35700,7 @@ func decodeSiteSegmentUsesListParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -34949,18 +35712,18 @@ func decodeSiteSegmentUsesListParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -34997,7 +35760,7 @@ func decodeSiteSegmentUsesListParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35009,18 +35772,18 @@ func decodeSiteSegmentUsesListParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35043,8 +35806,8 @@ func decodeSiteSegmentUsesListParams(args [2]string, argsEscaped bool, r *http.R
 
 // SiteSegmentVersionsGetParams is parameters of SiteSegmentVersions_get operation.
 type SiteSegmentVersionsGetParams struct {
-	WorkspaceId EntityId
-	SegmentId   EntityId
+	WorkspaceID EntityID
+	SegmentID   EntityID
 	// The version's number within the segment.
 	Number VersionNumber
 }
@@ -35055,14 +35818,14 @@ func unpackSiteSegmentVersionsGetParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -35094,7 +35857,7 @@ func decodeSiteSegmentVersionsGetParams(args [3]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35106,18 +35869,18 @@ func decodeSiteSegmentVersionsGetParams(args [3]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35154,7 +35917,7 @@ func decodeSiteSegmentVersionsGetParams(args [3]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35166,18 +35929,18 @@ func decodeSiteSegmentVersionsGetParams(args [3]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35252,8 +36015,8 @@ func decodeSiteSegmentVersionsGetParams(args [3]string, argsEscaped bool, r *htt
 
 // SiteSegmentVersionsListParams is parameters of SiteSegmentVersions_list operation.
 type SiteSegmentVersionsListParams struct {
-	WorkspaceId EntityId
-	SegmentId   EntityId
+	WorkspaceID EntityID
+	SegmentID   EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -35266,14 +36029,14 @@ func unpackSiteSegmentVersionsListParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -35317,7 +36080,7 @@ func decodeSiteSegmentVersionsListParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35329,18 +36092,18 @@ func decodeSiteSegmentVersionsListParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35377,7 +36140,7 @@ func decodeSiteSegmentVersionsListParams(args [2]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35389,18 +36152,18 @@ func decodeSiteSegmentVersionsListParams(args [2]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35567,9 +36330,9 @@ func decodeSiteSegmentVersionsListParams(args [2]string, argsEscaped bool, r *ht
 type SiteSegmentsArchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SegmentId EntityId
+	SegmentID EntityID
 }
 
 func unpackSiteSegmentsArchiveParams(packed middleware.Parameters) (params SiteSegmentsArchiveParams) {
@@ -35578,14 +36341,14 @@ func unpackSiteSegmentsArchiveParams(packed middleware.Parameters) (params SiteS
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -35610,7 +36373,7 @@ func decodeSiteSegmentsArchiveParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35622,18 +36385,18 @@ func decodeSiteSegmentsArchiveParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35670,7 +36433,7 @@ func decodeSiteSegmentsArchiveParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35682,18 +36445,18 @@ func decodeSiteSegmentsArchiveParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35718,7 +36481,7 @@ func decodeSiteSegmentsArchiveParams(args [2]string, argsEscaped bool, r *http.R
 type SiteSegmentsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteSegmentsCreateParams(packed middleware.Parameters) (params SiteSegmentsCreateParams) {
@@ -35727,7 +36490,7 @@ func unpackSiteSegmentsCreateParams(packed middleware.Parameters) (params SiteSe
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -35752,7 +36515,7 @@ func decodeSiteSegmentsCreateParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35764,18 +36527,18 @@ func decodeSiteSegmentsCreateParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35800,9 +36563,9 @@ func decodeSiteSegmentsCreateParams(args [1]string, argsEscaped bool, r *http.Re
 type SiteSegmentsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SegmentId EntityId
+	SegmentID EntityID
 }
 
 func unpackSiteSegmentsGetParams(packed middleware.Parameters) (params SiteSegmentsGetParams) {
@@ -35811,14 +36574,14 @@ func unpackSiteSegmentsGetParams(packed middleware.Parameters) (params SiteSegme
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -35843,7 +36606,7 @@ func decodeSiteSegmentsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35855,18 +36618,18 @@ func decodeSiteSegmentsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35903,7 +36666,7 @@ func decodeSiteSegmentsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -35915,18 +36678,18 @@ func decodeSiteSegmentsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -35951,7 +36714,7 @@ func decodeSiteSegmentsGetParams(args [2]string, argsEscaped bool, r *http.Reque
 type SiteSegmentsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -35968,7 +36731,7 @@ func unpackSiteSegmentsListParams(packed middleware.Parameters) (params SiteSegm
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -36030,7 +36793,7 @@ func decodeSiteSegmentsListParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36042,18 +36805,18 @@ func decodeSiteSegmentsListParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36302,7 +37065,7 @@ func decodeSiteSegmentsListParams(args [1]string, argsEscaped bool, r *http.Requ
 type SiteSegmentsPreviewParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteSegmentsPreviewParams(packed middleware.Parameters) (params SiteSegmentsPreviewParams) {
@@ -36311,7 +37074,7 @@ func unpackSiteSegmentsPreviewParams(packed middleware.Parameters) (params SiteS
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -36336,7 +37099,7 @@ func decodeSiteSegmentsPreviewParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36348,18 +37111,18 @@ func decodeSiteSegmentsPreviewParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36384,9 +37147,9 @@ func decodeSiteSegmentsPreviewParams(args [1]string, argsEscaped bool, r *http.R
 type SiteSegmentsUnarchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SegmentId EntityId
+	SegmentID EntityID
 }
 
 func unpackSiteSegmentsUnarchiveParams(packed middleware.Parameters) (params SiteSegmentsUnarchiveParams) {
@@ -36395,14 +37158,14 @@ func unpackSiteSegmentsUnarchiveParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -36427,7 +37190,7 @@ func decodeSiteSegmentsUnarchiveParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36439,18 +37202,18 @@ func decodeSiteSegmentsUnarchiveParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36487,7 +37250,7 @@ func decodeSiteSegmentsUnarchiveParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36499,18 +37262,18 @@ func decodeSiteSegmentsUnarchiveParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36535,9 +37298,9 @@ func decodeSiteSegmentsUnarchiveParams(args [2]string, argsEscaped bool, r *http
 type SiteSegmentsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SegmentId EntityId
+	SegmentID EntityID
 }
 
 func unpackSiteSegmentsUpdateParams(packed middleware.Parameters) (params SiteSegmentsUpdateParams) {
@@ -36546,14 +37309,14 @@ func unpackSiteSegmentsUpdateParams(packed middleware.Parameters) (params SiteSe
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "segmentId",
 			In:   "path",
 		}
-		params.SegmentId = packed[key].(EntityId)
+		params.SegmentID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -36578,7 +37341,7 @@ func decodeSiteSegmentsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36590,18 +37353,18 @@ func decodeSiteSegmentsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36638,7 +37401,7 @@ func decodeSiteSegmentsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotSegmentIdVal string
+				var paramsDotSegmentIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36650,18 +37413,18 @@ func decodeSiteSegmentsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotSegmentIdVal = c
+					paramsDotSegmentIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SegmentId = EntityId(paramsDotSegmentIdVal)
+				params.SegmentID = EntityID(paramsDotSegmentIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SegmentId.Validate(); err != nil {
+				if err := params.SegmentID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36686,7 +37449,7 @@ func decodeSiteSegmentsUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 type SiteSendingDomainsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteSendingDomainsCreateParams(packed middleware.Parameters) (params SiteSendingDomainsCreateParams) {
@@ -36695,7 +37458,7 @@ func unpackSiteSendingDomainsCreateParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -36720,7 +37483,7 @@ func decodeSiteSendingDomainsCreateParams(args [1]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36732,18 +37495,18 @@ func decodeSiteSendingDomainsCreateParams(args [1]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36768,9 +37531,9 @@ func decodeSiteSendingDomainsCreateParams(args [1]string, argsEscaped bool, r *h
 type SiteSendingDomainsDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SendingDomainId EntityId
+	SendingDomainID EntityID
 }
 
 func unpackSiteSendingDomainsDeleteParams(packed middleware.Parameters) (params SiteSendingDomainsDeleteParams) {
@@ -36779,14 +37542,14 @@ func unpackSiteSendingDomainsDeleteParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.SendingDomainId = packed[key].(EntityId)
+		params.SendingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -36811,7 +37574,7 @@ func decodeSiteSendingDomainsDeleteParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36823,18 +37586,18 @@ func decodeSiteSendingDomainsDeleteParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36871,7 +37634,7 @@ func decodeSiteSendingDomainsDeleteParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotSendingDomainIdVal string
+				var paramsDotSendingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36883,18 +37646,18 @@ func decodeSiteSendingDomainsDeleteParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotSendingDomainIdVal = c
+					paramsDotSendingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
+				params.SendingDomainID = EntityID(paramsDotSendingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SendingDomainId.Validate(); err != nil {
+				if err := params.SendingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -36919,9 +37682,9 @@ func decodeSiteSendingDomainsDeleteParams(args [2]string, argsEscaped bool, r *h
 type SiteSendingDomainsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SendingDomainId EntityId
+	SendingDomainID EntityID
 }
 
 func unpackSiteSendingDomainsGetParams(packed middleware.Parameters) (params SiteSendingDomainsGetParams) {
@@ -36930,14 +37693,14 @@ func unpackSiteSendingDomainsGetParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.SendingDomainId = packed[key].(EntityId)
+		params.SendingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -36962,7 +37725,7 @@ func decodeSiteSendingDomainsGetParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -36974,18 +37737,18 @@ func decodeSiteSendingDomainsGetParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37022,7 +37785,7 @@ func decodeSiteSendingDomainsGetParams(args [2]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotSendingDomainIdVal string
+				var paramsDotSendingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37034,18 +37797,18 @@ func decodeSiteSendingDomainsGetParams(args [2]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotSendingDomainIdVal = c
+					paramsDotSendingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
+				params.SendingDomainID = EntityID(paramsDotSendingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SendingDomainId.Validate(); err != nil {
+				if err := params.SendingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37070,7 +37833,7 @@ func decodeSiteSendingDomainsGetParams(args [2]string, argsEscaped bool, r *http
 type SiteSendingDomainsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -37089,7 +37852,7 @@ func unpackSiteSendingDomainsListParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -37160,7 +37923,7 @@ func decodeSiteSendingDomainsListParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37172,18 +37935,18 @@ func decodeSiteSendingDomainsListParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37473,9 +38236,9 @@ func decodeSiteSendingDomainsListParams(args [1]string, argsEscaped bool, r *htt
 type SiteSendingDomainsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SendingDomainId EntityId
+	SendingDomainID EntityID
 }
 
 func unpackSiteSendingDomainsUpdateParams(packed middleware.Parameters) (params SiteSendingDomainsUpdateParams) {
@@ -37484,14 +38247,14 @@ func unpackSiteSendingDomainsUpdateParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.SendingDomainId = packed[key].(EntityId)
+		params.SendingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -37516,7 +38279,7 @@ func decodeSiteSendingDomainsUpdateParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37528,18 +38291,18 @@ func decodeSiteSendingDomainsUpdateParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37576,7 +38339,7 @@ func decodeSiteSendingDomainsUpdateParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotSendingDomainIdVal string
+				var paramsDotSendingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37588,18 +38351,18 @@ func decodeSiteSendingDomainsUpdateParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotSendingDomainIdVal = c
+					paramsDotSendingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
+				params.SendingDomainID = EntityID(paramsDotSendingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SendingDomainId.Validate(); err != nil {
+				if err := params.SendingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37624,9 +38387,9 @@ func decodeSiteSendingDomainsUpdateParams(args [2]string, argsEscaped bool, r *h
 type SiteSendingDomainsVerifyParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SendingDomainId EntityId
+	SendingDomainID EntityID
 }
 
 func unpackSiteSendingDomainsVerifyParams(packed middleware.Parameters) (params SiteSendingDomainsVerifyParams) {
@@ -37635,14 +38398,14 @@ func unpackSiteSendingDomainsVerifyParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "sendingDomainId",
 			In:   "path",
 		}
-		params.SendingDomainId = packed[key].(EntityId)
+		params.SendingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -37667,7 +38430,7 @@ func decodeSiteSendingDomainsVerifyParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37679,18 +38442,18 @@ func decodeSiteSendingDomainsVerifyParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37727,7 +38490,7 @@ func decodeSiteSendingDomainsVerifyParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotSendingDomainIdVal string
+				var paramsDotSendingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37739,18 +38502,18 @@ func decodeSiteSendingDomainsVerifyParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotSendingDomainIdVal = c
+					paramsDotSendingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SendingDomainId = EntityId(paramsDotSendingDomainIdVal)
+				params.SendingDomainID = EntityID(paramsDotSendingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SendingDomainId.Validate(); err != nil {
+				if err := params.SendingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37773,7 +38536,7 @@ func decodeSiteSendingDomainsVerifyParams(args [2]string, argsEscaped bool, r *h
 
 // SiteSendingWindowForecastsCreateParams is parameters of SiteSendingWindowForecasts_create operation.
 type SiteSendingWindowForecastsCreateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteSendingWindowForecastsCreateParams(packed middleware.Parameters) (params SiteSendingWindowForecastsCreateParams) {
@@ -37782,7 +38545,7 @@ func unpackSiteSendingWindowForecastsCreateParams(packed middleware.Parameters) 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -37807,7 +38570,7 @@ func decodeSiteSendingWindowForecastsCreateParams(args [1]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37819,18 +38582,18 @@ func decodeSiteSendingWindowForecastsCreateParams(args [1]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37853,7 +38616,7 @@ func decodeSiteSendingWindowForecastsCreateParams(args [1]string, argsEscaped bo
 
 // SiteSetupChecklistDismissParams is parameters of SiteSetupChecklist_dismiss operation.
 type SiteSetupChecklistDismissParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteSetupChecklistDismissParams(packed middleware.Parameters) (params SiteSetupChecklistDismissParams) {
@@ -37862,7 +38625,7 @@ func unpackSiteSetupChecklistDismissParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -37887,7 +38650,7 @@ func decodeSiteSetupChecklistDismissParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37899,18 +38662,18 @@ func decodeSiteSetupChecklistDismissParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -37933,7 +38696,7 @@ func decodeSiteSetupChecklistDismissParams(args [1]string, argsEscaped bool, r *
 
 // SiteSetupChecklistGetParams is parameters of SiteSetupChecklist_get operation.
 type SiteSetupChecklistGetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteSetupChecklistGetParams(packed middleware.Parameters) (params SiteSetupChecklistGetParams) {
@@ -37942,7 +38705,7 @@ func unpackSiteSetupChecklistGetParams(packed middleware.Parameters) (params Sit
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -37967,7 +38730,7 @@ func decodeSiteSetupChecklistGetParams(args [1]string, argsEscaped bool, r *http
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -37979,18 +38742,18 @@ func decodeSiteSetupChecklistGetParams(args [1]string, argsEscaped bool, r *http
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -38013,14 +38776,14 @@ func decodeSiteSetupChecklistGetParams(args [1]string, argsEscaped bool, r *http
 
 // SiteSkippedEntriesListParams is parameters of SiteSkippedEntries_list operation.
 type SiteSkippedEntriesListParams struct {
-	WorkspaceId  EntityId
-	AutomationId EntityId
+	WorkspaceID  EntityID
+	AutomationID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Only the skipped entries of this contact.
-	ContactId OptEntityId `json:",omitempty,omitzero"`
+	ContactID OptEntityID `json:",omitempty,omitzero"`
 }
 
 func unpackSiteSkippedEntriesListParams(packed middleware.Parameters) (params SiteSkippedEntriesListParams) {
@@ -38029,14 +38792,14 @@ func unpackSiteSkippedEntriesListParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "automationId",
 			In:   "path",
 		}
-		params.AutomationId = packed[key].(EntityId)
+		params.AutomationID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -38062,7 +38825,7 @@ func unpackSiteSkippedEntriesListParams(packed middleware.Parameters) (params Si
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.ContactId = v.(OptEntityId)
+			params.ContactID = v.(OptEntityID)
 		}
 	}
 	return params
@@ -38089,7 +38852,7 @@ func decodeSiteSkippedEntriesListParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -38101,18 +38864,18 @@ func decodeSiteSkippedEntriesListParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -38149,7 +38912,7 @@ func decodeSiteSkippedEntriesListParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotAutomationIdVal string
+				var paramsDotAutomationIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -38161,18 +38924,18 @@ func decodeSiteSkippedEntriesListParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotAutomationIdVal = c
+					paramsDotAutomationIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.AutomationId = EntityId(paramsDotAutomationIdVal)
+				params.AutomationID = EntityID(paramsDotAutomationIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.AutomationId.Validate(); err != nil {
+				if err := params.AutomationID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -38342,9 +39105,9 @@ func decodeSiteSkippedEntriesListParams(args [2]string, argsEscaped bool, r *htt
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotContactIdVal EntityId
+				var paramsDotContactIDVal EntityID
 				if err := func() error {
-					var paramsDotContactIdValVal string
+					var paramsDotContactIDValVal string
 					if err := func() error {
 						val, err := d.DecodeValue()
 						if err != nil {
@@ -38356,23 +39119,23 @@ func decodeSiteSkippedEntriesListParams(args [2]string, argsEscaped bool, r *htt
 							return err
 						}
 
-						paramsDotContactIdValVal = c
+						paramsDotContactIDValVal = c
 						return nil
 					}(); err != nil {
 						return err
 					}
-					paramsDotContactIdVal = EntityId(paramsDotContactIdValVal)
+					paramsDotContactIDVal = EntityID(paramsDotContactIDValVal)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId.SetTo(paramsDotContactIdVal)
+				params.ContactID.SetTo(paramsDotContactIDVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.ContactId.Get(); ok {
+				if value, ok := params.ContactID.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -38398,774 +39161,11 @@ func decodeSiteSkippedEntriesListParams(args [2]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
-// SiteSmsBroadcastsCreateParams is parameters of SiteSmsBroadcasts_create operation.
-type SiteSmsBroadcastsCreateParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-}
-
-func unpackSiteSmsBroadcastsCreateParams(packed middleware.Parameters) (params SiteSmsBroadcastsCreateParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSmsBroadcastsCreateParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteSmsBroadcastsCreateParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteSmsBroadcastsGetParams is parameters of SiteSmsBroadcasts_get operation.
-type SiteSmsBroadcastsGetParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-	// Unique identifier.
-	BroadcastId EntityId
-}
-
-func unpackSiteSmsBroadcastsGetParams(packed middleware.Parameters) (params SiteSmsBroadcastsGetParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "broadcastId",
-			In:   "path",
-		}
-		params.BroadcastId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSmsBroadcastsGetParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSmsBroadcastsGetParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: broadcastId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "broadcastId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotBroadcastIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotBroadcastIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "broadcastId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteSmsBroadcastsTestSendParams is parameters of SiteSmsBroadcasts_testSend operation.
-type SiteSmsBroadcastsTestSendParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-	// Unique identifier.
-	BroadcastId EntityId
-}
-
-func unpackSiteSmsBroadcastsTestSendParams(packed middleware.Parameters) (params SiteSmsBroadcastsTestSendParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "broadcastId",
-			In:   "path",
-		}
-		params.BroadcastId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSmsBroadcastsTestSendParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSmsBroadcastsTestSendParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: broadcastId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "broadcastId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotBroadcastIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotBroadcastIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "broadcastId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteSmsBroadcastsUpdateParams is parameters of SiteSmsBroadcasts_update operation.
-type SiteSmsBroadcastsUpdateParams struct {
-	// The Workspace id: its short opaque public address and the route key for nested workspace resources
-	// (ADR 0043).
-	WorkspaceId EntityId
-	// Unique identifier.
-	BroadcastId EntityId
-}
-
-func unpackSiteSmsBroadcastsUpdateParams(packed middleware.Parameters) (params SiteSmsBroadcastsUpdateParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "broadcastId",
-			In:   "path",
-		}
-		params.BroadcastId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSmsBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSmsBroadcastsUpdateParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: broadcastId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "broadcastId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotBroadcastIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotBroadcastIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "broadcastId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteSmsConsentsConfirmParams is parameters of SiteSmsConsents_confirm operation.
-type SiteSmsConsentsConfirmParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
-}
-
-func unpackSiteSmsConsentsConfirmParams(packed middleware.Parameters) (params SiteSmsConsentsConfirmParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "contactId",
-			In:   "path",
-		}
-		params.ContactId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSmsConsentsConfirmParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteSmsConsentsConfirmParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode path: contactId.
-	if err := func() error {
-		param := args[1]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[1])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "contactId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotContactIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotContactIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "contactId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteSmsPreviewRenderParams is parameters of SiteSmsPreview_render operation.
-type SiteSmsPreviewRenderParams struct {
-	WorkspaceId EntityId
-}
-
-func unpackSiteSmsPreviewRenderParams(packed middleware.Parameters) (params SiteSmsPreviewRenderParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "workspaceId",
-			In:   "path",
-		}
-		params.WorkspaceId = packed[key].(EntityId)
-	}
-	return params
-}
-
-func decodeSiteSmsPreviewRenderParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteSmsPreviewRenderParams, _ error) {
-	// Decode path: workspaceId.
-	if err := func() error {
-		param := args[0]
-		if argsEscaped {
-			unescaped, err := url.PathUnescape(args[0])
-			if err != nil {
-				return errors.Wrap(err, "unescape path")
-			}
-			param = unescaped
-		}
-		if len(param) > 0 {
-			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "workspaceId",
-				Value:   param,
-				Style:   uri.PathStyleSimple,
-				Explode: false,
-			})
-
-			if err := func() error {
-				var paramsDotWorkspaceIdVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotWorkspaceIdVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
-				return nil
-			}(); err != nil {
-				return err
-			}
-			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		} else {
-			return validate.ErrFieldRequired
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "workspaceId",
-			In:   "path",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
 // SiteSuppressionsCreateParams is parameters of SiteSuppressions_create operation.
 type SiteSuppressionsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteSuppressionsCreateParams(packed middleware.Parameters) (params SiteSuppressionsCreateParams) {
@@ -39174,7 +39174,7 @@ func unpackSiteSuppressionsCreateParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -39199,7 +39199,7 @@ func decodeSiteSuppressionsCreateParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -39211,18 +39211,18 @@ func decodeSiteSuppressionsCreateParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -39247,9 +39247,9 @@ func decodeSiteSuppressionsCreateParams(args [1]string, argsEscaped bool, r *htt
 type SiteSuppressionsDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	SuppressionId EntityId
+	SuppressionID EntityID
 }
 
 func unpackSiteSuppressionsDeleteParams(packed middleware.Parameters) (params SiteSuppressionsDeleteParams) {
@@ -39258,14 +39258,14 @@ func unpackSiteSuppressionsDeleteParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "suppressionId",
 			In:   "path",
 		}
-		params.SuppressionId = packed[key].(EntityId)
+		params.SuppressionID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -39290,7 +39290,7 @@ func decodeSiteSuppressionsDeleteParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -39302,18 +39302,18 @@ func decodeSiteSuppressionsDeleteParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -39350,7 +39350,7 @@ func decodeSiteSuppressionsDeleteParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotSuppressionIdVal string
+				var paramsDotSuppressionIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -39362,18 +39362,18 @@ func decodeSiteSuppressionsDeleteParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotSuppressionIdVal = c
+					paramsDotSuppressionIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SuppressionId = EntityId(paramsDotSuppressionIdVal)
+				params.SuppressionID = EntityID(paramsDotSuppressionIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SuppressionId.Validate(); err != nil {
+				if err := params.SuppressionID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -39398,7 +39398,7 @@ func decodeSiteSuppressionsDeleteParams(args [2]string, argsEscaped bool, r *htt
 type SiteSuppressionsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -39415,7 +39415,7 @@ func unpackSiteSuppressionsListParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -39477,7 +39477,7 @@ func decodeSiteSuppressionsListParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -39489,18 +39489,18 @@ func decodeSiteSuppressionsListParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -39747,8 +39747,8 @@ func decodeSiteSuppressionsListParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteTagsApplyParams is parameters of SiteTags_apply operation.
 type SiteTagsApplyParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 }
 
 func unpackSiteTagsApplyParams(packed middleware.Parameters) (params SiteTagsApplyParams) {
@@ -39757,14 +39757,14 @@ func unpackSiteTagsApplyParams(packed middleware.Parameters) (params SiteTagsApp
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -39789,7 +39789,7 @@ func decodeSiteTagsApplyParams(args [2]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -39801,18 +39801,18 @@ func decodeSiteTagsApplyParams(args [2]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -39849,7 +39849,7 @@ func decodeSiteTagsApplyParams(args [2]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -39861,18 +39861,18 @@ func decodeSiteTagsApplyParams(args [2]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -39895,8 +39895,8 @@ func decodeSiteTagsApplyParams(args [2]string, argsEscaped bool, r *http.Request
 
 // SiteTagsDeleteParams is parameters of SiteTags_delete operation.
 type SiteTagsDeleteParams struct {
-	WorkspaceId EntityId
-	TagId       EntityId
+	WorkspaceID EntityID
+	TagID       EntityID
 }
 
 func unpackSiteTagsDeleteParams(packed middleware.Parameters) (params SiteTagsDeleteParams) {
@@ -39905,14 +39905,14 @@ func unpackSiteTagsDeleteParams(packed middleware.Parameters) (params SiteTagsDe
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "tagId",
 			In:   "path",
 		}
-		params.TagId = packed[key].(EntityId)
+		params.TagID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -39937,7 +39937,7 @@ func decodeSiteTagsDeleteParams(args [2]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -39949,18 +39949,18 @@ func decodeSiteTagsDeleteParams(args [2]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -39997,7 +39997,7 @@ func decodeSiteTagsDeleteParams(args [2]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotTagIdVal string
+				var paramsDotTagIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -40009,18 +40009,18 @@ func decodeSiteTagsDeleteParams(args [2]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotTagIdVal = c
+					paramsDotTagIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TagId = EntityId(paramsDotTagIdVal)
+				params.TagID = EntityID(paramsDotTagIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TagId.Validate(); err != nil {
+				if err := params.TagID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -40043,7 +40043,7 @@ func decodeSiteTagsDeleteParams(args [2]string, argsEscaped bool, r *http.Reques
 
 // SiteTagsListParams is parameters of SiteTags_list operation.
 type SiteTagsListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -40058,7 +40058,7 @@ func unpackSiteTagsListParams(packed middleware.Parameters) (params SiteTagsList
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -40111,7 +40111,7 @@ func decodeSiteTagsListParams(args [1]string, argsEscaped bool, r *http.Request)
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -40123,18 +40123,18 @@ func decodeSiteTagsListParams(args [1]string, argsEscaped bool, r *http.Request)
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -40340,8 +40340,8 @@ func decodeSiteTagsListParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // SiteTagsListForContactParams is parameters of SiteTags_listForContact operation.
 type SiteTagsListForContactParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -40354,14 +40354,14 @@ func unpackSiteTagsListForContactParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -40405,7 +40405,7 @@ func decodeSiteTagsListForContactParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -40417,18 +40417,18 @@ func decodeSiteTagsListForContactParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -40465,7 +40465,7 @@ func decodeSiteTagsListForContactParams(args [2]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -40477,18 +40477,18 @@ func decodeSiteTagsListForContactParams(args [2]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -40653,9 +40653,9 @@ func decodeSiteTagsListForContactParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteTagsRemoveParams is parameters of SiteTags_remove operation.
 type SiteTagsRemoveParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
-	TagId       EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
+	TagID       EntityID
 }
 
 func unpackSiteTagsRemoveParams(packed middleware.Parameters) (params SiteTagsRemoveParams) {
@@ -40664,21 +40664,21 @@ func unpackSiteTagsRemoveParams(packed middleware.Parameters) (params SiteTagsRe
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "tagId",
 			In:   "path",
 		}
-		params.TagId = packed[key].(EntityId)
+		params.TagID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -40703,7 +40703,7 @@ func decodeSiteTagsRemoveParams(args [3]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -40715,18 +40715,18 @@ func decodeSiteTagsRemoveParams(args [3]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -40763,7 +40763,7 @@ func decodeSiteTagsRemoveParams(args [3]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -40775,18 +40775,18 @@ func decodeSiteTagsRemoveParams(args [3]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -40823,7 +40823,7 @@ func decodeSiteTagsRemoveParams(args [3]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotTagIdVal string
+				var paramsDotTagIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -40835,18 +40835,18 @@ func decodeSiteTagsRemoveParams(args [3]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotTagIdVal = c
+					paramsDotTagIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TagId = EntityId(paramsDotTagIdVal)
+				params.TagID = EntityID(paramsDotTagIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TagId.Validate(); err != nil {
+				if err := params.TagID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -40871,7 +40871,7 @@ func decodeSiteTagsRemoveParams(args [3]string, argsEscaped bool, r *http.Reques
 type SiteTelegramBroadcastsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteTelegramBroadcastsCreateParams(packed middleware.Parameters) (params SiteTelegramBroadcastsCreateParams) {
@@ -40880,7 +40880,7 @@ func unpackSiteTelegramBroadcastsCreateParams(packed middleware.Parameters) (par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -40905,7 +40905,7 @@ func decodeSiteTelegramBroadcastsCreateParams(args [1]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -40917,18 +40917,18 @@ func decodeSiteTelegramBroadcastsCreateParams(args [1]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -40953,9 +40953,9 @@ func decodeSiteTelegramBroadcastsCreateParams(args [1]string, argsEscaped bool, 
 type SiteTelegramBroadcastsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteTelegramBroadcastsGetParams(packed middleware.Parameters) (params SiteTelegramBroadcastsGetParams) {
@@ -40964,14 +40964,14 @@ func unpackSiteTelegramBroadcastsGetParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -40996,7 +40996,7 @@ func decodeSiteTelegramBroadcastsGetParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41008,18 +41008,18 @@ func decodeSiteTelegramBroadcastsGetParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41056,7 +41056,7 @@ func decodeSiteTelegramBroadcastsGetParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41068,18 +41068,18 @@ func decodeSiteTelegramBroadcastsGetParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41104,9 +41104,9 @@ func decodeSiteTelegramBroadcastsGetParams(args [2]string, argsEscaped bool, r *
 type SiteTelegramBroadcastsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	BroadcastId EntityId
+	BroadcastID EntityID
 }
 
 func unpackSiteTelegramBroadcastsUpdateParams(packed middleware.Parameters) (params SiteTelegramBroadcastsUpdateParams) {
@@ -41115,14 +41115,14 @@ func unpackSiteTelegramBroadcastsUpdateParams(packed middleware.Parameters) (par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "broadcastId",
 			In:   "path",
 		}
-		params.BroadcastId = packed[key].(EntityId)
+		params.BroadcastID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -41147,7 +41147,7 @@ func decodeSiteTelegramBroadcastsUpdateParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41159,18 +41159,18 @@ func decodeSiteTelegramBroadcastsUpdateParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41207,7 +41207,7 @@ func decodeSiteTelegramBroadcastsUpdateParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotBroadcastIdVal string
+				var paramsDotBroadcastIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41219,18 +41219,18 @@ func decodeSiteTelegramBroadcastsUpdateParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotBroadcastIdVal = c
+					paramsDotBroadcastIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.BroadcastId = EntityId(paramsDotBroadcastIdVal)
+				params.BroadcastID = EntityID(paramsDotBroadcastIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.BroadcastId.Validate(); err != nil {
+				if err := params.BroadcastID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41253,8 +41253,8 @@ func decodeSiteTelegramBroadcastsUpdateParams(args [2]string, argsEscaped bool, 
 
 // SiteTelegramIssueStartLinkParams is parameters of SiteTelegram_issueStartLink operation.
 type SiteTelegramIssueStartLinkParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 }
 
 func unpackSiteTelegramIssueStartLinkParams(packed middleware.Parameters) (params SiteTelegramIssueStartLinkParams) {
@@ -41263,14 +41263,14 @@ func unpackSiteTelegramIssueStartLinkParams(packed middleware.Parameters) (param
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -41295,7 +41295,7 @@ func decodeSiteTelegramIssueStartLinkParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41307,18 +41307,18 @@ func decodeSiteTelegramIssueStartLinkParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41355,7 +41355,7 @@ func decodeSiteTelegramIssueStartLinkParams(args [2]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41367,18 +41367,18 @@ func decodeSiteTelegramIssueStartLinkParams(args [2]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41401,8 +41401,8 @@ func decodeSiteTelegramIssueStartLinkParams(args [2]string, argsEscaped bool, r 
 
 // SiteTelegramListBindingsParams is parameters of SiteTelegram_listBindings operation.
 type SiteTelegramListBindingsParams struct {
-	WorkspaceId EntityId
-	ContactId   EntityId
+	WorkspaceID EntityID
+	ContactID   EntityID
 }
 
 func unpackSiteTelegramListBindingsParams(packed middleware.Parameters) (params SiteTelegramListBindingsParams) {
@@ -41411,14 +41411,14 @@ func unpackSiteTelegramListBindingsParams(packed middleware.Parameters) (params 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "contactId",
 			In:   "path",
 		}
-		params.ContactId = packed[key].(EntityId)
+		params.ContactID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -41443,7 +41443,7 @@ func decodeSiteTelegramListBindingsParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41455,18 +41455,18 @@ func decodeSiteTelegramListBindingsParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41503,7 +41503,7 @@ func decodeSiteTelegramListBindingsParams(args [2]string, argsEscaped bool, r *h
 			})
 
 			if err := func() error {
-				var paramsDotContactIdVal string
+				var paramsDotContactIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41515,18 +41515,18 @@ func decodeSiteTelegramListBindingsParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotContactIdVal = c
+					paramsDotContactIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.ContactId = EntityId(paramsDotContactIdVal)
+				params.ContactID = EntityID(paramsDotContactIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.ContactId.Validate(); err != nil {
+				if err := params.ContactID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41549,7 +41549,7 @@ func decodeSiteTelegramListBindingsParams(args [2]string, argsEscaped bool, r *h
 
 // SiteTelegramPreviewRenderParams is parameters of SiteTelegramPreview_render operation.
 type SiteTelegramPreviewRenderParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteTelegramPreviewRenderParams(packed middleware.Parameters) (params SiteTelegramPreviewRenderParams) {
@@ -41558,7 +41558,7 @@ func unpackSiteTelegramPreviewRenderParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -41583,7 +41583,7 @@ func decodeSiteTelegramPreviewRenderParams(args [1]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41595,18 +41595,18 @@ func decodeSiteTelegramPreviewRenderParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41631,7 +41631,7 @@ func decodeSiteTelegramPreviewRenderParams(args [1]string, argsEscaped bool, r *
 type SiteTemplatesCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteTemplatesCreateParams(packed middleware.Parameters) (params SiteTemplatesCreateParams) {
@@ -41640,7 +41640,7 @@ func unpackSiteTemplatesCreateParams(packed middleware.Parameters) (params SiteT
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -41665,7 +41665,7 @@ func decodeSiteTemplatesCreateParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41677,18 +41677,18 @@ func decodeSiteTemplatesCreateParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41713,9 +41713,9 @@ func decodeSiteTemplatesCreateParams(args [1]string, argsEscaped bool, r *http.R
 type SiteTemplatesDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TemplateId EntityId
+	TemplateID EntityID
 }
 
 func unpackSiteTemplatesDeleteParams(packed middleware.Parameters) (params SiteTemplatesDeleteParams) {
@@ -41724,14 +41724,14 @@ func unpackSiteTemplatesDeleteParams(packed middleware.Parameters) (params SiteT
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "templateId",
 			In:   "path",
 		}
-		params.TemplateId = packed[key].(EntityId)
+		params.TemplateID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -41756,7 +41756,7 @@ func decodeSiteTemplatesDeleteParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41768,18 +41768,18 @@ func decodeSiteTemplatesDeleteParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41816,7 +41816,7 @@ func decodeSiteTemplatesDeleteParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotTemplateIdVal string
+				var paramsDotTemplateIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41828,18 +41828,18 @@ func decodeSiteTemplatesDeleteParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotTemplateIdVal = c
+					paramsDotTemplateIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TemplateId = EntityId(paramsDotTemplateIdVal)
+				params.TemplateID = EntityID(paramsDotTemplateIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TemplateId.Validate(); err != nil {
+				if err := params.TemplateID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41864,9 +41864,9 @@ func decodeSiteTemplatesDeleteParams(args [2]string, argsEscaped bool, r *http.R
 type SiteTemplatesGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TemplateId EntityId
+	TemplateID EntityID
 }
 
 func unpackSiteTemplatesGetParams(packed middleware.Parameters) (params SiteTemplatesGetParams) {
@@ -41875,14 +41875,14 @@ func unpackSiteTemplatesGetParams(packed middleware.Parameters) (params SiteTemp
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "templateId",
 			In:   "path",
 		}
-		params.TemplateId = packed[key].(EntityId)
+		params.TemplateID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -41907,7 +41907,7 @@ func decodeSiteTemplatesGetParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41919,18 +41919,18 @@ func decodeSiteTemplatesGetParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -41967,7 +41967,7 @@ func decodeSiteTemplatesGetParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotTemplateIdVal string
+				var paramsDotTemplateIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -41979,18 +41979,18 @@ func decodeSiteTemplatesGetParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotTemplateIdVal = c
+					paramsDotTemplateIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TemplateId = EntityId(paramsDotTemplateIdVal)
+				params.TemplateID = EntityID(paramsDotTemplateIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TemplateId.Validate(); err != nil {
+				if err := params.TemplateID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42015,7 +42015,7 @@ func decodeSiteTemplatesGetParams(args [2]string, argsEscaped bool, r *http.Requ
 type SiteTemplatesListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -42032,7 +42032,7 @@ func unpackSiteTemplatesListParams(packed middleware.Parameters) (params SiteTem
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -42094,7 +42094,7 @@ func decodeSiteTemplatesListParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42106,18 +42106,18 @@ func decodeSiteTemplatesListParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42391,9 +42391,9 @@ func decodeSiteTemplatesListParams(args [1]string, argsEscaped bool, r *http.Req
 type SiteTemplatesUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TemplateId EntityId
+	TemplateID EntityID
 }
 
 func unpackSiteTemplatesUpdateParams(packed middleware.Parameters) (params SiteTemplatesUpdateParams) {
@@ -42402,14 +42402,14 @@ func unpackSiteTemplatesUpdateParams(packed middleware.Parameters) (params SiteT
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "templateId",
 			In:   "path",
 		}
-		params.TemplateId = packed[key].(EntityId)
+		params.TemplateID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -42434,7 +42434,7 @@ func decodeSiteTemplatesUpdateParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42446,18 +42446,18 @@ func decodeSiteTemplatesUpdateParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42494,7 +42494,7 @@ func decodeSiteTemplatesUpdateParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotTemplateIdVal string
+				var paramsDotTemplateIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42506,18 +42506,18 @@ func decodeSiteTemplatesUpdateParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotTemplateIdVal = c
+					paramsDotTemplateIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TemplateId = EntityId(paramsDotTemplateIdVal)
+				params.TemplateID = EntityID(paramsDotTemplateIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TemplateId.Validate(); err != nil {
+				if err := params.TemplateID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42542,7 +42542,7 @@ func decodeSiteTemplatesUpdateParams(args [2]string, argsEscaped bool, r *http.R
 type SiteTokensCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteTokensCreateParams(packed middleware.Parameters) (params SiteTokensCreateParams) {
@@ -42551,7 +42551,7 @@ func unpackSiteTokensCreateParams(packed middleware.Parameters) (params SiteToke
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -42576,7 +42576,7 @@ func decodeSiteTokensCreateParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42588,18 +42588,18 @@ func decodeSiteTokensCreateParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42624,9 +42624,9 @@ func decodeSiteTokensCreateParams(args [1]string, argsEscaped bool, r *http.Requ
 type SiteTokensDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TokenId EntityId
+	TokenID EntityID
 }
 
 func unpackSiteTokensDeleteParams(packed middleware.Parameters) (params SiteTokensDeleteParams) {
@@ -42635,14 +42635,14 @@ func unpackSiteTokensDeleteParams(packed middleware.Parameters) (params SiteToke
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "tokenId",
 			In:   "path",
 		}
-		params.TokenId = packed[key].(EntityId)
+		params.TokenID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -42667,7 +42667,7 @@ func decodeSiteTokensDeleteParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42679,18 +42679,18 @@ func decodeSiteTokensDeleteParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42727,7 +42727,7 @@ func decodeSiteTokensDeleteParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotTokenIdVal string
+				var paramsDotTokenIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42739,18 +42739,18 @@ func decodeSiteTokensDeleteParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotTokenIdVal = c
+					paramsDotTokenIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TokenId = EntityId(paramsDotTokenIdVal)
+				params.TokenID = EntityID(paramsDotTokenIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TokenId.Validate(); err != nil {
+				if err := params.TokenID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42775,7 +42775,7 @@ func decodeSiteTokensDeleteParams(args [2]string, argsEscaped bool, r *http.Requ
 type SiteTokensListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteTokensListParams(packed middleware.Parameters) (params SiteTokensListParams) {
@@ -42784,7 +42784,7 @@ func unpackSiteTokensListParams(packed middleware.Parameters) (params SiteTokens
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -42809,7 +42809,7 @@ func decodeSiteTokensListParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42821,18 +42821,18 @@ func decodeSiteTokensListParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42857,9 +42857,9 @@ func decodeSiteTokensListParams(args [1]string, argsEscaped bool, r *http.Reques
 type SiteTokensUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TokenId EntityId
+	TokenID EntityID
 }
 
 func unpackSiteTokensUpdateParams(packed middleware.Parameters) (params SiteTokensUpdateParams) {
@@ -42868,14 +42868,14 @@ func unpackSiteTokensUpdateParams(packed middleware.Parameters) (params SiteToke
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "tokenId",
 			In:   "path",
 		}
-		params.TokenId = packed[key].(EntityId)
+		params.TokenID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -42900,7 +42900,7 @@ func decodeSiteTokensUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42912,18 +42912,18 @@ func decodeSiteTokensUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -42960,7 +42960,7 @@ func decodeSiteTokensUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotTokenIdVal string
+				var paramsDotTokenIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -42972,18 +42972,18 @@ func decodeSiteTokensUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotTokenIdVal = c
+					paramsDotTokenIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TokenId = EntityId(paramsDotTokenIdVal)
+				params.TokenID = EntityID(paramsDotTokenIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TokenId.Validate(); err != nil {
+				if err := params.TokenID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43008,9 +43008,9 @@ func decodeSiteTokensUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 type SiteTopicsArchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TopicId EntityId
+	TopicID EntityID
 }
 
 func unpackSiteTopicsArchiveParams(packed middleware.Parameters) (params SiteTopicsArchiveParams) {
@@ -43019,14 +43019,14 @@ func unpackSiteTopicsArchiveParams(packed middleware.Parameters) (params SiteTop
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "topicId",
 			In:   "path",
 		}
-		params.TopicId = packed[key].(EntityId)
+		params.TopicID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -43051,7 +43051,7 @@ func decodeSiteTopicsArchiveParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43063,18 +43063,18 @@ func decodeSiteTopicsArchiveParams(args [2]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43111,7 +43111,7 @@ func decodeSiteTopicsArchiveParams(args [2]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotTopicIdVal string
+				var paramsDotTopicIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43123,18 +43123,18 @@ func decodeSiteTopicsArchiveParams(args [2]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotTopicIdVal = c
+					paramsDotTopicIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TopicId = EntityId(paramsDotTopicIdVal)
+				params.TopicID = EntityID(paramsDotTopicIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TopicId.Validate(); err != nil {
+				if err := params.TopicID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43159,7 +43159,7 @@ func decodeSiteTopicsArchiveParams(args [2]string, argsEscaped bool, r *http.Req
 type SiteTopicsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteTopicsCreateParams(packed middleware.Parameters) (params SiteTopicsCreateParams) {
@@ -43168,7 +43168,7 @@ func unpackSiteTopicsCreateParams(packed middleware.Parameters) (params SiteTopi
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -43193,7 +43193,7 @@ func decodeSiteTopicsCreateParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43205,18 +43205,18 @@ func decodeSiteTopicsCreateParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43241,9 +43241,9 @@ func decodeSiteTopicsCreateParams(args [1]string, argsEscaped bool, r *http.Requ
 type SiteTopicsGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TopicId EntityId
+	TopicID EntityID
 }
 
 func unpackSiteTopicsGetParams(packed middleware.Parameters) (params SiteTopicsGetParams) {
@@ -43252,14 +43252,14 @@ func unpackSiteTopicsGetParams(packed middleware.Parameters) (params SiteTopicsG
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "topicId",
 			In:   "path",
 		}
-		params.TopicId = packed[key].(EntityId)
+		params.TopicID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -43284,7 +43284,7 @@ func decodeSiteTopicsGetParams(args [2]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43296,18 +43296,18 @@ func decodeSiteTopicsGetParams(args [2]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43344,7 +43344,7 @@ func decodeSiteTopicsGetParams(args [2]string, argsEscaped bool, r *http.Request
 			})
 
 			if err := func() error {
-				var paramsDotTopicIdVal string
+				var paramsDotTopicIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43356,18 +43356,18 @@ func decodeSiteTopicsGetParams(args [2]string, argsEscaped bool, r *http.Request
 						return err
 					}
 
-					paramsDotTopicIdVal = c
+					paramsDotTopicIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TopicId = EntityId(paramsDotTopicIdVal)
+				params.TopicID = EntityID(paramsDotTopicIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TopicId.Validate(); err != nil {
+				if err := params.TopicID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43392,7 +43392,7 @@ func decodeSiteTopicsGetParams(args [2]string, argsEscaped bool, r *http.Request
 type SiteTopicsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -43409,7 +43409,7 @@ func unpackSiteTopicsListParams(packed middleware.Parameters) (params SiteTopics
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -43471,7 +43471,7 @@ func decodeSiteTopicsListParams(args [1]string, argsEscaped bool, r *http.Reques
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43483,18 +43483,18 @@ func decodeSiteTopicsListParams(args [1]string, argsEscaped bool, r *http.Reques
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43743,9 +43743,9 @@ func decodeSiteTopicsListParams(args [1]string, argsEscaped bool, r *http.Reques
 type SiteTopicsUnarchiveParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TopicId EntityId
+	TopicID EntityID
 }
 
 func unpackSiteTopicsUnarchiveParams(packed middleware.Parameters) (params SiteTopicsUnarchiveParams) {
@@ -43754,14 +43754,14 @@ func unpackSiteTopicsUnarchiveParams(packed middleware.Parameters) (params SiteT
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "topicId",
 			In:   "path",
 		}
-		params.TopicId = packed[key].(EntityId)
+		params.TopicID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -43786,7 +43786,7 @@ func decodeSiteTopicsUnarchiveParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43798,18 +43798,18 @@ func decodeSiteTopicsUnarchiveParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43846,7 +43846,7 @@ func decodeSiteTopicsUnarchiveParams(args [2]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotTopicIdVal string
+				var paramsDotTopicIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43858,18 +43858,18 @@ func decodeSiteTopicsUnarchiveParams(args [2]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotTopicIdVal = c
+					paramsDotTopicIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TopicId = EntityId(paramsDotTopicIdVal)
+				params.TopicID = EntityID(paramsDotTopicIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TopicId.Validate(); err != nil {
+				if err := params.TopicID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43894,9 +43894,9 @@ func decodeSiteTopicsUnarchiveParams(args [2]string, argsEscaped bool, r *http.R
 type SiteTopicsUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	TopicId EntityId
+	TopicID EntityID
 }
 
 func unpackSiteTopicsUpdateParams(packed middleware.Parameters) (params SiteTopicsUpdateParams) {
@@ -43905,14 +43905,14 @@ func unpackSiteTopicsUpdateParams(packed middleware.Parameters) (params SiteTopi
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "topicId",
 			In:   "path",
 		}
-		params.TopicId = packed[key].(EntityId)
+		params.TopicID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -43937,7 +43937,7 @@ func decodeSiteTopicsUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -43949,18 +43949,18 @@ func decodeSiteTopicsUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -43997,7 +43997,7 @@ func decodeSiteTopicsUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotTopicIdVal string
+				var paramsDotTopicIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44009,18 +44009,18 @@ func decodeSiteTopicsUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotTopicIdVal = c
+					paramsDotTopicIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TopicId = EntityId(paramsDotTopicIdVal)
+				params.TopicID = EntityID(paramsDotTopicIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TopicId.Validate(); err != nil {
+				if err := params.TopicID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44043,7 +44043,7 @@ func decodeSiteTopicsUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 
 // SiteTrackingDomainsListParams is parameters of SiteTrackingDomains_list operation.
 type SiteTrackingDomainsListParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteTrackingDomainsListParams(packed middleware.Parameters) (params SiteTrackingDomainsListParams) {
@@ -44052,7 +44052,7 @@ func unpackSiteTrackingDomainsListParams(packed middleware.Parameters) (params S
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -44077,7 +44077,7 @@ func decodeSiteTrackingDomainsListParams(args [1]string, argsEscaped bool, r *ht
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44089,18 +44089,18 @@ func decodeSiteTrackingDomainsListParams(args [1]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44123,8 +44123,8 @@ func decodeSiteTrackingDomainsListParams(args [1]string, argsEscaped bool, r *ht
 
 // SiteTrackingDomainsRemoveParams is parameters of SiteTrackingDomains_remove operation.
 type SiteTrackingDomainsRemoveParams struct {
-	WorkspaceId      EntityId
-	TrackingDomainId EntityId
+	WorkspaceID      EntityID
+	TrackingDomainID EntityID
 }
 
 func unpackSiteTrackingDomainsRemoveParams(packed middleware.Parameters) (params SiteTrackingDomainsRemoveParams) {
@@ -44133,14 +44133,14 @@ func unpackSiteTrackingDomainsRemoveParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "trackingDomainId",
 			In:   "path",
 		}
-		params.TrackingDomainId = packed[key].(EntityId)
+		params.TrackingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -44165,7 +44165,7 @@ func decodeSiteTrackingDomainsRemoveParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44177,18 +44177,18 @@ func decodeSiteTrackingDomainsRemoveParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44225,7 +44225,7 @@ func decodeSiteTrackingDomainsRemoveParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotTrackingDomainIdVal string
+				var paramsDotTrackingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44237,18 +44237,18 @@ func decodeSiteTrackingDomainsRemoveParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotTrackingDomainIdVal = c
+					paramsDotTrackingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TrackingDomainId = EntityId(paramsDotTrackingDomainIdVal)
+				params.TrackingDomainID = EntityID(paramsDotTrackingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TrackingDomainId.Validate(); err != nil {
+				if err := params.TrackingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44271,7 +44271,7 @@ func decodeSiteTrackingDomainsRemoveParams(args [2]string, argsEscaped bool, r *
 
 // SiteTrackingDomainsSetParams is parameters of SiteTrackingDomains_set operation.
 type SiteTrackingDomainsSetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteTrackingDomainsSetParams(packed middleware.Parameters) (params SiteTrackingDomainsSetParams) {
@@ -44280,7 +44280,7 @@ func unpackSiteTrackingDomainsSetParams(packed middleware.Parameters) (params Si
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -44305,7 +44305,7 @@ func decodeSiteTrackingDomainsSetParams(args [1]string, argsEscaped bool, r *htt
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44317,18 +44317,18 @@ func decodeSiteTrackingDomainsSetParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44351,8 +44351,8 @@ func decodeSiteTrackingDomainsSetParams(args [1]string, argsEscaped bool, r *htt
 
 // SiteTrackingDomainsVerifyParams is parameters of SiteTrackingDomains_verify operation.
 type SiteTrackingDomainsVerifyParams struct {
-	WorkspaceId      EntityId
-	TrackingDomainId EntityId
+	WorkspaceID      EntityID
+	TrackingDomainID EntityID
 }
 
 func unpackSiteTrackingDomainsVerifyParams(packed middleware.Parameters) (params SiteTrackingDomainsVerifyParams) {
@@ -44361,14 +44361,14 @@ func unpackSiteTrackingDomainsVerifyParams(packed middleware.Parameters) (params
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "trackingDomainId",
 			In:   "path",
 		}
-		params.TrackingDomainId = packed[key].(EntityId)
+		params.TrackingDomainID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -44393,7 +44393,7 @@ func decodeSiteTrackingDomainsVerifyParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44405,18 +44405,18 @@ func decodeSiteTrackingDomainsVerifyParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44453,7 +44453,7 @@ func decodeSiteTrackingDomainsVerifyParams(args [2]string, argsEscaped bool, r *
 			})
 
 			if err := func() error {
-				var paramsDotTrackingDomainIdVal string
+				var paramsDotTrackingDomainIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44465,18 +44465,18 @@ func decodeSiteTrackingDomainsVerifyParams(args [2]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotTrackingDomainIdVal = c
+					paramsDotTrackingDomainIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.TrackingDomainId = EntityId(paramsDotTrackingDomainIdVal)
+				params.TrackingDomainID = EntityID(paramsDotTrackingDomainIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.TrackingDomainId.Validate(); err != nil {
+				if err := params.TrackingDomainID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44501,7 +44501,7 @@ func decodeSiteTrackingDomainsVerifyParams(args [2]string, argsEscaped bool, r *
 type SiteTransactionalEmailsListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -44518,7 +44518,7 @@ func unpackSiteTransactionalEmailsListParams(packed middleware.Parameters) (para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -44580,7 +44580,7 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44592,18 +44592,18 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44877,7 +44877,7 @@ func decodeSiteTransactionalEmailsListParams(args [1]string, argsEscaped bool, r
 type SiteWebhooksCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWebhooksCreateParams(packed middleware.Parameters) (params SiteWebhooksCreateParams) {
@@ -44886,7 +44886,7 @@ func unpackSiteWebhooksCreateParams(packed middleware.Parameters) (params SiteWe
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -44911,7 +44911,7 @@ func decodeSiteWebhooksCreateParams(args [1]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -44923,18 +44923,18 @@ func decodeSiteWebhooksCreateParams(args [1]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -44959,9 +44959,9 @@ func decodeSiteWebhooksCreateParams(args [1]string, argsEscaped bool, r *http.Re
 type SiteWebhooksDeleteParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackSiteWebhooksDeleteParams(packed middleware.Parameters) (params SiteWebhooksDeleteParams) {
@@ -44970,14 +44970,14 @@ func unpackSiteWebhooksDeleteParams(packed middleware.Parameters) (params SiteWe
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -45002,7 +45002,7 @@ func decodeSiteWebhooksDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45014,18 +45014,18 @@ func decodeSiteWebhooksDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45062,7 +45062,7 @@ func decodeSiteWebhooksDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45074,18 +45074,18 @@ func decodeSiteWebhooksDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45110,9 +45110,9 @@ func decodeSiteWebhooksDeleteParams(args [2]string, argsEscaped bool, r *http.Re
 type SiteWebhooksGetParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackSiteWebhooksGetParams(packed middleware.Parameters) (params SiteWebhooksGetParams) {
@@ -45121,14 +45121,14 @@ func unpackSiteWebhooksGetParams(packed middleware.Parameters) (params SiteWebho
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -45153,7 +45153,7 @@ func decodeSiteWebhooksGetParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45165,18 +45165,18 @@ func decodeSiteWebhooksGetParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45213,7 +45213,7 @@ func decodeSiteWebhooksGetParams(args [2]string, argsEscaped bool, r *http.Reque
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45225,18 +45225,18 @@ func decodeSiteWebhooksGetParams(args [2]string, argsEscaped bool, r *http.Reque
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45261,7 +45261,7 @@ func decodeSiteWebhooksGetParams(args [2]string, argsEscaped bool, r *http.Reque
 type SiteWebhooksListParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -45276,7 +45276,7 @@ func unpackSiteWebhooksListParams(packed middleware.Parameters) (params SiteWebh
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
@@ -45329,7 +45329,7 @@ func decodeSiteWebhooksListParams(args [1]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45341,18 +45341,18 @@ func decodeSiteWebhooksListParams(args [1]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45560,9 +45560,9 @@ func decodeSiteWebhooksListParams(args [1]string, argsEscaped bool, r *http.Requ
 type SiteWebhooksRegenerateSecretParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackSiteWebhooksRegenerateSecretParams(packed middleware.Parameters) (params SiteWebhooksRegenerateSecretParams) {
@@ -45571,14 +45571,14 @@ func unpackSiteWebhooksRegenerateSecretParams(packed middleware.Parameters) (par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -45603,7 +45603,7 @@ func decodeSiteWebhooksRegenerateSecretParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45615,18 +45615,18 @@ func decodeSiteWebhooksRegenerateSecretParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45663,7 +45663,7 @@ func decodeSiteWebhooksRegenerateSecretParams(args [2]string, argsEscaped bool, 
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45675,18 +45675,18 @@ func decodeSiteWebhooksRegenerateSecretParams(args [2]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45711,9 +45711,9 @@ func decodeSiteWebhooksRegenerateSecretParams(args [2]string, argsEscaped bool, 
 type SiteWebhooksTestParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackSiteWebhooksTestParams(packed middleware.Parameters) (params SiteWebhooksTestParams) {
@@ -45722,14 +45722,14 @@ func unpackSiteWebhooksTestParams(packed middleware.Parameters) (params SiteWebh
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -45754,7 +45754,7 @@ func decodeSiteWebhooksTestParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45766,18 +45766,18 @@ func decodeSiteWebhooksTestParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45814,7 +45814,7 @@ func decodeSiteWebhooksTestParams(args [2]string, argsEscaped bool, r *http.Requ
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45826,18 +45826,18 @@ func decodeSiteWebhooksTestParams(args [2]string, argsEscaped bool, r *http.Requ
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45862,9 +45862,9 @@ func decodeSiteWebhooksTestParams(args [2]string, argsEscaped bool, r *http.Requ
 type SiteWebhooksUpdateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 	// Unique identifier.
-	WebhookId EntityId
+	WebhookID EntityID
 }
 
 func unpackSiteWebhooksUpdateParams(packed middleware.Parameters) (params SiteWebhooksUpdateParams) {
@@ -45873,14 +45873,14 @@ func unpackSiteWebhooksUpdateParams(packed middleware.Parameters) (params SiteWe
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	{
 		key := middleware.ParameterKey{
 			Name: "webhookId",
 			In:   "path",
 		}
-		params.WebhookId = packed[key].(EntityId)
+		params.WebhookID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -45905,7 +45905,7 @@ func decodeSiteWebhooksUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45917,18 +45917,18 @@ func decodeSiteWebhooksUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -45965,7 +45965,7 @@ func decodeSiteWebhooksUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 			})
 
 			if err := func() error {
-				var paramsDotWebhookIdVal string
+				var paramsDotWebhookIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -45977,18 +45977,18 @@ func decodeSiteWebhooksUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 						return err
 					}
 
-					paramsDotWebhookIdVal = c
+					paramsDotWebhookIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WebhookId = EntityId(paramsDotWebhookIdVal)
+				params.WebhookID = EntityID(paramsDotWebhookIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WebhookId.Validate(); err != nil {
+				if err := params.WebhookID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46011,7 +46011,7 @@ func decodeSiteWebhooksUpdateParams(args [2]string, argsEscaped bool, r *http.Re
 
 // SiteWorkspaceDeletionsRestoreParams is parameters of SiteWorkspaceDeletions_restore operation.
 type SiteWorkspaceDeletionsRestoreParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspaceDeletionsRestoreParams(packed middleware.Parameters) (params SiteWorkspaceDeletionsRestoreParams) {
@@ -46020,7 +46020,7 @@ func unpackSiteWorkspaceDeletionsRestoreParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46045,7 +46045,7 @@ func decodeSiteWorkspaceDeletionsRestoreParams(args [1]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46057,18 +46057,18 @@ func decodeSiteWorkspaceDeletionsRestoreParams(args [1]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46091,7 +46091,7 @@ func decodeSiteWorkspaceDeletionsRestoreParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesDeleteParams is parameters of SiteWorkspaces_delete operation.
 type SiteWorkspacesDeleteParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesDeleteParams(packed middleware.Parameters) (params SiteWorkspacesDeleteParams) {
@@ -46100,7 +46100,7 @@ func unpackSiteWorkspacesDeleteParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46125,7 +46125,7 @@ func decodeSiteWorkspacesDeleteParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46137,18 +46137,18 @@ func decodeSiteWorkspacesDeleteParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46171,7 +46171,7 @@ func decodeSiteWorkspacesDeleteParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteWorkspacesGetParams is parameters of SiteWorkspaces_get operation.
 type SiteWorkspacesGetParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetParams(packed middleware.Parameters) (params SiteWorkspacesGetParams) {
@@ -46180,7 +46180,7 @@ func unpackSiteWorkspacesGetParams(packed middleware.Parameters) (params SiteWor
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46205,7 +46205,7 @@ func decodeSiteWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Req
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46217,18 +46217,18 @@ func decodeSiteWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Req
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46251,7 +46251,7 @@ func decodeSiteWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Req
 
 // SiteWorkspacesGetConfirmedOptInParams is parameters of SiteWorkspaces_getConfirmedOptIn operation.
 type SiteWorkspacesGetConfirmedOptInParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetConfirmedOptInParams(packed middleware.Parameters) (params SiteWorkspacesGetConfirmedOptInParams) {
@@ -46260,7 +46260,7 @@ func unpackSiteWorkspacesGetConfirmedOptInParams(packed middleware.Parameters) (
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46285,7 +46285,7 @@ func decodeSiteWorkspacesGetConfirmedOptInParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46297,18 +46297,18 @@ func decodeSiteWorkspacesGetConfirmedOptInParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46331,7 +46331,7 @@ func decodeSiteWorkspacesGetConfirmedOptInParams(args [1]string, argsEscaped boo
 
 // SiteWorkspacesGetControlGroupParams is parameters of SiteWorkspaces_getControlGroup operation.
 type SiteWorkspacesGetControlGroupParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetControlGroupParams(packed middleware.Parameters) (params SiteWorkspacesGetControlGroupParams) {
@@ -46340,7 +46340,7 @@ func unpackSiteWorkspacesGetControlGroupParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46365,7 +46365,7 @@ func decodeSiteWorkspacesGetControlGroupParams(args [1]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46377,18 +46377,18 @@ func decodeSiteWorkspacesGetControlGroupParams(args [1]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46411,7 +46411,7 @@ func decodeSiteWorkspacesGetControlGroupParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesGetControlGroupReportParams is parameters of SiteWorkspaces_getControlGroupReport operation.
 type SiteWorkspacesGetControlGroupReportParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetControlGroupReportParams(packed middleware.Parameters) (params SiteWorkspacesGetControlGroupReportParams) {
@@ -46420,7 +46420,7 @@ func unpackSiteWorkspacesGetControlGroupReportParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46445,7 +46445,7 @@ func decodeSiteWorkspacesGetControlGroupReportParams(args [1]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46457,18 +46457,18 @@ func decodeSiteWorkspacesGetControlGroupReportParams(args [1]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46491,7 +46491,7 @@ func decodeSiteWorkspacesGetControlGroupReportParams(args [1]string, argsEscaped
 
 // SiteWorkspacesGetEngagementTrackingDefaultParams is parameters of SiteWorkspaces_getEngagementTrackingDefault operation.
 type SiteWorkspacesGetEngagementTrackingDefaultParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetEngagementTrackingDefaultParams(packed middleware.Parameters) (params SiteWorkspacesGetEngagementTrackingDefaultParams) {
@@ -46500,7 +46500,7 @@ func unpackSiteWorkspacesGetEngagementTrackingDefaultParams(packed middleware.Pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46525,7 +46525,7 @@ func decodeSiteWorkspacesGetEngagementTrackingDefaultParams(args [1]string, args
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46537,18 +46537,18 @@ func decodeSiteWorkspacesGetEngagementTrackingDefaultParams(args [1]string, args
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46571,7 +46571,7 @@ func decodeSiteWorkspacesGetEngagementTrackingDefaultParams(args [1]string, args
 
 // SiteWorkspacesGetLinkIdentityParams is parameters of SiteWorkspaces_getLinkIdentity operation.
 type SiteWorkspacesGetLinkIdentityParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetLinkIdentityParams(packed middleware.Parameters) (params SiteWorkspacesGetLinkIdentityParams) {
@@ -46580,7 +46580,7 @@ func unpackSiteWorkspacesGetLinkIdentityParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46605,7 +46605,7 @@ func decodeSiteWorkspacesGetLinkIdentityParams(args [1]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46617,18 +46617,18 @@ func decodeSiteWorkspacesGetLinkIdentityParams(args [1]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46651,7 +46651,7 @@ func decodeSiteWorkspacesGetLinkIdentityParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesGetRevenueSettingsParams is parameters of SiteWorkspaces_getRevenueSettings operation.
 type SiteWorkspacesGetRevenueSettingsParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetRevenueSettingsParams(packed middleware.Parameters) (params SiteWorkspacesGetRevenueSettingsParams) {
@@ -46660,7 +46660,7 @@ func unpackSiteWorkspacesGetRevenueSettingsParams(packed middleware.Parameters) 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46685,7 +46685,7 @@ func decodeSiteWorkspacesGetRevenueSettingsParams(args [1]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46697,18 +46697,18 @@ func decodeSiteWorkspacesGetRevenueSettingsParams(args [1]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46731,7 +46731,7 @@ func decodeSiteWorkspacesGetRevenueSettingsParams(args [1]string, argsEscaped bo
 
 // SiteWorkspacesGetSecondFactorRequirementParams is parameters of SiteWorkspaces_getSecondFactorRequirement operation.
 type SiteWorkspacesGetSecondFactorRequirementParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetSecondFactorRequirementParams(packed middleware.Parameters) (params SiteWorkspacesGetSecondFactorRequirementParams) {
@@ -46740,7 +46740,7 @@ func unpackSiteWorkspacesGetSecondFactorRequirementParams(packed middleware.Para
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46765,7 +46765,7 @@ func decodeSiteWorkspacesGetSecondFactorRequirementParams(args [1]string, argsEs
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46777,18 +46777,18 @@ func decodeSiteWorkspacesGetSecondFactorRequirementParams(args [1]string, argsEs
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46811,7 +46811,7 @@ func decodeSiteWorkspacesGetSecondFactorRequirementParams(args [1]string, argsEs
 
 // SiteWorkspacesGetSendingRulesParams is parameters of SiteWorkspaces_getSendingRules operation.
 type SiteWorkspacesGetSendingRulesParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetSendingRulesParams(packed middleware.Parameters) (params SiteWorkspacesGetSendingRulesParams) {
@@ -46820,7 +46820,7 @@ func unpackSiteWorkspacesGetSendingRulesParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46845,7 +46845,7 @@ func decodeSiteWorkspacesGetSendingRulesParams(args [1]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46857,18 +46857,18 @@ func decodeSiteWorkspacesGetSendingRulesParams(args [1]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46891,7 +46891,7 @@ func decodeSiteWorkspacesGetSendingRulesParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesGetTrackerConsentParams is parameters of SiteWorkspaces_getTrackerConsent operation.
 type SiteWorkspacesGetTrackerConsentParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesGetTrackerConsentParams(packed middleware.Parameters) (params SiteWorkspacesGetTrackerConsentParams) {
@@ -46900,7 +46900,7 @@ func unpackSiteWorkspacesGetTrackerConsentParams(packed middleware.Parameters) (
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -46925,7 +46925,7 @@ func decodeSiteWorkspacesGetTrackerConsentParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -46937,18 +46937,18 @@ func decodeSiteWorkspacesGetTrackerConsentParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -46971,7 +46971,7 @@ func decodeSiteWorkspacesGetTrackerConsentParams(args [1]string, argsEscaped boo
 
 // SiteWorkspacesLeaveParams is parameters of SiteWorkspaces_leave operation.
 type SiteWorkspacesLeaveParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesLeaveParams(packed middleware.Parameters) (params SiteWorkspacesLeaveParams) {
@@ -46980,7 +46980,7 @@ func unpackSiteWorkspacesLeaveParams(packed middleware.Parameters) (params SiteW
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47005,7 +47005,7 @@ func decodeSiteWorkspacesLeaveParams(args [1]string, argsEscaped bool, r *http.R
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47017,18 +47017,18 @@ func decodeSiteWorkspacesLeaveParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47051,7 +47051,7 @@ func decodeSiteWorkspacesLeaveParams(args [1]string, argsEscaped bool, r *http.R
 
 // SiteWorkspacesLiftSecondFactorRequirementParams is parameters of SiteWorkspaces_liftSecondFactorRequirement operation.
 type SiteWorkspacesLiftSecondFactorRequirementParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesLiftSecondFactorRequirementParams(packed middleware.Parameters) (params SiteWorkspacesLiftSecondFactorRequirementParams) {
@@ -47060,7 +47060,7 @@ func unpackSiteWorkspacesLiftSecondFactorRequirementParams(packed middleware.Par
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47085,7 +47085,7 @@ func decodeSiteWorkspacesLiftSecondFactorRequirementParams(args [1]string, argsE
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47097,18 +47097,18 @@ func decodeSiteWorkspacesLiftSecondFactorRequirementParams(args [1]string, argsE
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47131,7 +47131,7 @@ func decodeSiteWorkspacesLiftSecondFactorRequirementParams(args [1]string, argsE
 
 // SiteWorkspacesMintAccountLinkTokenParams is parameters of SiteWorkspaces_mintAccountLinkToken operation.
 type SiteWorkspacesMintAccountLinkTokenParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesMintAccountLinkTokenParams(packed middleware.Parameters) (params SiteWorkspacesMintAccountLinkTokenParams) {
@@ -47140,7 +47140,7 @@ func unpackSiteWorkspacesMintAccountLinkTokenParams(packed middleware.Parameters
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47165,7 +47165,7 @@ func decodeSiteWorkspacesMintAccountLinkTokenParams(args [1]string, argsEscaped 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47177,18 +47177,18 @@ func decodeSiteWorkspacesMintAccountLinkTokenParams(args [1]string, argsEscaped 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47211,7 +47211,7 @@ func decodeSiteWorkspacesMintAccountLinkTokenParams(args [1]string, argsEscaped 
 
 // SiteWorkspacesReplaceSendingRulesParams is parameters of SiteWorkspaces_replaceSendingRules operation.
 type SiteWorkspacesReplaceSendingRulesParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesReplaceSendingRulesParams(packed middleware.Parameters) (params SiteWorkspacesReplaceSendingRulesParams) {
@@ -47220,7 +47220,7 @@ func unpackSiteWorkspacesReplaceSendingRulesParams(packed middleware.Parameters)
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47245,7 +47245,7 @@ func decodeSiteWorkspacesReplaceSendingRulesParams(args [1]string, argsEscaped b
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47257,18 +47257,18 @@ func decodeSiteWorkspacesReplaceSendingRulesParams(args [1]string, argsEscaped b
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47291,7 +47291,7 @@ func decodeSiteWorkspacesReplaceSendingRulesParams(args [1]string, argsEscaped b
 
 // SiteWorkspacesRequireSecondFactorParams is parameters of SiteWorkspaces_requireSecondFactor operation.
 type SiteWorkspacesRequireSecondFactorParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesRequireSecondFactorParams(packed middleware.Parameters) (params SiteWorkspacesRequireSecondFactorParams) {
@@ -47300,7 +47300,7 @@ func unpackSiteWorkspacesRequireSecondFactorParams(packed middleware.Parameters)
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47325,7 +47325,7 @@ func decodeSiteWorkspacesRequireSecondFactorParams(args [1]string, argsEscaped b
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47337,18 +47337,18 @@ func decodeSiteWorkspacesRequireSecondFactorParams(args [1]string, argsEscaped b
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47371,7 +47371,7 @@ func decodeSiteWorkspacesRequireSecondFactorParams(args [1]string, argsEscaped b
 
 // SiteWorkspacesSetConfirmedOptInParams is parameters of SiteWorkspaces_setConfirmedOptIn operation.
 type SiteWorkspacesSetConfirmedOptInParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesSetConfirmedOptInParams(packed middleware.Parameters) (params SiteWorkspacesSetConfirmedOptInParams) {
@@ -47380,7 +47380,7 @@ func unpackSiteWorkspacesSetConfirmedOptInParams(packed middleware.Parameters) (
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47405,7 +47405,7 @@ func decodeSiteWorkspacesSetConfirmedOptInParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47417,18 +47417,18 @@ func decodeSiteWorkspacesSetConfirmedOptInParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47451,7 +47451,7 @@ func decodeSiteWorkspacesSetConfirmedOptInParams(args [1]string, argsEscaped boo
 
 // SiteWorkspacesSetEngagementTrackingDefaultParams is parameters of SiteWorkspaces_setEngagementTrackingDefault operation.
 type SiteWorkspacesSetEngagementTrackingDefaultParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesSetEngagementTrackingDefaultParams(packed middleware.Parameters) (params SiteWorkspacesSetEngagementTrackingDefaultParams) {
@@ -47460,7 +47460,7 @@ func unpackSiteWorkspacesSetEngagementTrackingDefaultParams(packed middleware.Pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47485,7 +47485,7 @@ func decodeSiteWorkspacesSetEngagementTrackingDefaultParams(args [1]string, args
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47497,18 +47497,18 @@ func decodeSiteWorkspacesSetEngagementTrackingDefaultParams(args [1]string, args
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47531,7 +47531,7 @@ func decodeSiteWorkspacesSetEngagementTrackingDefaultParams(args [1]string, args
 
 // SiteWorkspacesSetLinkIdentityParams is parameters of SiteWorkspaces_setLinkIdentity operation.
 type SiteWorkspacesSetLinkIdentityParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesSetLinkIdentityParams(packed middleware.Parameters) (params SiteWorkspacesSetLinkIdentityParams) {
@@ -47540,7 +47540,7 @@ func unpackSiteWorkspacesSetLinkIdentityParams(packed middleware.Parameters) (pa
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47565,7 +47565,7 @@ func decodeSiteWorkspacesSetLinkIdentityParams(args [1]string, argsEscaped bool,
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47577,18 +47577,18 @@ func decodeSiteWorkspacesSetLinkIdentityParams(args [1]string, argsEscaped bool,
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47611,7 +47611,7 @@ func decodeSiteWorkspacesSetLinkIdentityParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesSetTrackerConsentParams is parameters of SiteWorkspaces_setTrackerConsent operation.
 type SiteWorkspacesSetTrackerConsentParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesSetTrackerConsentParams(packed middleware.Parameters) (params SiteWorkspacesSetTrackerConsentParams) {
@@ -47620,7 +47620,7 @@ func unpackSiteWorkspacesSetTrackerConsentParams(packed middleware.Parameters) (
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47645,7 +47645,7 @@ func decodeSiteWorkspacesSetTrackerConsentParams(args [1]string, argsEscaped boo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47657,18 +47657,18 @@ func decodeSiteWorkspacesSetTrackerConsentParams(args [1]string, argsEscaped boo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47691,7 +47691,7 @@ func decodeSiteWorkspacesSetTrackerConsentParams(args [1]string, argsEscaped boo
 
 // SiteWorkspacesStateConsentParams is parameters of SiteWorkspaces_stateConsent operation.
 type SiteWorkspacesStateConsentParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesStateConsentParams(packed middleware.Parameters) (params SiteWorkspacesStateConsentParams) {
@@ -47700,7 +47700,7 @@ func unpackSiteWorkspacesStateConsentParams(packed middleware.Parameters) (param
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47725,7 +47725,7 @@ func decodeSiteWorkspacesStateConsentParams(args [1]string, argsEscaped bool, r 
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47737,18 +47737,18 @@ func decodeSiteWorkspacesStateConsentParams(args [1]string, argsEscaped bool, r 
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47771,7 +47771,7 @@ func decodeSiteWorkspacesStateConsentParams(args [1]string, argsEscaped bool, r 
 
 // SiteWorkspacesUpdateParams is parameters of SiteWorkspaces_update operation.
 type SiteWorkspacesUpdateParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesUpdateParams(packed middleware.Parameters) (params SiteWorkspacesUpdateParams) {
@@ -47780,7 +47780,7 @@ func unpackSiteWorkspacesUpdateParams(packed middleware.Parameters) (params Site
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47805,7 +47805,7 @@ func decodeSiteWorkspacesUpdateParams(args [1]string, argsEscaped bool, r *http.
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47817,18 +47817,18 @@ func decodeSiteWorkspacesUpdateParams(args [1]string, argsEscaped bool, r *http.
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47851,7 +47851,7 @@ func decodeSiteWorkspacesUpdateParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteWorkspacesUpdateControlGroupParams is parameters of SiteWorkspaces_updateControlGroup operation.
 type SiteWorkspacesUpdateControlGroupParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesUpdateControlGroupParams(packed middleware.Parameters) (params SiteWorkspacesUpdateControlGroupParams) {
@@ -47860,7 +47860,7 @@ func unpackSiteWorkspacesUpdateControlGroupParams(packed middleware.Parameters) 
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47885,7 +47885,7 @@ func decodeSiteWorkspacesUpdateControlGroupParams(args [1]string, argsEscaped bo
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47897,18 +47897,18 @@ func decodeSiteWorkspacesUpdateControlGroupParams(args [1]string, argsEscaped bo
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -47931,7 +47931,7 @@ func decodeSiteWorkspacesUpdateControlGroupParams(args [1]string, argsEscaped bo
 
 // SiteWorkspacesUpdateRevenueSettingsParams is parameters of SiteWorkspaces_updateRevenueSettings operation.
 type SiteWorkspacesUpdateRevenueSettingsParams struct {
-	WorkspaceId EntityId
+	WorkspaceID EntityID
 }
 
 func unpackSiteWorkspacesUpdateRevenueSettingsParams(packed middleware.Parameters) (params SiteWorkspacesUpdateRevenueSettingsParams) {
@@ -47940,7 +47940,7 @@ func unpackSiteWorkspacesUpdateRevenueSettingsParams(packed middleware.Parameter
 			Name: "workspaceId",
 			In:   "path",
 		}
-		params.WorkspaceId = packed[key].(EntityId)
+		params.WorkspaceID = packed[key].(EntityID)
 	}
 	return params
 }
@@ -47965,7 +47965,7 @@ func decodeSiteWorkspacesUpdateRevenueSettingsParams(args [1]string, argsEscaped
 			})
 
 			if err := func() error {
-				var paramsDotWorkspaceIdVal string
+				var paramsDotWorkspaceIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -47977,18 +47977,18 @@ func decodeSiteWorkspacesUpdateRevenueSettingsParams(args [1]string, argsEscaped
 						return err
 					}
 
-					paramsDotWorkspaceIdVal = c
+					paramsDotWorkspaceIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.WorkspaceId = EntityId(paramsDotWorkspaceIdVal)
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.WorkspaceId.Validate(); err != nil {
+				if err := params.WorkspaceID.Validate(); err != nil {
 					return err
 				}
 				return nil

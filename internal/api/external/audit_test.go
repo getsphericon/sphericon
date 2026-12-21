@@ -88,11 +88,11 @@ func TestExternalAuditFiltersNarrowTheRead(t *testing.T) {
 		want   []string
 	}{
 		{"actor kind", externalapi.AuditEntriesListParams{ActorKind: externalapi.NewOptAuditActorKind(externalapi.AuditActorKindSystem)}, []string{fixtures.GlobexAuditWebhookCreateAction}},
-		{"actor id", externalapi.AuditEntriesListParams{ActorId: str("77")}, []string{fixtures.GlobexAuditIntegrationUpdateAction}},
+		{"actor id", externalapi.AuditEntriesListParams{ActorID: str("77")}, []string{fixtures.GlobexAuditIntegrationUpdateAction}},
 		{"action", externalapi.AuditEntriesListParams{Action: externalapi.NewOptAuditAction(externalapi.AuditActionIntegrationDelete)}, []string{fixtures.GlobexAuditIntegrationDeleteAction}},
-		{"target type and id", externalapi.AuditEntriesListParams{TargetType: str("integration"), TargetId: str("5")}, []string{fixtures.GlobexAuditIntegrationUpdateAction}},
+		{"target type and id", externalapi.AuditEntriesListParams{TargetType: str("integration"), TargetID: str("5")}, []string{fixtures.GlobexAuditIntegrationUpdateAction}},
 		{"ip", externalapi.AuditEntriesListParams{IP: str("10.0.0.1")}, []string{fixtures.GlobexAuditIntegrationDeleteAction, fixtures.GlobexAuditIntegrationUpdateAction}},
-		{"request id", externalapi.AuditEntriesListParams{RequestId: str("req-b")}, []string{fixtures.GlobexAuditWebhookCreateAction}},
+		{"request id", externalapi.AuditEntriesListParams{RequestID: str("req-b")}, []string{fixtures.GlobexAuditWebhookCreateAction}},
 		{"period", externalapi.AuditEntriesListParams{From: day(time.February), To: day(time.April)}, []string{fixtures.GlobexAuditWebhookCreateAction, fixtures.GlobexAuditIntegrationUpdateAction}},
 		{"no match", externalapi.AuditEntriesListParams{Action: externalapi.NewOptAuditAction(externalapi.AuditActionRuleDelete)}, []string{}},
 	}
@@ -121,9 +121,9 @@ func TestExternalAuditStaffIdCannotBeProbed(t *testing.T) {
 		require.NoError(t, err)
 		return len(res.Items)
 	}
-	assert.Zero(t, count(externalapi.AuditEntriesListParams{ActorId: externalapi.NewOptString("op-fixture")}))
+	assert.Zero(t, count(externalapi.AuditEntriesListParams{ActorID: externalapi.NewOptString("op-fixture")}))
 	assert.Equal(t, 1, count(externalapi.AuditEntriesListParams{
-		ActorKind: externalapi.NewOptAuditActorKind(externalapi.AuditActorKindStaff), ActorId: externalapi.NewOptString("anything")}))
+		ActorKind: externalapi.NewOptAuditActorKind(externalapi.AuditActorKindStaff), ActorID: externalapi.NewOptString("anything")}))
 }
 
 func TestExternalAuditListWithoutLicenseIsPaymentRequired(t *testing.T) {

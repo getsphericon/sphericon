@@ -40,7 +40,7 @@ func linkToken(t *testing.T, env *testhelper.TestEnv, contactID int64) string {
 func presentToken(t *testing.T, c *collectapi.Client, visitorID, token string) {
 	t.Helper()
 	// test writes: presenting a Link identity token to the collect call is the operation under test of every caller: they assert the Visitor it binds or the nothing it binds
-	require.NoError(t, c.CollectLinkIdentitiesCreate(t.Context(), &collectapi.CollectLinkIdentityInput{VisitorId: visitorID, Token: token}))
+	require.NoError(t, c.CollectLinkIdentitiesCreate(t.Context(), &collectapi.CollectLinkIdentityInput{VisitorID: visitorID, Token: token}))
 }
 
 // visitorContact is the Contact Acme's Visitor is bound to, 0 while it is anonymous or not seen.
@@ -109,7 +109,7 @@ func TestOnlyAProvenIdentifyMovesAVisitorATokenBound(t *testing.T) {
 	claimed := visitorContact(t, env, "dev-forwarded")
 	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactAliceEmail, "exp": time.Now().Add(time.Hour).Unix()})
 	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorId:     "dev-forwarded",
+		VisitorID:     "dev-forwarded",
 		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
 	})
 	require.NoError(t, err)
@@ -158,7 +158,7 @@ func TestATokenThatDoesNotStandBindsNothing(t *testing.T) {
 // A request whose User-Agent names a known crawler binds nothing.
 func TestALinkIdentityTokenFromACrawlerBindsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	crawler := env.CollectVia(t, testhelper.WithUserAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"))
+	crawler := env.CollectVia(t, collectapi.WithRequestEditor(testhelper.WithUserAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")))
 
 	presentToken(t, crawler, fixtures.EventAnonymousFirstVisitorID, linkToken(t, env, fixtures.ContactBobID))
 

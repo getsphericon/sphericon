@@ -31,9 +31,9 @@ func lumenOwner(t *testing.T, env *testhelper.TestEnv) *siteapi.Client {
 }
 
 // lumenSMSStats is a Lumen SMS Broadcast's figures as its Owner reads them on SMS's own read.
-func lumenSMSStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteSmsBroadcastFigures {
+func lumenSMSStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteSMSBroadcastFigures {
 	t.Helper()
-	b, err := lumenOwner(t, env).SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LumenID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+	b, err := lumenOwner(t, env).SiteSMSBroadcastsGet(t.Context(), siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LumenID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -42,7 +42,7 @@ func lumenSMSStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.Site
 // Telegram's own read.
 func lumenTelegramStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.SiteTelegramBroadcastFigures {
 	t.Helper()
-	b, err := lumenOwner(t, env).SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.LumenID), BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+	b, err := lumenOwner(t, env).SiteTelegramBroadcastsGet(t.Context(), siteapi.SiteTelegramBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LumenID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	return b.Stats
 }
@@ -148,7 +148,7 @@ func TestAnErasureBeforeTheReachBackLeavesNothingTheRefusalDeletes(t *testing.T)
 	trackingIn(t, env, fixtures.LumenID, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLumenBeaPhone, externalapi.EngagementTrackingStateDenied)
 	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.LumenID, apitokens.ScopeContactsErase))
 	// test writes: the Erasure before the reach-back ran is the operation under test: what the refusal deletes must be gone all the same (ADR 0113)
-	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: testhelper.EID[externalapi.EntityId](fixtures.ContactLumenBeaID)}))
+	require.NoError(t, eraser.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactLumenBeaID)}))
 	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
 	after := lumenSMSStats(t, env, fixtures.BroadcastLumenSmsFollowedID)

@@ -109,22 +109,22 @@ func checkVonageBroadcast(t *testing.T, remote, dropResponse bool) {
 			env := setupVonageBroadcast(t, executor, remote, dropResponse)
 			ctx := t.Context()
 			actor := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-			workspace := testhelper.EID[siteapi.EntityId](fixtures.LacunaID)
+			workspace := testhelper.EID[siteapi.EntityID](fixtures.LacunaID)
 			primary, override := createVonageSenders(t, actor, workspace, "Lacuna", "LacunaOps")
 			route := lo.Ternary(tc.useDefault, primary, override)
-			selection := lo.Ternary(tc.useDefault, siteapi.NilEntityId{Null: true}, siteapi.NewNilEntityId(route.ID))
+			selection := lo.Ternary(tc.useDefault, siteapi.NilEntityID{Null: true}, siteapi.NewNilEntityID(route.ID))
 
 			id := int64(fixtures.BroadcastLacunaSmsLinksID)
-			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, id, func(in *siteapi.SiteUpdateSmsBroadcastInput) {
-				in.IntegrationId = selection
+			draft := testhelper.SiteSMSEdit(ctx, t, actor, fixtures.LacunaID, id, func(in *siteapi.SiteUpdateSMSBroadcastInput) {
+				in.IntegrationID = selection
 			})
 			// test writes: choose the Vonage route and send the fixture Broadcast through its workers
-			saved, err := actor.SiteSmsBroadcastsUpdate(ctx, draft, siteapi.SiteSmsBroadcastsUpdateParams{WorkspaceId: workspace, BroadcastId: testhelper.EID[siteapi.EntityId](id)})
+			saved, err := actor.SiteSMSBroadcastsUpdate(ctx, draft, siteapi.SiteSMSBroadcastsUpdateParams{WorkspaceID: workspace, BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 			require.NoError(t, err)
-			assert.Equal(t, selection, saved.IntegrationId)
+			assert.Equal(t, selection, saved.IntegrationID)
 			// test writes: queue dispatch, then disable the chosen sender before its worker starts.
 			_, err = actor.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: saved.Revision},
-				siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, BroadcastId: saved.ID})
+				siteapi.SiteBroadcastsSendParams{WorkspaceID: workspace, BroadcastID: saved.ID})
 			require.NoError(t, err)
 			deliverVonageBroadcast(t, env, actor, workspace, saved.ID, route.ID, tc.disable)
 			calls.Lock()
@@ -184,18 +184,18 @@ func TestVonageAutomationChoosesASenderOnTheSharedConnection(t *testing.T) {
 			require.NoError(t, executor.Register(vonage.New(vonageClient(server), server.URL)))
 			env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(executor))
 			member := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+			workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 			primary, override := createVonageSenders(t, member, workspace, "Acme", "AcmeOps")
 			actor := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 			selected := lo.Ternary(tc.explicit, override.ID, primary.ID)
-			step := externalapi.SmsStepInput{
+			step := externalapi.SMSStepInput{
 				Text:          "Your cart is waiting. Stop: {{ unsubscribe_url }}",
-				IntegrationId: lo.Ternary(tc.explicit, externalapi.NewOptNilEntityId(externalapi.EntityId(selected)), externalapi.OptNilEntityId{}),
+				IntegrationID: lo.Ternary(tc.explicit, externalapi.NewOptNilEntityID(externalapi.EntityID(selected)), externalapi.OptNilEntityID{}),
 			}
 			id := publishSMSAutomation(t, actor, step)
 			enrollSMSAutomation(t, env)
 			disableVonageSender(t, member, workspace, selected, tc.disable)
-			setVonageAutomationAccountPause(t, member, workspace, primary.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""),
+			setVonageAutomationAccountPause(t, member, workspace, primary.Config.OneOf.SiteGenericConfig.ConnectionID.Or(""),
 				selected, tc.pauseAccount, tc.resumeAccount)
 			env.PerformEnqueuedJobs(t, automations.RunStepArgs{})
 			mu.Lock()
@@ -211,7 +211,7 @@ func TestVonageAutomationChoosesASenderOnTheSharedConnection(t *testing.T) {
 func TestPublishNamesEverySMSStepMissingItsUnsubscribeTag(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.AcmeID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	_, route := createVonageSenders(t, member, workspace, "Acme", "AcmeOps")
 	actor := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 	// test writes: the author can save unfinished text, including a literal lookalike tag, and get a refusal for every affected Step when publishing.
@@ -219,21 +219,21 @@ func TestPublishNamesEverySMSStepMissingItsUnsubscribeTag(t *testing.T) {
 		PublicName: externalapi.NewOptName("Account text messages"),
 		Name:       "Cart reminder", Trigger: testhelper.ExternalTrigger("sms_cart_reminder"),
 		Steps: testhelper.ExternalPathEdit(
-			externalapi.SmsStepInput{Text: "Your cart is waiting"},
-			externalapi.SmsStepInput{Text: "{% raw %}{{ unsubscribe_url }}{% endraw %}"},
-			externalapi.SmsStepInput{Text: "Stop: {{ unsubscribe_url }}"},
-			externalapi.SmsStepInput{Text: " ", IntegrationId: externalapi.NewOptNilEntityId(externalapi.EntityId(route.ID))},
+			externalapi.SMSStepInput{Text: "Your cart is waiting"},
+			externalapi.SMSStepInput{Text: "{% raw %}{{ unsubscribe_url }}{% endraw %}"},
+			externalapi.SMSStepInput{Text: "Stop: {{ unsubscribe_url }}"},
+			externalapi.SMSStepInput{Text: " ", IntegrationID: externalapi.NewOptNilEntityID(externalapi.EntityID(route.ID))},
 		),
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 
 	// test writes: Publish refuses the draft and identifies each SMS step missing its unsubscribe tag.
-	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: draft.Response.ID, IfMatch: draft.ETag})
+	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationID: draft.Response.ID, IfMatch: draft.ETag})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	fields := testhelper.FieldDetails(refused.Errors)
 	assert.ElementsMatch(t, []string{"/steps/steps/0/text", "/steps/steps/1/text", "/steps/steps/3/text"}, lo.Keys(fields))
 	for _, i := range []int{0, 1, 3} {
-		step := draft.Response.Draft.Value.Steps.Steps[i].OneOf.SmsStep
+		step := draft.Response.Draft.Value.Steps.Steps[i].OneOf.SMSStep
 		assert.Contains(t, refused.Detail.Value, uuid.UUID(step.ID).String())
 	}
 	for _, pointer := range []string{"/steps/steps/0/text", "/steps/steps/1/text", "/steps/steps/3/text"} {
@@ -244,7 +244,7 @@ func TestPublishNamesEverySMSStepMissingItsUnsubscribeTag(t *testing.T) {
 
 const smsAutomationTrigger = "sms_automation_entry"
 
-func publishSMSAutomation(t *testing.T, actor *externalapi.Client, step externalapi.SmsStepInput) externalapi.EntityId {
+func publishSMSAutomation(t *testing.T, actor *externalapi.Client, step externalapi.SMSStepInput) externalapi.EntityID {
 	t.Helper()
 	// test writes: the author creates and publishes the SMS Step the worker will execute.
 	draft, err := actor.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
@@ -254,7 +254,7 @@ func publishSMSAutomation(t *testing.T, actor *externalapi.Client, step external
 	}, externalapi.AutomationsCreateParams{})
 	require.NoError(t, err)
 	// test writes: Publish activates the SMS step that the worker sends.
-	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationId: draft.Response.ID, IfMatch: draft.ETag})
+	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationID: draft.Response.ID, IfMatch: draft.ETag})
 	require.NoError(t, err)
 	return draft.Response.ID
 }
@@ -264,7 +264,7 @@ func enrollSMSAutomation(t *testing.T, env *testhelper.TestEnv) {
 	shop := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	// test writes: a recorded Event enrolls the confirmed Contact on the published version.
 	require.NoError(t, testhelper.RecordEvents(t.Context(), shop, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-		SubjectId: "sms-subscriber",
+		SubjectID: "sms-subscriber",
 		Phone:     externalapi.NewOptNilString(fixtures.ContactTexterConfirmedPhone),
 		Action:    smsAutomationTrigger,
 	}}}))
@@ -272,7 +272,7 @@ func enrollSMSAutomation(t *testing.T, env *testhelper.TestEnv) {
 }
 
 func checkVonageHistoryAfterRemoval(
-	t *testing.T, env *testhelper.TestEnv, actor *siteapi.Client, workspace siteapi.EntityId,
+	t *testing.T, env *testhelper.TestEnv, actor *siteapi.Client, workspace siteapi.EntityID,
 	broadcastID int64, primary, override *siteapi.SiteIntegrationResource,
 	state deliverystate.State, messageID *string, remove bool,
 ) {
@@ -284,32 +284,32 @@ func checkVonageHistoryAfterRemoval(
 	for _, sender := range []*siteapi.SiteIntegrationResource{primary, override} {
 		// test writes: archive the routes so the account can be removed after sending.
 		require.NoError(t, actor.SiteIntegrationsDelete(ctx,
-			siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, IntegrationId: sender.ID}))
+			siteapi.SiteIntegrationsDeleteParams{WorkspaceID: workspace, IntegrationID: sender.ID}))
 	}
 	// test writes: remove the account and verify the delivery history remains.
 	require.NoError(t, actor.SiteConnectionsDelete(ctx, siteapi.SiteConnectionsDeleteParams{
-		WorkspaceId: workspace, ConnectionId: override.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""),
+		WorkspaceID: workspace, ConnectionID: override.Config.OneOf.SiteGenericConfig.ConnectionID.Or(""),
 	}))
 	assertVonageBroadcastDelivery(t, env, broadcastID, override.ID, false, state, messageID)
 }
 
-func setVonageAutomationAccountPause(t *testing.T, actor *siteapi.Client, workspace, account, sender siteapi.EntityId, pause, resume bool) {
+func setVonageAutomationAccountPause(t *testing.T, actor *siteapi.Client, workspace, account, sender siteapi.EntityID, pause, resume bool) {
 	t.Helper()
 	if !pause {
 		return
 	}
 	ctx := t.Context()
-	pauseParams := siteapi.SiteConnectionsPauseParams{WorkspaceId: workspace, ConnectionId: account}
+	pauseParams := siteapi.SiteConnectionsPauseParams{WorkspaceID: workspace, ConnectionID: account}
 	// test writes: pause the account and exercise removal while the Automation still uses it.
 	paused, err := actor.SiteConnectionsPause(ctx, pauseParams)
 	require.NoError(t, err)
 	assert.True(t, paused.Paused)
 	// test writes: the account removal is refused while the Automation still has a route.
 	testhelper.SiteRefusal(t, actor.SiteConnectionsDelete(ctx,
-		siteapi.SiteConnectionsDeleteParams{WorkspaceId: workspace, ConnectionId: account}), http.StatusConflict)
+		siteapi.SiteConnectionsDeleteParams{WorkspaceID: workspace, ConnectionID: account}), http.StatusConflict)
 	// test writes: an active Automation keeps its sender in use while the account is paused.
 	testhelper.SiteRefusal(t, actor.SiteIntegrationsDelete(ctx,
-		siteapi.SiteIntegrationsDeleteParams{WorkspaceId: workspace, IntegrationId: sender}), http.StatusConflict)
+		siteapi.SiteIntegrationsDeleteParams{WorkspaceID: workspace, IntegrationID: sender}), http.StatusConflict)
 	if resume {
 		// test writes: resume the account before the worker resolves the route.
 		resumed, err := actor.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams(pauseParams))
@@ -318,16 +318,16 @@ func setVonageAutomationAccountPause(t *testing.T, actor *siteapi.Client, worksp
 	}
 }
 
-func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.EntityId, primary, override string) (defaultRoute, explicitRoute *siteapi.SiteIntegrationResource) {
+func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.EntityID, primary, override string) (defaultRoute, explicitRoute *siteapi.SiteIntegrationResource) {
 	t.Helper()
 	ctx := t.Context()
 	// test writes: authorize one account and set up its two independent send routes.
 	connection, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderId:    "vonage",
+		ProviderID:    "vonage",
 		Name:          "Shared SMS account",
 		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
 		Sender:        smsFirstSender("vonage", primary),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceId: workspace})
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	first := senderOfAccount(t.Context(), t, actor, workspace, connection.ID)
 	create := func(from string, isDefault bool) *siteapi.SiteIntegrationResource {
@@ -337,9 +337,9 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 				smsSender("vonage", connection.ID, siteapi.SiteSenderValues{"from": from}),
 			)},
 			IsDefault: siteapi.NewOptBool(isDefault),
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceId: workspace})
+		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
 		require.NoError(t, err)
-		require.Equal(t, connection.ID, route.Config.OneOf.SiteGenericConfig.ConnectionId.Or(""))
+		require.Equal(t, connection.ID, route.Config.OneOf.SiteGenericConfig.ConnectionID.Or(""))
 		assert.Equal(t, from, route.Config.OneOf.SiteGenericConfig.Values["from"])
 		return route
 	}
@@ -347,13 +347,13 @@ func createVonageSenders(t *testing.T, actor *siteapi.Client, workspace siteapi.
 		var err error
 		// test writes: the account's first sender is the default route the test selects from.
 		first, err = actor.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: first.ID})
+			siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: first.ID})
 		require.NoError(t, err)
 	}
 	return first, create(override, false)
 }
 
-func deliverVonageBroadcast(t *testing.T, env *testhelper.TestEnv, actor *siteapi.Client, workspace, broadcast, route siteapi.EntityId, disable bool) {
+func deliverVonageBroadcast(t *testing.T, env *testhelper.TestEnv, actor *siteapi.Client, workspace, broadcast, route siteapi.EntityID, disable bool) {
 	t.Helper()
 	disableVonageSender(t, actor, workspace, route, disable)
 	err := env.TryDeliverQueuedBroadcasts(t)
@@ -362,12 +362,12 @@ func deliverVonageBroadcast(t *testing.T, env *testhelper.TestEnv, actor *siteap
 		return
 	}
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
-	read, err := actor.SiteSmsBroadcastsGet(t.Context(), siteapi.SiteSmsBroadcastsGetParams{WorkspaceId: workspace, BroadcastId: broadcast})
+	read, err := actor.SiteSMSBroadcastsGet(t.Context(), siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: workspace, BroadcastID: broadcast})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.HoldReasonNoIntegration, read.HoldReason.Value)
 }
 
-func assertVonageBroadcastDelivery(t *testing.T, env *testhelper.TestEnv, id int64, route siteapi.EntityId, unavailable bool, state deliverystate.State, messageID *string) {
+func assertVonageBroadcastDelivery(t *testing.T, env *testhelper.TestEnv, id int64, route siteapi.EntityID, unavailable bool, state deliverystate.State, messageID *string) {
 	t.Helper()
 	if unavailable {
 		return
@@ -378,10 +378,10 @@ func assertVonageBroadcastDelivery(t *testing.T, env *testhelper.TestEnv, id int
 	assert.Equal(t, messageID, msg.ProviderMessageID)
 }
 
-func assertVonageAutomationDelivery(t *testing.T, env *testhelper.TestEnv, actor *externalapi.Client, id externalapi.EntityId, route siteapi.EntityId, unavailable bool) {
+func assertVonageAutomationDelivery(t *testing.T, env *testhelper.TestEnv, actor *externalapi.Client, id externalapi.EntityID, route siteapi.EntityID, unavailable bool) {
 	t.Helper()
 	if unavailable {
-		figures, err := actor.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationId: id})
+		figures, err := actor.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{AutomationID: id})
 		require.NoError(t, err)
 		assert.EqualValues(t, 1, figures.Results.Current.Entered)
 		assert.Zero(t, figures.Results.Current.Completed)
@@ -393,7 +393,7 @@ func assertVonageAutomationDelivery(t *testing.T, env *testhelper.TestEnv, actor
 	})
 }
 
-func disableVonageSender(t *testing.T, actor *siteapi.Client, workspace, id siteapi.EntityId, disable bool) {
+func disableVonageSender(t *testing.T, actor *siteapi.Client, workspace, id siteapi.EntityID, disable bool) {
 	t.Helper()
 	if !disable {
 		return
@@ -401,7 +401,7 @@ func disableVonageSender(t *testing.T, actor *siteapi.Client, workspace, id site
 	// test writes: disable only the selected sender after its work was queued.
 	_, err := actor.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
 		Enabled: siteapi.NewOptBool(false),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceId: workspace, IntegrationId: id})
+	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: id})
 	require.NoError(t, err)
 }
 

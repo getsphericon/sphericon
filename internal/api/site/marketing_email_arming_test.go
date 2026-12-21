@@ -20,7 +20,7 @@ func TestSchedulingMarketingEmailLocksTheTwoFactorRequirement(t *testing.T) {
 	at := time.Now().UTC().Truncate(time.Second)
 	env := requirementEnv(t, at)
 	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)
 	before := workspaceOf(t, owner, workspaceID)
 	require.True(t, before.SecondFactorRequiredAt.Null)
 
@@ -48,7 +48,7 @@ func TestConcurrentMarketingArmingStartsOneGraceAndNotifiesOnce(t *testing.T) {
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now))
 	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
-	workspaceID := testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)
 	before := workspaceOf(t, owner, workspaceID)
 	require.True(t, before.SecondFactorRequiredAt.Null)
 
@@ -119,7 +119,7 @@ func scheduleConfirmingEmail(t *testing.T, env *testhelper.TestEnv, at time.Time
 		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
 		Schedule: testhelper.SiteMoment(at.Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.UnstatedConfirmingID), BroadcastId: idStr(id),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID), BroadcastID: idStr(id),
 	})
 	require.NoError(t, err)
 }
