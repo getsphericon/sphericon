@@ -49954,15 +49954,10 @@ func (s *EventActionList) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
-	{
-		e.FieldStart("nextCursor")
-		s.NextCursor.Encode(e)
-	}
 }
 
-var jsonFieldsNameOfEventActionList = [2]string{
+var jsonFieldsNameOfEventActionList = [1]string{
 	0: "items",
-	1: "nextCursor",
 }
 
 // Decode decodes EventActionList from json.
@@ -49992,16 +49987,6 @@ func (s *EventActionList) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"items\"")
 			}
-		case "nextCursor":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.NextCursor.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"nextCursor\"")
-			}
 		default:
 			return d.Skip()
 		}
@@ -50012,7 +49997,7 @@ func (s *EventActionList) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

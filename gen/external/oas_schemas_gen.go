@@ -27818,13 +27818,12 @@ func (s *EntryVerdict) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action
-// is a name, not a row. It counts no total: follow `nextCursor` until it is null.
+// The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name,
+// not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).
 // Ref: #/components/schemas/EventActionList
 type EventActionList struct {
+	// Every item of the set.
 	Items []EventActionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
@@ -27832,19 +27831,9 @@ func (s *EventActionList) GetItems() []EventActionResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *EventActionList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
 // SetItems sets the value of Items.
 func (s *EventActionList) SetItems(val []EventActionResource) {
 	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *EventActionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
 }
 
 // Distinct event action.

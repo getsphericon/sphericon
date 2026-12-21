@@ -1,13 +1,11 @@
 package pagination
 
 import (
-	"bytes"
 	"context"
 	"encoding/base64"
 	"strconv"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -186,21 +184,4 @@ func (p NewestPage[T]) MapErr[U any](f func(T) (U, error)) (NewestPage[U], error
 		return NewestPage[U]{}, err
 	}
 	return NewestPage[U]{Items: items, Next: p.Next}, nil
-}
-
-// NameCursor is the opaque cursor of the page after the row named name, for a list of names read
-// in alphabetical order (a distinct value is not a row with a creation instant).
-func NameCursor(name string) string { return base64.RawURLEncoding.EncodeToString([]byte(name)) }
-
-// ParseNameCursor reads back a cursor NameCursor handed out: empty is the start of the list, and
-// any other value NameCursor could not have written is ErrBadCursor.
-func ParseNameCursor(cursor string) (string, error) {
-	if cursor == "" {
-		return "", nil
-	}
-	raw, err := base64.RawURLEncoding.DecodeString(cursor)
-	if err != nil || len(raw) == 0 || !utf8.Valid(raw) || bytes.IndexByte(raw, 0) >= 0 {
-		return "", ErrBadCursor
-	}
-	return string(raw), nil
 }

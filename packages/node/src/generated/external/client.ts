@@ -132,7 +132,6 @@ import type {
   EnrollmentsListParams,
   EntityId,
   EventActionList,
-  EventActionsListParams,
   EventsCreateHeaders,
   IntegrationList,
   IntegrationResource,
@@ -5019,27 +5018,20 @@ export type eventActionsListResponseError = (eventActionsListResponseDefault) & 
 
 export type eventActionsListResponse = (eventActionsListResponseSuccess | eventActionsListResponseError)
 
-export const getEventActionsListUrl = (params?: EventActionsListParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getEventActionsListUrl = () => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/events/actions?${stringifiedParams}` : `${externalConfig.baseUrl}/events/actions`
+  return `${externalConfig.baseUrl}/events/actions`
 }
 
 /**
  * List unique event actions
  */
-export const eventActionsList = async (params?: EventActionsListParams, options?: RequestInit): Promise<eventActionsListResponse> => {
+export const eventActionsList = async ( options?: RequestInit): Promise<eventActionsListResponse> => {
 
-  const res = await fetch(getEventActionsListUrl(params),
+  const res = await fetch(getEventActionsListUrl(),
   {
     ...options,
     method: 'GET',
