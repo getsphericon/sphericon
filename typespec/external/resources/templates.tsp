@@ -80,9 +80,9 @@ model TemplateResource {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's Templates. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ExampleTemplate], nextCursor: null })
-model TemplateList is CursorPage<TemplateResource>;
+/** A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[ExampleTemplate], totalItems: 1, totalPages: 1 })
+model TemplatePage is NumberedPage<TemplateResource>;
 
 /** The filters of the Templates list */
 model TemplatesListFilter {
@@ -100,5 +100,6 @@ interface Templates
       ApiTokenScope.templatesWrite,
       ApiTokenScope.templatesWrite,
       TemplatesListFilter,
-      TemplateList
+      TemplatePage,
+      NumberedQuery
     > {}

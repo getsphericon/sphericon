@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Rules.Item.Firings
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public FiringsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", pathParameters)
+        public FiringsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?page,pageSize}", pathParameters)
         {
         }
         /// <summary>
@@ -30,31 +30,33 @@ namespace Sphericon.Generated.Rules.Item.Firings
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public FiringsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?cursor,limit}", rawUrl)
+        public FiringsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/rules/{ruleId}/firings{?page,pageSize}", rawUrl)
         {
         }
         /// <summary>
         /// List a Rule&apos;s Firings, newest first. Needs the automations:read scope.
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.RuleFiringList"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.RuleFiringPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.RuleFiringList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Rules.Item.Firings.FiringsRequestBuilder.FiringsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.RuleFiringPage?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Rules.Item.Firings.FiringsRequestBuilder.FiringsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.RuleFiringList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Rules.Item.Firings.FiringsRequestBuilder.FiringsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.RuleFiringPage> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Rules.Item.Firings.FiringsRequestBuilder.FiringsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.RuleFiringList>(requestInfo, global::Sphericon.Generated.Models.RuleFiringList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.RuleFiringPage>(requestInfo, global::Sphericon.Generated.Models.RuleFiringPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// List a Rule&apos;s Firings, newest first. Needs the automations:read scope.
@@ -90,19 +92,12 @@ namespace Sphericon.Generated.Rules.Item.Firings
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class FiringsRequestBuilderGetQueryParameters 
         {
-            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("cursor")]
-            public string? Cursor { get; set; }
-#nullable restore
-#else
-            [QueryParameter("cursor")]
-            public string Cursor { get; set; }
-#endif
-            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
-            [QueryParameter("limit")]
-            public int? Limit { get; set; }
+            /// <summary>The number of the page, from 1: 1 when absent. A page past the last one is empty</summary>
+            [QueryParameter("page")]
+            public int? Page { get; set; }
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger size is refused</summary>
+            [QueryParameter("pageSize")]
+            public int? PageSize { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

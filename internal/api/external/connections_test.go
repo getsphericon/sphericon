@@ -70,3 +70,22 @@ func TestExternalConnectionRequiresOAuthToReplaceRevokedAuthorization(t *testing
 	}, externalapi.ConnectionsUpdateParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeShopifyID)})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
+
+// An integrator reads every Provider in one response at GET /providers, with no page.
+func TestExternalProvidersListAnswersEveryProvider(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+
+	reader := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
+	list, err := reader.ProvidersList(ctx)
+	require.NoError(t, err)
+	require.NotEmpty(t, list.Items)
+	for _, entry := range list.Items {
+		assert.NotEmpty(t, entry.ProviderID)
+		assert.NotEmpty(t, entry.DisplayName)
+	}
+
+	other := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
+	_, err = other.ProvidersList(ctx)
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "write does not imply read")
+}

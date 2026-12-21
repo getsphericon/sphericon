@@ -1568,6 +1568,7 @@ type Converter interface {
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
 	// page of resources (Page.Map), an unpaginated list as pagination.Whole.
 	ContactsListPage(source pagination.Page[contacts.Listed]) *siteapi.SiteContactsListOK
+	SegmentContactsListPage(source pagination.Page[*ent.Contact]) *siteapi.SiteSegmentContactsListOK
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
 	TopicsListPage(source pagination.Page[topicreading.Listed]) *siteapi.SiteTopicsListOK
 	TopicChoicesListPage(source pagination.Page[*ent.Topic]) *siteapi.SiteTopicChoicesListOK
@@ -1606,10 +1607,8 @@ type Converter interface {
 	// The Control group report is its periods.
 	// goverter:map Items Periods
 	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *siteapi.ControlGroupReport
-	// A page of the Audit log: its cursor is absent on the last page.
-	// goverter:map Entries Items
-	// goverter:map Next NextCursor | omitEmpty
-	AuditEntryList(source auditlog.Page) siteapi.AuditEntryList
+	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
+	AuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteAuditListOK
 	ReceptionToResource(source connections.Reception) siteapi.SiteReception
 	// goverter:map Issue | optCheckIssue
 	TopicSubscriptionToResource(source connections.TopicSubscription) siteapi.SiteTopicSubscription
@@ -1776,10 +1775,6 @@ type Converter interface {
 	DryRunHttpStepToResult(source automations.DryRunResult) siteapi.DryRunHTTPStepResult
 	// goverter:enum:transform value
 	DryRunErrorKindToResource(source httpcall.ErrorKind) siteapi.AutomationHTTPErrorKind
-	// A page of the Contacts a Segment matches right now.
-	// goverter:map Contacts Items
-	// goverter:map Next NextCursor | omitEmpty
-	SegmentContactPageToResource(source segments.ContactPage) siteapi.SiteSegmentContactList
 	// What a retype to a type leaves out: the Contacts whose stored value the type does not read.
 	CustomFieldUnreadCountToResource(source contacts.UnreadCount) siteapi.CustomFieldUnreadCount
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
@@ -3923,7 +3918,7 @@ func optCallbackSetup(c Converter, v messaging.CallbackSetup) siteapi.OptCallbac
 }
 
 func toConsentForms(forms []*v1.ConsentForm) []siteapi.SiteConsentForm {
-	var result []siteapi.SiteConsentForm
+	result := make([]siteapi.SiteConsentForm, 0, len(forms))
 	for _, form := range forms {
 		questions := make([]siteapi.SiteConsentQuestion, 0, len(form.GetQuestions()))
 		for _, question := range form.GetQuestions() {

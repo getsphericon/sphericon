@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ..models.confirmation_list import ConfirmationList
+    from ..models.confirmation_page import ConfirmationPage
     from ..models.confirmation_resource import ConfirmationResource
     from ..models.create_confirmation_input import CreateConfirmationInput
     from ..models.problem_details import ProblemDetails
@@ -31,7 +31,7 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/confirmations{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/confirmations{?page,pageSize}", path_parameters)
     
     def by_confirmation_id(self,confirmation_id: str) -> WithConfirmationItemRequestBuilder:
         """
@@ -47,11 +47,11 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["confirmationId"] = confirmation_id
         return WithConfirmationItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[ConfirmationsRequestBuilderGetQueryParameters]] = None) -> Optional[ConfirmationList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[ConfirmationsRequestBuilderGetQueryParameters]] = None) -> Optional[ConfirmationPage]:
         """
         List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ConfirmationList]
+        Returns: Optional[ConfirmationPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -59,13 +59,14 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.confirmation_list import ConfirmationList
+        from ..models.confirmation_page import ConfirmationPage
 
-        return await self.request_adapter.send_async(request_info, ConfirmationList, error_mapping)
+        return await self.request_adapter.send_async(request_info, ConfirmationPage, error_mapping)
     
     async def post(self,body: CreateConfirmationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ConfirmationResource]:
         """
@@ -82,6 +83,7 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -131,11 +133,25 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
         """
         List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
         """
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
     
     @dataclass

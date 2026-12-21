@@ -37,8 +37,8 @@ func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	// test writes: publish the form and submit it through the displayed version's public path.
 	formID := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormAcmeGraceID)
+	// test writes: publish the form and submit it through the displayed version's public path.
 	_, err = owner.SiteOnsiteFormsPublish(ctx, &siteapi.RevisionInput{Revision: 1}, siteapi.SiteOnsiteFormsPublishParams{
 		WorkspaceID: workspace, OnsiteFormID: formID,
 	})
@@ -50,13 +50,13 @@ func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
 	require.Equal(t, http.StatusOK, submission.Code, submission.Body.String())
 	assert.JSONEq(t, `{"outcome":"accepted"}`, submission.Body.String())
 
-	// test writes: a scoped token sends a mixed batch and retries it with the same key.
 	api := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
 	batch := &externalapi.RecordEventsInput{Events: []externalapi.EventInput{
 		{SubjectID: "external-customer", Action: "ticket.closed"},
 		{SubjectID: "external-customer", Action: "message.sent"},
 	}}
 	params := externalapi.EventsCreateParams{IdempotencyKey: externalapi.NewOptString("built-in-workflow-batch")}
+	// test writes: check partial acceptance of a mixed batch through a scoped token.
 	result, err := api.EventsCreate(ctx, batch, params)
 	require.NoError(t, err)
 	statuses := lo.Map(result.Results, func(item externalapi.EventResult, _ int) externalapi.EventResultStatus {
@@ -65,6 +65,7 @@ func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
 	assert.Equal(t, []externalapi.EventResultStatus{
 		externalapi.EventResultStatusAccepted, externalapi.EventResultStatusFailed,
 	}, statuses)
+	// test writes: verify that the same idempotency key replays the outcome.
 	retry, err := api.EventsCreate(ctx, batch, params)
 	require.NoError(t, err)
 	assert.Equal(t, result, retry)
@@ -79,17 +80,19 @@ func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
 		}))
 	}
 
-	// test writes: upload, map and run a CSV through the Member's import endpoints.
 	const csvEmail = "builtin-csv@example.com"
+	// test writes: upload a CSV through the built-in import path.
 	uploaded, err := owner.SiteContactImportsCreate(ctx, siteapi.SiteContactImportsCreateReq{
 		Data: strings.NewReader("email,first_name\n" + csvEmail + ",Robin\n"),
 	}, siteapi.SiteContactImportsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	mapping := testhelper.Resend[siteapi.ContactImportMappingInput](t, &uploaded.Mapping)
+	// test writes: apply the suggested mapping to this upload.
 	_, err = owner.SiteContactImportsSaveMapping(ctx, &mapping, siteapi.SiteContactImportsSaveMappingParams{
 		WorkspaceID: workspace, ImportID: uploaded.ID,
 	})
 	require.NoError(t, err)
+	// test writes: run the mapped import and check its Contact source.
 	_, err = owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{
 		WorkspaceID: workspace, ImportID: uploaded.ID,
 	})

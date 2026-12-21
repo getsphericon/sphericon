@@ -4,6 +4,11 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Models;
+using Sphericon.Generated.TelegramBroadcasts.Item.Archive;
+using Sphericon.Generated.TelegramBroadcasts.Item.Cancel;
+using Sphericon.Generated.TelegramBroadcasts.Item.Schedule;
+using Sphericon.Generated.TelegramBroadcasts.Item.Unarchive;
+using Sphericon.Generated.TelegramBroadcasts.Item.Unschedule;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
@@ -17,6 +22,31 @@ namespace Sphericon.Generated.TelegramBroadcasts.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithBroadcastItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The archive property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.Item.Archive.ArchiveRequestBuilder Archive
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.Item.Archive.ArchiveRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The cancel property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.Item.Cancel.CancelRequestBuilder Cancel
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.Item.Cancel.CancelRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The schedule property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.Item.Schedule.ScheduleRequestBuilder Schedule
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.Item.Schedule.ScheduleRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The unarchive property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.Item.Unarchive.UnarchiveRequestBuilder Unarchive
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.Item.Unarchive.UnarchiveRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The unschedule property</summary>
+        public global::Sphericon.Generated.TelegramBroadcasts.Item.Unschedule.UnscheduleRequestBuilder Unschedule
+        {
+            get => new global::Sphericon.Generated.TelegramBroadcasts.Item.Unschedule.UnscheduleRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.TelegramBroadcasts.Item.WithBroadcastItemRequestBuilder"/> and sets the default values.
         /// </summary>
@@ -39,6 +69,7 @@ namespace Sphericon.Generated.TelegramBroadcasts.Item
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TelegramBroadcastResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -52,6 +83,7 @@ namespace Sphericon.Generated.TelegramBroadcasts.Item
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TelegramBroadcastResource>(requestInfo, global::Sphericon.Generated.Models.TelegramBroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
@@ -63,6 +95,9 @@ namespace Sphericon.Generated.TelegramBroadcasts.Item
         /// <param name="body">Request body for updating a draft Telegram broadcast</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 412 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 428 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -77,6 +112,9 @@ namespace Sphericon.Generated.TelegramBroadcasts.Item
             var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "412", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "428", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TelegramBroadcastResource>(requestInfo, global::Sphericon.Generated.Models.TelegramBroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);

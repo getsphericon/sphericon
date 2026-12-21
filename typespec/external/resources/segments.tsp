@@ -90,9 +90,9 @@ model PreviewSegmentResult {
   recipients?: int32;
 }
 
-/** A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[segmentExample], nextCursor: null })
-model SegmentList is CursorPage<SegmentResource>;
+/** A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[segmentExample], totalItems: 1, totalPages: 1 })
+model SegmentPage is NumberedPage<SegmentResource>;
 
 @tag("Segments")
 interface Segments
@@ -103,7 +103,8 @@ interface Segments
       ApiTokenScope.segmentsRead,
       ApiTokenScope.segmentsWrite,
       ArchivedFilter,
-      SegmentList
+      SegmentPage,
+      NumberedQuery
     > {
   /** Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it also counts the recipients a Broadcast there would take now: read it back before a Broadcast is handed over for scheduling (ADR 0149). */
   @collectionAction(SegmentResource, "preview")
@@ -133,9 +134,9 @@ const segmentExample: SegmentResource = #{
   updatedAt: "2026-03-14T09:30:00Z",
 };
 
-/** A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[], nextCursor: null })
-model SegmentVersionList is CursorPage<SegmentVersionResource>;
+/** A page of a segment's versions, newest first, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[], totalItems: 0, totalPages: 0 })
+model SegmentVersionPage is NumberedPage<SegmentVersionResource>;
 
 @tag("Segments")
 namespace SegmentVersions {
@@ -145,8 +146,8 @@ namespace SegmentVersions {
   @requiresScopes(#[ApiTokenScope.segmentsRead])
   @action("versions")
   @autoRoute
-  op list(...ResourceParameters<SegmentResource>, ...CursorQuery):
-    | RateLimited<SegmentVersionList>
+  op list(...ResourceParameters<SegmentResource>, ...NumberedQuery):
+    | RateLimited<SegmentVersionPage>
     | ApiProblem;
 
   /** Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope. */

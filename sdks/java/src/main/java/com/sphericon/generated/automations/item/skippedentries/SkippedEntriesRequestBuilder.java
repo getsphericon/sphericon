@@ -10,7 +10,7 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.ProblemDetails;
-import com.sphericon.generated.models.SkippedEntryList;
+import com.sphericon.generated.models.SkippedEntryPage;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,7 +26,7 @@ public class SkippedEntriesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SkippedEntriesRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automationId}/skipped-entries{?contactId,cursor,limit}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/skipped-entries{?contactId,page,pageSize}", pathParameters);
     }
     /**
      * Instantiates a new {@link SkippedEntriesRequestBuilder} and sets the default values.
@@ -34,29 +34,32 @@ public class SkippedEntriesRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public SkippedEntriesRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automationId}/skipped-entries{?contactId,cursor,limit}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/skipped-entries{?contactId,page,pageSize}", rawUrl);
     }
     /**
      * List an automation&apos;s skipped entries, newest first: the entries its entry checks refused, eachwith its reason. Needs the automations:read scope.
-     * @return a {@link SkippedEntryList}
+     * @return a {@link SkippedEntryPage}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public SkippedEntryList get() {
+    public SkippedEntryPage get() {
         return get(null);
     }
     /**
      * List an automation&apos;s skipped entries, newest first: the entries its entry checks refused, eachwith its reason. Needs the automations:read scope.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return a {@link SkippedEntryList}
+     * @return a {@link SkippedEntryPage}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
-    public SkippedEntryList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
+    public SkippedEntryPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
-        return this.requestAdapter.send(requestInfo, errorMapping, SkippedEntryList::createFromDiscriminatorValue);
+        return this.requestAdapter.send(requestInfo, errorMapping, SkippedEntryPage::createFromDiscriminatorValue);
     }
     /**
      * List an automation&apos;s skipped entries, newest first: the entries its entry checks refused, eachwith its reason. Needs the automations:read scope.
@@ -99,15 +102,15 @@ public class SkippedEntriesRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nullable
         public String contactId;
         /**
-         * The `nextCursor` of the page before, opaque; absent for the first page
+         * The number of the page, from 1: 1 when absent. A page past the last one is empty
          */
         @jakarta.annotation.Nullable
-        public String cursor;
+        public Integer page;
         /**
-         * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+         * Most items on the page: 25 when absent, at most 100; a larger size is refused
          */
         @jakarta.annotation.Nullable
-        public Integer limit;
+        public Integer pageSize;
         /**
          * Extracts the query parameters into a map for the URI template parsing.
          * @return a {@link Map<String, Object>}
@@ -116,8 +119,8 @@ public class SkippedEntriesRequestBuilder extends BaseRequestBuilder {
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
             allQueryParams.put("contactId", contactId);
-            allQueryParams.put("cursor", cursor);
-            allQueryParams.put("limit", limit);
+            allQueryParams.put("page", page);
+            allQueryParams.put("pageSize", pageSize);
             return allQueryParams;
         }
     }

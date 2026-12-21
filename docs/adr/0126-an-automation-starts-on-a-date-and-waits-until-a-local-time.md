@@ -14,6 +14,8 @@ build: [1613, 1710, 1711, 1712, 1713, 1714, 1715, 1716]
 
 # An Automation starts on a date and waits until a local time
 
+> **Amended by [[0346-an-automation-does-not-start-on-segment-entry]]:** the Segment entry Trigger is removed.
+
 > **Amended by [[0303-an-automation-can-start-when-a-contact-enters-a-segment]]**
 > Segment entry is another Trigger whose Enrollment begins with an empty triggering Event.
 

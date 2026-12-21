@@ -5,16 +5,17 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // AuditEntriesList reads the Workspace's Audit log, newest first, for a token with
 // the audit:read scope (a SIEM feed). An instance without an Enterprise license
 // answers 402 (ADR 0014, ADR 0022).
-func (h *Handlers) AuditEntriesList(ctx context.Context, params externalapi.AuditEntriesListParams) (*externalapi.AuditEntryList, error) {
-	page, err := h.Audit.Page(ctx, auth.TokenScoped(ctx), inputs.AuditQuery(params))
+func (h *Handlers) AuditEntriesList(ctx context.Context, params externalapi.AuditEntriesListParams) (*externalapi.AuditEntryPage, error) {
+	page, err := h.Audit.Page(ctx, auth.TokenScoped(ctx), auditlog.Query{Filter: inputs.AuditFilter(params), Page: pagination.ParamsOf(params.Page, params.PageSize)})
 	if err != nil {
 		return nil, err
 	}
-	result := mapper.AuditEntryList(page)
-	return &result, nil
+	return mapper.AuditEntryPage(page), nil
 }

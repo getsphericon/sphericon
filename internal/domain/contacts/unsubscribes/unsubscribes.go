@@ -338,10 +338,9 @@ func (m *Module) OptedOutOfEverything(ctx context.Context, s *ent.Scoped, channe
 	return stands, nil
 }
 
-// Page returns one page of the Workspace's Unsubscribes read by cursor (ADR 0222), newest first with
-// the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Unsubscribe], error) {
-	return pagination.ReadNewest(ctx, s.Unsubscribe().Query(), p, func(r *ent.Unsubscribe) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+// List returns one page of the Workspace's Unsubscribes, newest first by id, the one list /api reads (ADR 0342).
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Unsubscribe], error) {
+	return pagination.List(ctx, p, s.Unsubscribe().Query().Order(ent.Desc(unsubscribe.FieldID)))
 }
 
 // Read returns the Unsubscribe of the Workspace with the given id; ErrNotFound when it has none.

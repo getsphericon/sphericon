@@ -39,6 +39,7 @@ class TimelineRequestBuilder extends BaseRequestBuilder
     public function get(?TimelineRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [EnrollmentTimeline::class, 'createFromDiscriminatorValue'], $errorMappings);

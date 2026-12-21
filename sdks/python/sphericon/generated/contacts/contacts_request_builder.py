@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ..models.contact_list import ContactList
+    from ..models.contact_page import ContactPage
     from ..models.contact_resource import ContactResource
     from ..models.create_contact_input import CreateContactInput
     from ..models.problem_details import ProblemDetails
@@ -32,7 +32,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/contacts{?cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/contacts{?page,pageSize}", path_parameters)
     
     def by_contact_id(self,contact_id: str) -> WithContactItemRequestBuilder:
         """
@@ -48,11 +48,11 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["contactId"] = contact_id
         return WithContactItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> Optional[ContactList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> Optional[ContactPage]:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[ContactList]
+        Returns: Optional[ContactPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -60,13 +60,14 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.contact_list import ContactList
+        from ..models.contact_page import ContactPage
 
-        return await self.request_adapter.send_async(request_info, ContactList, error_mapping)
+        return await self.request_adapter.send_async(request_info, ContactPage, error_mapping)
     
     async def post(self,body: CreateContactInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ContactResource]:
         """
@@ -83,6 +84,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -93,7 +95,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -139,13 +141,27 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class ContactsRequestBuilderGetQueryParameters():
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         """
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
     
     @dataclass

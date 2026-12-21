@@ -40,6 +40,7 @@ public class TestDeliveriesRequestBuilder extends BaseRequestBuilder {
      * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope.
      * @param body Request body for sending a sample event to a webhook endpoint
      * @return a {@link WebhookTestResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class TestDeliveriesRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for sending a sample event to a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookTestResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class TestDeliveriesRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookTestResult::createFromDiscriminatorValue);
     }

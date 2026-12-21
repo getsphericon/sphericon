@@ -111,7 +111,7 @@ type Handler interface {
 	// own settings.
 	//
 	// GET /instance/audit-entries
-	StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams) (*StaffInstanceAuditEntryList, error)
+	StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams) (*StaffInstanceListAuditEntriesOK, error)
 	// StaffInstancePreviewTelemetryReport implements StaffInstance_previewTelemetryReport operation.
 	//
 	// The Telemetry report exactly as the Instance would send it now (ADR 0032): the body the published

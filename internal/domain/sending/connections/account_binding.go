@@ -2,7 +2,6 @@ package connections
 
 import (
 	"context"
-	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -71,8 +70,8 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 	if err != nil {
 		return AccountBinding{}, err
 	}
-	if account.Setup.DataSource == nil {
-		return AccountBinding{}, providercatalog.ErrSetupUnsupported
+	if err := account.Setup.RequireDataSource(); err != nil {
+		return AccountBinding{}, err
 	}
 	origin := StableAccountID(row)
 	if account.Setup.AccountFree {
@@ -86,6 +85,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 
 type authorizationCheck struct {
 	CheckReport
+
 	accountID string
 }
 
@@ -115,45 +115,39 @@ func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalo
 	return authorizationCheck{CheckReport: report, accountID: id}, nil
 }
 
-func (b AccountBinding) importStream(id string) *v1.ImportStream {
-	for _, stream := range b.definition.GetImportStreams() {
-		if stream.GetId() == id {
-			return stream
-		}
-	}
-	return nil
+type importAccess struct {
+	account AccountBinding
+	stream  *v1.ImportStream
 }
 
-// RequireImportStream checks that the selected account can use the declared Import stream.
-func (m *Module) RequireImportStream(ctx context.Context, s *ent.Scoped, id int64, streamID, field string) (AccountBinding, error) {
+// requireImportStream checks that the selected account can use the declared Import stream.
+func (m *Module) requireImportStream(ctx context.Context, s *ent.Scoped, id int64, streamID string) (importAccess, error) {
 	binding, err := m.GetAccountBinding(ctx, s, id, true)
 	if err != nil {
-		return AccountBinding{}, err
+		return importAccess{}, err
 	}
-	if binding.importStream(streamID) == nil {
-		return AccountBinding{}, providercatalog.ErrSetupUnsupported
+	stream, err := providercatalog.ImportStream(binding.definition, streamID)
+	if err != nil {
+		return importAccess{}, err
 	}
 	report := m.checkBinding(ctx, binding)
-	if err := requireResourceAccess(report, report.GetImportStreams(), streamID, field); err != nil {
-		return AccountBinding{}, err
+	if err := requireResourceAccess(report, report.GetImportStreams(), streamID, fieldname.SyncMode); err != nil {
+		return importAccess{}, err
 	}
-	return binding, nil
+	return importAccess{account: binding, stream: stream}, nil
 }
 
-// RequireSubscriptionTopic checks that the selected account can manage the declared topic.
-func (m *Module) RequireSubscriptionTopic(ctx context.Context, s *ent.Scoped, id int64, topicID, field string) (AccountBinding, error) {
+// requireSubscriptionTopic checks that the selected account can manage the declared topic.
+func (m *Module) requireSubscriptionTopic(ctx context.Context, s *ent.Scoped, id int64, topicID string) error {
 	binding, err := m.GetAccountBinding(ctx, s, id, true)
 	if err != nil {
-		return AccountBinding{}, err
+		return err
 	}
-	if !slices.ContainsFunc(binding.definition.GetSubscriptionTopics(), func(topic *v1.SubscriptionTopic) bool { return topic.GetId() == topicID }) {
-		return AccountBinding{}, providercatalog.ErrSetupUnsupported
+	if err := providercatalog.RequireTopic(binding.definition, topicID); err != nil {
+		return err
 	}
 	report := m.checkBinding(ctx, binding)
-	if err := requireResourceAccess(report, report.GetSubscriptionTopics(), topicID, field); err != nil {
-		return AccountBinding{}, err
-	}
-	return binding, nil
+	return requireResourceAccess(report, report.GetSubscriptionTopics(), topicID, fieldname.TopicID)
 }
 
 func (m *Module) checkBinding(ctx context.Context, binding AccountBinding) *v1.CheckConnectionResponse {

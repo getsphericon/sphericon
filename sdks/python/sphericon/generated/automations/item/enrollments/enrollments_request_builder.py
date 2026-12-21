@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ....models.enrollment_list import EnrollmentList
+    from ....models.enrollment_page import EnrollmentPage
     from ....models.enrollment_progress_state import EnrollmentProgressState
     from ....models.problem_details import ProblemDetails
 
@@ -29,13 +29,13 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/enrollments{?cursor,limit,progressState}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/automations/{automationId}/enrollments{?page,pageSize,progressState}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> Optional[EnrollmentList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> Optional[EnrollmentPage]:
         """
         List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[EnrollmentList]
+        Returns: Optional[EnrollmentPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -43,13 +43,14 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
         from ....models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ....models.enrollment_list import EnrollmentList
+        from ....models.enrollment_page import EnrollmentPage
 
-        return await self.request_adapter.send_async(request_info, EnrollmentList, error_mapping)
+        return await self.request_adapter.send_async(request_info, EnrollmentPage, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[EnrollmentsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -85,19 +86,19 @@ class EnrollmentsRequestBuilder(BaseRequestBuilder):
             """
             if original_name is None:
                 raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
             if original_name == "progress_state":
                 return "progressState"
-            if original_name == "cursor":
-                return "cursor"
-            if original_name == "limit":
-                return "limit"
+            if original_name == "page":
+                return "page"
             return original_name
         
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
         # Only Enrollments in this progress state
         progress_state: Optional[EnrollmentProgressState] = None

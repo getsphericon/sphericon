@@ -35,7 +35,7 @@ namespace Sphericon.Generated.Automations
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public AutomationsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations{?archived,cursor,limit}", pathParameters)
+        public AutomationsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations{?archived,page,pageSize}", pathParameters)
         {
         }
         /// <summary>
@@ -43,31 +43,33 @@ namespace Sphericon.Generated.Automations
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public AutomationsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations{?archived,cursor,limit}", rawUrl)
+        public AutomationsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations{?archived,page,pageSize}", rawUrl)
         {
         }
         /// <summary>
-        /// List resources, newest first, a page at a time (ADR 0222)
+        /// List resources, a page at a time
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationList"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.AutomationList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.AutomationsRequestBuilder.AutomationsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.AutomationPage?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.AutomationsRequestBuilder.AutomationsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.AutomationList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.AutomationsRequestBuilder.AutomationsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.AutomationPage> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Automations.AutomationsRequestBuilder.AutomationsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AutomationList>(requestInfo, global::Sphericon.Generated.Models.AutomationList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AutomationPage>(requestInfo, global::Sphericon.Generated.Models.AutomationPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
@@ -76,6 +78,7 @@ namespace Sphericon.Generated.Automations
         /// <param name="body">Request body for creating an automation (always created inactive)</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -90,12 +93,13 @@ namespace Sphericon.Generated.Automations
             var requestInfo = ToPostRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AutomationResource>(requestInfo, global::Sphericon.Generated.Models.AutomationResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources, newest first, a page at a time (ADR 0222)
+        /// List resources, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -145,7 +149,7 @@ namespace Sphericon.Generated.Automations
             return new global::Sphericon.Generated.Automations.AutomationsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources, newest first, a page at a time (ADR 0222)
+        /// List resources, a page at a time
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class AutomationsRequestBuilderGetQueryParameters 
@@ -153,19 +157,12 @@ namespace Sphericon.Generated.Automations
             /// <summary>true lists the archived automations instead of the kept ones; the default hides them</summary>
             [QueryParameter("archived")]
             public bool? Archived { get; set; }
-            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("cursor")]
-            public string? Cursor { get; set; }
-#nullable restore
-#else
-            [QueryParameter("cursor")]
-            public string Cursor { get; set; }
-#endif
-            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
-            [QueryParameter("limit")]
-            public int? Limit { get; set; }
+            /// <summary>The number of the page, from 1: 1 when absent. A page past the last one is empty</summary>
+            [QueryParameter("page")]
+            public int? Page { get; set; }
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger size is refused</summary>
+            [QueryParameter("pageSize")]
+            public int? PageSize { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

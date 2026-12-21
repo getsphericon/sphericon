@@ -41,6 +41,7 @@ class EmailLintReportsRequestBuilder extends BaseRequestBuilder
     public function post(LintEmailInput $body, ?EmailLintReportsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [LintEmailResult::class, 'createFromDiscriminatorValue'], $errorMappings);

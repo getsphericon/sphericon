@@ -8,7 +8,6 @@ import (
 	staff "github.com/getsphericon/sphericon/gen/staff"
 	signupitems "github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	staffmembers "github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
-	instanceauditentries "github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	jobqueue "github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	signupitemkind "github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	staffpermission "github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
@@ -16,13 +15,6 @@ import (
 
 type InputsImpl struct{}
 
-func (c *InputsImpl) AuditEntries(source staff.StaffInstanceListAuditEntriesParams) instanceauditentries.EntriesInput {
-	var instanceauditentriesEntriesInput instanceauditentries.EntriesInput
-	instanceauditentriesEntriesInput.Cursor = stringIn(source.Cursor)
-	instanceauditentriesEntriesInput.Limit = limitIn(source.Limit)
-	instanceauditentriesEntriesInput.Action = stringIn(source.Action)
-	return instanceauditentriesEntriesInput
-}
 func (c *InputsImpl) ChangePassword(source *staff.StaffChangePasswordInput) staffmembers.ChangePasswordInput {
 	var staffmembersChangePasswordInput staffmembers.ChangePasswordInput
 	if source != nil {

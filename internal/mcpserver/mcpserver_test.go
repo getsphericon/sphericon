@@ -76,10 +76,10 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_get", "broadcasts_get_segment", "broadcasts_list", "broadcasts_report", "broadcasts_review", "email_broadcasts_get", "sms_broadcasts_get", "telegram_broadcasts_get",
-		"connections_catalog", "connections_create_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_order_import", "connections_get_order_subscription", "connections_list", "connections_list_store_order_events", "connections_sender_options",
+		"connections_create_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "connections_list_store_order_events", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
-		"integrations_get", "integrations_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
+		"integrations_get", "integrations_list", "providers_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
@@ -92,24 +92,24 @@ var (
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
-		"connections_pause", "connections_resume", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_order_import",
+		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
+		"connections_pause", "connections_resume", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_event_import", "connections_run_order_import",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
-		"automations_update", "email_broadcasts_update", "sms_broadcasts_update", "telegram_broadcasts_update", "connections_update", "connections_update_customer_import", "contacts_update", "custom_fields_update", "integrations_update",
+		"automations_update", "email_broadcasts_update", "sms_broadcasts_update", "telegram_broadcasts_update", "connections_update", "connections_update_customer_import", "connections_update_event_import", "connections_update_topic_subscription", "contacts_update", "custom_fields_update", "integrations_update",
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update",
 	}
 	// A PUT replaces and repeats: idempotent as HTTP defines it.
-	changeViaPut = []string{"broadcasts_set_segment", "connections_put_order_subscription"}
+	changeViaPut = []string{"broadcasts_set_segment"}
 	removeTools  = []string{
-		"broadcasts_delete_segment", "captured_messages_delete", "connections_delete", "connections_delete_authorization", "connections_delete_order_subscription", "contacts_delete", "integrations_delete", "rules_delete",
+		"broadcasts_delete_segment", "captured_messages_delete", "connections_delete", "connections_delete_authorization", "contacts_delete", "integrations_delete", "rules_delete",
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
-	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
+	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
 func listedTools(t *testing.T, s *mcp.ClientSession) map[string]*mcp.Tool {
@@ -211,6 +211,25 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	res = call(t, s, "broadcasts_unschedule", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
+	require.NoError(t, err)
+	assert.Equal(t, sendstate.Draft, b.SendState)
+}
+
+// Schedule and Unschedule at every Channel's address are send-class over MCP too (ADR 0344): the send
+// scope alone is refused by the MCP lock, and nothing changes.
+func TestMCPChannelScheduleToolsAreRefusedWithoutMCPSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))
+	args := map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
+
+	for _, channel := range []string{"email", "sms", "telegram"} {
+		for _, tool := range []string{"schedule", "unschedule"} {
+			res := call(t, s, channel+"_broadcasts_"+tool, args)
+			require.True(t, res.IsError, channel+tool)
+			assert.Contains(t, res.Text, "mcp:send")
+		}
+	}
+	b, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, sendstate.Draft, b.SendState)
 }
@@ -386,14 +405,14 @@ func TestMCPToolCallReturnsTheAPIResult(t *testing.T) {
 	assert.Equal(t, fixtures.ContactAliceEmail, contact["email"], "fixture contact 1")
 
 	// Query parameters.
-	res = call(t, s, "contacts_list", map[string]any{"limit": 2})
+	res = call(t, s, "contacts_list", map[string]any{"pageSize": 2})
 	require.False(t, res.IsError, res.Text)
 	var page struct {
 		Items []map[string]any `json:"items"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
 	ids := fieldValues(page.Items, "id")
-	assert.Equal(t, []any{testhelper.ID(fixtures.ContactLiamID), testhelper.ID(fixtures.ContactEmmaID)}, ids)
+	assert.Equal(t, []any{testhelper.ID(fixtures.ContactAliceID), testhelper.ID(fixtures.ContactBobID)}, ids)
 
 	// Body fields are top-level arguments.
 	res = call(t, s, "contacts_create", map[string]any{"email": "mcp-new@example.com", "firstName": "Mcp"})
@@ -449,45 +468,17 @@ func TestMCPContactsUpdateRequiresAnIfMatchThatIsNotStale(t *testing.T) {
 	assert.Contains(t, got.Text, "Alicia")
 }
 
-// The Contact list tool pages as /api does (ADR 0222): limit and cursor in, items and nextCursor
-// out, with no total. Dunder's nine Contacts share one instant, so the id orders them.
-func TestMCPContactsListPagesByCursor(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.DunderID, apitokens.ScopeContactsRead))
-	type contactPage struct {
-		Items      []map[string]any `json:"items"`
-		NextCursor *string          `json:"nextCursor"`
-	}
-
-	res := call(t, s, "contacts_list", map[string]any{"limit": 8})
-	require.False(t, res.IsError, res.Text)
-	fields := testhelper.JSONFieldsOf(t, res.Text)
-	assert.ElementsMatch(t, []string{"items", "nextCursor"}, lo.Keys(fields), "a page counts no total")
-	var first contactPage
-	require.NoError(t, json.Unmarshal([]byte(res.Text), &first))
-	require.NotNil(t, first.NextCursor)
-
-	res = call(t, s, "contacts_list", map[string]any{"limit": 8, "cursor": *first.NextCursor})
-	require.False(t, res.IsError, res.Text)
-	var second contactPage
-	require.NoError(t, json.Unmarshal([]byte(res.Text), &second))
-	ids := fieldValues(second.Items, "id")
-	assert.Equal(t, []any{testhelper.ID(fixtures.DunderPreviewTargetID)}, ids)
-	assert.Nil(t, second.NextCursor, "the last page")
-
-	res = call(t, s, "contacts_list", map[string]any{"limit": 101})
-	assert.True(t, res.IsError, "a limit over the maximum is refused")
-}
-
-// Every other list tool takes limit and cursor and answers items and nextCursor (ADR 0222): a page
-// of one holds one item, its nextCursor reads the page after, and no tool takes page or pageSize.
+// Every list tool that has not moved to page numbers (ADR 0342) takes limit and cursor and answers
+// items and nextCursor (ADR 0222): a page of one holds one item, its nextCursor reads the page
+// after, and the tool takes no page or pageSize. A tool that has moved is checked by its own page
+// model in TestMCPListToolsPageByNumber; each ticket of the spec moves its tools from here to there.
 func TestMCPListToolsPageByCursor(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead,
-		apitokens.ScopeTemplatesRead, apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead))
+		apitokens.ScopeTemplatesRead, apitokens.ScopeSegmentsRead, apitokens.ScopeWebhooksRead, apitokens.ScopeContactsRead))
 	tools := listedTools(t, s)
 
-	for _, name := range []string{"automations_list", "broadcasts_list", "templates_list", "segments_list", "webhooks_list", "tags_list", "custom_fields_list"} {
+	for _, name := range []string{"webhooks_list"} {
 		t.Run(name, func(t *testing.T) {
 			raw, err := json.Marshal(tools[name].InputSchema)
 			require.NoError(t, err)
@@ -517,6 +508,121 @@ func TestMCPListToolsPageByCursor(t *testing.T) {
 			require.NotEmpty(t, second.Items)
 			assert.Empty(t, second.Items[1:], "a page of one")
 			assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
+		})
+	}
+}
+
+// A list tool that has moved to page numbers (ADR 0342) takes page and pageSize and answers items,
+// totalItems and totalPages: a page of one holds one item, the totals count the whole list, and the
+// tool takes no cursor or limit.
+func TestMCPListToolsPageByNumber(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead,
+		apitokens.ScopeTemplatesRead, apitokens.ScopeTopicsRead, apitokens.ScopeCapturedMessagesRead,
+		apitokens.ScopeAutomationsRead, apitokens.ScopeBroadcastsRead))
+	tools := listedTools(t, s)
+
+	for _, name := range []string{"segment_versions_list", "captured_messages_list"} {
+		// The Acme fixtures hold one Captured message and the versions need a Segment: the schema is checked.
+		t.Run(name+" schema", func(t *testing.T) {
+			raw, err := json.Marshal(tools[name].InputSchema)
+			require.NoError(t, err)
+			properties := string(raw)
+			assert.Contains(t, properties, `"page"`)
+			assert.Contains(t, properties, `"pageSize"`)
+			assert.NotContains(t, properties, `"cursor"`)
+			assert.NotContains(t, properties, `"limit"`)
+		})
+	}
+	for _, name := range []string{"tags_list", "segments_list", "templates_list", "topics_list", "automations_list", "rules_list", "broadcasts_list"} {
+		assertListToolPagesByNumber(t, s, tools, name, nil)
+	}
+
+	// The SxCursor Workspace holds a few rows of each of the others, which no other test adds to.
+	sx := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeContactsRead, apitokens.ScopeCustomFieldsRead))
+	sxTools := listedTools(t, sx)
+	for _, name := range []string{"contacts_list", "custom_fields_list", "suppressions_list", "unsubscribes_list", "confirmations_list", "engagement_tracking_list"} {
+		assertListToolPagesByNumber(t, sx, sxTools, name, nil)
+	}
+	assertListToolPagesByNumber(t, sx, sxTools, "tags_list_for_contact", map[string]any{"contactId": testhelper.ID(fixtures.SxCursorContactAID)})
+
+	res := call(t, sx, "contacts_list", map[string]any{"pageSize": 101})
+	assert.True(t, res.IsError, "a page size over the maximum is refused")
+}
+
+// assertListToolPagesByNumber holds that the tool name takes page and pageSize and no cursor or
+// limit, and that two pages of one are two items of a list whose totals count every item.
+func assertListToolPagesByNumber(t *testing.T, s *mcp.ClientSession, tools map[string]*mcp.Tool, name string, args map[string]any) {
+	t.Helper()
+	t.Run(name, func(t *testing.T) {
+		raw, err := json.Marshal(tools[name].InputSchema)
+		require.NoError(t, err)
+		properties := string(raw)
+		assert.Contains(t, properties, `"page"`)
+		assert.Contains(t, properties, `"pageSize"`)
+		assert.NotContains(t, properties, `"cursor"`)
+		assert.NotContains(t, properties, `"limit"`)
+
+		type page struct {
+			Items      []map[string]any `json:"items"`
+			TotalItems int              `json:"totalItems"`
+			TotalPages int              `json:"totalPages"`
+		}
+		read := func(n int) page {
+			res := call(t, s, name, lo.Assign(args, map[string]any{"page": n, "pageSize": 1}))
+			require.False(t, res.IsError, res.Text)
+			var p page
+			require.NoError(t, json.Unmarshal([]byte(res.Text), &p))
+			return p
+		}
+		first, second := read(1), read(2)
+		require.NotEmpty(t, first.Items)
+		require.NotEmpty(t, second.Items)
+		assert.Empty(t, first.Items[1:], "a page of one")
+		assert.Empty(t, second.Items[1:], "a page of one")
+		assert.NotEqual(t, first.Items[0]["id"], second.Items[0]["id"])
+		assert.Greater(t, first.TotalItems, 1, "the fixtures hold more than one")
+		assert.Equal(t, first.TotalItems, first.TotalPages, "a page of one: a page for each item")
+		assert.Equal(t, first.TotalItems, second.TotalItems)
+	})
+}
+
+// The lists of a parent (an Automation's Enrollments and skipped entries, a Rule's Firings) page by
+// number too (ADR 0342): the tool takes page and pageSize, and the totals count the parent's items.
+func TestMCPListToolsOfAParentPageByNumber(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead))
+	tools := listedTools(t, s)
+
+	for name, tc := range map[string]struct {
+		args  map[string]any
+		total int
+	}{
+		"enrollments_list":                 {map[string]any{"automationId": testhelper.ID(fixtures.SxCursorAutomationAID)}, 3},
+		"automations_skipped_entries_list": {map[string]any{"automationId": testhelper.ID(fixtures.SxCursorAutomationAID)}, 2},
+		"rule_firings_list":                {map[string]any{"ruleId": testhelper.ID(fixtures.SxCursorRuleAID)}, 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			raw, err := json.Marshal(tools[name].InputSchema)
+			require.NoError(t, err)
+			properties := string(raw)
+			assert.Contains(t, properties, `"page"`)
+			assert.Contains(t, properties, `"pageSize"`)
+			assert.NotContains(t, properties, `"cursor"`)
+			assert.NotContains(t, properties, `"limit"`)
+
+			res := call(t, s, name, lo.Assign(tc.args, map[string]any{"page": 1, "pageSize": 1}))
+			require.False(t, res.IsError, res.Text)
+			var page struct {
+				Items      []map[string]any `json:"items"`
+				TotalItems int              `json:"totalItems"`
+				TotalPages int              `json:"totalPages"`
+			}
+			require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
+			require.NotEmpty(t, page.Items)
+			assert.Empty(t, page.Items[1:], "a page of one")
+			assert.Equal(t, tc.total, page.TotalItems, "the totals count the parent's items")
+			assert.Equal(t, tc.total, page.TotalPages, "a page of one: a page for each item")
 		})
 	}
 }

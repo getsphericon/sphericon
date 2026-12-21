@@ -295,10 +295,9 @@ func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T
 		return r.Source
 	})
 	for _, r := range rows {
-		stored, err := json.Marshal(r)
-		require.NoError(t, err)
-		assert.NotContains(t, string(stored), "stark-segment-secret")
-		assert.NotContains(t, string(stored), "stark-rudderstack-secret")
+		stored := r.String()
+		assert.NotContains(t, stored, "stark-segment-secret")
+		assert.NotContains(t, stored, "stark-rudderstack-secret")
 	}
 	require.Equal(t, []string{
 		"segment", "rudderstack", "rudderstack",

@@ -13,17 +13,18 @@ module Sphericon
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,cursor,from,ip,limit,requestId,targetId,targetType,to}")
+          super(path_parameters, request_adapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,from,ip,page,pageSize,requestId,targetId,targetType,to}")
         end
 
         # List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope)
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of audit_entry_list
+        # @return a Fiber of audit_entry_page
         def get(request_configuration = nil)
           request_info = to_get_request_information(request_configuration)
           error_mapping = {}
+          error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::AuditEntryList.create_from_discriminator_value(pn) }, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::AuditEntryPage.create_from_discriminator_value(pn) }, error_mapping)
         end
 
         # List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope)
@@ -63,17 +64,17 @@ module Sphericon
           # Only entries by this kind of actor
           attr_accessor :actor_kind
 
-          # The `nextCursor` of the page before, opaque; absent for the first page
-          attr_accessor :cursor
-
           # Only entries at or after this time
           attr_accessor :from
 
           # Only entries from this client address
           attr_accessor :ip
 
-          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-          attr_accessor :limit
+          # The number of the page, from 1: 1 when absent. A page past the last one is empty
+          attr_accessor :page
+
+          # Most items on the page: 25 when absent, at most 100; a larger size is refused
+          attr_accessor :page_size
 
           # Only entries made under this request id
           attr_accessor :request_id
@@ -98,6 +99,8 @@ module Sphericon
               "actorId"
             when "actor_kind"
               "actorKind"
+            when "page_size"
+              "pageSize"
             when "request_id"
               "requestId"
             when "target_id"

@@ -3,6 +3,7 @@ package connections
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"maps"
 	"slices"
 	"strings"
@@ -56,12 +57,14 @@ func customerSettings(state importstream.State) CustomerImportSettings {
 	}
 }
 
-func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, id int64, streamID string, settings CustomerImportSettings) (CustomerImportSettings, error) {
-	binding, err := m.RequireImportStream(ctx, s, id, streamID, fieldname.SyncMode)
+func (m *Module) SaveCustomerImportSettings(ctx context.Context, s *ent.Scoped, target ImportTarget, settings CustomerImportSettings) (CustomerImportSettings, error) {
+	id, streamID := target.ConnectionID, target.StreamID
+	access, err := m.requireImportStream(ctx, s, id, streamID)
 	if err != nil {
 		return CustomerImportSettings{}, err
 	}
-	if err := binding.validateImportStream(streamID, v1.ImportReader_IMPORT_READER_CUSTOMERS, settings.SyncMode, settings.Parameters); err != nil {
+	binding := access.account
+	if err := providercatalog.ValidateImportStream(access.stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, settings.SyncMode, settings.Parameters); err != nil {
 		return CustomerImportSettings{}, err
 	}
 	if !slices.Contains(customerimportmode.Modes(), settings.Mode) || len(settings.Fields) > maxSelectedFields {
@@ -99,7 +102,7 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 		if saved.Settings.Mode != nextSettings.Mode || saved.Settings.SyncMode != nextSettings.SyncMode ||
 			!slices.Equal(saved.Settings.Fields, nextSettings.Fields) || !maps.Equal(saved.Settings.Parameters, nextSettings.Parameters) {
 			saved = importstream.State{Settings: nextSettings, Revision: saved.Revision + 1}
-			if err := m.saveStreamIn(ctx, lock, row, binding, streamID, saved, false); err != nil {
+			if err := m.saveStreamIn(ctx, lock, row, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 				return err
 			}
 		}
@@ -117,25 +120,29 @@ func (m *Module) readImportConnection(ctx context.Context, s *ent.Scoped, id int
 	})
 }
 
-func (b AccountBinding) validateImportStream(id string, reader v1.ImportReader, mode string, params map[string]string) error {
-	stream := b.importStream(id)
-	if stream.GetReader() != reader {
-		return providercatalog.ErrSetupUnsupported
-	}
-	if !slices.Contains(stream.GetSyncModes(), mode) {
-		return validation.RefuseField(fieldname.SyncMode, "import stream sync mode unsupported", i18n.ErrorsProviderSettingsInvalid)
-	}
-	return providercatalog.ValidateOperationParameters(stream.GetParametersSchemaJson(), params)
+type ImportTarget struct {
+	ConnectionID int64
+	StreamID     string
 }
 
-func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id, mode string, params map[string]string, checkpoint []byte, window *v1.ImportReadWindow) (*v1.ReadImportPageResponse, error) {
+type ImportRun struct {
+	Target  ImportTarget
+	Restart bool
+}
+
+type ImportOptions struct {
+	SyncMode   string
+	Parameters map[string]string
+}
+
+func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id string, options ImportOptions, checkpoint []byte, window *v1.ImportReadWindow) (*v1.ReadImportPageResponse, error) {
 	reader, ok := m.executor.(providerexec.ImportStreamReader)
 	if !ok {
 		return nil, errImportUnavailable
 	}
 	page, err := reader.ReadImportPage(ctx, &v1.ReadImportPageRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, StreamId: id, SyncMode: mode, Parameters: params, Checkpoint: checkpoint, Window: window,
+		Credentials: binding.Credentials, Oauth: binding.OAuth, StreamId: id, SyncMode: options.SyncMode, Parameters: options.Parameters, Checkpoint: checkpoint, Window: window,
 	})
 	if err != nil || page == nil {
 		return nil, errImportUnavailable
@@ -150,29 +157,50 @@ func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id,
 	return page, nil
 }
 
-func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, id int64, streamID string, config CustomerImportSettings, cursor string) (*v1.ReadImportPageResponse, AccountBinding, error) {
-	if err := CheckCustomerCursor(cursor); err != nil {
-		return nil, AccountBinding{}, err
+type CustomerPreviewInput struct {
+	SyncMode   string
+	Parameters map[string]string
+	PageToken  string
+}
+
+type CustomerPreview struct {
+	Page    *v1.ReadImportPageResponse
+	Binding AccountBinding
+}
+
+func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, target ImportTarget, in CustomerPreviewInput) (CustomerPreview, error) {
+	checkpoint, err := base64.RawURLEncoding.DecodeString(in.PageToken)
+	if err != nil || len(checkpoint) > maxCustomerCursor {
+		return CustomerPreview{}, ErrCustomerImportSettings
 	}
-	binding, err := m.RequireImportStream(ctx, s, id, streamID, fieldname.SyncMode)
+	access, err := m.requireImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	if err != nil {
-		return nil, AccountBinding{}, err
+		return CustomerPreview{}, err
 	}
-	if err := binding.validateImportStream(streamID, v1.ImportReader_IMPORT_READER_CUSTOMERS, config.SyncMode, config.Parameters); err != nil {
-		return nil, AccountBinding{}, err
+	binding := access.account
+	if err := providercatalog.ValidateImportStream(access.stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, in.SyncMode, in.Parameters); err != nil {
+		return CustomerPreview{}, err
 	}
-	page, err := m.readImportPage(ctx, binding, streamID, config.SyncMode, config.Parameters, []byte(cursor), nil)
-	return page, binding, err
+	page, err := m.readImportPage(ctx, binding, target.StreamID, ImportOptions{SyncMode: in.SyncMode, Parameters: in.Parameters}, checkpoint, nil)
+	return CustomerPreview{Page: page, Binding: binding}, err
 }
 
 // PrepareImportEffects assembles a page's effects before the transaction that applies them and its checkpoint.
 type PrepareImportEffects func(context.Context, AccountBinding, importstream.Settings, *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error)
 
-func (m *Module) RunImportPage(ctx context.Context, s *ent.Scoped, id int64, streamID string, reader v1.ImportReader, restart bool, prepare PrepareImportEffects) (importstream.Progress, error) {
-	return m.runImportPage(ctx, s, id, streamID, reader, restart, nil, prepare)
+type ImportPageInput struct {
+	Run     ImportRun
+	Reader  v1.ImportReader
+	Prepare PrepareImportEffects
 }
 
-func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, id int64, streamID string, reader v1.ImportReader, restart bool, config *importstream.Settings, prepare PrepareImportEffects) (importstream.Progress, error) {
+func (m *Module) RunImportPage(ctx context.Context, s *ent.Scoped, in ImportPageInput) (importstream.Progress, error) {
+	return m.runImportPage(ctx, s, in, nil)
+}
+
+func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, in ImportPageInput, config *importstream.Settings) (importstream.Progress, error) {
+	id, streamID := in.Run.Target.ConnectionID, in.Run.Target.StreamID
+	reader := in.Reader
 	row, err := m.readImportConnection(ctx, s, id)
 	if err != nil {
 		return importstream.Progress{}, err
@@ -187,14 +215,15 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, id int64, str
 		next.Settings = *config
 	}
 
-	binding, err := m.RequireImportStream(ctx, s, id, streamID, fieldname.SyncMode)
+	access, err := m.requireImportStream(ctx, s, id, streamID)
 	if err != nil {
 		return saved.Progress, err
 	}
-	if err := binding.validateImportStream(streamID, reader, next.Settings.SyncMode, next.Settings.Parameters); err != nil {
+	binding := access.account
+	if err := providercatalog.ValidateImportStream(access.stream, reader, next.Settings.SyncMode, next.Settings.Parameters); err != nil {
 		return saved.Progress, err
 	}
-	if saved.Progress.Phase == importstream.Complete && !restart && !changed {
+	if saved.Progress.Phase == importstream.Complete && !in.Run.Restart && !changed {
 		return saved.Progress, nil
 	}
 	if saved.Progress.Phase == importstream.Complete || changed {
@@ -202,28 +231,14 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, id int64, str
 		next.Checkpoint = nil
 		next.OccurredBefore = nil
 	}
-	var window *v1.ImportReadWindow
-	var liveTopic string
-	initialCutoff := reader == v1.ImportReader_IMPORT_READER_ORDERS && next.OccurredBefore == nil
-	if reader == v1.ImportReader_IMPORT_READER_ORDERS {
-		liveTopic = binding.importStream(streamID).GetLiveTopicId()
-		if initialCutoff {
-			since, err := m.topicSubscriptionSince(row, liveTopic)
-			if err != nil {
-				return saved.Progress, err
-			}
-			before := m.now().UTC().Truncate(time.Second)
-			if !since.IsZero() && since.Before(before) {
-				before = since
-			}
-			next.OccurredBefore = &before
-		}
-		window = &v1.ImportReadWindow{OccurredBefore: next.OccurredBefore.Format(time.RFC3339Nano)}
+	window, liveTopic, initialCutoff, err := m.importWindow(row, access.stream, &next)
+	if err != nil {
+		return saved.Progress, err
 	}
-	page, pageErr := m.readImportPage(ctx, binding, streamID, next.Settings.SyncMode, next.Settings.Parameters, next.Checkpoint, window)
+	page, pageErr := m.readImportPage(ctx, binding, streamID, ImportOptions{SyncMode: next.Settings.SyncMode, Parameters: next.Settings.Parameters}, next.Checkpoint, window)
 	var apply func(context.Context, *ent.Scoped, *importstream.Progress) error
 	if pageErr == nil {
-		apply, pageErr = prepare(ctx, binding, next.Settings, page)
+		apply, pageErr = in.Prepare(ctx, binding, next.Settings, page)
 	}
 
 	progress := saved.Progress
@@ -265,27 +280,53 @@ func (m *Module) runImportPage(ctx context.Context, s *ent.Scoped, id int64, str
 			}
 		}
 		progress = next.Progress
-		return m.saveStreamIn(ctx, lock, current, binding, streamID, next, next.Progress.Phase != importstream.Failed)
+		return m.saveStreamIn(ctx, lock, current, binding, streamUpdate{id: streamID, state: next, synced: next.Progress.Phase != importstream.Failed})
 	})
 	return progress, err
 }
 
-func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, row *ent.Connection, binding AccountBinding, id string, state importstream.State, synced bool) error {
+type streamUpdate struct {
+	id     string
+	state  importstream.State
+	synced bool
+}
+
+func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, row *ent.Connection, binding AccountBinding, change streamUpdate) error {
 	streams := row.ImportStreams
 	if streams == nil {
 		streams = make(map[string]importstream.State)
 	}
-	streams[id] = state
+	streams[change.id] = change.state
 	update := lock.Scope().Connection().UpdateOneID(row.ID).Where(
 		connection.Paused(false), connection.ProviderID(binding.ProviderID),
 		connection.SettingsVersionEQ(narrow.Int32(int64(binding.Version))), connection.AuthorizationEncrypted(binding.sealed),
 	).SetImportStreams(streams)
-	if synced {
+	if change.synced {
 		update.SetLastStoreSyncAt(m.now())
 	}
-	if err := update.Exec(ctx); ent.IsNotFound(err) {
+	err := update.Exec(ctx)
+	if ent.IsNotFound(err) {
 		return errImportUnavailable
-	} else {
-		return err
 	}
+	return err
+}
+
+func (m *Module) importWindow(row *ent.Connection, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, liveTopic string, initialCutoff bool, err error) {
+	if stream.GetReader() != v1.ImportReader_IMPORT_READER_ORDERS {
+		return nil, "", false, nil
+	}
+	liveTopic = stream.GetLiveTopicId()
+	initialCutoff = next.OccurredBefore == nil
+	if initialCutoff {
+		since, err := m.topicSubscriptionSince(row, liveTopic)
+		if err != nil {
+			return nil, "", false, err
+		}
+		before := m.now().UTC().Truncate(time.Second)
+		if !since.IsZero() && since.Before(before) {
+			before = since
+		}
+		next.OccurredBefore = &before
+	}
+	return &v1.ImportReadWindow{OccurredBefore: next.OccurredBefore.Format(time.RFC3339Nano)}, liveTopic, initialCutoff, nil
 }

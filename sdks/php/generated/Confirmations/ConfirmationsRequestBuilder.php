@@ -9,7 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Confirmations\Item\WithConfirmationItemRequestBuilder;
-use Sphericon\Generated\Models\ConfirmationList;
+use Sphericon\Generated\Models\ConfirmationPage;
 use Sphericon\Generated\Models\ConfirmationResource;
 use Sphericon\Generated\Models\CreateConfirmationInput;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -36,7 +36,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/confirmations{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/confirmations{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -47,15 +47,16 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
     /**
      * List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param ConfirmationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<ConfirmationList|null>
+     * @return Promise<ConfirmationPage|null>
      * @throws Exception
     */
     public function get(?ConfirmationsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [ConfirmationList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [ConfirmationPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -68,6 +69,7 @@ class ConfirmationsRequestBuilder extends BaseRequestBuilder
     public function post(CreateConfirmationInput $body, ?ConfirmationsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ConfirmationResource::class, 'createFromDiscriminatorValue'], $errorMappings);

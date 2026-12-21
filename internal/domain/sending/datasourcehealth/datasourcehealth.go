@@ -7,7 +7,7 @@ import (
 
 // StoreNeedsAttention reports whether this store has an authorization problem, or a delivery
 // left to settle: a failed one or a Conflict no Member acknowledged (ADR 0324).
-func StoreNeedsAttention(authorizationAvailable bool, hasUnsettledDelivery bool) bool {
+func StoreNeedsAttention(authorizationAvailable, hasUnsettledDelivery bool) bool {
 	return !authorizationAvailable || hasUnsettledDelivery
 }
 

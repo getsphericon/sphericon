@@ -35,7 +35,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -212,6 +211,12 @@ type Inputs interface {
 	// goverter:ignore Progress
 	CustomerImportSettings(source *siteapi.SetCustomerImportInput) connections.CustomerImportSettings
 
+	// goverter:map PageToken.Value PageToken
+	CustomerPreview(source *siteapi.CustomerImportPageInput) connections.CustomerPreviewInput
+
+	// goverter:ignore Origin
+	ConfigureReception(source *siteapi.SiteReceptionInput) connections.ConfigureReceptionInput
+
 	ConnectionCreate(input *siteapi.SiteCreateConnectionInput) connections.CreateInput
 
 	// The first sender's Inbound adapter is set on the account's page, after the account exists.
@@ -353,7 +358,7 @@ type Inputs interface {
 	OptionalConsentWithdrawal(source *siteapi.SiteOptionalConsentWithdrawal) consentrecords.SetOptionalConsentInput
 
 	// The app records SMS consent as given now: it states no time.
-	// goverter:ignore OccurredAt
+	// goverter:ignore OccurredAt storeSubscription
 	ConsentEvidence(source *siteapi.ConsentEvidence) confirmations.Evidence
 	// A member's Engagement tracking observation of one of a Contact's Destinations (ADR 0120): the
 	// state is the operation's, a grant or a refusal, which the handler assigns.
@@ -458,10 +463,7 @@ type Inputs interface {
 	TopicsListFilter(source siteapi.SiteTopicsListParams) topics.ListFilter
 	SuppressionsListFilter(source siteapi.SiteSuppressionsListParams) suppressions.ListFilter
 	SendingDomainsListFilter(source siteapi.SiteSendingDomainsListParams) sendingdomains.ListFilter
-	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
-	// goverter:map . Filter
-	// goverter:map Limit | limitIn
-	AuditQuery(source siteapi.SiteAuditListParams) auditlog.Query
+	// The Audit log's filter: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | auditActionIn
 	// goverter:map From | optTimestampIn
@@ -515,10 +517,6 @@ type Inputs interface {
 	// The Contact a Data export names by the email address it holds.
 	// goverter:ignore ID
 	PrivacyDataExport(source *siteapi.SitePrivacyRequestInput) dataexport.OpenInput
-	// The page of a Segment's Contacts a list reads after its cursor (ADR 0138).
-	// goverter:map Cursor | stringIn
-	// goverter:map Limit | limitIn
-	SegmentContactsPage(source siteapi.SiteSegmentContactsListParams) segments.PageInput
 	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn

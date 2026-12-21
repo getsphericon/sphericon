@@ -54,7 +54,7 @@ func TestExternalAuditListIsTenantIsolated(t *testing.T) {
 	assert.NotContains(t, ids, int64(fixtures.AcmeAuditEntryID), "none of Acme's")
 }
 
-func TestExternalAuditListPaginatesByCursor(t *testing.T) {
+func TestExternalAuditListPaginatesByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
@@ -65,13 +65,37 @@ func TestExternalAuditListPaginatesByCursor(t *testing.T) {
 		fixtures.GlobexAuditIntegrationUpdateID, fixtures.GlobexAuditEntryID,
 	}
 
-	// Pages of two, newest first, each cursor reading the page after; they are the whole list.
-	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.AuditEntryList, error) {
-		return c.AuditEntriesList(ctx, externalapi.AuditEntriesListParams{Limit: externalapi.NewOptInt32(2), Cursor: cursor})
-	})
-	seen := lo.Map(lo.Flatten(pages), func(e externalapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })
+	// Pages of two, newest first; they are the whole list, and each carries the total.
+	var seen []int64
+	var sizes []int
+	for page := int32(1); page <= 3; page++ {
+		res, err := c.AuditEntriesList(ctx, externalapi.AuditEntriesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(2)})
+		require.NoError(t, err)
+		assert.EqualValues(t, 5, res.TotalItems)
+		assert.EqualValues(t, 3, res.TotalPages)
+		sizes = append(sizes, len(res.Items))
+		seen = append(seen, lo.Map(res.Items, func(e externalapi.AuditEntryResource, _ int) int64 { return testhelper.Key(e.ID) })...)
+	}
 	assert.Equal(t, want, seen, "newest first across the pages, none twice")
-	assert.Equal(t, []int{2, 2, 1}, lo.Map(pages, func(p []externalapi.AuditEntryResource, _ int) int { return len(p) }), "the last page is the short one")
+	assert.Equal(t, []int{2, 2, 1}, sizes, "the last page is the short one")
+}
+
+// The total counts the entries that match the filters, not the whole log.
+func TestExternalAuditTotalFollowsTheFilters(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAuditRead))
+	total := func(p externalapi.AuditEntriesListParams) int32 {
+		p.PageSize = externalapi.NewOptInt32(1)
+		res, err := c.AuditEntriesList(t.Context(), p)
+		require.NoError(t, err)
+		return res.TotalItems
+	}
+
+	assert.EqualValues(t, 5, total(externalapi.AuditEntriesListParams{}))
+	assert.EqualValues(t, 2, total(externalapi.AuditEntriesListParams{IP: externalapi.NewOptString("10.0.0.1")}))
+	assert.EqualValues(t, 1, total(externalapi.AuditEntriesListParams{RequestID: externalapi.NewOptString("req-b")}))
+	assert.EqualValues(t, 1, total(externalapi.AuditEntriesListParams{Action: externalapi.NewOptAuditAction(externalapi.AuditActionIntegrationDelete)}))
+	assert.EqualValues(t, 0, total(externalapi.AuditEntriesListParams{Action: externalapi.NewOptAuditAction(externalapi.AuditActionRuleDelete)}))
 }
 
 func TestExternalAuditFiltersNarrowTheRead(t *testing.T) {
@@ -130,11 +154,4 @@ func TestExternalAuditListWithoutLicenseIsPaymentRequired(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	_, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusPaymentRequired)
-}
-
-func TestExternalAuditListRejectsABadCursor(t *testing.T) {
-	env := testhelper.Setup(t)
-	_, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(t.Context(),
-		externalapi.AuditEntriesListParams{Cursor: externalapi.NewOptString("nope")})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }

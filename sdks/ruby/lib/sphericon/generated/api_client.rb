@@ -33,7 +33,7 @@ require_relative "./order_events/order_events_request_builder"
 require_relative "./preference_links/preference_links_request_builder"
 require_relative "./privacy_data_exports/privacy_data_exports_request_builder"
 require_relative "./privacy_erasures/privacy_erasures_request_builder"
-require_relative "./provider_catalog/provider_catalog_request_builder"
+require_relative "./providers/providers_request_builder"
 require_relative "./rules/rules_request_builder"
 require_relative "./segments/segments_request_builder"
 require_relative "./sending_domains/sending_domains_request_builder"
@@ -196,9 +196,9 @@ module Sphericon
         Sphericon::Generated::PrivacyErasures::PrivacyErasuresRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
-      # The providerCatalog property
-      def provider_catalog
-        Sphericon::Generated::ProviderCatalog::ProviderCatalogRequestBuilder.new(@path_parameters, @request_adapter)
+      # The providers property
+      def providers
+        Sphericon::Generated::Providers::ProvidersRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The rules property

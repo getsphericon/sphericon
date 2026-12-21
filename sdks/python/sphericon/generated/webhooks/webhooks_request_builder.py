@@ -49,7 +49,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> Optional[WebhookList]:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[WebhookList]
         """
@@ -59,6 +59,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -82,6 +83,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -92,7 +94,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,7 +131,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     @dataclass
     class WebhooksRequestBuilderGetQueryParameters():
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         """
         # The `nextCursor` of the page before, opaque; absent for the first page
         cursor: Optional[str] = None

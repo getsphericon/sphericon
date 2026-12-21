@@ -27,11 +27,6 @@ class AuditEntriesRequestBuilderGetQueryParameters
     public ?AuditActorKind $actorKind = null;
     
     /**
-     * @var string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
-    */
-    public ?string $cursor = null;
-    
-    /**
      * @var DateTime|null $from Only entries at or after this time
     */
     public ?DateTime $from = null;
@@ -42,9 +37,14 @@ class AuditEntriesRequestBuilderGetQueryParameters
     public ?string $ip = null;
     
     /**
-     * @var int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     * @var int|null $page The number of the page, from 1: 1 when absent. A page past the last one is empty
     */
-    public ?int $limit = null;
+    public ?int $page = null;
+    
+    /**
+     * @var int|null $pageSize Most items on the page: 25 when absent, at most 100; a larger size is refused
+    */
+    public ?int $pageSize = null;
     
     /**
      * @var string|null $requestId Only entries made under this request id
@@ -71,23 +71,23 @@ class AuditEntriesRequestBuilderGetQueryParameters
      * @param AuditAction|null $action Only entries with exactly this action
      * @param string|null $actorId Only entries by the actor with this id (a User id or an API token id); ignored for the staff member kind
      * @param AuditActorKind|null $actorKind Only entries by this kind of actor
-     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
      * @param DateTime|null $from Only entries at or after this time
      * @param string|null $ip Only entries from this client address
-     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     * @param int|null $page The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * @param int|null $pageSize Most items on the page: 25 when absent, at most 100; a larger size is refused
      * @param string|null $requestId Only entries made under this request id
      * @param string|null $targetId Only entries about the target with this id
      * @param string|null $targetType Only entries about this target type, e.g. integration
      * @param DateTime|null $to Only entries strictly before this time
     */
-    public function __construct(?AuditAction $action = null, ?string $actorId = null, ?AuditActorKind $actorKind = null, ?string $cursor = null, ?DateTime $from = null, ?string $ip = null, ?int $limit = null, ?string $requestId = null, ?string $targetId = null, ?string $targetType = null, ?DateTime $to = null) {
+    public function __construct(?AuditAction $action = null, ?string $actorId = null, ?AuditActorKind $actorKind = null, ?DateTime $from = null, ?string $ip = null, ?int $page = null, ?int $pageSize = null, ?string $requestId = null, ?string $targetId = null, ?string $targetType = null, ?DateTime $to = null) {
         $this->action = $action;
         $this->actorId = $actorId;
         $this->actorKind = $actorKind;
-        $this->cursor = $cursor;
         $this->from = $from;
         $this->ip = $ip;
-        $this->limit = $limit;
+        $this->page = $page;
+        $this->pageSize = $pageSize;
         $this->requestId = $requestId;
         $this->targetId = $targetId;
         $this->targetType = $targetType;

@@ -10,20 +10,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListParams) (*externalapi.TagList, error) {
-	page, err := h.Tags.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) TagsList(ctx context.Context, params externalapi.TagsListParams) (*externalapi.TagPage, error) {
+	// The module's one list of the catalogue, the one /site's Tags list reads, with no search.
+	page, err := h.Tags.List(ctx, auth.TokenScoped(ctx), "", pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TagList(page), nil
+	return mapper.TagPage(page), nil
 }
 
-func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.TagsListForContactParams) (*externalapi.TagList, error) {
-	page, err := h.Tags.PageForContact(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactID), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) TagsListForContact(ctx context.Context, params externalapi.TagsListForContactParams) (*externalapi.ContactTagPage, error) {
+	// The module's one list of a Contact's Tags, the one /site reads.
+	page, err := h.Tags.ForContact(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.TagList(page), nil
+	return mapper.ContactTagPage(page), nil
 }
 
 func (h *Handlers) TagsApply(ctx context.Context, req *externalapi.ApplyTagInput, params externalapi.TagsApplyParams) (*externalapi.TagResource, error) {

@@ -99,7 +99,7 @@ func (m *Receiver) Receive(ctx context.Context, in Callback) (Answer, error) {
 	}
 	var answer Answer
 	if res.Answer != nil {
-		answer = Answer(*res.Answer)
+		answer = *res.Answer
 	}
 
 	// The action is the adapter's request to its caller: confirm a subscription at a URL.

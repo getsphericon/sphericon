@@ -1,10 +1,12 @@
 ---
-status: accepted
+status: superseded by ADR 0346 (an Automation does not start on Segment entry)
 build: [3085, 3100, 3101, 3102]
-terms: [Segment entry]
 ---
 
 # An Automation can start when a Contact enters a Segment
+
+> **Superseded by [[0346-an-automation-does-not-start-on-segment-entry]]:** the Segment entry Trigger, its
+> observations and its sweep are removed.
 
 > **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** the Trigger pins a Segment version at
 > Publish instead of copying the Condition; the recorded name and Revision and the refresh action go.

@@ -139,7 +139,7 @@ func (m *Module) Get(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Topic,
 }
 
 // List returns one page of the Workspace's Topics, ascending by id: the kept ones, or with Archived
-// the archived ones.
+// the archived ones: the one list /site and /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Topic], error) {
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(topic.FieldID)))
 }
@@ -162,13 +162,6 @@ func (m *Module) ListChoices(ctx context.Context, ws *ent.Scoped, p pagination.P
 		q.Where(topic.IDNotIn(filter.ExcludedIDs...))
 	}
 	return pagination.List(ctx, p, searchQuery(q, filter.Search).Order(ent.Asc(topic.FieldID)))
-}
-
-// Page returns one page of the Workspace's Topics, newest first with the id as the tiebreaker
-// (ADR 0222): the kept ones, or with Archived the archived ones. A cursor no page handed out is
-// pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, ws *ent.Scoped, p pagination.NewestParams, filter ListFilter) (pagination.NewestPage[*ent.Topic], error) {
-	return pagination.ReadNewest(ctx, listQuery(ws, filter), p, func(r *ent.Topic) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // ByIDs returns the Workspace's Topics of the ids, archived or not, keyed by id. An id with no Topic

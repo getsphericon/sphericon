@@ -474,13 +474,17 @@ test('a store the catalog declares by capabilities and setup gets the same scree
   await expect
     .element(screen.getByText(/Sphericon verifies callbacks from Example Shop/))
     .toBeVisible()
+  await screen.getByRole('button', { name: 'Orders', exact: true }).click()
   await expect
     .element(
-      screen.getByText(
-        'Import paid orders available to this connection without triggering Automations.',
-      ),
+      screen
+        .getByRole('dialog', { name: 'Orders' })
+        .getByText(
+          'Import paid orders available to this connection without triggering Automations.',
+        ),
     )
     .toBeVisible()
+  await userEvent.keyboard('{Escape}')
   await expect.element(screen.getByRole('button', { name: 'Subscribe' })).toBeVisible()
   await screen
     .getByRole('dialog', { name: 'Test store' })

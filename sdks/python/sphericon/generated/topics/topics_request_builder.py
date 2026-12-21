@@ -16,7 +16,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.create_topic_input import CreateTopicInput
     from ..models.problem_details import ProblemDetails
-    from ..models.topic_list import TopicList
+    from ..models.topic_page import TopicPage
     from ..models.topic_resource import TopicResource
     from .item.with_topic_item_request_builder import WithTopicItemRequestBuilder
 
@@ -31,7 +31,7 @@ class TopicsRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/topics{?archived,cursor,limit}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/topics{?archived,page,pageSize}", path_parameters)
     
     def by_topic_id(self,topic_id: str) -> WithTopicItemRequestBuilder:
         """
@@ -47,11 +47,11 @@ class TopicsRequestBuilder(BaseRequestBuilder):
         url_tpl_params["topicId"] = topic_id
         return WithTopicItemRequestBuilder(self.request_adapter, url_tpl_params)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[TopicsRequestBuilderGetQueryParameters]] = None) -> Optional[TopicList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[TopicsRequestBuilderGetQueryParameters]] = None) -> Optional[TopicPage]:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[TopicList]
+        Returns: Optional[TopicPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -59,13 +59,14 @@ class TopicsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.topic_list import TopicList
+        from ..models.topic_page import TopicPage
 
-        return await self.request_adapter.send_async(request_info, TopicList, error_mapping)
+        return await self.request_adapter.send_async(request_info, TopicPage, error_mapping)
     
     async def post(self,body: CreateTopicInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[TopicResource]:
         """
@@ -82,6 +83,7 @@ class TopicsRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
@@ -92,7 +94,7 @@ class TopicsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[TopicsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -129,16 +131,32 @@ class TopicsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class TopicsRequestBuilderGetQueryParameters():
         """
-        List resources, newest first, a page at a time (ADR 0222)
+        List resources, a page at a time
         """
+        def get_query_parameter(self,original_name: str) -> str:
+            """
+            Maps the query parameters names to their encoded names for the URI template parsing.
+            param original_name: The original query parameter name in the class.
+            Returns: str
+            """
+            if original_name is None:
+                raise TypeError("original_name cannot be null.")
+            if original_name == "page_size":
+                return "pageSize"
+            if original_name == "archived":
+                return "archived"
+            if original_name == "page":
+                return "page"
+            return original_name
+        
         # true lists the archived resources instead of the kept ones; the default hides them
         archived: Optional[bool] = None
 
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
     
     @dataclass

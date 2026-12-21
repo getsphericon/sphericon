@@ -18,7 +18,7 @@ import (
 func listedTopicNames(t *testing.T, c *externalapi.Client, archived bool) []string {
 	t.Helper()
 	list, err := c.TopicsList(t.Context(), externalapi.TopicsListParams{
-		Limit:    externalapi.NewOptInt32(100),
+		PageSize: externalapi.NewOptInt32(100),
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)

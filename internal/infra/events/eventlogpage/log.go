@@ -4,7 +4,6 @@ package eventlogpage
 
 import (
 	"context"
-	"math"
 
 	"entgo.io/ent/dialect/sql"
 
@@ -51,44 +50,17 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 	return pagination.List(ctx, p, q.Order(ent.Desc(event.FieldCreatedAt), ent.Desc(event.FieldID)))
 }
 
-// DistinctActions returns the Workspace's distinct Event actions, sorted.
-func DistinctActions(ctx context.Context, s *ent.Scoped) ([]string, error) {
-	return actionsAfter(ctx, s, "", math.MaxInt32)
-}
-
-// ActionsPage returns one page of the Workspace's distinct Event actions read by cursor (ADR 0222):
-// in alphabetical order, since an action is a name and has no creation instant. Its Next is the
-// cursor of the page after it. A cursor no page handed out is pagination.ErrBadCursor.
-func ActionsPage(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[string], error) {
-	if p.Limit < 1 {
-		p.Limit = pagination.DefaultPageSize
-	}
-	after, err := pagination.ParseNameCursor(p.Cursor)
-	if err != nil {
-		return pagination.NewestPage[string]{}, err
-	}
-	rows, err := actionsAfter(ctx, s, after, p.Limit+1)
-	if err != nil {
-		return pagination.NewestPage[string]{}, err
-	}
-	page := pagination.NewestPage[string]{Items: append([]string{}, rows[:min(len(rows), p.Limit)]...)}
-	if len(rows) > p.Limit {
-		page.Next = pagination.NameCursor(page.Items[p.Limit-1])
-	}
-	return page, nil
-}
-
-// actionsAfter returns up to limit of the Workspace's distinct Event actions after the given one,
-// in order. The Events are the only record of the actions: no catalogue is kept, so an action whose
-// last Event an Erasure removed is gone from it.
+// DistinctActions returns the Workspace's distinct Event actions, sorted. The Events are the only
+// record of the actions: no catalogue is kept, so an action whose last Event an Erasure removed is
+// gone from it.
 //
-// It reads the Events' (workspace_id, action, ...) index by a loose index scan: the first action
-// after the given one, then the first after that, one index probe per distinct action, so the read
-// grows with the number of actions and not of Events, and stops after limit. The scan stands in
+// It reads the Events' (workspace_id, action, ...) index by a loose index scan: the first action,
+// then the first after that, one index probe per distinct action, so the read grows with the number
+// of actions and not of Events. The scan stands in
 // for the events table in the ent query, as a source named events with the workspace_id column the
 // scope's predicate binds to. An Event's action is never empty (`NotEmpty` in the ent schema, and
 // ingest refuses an empty one), so the scan's first probe, which asks for the first action after the empty string, misses none.
-func actionsAfter(ctx context.Context, s *ent.Scoped, after string, limit int) ([]string, error) {
+func DistinctActions(ctx context.Context, s *ent.Scoped) ([]string, error) {
 	var actions []string
 	err := s.Event().Query().
 		Select(event.FieldAction).
@@ -98,11 +70,9 @@ func actionsAfter(ctx context.Context, s *ent.Scoped, after string, limit int) (
 			// PostgreSQL 18's skip scan does not cover DISTINCT or GROUP BY, which read every Event
 			// of the Workspace.
 			sel.FromExpr(sql.ExprFunc(func(b *sql.Builder) {
-				b.WriteString("(WITH RECURSIVE actions (action, n) AS ((SELECT action, 1 FROM events WHERE workspace_id = ").Arg(ws).
-					WriteString(" AND action > ").Arg(after).
-					WriteString(" ORDER BY action LIMIT 1) UNION ALL SELECT (SELECT e.action FROM events e WHERE e.workspace_id = ").Arg(ws).
-					WriteString(" AND e.action > actions.action ORDER BY e.action LIMIT 1), actions.n + 1 FROM actions WHERE actions.action IS NOT NULL AND actions.n < ").Arg(limit).
-					WriteString(") SELECT ").Arg(ws).
+				b.WriteString("(WITH RECURSIVE actions (action) AS ((SELECT action FROM events WHERE workspace_id = ").Arg(ws).
+					WriteString(" AND action > '' ORDER BY action LIMIT 1) UNION ALL SELECT (SELECT e.action FROM events e WHERE e.workspace_id = ").Arg(ws).
+					WriteString(" AND e.action > actions.action ORDER BY e.action LIMIT 1) FROM actions WHERE actions.action IS NOT NULL) SELECT ").Arg(ws).
 					WriteString("::bigint AS workspace_id, action FROM actions WHERE action IS NOT NULL) AS events")
 			}))
 			// The scope's predicate is added after this, and names its column by the alias.

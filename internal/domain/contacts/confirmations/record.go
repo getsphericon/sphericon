@@ -55,10 +55,9 @@ func New(bus *events.Bus, unsubs *unsubscribes.Module, now func() time.Time) *Mo
 // ErrNotFound is the refusal of a Confirmation the Workspace does not have.
 var ErrNotFound = validation.NotFound("confirmation: not found", i18n.ErrorsConfirmationNotFound)
 
-// Page returns one page of the Workspace's Confirmations read by cursor (ADR 0222), newest first
-// with the id as the tiebreaker. A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams) (pagination.NewestPage[*ent.Confirmation], error) {
-	return pagination.ReadNewest(ctx, s.Confirmation().Query(), p, func(r *ent.Confirmation) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
+// List returns one page of the Workspace's Confirmations, newest first by id, the one list /api reads (ADR 0342).
+func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Confirmation], error) {
+	return pagination.List(ctx, p, s.Confirmation().Query().Order(ent.Desc(confirmation.FieldID)))
 }
 
 // Read returns the Confirmation of the Workspace with the given id; ErrNotFound when it has none.
@@ -72,9 +71,16 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Confir
 // the immutable confirmed Event of its Channel and projected on the Confirmation.
 type Evidence struct {
 	Wording, Source, Brand string
+	storeSubscription      bool
 	// OccurredAt is when the person gave the consent (ADR 0154); the zero time, or one after now,
 	// is now.
 	OccurredAt time.Time
+}
+
+// StoreEmailSubscription records the store's own subscription state (ADR 0339).
+// The adapter reports neither the original question nor the brand shown to the customer.
+func StoreEmailSubscription(source string) Evidence {
+	return Evidence{Source: source, storeSubscription: true}
 }
 
 // grant is one Confirmation to record.
@@ -167,7 +173,10 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, er
 		create.SetContactID(g.contactID)
 	}
 	if ev := g.evidence; ev != nil {
-		create.SetWording(ev.Wording).SetSource(ev.Source).SetBrand(ev.Brand)
+		create.SetSource(ev.Source)
+		if !ev.storeSubscription {
+			create.SetWording(ev.Wording).SetBrand(ev.Brand)
+		}
 	}
 	proof, err := g.proof(s.WorkspaceID())
 	if err != nil {

@@ -213,10 +213,6 @@ model StaffInstanceAuditEntryResource {
   diff: JsonObject;
 }
 
-/** A page of the Instance audit log, newest first */
-model StaffInstanceAuditEntryList
-  is CursorPage<StaffInstanceAuditEntryResource>;
-
 /** Switch the Telemetry report on or off */
 model StaffInstanceTelemetryInput {
   /** The Staff member's choice */
@@ -360,9 +356,9 @@ namespace StaffInstance {
   @route("/audit-entries")
   @requiresStaffPermissions(#[StaffPermission.instanceAuditLogRead])
   op listAuditEntries(
-    ...CursorQuery,
+    ...PageQuery,
 
     /** Only entries recording this action. */
     @query action?: string,
-  ): StaffInstanceAuditEntryList | Problem;
+  ): Page<StaffInstanceAuditEntryResource> | Problem;
 }

@@ -179,6 +179,9 @@ func (s *APITokenInfoHeaders) SetResponse(val APITokenInfo) {
 	s.Response = val
 }
 
+func (*APITokenInfoHeaders) meGetRes()     {}
+func (*APITokenInfoHeaders) tokensGetRes() {}
+
 // A page of the Workspace's API tokens, newest first with the id as the tiebreaker (ADR 0222); it
 // counts no total: follow `nextCursor` until it is null.
 // Ref: #/components/schemas/ApiTokenList
@@ -266,6 +269,8 @@ func (s *APITokenListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *APITokenListHeaders) SetResponse(val APITokenList) {
 	s.Response = val
 }
+
+func (*APITokenListHeaders) tokensListRes() {}
 
 // Every API token scope: the one vocabulary of the external API.
 // Ref: #/components/schemas/ApiTokenScope
@@ -1967,6 +1972,8 @@ func (s *AttentionListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *AttentionListHeaders) SetResponse(val AttentionList) {
 	s.Response = val
 }
+
+func (*AttentionListHeaders) attentionGetRes() {}
 
 // The object that needs attention, by `type`.
 // Ref: #/components/schemas/AttentionObject
@@ -3975,92 +3982,108 @@ func (s *AuditCredentialKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Audit entries, newest first.
-// Ref: #/components/schemas/AuditEntryList
-type AuditEntryList struct {
+// A page of Audit entries, newest first by id, with the exact total of the entries that match the
+// filters (ADR 0342).
+// Ref: #/components/schemas/AuditEntryPage
+type AuditEntryPage struct {
+	// The items of the page, in the order of the list.
 	Items []AuditEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *AuditEntryList) GetItems() []AuditEntryResource {
+func (s *AuditEntryPage) GetItems() []AuditEntryResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *AuditEntryList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *AuditEntryPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *AuditEntryPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *AuditEntryList) SetItems(val []AuditEntryResource) {
+func (s *AuditEntryPage) SetItems(val []AuditEntryResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *AuditEntryList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *AuditEntryPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// AuditEntryListHeaders wraps AuditEntryList with response headers.
-type AuditEntryListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *AuditEntryPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// AuditEntryPageHeaders wraps AuditEntryPage with response headers.
+type AuditEntryPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           AuditEntryList
+	Response           AuditEntryPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AuditEntryListHeaders) GetIdempotentReplayed() OptBool {
+func (s *AuditEntryPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *AuditEntryListHeaders) GetRateLimit() OptString {
+func (s *AuditEntryPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AuditEntryListHeaders) GetRateLimitPolicy() OptString {
+func (s *AuditEntryPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *AuditEntryListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *AuditEntryPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *AuditEntryListHeaders) GetResponse() AuditEntryList {
+func (s *AuditEntryPageHeaders) GetResponse() AuditEntryPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AuditEntryListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *AuditEntryPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *AuditEntryListHeaders) SetRateLimit(val OptString) {
+func (s *AuditEntryPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AuditEntryListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *AuditEntryPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *AuditEntryListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *AuditEntryPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *AuditEntryListHeaders) SetResponse(val AuditEntryList) {
+func (s *AuditEntryPageHeaders) SetResponse(val AuditEntryPage) {
 	s.Response = val
 }
+
+func (*AuditEntryPageHeaders) auditEntriesListRes() {}
 
 // One immutable Audit entry (Enterprise).
 // Ref: #/components/schemas/AuditEntryResource
@@ -4721,6 +4744,8 @@ func (s *AutomationDraftReviewHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *AutomationDraftReviewHeaders) SetResponse(val AutomationDraftReview) {
 	s.Response = val
 }
+
+func (*AutomationDraftReviewHeaders) automationsReviewRes() {}
 
 // Email delivery and engagement for this Automation.
 // Ref: #/components/schemas/AutomationEmailFigures
@@ -6381,94 +6406,6 @@ func (s *AutomationHTTPHeaderInput) SetValue(val OptString) {
 	s.Value = val
 }
 
-// A page of the Workspace's Automations. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/AutomationList
-type AutomationList struct {
-	Items []AutomationResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *AutomationList) GetItems() []AutomationResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *AutomationList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *AutomationList) SetItems(val []AutomationResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *AutomationList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// AutomationListHeaders wraps AutomationList with response headers.
-type AutomationListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           AutomationList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AutomationListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AutomationListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AutomationListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AutomationListHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *AutomationListHeaders) GetResponse() AutomationList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AutomationListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AutomationListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AutomationListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AutomationListHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *AutomationListHeaders) SetResponse(val AutomationList) {
-	s.Response = val
-}
-
 // What one Notify step did in the current period, over every version that had it.
 // Ref: #/components/schemas/AutomationNotifyFigures
 type AutomationNotifyFigures struct {
@@ -6645,6 +6582,108 @@ func (s *AutomationOptOutSkippedCounts) GetNoDestination() int32 {
 func (s *AutomationOptOutSkippedCounts) SetNoDestination(val int32) {
 	s.NoDestination = val
 }
+
+// A page of the Workspace's Automations, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/AutomationPage
+type AutomationPage struct {
+	// The items of the page, in the order of the list.
+	Items []AutomationResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *AutomationPage) GetItems() []AutomationResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *AutomationPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *AutomationPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *AutomationPage) SetItems(val []AutomationResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *AutomationPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *AutomationPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// AutomationPageHeaders wraps AutomationPage with response headers.
+type AutomationPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           AutomationPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *AutomationPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *AutomationPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *AutomationPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *AutomationPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *AutomationPageHeaders) GetResponse() AutomationPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *AutomationPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *AutomationPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *AutomationPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *AutomationPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *AutomationPageHeaders) SetResponse(val AutomationPage) {
+	s.Response = val
+}
+
+func (*AutomationPageHeaders) automationsListRes() {}
 
 // A path of Steps, in the order an Enrollment walks them. A version's Steps are its root path.
 // Ref: #/components/schemas/AutomationPath
@@ -7174,6 +7213,8 @@ func (s *AutomationReportHeaders) SetResponse(val AutomationReport) {
 	s.Response = val
 }
 
+func (*AutomationReportHeaders) automationsReportRes() {}
+
 // The length of the period an automation's results are read over, in Report days (ADR 0057), today
 // included.
 // Ref: #/components/schemas/AutomationReportPeriod
@@ -7478,6 +7519,8 @@ func (s *AutomationResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *AutomationResourceHeaders) SetResponse(val AutomationResource) {
 	s.Response = val
 }
+
+func (*AutomationResourceHeaders) automationsCreateRes() {}
 
 // An automation's results over a period of Report days, read from its enrollments, with the period
 // just before it to compare with.
@@ -11175,6 +11218,38 @@ func (s *AutomationsGetOKHeaders) SetResponse(val AutomationResource) {
 	s.Response = val
 }
 
+func (*AutomationsGetOKHeaders) automationsArchiveRes()    {}
+func (*AutomationsGetOKHeaders) automationsDeactivateRes() {}
+func (*AutomationsGetOKHeaders) automationsGetRes()        {}
+func (*AutomationsGetOKHeaders) automationsPublishRes()    {}
+func (*AutomationsGetOKHeaders) automationsRevertRes()     {}
+func (*AutomationsGetOKHeaders) automationsUnarchiveRes()  {}
+func (*AutomationsGetOKHeaders) automationsUpdateRes()     {}
+
+type AutomationsPublishPreconditionFailed ProblemDetailsHeaders
+
+func (*AutomationsPublishPreconditionFailed) automationsPublishRes() {}
+
+type AutomationsPublishPreconditionRequired ProblemDetailsHeaders
+
+func (*AutomationsPublishPreconditionRequired) automationsPublishRes() {}
+
+type AutomationsRevertPreconditionFailed ProblemDetailsHeaders
+
+func (*AutomationsRevertPreconditionFailed) automationsRevertRes() {}
+
+type AutomationsRevertPreconditionRequired ProblemDetailsHeaders
+
+func (*AutomationsRevertPreconditionRequired) automationsRevertRes() {}
+
+type AutomationsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*AutomationsUpdatePreconditionFailed) automationsUpdateRes() {}
+
+type AutomationsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*AutomationsUpdatePreconditionRequired) automationsUpdateRes() {}
+
 // A Wait for event waits for an Event one of its Event matchers matches, on the Contact its Condition,
 // if any, holds for (ADR 0124, ADR 0180).
 // Ref: #/components/schemas/AwaitedEvent
@@ -14024,6 +14099,8 @@ func (s *BrandKitResourceHeaders) SetResponse(val BrandKitResource) {
 	s.Response = val
 }
 
+func (*BrandKitResourceHeaders) brandKitGetRes() {}
+
 // The Channel a Broadcast sends on, fixed when it is created (ADR 0080).
 // Ref: #/components/schemas/BroadcastChannel
 type BroadcastChannel string
@@ -14268,93 +14345,108 @@ func (s *BroadcastFigures) SetFailureRate(val float32) {
 	s.FailureRate = val
 }
 
-// A page of the Workspace's Broadcasts of every Channel, each as its summary. Newest first with the id
-// as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/BroadcastList
-type BroadcastList struct {
+// A page of the Workspace's Broadcasts of every Channel, each as its summary, with the exact totals of
+// the list (ADR 0342).
+// Ref: #/components/schemas/BroadcastPage
+type BroadcastPage struct {
+	// The items of the page, in the order of the list.
 	Items []BroadcastSummary `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *BroadcastList) GetItems() []BroadcastSummary {
+func (s *BroadcastPage) GetItems() []BroadcastSummary {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *BroadcastList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *BroadcastPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *BroadcastPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *BroadcastList) SetItems(val []BroadcastSummary) {
+func (s *BroadcastPage) SetItems(val []BroadcastSummary) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *BroadcastList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *BroadcastPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// BroadcastListHeaders wraps BroadcastList with response headers.
-type BroadcastListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *BroadcastPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// BroadcastPageHeaders wraps BroadcastPage with response headers.
+type BroadcastPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           BroadcastList
+	Response           BroadcastPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastListHeaders) GetIdempotentReplayed() OptBool {
+func (s *BroadcastPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *BroadcastListHeaders) GetRateLimit() OptString {
+func (s *BroadcastPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastListHeaders) GetRateLimitPolicy() OptString {
+func (s *BroadcastPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *BroadcastPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *BroadcastListHeaders) GetResponse() BroadcastList {
+func (s *BroadcastPageHeaders) GetResponse() BroadcastPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *BroadcastPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *BroadcastListHeaders) SetRateLimit(val OptString) {
+func (s *BroadcastPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *BroadcastPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *BroadcastPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *BroadcastListHeaders) SetResponse(val BroadcastList) {
+func (s *BroadcastPageHeaders) SetResponse(val BroadcastPage) {
 	s.Response = val
 }
+
+func (*BroadcastPageHeaders) broadcastsListRes() {}
 
 // Delivery report of a broadcast, per Channel (ADR 0080). A figure the broadcast's Channel does not
 // report is null, never zero: Telegram reports no delivered, opened, bounced or complained count and
@@ -14804,6 +14896,8 @@ func (s *BroadcastReportHeaders) SetResponse(val BroadcastReport) {
 	s.Response = val
 }
 
+func (*BroadcastReportHeaders) broadcastsReportRes() {}
+
 // What a person approves when they schedule or send a broadcast (ADR 0132, ADR 0272): who wrote it
 // since it was last scheduled or sent, who last changed its segment, how many recipients it would take
 // and every reason Schedule would refuse it now. It is answered for any broadcast that can be read,
@@ -14961,6 +15055,8 @@ func (s *BroadcastReviewHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *BroadcastReviewHeaders) SetResponse(val BroadcastReview) {
 	s.Response = val
 }
+
+func (*BroadcastReviewHeaders) broadcastsReviewRes() {}
 
 // A Broadcast's schedule, by `kind`: the moment it sends at, or the local time it sends at in each
 // Recipient's time zone (ADR 0157).
@@ -15511,6 +15607,30 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
 
+func (*BroadcastSummaryHeaders) broadcastsArchiveRes()            {}
+func (*BroadcastSummaryHeaders) broadcastsCancelRes()             {}
+func (*BroadcastSummaryHeaders) broadcastsGetRes()                {}
+func (*BroadcastSummaryHeaders) broadcastsGetSegmentRes()         {}
+func (*BroadcastSummaryHeaders) broadcastsScheduleRes()           {}
+func (*BroadcastSummaryHeaders) broadcastsSetSegmentRes()         {}
+func (*BroadcastSummaryHeaders) broadcastsUnarchiveRes()          {}
+func (*BroadcastSummaryHeaders) broadcastsUnscheduleRes()         {}
+func (*BroadcastSummaryHeaders) emailBroadcastsArchiveRes()       {}
+func (*BroadcastSummaryHeaders) emailBroadcastsCancelRes()        {}
+func (*BroadcastSummaryHeaders) emailBroadcastsScheduleRes()      {}
+func (*BroadcastSummaryHeaders) emailBroadcastsUnarchiveRes()     {}
+func (*BroadcastSummaryHeaders) emailBroadcastsUnscheduleRes()    {}
+func (*BroadcastSummaryHeaders) sMSBroadcastsArchiveRes()         {}
+func (*BroadcastSummaryHeaders) sMSBroadcastsCancelRes()          {}
+func (*BroadcastSummaryHeaders) sMSBroadcastsScheduleRes()        {}
+func (*BroadcastSummaryHeaders) sMSBroadcastsUnarchiveRes()       {}
+func (*BroadcastSummaryHeaders) sMSBroadcastsUnscheduleRes()      {}
+func (*BroadcastSummaryHeaders) telegramBroadcastsArchiveRes()    {}
+func (*BroadcastSummaryHeaders) telegramBroadcastsCancelRes()     {}
+func (*BroadcastSummaryHeaders) telegramBroadcastsScheduleRes()   {}
+func (*BroadcastSummaryHeaders) telegramBroadcastsUnarchiveRes()  {}
+func (*BroadcastSummaryHeaders) telegramBroadcastsUnscheduleRes() {}
+
 // BroadcastsDeleteSegmentNoContent is response for BroadcastsDeleteSegment operation.
 type BroadcastsDeleteSegmentNoContent struct {
 	IdempotentReplayed OptBool
@@ -15558,6 +15678,32 @@ func (s *BroadcastsDeleteSegmentNoContent) SetRateLimitPolicy(val OptString) {
 func (s *BroadcastsDeleteSegmentNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*BroadcastsDeleteSegmentNoContent) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsDeleteSegmentPreconditionFailed ProblemDetailsHeaders
+
+func (*BroadcastsDeleteSegmentPreconditionFailed) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsDeleteSegmentPreconditionRequired ProblemDetailsHeaders
+
+func (*BroadcastsDeleteSegmentPreconditionRequired) broadcastsDeleteSegmentRes() {}
+
+type BroadcastsSchedulePreconditionFailed ProblemDetailsHeaders
+
+func (*BroadcastsSchedulePreconditionFailed) broadcastsScheduleRes() {}
+
+type BroadcastsSchedulePreconditionRequired ProblemDetailsHeaders
+
+func (*BroadcastsSchedulePreconditionRequired) broadcastsScheduleRes() {}
+
+type BroadcastsSetSegmentPreconditionFailed ProblemDetailsHeaders
+
+func (*BroadcastsSetSegmentPreconditionFailed) broadcastsSetSegmentRes() {}
+
+type BroadcastsSetSegmentPreconditionRequired ProblemDetailsHeaders
+
+func (*BroadcastsSetSegmentPreconditionRequired) broadcastsSetSegmentRes() {}
 
 // Safe diagnostic for one operation, in the order received.
 // Ref: #/components/schemas/BusinessOperation
@@ -15820,93 +15966,108 @@ func (s *CapturedMessageHeader) SetValue(val string) {
 	s.Value = val
 }
 
-// A page of the Captured messages, without their content. Newest first with the id as the tiebreaker
-// (ADR 0222); it counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/CapturedMessageList
-type CapturedMessageList struct {
+// A page of the Captured messages, without their content, newest first, with the exact totals of the
+// list (ADR 0342).
+// Ref: #/components/schemas/CapturedMessagePage
+type CapturedMessagePage struct {
+	// The items of the page, in the order of the list.
 	Items []CapturedMessageSummary `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *CapturedMessageList) GetItems() []CapturedMessageSummary {
+func (s *CapturedMessagePage) GetItems() []CapturedMessageSummary {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *CapturedMessageList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *CapturedMessagePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *CapturedMessagePage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *CapturedMessageList) SetItems(val []CapturedMessageSummary) {
+func (s *CapturedMessagePage) SetItems(val []CapturedMessageSummary) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *CapturedMessageList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *CapturedMessagePage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// CapturedMessageListHeaders wraps CapturedMessageList with response headers.
-type CapturedMessageListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *CapturedMessagePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// CapturedMessagePageHeaders wraps CapturedMessagePage with response headers.
+type CapturedMessagePageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           CapturedMessageList
+	Response           CapturedMessagePage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CapturedMessageListHeaders) GetIdempotentReplayed() OptBool {
+func (s *CapturedMessagePageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *CapturedMessageListHeaders) GetRateLimit() OptString {
+func (s *CapturedMessagePageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CapturedMessageListHeaders) GetRateLimitPolicy() OptString {
+func (s *CapturedMessagePageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *CapturedMessageListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *CapturedMessagePageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *CapturedMessageListHeaders) GetResponse() CapturedMessageList {
+func (s *CapturedMessagePageHeaders) GetResponse() CapturedMessagePage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CapturedMessageListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *CapturedMessagePageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *CapturedMessageListHeaders) SetRateLimit(val OptString) {
+func (s *CapturedMessagePageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CapturedMessageListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *CapturedMessagePageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *CapturedMessageListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *CapturedMessagePageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *CapturedMessageListHeaders) SetResponse(val CapturedMessageList) {
+func (s *CapturedMessagePageHeaders) SetResponse(val CapturedMessagePage) {
 	s.Response = val
 }
+
+func (*CapturedMessagePageHeaders) capturedMessagesListRes() {}
 
 // A message a Test inbox kept instead of sending it out: what the recipient would have received.
 // Ref: #/components/schemas/CapturedMessageResource
@@ -16152,6 +16313,8 @@ func (s *CapturedMessageResourceHeaders) SetSphericonVersion(val OptAPIVersion) 
 func (s *CapturedMessageResourceHeaders) SetResponse(val CapturedMessageResource) {
 	s.Response = val
 }
+
+func (*CapturedMessageResourceHeaders) capturedMessagesGetRes() {}
 
 // A Captured message as the list shows it: without the content.
 // Ref: #/components/schemas/CapturedMessageSummary
@@ -16403,6 +16566,8 @@ func (s *CapturedMessagesDeleteAllNoContent) SetSphericonVersion(val OptAPIVersi
 	s.SphericonVersion = val
 }
 
+func (*CapturedMessagesDeleteAllNoContent) capturedMessagesDeleteAllRes() {}
+
 // CapturedMessagesDeleteNoContent is response for CapturedMessagesDelete operation.
 type CapturedMessagesDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -16450,6 +16615,8 @@ func (s *CapturedMessagesDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *CapturedMessagesDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*CapturedMessagesDeleteNoContent) capturedMessagesDeleteRes() {}
 
 // A Contact's consent on one Channel it has, or had, a Destination on.
 // Ref: #/components/schemas/ChannelConsent
@@ -17286,93 +17453,107 @@ func (s *ConditionTruth) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/ConfirmationList
-type ConfirmationList struct {
+// A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/ConfirmationPage
+type ConfirmationPage struct {
+	// The items of the page, in the order of the list.
 	Items []ConfirmationResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *ConfirmationList) GetItems() []ConfirmationResource {
+func (s *ConfirmationPage) GetItems() []ConfirmationResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *ConfirmationList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *ConfirmationPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ConfirmationPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *ConfirmationList) SetItems(val []ConfirmationResource) {
+func (s *ConfirmationPage) SetItems(val []ConfirmationResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *ConfirmationList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *ConfirmationPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// ConfirmationListHeaders wraps ConfirmationList with response headers.
-type ConfirmationListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *ConfirmationPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// ConfirmationPageHeaders wraps ConfirmationPage with response headers.
+type ConfirmationPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           ConfirmationList
+	Response           ConfirmationPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConfirmationListHeaders) GetIdempotentReplayed() OptBool {
+func (s *ConfirmationPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *ConfirmationListHeaders) GetRateLimit() OptString {
+func (s *ConfirmationPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConfirmationListHeaders) GetRateLimitPolicy() OptString {
+func (s *ConfirmationPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConfirmationListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *ConfirmationPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *ConfirmationListHeaders) GetResponse() ConfirmationList {
+func (s *ConfirmationPageHeaders) GetResponse() ConfirmationPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConfirmationListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *ConfirmationPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *ConfirmationListHeaders) SetRateLimit(val OptString) {
+func (s *ConfirmationPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConfirmationListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *ConfirmationPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConfirmationListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *ConfirmationPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *ConfirmationListHeaders) SetResponse(val ConfirmationList) {
+func (s *ConfirmationPageHeaders) SetResponse(val ConfirmationPage) {
 	s.Response = val
 }
+
+func (*ConfirmationPageHeaders) confirmationsListRes() {}
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
@@ -17562,6 +17743,8 @@ func (s *ConfirmationRequestResultHeaders) SetResponse(val ConfirmationRequestRe
 	s.Response = val
 }
 
+func (*ConfirmationRequestResultHeaders) confirmationRequestsCreateRes() {}
+
 // A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number
 // that has one.
 // Ref: #/components/schemas/ConfirmationResource
@@ -17734,6 +17917,8 @@ func (s *ConfirmationResourceHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
 
+func (*ConfirmationResourceHeaders) confirmationsCreateRes() {}
+
 // ConfirmationsGetOKHeaders wraps ConfirmationResource with response headers.
 type ConfirmationsGetOKHeaders struct {
 	IdempotentReplayed OptBool
@@ -17792,6 +17977,8 @@ func (s *ConfirmationsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ConfirmationsGetOKHeaders) SetResponse(val ConfirmationResource) {
 	s.Response = val
 }
+
+func (*ConfirmationsGetOKHeaders) confirmationsGetRes() {}
 
 // Ref: #/components/schemas/ConnectionAccountBalance
 type ConnectionAccountBalance struct {
@@ -17950,6 +18137,8 @@ func (s *ConnectionCheckHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ConnectionCheckHeaders) SetResponse(val ConnectionCheck) {
 	s.Response = val
 }
+
+func (*ConnectionCheckHeaders) connectionsCreateCheckRes() {}
 
 // What an account check found standing in the account's way.
 // Ref: #/components/schemas/ConnectionCheckIssue
@@ -18152,6 +18341,8 @@ func (s *ConnectionDependenciesHeaders) SetResponse(val ConnectionDependencies) 
 	s.Response = val
 }
 
+func (*ConnectionDependenciesHeaders) connectionsDependenciesRes() {}
+
 // Ref: #/components/schemas/ConnectionFeatureCheck
 type ConnectionFeatureCheck struct {
 	Capability   ProviderCapability   `json:"capability"`
@@ -18341,6 +18532,8 @@ func (s *ConnectionListHeaders) SetResponse(val ConnectionList) {
 	s.Response = val
 }
 
+func (*ConnectionListHeaders) connectionsListRes() {}
+
 // Ref: #/components/schemas/ConnectionOption
 type ConnectionOption struct {
 	Value string `json:"value"`
@@ -18513,6 +18706,8 @@ func (s *ConnectionOptionsPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ConnectionOptionsPageHeaders) SetResponse(val ConnectionOptionsPage) {
 	s.Response = val
 }
+
+func (*ConnectionOptionsPageHeaders) connectionsSenderOptionsRes() {}
 
 // Ref: #/components/schemas/ConnectionPermissionCheck
 type ConnectionPermissionCheck struct {
@@ -18773,6 +18968,8 @@ func (s *ConnectionResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ConnectionResourceHeaders) SetResponse(val ConnectionResource) {
 	s.Response = val
 }
+
+func (*ConnectionResourceHeaders) connectionsCreateRes() {}
 
 // A sending route that still depends on the Connection.
 // Ref: #/components/schemas/ConnectionSender
@@ -19037,6 +19234,8 @@ func (s *ConnectionsDeleteAuthorizationNoContent) SetSphericonVersion(val OptAPI
 	s.SphericonVersion = val
 }
 
+func (*ConnectionsDeleteAuthorizationNoContent) connectionsDeleteAuthorizationRes() {}
+
 // ConnectionsDeleteNoContent is response for ConnectionsDelete operation.
 type ConnectionsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -19084,6 +19283,8 @@ func (s *ConnectionsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *ConnectionsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*ConnectionsDeleteNoContent) connectionsDeleteRes() {}
 
 // ConnectionsGetOKHeaders wraps ConnectionResource with response headers.
 type ConnectionsGetOKHeaders struct {
@@ -19144,6 +19345,11 @@ func (s *ConnectionsGetOKHeaders) SetResponse(val ConnectionResource) {
 	s.Response = val
 }
 
+func (*ConnectionsGetOKHeaders) connectionsGetRes()    {}
+func (*ConnectionsGetOKHeaders) connectionsPauseRes()  {}
+func (*ConnectionsGetOKHeaders) connectionsResumeRes() {}
+func (*ConnectionsGetOKHeaders) connectionsUpdateRes() {}
+
 // ConnectionsRetryStoreOrderEventNoContent is response for ConnectionsRetryStoreOrderEvent operation.
 type ConnectionsRetryStoreOrderEventNoContent struct {
 	IdempotentReplayed OptBool
@@ -19191,6 +19397,8 @@ func (s *ConnectionsRetryStoreOrderEventNoContent) SetRateLimitPolicy(val OptStr
 func (s *ConnectionsRetryStoreOrderEventNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*ConnectionsRetryStoreOrderEventNoContent) connectionsRetryStoreOrderEventRes() {}
 
 // An Automation the consent read names, archived or not.
 // Ref: #/components/schemas/ConsentAutomation
@@ -20055,6 +20263,8 @@ func (s *ContactConsentHeaders) SetResponse(val ContactConsent) {
 	s.Response = val
 }
 
+func (*ContactConsentHeaders) contactConsentsGetRes() {}
+
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
 // Ref: #/components/schemas/ContactEngagementTrackingInput
 type ContactEngagementTrackingInput struct {
@@ -20608,6 +20818,9 @@ func (s *ContactExportDocumentHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ContactExportDocumentHeaders) SetResponse(val ContactExportDocument) {
 	s.Response = val
 }
+
+func (*ContactExportDocumentHeaders) contactDataExportsCreateRes() {}
+func (*ContactExportDocumentHeaders) privacyDataExportsCreateRes() {}
 
 // An event tracked for the contact or its visitors.
 // Ref: #/components/schemas/ContactExportEvent
@@ -21487,93 +21700,107 @@ func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/ContactList
-type ContactList struct {
+// A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/ContactPage
+type ContactPage struct {
+	// The items of the page, in the order of the list.
 	Items []ContactResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *ContactList) GetItems() []ContactResource {
+func (s *ContactPage) GetItems() []ContactResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *ContactList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *ContactPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ContactPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *ContactList) SetItems(val []ContactResource) {
+func (s *ContactPage) SetItems(val []ContactResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *ContactList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *ContactPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// ContactListHeaders wraps ContactList with response headers.
-type ContactListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *ContactPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// ContactPageHeaders wraps ContactPage with response headers.
+type ContactPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           ContactList
+	Response           ContactPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactListHeaders) GetIdempotentReplayed() OptBool {
+func (s *ContactPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *ContactListHeaders) GetRateLimit() OptString {
+func (s *ContactPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactListHeaders) GetRateLimitPolicy() OptString {
+func (s *ContactPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *ContactPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *ContactListHeaders) GetResponse() ContactList {
+func (s *ContactPageHeaders) GetResponse() ContactPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *ContactPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *ContactListHeaders) SetRateLimit(val OptString) {
+func (s *ContactPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *ContactPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *ContactPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *ContactListHeaders) SetResponse(val ContactList) {
+func (s *ContactPageHeaders) SetResponse(val ContactPage) {
 	s.Response = val
 }
+
+func (*ContactPageHeaders) contactsListRes() {}
 
 // Contact resource.
 // Ref: #/components/schemas/ContactResource
@@ -21855,6 +22082,111 @@ func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
 
+func (*ContactResourceHeaders) contactsCreateRes() {}
+
+// A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR
+// 0342).
+// Ref: #/components/schemas/ContactTagPage
+type ContactTagPage struct {
+	// The items of the page, in the order of the list.
+	Items []TagResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *ContactTagPage) GetItems() []TagResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *ContactTagPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ContactTagPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *ContactTagPage) SetItems(val []TagResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *ContactTagPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ContactTagPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// ContactTagPageHeaders wraps ContactTagPage with response headers.
+type ContactTagPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           ContactTagPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactTagPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactTagPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactTagPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ContactTagPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactTagPageHeaders) GetResponse() ContactTagPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactTagPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactTagPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactTagPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ContactTagPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactTagPageHeaders) SetResponse(val ContactTagPage) {
+	s.Response = val
+}
+
+func (*ContactTagPageHeaders) tagsListForContactRes() {}
+
 // ContactsDeleteNoContent is response for ContactsDelete operation.
 type ContactsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -21902,6 +22234,8 @@ func (s *ContactsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *ContactsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*ContactsDeleteNoContent) contactsDeleteRes() {}
 
 // ContactsGetOKHeaders wraps ContactResource with response headers.
 type ContactsGetOKHeaders struct {
@@ -21972,6 +22306,17 @@ func (s *ContactsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ContactsGetOKHeaders) SetResponse(val ContactResource) {
 	s.Response = val
 }
+
+func (*ContactsGetOKHeaders) contactsGetRes()    {}
+func (*ContactsGetOKHeaders) contactsUpdateRes() {}
+
+type ContactsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*ContactsUpdatePreconditionFailed) contactsUpdateRes() {}
+
+type ContactsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*ContactsUpdatePreconditionRequired) contactsUpdateRes() {}
 
 // One figure of a Control group period, for the Control group and for the rest of the Contacts: the
 // difference is the rest's minus the Control group's, which is what the marketing adds, with its 95%
@@ -22237,6 +22582,8 @@ func (s *ControlGroupReportHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ControlGroupReportHeaders) SetResponse(val ControlGroupReport) {
 	s.Response = val
 }
+
+func (*ControlGroupReportHeaders) workspaceControlGroupReportRes() {}
 
 type ControlGroupShare int32
 
@@ -22904,6 +23251,9 @@ func (s *CreateAPITokenResponseHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *CreateAPITokenResponseHeaders) SetResponse(val CreateAPITokenResponse) {
 	s.Response = val
 }
+
+func (*CreateAPITokenResponseHeaders) initialTokensCreateRes() {}
+func (*CreateAPITokenResponseHeaders) tokensCreateRes()        {}
 
 // Request body for creating an automation (always created inactive).
 // Ref: #/components/schemas/CreateAutomationInput
@@ -24318,93 +24668,108 @@ func (s *CustomFieldLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/CustomFieldList
-type CustomFieldList struct {
+// A page of the Workspace's Custom fields, ascending by id, with the exact totals of the catalogue
+// (ADR 0342).
+// Ref: #/components/schemas/CustomFieldPage
+type CustomFieldPage struct {
+	// The items of the page, in the order of the list.
 	Items []CustomFieldResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *CustomFieldList) GetItems() []CustomFieldResource {
+func (s *CustomFieldPage) GetItems() []CustomFieldResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *CustomFieldList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *CustomFieldPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *CustomFieldPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *CustomFieldList) SetItems(val []CustomFieldResource) {
+func (s *CustomFieldPage) SetItems(val []CustomFieldResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *CustomFieldList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *CustomFieldPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// CustomFieldListHeaders wraps CustomFieldList with response headers.
-type CustomFieldListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *CustomFieldPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// CustomFieldPageHeaders wraps CustomFieldPage with response headers.
+type CustomFieldPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           CustomFieldList
+	Response           CustomFieldPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CustomFieldListHeaders) GetIdempotentReplayed() OptBool {
+func (s *CustomFieldPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *CustomFieldListHeaders) GetRateLimit() OptString {
+func (s *CustomFieldPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CustomFieldListHeaders) GetRateLimitPolicy() OptString {
+func (s *CustomFieldPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *CustomFieldListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *CustomFieldPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *CustomFieldListHeaders) GetResponse() CustomFieldList {
+func (s *CustomFieldPageHeaders) GetResponse() CustomFieldPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CustomFieldListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *CustomFieldPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *CustomFieldListHeaders) SetRateLimit(val OptString) {
+func (s *CustomFieldPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CustomFieldListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *CustomFieldPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *CustomFieldListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *CustomFieldPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *CustomFieldListHeaders) SetResponse(val CustomFieldList) {
+func (s *CustomFieldPageHeaders) SetResponse(val CustomFieldPage) {
 	s.Response = val
 }
+
+func (*CustomFieldPageHeaders) customFieldsListRes() {}
 
 // Custom field definition: a typed, named Contact attribute (ADR 0006).
 // Ref: #/components/schemas/CustomFieldResource
@@ -24577,6 +24942,9 @@ func (s *CustomFieldResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *CustomFieldResourceHeaders) SetResponse(val CustomFieldResource) {
 	s.Response = val
 }
+
+func (*CustomFieldResourceHeaders) customFieldsGetRes()    {}
+func (*CustomFieldResourceHeaders) customFieldsUpdateRes() {}
 
 // What a Custom field test asks of the field's value, by `kind`. Which tests and operators a field
 // takes depends on its type, which the Custom field lists as `conditionTests`; a test the type does
@@ -25047,6 +25415,16 @@ func (s *CustomFieldUnreadCountHeaders) SetResponse(val CustomFieldUnreadCount) 
 	s.Response = val
 }
 
+func (*CustomFieldUnreadCountHeaders) customFieldsUnreadCountRes() {}
+
+type CustomFieldsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*CustomFieldsUpdatePreconditionFailed) customFieldsUpdateRes() {}
+
+type CustomFieldsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*CustomFieldsUpdatePreconditionRequired) customFieldsUpdateRes() {}
+
 // A customer action in a customer-owned namespace.
 // Ref: #/components/schemas/CustomerEventSelection
 type CustomerEventSelection struct {
@@ -25374,6 +25752,8 @@ func (s *CustomerImportPageHeaders) SetResponse(val CustomerImportPage) {
 	s.Response = val
 }
 
+func (*CustomerImportPageHeaders) connectionsRunCustomerImportRes() {}
+
 // Ref: #/components/schemas/CustomerImportPageInput
 type CustomerImportPageInput struct {
 	SyncMode   string                 `json:"syncMode"`
@@ -25507,6 +25887,8 @@ func (s *CustomerImportPreviewHeaders) SetResponse(val CustomerImportPreview) {
 	s.Response = val
 }
 
+func (*CustomerImportPreviewHeaders) connectionsCreateCustomerImportPreviewRes() {}
+
 // Selection and saved progress of a Connection's customer Import stream.
 // Ref: #/components/schemas/CustomerImportSettings
 type CustomerImportSettings struct {
@@ -25625,6 +26007,9 @@ func (s *CustomerImportSettingsHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *CustomerImportSettingsHeaders) SetResponse(val CustomerImportSettings) {
 	s.Response = val
 }
+
+func (*CustomerImportSettingsHeaders) connectionsGetCustomerImportRes()    {}
+func (*CustomerImportSettingsHeaders) connectionsUpdateCustomerImportRes() {}
 
 // A customer action in a customer-owned namespace.
 // Ref: #/components/schemas/CustomerWebhookSelectionInput
@@ -26527,6 +26912,8 @@ func (s *DestinationStateHeaders) SetResponse(val DestinationState) {
 	s.Response = val
 }
 
+func (*DestinationStateHeaders) destinationLookupsCreateRes() {}
+
 // The Suppression standing on a Destination: why, and since when.
 // Ref: #/components/schemas/DestinationSuppression
 type DestinationSuppression struct {
@@ -26684,6 +27071,8 @@ func (s *DryRunHTTPStepResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *DryRunHTTPStepResultHeaders) SetResponse(val DryRunHTTPStepResult) {
 	s.Response = val
 }
+
+func (*DryRunHTTPStepResultHeaders) hTTPStepPreviewsCreateRes() {}
 
 // Request body for dry-running a Rule on a stored Event.
 // Ref: #/components/schemas/DryRunRuleInput
@@ -27786,6 +28175,8 @@ func (s *EmailBroadcastResourceHeaders) SetResponse(val EmailBroadcastResource) 
 	s.Response = val
 }
 
+func (*EmailBroadcastResourceHeaders) emailBroadcastsCreateRes() {}
+
 // EmailBroadcastsGetOKHeaders wraps EmailBroadcastResource with response headers.
 type EmailBroadcastsGetOKHeaders struct {
 	ETag               string
@@ -27855,6 +28246,25 @@ func (s *EmailBroadcastsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EmailBroadcastsGetOKHeaders) SetResponse(val EmailBroadcastResource) {
 	s.Response = val
 }
+
+func (*EmailBroadcastsGetOKHeaders) emailBroadcastsGetRes()    {}
+func (*EmailBroadcastsGetOKHeaders) emailBroadcastsUpdateRes() {}
+
+type EmailBroadcastsSchedulePreconditionFailed ProblemDetailsHeaders
+
+func (*EmailBroadcastsSchedulePreconditionFailed) emailBroadcastsScheduleRes() {}
+
+type EmailBroadcastsSchedulePreconditionRequired ProblemDetailsHeaders
+
+func (*EmailBroadcastsSchedulePreconditionRequired) emailBroadcastsScheduleRes() {}
+
+type EmailBroadcastsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*EmailBroadcastsUpdatePreconditionFailed) emailBroadcastsUpdateRes() {}
+
+type EmailBroadcastsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*EmailBroadcastsUpdatePreconditionRequired) emailBroadcastsUpdateRes() {}
 
 // The email's document and style described to an agent (ADR 0218): what it writes as `doc` and `style`.
 // Ref: #/components/schemas/EmailSchemaResult
@@ -27969,6 +28379,8 @@ func (s *EmailSchemaResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EmailSchemaResultHeaders) SetResponse(val EmailSchemaResult) {
 	s.Response = val
 }
+
+func (*EmailSchemaResultHeaders) emailSchemaGetRes() {}
 
 // A Step that sends an email through the Integration it names.
 // Ref: #/components/schemas/EmailStep
@@ -28492,93 +28904,108 @@ func (s *EngagementTrackingConsent) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
 }
 
-// A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/EngagementTrackingConsentList
-type EngagementTrackingConsentList struct {
+// A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR
+// 0342).
+// Ref: #/components/schemas/EngagementTrackingConsentPage
+type EngagementTrackingConsentPage struct {
+	// The items of the page, in the order of the list.
 	Items []EngagementTrackingConsentResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *EngagementTrackingConsentList) GetItems() []EngagementTrackingConsentResource {
+func (s *EngagementTrackingConsentPage) GetItems() []EngagementTrackingConsentResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *EngagementTrackingConsentList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *EngagementTrackingConsentPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *EngagementTrackingConsentPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *EngagementTrackingConsentList) SetItems(val []EngagementTrackingConsentResource) {
+func (s *EngagementTrackingConsentPage) SetItems(val []EngagementTrackingConsentResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *EngagementTrackingConsentList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *EngagementTrackingConsentPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// EngagementTrackingConsentListHeaders wraps EngagementTrackingConsentList with response headers.
-type EngagementTrackingConsentListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *EngagementTrackingConsentPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// EngagementTrackingConsentPageHeaders wraps EngagementTrackingConsentPage with response headers.
+type EngagementTrackingConsentPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           EngagementTrackingConsentList
+	Response           EngagementTrackingConsentPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EngagementTrackingConsentListHeaders) GetIdempotentReplayed() OptBool {
+func (s *EngagementTrackingConsentPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *EngagementTrackingConsentListHeaders) GetRateLimit() OptString {
+func (s *EngagementTrackingConsentPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EngagementTrackingConsentListHeaders) GetRateLimitPolicy() OptString {
+func (s *EngagementTrackingConsentPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *EngagementTrackingConsentListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *EngagementTrackingConsentPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *EngagementTrackingConsentListHeaders) GetResponse() EngagementTrackingConsentList {
+func (s *EngagementTrackingConsentPageHeaders) GetResponse() EngagementTrackingConsentPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EngagementTrackingConsentListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *EngagementTrackingConsentPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *EngagementTrackingConsentListHeaders) SetRateLimit(val OptString) {
+func (s *EngagementTrackingConsentPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EngagementTrackingConsentListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *EngagementTrackingConsentPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *EngagementTrackingConsentListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *EngagementTrackingConsentPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *EngagementTrackingConsentListHeaders) SetResponse(val EngagementTrackingConsentList) {
+func (s *EngagementTrackingConsentPageHeaders) SetResponse(val EngagementTrackingConsentPage) {
 	s.Response = val
 }
+
+func (*EngagementTrackingConsentPageHeaders) engagementTrackingListRes() {}
 
 // An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's
 // default read.
@@ -28729,6 +29156,8 @@ func (s *EngagementTrackingConsentResourceHeaders) SetSphericonVersion(val OptAP
 func (s *EngagementTrackingConsentResourceHeaders) SetResponse(val EngagementTrackingConsentResource) {
 	s.Response = val
 }
+
+func (*EngagementTrackingConsentResourceHeaders) engagementTrackingGetRes() {}
 
 // Whether a Destination's opens and clicks are tracked.
 // Ref: #/components/schemas/EngagementTrackingDecision
@@ -29946,94 +30375,6 @@ func (s *EnrollmentFailureKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of an Automation's Enrollments. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/EnrollmentList
-type EnrollmentList struct {
-	Items []EnrollmentResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *EnrollmentList) GetItems() []EnrollmentResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *EnrollmentList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *EnrollmentList) SetItems(val []EnrollmentResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *EnrollmentList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// EnrollmentListHeaders wraps EnrollmentList with response headers.
-type EnrollmentListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           EnrollmentList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EnrollmentListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *EnrollmentListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EnrollmentListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *EnrollmentListHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *EnrollmentListHeaders) GetResponse() EnrollmentList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EnrollmentListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *EnrollmentListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EnrollmentListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *EnrollmentListHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *EnrollmentListHeaders) SetResponse(val EnrollmentList) {
-	s.Response = val
-}
-
 // The occurrence of a date Trigger an Enrollment was made for (ADR 0126), by `recurrence`: a contact
 // is enrolled at most once per occurrence.
 // Ref: #/components/schemas/EnrollmentOccurrence
@@ -30119,6 +30460,109 @@ func NewOnceEnrollmentOccurrenceEnrollmentOccurrenceSum(v OnceEnrollmentOccurren
 	s.SetOnceEnrollmentOccurrence(v)
 	return s
 }
+
+// A page of an Automation's Enrollments, with the exact totals of the Automation's Enrollments (ADR
+// 0342).
+// Ref: #/components/schemas/EnrollmentPage
+type EnrollmentPage struct {
+	// The items of the page, in the order of the list.
+	Items []EnrollmentResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *EnrollmentPage) GetItems() []EnrollmentResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *EnrollmentPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *EnrollmentPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *EnrollmentPage) SetItems(val []EnrollmentResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *EnrollmentPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *EnrollmentPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// EnrollmentPageHeaders wraps EnrollmentPage with response headers.
+type EnrollmentPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           EnrollmentPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EnrollmentPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EnrollmentPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EnrollmentPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EnrollmentPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *EnrollmentPageHeaders) GetResponse() EnrollmentPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EnrollmentPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EnrollmentPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EnrollmentPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EnrollmentPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EnrollmentPageHeaders) SetResponse(val EnrollmentPage) {
+	s.Response = val
+}
+
+func (*EnrollmentPageHeaders) enrollmentsListRes() {}
 
 // Where a Contact is in an Automation.
 // Ref: #/components/schemas/EnrollmentProgressState
@@ -30510,6 +30954,8 @@ func (s *EnrollmentResourceHeaders) SetResponse(val EnrollmentResource) {
 	s.Response = val
 }
 
+func (*EnrollmentResourceHeaders) enrollmentsGetRes() {}
+
 // An Enrollment's recorded path and final state.
 // Ref: #/components/schemas/EnrollmentTimeline
 type EnrollmentTimeline struct {
@@ -30652,6 +31098,8 @@ func (s *EnrollmentTimelineHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EnrollmentTimelineHeaders) SetResponse(val EnrollmentTimeline) {
 	s.Response = val
 }
+
+func (*EnrollmentTimelineHeaders) enrollmentsTimelineRes() {}
 
 // A Step the Enrollment reached, in the order it reached it.
 // Ref: #/components/schemas/EnrollmentTimelineStep
@@ -31025,13 +31473,12 @@ func (s *EntryVerdict) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action
-// is a name, not a row. It counts no total: follow `nextCursor` until it is null.
+// The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name,
+// not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).
 // Ref: #/components/schemas/EventActionList
 type EventActionList struct {
+	// Every item of the set.
 	Items []EventActionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
 }
 
 // GetItems returns the value of Items.
@@ -31039,19 +31486,9 @@ func (s *EventActionList) GetItems() []EventActionResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *EventActionList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
 // SetItems sets the value of Items.
 func (s *EventActionList) SetItems(val []EventActionResource) {
 	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *EventActionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
 }
 
 // EventActionListHeaders wraps EventActionList with response headers.
@@ -31112,6 +31549,8 @@ func (s *EventActionListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EventActionListHeaders) SetResponse(val EventActionList) {
 	s.Response = val
 }
+
+func (*EventActionListHeaders) eventActionsListRes() {}
 
 // Distinct event action.
 // Ref: #/components/schemas/EventActionResource
@@ -31918,6 +32357,8 @@ func (s *EventImportProgressHeaders) SetResponse(val EventImportProgress) {
 	s.Response = val
 }
 
+func (*EventImportProgressHeaders) connectionsRunEventImportRes() {}
+
 // Saved configuration and progress of a historical Event stream.
 // Ref: #/components/schemas/EventImportSettings
 type EventImportSettings struct {
@@ -32014,6 +32455,9 @@ func (s *EventImportSettingsHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *EventImportSettingsHeaders) SetResponse(val EventImportSettings) {
 	s.Response = val
 }
+
+func (*EventImportSettingsHeaders) connectionsGetEventImportRes()    {}
+func (*EventImportSettingsHeaders) connectionsUpdateEventImportRes() {}
 
 // Event payload.
 // Ref: #/components/schemas/EventInput
@@ -35443,6 +35887,8 @@ func (s *IntegrationListHeaders) SetResponse(val IntegrationList) {
 	s.Response = val
 }
 
+func (*IntegrationListHeaders) integrationsListRes() {}
+
 // The upstream settings that determine the available resources.
 // Ref: #/components/schemas/IntegrationOptionDependencies
 type IntegrationOptionDependencies map[string]string
@@ -35747,6 +36193,8 @@ func (s *IntegrationResourceHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
 
+func (*IntegrationResourceHeaders) integrationsCreateRes() {}
+
 // IntegrationsDeleteNoContent is response for IntegrationsDelete operation.
 type IntegrationsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -35794,6 +36242,8 @@ func (s *IntegrationsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *IntegrationsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*IntegrationsDeleteNoContent) integrationsDeleteRes() {}
 
 // IntegrationsGetOKHeaders wraps IntegrationResource with response headers.
 type IntegrationsGetOKHeaders struct {
@@ -35864,6 +36314,18 @@ func (s *IntegrationsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *IntegrationsGetOKHeaders) SetResponse(val IntegrationResource) {
 	s.Response = val
 }
+
+func (*IntegrationsGetOKHeaders) integrationsGetRes()           {}
+func (*IntegrationsGetOKHeaders) integrationsRegenerateKeyRes() {}
+func (*IntegrationsGetOKHeaders) integrationsUpdateRes()        {}
+
+type IntegrationsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*IntegrationsUpdatePreconditionFailed) integrationsUpdateRes() {}
+
+type IntegrationsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*IntegrationsUpdatePreconditionRequired) integrationsUpdateRes() {}
 
 // Request body for issuing a Telegram start link.
 // Ref: #/components/schemas/IssueTelegramStartLinkInput
@@ -36070,6 +36532,8 @@ func (s *LiftUnsubscribeResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *LiftUnsubscribeResultHeaders) SetResponse(val LiftUnsubscribeResult) {
 	s.Response = val
 }
+
+func (*LiftUnsubscribeResultHeaders) unsubscribeLiftsCreateRes() {}
 
 // The filter of an `order` test (ADR 0162, ADR 0180): the Event filter's tests over the keys of one
 // line of an Order. An Order passes when one of its lines matches.
@@ -36950,6 +37414,8 @@ func (s *LintEmailResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *LintEmailResultHeaders) SetResponse(val LintEmailResult) {
 	s.Response = val
 }
+
+func (*LintEmailResultHeaders) emailLintReportsCreateRes() {}
 
 // One finding of the lint over a message's rendered HTML. `message` is fixed text of the server;
 // `element` and `detail` quote the message and are untrusted data.
@@ -37993,6 +38459,9 @@ func (s *MessageResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *MessageResourceHeaders) SetResponse(val MessageResource) {
 	s.Response = val
 }
+
+func (*MessageResourceHeaders) emailsSendRes()  {}
+func (*MessageResourceHeaders) messagesGetRes() {}
 
 // The Orders credited to one Broadcast or Automation and the net revenue of their Movements (ADR
 // 0064), in the Reporting currency, read from the Movements and never stored: a refund lowers `amount`
@@ -50873,6 +51342,9 @@ func (s *OrderImportProgressHeaders) SetResponse(val OrderImportProgress) {
 	s.Response = val
 }
 
+func (*OrderImportProgressHeaders) connectionsGetOrderImportRes() {}
+func (*OrderImportProgressHeaders) connectionsRunOrderImportRes() {}
+
 // A test of when a Contact's last Order was placed: a Contact with no Order, or only cancelled ones,
 // matches none of them (ADR 0162).
 // Ref: #/components/schemas/OrderLastTest
@@ -52030,6 +52502,8 @@ func (s *PathPreviewResultHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *PathPreviewResultHeaders) SetResponse(val PathPreviewResult) {
 	s.Response = val
 }
+
+func (*PathPreviewResultHeaders) automationPathPreviewsPreviewRes() {}
 
 // The message and sending verdict a send Step would have.
 // Ref: #/components/schemas/PathPreviewSend
@@ -53493,6 +53967,8 @@ func (s *PreferenceLinkResourceHeaders) SetResponse(val PreferenceLinkResource) 
 	s.Response = val
 }
 
+func (*PreferenceLinkResourceHeaders) preferenceLinksCreateRes() {}
+
 // Whether a value is set.
 // Ref: #/components/schemas/PresenceOperator
 type PresenceOperator string
@@ -53859,6 +54335,8 @@ func (s *PreviewSegmentResultHeaders) SetResponse(val PreviewSegmentResult) {
 	s.Response = val
 }
 
+func (*PreviewSegmentResultHeaders) segmentsPreviewRes() {}
+
 // Ref: #/components/schemas/PreviewSendVerdict
 type PreviewSendVerdict string
 
@@ -54011,6 +54489,8 @@ func (s *PrivacyErasuresCreateNoContent) SetRateLimitPolicy(val OptString) {
 func (s *PrivacyErasuresCreateNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*PrivacyErasuresCreateNoContent) privacyErasuresCreateRes() {}
 
 // The email address a Privacy request names. It travels in the body: no address is ever put in a URL
 // (ADR 0222, ADR 0330).
@@ -54601,6 +55081,54 @@ func (s *ProblemDetails) SetServedVersions(val []APIVersion) {
 	s.ServedVersions = val
 }
 
+// ProblemDetailsHeaders wraps ProblemDetails with response headers.
+type ProblemDetailsHeaders struct {
+	RateLimit        OptString
+	RateLimitPolicy  OptString
+	SphericonVersion OptAPIVersion
+	Response         ProblemDetails
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ProblemDetailsHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ProblemDetailsHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ProblemDetailsHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *ProblemDetailsHeaders) GetResponse() ProblemDetails {
+	return s.Response
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ProblemDetailsHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ProblemDetailsHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ProblemDetailsHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ProblemDetailsHeaders) SetResponse(val ProblemDetails) {
+	s.Response = val
+}
+
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
 type ProblemDetailsStatusCodeWithHeaders struct {
 	StatusCode       int
@@ -54670,6 +55198,204 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetSphericonVersion(val OptAPIVers
 func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
+
+func (*ProblemDetailsStatusCodeWithHeaders) attentionGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) auditEntriesListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationPathPreviewsPreviewRes()          {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsArchiveRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsCreateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsDeactivateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsPublishRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsReportRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsRevertRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsReviewRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsUnarchiveRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) automationsUpdateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) brandKitGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsArchiveRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsCancelRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsDeleteSegmentRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsGetRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsGetSegmentRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsListRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsReportRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsReviewRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsScheduleRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsSetSegmentRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsUnarchiveRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) broadcastsUnscheduleRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteAllRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesGetRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationRequestsCreateRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) confirmationsListRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCheckRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateCustomerImportPreviewRes() {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsCreateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteAuthorizationRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDeleteRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsDependenciesRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetCustomerImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetEventImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetOrderImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListStoreOrderEventsRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsListTopicSubscriptionsRes()      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsPauseRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsResumeRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRetryStoreOrderEventRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunCustomerImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunEventImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsRunOrderImportRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsSenderOptionsRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateCustomerImportRes()        {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateEventImportRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateTopicSubscriptionRes()     {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactConsentsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactDataExportsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsBatchUpsertRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactsUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUnreadCountRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) customFieldsUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) destinationLookupsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsArchiveRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsCancelRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsScheduleRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsTestSendRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUnarchiveRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUnscheduleRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailBroadcastsUpdateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailLintReportsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailSchemaGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) emailsSendRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGetRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingGrantsCreateRes()         {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingListRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) engagementTrackingRefusalsCreateRes()       {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsGetRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsTimelineRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventActionsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventsCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsDeleteRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsRegenerateKeyRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) preferenceLinksCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) privacyDataExportsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) privacyErasuresCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) providersListRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) ruleFiringsListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesCreateRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesDeactivateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesDeleteRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesGetRes()                               {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesListRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesPublishRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesRevertRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesReviewRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) rulesUpdateRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsArchiveRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsCancelRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsCreateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsGetRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsScheduleRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsTestSendRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUnarchiveRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUnscheduleRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) sMSBroadcastsUpdateRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentUsesListRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentVersionsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsArchiveRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsPreviewRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsUnarchiveRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) segmentsUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainRatesListRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsCreateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsDeleteRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsGetRes()                      {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsListRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsUpdateRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) sendingDomainsVerifyRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) skippedEntriesListRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) suppressionsListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsApplyRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsDeleteRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsListForContactRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsListRes()                               {}
+func (*ProblemDetailsStatusCodeWithHeaders) tagsRemoveRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsArchiveRes()              {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsCancelRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsCreateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsGetRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsScheduleRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUnarchiveRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUnscheduleRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramBroadcastsUpdateRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) telegramStartLinksIssueRes()                {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesCreateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesDeleteRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesListRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) templatesUpdateRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensDeleteRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensGetRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) tokensListRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsArchiveRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsCreateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsGetRes()                              {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsListRes()                             {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsUnarchiveRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) topicsUpdateRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsCreateRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsGetRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsListRes()                    {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsRemoveRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) trackingDomainsVerifyRes()                  {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribeLiftsCreateRes()                 {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesCreateRes()                     {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) unsubscribesListRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) visitorsDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksCreateTestDeliveryRes()             {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksDeleteRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksGetRes()                            {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksListRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksRegenerateSecretRes()               {}
+func (*ProblemDetailsStatusCodeWithHeaders) webhooksUpdateRes()                         {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceControlGroupReportRes()            {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceGetRes()                           {}
+func (*ProblemDetailsStatusCodeWithHeaders) workspaceSendingRulesRes()                  {}
 
 // What a property test asks of the property's value, by `kind`. A key the Event lacks fails every
 // test; a text test fails on a value that is not text; set holds for a text value and notSet for an
@@ -55174,6 +55900,8 @@ func (s *ProviderCatalogListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *ProviderCatalogListHeaders) SetResponse(val ProviderCatalogList) {
 	s.Response = val
 }
+
+func (*ProviderCatalogListHeaders) providersListRes() {}
 
 // What a Provider serves, as the catalog groups it.
 // Ref: #/components/schemas/ProviderCategory
@@ -55937,6 +56665,8 @@ func (s *RecordEventsResultHeaders) SetResponse(val RecordEventsResult) {
 	s.Response = val
 }
 
+func (*RecordEventsResultHeaders) eventsCreateRes() {}
+
 // An Action that records an Unsubscribe of the Contact's own Destination on a Channel from a Sending
 // source (ADR 0277), exactly as an opt-out by any other route does: covered email sends are skipped, a
 // Confirmation that `everything` withdraws is withdrawn, and the same Events follow. Its `via` is
@@ -56385,6 +57115,9 @@ func (s *RecordedEngagementTrackingConsentHeaders) SetSphericonVersion(val OptAP
 func (s *RecordedEngagementTrackingConsentHeaders) SetResponse(val RecordedEngagementTrackingConsent) {
 	s.Response = val
 }
+
+func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingGrantsCreateRes()   {}
+func (*RecordedEngagementTrackingConsentHeaders) engagementTrackingRefusalsCreateRes() {}
 
 // An Action that removes a Tag from the Contact.
 // Ref: #/components/schemas/RemoveTagAction
@@ -58548,6 +59281,8 @@ func (s *RuleDraftReviewHeaders) SetResponse(val RuleDraftReview) {
 	s.Response = val
 }
 
+func (*RuleDraftReviewHeaders) rulesReviewRes() {}
+
 // One Action a Rule would run, described without running it.
 // Ref: #/components/schemas/RuleDryRunAction
 type RuleDryRunAction struct {
@@ -58735,6 +59470,8 @@ func (s *RuleDryRunResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *RuleDryRunResourceHeaders) SetResponse(val RuleDryRunResource) {
 	s.Response = val
 }
+
+func (*RuleDryRunResourceHeaders) firingPreviewsCreateRes() {}
 
 // Ref: #/components/schemas/RuleEventSelection
 type RuleEventSelection struct {
@@ -58960,93 +59697,107 @@ func NewInstanceActivityEventSelectionRuleEventSelectionSum(v InstanceActivityEv
 	return s
 }
 
-// A page of a Rule's Firings. Newest first with the id as the tiebreaker (ADR 0222); it counts no
-// total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/RuleFiringList
-type RuleFiringList struct {
+// A page of a Rule's Firings, with the exact totals of the Rule's Firings (ADR 0342).
+// Ref: #/components/schemas/RuleFiringPage
+type RuleFiringPage struct {
+	// The items of the page, in the order of the list.
 	Items []RuleFiringResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *RuleFiringList) GetItems() []RuleFiringResource {
+func (s *RuleFiringPage) GetItems() []RuleFiringResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *RuleFiringList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *RuleFiringPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *RuleFiringPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *RuleFiringList) SetItems(val []RuleFiringResource) {
+func (s *RuleFiringPage) SetItems(val []RuleFiringResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *RuleFiringList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *RuleFiringPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// RuleFiringListHeaders wraps RuleFiringList with response headers.
-type RuleFiringListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *RuleFiringPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// RuleFiringPageHeaders wraps RuleFiringPage with response headers.
+type RuleFiringPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           RuleFiringList
+	Response           RuleFiringPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RuleFiringListHeaders) GetIdempotentReplayed() OptBool {
+func (s *RuleFiringPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *RuleFiringListHeaders) GetRateLimit() OptString {
+func (s *RuleFiringPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RuleFiringListHeaders) GetRateLimitPolicy() OptString {
+func (s *RuleFiringPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *RuleFiringListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *RuleFiringPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *RuleFiringListHeaders) GetResponse() RuleFiringList {
+func (s *RuleFiringPageHeaders) GetResponse() RuleFiringPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RuleFiringListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *RuleFiringPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *RuleFiringListHeaders) SetRateLimit(val OptString) {
+func (s *RuleFiringPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RuleFiringListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *RuleFiringPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *RuleFiringListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *RuleFiringPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *RuleFiringListHeaders) SetResponse(val RuleFiringList) {
+func (s *RuleFiringPageHeaders) SetResponse(val RuleFiringPage) {
 	s.Response = val
 }
+
+func (*RuleFiringPageHeaders) ruleFiringsListRes() {}
 
 // One execution of a Rule for one Event, with what each Action did. Erased with the Contact.
 // Ref: #/components/schemas/RuleFiringResource
@@ -59149,93 +59900,107 @@ func (s *RuleFiringResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// A page of the Workspace's Rules. Newest first with the id as the tiebreaker (ADR 0222); it counts no
-// total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/RuleList
-type RuleList struct {
+// A page of the Workspace's Rules, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/RulePage
+type RulePage struct {
+	// The items of the page, in the order of the list.
 	Items []RuleResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *RuleList) GetItems() []RuleResource {
+func (s *RulePage) GetItems() []RuleResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *RuleList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *RulePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *RulePage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *RuleList) SetItems(val []RuleResource) {
+func (s *RulePage) SetItems(val []RuleResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *RuleList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *RulePage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// RuleListHeaders wraps RuleList with response headers.
-type RuleListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *RulePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// RulePageHeaders wraps RulePage with response headers.
+type RulePageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           RuleList
+	Response           RulePage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *RuleListHeaders) GetIdempotentReplayed() OptBool {
+func (s *RulePageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *RuleListHeaders) GetRateLimit() OptString {
+func (s *RulePageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *RuleListHeaders) GetRateLimitPolicy() OptString {
+func (s *RulePageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *RuleListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *RulePageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *RuleListHeaders) GetResponse() RuleList {
+func (s *RulePageHeaders) GetResponse() RulePage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *RuleListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *RulePageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *RuleListHeaders) SetRateLimit(val OptString) {
+func (s *RulePageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *RuleListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *RulePageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *RuleListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *RulePageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *RuleListHeaders) SetResponse(val RuleList) {
+func (s *RulePageHeaders) SetResponse(val RulePage) {
 	s.Response = val
 }
+
+func (*RulePageHeaders) rulesListRes() {}
 
 // A test of one property of an Event: whose it is in `of`, its key in a field of its own, so a key
 // holding a dot is one key.
@@ -59735,6 +60500,8 @@ func (s *RuleResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *RuleResourceHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
+
+func (*RuleResourceHeaders) rulesCreateRes() {}
 
 // A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels.
 // Ref: #/components/schemas/RuleSystemEventSelection
@@ -60274,6 +61041,8 @@ func (s *RulesDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
+func (*RulesDeleteNoContent) rulesDeleteRes() {}
+
 // RulesGetOKHeaders wraps RuleResource with response headers.
 type RulesGetOKHeaders struct {
 	ETag               string
@@ -60343,6 +61112,36 @@ func (s *RulesGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *RulesGetOKHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
+
+func (*RulesGetOKHeaders) rulesDeactivateRes() {}
+func (*RulesGetOKHeaders) rulesGetRes()        {}
+func (*RulesGetOKHeaders) rulesPublishRes()    {}
+func (*RulesGetOKHeaders) rulesRevertRes()     {}
+func (*RulesGetOKHeaders) rulesUpdateRes()     {}
+
+type RulesPublishPreconditionFailed ProblemDetailsHeaders
+
+func (*RulesPublishPreconditionFailed) rulesPublishRes() {}
+
+type RulesPublishPreconditionRequired ProblemDetailsHeaders
+
+func (*RulesPublishPreconditionRequired) rulesPublishRes() {}
+
+type RulesRevertPreconditionFailed ProblemDetailsHeaders
+
+func (*RulesRevertPreconditionFailed) rulesRevertRes() {}
+
+type RulesRevertPreconditionRequired ProblemDetailsHeaders
+
+func (*RulesRevertPreconditionRequired) rulesRevertRes() {}
+
+type RulesUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*RulesUpdatePreconditionFailed) rulesUpdateRes() {}
+
+type RulesUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*RulesUpdatePreconditionRequired) rulesUpdateRes() {}
 
 // Ref: #/components/schemas/RunCustomerImportInput
 type RunCustomerImportInput struct {
@@ -60881,6 +61680,8 @@ func (s *SMSBroadcastResourceHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+func (*SMSBroadcastResourceHeaders) sMSBroadcastsCreateRes() {}
+
 // SMSBroadcastsGetOKHeaders wraps SMSBroadcastResource with response headers.
 type SMSBroadcastsGetOKHeaders struct {
 	ETag               string
@@ -60951,6 +61752,17 @@ func (s *SMSBroadcastsGetOKHeaders) SetResponse(val SMSBroadcastResource) {
 	s.Response = val
 }
 
+func (*SMSBroadcastsGetOKHeaders) sMSBroadcastsGetRes()    {}
+func (*SMSBroadcastsGetOKHeaders) sMSBroadcastsUpdateRes() {}
+
+type SMSBroadcastsSchedulePreconditionFailed ProblemDetailsHeaders
+
+func (*SMSBroadcastsSchedulePreconditionFailed) sMSBroadcastsScheduleRes() {}
+
+type SMSBroadcastsSchedulePreconditionRequired ProblemDetailsHeaders
+
+func (*SMSBroadcastsSchedulePreconditionRequired) sMSBroadcastsScheduleRes() {}
+
 // SMSBroadcastsTestSendNoContent is response for SMSBroadcastsTestSend operation.
 type SMSBroadcastsTestSendNoContent struct {
 	IdempotentReplayed OptBool
@@ -60998,6 +61810,16 @@ func (s *SMSBroadcastsTestSendNoContent) SetRateLimitPolicy(val OptString) {
 func (s *SMSBroadcastsTestSendNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*SMSBroadcastsTestSendNoContent) sMSBroadcastsTestSendRes() {}
+
+type SMSBroadcastsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*SMSBroadcastsUpdatePreconditionFailed) sMSBroadcastsUpdateRes() {}
+
+type SMSBroadcastsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*SMSBroadcastsUpdatePreconditionRequired) sMSBroadcastsUpdateRes() {}
 
 // A Step that sends an SMS through the Integration it names.
 // Ref: #/components/schemas/SmsStep
@@ -61982,94 +62804,6 @@ func (s *SegmentEnrollmentEntry) SetObservedAt(val Timestamp) {
 	s.ObservedAt = val
 }
 
-// A page of the Workspace's Segments. Newest first with the id as the tiebreaker (ADR 0222); it counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/SegmentList
-type SegmentList struct {
-	Items []SegmentResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *SegmentList) GetItems() []SegmentResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *SegmentList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *SegmentList) SetItems(val []SegmentResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *SegmentList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// SegmentListHeaders wraps SegmentList with response headers.
-type SegmentListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           SegmentList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SegmentListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *SegmentListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SegmentListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *SegmentListHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *SegmentListHeaders) GetResponse() SegmentList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SegmentListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *SegmentListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SegmentListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *SegmentListHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *SegmentListHeaders) SetResponse(val SegmentList) {
-	s.Response = val
-}
-
 // Observation of the current Segment Trigger. Present while that Trigger is active.
 // Ref: #/components/schemas/SegmentObservation
 type SegmentObservation struct {
@@ -62110,6 +62844,108 @@ func (s *SegmentObservation) SetObservedAt(val OptTimestamp) {
 func (s *SegmentObservation) SetGapAt(val OptTimestamp) {
 	s.GapAt = val
 }
+
+// A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/SegmentPage
+type SegmentPage struct {
+	// The items of the page, in the order of the list.
+	Items []SegmentResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SegmentPage) GetItems() []SegmentResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SegmentPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SegmentPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SegmentPage) SetItems(val []SegmentResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SegmentPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SegmentPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SegmentPageHeaders wraps SegmentPage with response headers.
+type SegmentPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           SegmentPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *SegmentPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SegmentPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SegmentPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *SegmentPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *SegmentPageHeaders) GetResponse() SegmentPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *SegmentPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SegmentPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SegmentPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *SegmentPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SegmentPageHeaders) SetResponse(val SegmentPage) {
+	s.Response = val
+}
+
+func (*SegmentPageHeaders) segmentsListRes() {}
 
 // A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment
 // entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps
@@ -62363,6 +63199,8 @@ func (s *SegmentResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
 }
+
+func (*SegmentResourceHeaders) segmentsCreateRes() {}
 
 // A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no
 // copy of the segment: the live version observes the segment version it pinned at Publish, and a draft
@@ -62693,93 +63531,109 @@ func (s *SegmentUseListHeaders) SetResponse(val SegmentUseList) {
 	s.Response = val
 }
 
-// A page of a segment's versions. Newest first (ADR 0222); it counts no total: follow `nextCursor`
-// until it is null.
-// Ref: #/components/schemas/SegmentVersionList
-type SegmentVersionList struct {
+func (*SegmentUseListHeaders) segmentUsesListRes() {}
+
+// A page of a segment's versions, newest first, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/SegmentVersionPage
+type SegmentVersionPage struct {
+	// The items of the page, in the order of the list.
 	Items []SegmentVersionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *SegmentVersionList) GetItems() []SegmentVersionResource {
+func (s *SegmentVersionPage) GetItems() []SegmentVersionResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *SegmentVersionList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *SegmentVersionPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SegmentVersionPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *SegmentVersionList) SetItems(val []SegmentVersionResource) {
+func (s *SegmentVersionPage) SetItems(val []SegmentVersionResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *SegmentVersionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *SegmentVersionPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// SegmentVersionListHeaders wraps SegmentVersionList with response headers.
-type SegmentVersionListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *SegmentVersionPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SegmentVersionPageHeaders wraps SegmentVersionPage with response headers.
+type SegmentVersionPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           SegmentVersionList
+	Response           SegmentVersionPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SegmentVersionListHeaders) GetIdempotentReplayed() OptBool {
+func (s *SegmentVersionPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *SegmentVersionListHeaders) GetRateLimit() OptString {
+func (s *SegmentVersionPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SegmentVersionListHeaders) GetRateLimitPolicy() OptString {
+func (s *SegmentVersionPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *SegmentVersionListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *SegmentVersionPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *SegmentVersionListHeaders) GetResponse() SegmentVersionList {
+func (s *SegmentVersionPageHeaders) GetResponse() SegmentVersionPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SegmentVersionListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *SegmentVersionPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *SegmentVersionListHeaders) SetRateLimit(val OptString) {
+func (s *SegmentVersionPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SegmentVersionListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *SegmentVersionPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *SegmentVersionListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *SegmentVersionPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *SegmentVersionListHeaders) SetResponse(val SegmentVersionList) {
+func (s *SegmentVersionPageHeaders) SetResponse(val SegmentVersionPage) {
 	s.Response = val
 }
+
+func (*SegmentVersionPageHeaders) segmentVersionsListRes() {}
 
 // One state of a segment's condition (ADR 0316): immutable, numbered from 1 within the segment. Saving
 // a changed condition makes the next one; a rename, an archive and a save that changes nothing make
@@ -62896,6 +63750,8 @@ func (s *SegmentVersionResourceHeaders) SetResponse(val SegmentVersionResource) 
 	s.Response = val
 }
 
+func (*SegmentVersionResourceHeaders) segmentVersionsGetRes() {}
+
 // SegmentsGetOKHeaders wraps SegmentResource with response headers.
 type SegmentsGetOKHeaders struct {
 	ETag               string
@@ -62965,6 +63821,19 @@ func (s *SegmentsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SegmentsGetOKHeaders) SetResponse(val SegmentResource) {
 	s.Response = val
 }
+
+func (*SegmentsGetOKHeaders) segmentsArchiveRes()   {}
+func (*SegmentsGetOKHeaders) segmentsGetRes()       {}
+func (*SegmentsGetOKHeaders) segmentsUnarchiveRes() {}
+func (*SegmentsGetOKHeaders) segmentsUpdateRes()    {}
+
+type SegmentsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*SegmentsUpdatePreconditionFailed) segmentsUpdateRes() {}
+
+type SegmentsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*SegmentsUpdatePreconditionRequired) segmentsUpdateRes() {}
 
 // The Workspace's Send cap (ADR 0067): the most messages it may send per rolling 24 hours across all
 // its Integrations, Transactional included. The platform sets it; the Workspace only reads it. Sends
@@ -63382,6 +64251,8 @@ func (s *SendingDomainListHeaders) SetResponse(val SendingDomainList) {
 	s.Response = val
 }
 
+func (*SendingDomainListHeaders) sendingDomainsListRes() {}
+
 // The custom MAIL FROM reported by the Provider.
 // Ref: #/components/schemas/SendingDomainMailFrom
 type SendingDomainMailFrom struct {
@@ -63498,6 +64369,8 @@ func (s *SendingDomainRatesListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SendingDomainRatesListHeaders) SetResponse(val SendingDomainRatesList) {
 	s.Response = val
 }
+
+func (*SendingDomainRatesListHeaders) sendingDomainRatesListRes() {}
 
 // Complaint and bounce rates of one Sending domain over a trailing window (ADR 0011). Complaint rate
 // is complaints / deliveries, both to the mailbox providers that report complaints (Outlook.com and
@@ -63873,6 +64746,8 @@ func (s *SendingDomainResourceHeaders) SetResponse(val SendingDomainResource) {
 	s.Response = val
 }
 
+func (*SendingDomainResourceHeaders) sendingDomainsCreateRes() {}
+
 // SendingDomainsDeleteNoContent is response for SendingDomainsDelete operation.
 type SendingDomainsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -63920,6 +64795,8 @@ func (s *SendingDomainsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *SendingDomainsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*SendingDomainsDeleteNoContent) sendingDomainsDeleteRes() {}
 
 // SendingDomainsGetOKHeaders wraps SendingDomainResource with response headers.
 type SendingDomainsGetOKHeaders struct {
@@ -63979,6 +64856,10 @@ func (s *SendingDomainsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SendingDomainsGetOKHeaders) SetResponse(val SendingDomainResource) {
 	s.Response = val
 }
+
+func (*SendingDomainsGetOKHeaders) sendingDomainsGetRes()    {}
+func (*SendingDomainsGetOKHeaders) sendingDomainsUpdateRes() {}
+func (*SendingDomainsGetOKHeaders) sendingDomainsVerifyRes() {}
 
 // The Workspace's sending rules: its Frequency caps and its Sending windows. A new Workspace has three
 // marketing texts per 1440 minutes on SMS and an SMS window of 8:00 to 20:00 every day. The Workspace
@@ -64069,6 +64950,8 @@ func (s *SendingRulesHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SendingRulesHeaders) SetResponse(val SendingRules) {
 	s.Response = val
 }
+
+func (*SendingRulesHeaders) workspaceSendingRulesRes() {}
 
 // A Sending source, the unit a Destination opts out of: a kind and, for `automation`, the Automation's
 // id, for `topic`, the Topic's id.
@@ -65909,93 +66792,108 @@ func (s *SetTrackingDomainInput) SetHost(val string) {
 
 type SigningSecret string
 
-// A page of an Automation's skipped entries. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/SkippedEntryList
-type SkippedEntryList struct {
+// A page of an Automation's skipped entries, with the exact totals of the Automation's skipped entries
+// (ADR 0342).
+// Ref: #/components/schemas/SkippedEntryPage
+type SkippedEntryPage struct {
+	// The items of the page, in the order of the list.
 	Items []SkippedEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *SkippedEntryList) GetItems() []SkippedEntryResource {
+func (s *SkippedEntryPage) GetItems() []SkippedEntryResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *SkippedEntryList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *SkippedEntryPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SkippedEntryPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *SkippedEntryList) SetItems(val []SkippedEntryResource) {
+func (s *SkippedEntryPage) SetItems(val []SkippedEntryResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *SkippedEntryList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *SkippedEntryPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// SkippedEntryListHeaders wraps SkippedEntryList with response headers.
-type SkippedEntryListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *SkippedEntryPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SkippedEntryPageHeaders wraps SkippedEntryPage with response headers.
+type SkippedEntryPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           SkippedEntryList
+	Response           SkippedEntryPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SkippedEntryListHeaders) GetIdempotentReplayed() OptBool {
+func (s *SkippedEntryPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *SkippedEntryListHeaders) GetRateLimit() OptString {
+func (s *SkippedEntryPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SkippedEntryListHeaders) GetRateLimitPolicy() OptString {
+func (s *SkippedEntryPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *SkippedEntryListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *SkippedEntryPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *SkippedEntryListHeaders) GetResponse() SkippedEntryList {
+func (s *SkippedEntryPageHeaders) GetResponse() SkippedEntryPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SkippedEntryListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *SkippedEntryPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *SkippedEntryListHeaders) SetRateLimit(val OptString) {
+func (s *SkippedEntryPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SkippedEntryListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *SkippedEntryPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *SkippedEntryListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *SkippedEntryPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *SkippedEntryListHeaders) SetResponse(val SkippedEntryList) {
+func (s *SkippedEntryPageHeaders) SetResponse(val SkippedEntryPage) {
 	s.Response = val
 }
+
+func (*SkippedEntryPageHeaders) skippedEntriesListRes() {}
 
 // Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127, ADR
 // 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the triggering
@@ -68515,6 +69413,8 @@ func (s *StoreOrderEventHistoryHeaders) SetResponse(val StoreOrderEventHistory) 
 	s.Response = val
 }
 
+func (*StoreOrderEventHistoryHeaders) connectionsListStoreOrderEventsRes() {}
+
 // Outcome of one verified store order delivery.
 // Ref: #/components/schemas/StoreOrderEventOutcome
 type StoreOrderEventOutcome string
@@ -68643,93 +69543,108 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222);
-// it counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/SuppressionList
-type SuppressionList struct {
+// A page of the Suppressions that stand, newest first by id, with the exact totals of the list (ADR
+// 0342).
+// Ref: #/components/schemas/SuppressionPage
+type SuppressionPage struct {
+	// The items of the page, in the order of the list.
 	Items []SuppressionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *SuppressionList) GetItems() []SuppressionResource {
+func (s *SuppressionPage) GetItems() []SuppressionResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *SuppressionList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *SuppressionPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SuppressionPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *SuppressionList) SetItems(val []SuppressionResource) {
+func (s *SuppressionPage) SetItems(val []SuppressionResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *SuppressionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *SuppressionPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// SuppressionListHeaders wraps SuppressionList with response headers.
-type SuppressionListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *SuppressionPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SuppressionPageHeaders wraps SuppressionPage with response headers.
+type SuppressionPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           SuppressionList
+	Response           SuppressionPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SuppressionListHeaders) GetIdempotentReplayed() OptBool {
+func (s *SuppressionPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *SuppressionListHeaders) GetRateLimit() OptString {
+func (s *SuppressionPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SuppressionListHeaders) GetRateLimitPolicy() OptString {
+func (s *SuppressionPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *SuppressionListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *SuppressionPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *SuppressionListHeaders) GetResponse() SuppressionList {
+func (s *SuppressionPageHeaders) GetResponse() SuppressionPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SuppressionListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *SuppressionPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *SuppressionListHeaders) SetRateLimit(val OptString) {
+func (s *SuppressionPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SuppressionListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *SuppressionPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *SuppressionListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *SuppressionPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *SuppressionListHeaders) SetResponse(val SuppressionList) {
+func (s *SuppressionPageHeaders) SetResponse(val SuppressionPage) {
 	s.Response = val
 }
+
+func (*SuppressionPageHeaders) suppressionsListRes() {}
 
 // Why a destination is on the suppression (do-not-send) list. An Unsubscribe is not a suppression: it
 // is a separate, per-source opt-out.
@@ -68925,6 +69840,8 @@ func (s *SuppressionResourceHeaders) SetResponse(val SuppressionResource) {
 	s.Response = val
 }
 
+func (*SuppressionResourceHeaders) suppressionsCreateRes() {}
+
 // SuppressionsGetOKHeaders wraps SuppressionResource with response headers.
 type SuppressionsGetOKHeaders struct {
 	IdempotentReplayed OptBool
@@ -68983,6 +69900,8 @@ func (s *SuppressionsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *SuppressionsGetOKHeaders) SetResponse(val SuppressionResource) {
 	s.Response = val
 }
+
+func (*SuppressionsGetOKHeaders) suppressionsGetRes() {}
 
 // The action of an Event that Sphericon records.
 // Ref: #/components/schemas/SystemEventAction
@@ -69620,93 +70539,107 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Tags. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow
-// `nextCursor` until it is null.
-// Ref: #/components/schemas/TagList
-type TagList struct {
+// A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342).
+// Ref: #/components/schemas/TagPage
+type TagPage struct {
+	// The items of the page, in the order of the list.
 	Items []TagResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *TagList) GetItems() []TagResource {
+func (s *TagPage) GetItems() []TagResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *TagList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *TagPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *TagPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *TagList) SetItems(val []TagResource) {
+func (s *TagPage) SetItems(val []TagResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *TagList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *TagPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// TagListHeaders wraps TagList with response headers.
-type TagListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *TagPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// TagPageHeaders wraps TagPage with response headers.
+type TagPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           TagList
+	Response           TagPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TagListHeaders) GetIdempotentReplayed() OptBool {
+func (s *TagPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *TagListHeaders) GetRateLimit() OptString {
+func (s *TagPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TagListHeaders) GetRateLimitPolicy() OptString {
+func (s *TagPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *TagListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *TagPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *TagListHeaders) GetResponse() TagList {
+func (s *TagPageHeaders) GetResponse() TagPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TagListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *TagPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *TagListHeaders) SetRateLimit(val OptString) {
+func (s *TagPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TagListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *TagPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *TagListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *TagPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *TagListHeaders) SetResponse(val TagList) {
+func (s *TagPageHeaders) SetResponse(val TagPage) {
 	s.Response = val
 }
+
+func (*TagPageHeaders) tagsListRes() {}
 
 // Ref: #/components/schemas/TagResource
 type TagResource struct {
@@ -69807,6 +70740,8 @@ func (s *TagResourceHeaders) SetResponse(val TagResource) {
 	s.Response = val
 }
 
+func (*TagResourceHeaders) tagsApplyRes() {}
+
 // TagsDeleteNoContent is response for TagsDelete operation.
 type TagsDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -69855,6 +70790,8 @@ func (s *TagsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
+func (*TagsDeleteNoContent) tagsDeleteRes() {}
+
 // TagsRemoveNoContent is response for TagsRemove operation.
 type TagsRemoveNoContent struct {
 	IdempotentReplayed OptBool
@@ -69902,6 +70839,8 @@ func (s *TagsRemoveNoContent) SetRateLimitPolicy(val OptString) {
 func (s *TagsRemoveNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*TagsRemoveNoContent) tagsRemoveRes() {}
 
 // Telegram's content of a Broadcast as stored.
 // Ref: #/components/schemas/TelegramBroadcastContent
@@ -70443,6 +71382,8 @@ func (s *TelegramBroadcastResourceHeaders) SetResponse(val TelegramBroadcastReso
 	s.Response = val
 }
 
+func (*TelegramBroadcastResourceHeaders) telegramBroadcastsCreateRes() {}
+
 // TelegramBroadcastsGetOKHeaders wraps TelegramBroadcastResource with response headers.
 type TelegramBroadcastsGetOKHeaders struct {
 	ETag               string
@@ -70512,6 +71453,25 @@ func (s *TelegramBroadcastsGetOKHeaders) SetSphericonVersion(val OptAPIVersion) 
 func (s *TelegramBroadcastsGetOKHeaders) SetResponse(val TelegramBroadcastResource) {
 	s.Response = val
 }
+
+func (*TelegramBroadcastsGetOKHeaders) telegramBroadcastsGetRes()    {}
+func (*TelegramBroadcastsGetOKHeaders) telegramBroadcastsUpdateRes() {}
+
+type TelegramBroadcastsSchedulePreconditionFailed ProblemDetailsHeaders
+
+func (*TelegramBroadcastsSchedulePreconditionFailed) telegramBroadcastsScheduleRes() {}
+
+type TelegramBroadcastsSchedulePreconditionRequired ProblemDetailsHeaders
+
+func (*TelegramBroadcastsSchedulePreconditionRequired) telegramBroadcastsScheduleRes() {}
+
+type TelegramBroadcastsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*TelegramBroadcastsUpdatePreconditionFailed) telegramBroadcastsUpdateRes() {}
+
+type TelegramBroadcastsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*TelegramBroadcastsUpdatePreconditionRequired) telegramBroadcastsUpdateRes() {}
 
 // A link button under a Telegram message: an inline URL button on a row of its own.
 // Ref: #/components/schemas/TelegramButton
@@ -70660,6 +71620,8 @@ func (s *TelegramStartLinkResourceHeaders) SetSphericonVersion(val OptAPIVersion
 func (s *TelegramStartLinkResourceHeaders) SetResponse(val TelegramStartLinkResource) {
 	s.Response = val
 }
+
+func (*TelegramStartLinkResourceHeaders) telegramStartLinksIssueRes() {}
 
 // A Step that sends a Telegram message through the Integration it names.
 // Ref: #/components/schemas/TelegramStep
@@ -70935,93 +71897,107 @@ func (s *TelegramStepType) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of the Workspace's Templates. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/TemplateList
-type TemplateList struct {
+// A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/TemplatePage
+type TemplatePage struct {
+	// The items of the page, in the order of the list.
 	Items []TemplateResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *TemplateList) GetItems() []TemplateResource {
+func (s *TemplatePage) GetItems() []TemplateResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *TemplateList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *TemplatePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *TemplatePage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *TemplateList) SetItems(val []TemplateResource) {
+func (s *TemplatePage) SetItems(val []TemplateResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *TemplateList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *TemplatePage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// TemplateListHeaders wraps TemplateList with response headers.
-type TemplateListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *TemplatePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// TemplatePageHeaders wraps TemplatePage with response headers.
+type TemplatePageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           TemplateList
+	Response           TemplatePage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TemplateListHeaders) GetIdempotentReplayed() OptBool {
+func (s *TemplatePageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *TemplateListHeaders) GetRateLimit() OptString {
+func (s *TemplatePageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TemplateListHeaders) GetRateLimitPolicy() OptString {
+func (s *TemplatePageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *TemplateListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *TemplatePageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *TemplateListHeaders) GetResponse() TemplateList {
+func (s *TemplatePageHeaders) GetResponse() TemplatePage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TemplateListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *TemplatePageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *TemplateListHeaders) SetRateLimit(val OptString) {
+func (s *TemplatePageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TemplateListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *TemplatePageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *TemplateListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *TemplatePageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *TemplateListHeaders) SetResponse(val TemplateList) {
+func (s *TemplatePageHeaders) SetResponse(val TemplatePage) {
 	s.Response = val
 }
+
+func (*TemplatePageHeaders) templatesListRes() {}
 
 // What an email Template is for, chosen when it is created and never changed (ADR 0255).
 // Ref: #/components/schemas/TemplatePurpose
@@ -71301,6 +72277,8 @@ func (s *TemplateResourceHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
 
+func (*TemplateResourceHeaders) templatesCreateRes() {}
+
 // TemplatesDeleteNoContent is response for TemplatesDelete operation.
 type TemplatesDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -71348,6 +72326,8 @@ func (s *TemplatesDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *TemplatesDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*TemplatesDeleteNoContent) templatesDeleteRes() {}
 
 // TemplatesGetOKHeaders wraps TemplateResource with response headers.
 type TemplatesGetOKHeaders struct {
@@ -71418,6 +72398,17 @@ func (s *TemplatesGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TemplatesGetOKHeaders) SetResponse(val TemplateResource) {
 	s.Response = val
 }
+
+func (*TemplatesGetOKHeaders) templatesGetRes()    {}
+func (*TemplatesGetOKHeaders) templatesUpdateRes() {}
+
+type TemplatesUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*TemplatesUpdatePreconditionFailed) templatesUpdateRes() {}
+
+type TemplatesUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*TemplatesUpdatePreconditionRequired) templatesUpdateRes() {}
 
 // Request body for the Test send of an email broadcast.
 // Ref: #/components/schemas/TestSendEmailBroadcastInput
@@ -71539,6 +72530,8 @@ func (s *TestSendEmailBroadcastResultHeaders) SetSphericonVersion(val OptAPIVers
 func (s *TestSendEmailBroadcastResultHeaders) SetResponse(val TestSendEmailBroadcastResult) {
 	s.Response = val
 }
+
+func (*TestSendEmailBroadcastResultHeaders) emailBroadcastsTestSendRes() {}
 
 // Request body for the Test send of an SMS broadcast.
 // Ref: #/components/schemas/TestSendSmsBroadcastInput
@@ -71879,93 +72872,109 @@ func (s *TokensDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
-// A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/TopicList
-type TopicList struct {
+func (*TokensDeleteNoContent) tokensDeleteRes() {}
+
+// A page of the Workspace's Topics, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/TopicPage
+type TopicPage struct {
+	// The items of the page, in the order of the list.
 	Items []TopicResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *TopicList) GetItems() []TopicResource {
+func (s *TopicPage) GetItems() []TopicResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *TopicList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *TopicPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *TopicPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *TopicList) SetItems(val []TopicResource) {
+func (s *TopicPage) SetItems(val []TopicResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *TopicList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *TopicPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// TopicListHeaders wraps TopicList with response headers.
-type TopicListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *TopicPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// TopicPageHeaders wraps TopicPage with response headers.
+type TopicPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           TopicList
+	Response           TopicPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TopicListHeaders) GetIdempotentReplayed() OptBool {
+func (s *TopicPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *TopicListHeaders) GetRateLimit() OptString {
+func (s *TopicPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TopicListHeaders) GetRateLimitPolicy() OptString {
+func (s *TopicPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *TopicListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *TopicPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *TopicListHeaders) GetResponse() TopicList {
+func (s *TopicPageHeaders) GetResponse() TopicPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TopicListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *TopicPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *TopicListHeaders) SetRateLimit(val OptString) {
+func (s *TopicPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TopicListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *TopicPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *TopicListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *TopicPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *TopicListHeaders) SetResponse(val TopicList) {
+func (s *TopicPageHeaders) SetResponse(val TopicPage) {
 	s.Response = val
 }
+
+func (*TopicPageHeaders) topicsListRes() {}
 
 // Topic resource: a subject a person can leave as a whole, named for the people who read it (ADR 0276).
 // Ref: #/components/schemas/TopicResource
@@ -72125,6 +73134,8 @@ func (s *TopicResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TopicResourceHeaders) SetResponse(val TopicResource) {
 	s.Response = val
 }
+
+func (*TopicResourceHeaders) topicsCreateRes() {}
 
 // The desired settings and last confirmed state of a topic.
 // Ref: #/components/schemas/TopicSubscription
@@ -72326,6 +73337,8 @@ func (s *TopicSubscriptionHeaders) SetResponse(val TopicSubscription) {
 	s.Response = val
 }
 
+func (*TopicSubscriptionHeaders) connectionsUpdateTopicSubscriptionRes() {}
+
 // Ref: #/components/schemas/TopicSubscriptionList
 type TopicSubscriptionList struct {
 	Items []TopicSubscription `json:"items"`
@@ -72399,6 +73412,8 @@ func (s *TopicSubscriptionListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TopicSubscriptionListHeaders) SetResponse(val TopicSubscriptionList) {
 	s.Response = val
 }
+
+func (*TopicSubscriptionListHeaders) connectionsListTopicSubscriptionsRes() {}
 
 // Ref: #/components/schemas/TopicSubscriptionState
 type TopicSubscriptionState string
@@ -72526,6 +73541,19 @@ func (s *TopicsGetOKHeaders) SetResponse(val TopicResource) {
 	s.Response = val
 }
 
+func (*TopicsGetOKHeaders) topicsArchiveRes()   {}
+func (*TopicsGetOKHeaders) topicsGetRes()       {}
+func (*TopicsGetOKHeaders) topicsUnarchiveRes() {}
+func (*TopicsGetOKHeaders) topicsUpdateRes()    {}
+
+type TopicsUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*TopicsUpdatePreconditionFailed) topicsUpdateRes() {}
+
+type TopicsUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*TopicsUpdatePreconditionRequired) topicsUpdateRes() {}
+
 // The Workspace's Tracking domains by role: a bounded set (a current one, a replacement and the few it
 // retired), so every one is in one response, with no cursor and no total.
 // Ref: #/components/schemas/TrackingDomainList
@@ -72602,6 +73630,8 @@ func (s *TrackingDomainListHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *TrackingDomainListHeaders) SetResponse(val TrackingDomainList) {
 	s.Response = val
 }
+
+func (*TrackingDomainListHeaders) trackingDomainsListRes() {}
 
 // A Tracking domain of the Workspace (ADR 0071): a host of its own on which the links of its mail and
 // the first-party tracker are served.
@@ -72824,6 +73854,8 @@ func (s *TrackingDomainResourceHeaders) SetResponse(val TrackingDomainResource) 
 	s.Response = val
 }
 
+func (*TrackingDomainResourceHeaders) trackingDomainsCreateRes() {}
+
 // What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the
 // snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
 // the links already sent and the snippet already installed on it, until its CNAME leaves the edge.
@@ -72987,6 +74019,9 @@ func (s *TrackingDomainsGetOKHeaders) SetResponse(val TrackingDomainResource) {
 	s.Response = val
 }
 
+func (*TrackingDomainsGetOKHeaders) trackingDomainsGetRes()    {}
+func (*TrackingDomainsGetOKHeaders) trackingDomainsVerifyRes() {}
+
 // TrackingDomainsRemoveNoContent is response for TrackingDomainsRemove operation.
 type TrackingDomainsRemoveNoContent struct {
 	IdempotentReplayed OptBool
@@ -73034,6 +74069,8 @@ func (s *TrackingDomainsRemoveNoContent) SetRateLimitPolicy(val OptString) {
 func (s *TrackingDomainsRemoveNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*TrackingDomainsRemoveNoContent) trackingDomainsRemoveRes() {}
 
 // Why a Tracking domain is held back although its records may be right: `host_taken` means another
 // Workspace already has this host verified (ADR 0038).
@@ -73172,93 +74209,107 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/UnsubscribeList
-type UnsubscribeList struct {
+// A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/UnsubscribePage
+type UnsubscribePage struct {
+	// The items of the page, in the order of the list.
 	Items []UnsubscribeResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *UnsubscribeList) GetItems() []UnsubscribeResource {
+func (s *UnsubscribePage) GetItems() []UnsubscribeResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *UnsubscribeList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *UnsubscribePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *UnsubscribePage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *UnsubscribeList) SetItems(val []UnsubscribeResource) {
+func (s *UnsubscribePage) SetItems(val []UnsubscribeResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *UnsubscribeList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *UnsubscribePage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// UnsubscribeListHeaders wraps UnsubscribeList with response headers.
-type UnsubscribeListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *UnsubscribePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// UnsubscribePageHeaders wraps UnsubscribePage with response headers.
+type UnsubscribePageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           UnsubscribeList
+	Response           UnsubscribePage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *UnsubscribeListHeaders) GetIdempotentReplayed() OptBool {
+func (s *UnsubscribePageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *UnsubscribeListHeaders) GetRateLimit() OptString {
+func (s *UnsubscribePageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *UnsubscribeListHeaders) GetRateLimitPolicy() OptString {
+func (s *UnsubscribePageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *UnsubscribeListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *UnsubscribePageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *UnsubscribeListHeaders) GetResponse() UnsubscribeList {
+func (s *UnsubscribePageHeaders) GetResponse() UnsubscribePage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *UnsubscribeListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *UnsubscribePageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *UnsubscribeListHeaders) SetRateLimit(val OptString) {
+func (s *UnsubscribePageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *UnsubscribeListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *UnsubscribePageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *UnsubscribeListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *UnsubscribePageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *UnsubscribeListHeaders) SetResponse(val UnsubscribeList) {
+func (s *UnsubscribePageHeaders) SetResponse(val UnsubscribePage) {
 	s.Response = val
 }
+
+func (*UnsubscribePageHeaders) unsubscribesListRes() {}
 
 // A per-sending-source opt-out of marketing.
 // Ref: #/components/schemas/UnsubscribeResource
@@ -73396,6 +74447,8 @@ func (s *UnsubscribeResourceHeaders) SetResponse(val UnsubscribeResource) {
 	s.Response = val
 }
 
+func (*UnsubscribeResourceHeaders) unsubscribesCreateRes() {}
+
 // UnsubscribesGetOKHeaders wraps UnsubscribeResource with response headers.
 type UnsubscribesGetOKHeaders struct {
 	IdempotentReplayed OptBool
@@ -73454,6 +74507,8 @@ func (s *UnsubscribesGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *UnsubscribesGetOKHeaders) SetResponse(val UnsubscribeResource) {
 	s.Response = val
 }
+
+func (*UnsubscribesGetOKHeaders) unsubscribesGetRes() {}
 
 // Request body for updating an automation. The name changes at once; the trigger, exit and goal events
 // and the steps write the draft (ADR 0065): omitted fields keep the draft's, else the live version's,
@@ -74621,6 +75676,8 @@ func (s *UpsertContactsResultHeaders) SetResponse(val UpsertContactsResult) {
 	s.Response = val
 }
 
+func (*UpsertContactsResultHeaders) contactsBatchUpsertRes() {}
+
 // A row that uses the one a removal was refused for: what a client shows to say what to change first.
 // Ref: #/components/schemas/UsedBy
 type UsedBy struct {
@@ -74803,6 +75860,8 @@ func (s *VisitorsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *VisitorsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*VisitorsDeleteNoContent) visitorsDeleteRes() {}
 
 // An Event matcher that a Wait for event awaits (ADR 0124).
 // Ref: #/components/schemas/WaitEventMatcher
@@ -77870,6 +78929,8 @@ func (s *WebhookListHeaders) SetResponse(val WebhookList) {
 	s.Response = val
 }
 
+func (*WebhookListHeaders) webhooksListRes() {}
+
 // Operational Events available by explicit subscription.
 // Ref: #/components/schemas/WebhookOperationalAction
 type WebhookOperationalAction string
@@ -78157,6 +79218,8 @@ func (s *WebhookResourceHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
 
+func (*WebhookResourceHeaders) webhooksCreateRes() {}
+
 // What the receiver answered to a test delivery. The endpoint's failure state is not touched.
 // Ref: #/components/schemas/WebhookTestResult
 type WebhookTestResult struct {
@@ -78257,6 +79320,8 @@ func (s *WebhookTestResultHeaders) SetResponse(val WebhookTestResult) {
 	s.Response = val
 }
 
+func (*WebhookTestResultHeaders) webhooksCreateTestDeliveryRes() {}
+
 // WebhooksDeleteNoContent is response for WebhooksDelete operation.
 type WebhooksDeleteNoContent struct {
 	IdempotentReplayed OptBool
@@ -78304,6 +79369,8 @@ func (s *WebhooksDeleteNoContent) SetRateLimitPolicy(val OptString) {
 func (s *WebhooksDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
+
+func (*WebhooksDeleteNoContent) webhooksDeleteRes() {}
 
 // WebhooksGetOKHeaders wraps WebhookResource with response headers.
 type WebhooksGetOKHeaders struct {
@@ -78374,6 +79441,18 @@ func (s *WebhooksGetOKHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *WebhooksGetOKHeaders) SetResponse(val WebhookResource) {
 	s.Response = val
 }
+
+func (*WebhooksGetOKHeaders) webhooksGetRes()              {}
+func (*WebhooksGetOKHeaders) webhooksRegenerateSecretRes() {}
+func (*WebhooksGetOKHeaders) webhooksUpdateRes()           {}
+
+type WebhooksUpdatePreconditionFailed ProblemDetailsHeaders
+
+func (*WebhooksUpdatePreconditionFailed) webhooksUpdateRes() {}
+
+type WebhooksUpdatePreconditionRequired ProblemDetailsHeaders
+
+func (*WebhooksUpdatePreconditionRequired) webhooksUpdateRes() {}
 
 // A day of the week, by its ISO name in lower case.
 // Ref: #/components/schemas/Weekday
@@ -78799,6 +79878,8 @@ func (s *WorkspaceResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 func (s *WorkspaceResourceHeaders) SetResponse(val WorkspaceResource) {
 	s.Response = val
 }
+
+func (*WorkspaceResourceHeaders) workspaceGetRes() {}
 
 // The occurrence of a yearly date Trigger an Enrollment was made for: its anniversary year.
 // Ref: #/components/schemas/YearlyEnrollmentOccurrence

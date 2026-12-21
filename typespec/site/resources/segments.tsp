@@ -112,10 +112,10 @@ interface SiteSegments
 @tag("Site Segments")
 namespace SiteSegmentContacts {
   /**
-   * List the contacts a segment matches right now, evaluated live, ascending by id, read by a
-   * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
-   * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
-   * no page handed out is a 400.
+   * List the contacts a segment matches right now, evaluated live, ascending by id, a page at a
+   * time (ADR 0342). The total is the segment's member count. Membership is live, so a contact
+   * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
+   * full read. A stored condition that no longer fits the contact schema is a 400.
    */
   @get
   @requiresPermissions(#[])
@@ -123,15 +123,12 @@ namespace SiteSegmentContacts {
   @autoRoute
   op list(
     ...ResourceParameters<SiteSegmentResource>,
-    ...CursorQuery,
+    ...PageQuery,
 
     /** Contact name or email contains this text, ignoring case. */
     @query search?: string,
-  ): SiteSegmentContactList | SiteErrorResponse;
+  ): Page<SiteContactResource> | SiteErrorResponse;
 }
-
-/** A page of the contacts a segment matches */
-model SiteSegmentContactList is CursorPage<SiteContactResource>;
 
 /** Progress of the latest Segment Erasure. */
 model SiteSegmentErasureJob {

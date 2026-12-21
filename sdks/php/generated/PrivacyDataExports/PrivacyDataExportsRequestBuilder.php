@@ -41,6 +41,7 @@ class PrivacyDataExportsRequestBuilder extends BaseRequestBuilder
     public function post(PrivacyRequestInput $body, ?PrivacyDataExportsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ContactExportDocument::class, 'createFromDiscriminatorValue'], $errorMappings);

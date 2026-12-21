@@ -22,7 +22,7 @@ namespace Sphericon.Generated.AuditEntries
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public AuditEntriesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,cursor,from,ip,limit,requestId,targetId,targetType,to}", pathParameters)
+        public AuditEntriesRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,from,ip,page,pageSize,requestId,targetId,targetType,to}", pathParameters)
         {
         }
         /// <summary>
@@ -30,31 +30,33 @@ namespace Sphericon.Generated.AuditEntries
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public AuditEntriesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,cursor,from,ip,limit,requestId,targetId,targetType,to}", rawUrl)
+        public AuditEntriesRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,from,ip,page,pageSize,requestId,targetId,targetType,to}", rawUrl)
         {
         }
         /// <summary>
         /// List the Workspace&apos;s Audit log, newest first (Enterprise; needs the `audit:read` scope)
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.AuditEntryList"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.AuditEntryPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.AuditEntryList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.AuditEntries.AuditEntriesRequestBuilder.AuditEntriesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.AuditEntryPage?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.AuditEntries.AuditEntriesRequestBuilder.AuditEntriesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.AuditEntryList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.AuditEntries.AuditEntriesRequestBuilder.AuditEntriesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.AuditEntryPage> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.AuditEntries.AuditEntriesRequestBuilder.AuditEntriesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AuditEntryList>(requestInfo, global::Sphericon.Generated.Models.AuditEntryList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AuditEntryPage>(requestInfo, global::Sphericon.Generated.Models.AuditEntryPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// List the Workspace&apos;s Audit log, newest first (Enterprise; needs the `audit:read` scope)
@@ -128,16 +130,6 @@ namespace Sphericon.Generated.AuditEntries
             /// <summary>Only entries by this kind of actor</summary>
             [QueryParameter("actorKind")]
             public global::Sphericon.Generated.Models.AuditActorKind? ActorKindAsAuditActorKind { get; set; }
-            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("cursor")]
-            public string? Cursor { get; set; }
-#nullable restore
-#else
-            [QueryParameter("cursor")]
-            public string Cursor { get; set; }
-#endif
             /// <summary>Only entries at or after this time</summary>
             [QueryParameter("from")]
             public DateTimeOffset? From { get; set; }
@@ -151,9 +143,12 @@ namespace Sphericon.Generated.AuditEntries
             [QueryParameter("ip")]
             public string Ip { get; set; }
 #endif
-            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
-            [QueryParameter("limit")]
-            public int? Limit { get; set; }
+            /// <summary>The number of the page, from 1: 1 when absent. A page past the last one is empty</summary>
+            [QueryParameter("page")]
+            public int? Page { get; set; }
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger size is refused</summary>
+            [QueryParameter("pageSize")]
+            public int? PageSize { get; set; }
             /// <summary>Only entries made under this request id</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable

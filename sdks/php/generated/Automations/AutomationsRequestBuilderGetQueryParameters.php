@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Automations;
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
 */
 class AutomationsRequestBuilderGetQueryParameters 
 {
@@ -13,25 +13,25 @@ class AutomationsRequestBuilderGetQueryParameters
     public ?bool $archived = null;
     
     /**
-     * @var string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
+     * @var int|null $page The number of the page, from 1: 1 when absent. A page past the last one is empty
     */
-    public ?string $cursor = null;
+    public ?int $page = null;
     
     /**
-     * @var int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     * @var int|null $pageSize Most items on the page: 25 when absent, at most 100; a larger size is refused
     */
-    public ?int $limit = null;
+    public ?int $pageSize = null;
     
     /**
      * Instantiates a new AutomationsRequestBuilderGetQueryParameters and sets the default values.
      * @param bool|null $archived true lists the archived automations instead of the kept ones; the default hides them
-     * @param string|null $cursor The `nextCursor` of the page before, opaque; absent for the first page
-     * @param int|null $limit Most items on the page: 25 when absent, at most 100; a larger limit is refused
+     * @param int|null $page The number of the page, from 1: 1 when absent. A page past the last one is empty
+     * @param int|null $pageSize Most items on the page: 25 when absent, at most 100; a larger size is refused
     */
-    public function __construct(?bool $archived = null, ?string $cursor = null, ?int $limit = null) {
+    public function __construct(?bool $archived = null, ?int $page = null, ?int $pageSize = null) {
         $this->archived = $archived;
-        $this->cursor = $cursor;
-        $this->limit = $limit;
+        $this->page = $page;
+        $this->pageSize = $pageSize;
     }
 
 }

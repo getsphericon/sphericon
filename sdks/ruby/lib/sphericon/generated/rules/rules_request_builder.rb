@@ -25,17 +25,18 @@ module Sphericon
         # @param request_adapter The request adapter to use to execute the requests.
         # @return a void
         def initialize(path_parameters, request_adapter)
-          super(path_parameters, request_adapter, "{+baseurl}/rules{?cursor,limit}")
+          super(path_parameters, request_adapter, "{+baseurl}/rules{?page,pageSize}")
         end
 
-        # List resources, newest first, a page at a time (ADR 0222)
+        # List resources, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
-        # @return a Fiber of rule_list
+        # @return a Fiber of rule_page
         def get(request_configuration = nil)
           request_info = to_get_request_information(request_configuration)
           error_mapping = {}
+          error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
-          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RuleList.create_from_discriminator_value(pn) }, error_mapping)
+          @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RulePage.create_from_discriminator_value(pn) }, error_mapping)
         end
 
         # Create a resource
@@ -47,11 +48,12 @@ module Sphericon
 
           request_info = to_post_request_information(body, request_configuration)
           error_mapping = {}
+          error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
           error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RuleResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List resources, newest first, a page at a time (ADR 0222)
+        # List resources, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -97,13 +99,27 @@ module Sphericon
           RulesRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List resources, newest first, a page at a time (ADR 0222)
+        # List resources, a page at a time
         class RulesRequestBuilderGetQueryParameters
-          # The `nextCursor` of the page before, opaque; absent for the first page
-          attr_accessor :cursor
+          # The number of the page, from 1: 1 when absent. A page past the last one is empty
+          attr_accessor :page
 
-          # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-          attr_accessor :limit
+          # Most items on the page: 25 when absent, at most 100; a larger size is refused
+          attr_accessor :page_size
+
+          # Maps the query parameters names to their encoded names for the URI template parsing.
+          # @param original_name The original query parameter name in the class.
+          # @return a string
+          def get_query_parameter(original_name)
+            raise StandardError, "original_name cannot be null" if original_name.nil?
+
+            case original_name
+            when "page_size"
+              "pageSize"
+            else
+              original_name
+            end
+          end
         end
       end
     end

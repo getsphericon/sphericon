@@ -9,7 +9,7 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Broadcasts\Item\WithBroadcastItemRequestBuilder;
-use Sphericon\Generated\Models\BroadcastList;
+use Sphericon\Generated\Models\BroadcastPage;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -34,7 +34,7 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts{?archived,channel,cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/broadcasts{?archived,channel,page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -45,15 +45,16 @@ class BroadcastsRequestBuilder extends BaseRequestBuilder
     /**
      * List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/<channel>-broadcasts` (ADR 0330).
      * @param BroadcastsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<BroadcastList|null>
+     * @return Promise<BroadcastPage|null>
      * @throws Exception
     */
     public function get(?BroadcastsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [BroadcastPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

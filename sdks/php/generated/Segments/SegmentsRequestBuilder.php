@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateSegmentInput;
 use Sphericon\Generated\Models\ProblemDetails;
-use Sphericon\Generated\Models\SegmentList;
+use Sphericon\Generated\Models\SegmentPage;
 use Sphericon\Generated\Models\SegmentResource;
 use Sphericon\Generated\Segments\Item\WithSegmentItemRequestBuilder;
 use Sphericon\Generated\Segments\Preview\PreviewRequestBuilder;
@@ -44,7 +44,7 @@ class SegmentsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/segments{?archived,cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/segments{?archived,page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -53,17 +53,18 @@ class SegmentsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param SegmentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<SegmentList|null>
+     * @return Promise<SegmentPage|null>
      * @throws Exception
     */
     public function get(?SegmentsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [SegmentList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [SegmentPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -76,13 +77,14 @@ class SegmentsRequestBuilder extends BaseRequestBuilder
     public function post(CreateSegmentInput $body, ?SegmentsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [SegmentResource::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
-     * List resources, newest first, a page at a time (ADR 0222)
+     * List resources, a page at a time
      * @param SegmentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

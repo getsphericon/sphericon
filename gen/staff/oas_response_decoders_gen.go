@@ -3127,7 +3127,7 @@ func decodeStaffInstanceListActivityWorkspacesResponse(resp *http.Response) (res
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffInstanceListAuditEntriesResponse(resp *http.Response) (res *StaffInstanceAuditEntryList, _ error) {
+func decodeStaffInstanceListAuditEntriesResponse(resp *http.Response) (res *StaffInstanceListAuditEntriesOK, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -3143,7 +3143,7 @@ func decodeStaffInstanceListAuditEntriesResponse(resp *http.Response) (res *Staf
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response StaffInstanceAuditEntryList
+			var response StaffInstanceListAuditEntriesOK
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err

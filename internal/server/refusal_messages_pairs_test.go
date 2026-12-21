@@ -360,15 +360,6 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 				return refusalOf(c.SendingDomainsCreate(t.Context(), &externalapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainCodebasicsDomain}, externalapi.SendingDomainsCreateParams{}))
 			},
 		},
-		{
-			name: "audit cursor never handed out", want: "the cursor is not one the audit log returned",
-			site: func(c *siteapi.Client) error {
-				return refusalOf(c.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: ws, Cursor: siteapi.NewOptString("nope")}))
-			},
-			ext: func(c *externalapi.Client) error {
-				return refusalOf(c.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{Cursor: externalapi.NewOptString("nope")}))
-			},
-		},
 	}
 	runPairs(t, scopes, cases)
 }

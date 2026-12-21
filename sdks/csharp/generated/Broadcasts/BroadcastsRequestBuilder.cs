@@ -35,7 +35,7 @@ namespace Sphericon.Generated.Broadcasts
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BroadcastsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,cursor,limit}", pathParameters)
+        public BroadcastsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,page,pageSize}", pathParameters)
         {
         }
         /// <summary>
@@ -43,31 +43,33 @@ namespace Sphericon.Generated.Broadcasts
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public BroadcastsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,cursor,limit}", rawUrl)
+        public BroadcastsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/broadcasts{?archived,channel,page,pageSize}", rawUrl)
         {
         }
         /// <summary>
         /// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastList"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.BroadcastPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Sphericon.Generated.Models.BroadcastList?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder.BroadcastsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.BroadcastPage?> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder.BroadcastsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Sphericon.Generated.Models.BroadcastList> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder.BroadcastsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Sphericon.Generated.Models.BroadcastPage> GetAsync(Action<RequestConfiguration<global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder.BroadcastsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
-            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastList>(requestInfo, global::Sphericon.Generated.Models.BroadcastList.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
+            return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BroadcastPage>(requestInfo, global::Sphericon.Generated.Models.BroadcastPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated at `/&lt;channel&gt;-broadcasts` (ADR 0330).
@@ -120,19 +122,12 @@ namespace Sphericon.Generated.Broadcasts
             /// <summary>Only the broadcasts on this Channel; every Channel when absent</summary>
             [QueryParameter("channel")]
             public global::Sphericon.Generated.Models.BroadcastChannel? ChannelAsBroadcastChannel { get; set; }
-            /// <summary>The `nextCursor` of the page before, opaque; absent for the first page</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("cursor")]
-            public string? Cursor { get; set; }
-#nullable restore
-#else
-            [QueryParameter("cursor")]
-            public string Cursor { get; set; }
-#endif
-            /// <summary>Most items on the page: 25 when absent, at most 100; a larger limit is refused</summary>
-            [QueryParameter("limit")]
-            public int? Limit { get; set; }
+            /// <summary>The number of the page, from 1: 1 when absent. A page past the last one is empty</summary>
+            [QueryParameter("page")]
+            public int? Page { get; set; }
+            /// <summary>Most items on the page: 25 when absent, at most 100; a larger size is refused</summary>
+            [QueryParameter("pageSize")]
+            public int? PageSize { get; set; }
         }
         /// <summary>
         /// Configuration for the request such as headers, query parameters, and middleware options.

@@ -358,14 +358,6 @@ export const StaffAuditEntryResource = zod.object({
 export type StaffAuditEntryResource = zod.input<typeof StaffAuditEntryResource>;
 export type StaffAuditEntryResourceOutput = zod.output<typeof StaffAuditEntryResource>;
 
-export const StaffAuditEntryList = zod.object({
-  "items": zod.array(StaffAuditEntryResource),
-  "nextCursor": zod.union([zod.string(),zod.null()]).describe('Pass as `cursor` for the next page; null on the last page')
-}).describe('A page of a Workspace\'s Audit log, newest first');
-
-export type StaffAuditEntryList = zod.input<typeof StaffAuditEntryList>;
-export type StaffAuditEntryListOutput = zod.output<typeof StaffAuditEntryList>;
-
 export const StaffRate = zod.object({
   "numerator": zod.int().describe('Events counted against the rate'),
   "denominator": zod.int().describe('The population the rate is over'),
@@ -665,19 +657,28 @@ export const StaffWorkspaceAuditListParams = zod.object({
   "workspaceId": EntityId
 })
 
-export const staffWorkspaceAuditListQueryLimitDefault = 25;
-export const staffWorkspaceAuditListQueryLimitMin = 1;
-export const staffWorkspaceAuditListQueryLimitMax = 100;
+export const staffWorkspaceAuditListQueryPageDefault = 1;
+export const staffWorkspaceAuditListQueryPageMin = 1;
+
+export const staffWorkspaceAuditListQueryPageSizeDefault = 25;
+export const staffWorkspaceAuditListQueryPageSizeMin = 1;
+export const staffWorkspaceAuditListQueryPageSizeMax = 100;
 
 
 
 export const StaffWorkspaceAuditListQueryParams = zod.object({
-  "cursor": zod.string().exactOptional().describe('The `nextCursor` of the page before, opaque; absent for the first page'),
-  "limit": zod.int().min(staffWorkspaceAuditListQueryLimitMin).max(staffWorkspaceAuditListQueryLimitMax).default(staffWorkspaceAuditListQueryLimitDefault).describe('Most items on the page: 25 when absent, at most 100; a larger limit is refused'),
+  "page": zod.int().min(staffWorkspaceAuditListQueryPageMin).default(staffWorkspaceAuditListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(staffWorkspaceAuditListQueryPageSizeMin).max(staffWorkspaceAuditListQueryPageSizeMax).default(staffWorkspaceAuditListQueryPageSizeDefault).describe('Page size'),
   "action": zod.string().exactOptional().describe('Only entries recording this action.')
 })
 
-export const StaffWorkspaceAuditListResponse = StaffAuditEntryList
+export const StaffWorkspaceAuditListResponse = zod.object({
+  "items": zod.array(StaffAuditEntryResource).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**

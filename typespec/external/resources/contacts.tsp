@@ -89,10 +89,9 @@ model ContactResource {
   updatedAt: Timestamp;
 }
 
-/** A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It
- * counts no total: follow `nextCursor` until it is null. */
-@example(#{ items: #[ExampleContact], nextCursor: null })
-model ContactList is CursorPage<ContactResource>;
+/** A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342) */
+@example(#{ items: #[ExampleContact], totalItems: 1, totalPages: 1 })
+model ContactPage is NumberedPage<ContactResource>;
 
 @tag("Contacts")
 interface Contacts
@@ -104,7 +103,8 @@ interface Contacts
       ApiTokenScope.contactsWrite,
       ApiTokenScope.contactsErase,
       {},
-      ContactList
+      ContactPage,
+      NumberedQuery
     > {}
 
 /**
@@ -281,6 +281,10 @@ namespace ContactsBatch {
    * that brings an email address new to the workspace fails when the address's domain cannot
    * receive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS
    * does not answer for is accepted.
+   *
+   * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
+   * without consent: it is not a confirmation of a subscription. The consent a customer collected
+   * is recorded only through `POST /confirmations`.
    */
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])

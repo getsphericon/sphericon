@@ -36,12 +36,12 @@ func (h *Handlers) recordTracking(ctx context.Context, req *externalapi.RecordEn
 }
 
 // EngagementTrackingList lists the Engagement tracking consents that are recorded, a page at a time.
-func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalapi.EngagementTrackingListParams) (*externalapi.EngagementTrackingConsentList, error) {
-	page, err := h.Tracking.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) EngagementTrackingList(ctx context.Context, params externalapi.EngagementTrackingListParams) (*externalapi.EngagementTrackingConsentPage, error) {
+	page, err := h.Tracking.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.EngagementTrackingConsentList(page), nil
+	return mapper.EngagementTrackingConsentPage(page), nil
 }
 
 // EngagementTrackingGet reads a recorded Engagement tracking consent by its id.

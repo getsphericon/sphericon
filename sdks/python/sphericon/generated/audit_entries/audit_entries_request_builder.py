@@ -17,7 +17,7 @@ from warnings import warn
 if TYPE_CHECKING:
     from ..models.audit_action import AuditAction
     from ..models.audit_actor_kind import AuditActorKind
-    from ..models.audit_entry_list import AuditEntryList
+    from ..models.audit_entry_page import AuditEntryPage
     from ..models.problem_details import ProblemDetails
 
 class AuditEntriesRequestBuilder(BaseRequestBuilder):
@@ -31,13 +31,13 @@ class AuditEntriesRequestBuilder(BaseRequestBuilder):
         param request_adapter: The request adapter to use to execute the requests.
         Returns: None
         """
-        super().__init__(request_adapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,cursor,from,ip,limit,requestId,targetId,targetType,to}", path_parameters)
+        super().__init__(request_adapter, "{+baseurl}/audit-entries{?action,actorId,actorKind,from,ip,page,pageSize,requestId,targetId,targetType,to}", path_parameters)
     
-    async def get(self,request_configuration: Optional[RequestConfiguration[AuditEntriesRequestBuilderGetQueryParameters]] = None) -> Optional[AuditEntryList]:
+    async def get(self,request_configuration: Optional[RequestConfiguration[AuditEntriesRequestBuilderGetQueryParameters]] = None) -> Optional[AuditEntryPage]:
         """
         List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
-        Returns: Optional[AuditEntryList]
+        Returns: Optional[AuditEntryPage]
         """
         request_info = self.to_get_request_information(
             request_configuration
@@ -45,13 +45,14 @@ class AuditEntriesRequestBuilder(BaseRequestBuilder):
         from ..models.problem_details import ProblemDetails
 
         error_mapping: dict[str, type[ParsableFactory]] = {
+            "429": ProblemDetails,
             "XXX": ProblemDetails,
         }
         if not self.request_adapter:
             raise Exception("Http core is null") 
-        from ..models.audit_entry_list import AuditEntryList
+        from ..models.audit_entry_page import AuditEntryPage
 
-        return await self.request_adapter.send_async(request_info, AuditEntryList, error_mapping)
+        return await self.request_adapter.send_async(request_info, AuditEntryPage, error_mapping)
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[AuditEntriesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
@@ -93,6 +94,8 @@ class AuditEntriesRequestBuilder(BaseRequestBuilder):
                 return "actorKind"
             if original_name == "from_":
                 return "from"
+            if original_name == "page_size":
+                return "pageSize"
             if original_name == "request_id":
                 return "requestId"
             if original_name == "target_id":
@@ -101,12 +104,10 @@ class AuditEntriesRequestBuilder(BaseRequestBuilder):
                 return "targetType"
             if original_name == "action":
                 return "action"
-            if original_name == "cursor":
-                return "cursor"
             if original_name == "ip":
                 return "ip"
-            if original_name == "limit":
-                return "limit"
+            if original_name == "page":
+                return "page"
             if original_name == "to":
                 return "to"
             return original_name
@@ -120,17 +121,17 @@ class AuditEntriesRequestBuilder(BaseRequestBuilder):
         # Only entries by this kind of actor
         actor_kind: Optional[AuditActorKind] = None
 
-        # The `nextCursor` of the page before, opaque; absent for the first page
-        cursor: Optional[str] = None
-
         # Only entries at or after this time
         from_: Optional[datetime.datetime] = None
 
         # Only entries from this client address
         ip: Optional[str] = None
 
-        # Most items on the page: 25 when absent, at most 100; a larger limit is refused
-        limit: Optional[int] = None
+        # The number of the page, from 1: 1 when absent. A page past the last one is empty
+        page: Optional[int] = None
+
+        # Most items on the page: 25 when absent, at most 100; a larger size is refused
+        page_size: Optional[int] = None
 
         # Only entries made under this request id
         request_id: Optional[str] = None

@@ -40,18 +40,7 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
-	require.NoError(t, err)
-	var source *siteapi.SiteProviderCatalogEntry
-	for i := range catalog {
-		if catalog[i].ProviderID == integrationstest.SupportDeskProviderID {
-			source = &catalog[i]
-			break
-		}
-	}
-	require.NotNil(t, source)
-	assert.Equal(t, "Example Support Desk", source.DisplayName)
-	assert.NotEmpty(t, source.SetupSections)
+	assertAccountFreeSupportDesk(t, owner)
 
 	// test writes: create the account-free Connection whose callbacks will record a live Event.
 	row, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
@@ -73,6 +62,7 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	selection := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"customer","action":"Ticket Closed"},"operator":"atLeast","times":1}]}`)
 	segmentCount := func() int32 {
 		t.Helper()
+		// test writes: check that only accepted deliveries change segment membership.
 		preview, err := owner.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
 			Condition: siteapi.NewOptSegmentConditionInput(selection),
 		}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: acme()})
@@ -163,7 +153,9 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	})
 	require.NoError(t, err)
 	var tickets []string
-	for _, entry := range readSiteExport(t, exported).Events {
+	exportEvents := readSiteExport(t, exported).Events
+	for i := range exportEvents {
+		entry := &exportEvents[i]
 		if entry.Action == action || entry.Action == "Ticket Reopened" {
 			tickets = append(tickets, entry.Action+" "+string(entry.Properties.Value["ticket"]))
 		}
@@ -174,8 +166,9 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 		WorkspaceID: acme(), AutomationID: automationID,
 	})
 	require.NoError(t, err)
-	var enrolledContacts []siteapi.EntityID
-	for _, enrollment := range enrolled.Items {
+	enrolledContacts := make([]siteapi.EntityID, 0, len(enrolled.Items))
+	for i := range enrolled.Items {
+		enrollment := &enrolled.Items[i]
 		enrolledContacts = append(enrolledContacts, enrollment.ContactID)
 	}
 	assert.Equal(t, []siteapi.EntityID{person}, enrolledContacts)
@@ -183,19 +176,42 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	require.NoError(t, err)
 	assert.Equal(t, beforeConsent, afterConsent)
 
+	assertLiveContactEnrollments(t, env, deliver, segmentCount, secret)
+}
+
+func assertOrderedBusinessOutcomes(t *testing.T, operations []siteapi.BusinessOperation) {
+	t.Helper()
+	assert.Equal(t, []siteapi.BusinessOperation{
+		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeIgnored, Reason: siteapi.NewOptString("unsupported change")},
+		{Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeRefused},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeRefused},
+		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted},
+		{Kind: siteapi.BusinessOperationKindOrder, Outcome: siteapi.BusinessOperationOutcomeRefused},
+	}, operations)
+}
+
+func assertLiveContactEnrollments(t *testing.T, env *testhelper.TestEnv, deliver func(*v1.VerifyCallbackRequest, int, string), segmentCount func() int32, secret string) {
+	t.Helper()
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	person := testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID)
+	automationID := testhelper.EID[siteapi.EntityID](fixtures.AutomationTicketClosedID)
 	// A live action can introduce a person without a preceding Identify.
 	deliver(integrationstest.SupportDeskClosure(secret, "ticket-closed-2", "desk-new-person", "8"), http.StatusNoContent, "")
 	// An ordered Identify also makes a claimed Contact available to its following action.
 	deliver(integrationstest.SupportDeskBatch(secret, "ticket-closed-3", "desk-identified-person", "9"), http.StatusNoContent, "")
 	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{})
 	require.EqualValues(t, 3, segmentCount())
-	enrolled, err = owner.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
+	enrolled, err := owner.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
 		WorkspaceID: acme(), AutomationID: automationID,
 	})
 	require.NoError(t, err)
 	var newSubjects []string
 	var knownEnrollments []siteapi.EntityID
-	for _, enrollment := range enrolled.Items {
+	for i := range enrolled.Items {
+		enrollment := &enrolled.Items[i]
 		if enrollment.ContactID == person {
 			knownEnrollments = append(knownEnrollments, enrollment.ContactID)
 			continue
@@ -213,15 +229,18 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	assert.Equal(t, []siteapi.EntityID{person}, knownEnrollments)
 }
 
-func assertOrderedBusinessOutcomes(t *testing.T, operations []siteapi.BusinessOperation) {
+func assertAccountFreeSupportDesk(t *testing.T, owner *siteapi.Client) {
 	t.Helper()
-	assert.Equal(t, []siteapi.BusinessOperation{
-		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
-		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted},
-		{Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeIgnored, Reason: siteapi.NewOptString("unsupported change")},
-		{Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeRefused},
-		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeRefused},
-		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted},
-		{Kind: siteapi.BusinessOperationKindOrder, Outcome: siteapi.BusinessOperationOutcomeRefused},
-	}, operations)
+	catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	var source *siteapi.SiteProviderCatalogEntry
+	for i := range catalog {
+		if catalog[i].ProviderID == integrationstest.SupportDeskProviderID {
+			source = &catalog[i]
+			break
+		}
+	}
+	require.NotNil(t, source)
+	assert.Equal(t, "Example Support Desk", source.DisplayName)
+	assert.NotEmpty(t, source.SetupSections)
 }

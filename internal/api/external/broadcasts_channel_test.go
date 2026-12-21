@@ -57,9 +57,9 @@ func TestExternalBroadcastsListFiltersByChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 	ctx := t.Context()
-	list := func(channel externalapi.OptBroadcastChannel) *externalapi.BroadcastList {
+	list := func(channel externalapi.OptBroadcastChannel) *externalapi.BroadcastPage {
 		t.Helper()
-		page, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{Channel: channel, Limit: externalapi.NewOptInt32(100)})
+		page, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{Channel: channel, PageSize: externalapi.NewOptInt32(100)})
 		require.NoError(t, err)
 		return page
 	}

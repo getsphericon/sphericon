@@ -38,6 +38,7 @@ public class SchemaRequestBuilder extends BaseRequestBuilder {
     /**
      * Read the JSON Schema of an email&apos;s document and of its style, with the rules they leave towords and a valid document. They are the schemas the server validates a document and a styleby, so a document and a style that follow them and the rules are not refused. Write them as`doc` and `style` on a Template, Broadcast or Automation email step.
      * @return a {@link EmailSchemaResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -48,12 +49,14 @@ public class SchemaRequestBuilder extends BaseRequestBuilder {
      * Read the JSON Schema of an email&apos;s document and of its style, with the rules they leave towords and a valid document. They are the schemas the server validates a document and a styleby, so a document and a style that follow them and the rules are not refused. Write them as`doc` and `style` on a Template, Broadcast or Automation email step.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link EmailSchemaResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public EmailSchemaResult get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, EmailSchemaResult::createFromDiscriminatorValue);
     }

@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Models\AuditEntryList;
+use Sphericon\Generated\Models\AuditEntryPage;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -22,7 +22,7 @@ class AuditEntriesRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/audit-entries{?action,actorId,actorKind,cursor,from,ip,limit,requestId,targetId,targetType,to}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/audit-entries{?action,actorId,actorKind,from,ip,page,pageSize,requestId,targetId,targetType,to}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -33,15 +33,16 @@ class AuditEntriesRequestBuilder extends BaseRequestBuilder
     /**
      * List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope)
      * @param AuditEntriesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<AuditEntryList|null>
+     * @return Promise<AuditEntryPage|null>
      * @throws Exception
     */
     public function get(?AuditEntriesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [AuditEntryList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [AuditEntryPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

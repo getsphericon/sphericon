@@ -207,7 +207,7 @@ func TestExternalEventsScopes(t *testing.T) {
 
 	// events:write cannot read actions.
 	wo := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
-	_, err = wo.EventActionsList(ctx, externalapi.EventActionsListParams{})
+	_, err = wo.EventActionsList(ctx)
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
@@ -218,7 +218,7 @@ func TestExternalEventActionsList(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeEventsRead)
 
-	res, err := c.EventActionsList(t.Context(), externalapi.EventActionsListParams{})
+	res, err := c.EventActionsList(t.Context())
 	require.NoError(t, err)
 
 	// Distinct actions for the token's workspace, sorted. Selected by membership so
@@ -243,7 +243,7 @@ func TestExternalEventsWorkspaceIsolation(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeEventsRead, apitokens.ScopeEventsWrite)
 
 	// Listing for workspace 1 must not surface workspace 2's action.
-	res, err := c.EventActionsList(ctx, externalapi.EventActionsListParams{})
+	res, err := c.EventActionsList(ctx)
 	require.NoError(t, err)
 	acmeActions := make([]string, len(res.Items))
 	for i, item := range res.Items {

@@ -48,6 +48,7 @@ class EventImportRequestBuilder extends BaseRequestBuilder
     public function get(?EventImportRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [EventImportSettings::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -63,6 +64,7 @@ class EventImportRequestBuilder extends BaseRequestBuilder
     public function patch(SetEventImportInput $body, ?EventImportRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [EventImportSettings::class, 'createFromDiscriminatorValue'], $errorMappings);

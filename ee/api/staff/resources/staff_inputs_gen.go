@@ -25,13 +25,6 @@ func (c *StaffInputsImpl) AbuseUnexempt(source staffee.StaffWorkspacesUnexemptPa
 	_ = source
 	return workspaceoversightSetAbuseExemptInput
 }
-func (c *StaffInputsImpl) AuditEntries(source staffee.StaffWorkspaceAuditListParams) workspaceoversight.AuditEntriesInput {
-	var workspaceoversightAuditEntriesInput workspaceoversight.AuditEntriesInput
-	workspaceoversightAuditEntriesInput.Action = staffStringIn(source.Action)
-	workspaceoversightAuditEntriesInput.Cursor = staffStringIn(source.Cursor)
-	workspaceoversightAuditEntriesInput.Limit = staffIntIn(source.Limit)
-	return workspaceoversightAuditEntriesInput
-}
 func (c *StaffInputsImpl) ClearHold(source staffee.StaffWorkspacesClearHoldParams) workspaceoversight.ClearStaffHoldInput {
 	var workspaceoversightClearStaffHoldInput workspaceoversight.ClearStaffHoldInput
 	// workspaceoversightClearStaffHoldInput.By: ignore

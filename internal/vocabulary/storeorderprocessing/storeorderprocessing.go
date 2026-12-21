@@ -118,6 +118,8 @@ func Outcome(operations []Operation) State {
 	outcome := Ignored
 	for _, operation := range operations {
 		switch operation.Outcome {
+		case OperationPending, OperationIgnored, OperationFailed, OperationDiscarded:
+			continue
 		case OperationConflict:
 			return Conflict
 		case OperationRefused:

@@ -14,7 +14,6 @@ import (
 	topics "github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -78,13 +77,6 @@ func (c *InputsImpl) AuditFilter(source external.AuditEntriesListParams) events.
 	eventsAuditFilter.IP = stringIn(source.IP)
 	eventsAuditFilter.RequestID = stringIn(source.RequestID)
 	return eventsAuditFilter
-}
-func (c *InputsImpl) AuditQuery(source external.AuditEntriesListParams) auditlog.Query {
-	var auditlogQuery auditlog.Query
-	auditlogQuery.Filter = c.AuditFilter(source)
-	auditlogQuery.Cursor = stringIn(source.Cursor)
-	auditlogQuery.Limit = limitIn(source.Limit)
-	return auditlogQuery
 }
 func (c *InputsImpl) AutomationCreate(source *external.CreateAutomationInput) (automations.CreateInput, error) {
 	var automationsCreateInput automations.CreateInput
@@ -259,9 +251,18 @@ func (c *InputsImpl) Confirmation(source *external.CreateConfirmationInput) conf
 	if source != nil {
 		confirmationsConfirmInput.Channel = c.ConsentChannel((*source).Channel)
 		confirmationsConfirmInput.Destination = (*source).Destination
-		confirmationsConfirmInput.Evidence = c.externalapiCreateConfirmationInputToConfirmationsEvidence((*source))
+		confirmationsConfirmInput.Evidence = c.ConfirmationEvidence((*source))
 	}
 	return confirmationsConfirmInput
+}
+func (c *InputsImpl) ConfirmationEvidence(source external.CreateConfirmationInput) confirmations.Evidence {
+	var confirmationsEvidence confirmations.Evidence
+	confirmationsEvidence.Wording = source.Wording
+	confirmationsEvidence.Source = source.Source
+	confirmationsEvidence.Brand = source.Brand
+	// confirmationsEvidence.storeSubscription: ignore
+	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
+	return confirmationsEvidence
 }
 func (c *InputsImpl) ConnectionCreate(source *external.CreateConnectionInput) connections.CreateInput {
 	var connectionsCreateInput connections.CreateInput
@@ -312,6 +313,7 @@ func (c *InputsImpl) ConsentEvidence(source external.ImportedConsentEvidence) co
 	confirmationsEvidence.Wording = source.Wording
 	confirmationsEvidence.Source = source.Source
 	confirmationsEvidence.Brand = source.Brand
+	// confirmationsEvidence.storeSubscription: ignore
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
 }
@@ -408,12 +410,6 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	contactsUpsertInput.VouchedKeys = theAPIVouches(source)
 	return contactsUpsertInput
 }
-func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.PageInput {
-	var contactsPageInput contacts.PageInput
-	contactsPageInput.Cursor = stringIn(source.Cursor)
-	contactsPageInput.Limit = limitIn(source.Limit)
-	return contactsPageInput
-}
 func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfieldtype.Type {
 	var customfieldtypeType customfieldtype.Type
 	switch source {
@@ -472,6 +468,15 @@ func (c *InputsImpl) CustomerImportSettings(source *external.SetCustomerImportIn
 		// connectionsCustomerImportSettings.Progress: ignore
 	}
 	return connectionsCustomerImportSettings
+}
+func (c *InputsImpl) CustomerPreview(source *external.CustomerImportPageInput) connections.CustomerPreviewInput {
+	var connectionsCustomerPreviewInput connections.CustomerPreviewInput
+	if source != nil {
+		connectionsCustomerPreviewInput.SyncMode = (*source).SyncMode
+		connectionsCustomerPreviewInput.Parameters = c.externalapiImportStreamParametersToMapStringString((*source).Parameters)
+		connectionsCustomerPreviewInput.PageToken = (*source).PageToken.Value
+	}
+	return connectionsCustomerPreviewInput
 }
 func (c *InputsImpl) DateRecurrence(source external.DateRecurrence) localcalendar.Recurrence {
 	var localcalendarRecurrence localcalendar.Recurrence
@@ -1411,14 +1416,6 @@ func (c *InputsImpl) externalapiConnectionSettingsToMapStringString(source exter
 		}
 	}
 	return mapStringString
-}
-func (c *InputsImpl) externalapiCreateConfirmationInputToConfirmationsEvidence(source external.CreateConfirmationInput) confirmations.Evidence {
-	var confirmationsEvidence confirmations.Evidence
-	confirmationsEvidence.Wording = source.Wording
-	confirmationsEvidence.Source = source.Source
-	confirmationsEvidence.Brand = source.Brand
-	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
-	return confirmationsEvidence
 }
 func (c *InputsImpl) externalapiFontFamilyToString(source external.FontFamily) string {
 	return string(source)

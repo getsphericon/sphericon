@@ -11,13 +11,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
-// CustomFieldsList returns one page of the Workspace's Custom fields, newest first (ADR 0222).
-func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.CustomFieldsListParams) (*externalapi.CustomFieldList, error) {
-	page, err := h.Contacts.CustomFieldsPage(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+// CustomFieldsList returns one page of the Workspace's Custom fields, ascending by id (ADR 0342).
+func (h *Handlers) CustomFieldsList(ctx context.Context, params externalapi.CustomFieldsListParams) (*externalapi.CustomFieldPage, error) {
+	page, err := h.Contacts.CustomFieldsList(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.CustomFieldList(page), nil
+	return mapper.CustomFieldPage(page), nil
 }
 
 // CustomFieldsGet reads a Custom field: its Revision is the ETag a later update names.

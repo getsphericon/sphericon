@@ -26,7 +26,7 @@ type Handler interface {
 	// is then recorded.
 	//
 	// GET /workspaces/{workspaceId}/audit-entries
-	StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (*StaffAuditEntryList, error)
+	StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (*StaffWorkspaceAuditListOK, error)
 	// StaffWorkspacesClearHold implements StaffWorkspaces_clearHold operation.
 	//
 	// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.

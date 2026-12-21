@@ -61,6 +61,7 @@ type TopicSubscription struct {
 }
 
 type TopicSubscriptionChange struct {
+	TopicID    string
 	Active     bool
 	Parameters map[string]string
 	Origin     origin.Origin
@@ -134,7 +135,8 @@ func topicSubscriptionView(definition *v1.SubscriptionTopic, state topicSubscrip
 	}
 }
 
-func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, topic string, change TopicSubscriptionChange) (TopicSubscription, error) {
+func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange) (TopicSubscription, error) {
+	topic := change.TopicID
 	row, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldManaged})
 	if err != nil {
 		return TopicSubscription{}, err
@@ -165,7 +167,7 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 	if err != nil {
 		return TopicSubscription{}, err
 	}
-	state, err := m.prepareTopicSubscription(ctx, s, id, topic, change)
+	state, err := m.prepareTopicSubscription(ctx, s, id, change)
 	if err != nil {
 		return TopicSubscription{}, err
 	}
@@ -185,7 +187,8 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 	return topicSubscriptionView(definition, state, canActivate, true), nil
 }
 
-func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, topic string, change TopicSubscriptionChange) (topicSubscription, error) {
+func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, change TopicSubscriptionChange) (topicSubscription, error) {
+	topic := change.TopicID
 	var state topicSubscription
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
@@ -200,7 +203,7 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 			if err := m.topicReceptionReady(ctx, row); err != nil {
 				return err
 			}
-			if _, err := m.RequireSubscriptionTopic(ctx, ts, id, topic, fieldname.TopicID); err != nil {
+			if err := m.requireSubscriptionTopic(ctx, ts, id, topic); err != nil {
 				return err
 			}
 		}
@@ -303,9 +306,10 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, row *ent.Conn
 }
 
 func (m *Module) reconcileTopic(ctx context.Context, s *ent.Scoped, row *ent.Connection, topic string, state topicSubscription) (CheckIssue, error) {
+	// Keep provider failures in the subscription state so the Member can retry.
 	account, err := m.GetAccountBinding(ctx, s, row.ID, state.DesiredActive)
 	if err != nil {
-		return IssueTemporarilyUnavailable, nil
+		return IssueTemporarilyUnavailable, ctx.Err()
 	}
 	reception, err := m.savedReception(row)
 	if err != nil {
@@ -318,7 +322,7 @@ func (m *Module) reconcileTopic(ctx context.Context, s *ent.Scoped, row *ent.Con
 		VerificationSettings: reception.Verification,
 	})
 	if err != nil {
-		return IssueTemporarilyUnavailable, nil
+		return IssueTemporarilyUnavailable, ctx.Err()
 	}
 	issue := checkIssue(result.GetIssue())
 	if issue == "" && result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
