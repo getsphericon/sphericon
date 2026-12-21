@@ -92883,15 +92883,15 @@ func (s *SiteTopicChoice) SetArchived(val bool) {
 	s.Archived = val
 }
 
-// Paginated response.
+// One page of a console Topic list.
 type SiteTopicChoicesListOK struct {
-	// List of items.
+	// Topic rows for this page.
 	Items []SiteTopicChoice `json:"items"`
 	// Page number (1-based).
 	Page int32 `json:"page"`
 	// Page size.
 	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
+	// Total number of matching Topics.
 	TotalItems int32 `json:"totalItems"`
 	// Total number of pages.
 	TotalPages int32 `json:"totalPages"`
@@ -93039,6 +93039,7 @@ func (s *SiteTopicResource) SetUpdatedAt(val Timestamp) {
 // SiteTopicsArchiveNoContent is response for SiteTopicsArchive operation.
 type SiteTopicsArchiveNoContent struct{}
 
+// One page of a console Topic list.
 type SiteTopicsListOK struct {
 	// Topic rows for this page.
 	Items []SiteTopicResource `json:"items"`
