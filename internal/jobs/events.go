@@ -58,9 +58,8 @@ func (WebhookEventArgs) Kind() string { return "event_webhook" }
 
 // WebhookEventWorker serializes an event into its public webhook body (events.WebhookDeliveryOf)
 // and hands it to the dispatcher, which queues one delivery job per enabled endpoint whose filter
-// matches, and none for an event whose Contact Erasure removed while this job ran. It is a
-// raw-client entry (ADR 0017): the envelope carries only a Workspace id, so the scope handed to the
-// dispatcher is built here.
+// matches. It is a raw-client entry (ADR 0017): the envelope carries only a Workspace id, so the
+// scope handed to the dispatcher is built here.
 type WebhookEventWorker struct {
 	river.WorkerDefaults[WebhookEventArgs]
 
@@ -69,10 +68,9 @@ type WebhookEventWorker struct {
 	registry   *events.Registry
 }
 
-// NewWebhookEventWorker is the webhooks consumer's worker over the raw client and dispatcher, which
-// reads the events through the bus's registry.
-func NewWebhookEventWorker(client *ent.Client, bus *events.Bus, dispatcher events.WebhookDispatcher) *WebhookEventWorker {
-	return &WebhookEventWorker{ent: client, dispatcher: dispatcher, registry: bus.Registry()}
+// NewWebhookEventWorker is the webhooks consumer's worker over the raw client and dispatcher.
+func NewWebhookEventWorker(client *ent.Client, dispatcher events.WebhookDispatcher, registry *events.Registry) *WebhookEventWorker {
+	return &WebhookEventWorker{ent: client, dispatcher: dispatcher, registry: registry}
 }
 
 func (w *WebhookEventWorker) Work(ctx context.Context, job *river.Job[WebhookEventArgs]) error {

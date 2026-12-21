@@ -30,20 +30,15 @@ type QueuePurger interface {
 	// PurgeEventJobs deletes the Workspace's event consumer jobs (QueueEvents) whose envelope names
 	// the Contact by id or by one of its destinations, an address (matched case-insensitively), a
 	// phone number or a Telegram user id, as the event's email, phone or Destination, in any state but running: queued, retrying and discarded ones alike. A running
-	// (or locked) job is left to finish. One that loads the Contact finds it gone, and one that only
-	// writes into the Workspace (the suppression, the Audit log, the Erasures stream) runs to its
-	// end. A consumer that sends the envelope's data outward without loading the Contact (the
-	// webhooks consumer, the Notify Notices) queues that sending through
-	// eventsending.UseCase, which writes down why this is enough. Financial jobs
-	// contain no personal envelope and survive in every state.
+	// (or locked) job is left to finish: a consumer that loads the Contact finds it gone, and one
+	// that only writes into the Workspace (the suppression, the Audit log, the Erasures stream)
+	// runs to its end. Financial jobs contain no personal envelope and survive in every state.
 	//
-	// What that guarantees, and what it does not. It guarantees that a consumer already running when
-	// the Erasure starts queues no send after the Erasure commits. It leaves two gaps: (a) a consumer
-	// that committed its sends first leaves them queued until the Erasure's purge, a river worker may
-	// fetch one in that window, a running send is not purged, and a send that fails is retried with the
-	// Contact's data (DeliverWebhookWorker never re-checks the Contact); (b) an event that names its
-	// Contact only by a destination (a suppression added or lifted, an SMS stop) has no Contact row to
-	// lock, so a running job of it is not held back.
+	// Work already running when the Erasure runs finishes, as ADR 0021 accepts: a consumer that
+	// sends the envelope's data outward (the webhooks consumer, the Notify Notices) may queue its
+	// sends after the Erasure commits, and a delivery already running is retried for
+	// webhook.HookRetryHorizon. Each goes to the Workspace itself, the controller, and river drops
+	// its args when it cleans up the finished job.
 	PurgeEventJobs(ctx context.Context, workspaceID, contactID int64, destinations []string) error
 	// PurgeJobs deletes the river jobs of kind of the Workspace whose args integer field key is
 	// one of ids.

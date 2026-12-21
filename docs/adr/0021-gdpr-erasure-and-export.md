@@ -49,11 +49,12 @@ adds the per-person path that ADR 0019's "evidentiary Events are never deleted" 
   `OutboundMessage` / `BroadcastRecipient` lose their destination and `contact_id`; for a destination
   with no Contact (a transactional send), erasure by email anonymizes `OutboundMessage` rows by
   destination. Visitors, tags, field values and
-  `AutomationRun`s are deleted. Domain-event outbox rows and river job args for the Contact are
-  cleared; application logs carry no email/phone; backups are not rewritten (they age out; the
+  `AutomationRun`s are deleted. Domain-event outbox rows and queued river jobs for the Contact are
+  deleted (work already running finishes, see the amendment below); application logs carry no email/phone; backups are not rewritten (they age out; the
   rotation window is documented and a restore re-applies erasures).
-- **Synchronous, one transaction**, which also cancels in-flight work: active runs and unsent
-  broadcast recipients of the Contact are removed, and send workers re-check the Contact exists.
+- **Synchronous, one transaction**: active runs and unsent broadcast recipients of the Contact are
+  removed, and send workers re-check the Contact exists. Work already running is not cancelled
+  (see the amendment below).
   A message already handed to the provider is not recalled.
 - **Proof without PII:** an immutable system Event `contact.erased` (Workspace, time, requester,
   identifier kind; stored with no email and no contact id) is the accountability record. Its
@@ -116,3 +117,25 @@ hex SHA-256 of the E.164 number that the Erasure record already keeps as its pho
 - **Twilio's copy is not in sphericon's control.** sphericon does not delete messages in Twilio:
   Twilio's message log keeps the number and the text under the Workspace's own account, and the
   Workspace erases them there.
+
+## Amendment: work already running finishes (#3406)
+
+An Erasure deletes the queued work that names the Contact or one of its Destinations: event
+consumer jobs, webhook deliveries, Notify Notices and the other sends. Work that is already running
+when the Erasure runs is left to finish, with what it does next:
+
+- A consumer of an event of the Contact, or of an event that names only one of its Destinations (a
+  Suppression added or lifted, an SMS STOP), may queue its webhook deliveries and Notices after the
+  Erasure commits.
+- A webhook delivery already running is retried with its body until it succeeds or its retry
+  horizon (72 hours) ends.
+- The args of these jobs keep the Contact's data until river cleans up the finished job, as a backup
+  keeps it until the backup ages out.
+
+Every such send goes to the Workspace itself, its own endpoint or its Members, and the Workspace is
+the controller: nothing reaches a third party. GDPR asks for erasure without undue delay and within
+a month, and no part of it asks for in-flight work to stop. A lock that held a running consumer back
+covered only events that name the Contact by id, never those that name only a Destination, which
+have no Contact row to lock, so it cost code without closing the window and was removed. Cancelling
+running jobs at the Erasure and re-checking the Contact at each delivery attempt were rejected
+too: each would add a mechanism to shorten a window this rule already accepts.

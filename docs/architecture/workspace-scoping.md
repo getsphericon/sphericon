@@ -112,11 +112,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Membership it reads there; the webhooks
    consumer (`jobs.WebhookEventWorker`), which builds the scope it hands to `Dispatch` from the
    event envelope: an event job is the raw-client entry, an envelope carries only a Workspace
-   id, and `Dispatch` queues the deliveries through `eventsending.UseCase.QueueWebhooks`; the Notices
-   consumer (`jobs.NoticeEventWorker`), which scopes the raw client to a Workspace's event for
-   `eventsending.UseCase.QueueNotices` and hands an account's, which names no Workspace, to
-   `QueueAccountNotices` with no scope (the Workspace paths queue in a bus transaction that reads the Contact they are about
-   with `FOR SHARE`, so an Erasure that left the job running leaves no send of its data); and the orders consumer (`jobs.OrderEventWorker`, ADR 0064), which scopes the raw client to the financial job's Workspace and hands the scope to
+   id; and the orders consumer (`jobs.OrderEventWorker`, ADR 0064), which scopes the raw client to the financial job's Workspace and hands the scope to
    `orderrecording.UseCase.RecordFromEvent`: the use case opens the transaction through `Bus.WithinScopedEnqueueTx`, takes the order-facts lock with `Bus.LockIn`, reads the source Event with `FOR SHARE` for its Contact and builds the Orders through
    `orders.Module.Record`, so the bus knows no consumer), and
    `secondfactors.Module.RemindDeadlines` (the deadline reminder job: it lists the Memberships of every
