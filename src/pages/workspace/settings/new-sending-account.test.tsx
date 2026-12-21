@@ -19,6 +19,7 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
+import { problem } from '../../../test/problem.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -78,22 +79,7 @@ async function render(providerId: string) {
 test('walks the two steps of an account of any Provider, goes back to the access when it is refused and lands on the account', async () => {
   const bodies: unknown[] = []
   const refusals = [
-    HttpResponse.json(
-      {
-        code: 'invalid_request',
-        status: 400,
-        title: 'Bad Request',
-        detail: 'check the apiKey',
-        errors: [
-          {
-            pointer: '/authorization/apiKey',
-            code: 'invalid_value',
-            detail: 'The key is not accepted',
-          },
-        ],
-      },
-      { status: 400 },
-    ),
+    problem(400, { fields: { 'authorization.apiKey': 'The key is not accepted' } }),
     HttpResponse.json(created, { status: 201 }),
   ]
   worker.use(
@@ -153,22 +139,9 @@ test('walks the two steps of an account of any Provider, goes back to the access
 test('shows a refusal of the sender at its field in the second step', async () => {
   worker.use(
     handleSiteConnectionsCreate(() =>
-      HttpResponse.json(
-        {
-          code: 'invalid_request',
-          status: 400,
-          title: 'Bad Request',
-          detail: 'check the sender',
-          errors: [
-            {
-              pointer: '/sender/config/values/from',
-              code: 'invalid_value',
-              detail: 'The address is not one of the account',
-            },
-          ],
-        },
-        { status: 400 },
-      ),
+      problem(400, {
+        fields: { 'sender.config.values.from': 'The address is not one of the account' },
+      }),
     ),
   )
   const { screen } = await render('fixture-sender')

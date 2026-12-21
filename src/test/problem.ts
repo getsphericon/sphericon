@@ -70,8 +70,7 @@ export function problem(status: number, content: string | Record<string, unknown
   if (typeof content === 'string') {
     return HttpResponse.json({ fields: {}, form: content }, { status })
   }
-  const { detail, title, errors, code, fields, ...rest } = content
-  const form = detail ?? title
+  const { detail, title, errors, code, fields, form: summary, ...rest } = content
   const parsedCode = zSiteErrorCode.safeParse(code)
   const messages =
     typeof errors === 'object' && errors !== null
@@ -82,10 +81,16 @@ export function problem(status: number, content: string | Record<string, unknown
         )
       : {}
 
+  const fieldMessages = fields ?? messages
+  const byField = typeof fieldMessages === 'object' ? Object.values(fieldMessages) : []
+  // The Site response has no generic title or a summary that repeats a field message.
+  const detailOrTitle = detail ?? (byField.length === 0 ? title : undefined)
+  const form = summary ?? (byField.includes(detailOrTitle) ? undefined : detailOrTitle)
+
   return HttpResponse.json(
     {
       ...rest,
-      fields: fields ?? messages,
+      fields: fieldMessages,
       ...(form === undefined ? {} : { form }),
       ...(parsedCode.success ? { code: parsedCode.data } : {}),
     },

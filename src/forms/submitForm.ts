@@ -10,6 +10,9 @@ import type { AnyFormApi } from '@tanstack/react-form'
 // nothing to run) runs first and takes them off; whether they are still refused is the server's to
 // say again.
 export async function submitForm(form: AnyFormApi, meta?: unknown) {
+  if (form.state.isSubmitting) {
+    return
+  }
   form.validateSync('submit')
   await form.handleSubmit(meta)
 }

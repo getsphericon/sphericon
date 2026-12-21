@@ -2,7 +2,7 @@ import { Button, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { placeRefusals } from '../../forms/refusals.ts'
+import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
@@ -57,14 +57,8 @@ export function GenericSenderForm({
     validators: {
       onDynamic: zSiteCreateIntegrationInput,
       // The server's refusals come back at the field they name (`config.values.<property>`).
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
-        try {
-          await save(value)
-          return undefined
-        } catch (error) {
-          return { form: 'refused', fields: placeRefusals(formApi, error).fields }
-        }
-      },
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
     },
   })
   const mutation = useResourceMutation({

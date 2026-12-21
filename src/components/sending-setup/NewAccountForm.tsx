@@ -113,12 +113,12 @@ export function NewAccountForm({
           await create(value)
           return undefined
         } catch (error) {
-          const { fields } = placeRefusals(formApi, error)
+          const refusal = placeRefusals(formApi, error)
           // A refusal of the access shows where the access is.
-          if (Object.keys(fields).some((name) => ofAccess(name))) {
+          if (Object.keys(refusal.fields).some((name) => ofAccess(name))) {
             setStep(0)
           }
-          return { form: 'refused', fields }
+          return { form: refusal.form ?? 'refused', fields: refusal.fields }
         }
       },
     },

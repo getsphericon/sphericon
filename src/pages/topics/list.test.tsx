@@ -14,6 +14,7 @@ import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { TopicsListPage } from './list.tsx'
@@ -102,6 +103,70 @@ test('a name that is taken is refused under the name field', async () => {
   await expect
     .element(dialog.getByText('a topic named "Promotions" already exists: choose another name'))
     .toBeInTheDocument()
+})
+
+test('a refusal shows the general and unmatched messages alongside the field error', async () => {
+  const taken = 'Choose another topic name.'
+  worker.use(
+    handleSiteTopicsList({ body: page([PROMOTIONS]) }),
+    handleSiteTopicsCreate(() =>
+      problem(409, {
+        form: 'The topic could not be saved.',
+        fields: { name: taken, revision: 'The topic was changed by another user.' },
+      }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  const dialog = screen.getByRole('dialog')
+  const name = dialog.getByLabelText(/^Name/)
+  await name.fill('Promotions')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(name).toHaveValue('Promotions')
+  await expect.element(name).toHaveAccessibleDescription(/Choose another topic name/)
+  await expect.element(screen.getByText(taken, { exact: true })).toBeVisible()
+  await expect
+    .element(
+      screen.getByText(/The topic could not be saved\.\s+The topic was changed by another user/),
+    )
+    .toBeVisible()
+
+  await name.fill('Offers')
+  await expect.element(name).not.toHaveAttribute('aria-invalid')
+})
+
+test('a pending topic save ignores a second submit', async () => {
+  const gate = requestGate()
+  const bodies: unknown[] = []
+  worker.use(
+    handleSiteTopicsList({ body: page([]) }),
+    handleSiteTopicsCreate(async ({ request }) => {
+      bodies.push(await request.json())
+      await gate.hold()
+      return HttpResponse.json(PROMOTIONS, { status: 201 })
+    }),
+  )
+  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+
+  await screen.getByRole('button', { name: 'Add topic' }).first().click()
+  const dialog = screen.getByRole('dialog')
+  const name = dialog.getByLabelText(/^Name/)
+  const save = dialog.getByRole('button', { name: 'Save' })
+  await name.fill('Promotions')
+  await save.click()
+  await gate.received
+  try {
+    await expect.element(save).toBeDisabled()
+    // A form can receive a submit even when its controls are disabled.
+    name.element().closest('form')?.requestSubmit()
+  } finally {
+    gate.release()
+  }
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(bodies).toEqual([{ name: 'Promotions' }])
 })
 
 test('renames a topic', async () => {

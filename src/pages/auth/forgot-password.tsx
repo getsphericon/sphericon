@@ -44,6 +44,8 @@ export function ForgotPasswordPage() {
     },
   })
 
+  const refusal = mutation.isError ? placeRefusals(form, mutation.error) : undefined
+
   return (
     <AuthLayout maw={420}>
       <PageHeader title={t(($) => $.forgotPassword.title)} />
@@ -53,14 +55,17 @@ export function ForgotPasswordPage() {
 
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
-          {mutation.isError && placeRefusals(form, mutation.error).unplaced && (
+          {refusal?.unplaced && (
             <ApiErrorAlert
               title={t(($) => $.forgotPassword.errorTitle)}
               error={mutation.error}
-              message={apiErrorMessage(
-                mutation.error,
-                t(($) => $.notifications.errorMessage),
-              )}
+              message={
+                refusal.unplacedMessage ??
+                apiErrorMessage(
+                  mutation.error,
+                  t(($) => $.notifications.errorMessage),
+                )
+              }
             />
           )}
           <form.AppField name="email">

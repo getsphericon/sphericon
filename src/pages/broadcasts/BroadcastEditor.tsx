@@ -256,7 +256,7 @@ export function BroadcastEditor({
       // The dialog lists every refusal; each about a field is placed on it too, as a refused Save's is.
       const refusedFields = reviewed.refusals.filter((r) => r.field !== undefined)
       if (refusedFields.length > 0) {
-        throw refusedAtFields(refusedFields)
+        throw Object.assign(new Error('Broadcast review refused'), refusedAtFields(refusedFields))
       }
       return
     }

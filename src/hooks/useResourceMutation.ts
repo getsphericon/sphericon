@@ -4,6 +4,7 @@ import type { UseMutationOptions } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { placeRefusals } from '../forms/refusals.ts'
+import { isSecondFactorRequiredError } from '../utils/apiErrors.ts'
 import { useApiErrorMessage } from './useApiErrorMessage.ts'
 import { useNotify } from './useNotify.ts'
 
@@ -69,20 +70,23 @@ export function useResourceMutation<TData, TError, TVars, TCtx>({
       await onDone?.(data, variables)
     },
     onError: async (error, variables) => {
-      if (
-        (await handleError?.(error, variables)) ||
-        (form && placeRefusals(form, error).unplaced === undefined)
-      ) {
+      if ((await handleError?.(error, variables)) || isSecondFactorRequiredError(error)) {
+        return
+      }
+      const refusal = form ? placeRefusals(form, error) : undefined
+      if (refusal && refusal.unplaced === undefined) {
         return
       }
       // The API's detail says why, a refused Permission included (it names the Permission).
       notify({
         outcome: 'error',
         title: errorTitle,
-        message: apiErrorMessage(
-          error,
-          t(($) => $.notifications.errorMessage),
-        ),
+        message:
+          refusal?.unplacedMessage ??
+          apiErrorMessage(
+            error,
+            t(($) => $.notifications.errorMessage),
+          ),
       })
     },
   })

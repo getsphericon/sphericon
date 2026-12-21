@@ -93,14 +93,16 @@ export function LoginPage() {
     },
   })
 
-  const showError = (error: unknown) =>
+  const showError = (error: unknown, message?: string) =>
     notify({
       outcome: 'error',
       title: t(($) => $.login.errorTitle),
-      message: apiErrorMessage(
-        error,
-        t(($) => $.login.errorMessage),
-      ),
+      message:
+        message ??
+        apiErrorMessage(
+          error,
+          t(($) => $.login.errorMessage),
+        ),
     })
 
   // A session is real however it started, so a late success of a superseded attempt still signs
@@ -149,8 +151,9 @@ export function LoginPage() {
         })
         return
       }
-      if (placeRefusals(form, error).unplaced) {
-        showError(error)
+      const refusal = placeRefusals(form, error)
+      if (refusal.unplaced) {
+        showError(error, refusal.unplacedMessage)
       }
     },
   })

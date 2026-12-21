@@ -38,14 +38,16 @@ export function SecondFactorPage() {
   })
   const signedIn = async () =>
     redirect ? router.history.replace(redirect) : navigate({ to: indexRoute.to, replace: true })
-  const showError = (error: unknown) =>
+  const showError = (error: unknown, message?: string) =>
     notify({
       outcome: 'error',
       title: t(($) => $.login.errorTitle),
-      message: apiErrorMessage(
-        error,
-        t(($) => $.login.errorMessage),
-      ),
+      message:
+        message ??
+        apiErrorMessage(
+          error,
+          t(($) => $.login.errorMessage),
+        ),
     })
   // The code step is one attempt: Start over abandons it (reset), and what its code earns comes
   // back only to the step it was typed on, through the callbacks of that mutate call, which TanStack
@@ -65,8 +67,9 @@ export function SecondFactorPage() {
       {
         onError: (error) => {
           codeForm.setFieldValue('code', '', { dontValidate: true })
-          if (placeRefusals(codeForm, error).unplaced) {
-            showError(error)
+          const refusal = placeRefusals(codeForm, error)
+          if (refusal.unplaced) {
+            showError(error, refusal.unplacedMessage)
           }
         },
       },

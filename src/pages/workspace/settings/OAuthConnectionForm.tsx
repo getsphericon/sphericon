@@ -14,7 +14,7 @@ import {
   zSiteStartConnectionOAuthInput,
 } from '../../../generated/site/zod.gen.ts'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
-import { getProblemFieldErrors } from '../../../utils/apiErrors.ts'
+import { getSiteError } from '../../../utils/apiErrors.ts'
 
 export function OAuthConnectionForm({
   onCancel,
@@ -50,13 +50,14 @@ export function OAuthConnectionForm({
           await submit(value.name, value.account[accountName] ?? '')
           return undefined
         } catch (error) {
+          const site = getSiteError(error)
           const fields = Object.fromEntries(
-            Object.entries(getProblemFieldErrors(error) ?? {}).map(([field, messages]) => [
+            Object.entries(site?.fields ?? {}).map(([field, message]) => [
               field === 'account' ? `account.${accountName}` : field,
-              messages,
+              message,
             ]),
           )
-          return { form: 'refused', fields: placeFieldErrors(formApi, fields).fields }
+          return { form: site?.form ?? 'refused', fields: placeFieldErrors(formApi, fields).fields }
         }
       },
     },

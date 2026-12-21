@@ -42,17 +42,19 @@ export function ResetPasswordPage() {
       void navigate({ to: loginRoute.to })
     },
     onError: (error) => {
-      if (!placeRefusals(form, error).unplaced) {
+      const refusal = placeRefusals(form, error)
+      if (!refusal.unplaced) {
         return
       }
-      form.reset()
       notify({
         outcome: 'error',
         title: t(($) => $.resetPassword.errorTitle),
-        message: getApiErrorMessage(
-          error,
-          t(($) => $.resetPassword.errorMessage),
-        ),
+        message:
+          refusal.unplacedMessage ??
+          getApiErrorMessage(
+            error,
+            t(($) => $.resetPassword.errorMessage),
+          ),
       })
     },
   })

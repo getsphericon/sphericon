@@ -129,7 +129,7 @@ function Enrollment({
     try {
       await confirm.mutateAsync({ body: { ...proof, code, enrollmentId: enrollment.enrollmentId } })
     } catch (error) {
-      const { fields, unplaced } = placeRefusals(form, error)
+      const { fields, unplaced, unplacedMessage } = placeRefusals(form, error)
       if (fields.code) {
         form.setFieldValue('code', '', { dontValidate: true })
       }
@@ -137,10 +137,12 @@ function Enrollment({
         notify({
           outcome: 'error',
           title: t(($) => $.security.confirmErrorTitle),
-          message: apiErrorMessage(
-            error,
-            t(($) => $.notifications.errorMessage),
-          ),
+          message:
+            unplacedMessage ??
+            apiErrorMessage(
+              error,
+              t(($) => $.notifications.errorMessage),
+            ),
         })
       }
       throw error

@@ -22,7 +22,6 @@ const PLACE = 'Place'
 async function refuse(refusal: Record<string, string[]>) {
   // The generated client rejects with the problem body itself.
   return await Promise.reject({
-    code: 'invalid_request',
     status: 400,
     fields: siteFields(refusal),
   })
@@ -138,7 +137,7 @@ function Place({
 test('a problem that names no field comes back whole for the toast', async () => {
   const unplaced: unknown[] = []
   const screen = await renderWithProviders(
-    <Place problem={{ code: 'invalid_request', status: 400, errors: [] }} unplaced={unplaced} />,
+    <Place problem={{ status: 400, fields: {} }} unplaced={unplaced} />,
   )
 
   await screen.getByRole('button', { name: PLACE }).click()
@@ -150,10 +149,7 @@ test('the messages of paths no field renders come back as the server wrote them'
   const unplaced: unknown[] = []
   const refusal = { 'entries[1].name': ['Unknown'], firstName: ['Taken'] }
   const screen = await renderWithProviders(
-    <Place
-      problem={{ code: 'invalid_request', status: 400, fields: siteFields(refusal) }}
-      unplaced={unplaced}
-    />,
+    <Place problem={{ status: 400, fields: siteFields(refusal) }} unplaced={unplaced} />,
   )
   await screen.getByRole('button', { name: PLACE }).click()
 

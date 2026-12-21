@@ -25,6 +25,9 @@ export function useSubmitActions<TMeta extends { action: string }>() {
       await (action === undefined ? save() : writes.current?.(action))
     },
     submit: async (form: AnyFormApi, action: TMeta) => {
+      if (form.state.isSubmitting) {
+        return
+      }
       meta.current = action
       await submitForm(form, action).finally(() => {
         meta.current = undefined

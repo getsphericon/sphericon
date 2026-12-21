@@ -1,12 +1,12 @@
 import { isPlainObject, mapKeys } from 'es-toolkit'
 import { toPath } from 'es-toolkit/compat'
 
-import { getProblemFieldErrors } from '../../utils/apiErrors.ts'
+import { getSiteError } from '../../utils/apiErrors.ts'
 import { draftNameOf, draftRowNameOf, isStepType } from './definition.ts'
 import type { Flow, NodeKind } from './definition.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 
-// A refused Save places each error the server lists by field (the problem's `errors`) on the node
+// A refused Save places each error the server lists by field (the Site error's `fields`) on the node
 // it is about, by the field's location in the body the Save sent: `trigger…`, `exitEvents…` and
 // `goalEvent…` are the Trigger's, and a location in `steps` the deepest Step on its way
 // (`steps.steps[1]`, `steps.steps[0].paths[1].steps[2]`, `steps.steps[1].until.localTime`), found
@@ -65,19 +65,19 @@ export interface NodeRefusal {
 // null when the refusal lists none, or one no node holds (the name's), which the page then shows as
 // it shows any refusal.
 export function refusedNodes(error: unknown, sent: unknown): Map<string, NodeRefusal> | null {
-  const errors = Object.entries(getProblemFieldErrors(error) ?? {})
+  const errors = Object.entries(getSiteError(error)?.fields ?? {})
   const placed = new Map<string, NodeRefusal>()
-  for (const [location, messages] of errors) {
+  for (const [location, message] of errors) {
     const place = placeOf(sent, location)
-    if (place === null || messages.length === 0) {
+    if (place === null) {
       return null
     }
     const refusal = placed.get(place.node) ?? { error, message: null, fields: {} }
     const name = draftNameOf(place.kind, place.within)
     if (name === '') {
-      refusal.message ??= messages[0] ?? null
+      refusal.message ??= message
     } else {
-      refusal.fields[name] = [...(refusal.fields[name] ?? []), ...messages]
+      refusal.fields[name] = [...(refusal.fields[name] ?? []), message]
     }
     placed.set(place.node, refusal)
   }

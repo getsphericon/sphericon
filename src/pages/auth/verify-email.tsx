@@ -123,7 +123,8 @@ function PasswordForm({ token }: { token: string }) {
       })
     },
     onError: (error) => {
-      if (!placeRefusals(form, error).unplaced) {
+      const refusal = placeRefusals(form, error)
+      if (!refusal.unplaced) {
         return
       }
       if (isInvalidReferenceError(error) || isGoneError(error)) {
@@ -132,10 +133,12 @@ function PasswordForm({ token }: { token: string }) {
       notify({
         outcome: 'error',
         title: t(($) => $.verifyEmail.errorTitle),
-        message: getApiErrorMessage(
-          error,
-          t(($) => $.verifyEmail.errorMessage),
-        ),
+        message:
+          refusal.unplacedMessage ??
+          getApiErrorMessage(
+            error,
+            t(($) => $.verifyEmail.errorMessage),
+          ),
       })
     },
   })
