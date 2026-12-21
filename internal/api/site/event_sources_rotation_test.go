@@ -105,7 +105,7 @@ func TestRetiringAndRevokingEventSourceKeys(t *testing.T) {
 	third, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
 	require.NoError(t, err)
 
-	revokeKey(t, owner, "segment", first.Resource.InputId)
+	revokeKey(t, owner, first.Resource.InputId)
 	postRotationMessage(t, env, second.Key, http.StatusUnauthorized)
 	postRotationMessage(t, env, third.Key, http.StatusUnauthorized)
 }
@@ -118,7 +118,7 @@ func TestChangingTrustDuringKeyRotation(t *testing.T) {
 
 	second, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
 	require.NoError(t, err)
-	raised, err := declareServerOnly(t, owner, "segment", first.Resource.InputId, true)
+	raised, err := declareServerOnly(t, owner, first.Resource.InputId, true)
 	require.NoError(t, err)
 	assert.False(t, raised.Resource.PreviousKey.Set)
 	postRotationMessage(t, env, first.Key, http.StatusUnauthorized)
@@ -127,7 +127,7 @@ func TestChangingTrustDuringKeyRotation(t *testing.T) {
 
 	rotated, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
 	require.NoError(t, err)
-	lowered, err := declareServerOnly(t, owner, "segment", first.Resource.InputId, false)
+	lowered, err := declareServerOnly(t, owner, first.Resource.InputId, false)
 	require.NoError(t, err)
 	assert.False(t, lowered.Key.Set)
 	require.True(t, lowered.Resource.PreviousKey.Set)

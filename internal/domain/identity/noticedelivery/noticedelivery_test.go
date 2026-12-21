@@ -80,7 +80,7 @@ func TestTheTakenAddressNoticeCarriesNoToken(t *testing.T) {
 	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to, "only the delivered claim is mailed")
 	assert.NotContains(t, msgs[0].Text, "token")
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/login")
+	assert.Contains(t, msgs[0].Text, env.AppURL+"/sign-in")
 	assert.Contains(t, msgs[0].Text, env.AppURL+"/forgot-password")
 }
 

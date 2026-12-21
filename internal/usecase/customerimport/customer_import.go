@@ -83,8 +83,12 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, cursor s
 	return preview, nil
 }
 
-func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, id int64, settings connections.CustomerImportSettings) error {
-	return u.connections.SaveCustomerImportSettings(ctx, s, id, settings)
+// Save stores the Connection's customer import settings and returns them as stored.
+func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, id int64, settings connections.CustomerImportSettings) (connections.CustomerImportSettings, error) {
+	if err := u.connections.SaveCustomerImportSettings(ctx, s, id, settings); err != nil {
+		return connections.CustomerImportSettings{}, err
+	}
+	return u.connections.CustomerImportSettings(ctx, s, id)
 }
 
 func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, id int64, cursor string) (Page, error) {

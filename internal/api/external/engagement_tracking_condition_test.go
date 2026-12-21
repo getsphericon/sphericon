@@ -26,9 +26,9 @@ import (
 func TestASegmentOnTheEmailTrackingConsentListsWhoRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite, apitokens.ScopeContactsWrite)
-	_, err := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, trackingOf(fixtures.ContactAliceEmail, time.Time{}))
+	_, err := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, trackingOf(fixtures.ContactAliceEmail, time.Time{}))
 	require.NoError(t, err)
-	_, err = testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateGranted, trackingOf(fixtures.ContactBobEmail, time.Time{}))
+	_, err = recordTracking(t.Context(), c, externalapi.EngagementTrackingStateGranted, trackingOf(fixtures.ContactBobEmail, time.Time{}))
 	require.NoError(t, err)
 
 	refused := segmentMembers(t, env, c, "Refused", `{"kind":"engagementTracking","channel":"email","test":{"kind":"text","operator":"eq","value":"denied"}}`)
@@ -81,7 +81,7 @@ func TestARuleOnARefusalOfTrackingFiresWhenOneIsRecorded(t *testing.T) {
 	_, err = publisher.RulesPublish(t.Context(), externalapi.RulesPublishParams{RuleId: rule.Response.ID, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, testhelper.Key(rule.Response.ID)))})
 	require.NoError(t, err)
 
-	_, err = testhelper.RecordTracking(t.Context(), recorder, externalapi.EngagementTrackingStateDenied, trackingOf(fixtures.ContactAliceEmail, time.Time{}))
+	_, err = recordTracking(t.Context(), recorder, externalapi.EngagementTrackingStateDenied, trackingOf(fixtures.ContactAliceEmail, time.Time{}))
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
 

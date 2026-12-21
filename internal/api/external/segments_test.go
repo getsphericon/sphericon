@@ -318,7 +318,7 @@ func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T
 	require.NoError(t, err)
 	before, beforeNegated := preview(false), preview(true)
 
-	_, err = testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
+	_, err = recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
 		Channel: externalapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail,
 	})
 	require.NoError(t, err)

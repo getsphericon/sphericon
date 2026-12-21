@@ -10,8 +10,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
-	"github.com/samber/lo"
 	"github.com/ogen-go/ogen/ogenerrors"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"

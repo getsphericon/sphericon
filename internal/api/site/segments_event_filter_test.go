@@ -253,6 +253,7 @@ func TestSiteSegmentLeavesOutAFilteredClickOfAnUntrackedAddress(t *testing.T) {
 	negated := `{"kind":"group","combinator":"and","not":true,"entries":[` + leaf + `]}`
 	refuse := func(contactID int64, address string) {
 		t.Helper()
+		// test writes: the refusal recorded through /site is the change the Segment and its preview react to (ADR 0123)
 		_, err := testhelper.RecordSiteTracking(ctx, c, siteapi.EngagementTrackingStateDenied, trackingOfEmail(address), testhelper.EID[siteapi.EntityId](fixtures.DunderID), testhelper.EID[siteapi.EntityId](contactID))
 		require.NoError(t, err)
 	}

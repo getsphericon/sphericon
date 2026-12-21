@@ -30,7 +30,7 @@ func TestARefusalOfTrackingOfAPhoneIsTheContactsSMSConsent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
 
-	recordedAnswer, err := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(externalapi.EngagementTrackingChannelSMS, "+1 415 555 0810"))
+	recordedAnswer, err := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(externalapi.EngagementTrackingChannelSMS, "+1 415 555 0810"))
 
 	require.NoError(t, err)
 	recorded := recordedAnswer.Response
@@ -52,7 +52,7 @@ func TestARefusalOfTrackingOfATelegramUserIsTheContactsChatConsent(t *testing.T)
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
 
-	_, err := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination))
+	_, err := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination))
 
 	require.NoError(t, err)
 	chat := trackingOn(t, c, fixtures.ContactLiamID, externalapi.EngagementTrackingChannelTelegram)
@@ -73,12 +73,12 @@ func TestAGrantOverARefusalOfAPhoneOrAChatIsAConflict(t *testing.T) {
 		externalapi.EngagementTrackingChannelTelegram: fixtures.BindingLiamDestination,
 	}
 	for channel, destination := range destinations {
-		_, err := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(channel, destination))
+		_, err := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, channelTracking(channel, destination))
 		require.NoError(t, err)
 	}
 
-	_, onSMS := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateGranted, channelTracking(externalapi.EngagementTrackingChannelSMS, fixtures.ContactTexterPhone))
-	_, onTelegram := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateGranted, channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination))
+	_, onSMS := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateGranted, channelTracking(externalapi.EngagementTrackingChannelSMS, fixtures.ContactTexterPhone))
+	_, onTelegram := recordTracking(t.Context(), c, externalapi.EngagementTrackingStateGranted, channelTracking(externalapi.EngagementTrackingChannelTelegram, fixtures.BindingLiamDestination))
 
 	testhelper.ExternalRefusal(t, onSMS, http.StatusConflict)
 	testhelper.ExternalRefusal(t, onTelegram, http.StatusConflict)
@@ -120,7 +120,7 @@ func phoneRecordedThenRecreated(t *testing.T, c *externalapi.Client, number stri
 	first, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Phone: externalapi.NewOptNilString(number)}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
-	_, err = testhelper.RecordTracking(t.Context(), c, state, channelTracking(externalapi.EngagementTrackingChannelSMS, number))
+	_, err = recordTracking(t.Context(), c, state, channelTracking(externalapi.EngagementTrackingChannelSMS, number))
 	require.NoError(t, err)
 	// test writes: recording a decision, deleting the Contact and creating it again through /api is the operation under test: the caller asserts the refusal an erasure keeps and the grant it drops
 	require.NoError(t, c.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactId: first.Response.ID}))

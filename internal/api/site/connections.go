@@ -5,10 +5,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
@@ -165,7 +163,7 @@ func (h *Handlers) SiteConnectionsGetOrderSubscription(ctx context.Context, para
 }
 
 func (h *Handlers) SiteConnectionsPutOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsPutOrderSubscriptionParams) (*siteapi.OrderSubscription, error) {
-	row, err := h.setOrderSubscription(ctx, params.ConnectionId, true)
+	row, err := h.Connections.SubscribeOrders(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), h.AppURL)
 	if err != nil {
 		return nil, err
 	}
@@ -173,10 +171,6 @@ func (h *Handlers) SiteConnectionsPutOrderSubscription(ctx context.Context, para
 }
 
 func (h *Handlers) SiteConnectionsDeleteOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsDeleteOrderSubscriptionParams) error {
-	_, err := h.setOrderSubscription(ctx, params.ConnectionId, false)
+	_, err := h.Connections.UnsubscribeOrders(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), h.AppURL)
 	return err
-}
-
-func (h *Handlers) setOrderSubscription(ctx context.Context, connectionID siteapi.EntityId, active bool) (*ent.Connection, error) {
-	return h.Connections.SetOrderSubscription(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), connections.OrderSubscriptionInput{Active: active, Origin: h.AppURL})
 }

@@ -56,6 +56,57 @@ export const staffActivationConfirmationCreateMutation = (options?: Partial<Opti
   return mutationOptions;
 };
 
+export type QueryKey<TOptions extends Options> = [
+  Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
+    _id: string;
+    _infinite?: boolean;
+    tags?: ReadonlyArray<string>;
+  }
+];
+
+const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions, infinite?: boolean, tags?: ReadonlyArray<string>): [
+  QueryKey<TOptions>[0]
+] => {
+  const params: QueryKey<TOptions>[0] = { _id: id, baseUrl: options?.baseUrl || (options?.client ?? client).getConfig().baseUrl } as QueryKey<TOptions>[0];
+  if (infinite) {
+    params._infinite = infinite;
+  }
+  if (tags) {
+    params.tags = tags;
+  }
+  if (options?.body) {
+    params.body = options.body;
+  }
+  if (options?.headers) {
+    params.headers = options.headers;
+  }
+  if (options?.path) {
+    params.path = options.path;
+  }
+  if (options?.query) {
+    params.query = options.query;
+  }
+  return [params];
+};
+
+export const staffActivationLookupCreateQueryKey = (options: Options<StaffActivationLookupCreateData>) => createQueryKey('staffActivationLookupCreate', options, false, ['StaffMember Auth']);
+
+/**
+ * Identify the fixed recipient of a valid invitation link.
+ */
+export const staffActivationLookupCreateOptions = (options: Options<StaffActivationLookupCreateData>) => queryOptions<StaffActivationLookupCreateResponse, StaffActivationLookupCreateError, StaffActivationLookupCreateResponse, ReturnType<typeof staffActivationLookupCreateQueryKey>>({
+  queryFn: async ({ queryKey, signal }) => {
+    const { data } = await staffActivationLookupCreate({
+      ...options,
+      ...queryKey[0],
+      signal,
+      throwOnError: true
+    });
+    return data;
+  },
+  queryKey: staffActivationLookupCreateQueryKey(options)
+});
+
 export const staffActivationLookupCreateMutationKey = (options?: Partial<Options<StaffActivationLookupCreateData>>) => createMutationKey('staffActivationLookupCreate', options, ['StaffMember Auth']);
 
 /**
@@ -94,39 +145,6 @@ export const staffActivationCreateMutation = (options?: Partial<Options<StaffAct
     mutationKey: staffActivationCreateMutationKey(options)
   };
   return mutationOptions;
-};
-
-export type QueryKey<TOptions extends Options> = [
-  Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
-    _id: string;
-    _infinite?: boolean;
-    tags?: ReadonlyArray<string>;
-  }
-];
-
-const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions, infinite?: boolean, tags?: ReadonlyArray<string>): [
-  QueryKey<TOptions>[0]
-] => {
-  const params: QueryKey<TOptions>[0] = { _id: id, baseUrl: options?.baseUrl || (options?.client ?? client).getConfig().baseUrl } as QueryKey<TOptions>[0];
-  if (infinite) {
-    params._infinite = infinite;
-  }
-  if (tags) {
-    params.tags = tags;
-  }
-  if (options?.body) {
-    params.body = options.body;
-  }
-  if (options?.headers) {
-    params.headers = options.headers;
-  }
-  if (options?.path) {
-    params.path = options.path;
-  }
-  if (options?.query) {
-    params.query = options.query;
-  }
-  return [params];
 };
 
 export const staffInstanceGetStateQueryKey = (options?: Options<StaffInstanceGetStateData>) => createQueryKey('staffInstanceGetState', options, false, ['StaffMember Instance']);

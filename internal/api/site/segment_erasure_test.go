@@ -235,9 +235,7 @@ func TestSegmentErasureStoppedBeforeFirstBatchKeepsEveryCandidate(t *testing.T) 
 	foreign.WorkspaceId = idStr(fixtures.AcmeID)
 	_, err = foreignActor.SiteSegmentErasureJobsStop(ctx, foreign)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	read, err := admin.SiteSegmentErasureJobsGet(ctx, siteapi.SiteSegmentErasureJobsGetParams{
-		WorkspaceId: params.WorkspaceId, ErasureId: params.ErasureId,
-	})
+	read, err := admin.SiteSegmentErasureJobsGet(ctx, siteapi.SiteSegmentErasureJobsGetParams(params))
 	require.NoError(t, err)
 	assert.Equal(t, job.ID, read.ID)
 

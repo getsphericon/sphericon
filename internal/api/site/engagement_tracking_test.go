@@ -40,6 +40,7 @@ func readTracking(ctx context.Context, c *siteapi.Client, params siteapi.SiteCon
 // recordTracking is a member's observation of one Destination of a Contact of the Acme Workspace,
 // recorded through the grant or the refusal its state names.
 func recordTracking(ctx context.Context, c *siteapi.Client, state siteapi.EngagementTrackingState, in *siteapi.SiteRecordEngagementTrackingInput, contactID int64) (*siteapi.EngagementTrackingObservationResult, error) {
+	// test writes: the observation is the operation the callers of this file check
 	return testhelper.RecordSiteTracking(ctx, c, state, in, testhelper.EID[siteapi.EntityId](fixtures.AcmeID), testhelper.EID[siteapi.EntityId](contactID))
 }
 
