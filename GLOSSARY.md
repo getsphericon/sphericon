@@ -404,6 +404,14 @@ Broadcast at Schedule; a Broadcast series or an On-site form at Publish) and a
 draft follows the latest. A Segment is not a Versioned definition: it has no draft and no Publish.
 _Avoid_: Revision (that guards edits), copy, snapshot
 
+**Analytics store**:
+An optional second database of an Instance that holds a copy of its Events and Orders, on which the
+Contacts that pass each Event or Order test of a Condition are found and Segments are counted. It
+answers as of a point in the Events it has received; the whole Condition, and whether a Contact may be
+sent to, are always decided in the Instance's own database. It holds no Segment membership. An
+Enterprise feature.
+_Avoid_: Warehouse, OLAP store, membership store, audience store
+
 **Rule**:
 A workspace-scoped, stateless reaction: when any of its **Trigger events** is recorded for a
 Contact and the Rule's Condition holds for that Contact and Event, its Actions run at once, in

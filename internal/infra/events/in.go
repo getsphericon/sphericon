@@ -10,17 +10,12 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 
 // ErrNotInBusTx is returned by PublishIn, EnqueueIn and RecordAuditIn for a client that is not bound to a
 // transaction the bus opened: one on the pool, in ent's own Tx, or in another bus's transaction.
 // The bus never opens a transaction for it.
 var ErrNotInBusTx = errors.New("events: the client is not bound to a transaction of this bus")
-
-// ErrNotPurging is returned by PurgeJobsIn for a scope bound to a transaction of the bus that is
-// not an Erasure's (WithinScopedPurgeTx): no other transaction purges the queues.
-var ErrNotPurging = errors.New("events: the scope is not bound to a purging transaction")
 
 // InTx is a client that may run in a transaction: the *ent.Client a Within… method hands out, and
 // the *ent.Scoped, *ent.WorkspaceLocked and *ent.DestinationLocked bound to it.
@@ -69,38 +64,6 @@ func (b *Bus) EnqueueIn(ctx context.Context, in InTx, args river.JobArgs, opts *
 		return err
 	}
 	return pub.Enqueue(ctx, args, opts)
-}
-
-// PurgeJobsIn deletes the river jobs of kind of the scope's Workspace whose args integer field key
-// is one of ids (QueuePurger.PurgeJobs), in the Erasure's transaction s is bound to, so the purge
-// commits or rolls back with it. It is how an owner's unchecked cancellation, which took the bus in
-// its constructor, purges its pending work in the transaction of the scope it is given (ADR 0167).
-// A scope bound to no transaction of the bus is ErrNotInBusTx, one bound to a transaction that
-// WithinScopedPurgeTx did not open ErrNotPurging: only the Erasure purges (ADR 0021).
-func (b *Bus) PurgeJobsIn(ctx context.Context, s *ent.Scoped, key jobkind.Key, ids []int64) error {
-	pub, err := b.publisherOf(s)
-	if err != nil {
-		return err
-	}
-	if !pub.purging {
-		return ErrNotPurging
-	}
-	return pub.PurgeJobs(ctx, s.WorkspaceID(), key, ids)
-}
-
-// PurgingIn is the purging publisher of the Erasure transaction in is bound to (WithinScopedPurgeTx
-// and WithinPurgeTx): what an Erasure that runs inside a transaction it did not open purges with. A
-// client bound to a transaction that is not an Erasure's is ErrNotPurging: only the Erasure purges
-// (ADR 0021).
-func (b *Bus) PurgingIn(in InTx) (PurgingPublisher, error) {
-	pub, err := b.publisherOf(in)
-	if err != nil {
-		return nil, err
-	}
-	if !pub.purging {
-		return nil, ErrNotPurging
-	}
-	return pub, nil
 }
 
 // UnscopedIn is the access across Workspaces in the bus transaction tx is bound to, for an operation

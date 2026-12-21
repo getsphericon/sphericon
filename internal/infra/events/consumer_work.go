@@ -39,7 +39,11 @@ type WebhookDelivery struct {
 	Channel  channels.Channel
 	Explicit bool
 	ID       string
-	Body     func(ctx context.Context) ([]byte, error)
+	// ContactID is the Contact the event names by id (its projection's), 0 for one that names none:
+	// an Audit entry, an event that names only a Destination, contact.erased itself, whose Contact
+	// is never stored. The consumer delivers nothing about a Contact it finds gone (ADR 0021).
+	ContactID int64
+	Body      func(ctx context.Context) ([]byte, error)
 }
 
 // WebhookDeliveryOf is the webhook delivery of the event of env. Endpoints select it by its
@@ -76,7 +80,7 @@ func webhookDeliveryOf(env Envelope, ev DomainEvent) WebhookDelivery {
 	id := env.SourceID()
 	body := func(context.Context) ([]byte, error) { return webhookBody(env, ev, p, name, id) }
 	_, explicit := ev.(OptInWebhook)
-	return WebhookDelivery{Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id, Body: body}
+	return WebhookDelivery{Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id, ContactID: p.ContactID, Body: body}
 }
 
 // OptInWebhook is an optional DomainEvent capability of an event without an Event row that an

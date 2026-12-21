@@ -5,6 +5,9 @@ build: [3540]
 
 # GDPR erasure and subject-access export: delete is erasure, Events are the one append-only exception
 
+> **Amended by [[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]:** Erasure reaches the
+> Analytics store asynchronously, and its file is rewritten so the data leaves the disk within the month.
+
 > **Amended by [[0283-the-contacts-of-a-segment-are-erased-by-hand]]:**
 > the Contacts of a Segment are erased by hand in the console, each by the Erasure below.
 

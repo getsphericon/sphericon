@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -59,8 +58,8 @@ func TestAnImportsEventsAreHistoryUnlessTreatedAsNewSignUps(t *testing.T) {
 				return e.WorkspaceID == fixtures.AcmeID && lo.FromPtr(e.ContactID) == fixtures.ContactAliceID
 			})
 			envelopes := env.QueuedEnvelopes(t, systemevent.ContactCreated, systemevent.ContactTagged)
-			automationJobs := queuedArgs[jobs.EvaluateTriggerArgs](t, env, jobkind.EvaluateTrigger.Kind)
-			ruleJobs := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind)
+			automationJobs := queuedArgs[jobs.EvaluateTriggerArgs](t, env, jobs.EvaluateTriggerArgs{}.Kind())
+			ruleJobs := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind())
 			webhookJobs := env.EventJobs(t, jobs.WebhookEventArgs{}.Kind())
 
 			storedActions := lo.Map(stored, func(e *ent.Event, _ int) string { return e.Action })

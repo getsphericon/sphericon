@@ -256,6 +256,7 @@ components:
   api-site: { in: internal/api/site }
   api-external: { in: internal/api/external }
   api-collect: { in: internal/api/collect }
+  api-forms: { in: internal/api/forms }
   api-staff: { in: internal/api/staff }
   # The OAuth 2.1 server for MCP connectors (ADR 0016): its protocol endpoints, a driver beside the
   # surfaces, with no TypeSpec contract of its own (the protocol's RFCs are its contract).
@@ -280,6 +281,7 @@ components:
         api-site,
         api-external,
         api-collect,
+        api-forms,
         api-staff,
         api-oauth,
         api-tracking,
@@ -295,7 +297,18 @@ components:
   api-problem:
     in: internal/api/problem
     allow_importers:
-      [api-site, api-external, api-collect, api-staff, api-hooks, api-sources, mcp, ee-api, wiring]
+      [
+        api-site,
+        api-external,
+        api-collect,
+        api-forms,
+        api-staff,
+        api-hooks,
+        api-sources,
+        mcp,
+        ee-api,
+        wiring,
+      ]
     because: HTTP surfaces classify refusals here and render them through their own contracts
   # What /site and /api are both built from (surface.Shared, which each surface's Deps embeds):
   # shared surface code like the security handlers, so it sits among the drivers.
@@ -444,6 +457,7 @@ components:
         api-site,
         api-external,
         api-collect,
+        api-forms,
         api-staff,
         api-oauth,
         api-tracking,
@@ -474,6 +488,7 @@ components:
         api-site,
         api-external,
         api-collect,
+        api-forms,
         api-staff,
         api-oauth,
         api-tracking,
@@ -776,6 +791,7 @@ layers:
       api-site,
       api-external,
       api-collect,
+      api-forms,
       api-staff,
       api-oauth,
       api-tracking,
@@ -878,7 +894,7 @@ rules:
   ent-schema:
     may_depend_on: [lib-calendar, lib-email-editor]
     because: the schema uses the calendar weekdays and the stored email style
-  'api-{site,external,collect}':
+  'api-{site,external,collect,forms}':
     because: a surface depends on shared authentication, refusal classification and core modules
   api-staff:
     because: the Staff surface depends on the Problem mapping and the core (its session check is the Staff member module's), never on another surface

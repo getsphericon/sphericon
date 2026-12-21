@@ -19,6 +19,8 @@ Enterprise code compiles into the **same single binary** as the free core. The
 features stay locked until a valid **license key** is present at runtime — so we
 distribute one artifact to everyone and unlock Enterprise functionality per
 subscription (the Cal.com / GitLab model). There is no separate "enterprise build".
+The one exception is the Analytics store (ADR 0347), a process of its own built as an image of
+its own, since its database engine needs cgo.
 
 Implemented so far: the **Audit log** (`ee/domain/insights/auditentries`, ADR 0022), unlocked by the `audit`
 feature of the license key (`ee/licensekey`, set through `SPHERICON_LICENSE_KEY`), and the

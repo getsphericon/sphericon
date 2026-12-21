@@ -29,7 +29,7 @@ type SendRecipientArgs struct {
 	Resumed bool `json:"resumed,omitempty"`
 }
 
-func (SendRecipientArgs) Kind() string { return jobkind.SendRecipient.Kind }
+func (SendRecipientArgs) Kind() string { return "send_broadcast_recipient" }
 
 // InsertOpts puts a recipient's send in the broadcasts queue with broadcasts.RecipientAttempts.
 // It is unique by args: a plan job retried after inserting some chunks plans the same recipients

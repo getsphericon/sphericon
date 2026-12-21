@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -43,7 +42,7 @@ func publishAndEnqueueIn(ctx context.Context, bus *events.Bus, in events.InTx, e
 func queuedBroadcastsFor(t *testing.T, env *testhelper.TestEnv, recipient int64) []float64 {
 	t.Helper()
 	var broadcastIDs []float64
-	for _, args := range env.JobsOf(t, jobkind.SendRecipient.Kind) {
+	for _, args := range env.JobsOf(t, jobs.SendRecipientArgs{}.Kind()) {
 		if args["recipient_id"] == float64(recipient) {
 			id, ok := args["broadcast_id"].(float64)
 			require.True(t, ok)

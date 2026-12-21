@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -117,7 +116,7 @@ func TestDeactivationPublishesExitsWithoutQueueingReactions(t *testing.T) {
 	}, reasons)
 	triggers := triggersOn(t, env, systemevent.AutomationExited)
 	assert.Empty(t, triggers)
-	evaluations := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobkind.RuleEvaluate.Kind)
+	evaluations := queuedArgs[jobs.EvaluateRulesArgs](t, env, jobs.EvaluateRulesArgs{}.Kind())
 	assert.False(t, lo.ContainsBy(evaluations, func(args jobs.EvaluateRulesArgs) bool {
 		return args.Action == systemevent.AutomationExited
 	}))

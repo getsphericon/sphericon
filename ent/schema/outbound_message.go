@@ -221,8 +221,8 @@ func (OutboundMessage) Fields() []ent.Field {
 		// gives a message its tracking back.
 		field.Time("tracking_withdrawn_at").Optional().Nillable().Annotations(Latch()),
 		// Surface provenance, foreign keys declared in Edges.
-		// The Broadcast, a copy of the recipient's Broadcast: an Erasure deletes the Contact's unsent
-		// recipients (ON DELETE SET NULL below), and the message keeps its Broadcast, whose figures
+		// The Broadcast, a copy of the recipient's Broadcast: the send job of a recipient whose
+		// Contact was erased deletes the recipient (ON DELETE SET NULL below), and the message keeps its Broadcast, whose figures
 		// read its messages by it. Written once at the send.
 		field.Int64("broadcast_id").Optional().Nillable().Immutable(),
 		field.Int64("broadcast_recipient_id").Optional().Nillable(),

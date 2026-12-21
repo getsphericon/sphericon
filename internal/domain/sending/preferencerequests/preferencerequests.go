@@ -171,7 +171,7 @@ type SendArgs struct {
 }
 
 // Kind identifies the job in River.
-func (SendArgs) Kind() string { return jobkind.SendPreference.Kind }
+func (SendArgs) Kind() string { return "send_preference" }
 
 // InsertOpts gives the job its retry budget.
 func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttempts: 10} }

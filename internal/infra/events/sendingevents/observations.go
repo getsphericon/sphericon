@@ -124,12 +124,6 @@ func (e *TelegramResumeObserved) Workspace() int64           { return e.Workspac
 func (e *TelegramResumeObserved) EventID() string            { return e.DedupID }
 func (e *TelegramResumeObserved) ObservationTime() time.Time { return e.ObservedAt }
 
-func (*SmsStopObserved) NamesContact()           {}
-func (*SmsStartObserved) NamesContact()          {}
-func (*SmsDestinationUnreachable) NamesContact() {}
-func (*TelegramStopObserved) NamesContact()      {}
-func (*TelegramResumeObserved) NamesContact()    {}
-
 // SmsBroadcastContentChanged asks the Broadcast owner to reconsider the threshold after a
 // durable content verdict or when a previously in-flight recipient returns to pending.
 type SmsBroadcastContentChanged struct {

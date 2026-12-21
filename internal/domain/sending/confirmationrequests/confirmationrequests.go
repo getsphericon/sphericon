@@ -305,8 +305,8 @@ type SendArgs struct {
 	Form                    *linktarget.ConfirmationForm `json:"form,omitempty"`
 }
 
-// Kind is the job's kind, which Erasure purges by its Contact.
-func (SendArgs) Kind() string { return jobkind.SendConfirmation.Kind }
+// Kind identifies the job in River.
+func (SendArgs) Kind() string { return "send_confirmation" }
 
 // Attempts is how many times a confirmation email is tried before it is given up.
 const Attempts = 10

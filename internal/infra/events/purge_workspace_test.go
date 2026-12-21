@@ -14,10 +14,25 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
+
+// webhookJob is the webhooks consumer's job for a hard bounce of email, as Publish inserts it.
+func webhookJob(t *testing.T, workspaceID, contactID int64, email, id string) jobs.WebhookEventArgs {
+	t.Helper()
+	bounce := &sendingevents.MessageDelivery{
+		Action: systemevent.EmailBounced, WorkspaceID: workspaceID, ContactID: contactID, Email: email,
+		BounceKind: systemevent.BounceKindHard, DedupID: id,
+	}
+	return jobs.WebhookEventArgs{
+		ID: id, Name: systemevent.EmailBounced, Version: 1, WorkspaceID: workspaceID,
+		Data: dataFor(t, bounce),
+	}
+}
 
 // workspacesOfJobs is the Workspace each queued job of kind names, oldest first; 0 for a job that
 // names none.
@@ -65,7 +80,8 @@ func TestPurgeWorkspaceJobsRemovesEveryJobOfTheWorkspace(t *testing.T) {
 func TestPurgeWorkspaceJobsRemovesTheDeliveriesTheWebhooksConsumerQueued(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	deliveryBody(t, env, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID})
+	require.NoError(t, env.Bus.Publish(ctx, &contactevents.ContactCreated{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID}))
+	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 	queued := workspacesOfJobs(t, env, jobs.DeliverWebhookArgs{}.Kind())
 	require.Equal(t, []int64{fixtures.InitechID}, queued, "the delivery names its Workspace")
 

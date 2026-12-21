@@ -28,7 +28,7 @@ type DeliverWebhookArgs struct {
 	Body json.RawMessage `json:"body"`
 }
 
-func (DeliverWebhookArgs) Kind() string { return jobkind.DeliverWebhook.Kind }
+func (DeliverWebhookArgs) Kind() string { return "deliver_webhook" }
 
 func (DeliverWebhookArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{
