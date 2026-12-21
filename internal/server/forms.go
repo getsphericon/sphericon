@@ -9,7 +9,6 @@ import (
 	"net/http"
 	"strings"
 
-
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/api/auth"

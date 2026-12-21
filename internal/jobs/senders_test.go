@@ -17,7 +17,9 @@ import (
 
 // acmeFrom is a default From on the fixtures' verified Sending domain, so sends without an explicit
 // From pass the verified-domain gate.
-func acmeFrom() (emailaddress.Address, string) { return "hello@codebasics.dev", "CodeBasics" }
+func acmeFrom() (address emailaddress.Address, name string) {
+	return "hello@codebasics.dev", "CodeBasics"
+}
 
 // acceptingSender accepts every message and keeps none.
 func acceptingSender() *DefaultFromSenderMock {
