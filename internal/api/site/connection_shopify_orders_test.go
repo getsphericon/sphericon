@@ -478,7 +478,8 @@ func assertSettledStoreOrdersEndAfterThirtyDays(t *testing.T, env *testhelper.Te
 	}
 	// The outcome each delivery shows says whether it settled; the row records when.
 	settledByOutcome := map[int64]bool{}
-	for _, item := range history.Items {
+	for i := range history.Items {
+		item := &history.Items[i]
 		settledByOutcome[testhelper.Key(item.ID)] = item.Outcome == siteapi.StoreOrderEventOutcomeApplied ||
 			item.Outcome == siteapi.StoreOrderEventOutcomeDiscarded ||
 			(item.Outcome == siteapi.StoreOrderEventOutcomeConflict && item.AcknowledgedAt.IsSet())
