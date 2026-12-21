@@ -61,7 +61,7 @@ func (m *Module) senderAccount(ctx context.Context, s *ent.Scoped, in GenericCon
 	if in.pending != nil {
 		return in.pending.SMSAccount(), nil
 	}
-	return m.accounts.Authorize(ctx, s, *in.ConnectionID, false)
+	return m.connections.Authorize(ctx, s, *in.ConnectionID, false)
 }
 
 // identifyRefusal words the Provider's failure to say which bot the account is: credentials it does

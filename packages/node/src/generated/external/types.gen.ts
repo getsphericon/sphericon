@@ -281,6 +281,14 @@ export type AttentionBroadcastObject = {
 };
 
 /**
+ * A Connection whose account's standing needs attention (ADR 0327).
+ */
+export type AttentionConnectionObject = {
+  type: 'connection';
+  id: EntityId;
+};
+
+/**
  * Counts for an SMS broadcast held for content refusals (ADR 0290).
  */
 export type AttentionContentRefusals = {
@@ -380,16 +388,16 @@ export type AttentionItem = {
 export const AttentionKind = {
   SENDING_DOMAIN_VERIFICATION_LOST: 'sendingDomainVerificationLost',
   SENDING_DOMAIN_ENVELOPE_BROKEN: 'sendingDomainEnvelopeBroken',
-  INTEGRATION_PROVIDER_STOPPED: 'integrationProviderStopped',
-  INTEGRATION_PROVIDER_REFUSED: 'integrationProviderRefused',
+  CONNECTION_PROVIDER_STOPPED: 'connectionProviderStopped',
+  CONNECTION_PROVIDER_REFUSED: 'connectionProviderRefused',
   BROADCAST_HELD: 'broadcastHeld',
   AUTOMATION_CANNOT_SEND: 'automationCannotSend',
   DELIVERABILITY_WARNING: 'deliverabilityWarning',
   SEND_CAP_SPENT: 'sendCapSpent',
   PROVIDER_LIMIT_SPENT: 'providerLimitSpent',
   SCHEDULED_BROADCAST_OVER_SEND_CAP: 'scheduledBroadcastOverSendCap',
-  INTEGRATION_PROVIDER_PROBATION: 'integrationProviderProbation',
-  INTEGRATION_PROVIDER_SANDBOX: 'integrationProviderSandbox',
+  CONNECTION_PROVIDER_PROBATION: 'connectionProviderProbation',
+  CONNECTION_PROVIDER_SANDBOX: 'connectionProviderSandbox',
   ENROLLMENTS_FAILED: 'enrollmentsFailed',
   BROADCAST_FAILED: 'broadcastFailed',
   WEBHOOK_DISABLED: 'webhookDisabled',
@@ -425,6 +433,8 @@ export type AttentionObject = ({
 } & AttentionSendingDomainEnvelopeObject) | ({
   type: 'integration';
 } & AttentionIntegrationObject) | ({
+  type: 'connection';
+} & AttentionConnectionObject) | ({
   type: 'automation';
 } & AttentionAutomationObject) | ({
   type: 'webhookEndpoint';
@@ -439,6 +449,7 @@ export const AttentionObjectType = {
   SENDING_DOMAIN: 'sendingDomain',
   SENDING_DOMAIN_ENVELOPE: 'sendingDomainEnvelope',
   INTEGRATION: 'integration',
+  CONNECTION: 'connection',
   BROADCAST: 'broadcast',
   AUTOMATION: 'automation',
   WEBHOOK_ENDPOINT: 'webhookEndpoint',
@@ -592,16 +603,16 @@ export type AttentionWebhookEndpointObject = {
 export const AttentionWebhookKind = {
   SENDING_DOMAIN_VERIFICATION_LOST: 'sendingDomainVerificationLost',
   SENDING_DOMAIN_ENVELOPE_BROKEN: 'sendingDomainEnvelopeBroken',
-  INTEGRATION_PROVIDER_STOPPED: 'integrationProviderStopped',
-  INTEGRATION_PROVIDER_REFUSED: 'integrationProviderRefused',
+  CONNECTION_PROVIDER_STOPPED: 'connectionProviderStopped',
+  CONNECTION_PROVIDER_REFUSED: 'connectionProviderRefused',
   BROADCAST_HELD: 'broadcastHeld',
   AUTOMATION_CANNOT_SEND: 'automationCannotSend',
   DELIVERABILITY_WARNING: 'deliverabilityWarning',
   SEND_CAP_SPENT: 'sendCapSpent',
   PROVIDER_LIMIT_SPENT: 'providerLimitSpent',
   SCHEDULED_BROADCAST_OVER_SEND_CAP: 'scheduledBroadcastOverSendCap',
-  INTEGRATION_PROVIDER_PROBATION: 'integrationProviderProbation',
-  INTEGRATION_PROVIDER_SANDBOX: 'integrationProviderSandbox',
+  CONNECTION_PROVIDER_PROBATION: 'connectionProviderProbation',
+  CONNECTION_PROVIDER_SANDBOX: 'connectionProviderSandbox',
   ENROLLMENTS_FAILED: 'enrollmentsFailed',
   BROADCAST_FAILED: 'broadcastFailed',
   WEBHOOK_DISABLED: 'webhookDisabled',
@@ -630,6 +641,7 @@ export const AttentionWebhookObjectType = {
   SENDING_DOMAIN: 'sendingDomain',
   SENDING_DOMAIN_ENVELOPE: 'sendingDomainEnvelope',
   INTEGRATION: 'integration',
+  CONNECTION: 'connection',
   BROADCAST: 'broadcast',
   AUTOMATION: 'automation',
   WEBHOOK_ENDPOINT: 'webhookEndpoint',
@@ -698,6 +710,8 @@ export const AuditAction = {
   CONNECTION_CONFIGURE: 'connection.configure',
   CONNECTION_SETUP_FAILED: 'connection.setup_failed',
   CONNECTION_ORDER_EVENT_RETRY: 'connection.order_event_retry',
+  CONNECTION_ORDER_EVENT_DISCARD: 'connection.order_event_discard',
+  CONNECTION_ORDER_EVENT_ACKNOWLEDGE: 'connection.order_event_acknowledge',
   CONNECTION_AUTHORIZATION_UPDATE: 'connection.authorization_update',
   MEMBERSHIP_UPDATE: 'membership.update',
   MEMBERSHIP_DEACTIVATE: 'membership.deactivate',
@@ -4536,9 +4550,21 @@ export type ConnectionResource = {
    */
   orderSubscriptionState: OrderSubscriptionState;
   /**
-   * When a verified order most recently conflicted with an accepted financial fact.
+   * Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set
    */
-  lastOrderConflictAt?: Timestamp;
+  maxPerSecond: number | null;
+  /**
+   * Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set
+   */
+  maxPerDay: number | null;
+  /**
+   * The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie
+   */
+  providerLimit: ProviderLimitStatus;
+  /**
+   * What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration.
+   */
+  standing: ConnectionStanding;
 };
 
 /**
@@ -4555,6 +4581,63 @@ export type ConnectionSender = {
 export type ConnectionSettings = {
   [key: string]: string;
 };
+
+/**
+ * What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it.
+ */
+export type ConnectionStanding = {
+  /**
+   * The most messages per second the provider reports the account allows; null when it reports none.
+   */
+  reportedMaxPerSecond: number | null;
+  /**
+   * The most messages per rolling 24 hours the provider reports the account allows; null when it reports none.
+   */
+  reportedMaxPerDay: number | null;
+  /**
+   * What the provider last said it is doing about the account's sending; null is nothing.
+   */
+  enforcement: ProviderEnforcement | null;
+  /**
+   * Whether the provider last said the account is in its sandbox.
+   */
+  sandbox: boolean;
+  /**
+   * When the quota was last read, successfully or not; null before the first read.
+   */
+  quotaCheckedAt: Timestamp | null;
+  /**
+   * When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.
+   */
+  quotaUnavailableSince: Timestamp | null;
+  /**
+   * When a send found the provider refusing the Connection's credentials; null while none has.
+   */
+  refusedAt: Timestamp | null;
+  /**
+   * Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.
+   */
+  hold: HoldReason | null;
+  /**
+   * What is worth flagging about the account; empty when nothing is.
+   */
+  warnings: Array<ConnectionStandingWarning>;
+};
+
+/**
+ * A reason to look at a Connection's account.
+ */
+export const ConnectionStandingWarning = {
+  PROVIDER_QUOTA_UNAVAILABLE: 'providerQuotaUnavailable',
+  PROVIDER_STOPPED: 'providerStopped',
+  PROVIDER_PROBATION: 'providerProbation',
+  PROVIDER_SANDBOX: 'providerSandbox'
+} as const;
+
+/**
+ * A reason to look at a Connection's account.
+ */
+export type ConnectionStandingWarning = typeof ConnectionStandingWarning[keyof typeof ConnectionStandingWarning];
 
 /**
  * An Automation the consent read names, archived or not
@@ -6314,14 +6397,6 @@ export type CreateIntegrationInput = {
    * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
    */
   isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-   */
-  maxPerDay?: MaxPerDay | null;
   config: CreateIntegrationConfigInput;
   /**
    * The Inbound adapter to read provider callbacks with, and its settings.
@@ -9698,14 +9773,6 @@ export type FirstSenderInput = {
    * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
    */
   isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-   */
-  maxPerDay?: MaxPerDay | null;
   config: FirstSenderConfigInput;
 };
 
@@ -9884,6 +9951,7 @@ export const HoldReason = {
   WORKSPACE_PENDING_DELETION: 'workspace_pending_deletion',
   STAFF_HOLD: 'staff_hold',
   NO_INTEGRATION: 'no_integration',
+  NO_CONNECTION: 'no_connection',
   UNVERIFIED_DOMAIN: 'unverified_domain',
   PROVIDER_STOPPED: 'provider_stopped',
   PROVIDER_REFUSED: 'provider_refused',
@@ -10286,17 +10354,9 @@ export type IntegrationResource = {
    */
   isDefault: boolean;
   /**
-   * Provider limit set on the Integration: most messages per second; null means none
+   * Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it.
    */
-  maxPerSecond: number | null;
-  /**
-   * Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-   */
-  maxPerDay: number | null;
-  /**
-   * The Provider limit as enforced and 24-hour usage
-   */
-  providerLimit: ProviderLimitStatus;
+  connectionHold: HoldReason | null;
   /**
    * Provider config (secrets redacted)
    */
@@ -12982,6 +13042,16 @@ export const ProviderCategory = {
 export type ProviderCategory = typeof ProviderCategory[keyof typeof ProviderCategory];
 
 /**
+ * What the provider is doing about an account's sending.
+ */
+export const ProviderEnforcement = { PROBATION: 'probation', SHUTDOWN: 'shutdown' } as const;
+
+/**
+ * What the provider is doing about an account's sending.
+ */
+export type ProviderEnforcement = typeof ProviderEnforcement[keyof typeof ProviderEnforcement];
+
+/**
  * Where an effective Provider limit comes from
  */
 export const ProviderLimitSource = { MANUAL: 'manual', PROVIDER: 'provider' } as const;
@@ -12992,7 +13062,7 @@ export const ProviderLimitSource = { MANUAL: 'manual', PROVIDER: 'provider' } as
 export type ProviderLimitSource = typeof ProviderLimitSource[keyof typeof ProviderLimitSource];
 
 /**
- * The Provider limit as enforced, with the last 24 hours of usage
+ * The Provider limit as enforced
  */
 export type ProviderLimitStatus = {
   /**
@@ -13004,7 +13074,7 @@ export type ProviderLimitStatus = {
    */
   perDay: ProviderLimitValue;
   /**
-   * Messages the provider accepted from this Integration in the last 24 hours
+   * Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts
    */
   sentLast24h: number;
   /**
@@ -13014,7 +13084,7 @@ export type ProviderLimitStatus = {
 };
 
 /**
- * One effective ceiling: the lowest of the manual and provider values, manual on a tie
+ * One effective ceiling: the lowest of the set and the reported value, the set one on a tie
  */
 export type ProviderLimitValue = {
   /**
@@ -13028,18 +13098,12 @@ export type ProviderLimitValue = {
 };
 
 /**
- * A reason to look at an Integration's Provider limit
+ * A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.
  */
-export const ProviderLimitWarning = {
-  UNLIMITED: 'unlimited',
-  PROVIDER_QUOTA_UNAVAILABLE: 'providerQuotaUnavailable',
-  PROVIDER_STOPPED: 'providerStopped',
-  PROVIDER_PROBATION: 'providerProbation',
-  PROVIDER_SANDBOX: 'providerSandbox'
-} as const;
+export const ProviderLimitWarning = { UNLIMITED: 'unlimited' } as const;
 
 /**
- * A reason to look at an Integration's Provider limit
+ * A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.
  */
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
 
@@ -14258,7 +14322,7 @@ export type SegmentTrigger = {
 };
 
 /**
- * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
+ * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).
  */
 export type SegmentTriggerInput = {
   kind: 'segment';
@@ -16021,6 +16085,14 @@ export type StoreOrderEvent = {
   kind: string;
   outcome: StoreOrderEventOutcome;
   receivedAt: Timestamp;
+  /**
+   * When a Member acknowledged this Conflict; only a conflicting delivery has it.
+   */
+  acknowledgedAt?: Timestamp;
+  /**
+   * The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+   */
+  acknowledgedBy?: EntityId;
 };
 
 export type StoreOrderEventHistory = {
@@ -16036,7 +16108,8 @@ export const StoreOrderEventOutcome = {
   APPLIED: 'applied',
   CONFLICT: 'conflict',
   INVALID: 'invalid',
-  FAILED: 'failed'
+  FAILED: 'failed',
+  DISCARDED: 'discarded'
 } as const;
 
 /**
@@ -17610,11 +17683,19 @@ export type UpdateBroadcastFields = {
 };
 
 /**
- * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+ * Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
  */
 export type UpdateConnectionInput = {
   name: Name;
   authorization?: ConnectionSettings;
+  /**
+   * Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep
+   */
+  maxPerDay?: MaxPerDay | null;
 };
 
 /**
@@ -17724,14 +17805,6 @@ export type UpdateIntegrationInput = {
   name?: Name;
   enabled?: boolean;
   isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
-   */
-  maxPerDay?: MaxPerDay | null;
   config?: IntegrationConfigInput;
   /**
    * The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it

@@ -199,7 +199,7 @@ func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, conten
 	}
 	target := linktarget.Confirmation{
 		ContactID: ev.ContactID, Destination: email.String(), WorkspaceID: s.WorkspaceID(),
-		Form: &linktarget.ConfirmationForm{ID: in.ID, VersionID: in.Version, Device: string(in.Device), Filling: ev.DedupID},
+		Form: &linktarget.ConfirmationForm{ID: in.ID, VersionID: in.Version, Device: string(in.Device), Filling: ev.DedupID, FilledAt: ev.OccurredAt.Unix()},
 	}
 	if lo.FromPtr(in.Permission) {
 		target.FormEngagementConsentAt = ev.OccurredAt.Unix()

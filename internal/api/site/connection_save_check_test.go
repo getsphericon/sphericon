@@ -116,7 +116,7 @@ func TestSiteConnectionReplacesAuthorizationOnlyWhenTheProviderAcceptsIt(t *test
 	account := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
 	update := siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: account}
 
-	updated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	updated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          fixtures.ConnectionAcmeVonageName,
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "", "apiSecret": "rotated-secret"}),
 	}, update)
@@ -124,7 +124,7 @@ func TestSiteConnectionReplacesAuthorizationOnlyWhenTheProviderAcceptsIt(t *test
 	assert.Equal(t, account, updated.ID)
 	require.Equal(t, []string{"rotated-secret"}, executor.checked)
 
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          "Refused name",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "wrong-secret"}),
 	}, update)
@@ -140,7 +140,7 @@ func TestSiteConnectionReplacesAuthorizationOnlyWhenTheProviderAcceptsIt(t *test
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 	assert.Equal(t, []string{"rotated-secret", "wrong-secret", "rotated-secret"}, executor.checked)
 
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          updated.Name,
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "another-account", "apiSecret": "another-secret"}),
 	}, update)
@@ -156,7 +156,7 @@ func TestSiteConnectionIsUpdatedWhenTheCheckOfNewCredentialsDoesNotAnswer(t *tes
 	account := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
 	executor.verdict = func() (*integrationv1.CheckConnectionResponse, error) { return nil, errors.New("provider down") }
 
-	updated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	updated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          "Renamed account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-secret"}),
 	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: account})
@@ -172,12 +172,12 @@ func TestSiteConnectionIsRenamedWhileEveryCheckIsRefused(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 
-	renamed, err := owner.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{Name: "Second name"},
+	renamed, err := owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{Name: "Second name"},
 		siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Name("Second name"), renamed.Name)
 
-	renamed, err = owner.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
+	renamed, err = owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
 		Name:          "Third name",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "", "apiSecret": ""}),
 	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: renamed.ID})

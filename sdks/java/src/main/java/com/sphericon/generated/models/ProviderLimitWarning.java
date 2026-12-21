@@ -4,15 +4,11 @@ import com.microsoft.kiota.serialization.ValuedEnum;
 import java.util.Objects;
 
 /**
- * A reason to look at an Integration&apos;s Provider limit
+ * A reason to look at a Connection&apos;s Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ProviderLimitWarning implements ValuedEnum {
-    Unlimited("unlimited"),
-    ProviderQuotaUnavailable("providerQuotaUnavailable"),
-    ProviderStopped("providerStopped"),
-    ProviderProbation("providerProbation"),
-    ProviderSandbox("providerSandbox");
+    Unlimited("unlimited");
     public final String value;
     ProviderLimitWarning(final String value) {
         this.value = value;
@@ -24,10 +20,6 @@ public enum ProviderLimitWarning implements ValuedEnum {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
             case "unlimited": return Unlimited;
-            case "providerQuotaUnavailable": return ProviderQuotaUnavailable;
-            case "providerStopped": return ProviderStopped;
-            case "providerProbation": return ProviderProbation;
-            case "providerSandbox": return ProviderSandbox;
             default: return null;
         }
     }

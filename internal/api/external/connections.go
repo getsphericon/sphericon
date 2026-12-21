@@ -3,6 +3,7 @@ package external
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -25,7 +26,11 @@ func (h *Handlers) ConnectionsList(ctx context.Context, params externalapi.Conne
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ConnectionList(page)), nil
+	usage, err := h.Limits.Usage(ctx, auth.TokenScoped(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.ConnectionList(page, usage)), nil
 }
 
 func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.CreateConnectionInput, _ externalapi.ConnectionsCreateParams) (*externalapi.ConnectionResourceHeaders, error) {
@@ -41,7 +46,10 @@ func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.Creat
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row)
+	resource, err := h.connectionResource(ctx, row)
+	if err != nil {
+		return nil, err
+	}
 	return new(mapper.ConnectionCreated(resource)), nil
 }
 
@@ -50,7 +58,10 @@ func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.Connec
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row)
+	resource, err := h.connectionResource(ctx, row)
+	if err != nil {
+		return nil, err
+	}
 	return &resource, nil
 }
 
@@ -59,7 +70,10 @@ func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.Updat
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row)
+	resource, err := h.connectionResource(ctx, row)
+	if err != nil {
+		return nil, err
+	}
 	return &resource, nil
 }
 
@@ -76,7 +90,10 @@ func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.Entit
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row)
+	resource, err := h.connectionResource(ctx, row)
+	if err != nil {
+		return nil, err
+	}
 	return &resource, nil
 }
 
@@ -197,4 +214,13 @@ func (h *Handlers) ConnectionsListStoreOrderEvents(ctx context.Context, params e
 
 func (h *Handlers) ConnectionsRetryStoreOrderEvent(ctx context.Context, params externalapi.ConnectionsRetryStoreOrderEventParams) error {
 	return h.OrderHooks.RetryEvent(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.OrderEventID))
+}
+
+// connectionResource shows a Connection with the sends through it over the last 24 hours, which sit beside its Provider limit (ADR 0327).
+func (h *Handlers) connectionResource(ctx context.Context, row *ent.Connection) (externalapi.ConnectionResource, error) {
+	usage, err := h.Limits.Usage(ctx, auth.TokenScoped(ctx))
+	if err != nil {
+		return externalapi.ConnectionResource{}, err
+	}
+	return mapper.ConnectionToResource(row, usage), nil
 }

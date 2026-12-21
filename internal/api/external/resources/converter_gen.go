@@ -207,6 +207,12 @@ func (c *ConverterImpl) AttentionBroadcastObjectToResource(source needsattention
 	externalapiAttentionBroadcastObject.Channel = c.BroadcastChannelToResource(source.Channel)
 	return externalapiAttentionBroadcastObject
 }
+func (c *ConverterImpl) AttentionConnectionObjectToResource(source needsattentionreport.Subject) external.AttentionConnectionObject {
+	var externalapiAttentionConnectionObject external.AttentionConnectionObject
+	externalapiAttentionConnectionObject.Type = attentionConnectionType(source.Type)
+	externalapiAttentionConnectionObject.ID = EntityID(source.ID)
+	return externalapiAttentionConnectionObject
+}
 func (c *ConverterImpl) AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) external.AttentionContentRefusals {
 	var externalapiAttentionContentRefusals external.AttentionContentRefusals
 	externalapiAttentionContentRefusals.Refused = count(source.Refused)
@@ -267,6 +273,14 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		externalapiAttentionKind = external.AttentionKindBroadcastHeld
+	case needsattentionreport.KindConnectionProviderProbation:
+		externalapiAttentionKind = external.AttentionKindConnectionProviderProbation
+	case needsattentionreport.KindConnectionProviderRefused:
+		externalapiAttentionKind = external.AttentionKindConnectionProviderRefused
+	case needsattentionreport.KindConnectionProviderSandbox:
+		externalapiAttentionKind = external.AttentionKindConnectionProviderSandbox
+	case needsattentionreport.KindConnectionProviderStopped:
+		externalapiAttentionKind = external.AttentionKindConnectionProviderStopped
 	case needsattentionreport.KindConsentStatementMissing:
 		externalapiAttentionKind = external.AttentionKindConsentStatementMissing
 	case needsattentionreport.KindDeliverabilityWarning:
@@ -277,14 +291,6 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindEventSourceQuiet
 	case needsattentionreport.KindIntegrationNoInboundAdapter:
 		externalapiAttentionKind = external.AttentionKindIntegrationNoInboundAdapter
-	case needsattentionreport.KindIntegrationProviderProbation:
-		externalapiAttentionKind = external.AttentionKindIntegrationProviderProbation
-	case needsattentionreport.KindIntegrationProviderRefused:
-		externalapiAttentionKind = external.AttentionKindIntegrationProviderRefused
-	case needsattentionreport.KindIntegrationProviderSandbox:
-		externalapiAttentionKind = external.AttentionKindIntegrationProviderSandbox
-	case needsattentionreport.KindIntegrationProviderStopped:
-		externalapiAttentionKind = external.AttentionKindIntegrationProviderStopped
 	case needsattentionreport.KindIntegrationSilentIngestHook:
 		externalapiAttentionKind = external.AttentionKindIntegrationSilentIngestHook
 	case needsattentionreport.KindMailboxProviderRejectsSendingDomain:
@@ -1627,9 +1633,9 @@ func (c *ConverterImpl) ConnectionHookStateToResource(source connections.HookSta
 	}
 	return externalapiConnectionHookState
 }
-func (c *ConverterImpl) ConnectionList(source pagination.NewestPage[*ent.Connection]) external.ConnectionList {
+func (c *ConverterImpl) ConnectionList(source pagination.NewestPage[*ent.Connection], context map[int64]int) external.ConnectionList {
 	var externalapiConnectionList external.ConnectionList
-	externalapiConnectionList.Items = c.ConnectionsToResources(source.Items)
+	externalapiConnectionList.Items = c.ConnectionsToResources(source.Items, context)
 	externalapiConnectionList.NextCursor = omitEmpty(source.Next)
 	return externalapiConnectionList
 }
@@ -1641,7 +1647,23 @@ func (c *ConverterImpl) ConnectionSenderToResource(source *ent.Integration) exte
 	}
 	return externalapiConnectionSender
 }
-func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) external.ConnectionResource {
+func (c *ConverterImpl) ConnectionStandingWarningToResource(source providerlimit.StandingWarning) external.ConnectionStandingWarning {
+	var externalapiConnectionStandingWarning external.ConnectionStandingWarning
+	switch source {
+	case providerlimit.WarningProviderProbation:
+		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderProbation
+	case providerlimit.WarningProviderQuotaUnavailable:
+		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderQuotaUnavailable
+	case providerlimit.WarningProviderSandbox:
+		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderSandbox
+	case providerlimit.WarningProviderStopped:
+		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderStopped
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConnectionStandingWarning
+}
+func (c *ConverterImpl) ConnectionToResource(source *ent.Connection, context map[int64]int) external.ConnectionResource {
 	var externalapiConnectionResource external.ConnectionResource
 	if source != nil {
 		externalapiConnectionResource.ID = EntityID((*source).ID)
@@ -1654,15 +1676,18 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) external.Co
 		externalapiConnectionResource.CanSetPause = (*source).CanSetPause
 		externalapiConnectionResource.CanDelete = (*source).CanDelete
 		externalapiConnectionResource.OrderSubscriptionState = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
-		externalapiConnectionResource.LastOrderConflictAt = optTimestamp((*source).LastOrderConflictAt)
+		externalapiConnectionResource.MaxPerSecond = nilInt32((*source).MaxPerSecond)
+		externalapiConnectionResource.MaxPerDay = nilInt32((*source).MaxPerDay)
+		externalapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source, context)
+		externalapiConnectionResource.Standing = connectionStanding(c, source)
 	}
 	return externalapiConnectionResource
 }
-func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection) []external.ConnectionResource {
+func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection, context map[int64]int) []external.ConnectionResource {
 	var externalapiConnectionResourceList []external.ConnectionResource
 	externalapiConnectionResourceList = make([]external.ConnectionResource, len(source))
 	for i := 0; i < len(source); i++ {
-		externalapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
+		externalapiConnectionResourceList[i] = c.ConnectionToResource(source[i], context)
 	}
 	return externalapiConnectionResourceList
 }
@@ -2600,6 +2625,8 @@ func (c *ConverterImpl) HoldReasonToResource(source holdreason.Reason) external.
 		externalapiHoldReason = external.HoldReasonContentRefused
 	case holdreason.HighBounces:
 		externalapiHoldReason = external.HoldReasonHighBounces
+	case holdreason.NoConnection:
+		externalapiHoldReason = external.HoldReasonNoConnection
 	case holdreason.NoIntegration:
 		externalapiHoldReason = external.HoldReasonNoIntegration
 	case holdreason.ProviderRefused:
@@ -2726,17 +2753,7 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 	if pBool2 != nil {
 		externalapiIntegrationResource.IsDefault = *pBool2
 	}
-	var pInt *int
-	if source.Row != nil {
-		pInt = source.Row.MaxPerSecond
-	}
-	externalapiIntegrationResource.MaxPerSecond = nilInt32(pInt)
-	var pInt2 *int
-	if source.Row != nil {
-		pInt2 = source.Row.MaxPerDay
-	}
-	externalapiIntegrationResource.MaxPerDay = nilInt32(pInt2)
-	externalapiIntegrationResource.ProviderLimit = c.ProviderLimitToStatus(source.ProviderLimit)
+	externalapiIntegrationResource.ConnectionHold = connectionHold(c, source.ConnectionHold)
 	externalapiIntegrationConfig, err := integrationConfig(c, source.Config)
 	if err != nil {
 		return externalapiIntegrationResource, err
@@ -3417,14 +3434,6 @@ func (c *ConverterImpl) ProviderLimitToStatus(source providerlimit.Status) exter
 func (c *ConverterImpl) ProviderLimitWarningToResource(source providerlimit.Warning) external.ProviderLimitWarning {
 	var externalapiProviderLimitWarning external.ProviderLimitWarning
 	switch source {
-	case providerlimit.WarningProviderProbation:
-		externalapiProviderLimitWarning = external.ProviderLimitWarningProviderProbation
-	case providerlimit.WarningProviderQuotaUnavailable:
-		externalapiProviderLimitWarning = external.ProviderLimitWarningProviderQuotaUnavailable
-	case providerlimit.WarningProviderSandbox:
-		externalapiProviderLimitWarning = external.ProviderLimitWarningProviderSandbox
-	case providerlimit.WarningProviderStopped:
-		externalapiProviderLimitWarning = external.ProviderLimitWarningProviderStopped
 	case providerlimit.WarningUnlimited:
 		externalapiProviderLimitWarning = external.ProviderLimitWarningUnlimited
 	default:
@@ -4543,6 +4552,8 @@ func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderproces
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeApplied
 	case storeorderprocessing.Conflict:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeConflict
+	case storeorderprocessing.Discarded:
+		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeDiscarded
 	case storeorderprocessing.Failed:
 		externalapiStoreOrderEventOutcome = external.StoreOrderEventOutcomeFailed
 	case storeorderprocessing.Invalid:
@@ -4561,6 +4572,8 @@ func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) e
 		externalapiStoreOrderEvent.Kind = storeOrderEventKind(source)
 		externalapiStoreOrderEvent.Outcome = c.StoreOrderEventOutcomeToResource((*source).ProcessingState)
 		externalapiStoreOrderEvent.ReceivedAt = timestamp((*source).CreatedAt)
+		externalapiStoreOrderEvent.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
+		externalapiStoreOrderEvent.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
 	}
 	return externalapiStoreOrderEvent
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -106,11 +107,11 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 			return "", nil, refuse(account, i18n.ErrorsIntegrationKindMismatch, nil)
 		}
 	case in.ConnectionID == nil:
-		if !use.BuiltIn {
+		if holdreason.HeldForNoConnection(false, use.BuiltIn) {
 			return "", nil, refuse(account, i18n.ErrorsIntegrationFieldRequired, nil)
 		}
 	default:
-		row, err := m.accounts.Get(ctx, s, *in.ConnectionID)
+		row, err := m.connections.Get(ctx, s, *in.ConnectionID)
 		if err != nil {
 			return "", nil, err
 		}
@@ -161,7 +162,7 @@ func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, connectionI
 	}
 	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
 	defer cancel()
-	found, err := m.accounts.SenderWarnings(ctx, s, connectionID, use)
+	found, err := m.connections.SenderWarnings(ctx, s, connectionID, use)
 	if err != nil {
 		slog.WarnContext(ctx, "sender settings unchecked", "connection_id", connectionID, "err", err)
 		return nil
@@ -205,9 +206,9 @@ func (m *Module) validateValues(ctx context.Context, s *ent.Scoped, in GenericCo
 	options := connections.SMSSenderOptions{Settings: values}
 	switch {
 	case in.Channel.SetsUpSMSAccount() && in.pending != nil:
-		return m.accounts.ValidateSenderOn(ctx, in.pending.SMSAccount(), options)
+		return m.connections.ValidateSenderOn(ctx, in.pending.SMSAccount(), options)
 	case in.Channel.SetsUpSMSAccount() && in.ConnectionID != nil:
-		return m.accounts.ValidateSender(ctx, s, *in.ConnectionID, options)
+		return m.connections.ValidateSender(ctx, s, *in.ConnectionID, options)
 	}
 	err := use.Schema.Validate(values)
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok {

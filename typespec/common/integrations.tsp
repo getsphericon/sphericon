@@ -1,12 +1,7 @@
 // The Integration models /site and /api show and take the same way: its Channel, provider and
-// Provider limit, its config as returned and as written, its write bodies.
+// config as returned and as written, its write bodies.
 
 namespace Sphericon;
-
-/** A per-second Provider limit the caller may set */
-@minValue(1)
-@maxValue(10000)
-scalar MaxPerSecond extends int32;
 
 /** The values of a sender's fields, by the property names of the Provider's use schema. */
 @openMap
@@ -61,7 +56,6 @@ union CreateIntegrationConfigInput {
   name: "Primary SMTP",
   enabled: true,
   isDefault: true,
-  maxPerSecond: 10,
   config: #{
     kind: "generic",
     providerId: "example-mail",
@@ -79,12 +73,6 @@ model CreateIntegrationInput {
   /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox */
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit */
-  maxPerSecond?: MaxPerSecond | null;
-
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit */
-  maxPerDay?: MaxPerDay | null;
-
   config: CreateIntegrationConfigInput;
 
   /** The Inbound adapter to read provider callbacks with, and its settings. */
@@ -97,13 +85,6 @@ model UpdateIntegrationInput {
   name?: Name;
   enabled?: boolean;
   isDefault?: boolean;
-
-  /** Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep */
-  maxPerSecond?: MaxPerSecond | null;
-
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep */
-  maxPerDay?: MaxPerDay | null;
-
   config?: IntegrationConfigInput;
 
   /** The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it */
@@ -120,57 +101,6 @@ enum IntegrationChannel {
 
   /** A messenger bot of the Workspace's own, such as a Telegram bot */
   telegram,
-}
-
-/** Where an effective Provider limit comes from */
-enum ProviderLimitSource {
-  /** Set by the user on the Integration */
-  manual,
-
-  /** Reported by the provider */
-  provider,
-}
-
-/** A reason to look at an Integration's Provider limit */
-enum ProviderLimitWarning {
-  /** No ceiling applies: sends are not paced and the provider may throttle or block them (never set on a Test inbox, which sends to no provider) */
-  unlimited,
-
-  /** The provider's send quota could not be read (no permission, or a compatible service without the call), so only the manual limit applies */
-  providerQuotaUnavailable,
-
-  /** The provider has stopped the account (SES enforcement SHUTDOWN): sends through the Integration are held until it sends again */
-  providerStopped,
-
-  /** The provider has put the account under review (SES enforcement PROBATION); it still sends */
-  providerProbation,
-
-  /** The account is in the provider's sandbox (SES without production access): it delivers only to verified addresses */
-  providerSandbox,
-}
-
-/** One effective ceiling: the lowest of the manual and provider values, manual on a tie */
-model ProviderLimitValue {
-  /** The ceiling in messages; null means this window is not limited */
-  limit: int32 | null;
-
-  /** Where the ceiling comes from; null when there is none */
-  source: ProviderLimitSource | null;
-}
-
-/** The Provider limit as enforced, with the last 24 hours of usage */
-model ProviderLimitStatus {
-  /** Most messages per second */
-  perSecond: ProviderLimitValue;
-
-  /** Most messages per rolling 24 hours */
-  perDay: ProviderLimitValue;
-
-  /** Messages the provider accepted from this Integration in the last 24 hours */
-  sentLast24h: int32;
-
-  /** Reasons to review the limit; empty when there is nothing to flag */
-  warnings: ProviderLimitWarning[];
 }
 
 /** Provider config as returned, discriminated by `kind`. Secrets are omitted. */

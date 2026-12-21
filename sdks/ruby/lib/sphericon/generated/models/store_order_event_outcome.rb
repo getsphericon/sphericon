@@ -9,7 +9,8 @@ module Sphericon
         Applied: "applied",
         Conflict: "conflict",
         Invalid: "invalid",
-        Failed: "failed"
+        Failed: "failed",
+        Discarded: "discarded"
       }.freeze
     end
   end

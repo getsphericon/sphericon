@@ -83,5 +83,9 @@ func (Invitation) Indexes() []ent.Index {
 		// The pending-only key cannot support the Workspace foreign key for accepted rows.
 		index.Fields("workspace_id"),
 		index.Fields("invited_by"),
+		// A link opens and is accepted by its token alone, so the lookup goes through this index
+		// however many Invitations the Workspace has sent; the token is 32 random bytes, so it is
+		// unique (declared as a fault by internal/domain/identity/invitations).
+		index.Fields("token_hash").Unique(),
 	}
 }

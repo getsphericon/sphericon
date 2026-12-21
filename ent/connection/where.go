@@ -119,6 +119,16 @@ func CanDelete(v bool) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldCanDelete, v))
 }
 
+// MaxPerSecond applies equality check predicate on the "max_per_second" field. It's identical to MaxPerSecondEQ.
+func MaxPerSecond(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldMaxPerSecond, v))
+}
+
+// MaxPerDay applies equality check predicate on the "max_per_day" field. It's identical to MaxPerDayEQ.
+func MaxPerDay(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldMaxPerDay, v))
+}
+
 // ExternalAccount applies equality check predicate on the "external_account" field. It's identical to ExternalAccountEQ.
 func ExternalAccount(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldExternalAccount, v))
@@ -137,11 +147,6 @@ func OrderSubscriptionSince(v time.Time) predicate.Connection {
 // LastStoreSyncAt applies equality check predicate on the "last_store_sync_at" field. It's identical to LastStoreSyncAtEQ.
 func LastStoreSyncAt(v time.Time) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldLastStoreSyncAt, v))
-}
-
-// LastOrderConflictAt applies equality check predicate on the "last_order_conflict_at" field. It's identical to LastOrderConflictAtEQ.
-func LastOrderConflictAt(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldLastOrderConflictAt, v))
 }
 
 // AuthorizationEncrypted applies equality check predicate on the "authorization_encrypted" field. It's identical to AuthorizationEncryptedEQ.
@@ -568,6 +573,106 @@ func CanDeleteNEQ(v bool) predicate.Connection {
 	return predicate.Connection(sql.FieldNEQ(FieldCanDelete, v))
 }
 
+// MaxPerSecondEQ applies the EQ predicate on the "max_per_second" field.
+func MaxPerSecondEQ(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldMaxPerSecond, v))
+}
+
+// MaxPerSecondNEQ applies the NEQ predicate on the "max_per_second" field.
+func MaxPerSecondNEQ(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldMaxPerSecond, v))
+}
+
+// MaxPerSecondIn applies the In predicate on the "max_per_second" field.
+func MaxPerSecondIn(vs ...int) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldMaxPerSecond, vs...))
+}
+
+// MaxPerSecondNotIn applies the NotIn predicate on the "max_per_second" field.
+func MaxPerSecondNotIn(vs ...int) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldMaxPerSecond, vs...))
+}
+
+// MaxPerSecondGT applies the GT predicate on the "max_per_second" field.
+func MaxPerSecondGT(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldMaxPerSecond, v))
+}
+
+// MaxPerSecondGTE applies the GTE predicate on the "max_per_second" field.
+func MaxPerSecondGTE(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldMaxPerSecond, v))
+}
+
+// MaxPerSecondLT applies the LT predicate on the "max_per_second" field.
+func MaxPerSecondLT(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldMaxPerSecond, v))
+}
+
+// MaxPerSecondLTE applies the LTE predicate on the "max_per_second" field.
+func MaxPerSecondLTE(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldMaxPerSecond, v))
+}
+
+// MaxPerSecondIsNil applies the IsNil predicate on the "max_per_second" field.
+func MaxPerSecondIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldMaxPerSecond))
+}
+
+// MaxPerSecondNotNil applies the NotNil predicate on the "max_per_second" field.
+func MaxPerSecondNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldMaxPerSecond))
+}
+
+// MaxPerDayEQ applies the EQ predicate on the "max_per_day" field.
+func MaxPerDayEQ(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldMaxPerDay, v))
+}
+
+// MaxPerDayNEQ applies the NEQ predicate on the "max_per_day" field.
+func MaxPerDayNEQ(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldMaxPerDay, v))
+}
+
+// MaxPerDayIn applies the In predicate on the "max_per_day" field.
+func MaxPerDayIn(vs ...int) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldMaxPerDay, vs...))
+}
+
+// MaxPerDayNotIn applies the NotIn predicate on the "max_per_day" field.
+func MaxPerDayNotIn(vs ...int) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldMaxPerDay, vs...))
+}
+
+// MaxPerDayGT applies the GT predicate on the "max_per_day" field.
+func MaxPerDayGT(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldMaxPerDay, v))
+}
+
+// MaxPerDayGTE applies the GTE predicate on the "max_per_day" field.
+func MaxPerDayGTE(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldMaxPerDay, v))
+}
+
+// MaxPerDayLT applies the LT predicate on the "max_per_day" field.
+func MaxPerDayLT(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldMaxPerDay, v))
+}
+
+// MaxPerDayLTE applies the LTE predicate on the "max_per_day" field.
+func MaxPerDayLTE(v int) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldMaxPerDay, v))
+}
+
+// MaxPerDayIsNil applies the IsNil predicate on the "max_per_day" field.
+func MaxPerDayIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldMaxPerDay))
+}
+
+// MaxPerDayNotNil applies the NotNil predicate on the "max_per_day" field.
+func MaxPerDayNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldMaxPerDay))
+}
+
 // ExternalAccountEQ applies the EQ predicate on the "external_account" field.
 func ExternalAccountEQ(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldExternalAccount, v))
@@ -846,56 +951,6 @@ func LastStoreSyncAtIsNil() predicate.Connection {
 // LastStoreSyncAtNotNil applies the NotNil predicate on the "last_store_sync_at" field.
 func LastStoreSyncAtNotNil() predicate.Connection {
 	return predicate.Connection(sql.FieldNotNull(FieldLastStoreSyncAt))
-}
-
-// LastOrderConflictAtEQ applies the EQ predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldLastOrderConflictAt, v))
-}
-
-// LastOrderConflictAtNEQ applies the NEQ predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtNEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldLastOrderConflictAt, v))
-}
-
-// LastOrderConflictAtIn applies the In predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldLastOrderConflictAt, vs...))
-}
-
-// LastOrderConflictAtNotIn applies the NotIn predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtNotIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldLastOrderConflictAt, vs...))
-}
-
-// LastOrderConflictAtGT applies the GT predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtGT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldLastOrderConflictAt, v))
-}
-
-// LastOrderConflictAtGTE applies the GTE predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtGTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldLastOrderConflictAt, v))
-}
-
-// LastOrderConflictAtLT applies the LT predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtLT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldLastOrderConflictAt, v))
-}
-
-// LastOrderConflictAtLTE applies the LTE predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtLTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldLastOrderConflictAt, v))
-}
-
-// LastOrderConflictAtIsNil applies the IsNil predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldLastOrderConflictAt))
-}
-
-// LastOrderConflictAtNotNil applies the NotNil predicate on the "last_order_conflict_at" field.
-func LastOrderConflictAtNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldLastOrderConflictAt))
 }
 
 // AuthorizationEncryptedEQ applies the EQ predicate on the "authorization_encrypted" field.
@@ -1427,6 +1482,29 @@ func HasLimiter() predicate.Connection {
 func HasLimiterWith(preds ...predicate.ConnectionLimiter) predicate.Connection {
 	return predicate.Connection(func(s *sql.Selector) {
 		step := newLimiterStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasProviderState applies the HasEdge predicate on the "provider_state" edge.
+func HasProviderState() predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, ProviderStateTable, ProviderStateColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasProviderStateWith applies the HasEdge predicate on the "provider_state" edge with a given conditions (other predicates).
+func HasProviderStateWith(preds ...predicate.ConnectionProviderState) predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := newProviderStateStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

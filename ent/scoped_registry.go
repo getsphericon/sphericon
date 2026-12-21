@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -72,7 +73,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -1973,6 +1973,12 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetCanChangeAuthorization(src.CanChangeAuthorization)
 				b.SetCanSetPause(src.CanSetPause)
 				b.SetCanDelete(src.CanDelete)
+				if src.MaxPerSecond != nil {
+					b.SetMaxPerSecond(*src.MaxPerSecond)
+				}
+				if src.MaxPerDay != nil {
+					b.SetMaxPerDay(*src.MaxPerDay)
+				}
 				if src.ExternalAccount != nil {
 					b.SetExternalAccount(*src.ExternalAccount)
 				}
@@ -1985,9 +1991,6 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.LastStoreSyncAt != nil {
 					b.SetLastStoreSyncAt(*src.LastStoreSyncAt)
-				}
-				if src.LastOrderConflictAt != nil {
-					b.SetLastOrderConflictAt(*src.LastOrderConflictAt)
 				}
 				b.SetAuthorizationEncrypted(src.AuthorizationEncrypted)
 				b.SetCustomerImportMode(src.CustomerImportMode)
@@ -2045,6 +2048,12 @@ func ScopedEntities() []*ScopedEntity {
 						return s.Connection().UpdateOneID(id).SetLimiterID(target).Exec(ctx)
 					},
 				},
+				{
+					Name: "provider_state", Target: "ConnectionProviderState", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).SetProviderStateID(target).Exec(ctx)
+					},
+				},
 			},
 		},
 		{
@@ -2099,6 +2108,75 @@ func ScopedEntities() []*ScopedEntity {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["ConnectionProviderState"],
+			Name:           "ConnectionProviderState",
+			Wrapper:        reflect.TypeFor[*ConnectionProviderStateScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ConnectionProviderStateUpdate](), reflect.TypeFor[*ConnectionProviderStateUpdateOne](), reflect.TypeFor[*ConnectionProviderStateScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ConnectionProviderState.Query().Where(connectionproviderstate.WorkspaceID(ws)).Order(Asc(connectionproviderstate.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ConnectionProviderState().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionProviderState().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionProviderState().Update().Where(connectionproviderstate.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ConnectionProviderState().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ConnectionProviderState().Delete().Where(connectionproviderstate.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ConnectionProviderState.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ConnectionProviderState().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				if src.ProviderMaxPerSecond != nil {
+					b.SetProviderMaxPerSecond(*src.ProviderMaxPerSecond)
+				}
+				if src.ProviderMaxPerDay != nil {
+					b.SetProviderMaxPerDay(*src.ProviderMaxPerDay)
+				}
+				if src.ProviderEnforcement != nil {
+					b.SetProviderEnforcement(*src.ProviderEnforcement)
+				}
+				b.SetProviderSandbox(src.ProviderSandbox)
+				if src.ProviderRefusedAt != nil {
+					b.SetProviderRefusedAt(*src.ProviderRefusedAt)
+				}
+				if src.ProviderQuotaCheckedAt != nil {
+					b.SetProviderQuotaCheckedAt(*src.ProviderQuotaCheckedAt)
+				}
+				if src.ProviderQuotaFailedAt != nil {
+					b.SetProviderQuotaFailedAt(*src.ProviderQuotaFailedAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ConnectionProviderState().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -3955,12 +4033,6 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetIngestKey(src.IngestKey + "-replanted")
 				b.SetEnabled(src.Enabled)
 				b.SetIsDefault(src.IsDefault)
-				if src.MaxPerSecond != nil {
-					b.SetMaxPerSecond(*src.MaxPerSecond)
-				}
-				if src.MaxPerDay != nil {
-					b.SetMaxPerDay(*src.MaxPerDay)
-				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.Integration().CreateBulk(b).Save(ctx)
@@ -3988,12 +4060,6 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "test_send_receipts", Target: "TestSendReceipt", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Integration().UpdateOneID(id).AddTestSendReceiptIDs(target).Exec(ctx)
-					},
-				},
-				{
-					Name: "provider_limiter", Target: "ProviderLimiter", OwnsKey: false,
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.Integration().UpdateOneID(id).SetProviderLimiterID(target).Exec(ctx)
 					},
 				},
 				{
@@ -4063,25 +4129,6 @@ func ScopedEntities() []*ScopedEntity {
 				if src.LastDeliveryNoticeAt != nil {
 					b.SetLastDeliveryNoticeAt(*src.LastDeliveryNoticeAt)
 				}
-				if src.ProviderMaxPerSecond != nil {
-					b.SetProviderMaxPerSecond(*src.ProviderMaxPerSecond)
-				}
-				if src.ProviderMaxPerDay != nil {
-					b.SetProviderMaxPerDay(*src.ProviderMaxPerDay)
-				}
-				if src.ProviderEnforcement != nil {
-					b.SetProviderEnforcement(*src.ProviderEnforcement)
-				}
-				b.SetProviderSandbox(src.ProviderSandbox)
-				if src.ProviderRefusedAt != nil {
-					b.SetProviderRefusedAt(*src.ProviderRefusedAt)
-				}
-				if src.ProviderQuotaCheckedAt != nil {
-					b.SetProviderQuotaCheckedAt(*src.ProviderQuotaCheckedAt)
-				}
-				if src.ProviderQuotaFailedAt != nil {
-					b.SetProviderQuotaFailedAt(*src.ProviderQuotaFailedAt)
-				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.IntegrationProviderState().CreateBulk(b).Save(ctx)
@@ -4135,7 +4182,7 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetEmail(*src.Email)
 				}
 				b.SetRole(src.Role)
-				b.SetTokenHash(src.TokenHash)
+				b.SetTokenHash(src.TokenHash + "-replanted")
 				if src.InvitedBy != nil {
 					b.SetInvitedBy(*src.InvitedBy)
 				}
@@ -4880,8 +4927,14 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetCompletionDeadline(*src.CompletionDeadline)
 				}
 				b.SetAudience(src.Audience)
-				if src.SegmentID != nil {
-					b.SetSegmentID(*src.SegmentID)
+				{
+					var stored int64
+					if src.SegmentID != nil {
+						stored = *src.SegmentID
+					}
+					if to := remap("segment", "Segment", stored); to != 0 {
+						b.SetSegmentID(to)
+					}
 				}
 				if src.SegmentVersion != nil {
 					b.SetSegmentVersion(*src.SegmentVersion)
@@ -4907,6 +4960,12 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "onsite_form", Target: "OnsiteForm", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.OnsiteFormVersion().UpdateOneID(id).SetOnsiteFormID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "segment", Target: "Segment", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.OnsiteFormVersion().UpdateOneID(id).SetSegmentID(target).Exec(ctx)
 					},
 				},
 			},
@@ -5512,67 +5571,6 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 			},
-		},
-		{
-			Kind:           Kinds["ProviderLimiter"],
-			Name:           "ProviderLimiter",
-			Wrapper:        reflect.TypeFor[*ProviderLimiterScoped](),
-			Upsert:         true,
-			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ProviderLimiterUpdate](), reflect.TypeFor[*ProviderLimiterUpdateOne](), reflect.TypeFor[*ProviderLimiterScopedUpdateOne]()},
-			AuditActions:   []string{},
-			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
-				return c.ProviderLimiter.Query().Where(providerlimiter.WorkspaceID(ws)).Order(Asc(providerlimiter.FieldID)).IDs(ctx)
-			},
-			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
-				return s.ProviderLimiter().Get(ctx, id)
-			},
-			Touch: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.ProviderLimiter().UpdateOneID(id).Exec(ctx)
-			},
-			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.ProviderLimiter().Update().Where(providerlimiter.ID(id)).Save(ctx)
-			},
-			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.ProviderLimiter().DeleteOneID(id).Exec(ctx)
-			},
-			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.ProviderLimiter().Delete().Where(providerlimiter.ID(id)).Exec(ctx)
-			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
-				src, err := s.c.ProviderLimiter.Get(ctx, id)
-				if err != nil {
-					return 0, err
-				}
-				b := s.ProviderLimiter().Create()
-				b.SetIntegrationID(remap("integration", "Integration", src.IntegrationID))
-				if src.SecondTokens != nil {
-					b.SetSecondTokens(*src.SecondTokens)
-				}
-				if src.DayTokens != nil {
-					b.SetDayTokens(*src.DayTokens)
-				}
-				b.SetRefilledAt(src.RefilledAt)
-				switch via {
-				case ReplantBulk:
-					created, err := s.ProviderLimiter().CreateBulk(b).Save(ctx)
-					if err != nil {
-						return 0, err
-					}
-					return created[0].WorkspaceID, nil
-				case ReplantUpsert:
-					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
-					if err := b.OnConflictColumns(providerlimiter.FieldID).Ignore().Exec(ctx); err != nil {
-						return 0, err
-					}
-					return s.WorkspaceID(), nil
-				}
-				created, err := b.Save(ctx)
-				if err != nil {
-					return 0, err
-				}
-				return created.WorkspaceID, nil
-			},
-			Refs: []ScopedRef{},
 		},
 		{
 			Kind:           Kinds["ProviderOAuthAttempt"],
@@ -6188,7 +6186,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.SegmentErasure().Create()
-				b.SetSegmentID(src.SegmentID)
+				b.SetSegmentID(remap("segment", "Segment", src.SegmentID))
 				b.SetMemberID(src.MemberID)
 				b.SetUserID(src.UserID)
 				if !reflect.ValueOf(src.ActorName).IsZero() {
@@ -6776,6 +6774,12 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetNormalizedOrder(src.NormalizedOrder)
 				}
 				b.SetProcessingState(src.ProcessingState)
+				if src.ConflictAcknowledgedAt != nil {
+					b.SetConflictAcknowledgedAt(*src.ConflictAcknowledgedAt)
+				}
+				if src.ConflictAcknowledgedBy != nil {
+					b.SetConflictAcknowledgedBy(*src.ConflictAcknowledgedBy)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.StoreOrderEvent().CreateBulk(b).Save(ctx)

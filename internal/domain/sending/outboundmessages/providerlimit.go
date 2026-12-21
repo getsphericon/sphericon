@@ -12,32 +12,26 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 )
 
-func (m *Module) capacity(ctx context.Context, s *ent.Scoped, r Route) (providerlimit.Reservation, error) {
+// capacity is what a message through r spends from: the Provider limit of its Connection, shared by
+// every Integration through it (ADR 0327). A route with no Integration or no Connection has no
+// Provider limit.
+func capacity(r Route) providerlimit.Reservation {
 	var res providerlimit.Reservation
-	res.IntegrationID, res.Limits = r.Integration.ID, r.Limits
-	if r.Integration.ConnectionID != nil {
-		res.ConnectionID = *r.Integration.ConnectionID
-		limits, err := m.limits.AccountLimits(ctx, s, res.ConnectionID)
-		if err != nil {
-			return res, fmt.Errorf("outbound: read account quota: %w", err)
-		}
-		res.AccountLimits = limits
+	if r.Integration != nil && r.Integration.ConnectionID != nil {
+		res.ConnectionID, res.Limits = *r.Integration.ConnectionID, r.Limits
 	}
-	return res, nil
+	return res
 }
 
-// reserve takes one token from each applicable limit: the Integration, the shared Connection
-// quota (ADR 0023), and the Workspace Send cap (ADR 0067), at the module's clock. It
+// reserve takes one token from each applicable limit: the Workspace Send cap (ADR 0067), then the
+// Connection's Provider limit (ADR 0023, ADR 0327), at the module's clock. It
 // returns the shortfall when a limit is spent (how long until capacity returns and whether the Send
 // cap is why), and the zero Shortfall when the message may go (also when neither applies, which
 // costs no write). A message that never defers (sendpolicy.Kind.Defers: Transactional) is never delayed
 // by either, but it is spent from every bucket unconditionally, so they may go negative and later
 // marketing sends wait longer.
 func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Route, ws *ent.Workspace) (providerlimit.Shortfall, error) {
-	res, err := m.capacity(ctx, s, r)
-	if err != nil {
-		return providerlimit.Shortfall{}, err
-	}
+	res := capacity(r)
 	res.SendCap = m.sendCaps.Of(ws)
 	policy := req.policy()
 	if !policy.Defers {
@@ -60,11 +54,10 @@ func (m *Module) reserve(ctx context.Context, s *ent.Scoped, req Request, r Rout
 // counts messages and is spent once, by reserve. A failed spend is logged and the call goes on:
 // retrying the message would send its first call again.
 func (m *Module) spendCall(ctx context.Context, s *ent.Scoped, r Route, messageID int64) {
-	res, err := m.capacity(ctx, s, r)
-	if err == nil {
-		err = m.buckets.Spend(ctx, s, res)
+	if r.Integration == nil {
+		return
 	}
-	if err != nil {
+	if err := m.buckets.Spend(ctx, s, capacity(r)); err != nil {
 		slog.WarnContext(ctx, "outbound: spend of the provider limit failed", "message_id", messageID, "err", err)
 	}
 }

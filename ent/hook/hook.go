@@ -273,6 +273,18 @@ func (f ConnectionLimiterFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionLimiterMutation", m)
 }
 
+// The ConnectionProviderStateFunc type is an adapter to allow the use of ordinary
+// function as ConnectionProviderState mutator.
+type ConnectionProviderStateFunc func(context.Context, *ent.ConnectionProviderStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectionProviderStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectionProviderStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionProviderStateMutation", m)
+}
+
 // The ConsentRecordFunc type is an adapter to allow the use of ordinary
 // function as ConsentRecord mutator.
 type ConsentRecordFunc func(context.Context, *ent.ConsentRecordMutation) (ent.Value, error)
@@ -991,18 +1003,6 @@ func (f PrivateRelayRangeFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.PrivateRelayRangeMutation", m)
-}
-
-// The ProviderLimiterFunc type is an adapter to allow the use of ordinary
-// function as ProviderLimiter mutator.
-type ProviderLimiterFunc func(context.Context, *ent.ProviderLimiterMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f ProviderLimiterFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.ProviderLimiterMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ProviderLimiterMutation", m)
 }
 
 // The ProviderOAuthAttemptFunc type is an adapter to allow the use of ordinary

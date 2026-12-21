@@ -2384,7 +2384,7 @@ func (s *Server) decodeSiteConnectionsSenderOptionsRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSiteConnectionsUpdateRequest(r *http.Request) (
-	req *UpdateConnectionInput,
+	req *SiteUpdateConnectionInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -2431,7 +2431,7 @@ func (s *Server) decodeSiteConnectionsUpdateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request UpdateConnectionInput
+		var request SiteUpdateConnectionInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

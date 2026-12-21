@@ -7,17 +7,23 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .connection_settings import ConnectionSettings
+    from .max_per_day import MaxPerDay
+    from .max_per_second import MaxPerSecond
 
 @dataclass
 class UpdateConnectionInput(BackedModel, Parsable):
     """
-    Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+    Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
     # Write-only account settings. Field names come from the installed Provider manifest.
     authorization: Optional[ConnectionSettings] = None
+    # Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep
+    max_per_day: Optional[MaxPerDay] = None
+    # Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep
+    max_per_second: Optional[MaxPerSecond] = None
     # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
     
@@ -38,11 +44,17 @@ class UpdateConnectionInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .connection_settings import ConnectionSettings
+        from .max_per_day import MaxPerDay
+        from .max_per_second import MaxPerSecond
 
         from .connection_settings import ConnectionSettings
+        from .max_per_day import MaxPerDay
+        from .max_per_second import MaxPerSecond
 
         fields: dict[str, Callable[[Any], None]] = {
             "authorization": lambda n : setattr(self, 'authorization', n.get_object_value(ConnectionSettings)),
+            "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(MaxPerDay)),
+            "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(MaxPerSecond)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
         }
         return fields
@@ -56,6 +68,8 @@ class UpdateConnectionInput(BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_object_value("authorization", self.authorization)
+        writer.write_object_value("maxPerDay", self.max_per_day)
+        writer.write_object_value("maxPerSecond", self.max_per_second)
         writer.write_str_value("name", self.name)
     
 

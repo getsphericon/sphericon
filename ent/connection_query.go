@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
@@ -32,6 +33,7 @@ type ConnectionQuery struct {
 	withStoreOrderEvents *StoreOrderEventQuery
 	withIntegrations     *IntegrationQuery
 	withLimiter          *ConnectionLimiterQuery
+	withProviderState    *ConnectionProviderStateQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -150,6 +152,28 @@ func (_q *ConnectionQuery) QueryLimiter() *ConnectionLimiterQuery {
 			sqlgraph.From(connection.Table, connection.FieldID, selector),
 			sqlgraph.To(connectionlimiter.Table, connectionlimiter.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, connection.LimiterTable, connection.LimiterColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryProviderState chains the current query on the "provider_state" edge.
+func (_q *ConnectionQuery) QueryProviderState() *ConnectionProviderStateQuery {
+	query := (&ConnectionProviderStateClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, selector),
+			sqlgraph.To(connectionproviderstate.Table, connectionproviderstate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, connection.ProviderStateTable, connection.ProviderStateColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -353,6 +377,7 @@ func (_q *ConnectionQuery) Clone() *ConnectionQuery {
 		withStoreOrderEvents: _q.withStoreOrderEvents.Clone(),
 		withIntegrations:     _q.withIntegrations.Clone(),
 		withLimiter:          _q.withLimiter.Clone(),
+		withProviderState:    _q.withProviderState.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -401,6 +426,17 @@ func (_q *ConnectionQuery) WithLimiter(opts ...func(*ConnectionLimiterQuery)) *C
 		opt(query)
 	}
 	_q.withLimiter = query
+	return _q
+}
+
+// WithProviderState tells the query-builder to eager-load the nodes that are connected to
+// the "provider_state" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConnectionQuery) WithProviderState(opts ...func(*ConnectionProviderStateQuery)) *ConnectionQuery {
+	query := (&ConnectionProviderStateClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withProviderState = query
 	return _q
 }
 
@@ -482,11 +518,12 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 	var (
 		nodes       = []*Connection{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withWorkspace != nil,
 			_q.withStoreOrderEvents != nil,
 			_q.withIntegrations != nil,
 			_q.withLimiter != nil,
+			_q.withProviderState != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -535,6 +572,12 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 	if query := _q.withLimiter; query != nil {
 		if err := _q.loadLimiter(ctx, query, nodes, nil,
 			func(n *Connection, e *ConnectionLimiter) { n.Edges.Limiter = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withProviderState; query != nil {
+		if err := _q.loadProviderState(ctx, query, nodes, nil,
+			func(n *Connection, e *ConnectionProviderState) { n.Edges.ProviderState = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -645,6 +688,33 @@ func (_q *ConnectionQuery) loadLimiter(ctx context.Context, query *ConnectionLim
 	}
 	query.Where(predicate.ConnectionLimiter(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(connection.LimiterColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ConnectionID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "connection_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ConnectionQuery) loadProviderState(ctx context.Context, query *ConnectionProviderStateQuery, nodes []*Connection, init func(*Connection), assign func(*Connection, *ConnectionProviderState)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Connection)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectionproviderstate.FieldConnectionID)
+	}
+	query.Where(predicate.ConnectionProviderState(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(connection.ProviderStateColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

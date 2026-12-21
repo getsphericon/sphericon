@@ -466,3 +466,32 @@ func TestAContactImportRunsAloneAndIsCancelledOnce(t *testing.T) {
 	assert.Nil(t, stopped, "it stopped before its batch")
 	require.NoError(t, run(second), "the next import runs once the first ended")
 }
+
+// An import acts as the Member who ran it: an Owner deactivating that Member while it runs stops it
+// at its next batch, as removal does, with no Contact written and the report kept (ADR 0318).
+func TestADeactivatedMembersContactImportEndsCancelledWritingNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, admin, "email\ndeactivated-import@example.com\n")
+	_, err := saveMapping(t, admin, imp, mappingInput(t, imp))
+	require.NoError(t, err)
+	// test writes: running the import is the state under test: the Member is deactivated while it runs
+	_, err = admin.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
+	require.NoError(t, err)
+	// test writes: the Deactivation while the import runs is the operation under test
+	_, err = owner.SiteMembershipsDeactivate(ctx, siteapi.SiteMembershipsDeactivateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: idStr(fixtures.AcmeAdminMembershipID)})
+	require.NoError(t, err)
+
+	env.PerformEnqueuedJobs(t)
+	ended, err := owner.SiteContactImportsGet(ctx, siteapi.SiteContactImportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ImportID: imp.ID})
+	require.NoError(t, err)
+	written := contactByEmail(t, env, "deactivated-import@example.com")
+	recipients := testhelper.MailRecipients(env.SystemMail.Messages())
+
+	assert.Equal(t, siteapi.ContactImportProgressStateCancelled, ended.ProgressState)
+	assert.False(t, ended.EndedAt.Null, "the run ended")
+	assert.Nil(t, written, "it stopped before its batch")
+	assert.NotContains(t, recipients, fixtures.AdminAliceEmail, "no Notice goes to the Deactivated member")
+}

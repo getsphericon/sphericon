@@ -17,15 +17,15 @@ import (
 // UseCase answers with senders that carry their needs-attention mark. Every call receives the
 // Workspace-scoped client built by the entry point.
 type UseCase struct {
-	senders  *integrations.Module
-	accounts *connections.Module
-	outbound *outboundmessages.Module
+	senders     *integrations.Module
+	connections *connections.Module
+	outbound    *outboundmessages.Module
 }
 
 // New builds the use case over the senders, the accounts and the Outbound send that judges a
 // sender's setup.
-func New(senders *integrations.Module, accounts *connections.Module, outbound *outboundmessages.Module) *UseCase {
-	return &UseCase{senders: senders, accounts: accounts, outbound: outbound}
+func New(senders *integrations.Module, connections *connections.Module, outbound *outboundmessages.Module) *UseCase {
+	return &UseCase{senders: senders, connections: connections, outbound: outbound}
 }
 
 // List reads the senders of the Workspace.
@@ -75,7 +75,7 @@ func (u *UseCase) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (i
 
 // Account reads an account with its grant metadata; it needs attention when any of its senders does.
 func (u *UseCase) Account(ctx context.Context, s *ent.Scoped, id int64) (connections.Details, error) {
-	details, err := u.accounts.GetWithOAuthMetadata(ctx, s, id)
+	details, err := u.connections.GetWithOAuthMetadata(ctx, s, id)
 	if err != nil {
 		return connections.Details{}, err
 	}

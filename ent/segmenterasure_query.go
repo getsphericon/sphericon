@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmenterasure"
 	"github.com/getsphericon/sphericon/ent/segmenterasurecandidate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -28,6 +29,7 @@ type SegmentErasureQuery struct {
 	predicates     []predicate.SegmentErasure
 	withWorkspace  *WorkspaceQuery
 	withCandidates *SegmentErasureCandidateQuery
+	withSegment    *SegmentQuery
 	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -102,6 +104,28 @@ func (_q *SegmentErasureQuery) QueryCandidates() *SegmentErasureCandidateQuery {
 			sqlgraph.From(segmenterasure.Table, segmenterasure.FieldID, selector),
 			sqlgraph.To(segmenterasurecandidate.Table, segmenterasurecandidate.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, segmenterasure.CandidatesTable, segmenterasure.CandidatesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySegment chains the current query on the "segment" edge.
+func (_q *SegmentErasureQuery) QuerySegment() *SegmentQuery {
+	query := (&SegmentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(segmenterasure.Table, segmenterasure.FieldID, selector),
+			sqlgraph.To(segment.Table, segment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, segmenterasure.SegmentTable, segmenterasure.SegmentColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -303,6 +327,7 @@ func (_q *SegmentErasureQuery) Clone() *SegmentErasureQuery {
 		predicates:     append([]predicate.SegmentErasure{}, _q.predicates...),
 		withWorkspace:  _q.withWorkspace.Clone(),
 		withCandidates: _q.withCandidates.Clone(),
+		withSegment:    _q.withSegment.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -329,6 +354,17 @@ func (_q *SegmentErasureQuery) WithCandidates(opts ...func(*SegmentErasureCandid
 		opt(query)
 	}
 	_q.withCandidates = query
+	return _q
+}
+
+// WithSegment tells the query-builder to eager-load the nodes that are connected to
+// the "segment" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *SegmentErasureQuery) WithSegment(opts ...func(*SegmentQuery)) *SegmentErasureQuery {
+	query := (&SegmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSegment = query
 	return _q
 }
 
@@ -410,9 +446,10 @@ func (_q *SegmentErasureQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	var (
 		nodes       = []*SegmentErasure{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
 			_q.withCandidates != nil,
+			_q.withSegment != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -448,6 +485,12 @@ func (_q *SegmentErasureQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 			func(n *SegmentErasure, e *SegmentErasureCandidate) {
 				n.Edges.Candidates = append(n.Edges.Candidates, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSegment; query != nil {
+		if err := _q.loadSegment(ctx, query, nodes, nil,
+			func(n *SegmentErasure, e *Segment) { n.Edges.Segment = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -513,6 +556,35 @@ func (_q *SegmentErasureQuery) loadCandidates(ctx context.Context, query *Segmen
 	}
 	return nil
 }
+func (_q *SegmentErasureQuery) loadSegment(ctx context.Context, query *SegmentQuery, nodes []*SegmentErasure, init func(*SegmentErasure), assign func(*SegmentErasure, *Segment)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*SegmentErasure)
+	for i := range nodes {
+		fk := nodes[i].SegmentID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(segment.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "segment_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *SegmentErasureQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -544,6 +616,9 @@ func (_q *SegmentErasureQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withWorkspace != nil {
 			_spec.Node.AddColumnOnce(segmenterasure.FieldWorkspaceID)
+		}
+		if _q.withSegment != nil {
+			_spec.Node.AddColumnOnce(segmenterasure.FieldSegmentID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

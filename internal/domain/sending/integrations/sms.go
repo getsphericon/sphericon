@@ -30,7 +30,7 @@ func (m *Module) SMSCallbackVerification(ctx context.Context, s *ent.Scoped, row
 	if row.ConnectionID == nil {
 		return CallbackVerification{}, nil
 	}
-	account, err := m.accounts.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
 	if errors.Is(err, connections.ErrNotFound) {
 		return CallbackVerification{}, nil
 	}

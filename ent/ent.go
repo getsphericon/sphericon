@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -94,7 +95,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/passkeychallenge"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/recipientdomain"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
@@ -223,6 +223,7 @@ func checkColumn(t, c string) error {
 			confirmation.Table:                  confirmation.ValidColumn,
 			connection.Table:                    connection.ValidColumn,
 			connectionlimiter.Table:             connectionlimiter.ValidColumn,
+			connectionproviderstate.Table:       connectionproviderstate.ValidColumn,
 			consentrecord.Table:                 consentrecord.ValidColumn,
 			consentstamp.Table:                  consentstamp.ValidColumn,
 			contact.Table:                       contact.ValidColumn,
@@ -283,7 +284,6 @@ func checkColumn(t, c string) error {
 			passkeychallenge.Table:              passkeychallenge.ValidColumn,
 			pendingsignup.Table:                 pendingsignup.ValidColumn,
 			privaterelayrange.Table:             privaterelayrange.ValidColumn,
-			providerlimiter.Table:               providerlimiter.ValidColumn,
 			provideroauthattempt.Table:          provideroauthattempt.ValidColumn,
 			recipientdomain.Table:               recipientdomain.ValidColumn,
 			recoverycode.Table:                  recoverycode.ValidColumn,

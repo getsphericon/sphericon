@@ -42,6 +42,15 @@ module Sphericon
           @backing_store.set("config", value)
         end
 
+        # Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it.
+        def connection_hold
+          @backing_store.get("connectionHold")
+        end
+
+        def connection_hold=(value)
+          @backing_store.set("connectionHold", value)
+        end
+
         # Creation timestamp
         def created_at
           @backing_store.get("createdAt")
@@ -114,24 +123,6 @@ module Sphericon
           @backing_store.set("isDefault", value)
         end
 
-        # Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-        def max_per_day
-          @backing_store.get("maxPerDay")
-        end
-
-        def max_per_day=(value)
-          @backing_store.set("maxPerDay", value)
-        end
-
-        # Provider limit set on the Integration: most messages per second; null means none
-        def max_per_second
-          @backing_store.get("maxPerSecond")
-        end
-
-        def max_per_second=(value)
-          @backing_store.set("maxPerSecond", value)
-        end
-
         # Human-readable label
         def name
           @backing_store.get("name")
@@ -148,15 +139,6 @@ module Sphericon
 
         def provider=(value)
           @backing_store.set("provider", value)
-        end
-
-        # The Provider limit as enforced and 24-hour usage
-        def provider_limit
-          @backing_store.get("providerLimit")
-        end
-
-        def provider_limit=(value)
-          @backing_store.set("providerLimit", value)
         end
 
         # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it
@@ -208,6 +190,7 @@ module Sphericon
           {
             "channel" => ->(n) { @backing_store.set("channel", n.get_enum_value(Sphericon::Generated::Models::IntegrationChannel)) },
             "config" => ->(n) { @backing_store.set("config", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationConfig.create_from_discriminator_value(pn) })) },
+            "connectionHold" => ->(n) { @backing_store.set("connectionHold", n.get_enum_value(Sphericon::Generated::Models::HoldReason)) },
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "discardedAt" => ->(n) { @backing_store.set("discardedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
@@ -216,11 +199,8 @@ module Sphericon
             "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundResource.create_from_discriminator_value(pn) })) },
             "inboundAdapters" => ->(n) { @backing_store.set("inboundAdapters", n.get_collection_of_primitive_values(String)) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
-            "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerDay.create_from_discriminator_value(pn) })) },
-            "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::IntegrationResourceMaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) },
             "provider" => ->(n) { @backing_store.set("provider", n.get_string_value) },
-            "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
             "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "updatedAt" => ->(n) { @backing_store.set("updatedAt", n.get_date_time_value) },
             "warnings" => ->(n) { @backing_store.set("warnings", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::SenderWarning.create_from_discriminator_value(pn) })) }
@@ -235,6 +215,7 @@ module Sphericon
 
           writer.write_enum_value("channel", @backing_store.get("channel"))
           writer.write_object_value("config", @backing_store.get("config"))
+          writer.write_enum_value("connectionHold", @backing_store.get("connectionHold"))
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_object_value("discardedAt", @backing_store.get("discardedAt"))
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
@@ -243,11 +224,8 @@ module Sphericon
           writer.write_object_value("inbound", @backing_store.get("inbound"))
           writer.write_collection_of_primitive_values("inboundAdapters", @backing_store.get("inboundAdapters"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
-          writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
-          writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
           writer.write_string_value("provider", @backing_store.get("provider"))
-          writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))
           writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_date_time_value("updatedAt", @backing_store.get("updatedAt"))
           writer.write_collection_of_object_values("warnings", @backing_store.get("warnings"))

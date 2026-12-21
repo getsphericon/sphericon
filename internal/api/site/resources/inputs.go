@@ -132,8 +132,6 @@ import (
 // goverter:extend confirmationEmailPtrIn
 // goverter:extend boolPtrIn
 // goverter:extend entityIDIn
-// goverter:extend maxPerSecondPtrIn
-// goverter:extend maxPerDayPtrIn
 // goverter:extend currencyCodePtrIn
 // goverter:extend attributionWindowDaysPtrIn
 // goverter:extend controlGroupSharePtrIn
@@ -230,7 +228,7 @@ type Inputs interface {
 	ConnectionOAuth(input *siteapi.SiteStartConnectionOAuthInput) connections.OAuthStartInput
 
 	// goverter:map Authorization.Value Authorization
-	ConnectionUpdate(input *siteapi.UpdateConnectionInput) connections.UpdateInput
+	ConnectionUpdate(input *siteapi.SiteUpdateConnectionInput) connections.UpdateInput
 
 	// The proof of identity comes from the session and the password typed, which the handler
 	// assigns.
@@ -608,7 +606,7 @@ type Inputs interface {
 	// goverter:ignore Config
 	IntegrationUpdate(source *siteapi.SiteUpdateIntegrationInput) (integrations.UpdateInput, error)
 	// A save of the credentials changes the config alone.
-	// goverter:ignore Revision Name Enabled IsDefault MaxPerSecond MaxPerDay Inbound RetireSecrets
+	// goverter:ignore Revision Name Enabled IsDefault Inbound RetireSecrets
 	IntegrationCredentials(source *siteapi.SiteSaveIntegrationCredentialsInput) (integrations.UpdateInput, error)
 
 	// goverter:map Condition | createSegmentCondition
@@ -885,11 +883,9 @@ func nilEntityIDPatch(o siteapi.OptNilEntityID) patch.Field[int64] {
 	return convert.KeyPatch[siteapi.EntityID](o)
 }
 
-func boolIn(o siteapi.OptBool) bool                       { return o.Or(false) }
-func boolPtrIn(o siteapi.OptBool) *bool                   { return o.Ptr() }
-func entityIDIn(o siteapi.OptEntityID) int64              { return convert.OptKey[siteapi.EntityID](o) }
-func maxPerSecondPtrIn(o siteapi.OptNilMaxPerSecond) *int { return intPtr(o) }
-func maxPerDayPtrIn(o siteapi.OptNilMaxPerDay) *int       { return intPtr(o) }
+func boolIn(o siteapi.OptBool) bool          { return o.Or(false) }
+func boolPtrIn(o siteapi.OptBool) *bool      { return o.Ptr() }
+func entityIDIn(o siteapi.OptEntityID) int64 { return convert.OptKey[siteapi.EntityID](o) }
 
 // currencyCodePtrIn is the Reporting currency an update sets, or nil to keep it: absent, or null as
 // a read gives it before one is chosen (ADR 0206).

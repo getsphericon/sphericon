@@ -5,7 +5,7 @@ import type {
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
 } from '../generated/site/types.gen.ts'
-import { emailIntegration, siteProvider, testId } from './payloads.ts'
+import { emailIntegration, siteProvider, noProviderLimit, standing, testId } from './payloads.ts'
 
 const object = (required: string[], properties: Record<string, unknown>) =>
   JSON.stringify({ type: 'object', required, properties, additionalProperties: false })
@@ -59,6 +59,12 @@ export const madeUpBuiltInProvider: SiteProviderCatalogEntry = siteProvider({
   builtIn: true,
 })
 
+// An account whose credentials the provider refused: it holds every sender through it.
+export const refusedStanding = standing({
+  refusedAt: '2026-03-01T12:00:00Z',
+  hold: 'provider_refused',
+})
+
 export function connection(
   id: number,
   providerId: string,
@@ -75,7 +81,10 @@ export function connection(
     canSetPause: true,
     canDelete: true,
     orderSubscriptionState: 'inactive',
+    ...noProviderLimit(),
+    standing: standing(),
     needsAttention: false,
+    waitingOrderEvents: 0,
     ...extra,
   }
 }

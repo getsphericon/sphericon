@@ -1,26 +1,26 @@
 package integrations_test
 
 import (
+	"slices"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// limitSpent is whether the Integration of Limits sent its Provider limit per day.
+// limitSpent is whether the Connection of the Integration of Limits sent its Provider limit per day.
 func limitSpent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	t.Helper()
 	limits := env.DB.Scoped(fixtures.DomLimitsID)
-	standings, err := testhelper.Module[*integrations.Module](env).ProviderStandings(t.Context(), limits)
+	spent, err := testhelper.Module[*integrations.Module](env).OverProviderLimit(t.Context(), limits)
 	require.NoError(t, err)
-	byID := lo.KeyBy(standings, func(st integrations.ProviderStanding) int64 { return st.Integration.ID })
-	require.Contains(t, byID, id)
-	return byID[id].LimitSpent
+	connectionID := *env.Unscoped.Integration.GetX(t.Context(), id).ConnectionID
+	return slices.ContainsFunc(spent, func(c *ent.Connection) bool { return c.ID == connectionID })
 }
 
 // Fixtures: each Integration of Limits sent a message over the last 24 hours; the Provider limit

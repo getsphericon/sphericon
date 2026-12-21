@@ -12,7 +12,13 @@ import {
 import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { siteProvider, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import {
+  siteProvider,
+  noProviderLimit,
+  standing,
+  testId,
+  workspace as workspacePayload,
+} from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -32,6 +38,8 @@ const created: ConnectionResource = {
   managed: false,
   canChangeAuthorization: true,
   orderSubscriptionState: 'inactive',
+  ...noProviderLimit(),
+  standing: standing(),
   canSetPause: true,
   canDelete: true,
 }
@@ -121,8 +129,6 @@ test('walks the two steps of an account of any Provider, goes back to the access
       sender: {
         name: '',
         isDefault: false,
-        maxPerSecond: null,
-        maxPerDay: null,
         config: {
           kind: 'generic',
           providerId: 'fixture-sender',

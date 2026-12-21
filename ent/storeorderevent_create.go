@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
@@ -83,6 +84,34 @@ func (_c *StoreOrderEventCreate) SetProcessingState(v storeorderprocessing.State
 	return _c
 }
 
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (_c *StoreOrderEventCreate) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventCreate {
+	_c.mutation.SetConflictAcknowledgedAt(v)
+	return _c
+}
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventCreate {
+	if v != nil {
+		_c.SetConflictAcknowledgedAt(*v)
+	}
+	return _c
+}
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (_c *StoreOrderEventCreate) SetConflictAcknowledgedBy(v int64) *StoreOrderEventCreate {
+	_c.mutation.SetConflictAcknowledgedBy(v)
+	return _c
+}
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventCreate {
+	if v != nil {
+		_c.SetConflictAcknowledgedBy(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *StoreOrderEventCreate) SetID(v int64) *StoreOrderEventCreate {
 	_c.mutation.SetID(v)
@@ -97,6 +126,25 @@ func (_c *StoreOrderEventCreate) SetWorkspace(v *Workspace) *StoreOrderEventCrea
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_c *StoreOrderEventCreate) SetConnection(v *Connection) *StoreOrderEventCreate {
 	return _c.SetConnectionID(v.ID)
+}
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (_c *StoreOrderEventCreate) SetConflictAcknowledgerID(id int64) *StoreOrderEventCreate {
+	_c.mutation.SetConflictAcknowledgerID(id)
+	return _c
+}
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventCreate {
+	if id != nil {
+		_c = _c.SetConflictAcknowledgerID(*id)
+	}
+	return _c
+}
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (_c *StoreOrderEventCreate) SetConflictAcknowledger(v *User) *StoreOrderEventCreate {
+	return _c.SetConflictAcknowledgerID(v.ID)
 }
 
 // Mutation returns the StoreOrderEventMutation object of the builder.
@@ -228,6 +276,10 @@ func (_c *StoreOrderEventCreate) createSpec() (*StoreOrderEvent, *sqlgraph.Creat
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
 		_node.ProcessingState = value
 	}
+	if value, ok := _c.mutation.ConflictAcknowledgedAt(); ok {
+		_spec.SetField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime, value)
+		_node.ConflictAcknowledgedAt = &value
+	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -260,6 +312,23 @@ func (_c *StoreOrderEventCreate) createSpec() (*StoreOrderEvent, *sqlgraph.Creat
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ConnectionID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConflictAcknowledgerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.ConflictAcknowledgerTable,
+			Columns: []string{storeorderevent.ConflictAcknowledgerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ConflictAcknowledgedBy = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -353,6 +422,42 @@ func (u *StoreOrderEventUpsert) SetProcessingState(v storeorderprocessing.State)
 // UpdateProcessingState sets the "processing_state" field to the value that was provided on create.
 func (u *StoreOrderEventUpsert) UpdateProcessingState() *StoreOrderEventUpsert {
 	u.SetExcluded(storeorderevent.FieldProcessingState)
+	return u
+}
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (u *StoreOrderEventUpsert) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldConflictAcknowledgedAt, v)
+	return u
+}
+
+// UpdateConflictAcknowledgedAt sets the "conflict_acknowledged_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateConflictAcknowledgedAt() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldConflictAcknowledgedAt)
+	return u
+}
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (u *StoreOrderEventUpsert) ClearConflictAcknowledgedAt() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldConflictAcknowledgedAt)
+	return u
+}
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (u *StoreOrderEventUpsert) SetConflictAcknowledgedBy(v int64) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldConflictAcknowledgedBy, v)
+	return u
+}
+
+// UpdateConflictAcknowledgedBy sets the "conflict_acknowledged_by" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateConflictAcknowledgedBy() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldConflictAcknowledgedBy)
+	return u
+}
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (u *StoreOrderEventUpsert) ClearConflictAcknowledgedBy() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldConflictAcknowledgedBy)
 	return u
 }
 
@@ -462,6 +567,48 @@ func (u *StoreOrderEventUpsertOne) SetProcessingState(v storeorderprocessing.Sta
 func (u *StoreOrderEventUpsertOne) UpdateProcessingState() *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.UpdateProcessingState()
+	})
+}
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (u *StoreOrderEventUpsertOne) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetConflictAcknowledgedAt(v)
+	})
+}
+
+// UpdateConflictAcknowledgedAt sets the "conflict_acknowledged_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateConflictAcknowledgedAt() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateConflictAcknowledgedAt()
+	})
+}
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (u *StoreOrderEventUpsertOne) ClearConflictAcknowledgedAt() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearConflictAcknowledgedAt()
+	})
+}
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (u *StoreOrderEventUpsertOne) SetConflictAcknowledgedBy(v int64) *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetConflictAcknowledgedBy(v)
+	})
+}
+
+// UpdateConflictAcknowledgedBy sets the "conflict_acknowledged_by" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateConflictAcknowledgedBy() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateConflictAcknowledgedBy()
+	})
+}
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (u *StoreOrderEventUpsertOne) ClearConflictAcknowledgedBy() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearConflictAcknowledgedBy()
 	})
 }
 
@@ -737,6 +884,48 @@ func (u *StoreOrderEventUpsertBulk) SetProcessingState(v storeorderprocessing.St
 func (u *StoreOrderEventUpsertBulk) UpdateProcessingState() *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.UpdateProcessingState()
+	})
+}
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (u *StoreOrderEventUpsertBulk) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetConflictAcknowledgedAt(v)
+	})
+}
+
+// UpdateConflictAcknowledgedAt sets the "conflict_acknowledged_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateConflictAcknowledgedAt() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateConflictAcknowledgedAt()
+	})
+}
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (u *StoreOrderEventUpsertBulk) ClearConflictAcknowledgedAt() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearConflictAcknowledgedAt()
+	})
+}
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (u *StoreOrderEventUpsertBulk) SetConflictAcknowledgedBy(v int64) *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetConflictAcknowledgedBy(v)
+	})
+}
+
+// UpdateConflictAcknowledgedBy sets the "conflict_acknowledged_by" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateConflictAcknowledgedBy() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateConflictAcknowledgedBy()
+	})
+}
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (u *StoreOrderEventUpsertBulk) ClearConflictAcknowledgedBy() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearConflictAcknowledgedBy()
 	})
 }
 

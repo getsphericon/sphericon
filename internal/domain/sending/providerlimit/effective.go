@@ -6,11 +6,13 @@ import (
 	"math"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -18,7 +20,7 @@ import (
 type Source string
 
 const (
-	// SourceManual is the user-set value on the Integration.
+	// SourceManual is the user-set value on the Connection.
 	SourceManual Source = "manual"
 	// SourceProvider is the value the provider reports (SES GetSendQuota).
 	SourceProvider Source = "provider"
@@ -31,69 +33,164 @@ type Value struct {
 	Source Source
 }
 
-// Effective is an Integration's ceilings as enforced: per second and per rolling
-// 24 hours. Per ADR 0023 each is the minimum of the available values; when two
-// sources give the same number the user's manual value is reported.
+// Effective is a Connection's ceilings as enforced, shared by every Integration through it: per
+// second and per rolling 24 hours. Per ADR 0327 each is the minimum of the available values; when two
+// sources give the same number the user's manual value is reported. What the provider says about
+// the account (its enforcement, its sandbox, a failed read) is the Connection's (Standing), never
+// the Integration's.
 type Effective struct {
 	PerSecond Value
 	PerDay    Value
-
-	// ProviderQuotaUnavailable is set while the provider quota lookup fails (the
-	// Integration's provider state has provider_quota_failed_at), so
-	// the ceilings above rest on the manual value alone (or on none).
-	ProviderQuotaUnavailable bool
-
-	// Enforcement and Sandbox are the account's standing as the provider last reported it
-	// (ADR 0067): a stopped account holds every send, the rest are warnings.
-	Enforcement providers.Enforcement
-	Sandbox     bool
-
-	// BuiltIn is set on a Built-in provider's sender, which hands its mail to no outside provider:
-	// nothing throttles it, so having no ceiling is nothing to warn about.
-	BuiltIn bool
 }
 
-// StateOf is what the provider last said about integ (ADR 0168), read through its provider_state
-// edge, which every read that judges a send or shows a limit loads (WithProviderState). Every
-// Integration has the row, made with it: an edge not loaded, or loaded empty, is a reader's bug, and
-// reading it as "nothing reported" would lift a ceiling or send into a stopped account, so it panics.
-func StateOf(integ *ent.Integration) *ent.IntegrationProviderState {
-	state, err := integ.Edges.ProviderStateOrErr()
+// Standing is what the provider last said about a Connection's account (ADR 0327, ADR 0067): a
+// stopped account and a refusal of its credentials hold every Integration through the Connection,
+// the rest are warnings. The zero Standing is an account nothing has been said about.
+type Standing struct {
+	// Enforcement is what the provider last said it is doing about the account.
+	Enforcement providers.Enforcement
+	// Sandbox is whether the provider keeps the account in its sandbox.
+	Sandbox bool
+	// QuotaUnavailable is set while the provider quota lookup fails (the Connection's state has
+	// provider_quota_failed_at), so its ceilings rest on the manual value alone (or on none).
+	QuotaUnavailable bool
+	// RefusedAt is when a send found the provider refusing the Connection's credentials, nil while
+	// none has.
+	RefusedAt *time.Time
+	// QuotaCheckedAt is when the quota was last looked up, successfully or not.
+	QuotaCheckedAt *time.Time
+	// QuotaFailedAt is when the lookup first failed in the failing run it is still in.
+	QuotaFailedAt *time.Time
+	// PerSecond and PerDay are the quota the provider reports, nil where it reports none.
+	PerSecond, PerDay *int
+}
+
+// noState is what an Integration with no Connection reads as.
+var noState = &ent.ConnectionProviderState{}
+
+// StateOf is what the provider last said about the Connection integ sends through (ADR 0327, ADR
+// 0168), read through the Connection's provider_state edge, which every read that judges a send or
+// shows a limit loads (WithConnection with WithProviderState). Every Connection has the row, made
+// with it; an Integration with no Connection (a Built-in provider's) has none to say anything and
+// reads as nothing reported. An edge not loaded, or loaded empty, is a reader's bug, and reading it
+// as "nothing reported" would lift a ceiling or send into a stopped account, so it panics.
+func StateOf(integ *ent.Integration) *ent.ConnectionProviderState {
+	if integ.ConnectionID == nil {
+		return noState
+	}
+	connection, err := integ.Edges.ConnectionOrErr()
+	if ent.IsNotFound(err) {
+		return noState // The Connection is deleted, as a deleted Integration's may be: nothing holds it.
+	}
 	if err != nil {
-		panic(fmt.Sprintf("providerlimit: Integration %d read without its provider state: %v", integ.ID, err))
+		panic(fmt.Sprintf("providerlimit: Integration %d read without its Connection: %v", integ.ID, err))
+	}
+	return connectionState(connection)
+}
+
+// connectionState is the provider state a Connection was read with; a Connection read without it
+// panics, as StateOf says.
+func connectionState(connection *ent.Connection) *ent.ConnectionProviderState {
+	state, err := connection.Edges.ProviderStateOrErr()
+	if err != nil {
+		panic(fmt.Sprintf("providerlimit: Connection %d read without its provider state: %v", connection.ID, err))
 	}
 	return state
 }
 
-// EffectiveOf computes the ceilings an Integration is held to. It is the one place
-// manual, provider (and later warmup) values are folded into a ceiling. integ is read with its
-// provider state (StateOf).
-func EffectiveOf(integ *ent.Integration) Effective {
-	state := StateOf(integ)
-	return Effective{
-		PerSecond:                lowest(integ.MaxPerSecond, state.ProviderMaxPerSecond),
-		PerDay:                   lowest(integ.MaxPerDay, state.ProviderMaxPerDay),
-		ProviderQuotaUnavailable: state.ProviderQuotaFailedAt != nil,
-		Enforcement:              enforcementOf(state),
-		Sandbox:                  state.ProviderSandbox,
-		BuiltIn:                  providers.BuiltIn(integ.ConnectionID),
+// StandingOf is the standing of a Connection read with its provider state.
+func StandingOf(connection *ent.Connection) Standing {
+	return standingOf(connectionState(connection))
+}
+
+// StandingOfSender is the standing of the account integ sends through (StateOf); the zero Standing
+// for a sender with no Connection.
+func StandingOfSender(integ *ent.Integration) Standing {
+	return standingOf(StateOf(integ))
+}
+
+func standingOf(state *ent.ConnectionProviderState) Standing {
+	return Standing{
+		Enforcement:      enforcementOf(state),
+		Sandbox:          state.ProviderSandbox,
+		QuotaUnavailable: state.ProviderQuotaFailedAt != nil,
+		RefusedAt:        state.ProviderRefusedAt,
+		QuotaCheckedAt:   state.ProviderQuotaCheckedAt,
+		QuotaFailedAt:    state.ProviderQuotaFailedAt,
+		PerSecond:        state.ProviderMaxPerSecond,
+		PerDay:           state.ProviderMaxPerDay,
 	}
 }
 
-// Stopped reports whether the provider last said it has stopped the Integration's account,
-// which holds every send through it (ADR 0067).
+// Hold is why the Connection holds every Integration through it: a stopped account
+// (holdreason.ProviderStopped) before a refusal of its credentials (holdreason.ProviderRefused); ""
+// when it holds none.
+func (s Standing) Hold() holdreason.Reason {
+	switch {
+	case s.Enforcement == providers.EnforcementShutdown:
+		return holdreason.ProviderStopped
+	case s.RefusedAt != nil:
+		return holdreason.ProviderRefused
+	}
+	return ""
+}
+
+// connectionOf is the Connection integ sends through, read with its provider state and its Provider
+// limit (WithConnection with WithProviderState); nil for a sender with no Connection (a Built-in
+// provider's) or whose Connection is deleted. An edge not loaded is a reader's bug and panics, as
+// StateOf says.
+func connectionOf(integ *ent.Integration) *ent.Connection {
+	if integ.ConnectionID == nil {
+		return nil
+	}
+	connection, err := integ.Edges.ConnectionOrErr()
+	if ent.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		panic(fmt.Sprintf("providerlimit: Integration %d read without its Connection: %v", integ.ID, err))
+	}
+	return connection
+}
+
+// EffectiveOfConnection computes the ceilings every Integration through the Connection is held to
+// (ADR 0327): the one place the user's limit and the provider's reported quota are folded into a
+// ceiling. connection is read with its provider state.
+func EffectiveOfConnection(connection *ent.Connection) Effective {
+	state := connectionState(connection)
+	return Effective{
+		PerSecond: lowest(connection.MaxPerSecond, state.ProviderMaxPerSecond),
+		PerDay:    lowest(connection.MaxPerDay, state.ProviderMaxPerDay),
+	}
+}
+
+// EffectiveOf computes the ceilings the Integration is held to: its Connection's (ADR 0327). An
+// Integration with no Connection has none: a Built-in provider's has no account to protect, and a
+// sender of any other Provider with no Connection is held, not limited (ADR 0327). integ is read
+// with its Connection (connectionOf).
+func EffectiveOf(integ *ent.Integration) Effective {
+	connection := connectionOf(integ)
+	if connection == nil {
+		return Effective{}
+	}
+	return EffectiveOfConnection(connection)
+}
+
+// Stopped reports whether the provider last said it has stopped the account the Integration sends
+// through, which holds every send through it (ADR 0067).
 func Stopped(integ *ent.Integration) bool {
 	return enforcementOf(StateOf(integ)) == providers.EnforcementShutdown
 }
 
-// Refused reports whether a send found the provider refusing the Integration's credentials, which
-// holds every send through it until a save of new ones; the moment is when.
+// Refused reports whether a send found the provider refusing the credentials of the Connection the
+// Integration sends through, which holds every send through it until a save of new ones; the moment
+// is when.
 func Refused(integ *ent.Integration) *time.Time {
 	return StateOf(integ).ProviderRefusedAt
 }
 
 // enforcementOf is the stored enforcement as the messaging value it was stored from.
-func enforcementOf(state *ent.IntegrationProviderState) providers.Enforcement {
+func enforcementOf(state *ent.ConnectionProviderState) providers.Enforcement {
 	if state.ProviderEnforcement == nil {
 		return providers.EnforcementNone
 	}
@@ -120,40 +217,54 @@ func (e Effective) Limits() Limits {
 // Unlimited reports whether no ceiling applies at all.
 func (e Effective) Unlimited() bool { return !e.Limits().Any() }
 
-// Warning names something a user should look at on an Integration's limit. The
+// Warning names something a user should look at on a Connection's limit. The
 // values are the API's warning enum; each surface maps them member by member (goverter).
 type Warning string
 
 const (
-	// WarningUnlimited: no ceiling applies, so sends are not paced (never on a Built-in provider).
+	// WarningUnlimited: no ceiling applies on a Connection, so sends are not paced. A Built-in
+	// provider has no Connection and so none to warn on.
 	WarningUnlimited Warning = "unlimited"
-	// WarningProviderQuotaUnavailable: the provider's quota could not be read.
-	WarningProviderQuotaUnavailable Warning = "providerQuotaUnavailable"
-	// WarningProviderStopped: the provider has stopped the account, so sends are held.
-	WarningProviderStopped Warning = "providerStopped"
-	// WarningProviderProbation: the provider has put the account under review.
-	WarningProviderProbation Warning = "providerProbation"
-	// WarningProviderSandbox: the provider delivers only to the account's verified addresses.
-	WarningProviderSandbox Warning = "providerSandbox"
 )
 
 // Warnings lists what is worth flagging about the ceilings, in a stable order; never nil.
 func (e Effective) Warnings() []Warning {
 	out := []Warning{}
-	if e.Unlimited() && !e.BuiltIn {
+	if e.Unlimited() {
 		out = append(out, WarningUnlimited)
 	}
-	if e.ProviderQuotaUnavailable {
+	return out
+}
+
+// StandingWarning names something a user should look at on a Connection's account. The values are
+// the API's warning enum; each surface maps them member by member (goverter).
+type StandingWarning string
+
+const (
+	// WarningProviderQuotaUnavailable: the provider's quota could not be read.
+	WarningProviderQuotaUnavailable StandingWarning = "providerQuotaUnavailable"
+	// WarningProviderStopped: the provider has stopped the account, so sends are held.
+	WarningProviderStopped StandingWarning = "providerStopped"
+	// WarningProviderProbation: the provider has put the account under review.
+	WarningProviderProbation StandingWarning = "providerProbation"
+	// WarningProviderSandbox: the provider delivers only to the account's verified addresses.
+	WarningProviderSandbox StandingWarning = "providerSandbox"
+)
+
+// Warnings lists what is worth flagging about the account, in a stable order; never nil.
+func (s Standing) Warnings() []StandingWarning {
+	out := []StandingWarning{}
+	if s.QuotaUnavailable {
 		out = append(out, WarningProviderQuotaUnavailable)
 	}
-	switch e.Enforcement {
+	switch s.Enforcement {
 	case providers.EnforcementShutdown:
 		out = append(out, WarningProviderStopped)
 	case providers.EnforcementProbation:
 		out = append(out, WarningProviderProbation)
 	case providers.EnforcementNone:
 	}
-	if e.Sandbox {
+	if s.Sandbox {
 		out = append(out, WarningProviderSandbox)
 	}
 	return out
@@ -175,35 +286,19 @@ func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, now: now}
 }
 
-// AccountLimits returns the reported quota shared by a Connection's uses.
-func (m *Module) AccountLimits(ctx context.Context, s *ent.Scoped, connectionID int64) (Limits, error) {
-	// Quota refreshes are independent. Keep the smallest known ceiling while reports differ
-	// or a newly added use has yet to complete its first check.
-	rows, err := s.IntegrationProviderState().Query().
-		Where(integrationproviderstate.HasIntegrationWith(integration.ConnectionID(connectionID), integration.DiscardedAtIsNil())).
-		Select(integrationproviderstate.FieldProviderMaxPerSecond, integrationproviderstate.FieldProviderMaxPerDay).
-		All(ctx)
-	if err != nil {
-		return Limits{}, err
-	}
-	var limits Limits
-	for _, row := range rows {
-		limits.PerSecond = lowest(limits.PerSecond, row.ProviderMaxPerSecond).Limit
-		limits.PerDay = lowest(limits.PerDay, row.ProviderMaxPerDay).Limit
-	}
-	return limits, nil
+// sentBy is the messages one Integration sent, as the 24-hour count reads them.
+type sentBy struct {
+	IntegrationID int64 `json:"integration_id"`
+	Count         int   `json:"count"`
 }
 
-// Usage counts the messages each of the Workspace's Integrations sent over the 24
-// hours before the clock, keyed by Integration id (an Integration that sent nothing is
-// absent). It counts every Outbound message the provider accepted or may have accepted
-// (Unconfirmed, ADR 0245), Transactional included, because that is what the provider's own quota sees.
+// Usage counts the messages sent through each of the Workspace's Connections over the 24 hours
+// before the clock, keyed by Connection id (a Connection nothing went through is absent). It counts
+// every Outbound message the provider accepted or may have accepted (Unconfirmed, ADR 0245),
+// Transactional included, because that is what the provider's own quota sees.
 func (m *Module) Usage(ctx context.Context, s *ent.Scoped) (map[int64]int, error) {
 	now := m.now()
-	var rows []struct {
-		IntegrationID int64 `json:"integration_id"`
-		Count         int   `json:"count"`
-	}
+	var rows []sentBy
 	err := s.OutboundMessage().Query().
 		Where(
 			outboundmessage.DeliveryStateIn(handedover.States()...),
@@ -216,9 +311,27 @@ func (m *Module) Usage(ctx context.Context, s *ent.Scoped) (map[int64]int, error
 	if err != nil {
 		return nil, err
 	}
-	out := make(map[int64]int, len(rows))
+	if len(rows) == 0 {
+		return map[int64]int{}, nil
+	}
+	senders, err := s.Integration().QueryWithDiscarded().
+		Where(integration.IDIn(lo.Map(rows, func(r sentBy, _ int) int64 { return r.IntegrationID })...)).
+		Select(integration.FieldID, integration.FieldConnectionID).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	connectionOfSender := make(map[int64]int64, len(senders))
+	for _, sender := range senders {
+		if sender.ConnectionID != nil {
+			connectionOfSender[sender.ID] = *sender.ConnectionID
+		}
+	}
+	out := make(map[int64]int)
 	for _, r := range rows {
-		out[r.IntegrationID] = r.Count
+		if id, ok := connectionOfSender[r.IntegrationID]; ok {
+			out[id] += r.Count
+		}
 	}
 	return out, nil
 }
@@ -272,9 +385,9 @@ func (b SendCapBucket) Drain(in DrainInput) time.Duration {
 	return time.Duration(math.Ceil(workspaceBucket(in.SendCap).secondsUntil(in.N, b.tokens, b.refilledAt, in.At))) * time.Second
 }
 
-// Status is an Integration's Provider limit as shown to a user: the ceilings as
-// enforced, the messages sent over the last 24 hours and what is worth flagging. Each
-// surface maps it to its own DTO.
+// Status is a Connection's Provider limit as shown to a user: the ceilings as enforced, the messages
+// sent through it over the last 24 hours (Usage) and what is worth flagging. Each surface maps it to
+// its own DTO.
 //
 // A Value with a nil Limit has an empty Source (see Value), so no surface restates it.
 type Status struct {
@@ -284,22 +397,9 @@ type Status struct {
 	Warnings  []Warning
 }
 
-// Statuses pairs the 24-hour usage with the effective ceilings of each Integration,
-// keyed by Integration id. Usage is read once for all rows.
-func (m *Module) Statuses(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) (map[int64]Status, error) {
-	usage, err := m.Usage(ctx, s)
-	if err != nil {
-		return nil, err
-	}
-	out := make(map[int64]Status, len(rows))
-	for _, row := range rows {
-		eff := EffectiveOf(row)
-		out[row.ID] = Status{
-			PerSecond: eff.PerSecond,
-			PerDay:    eff.PerDay,
-			Sent24h:   usage[row.ID],
-			Warnings:  eff.Warnings(),
-		}
-	}
-	return out, nil
+// StatusOf is the Provider limit of a Connection read with its provider state, with sent24h, the
+// messages sent through it over the last 24 hours (Usage).
+func StatusOf(connection *ent.Connection, sent24h int) Status {
+	eff := EffectiveOfConnection(connection)
+	return Status{PerSecond: eff.PerSecond, PerDay: eff.PerDay, Sent24h: sent24h, Warnings: eff.Warnings()}
 }

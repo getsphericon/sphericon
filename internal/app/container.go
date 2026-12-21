@@ -166,7 +166,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
 	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
-	"github.com/getsphericon/sphericon/internal/usecase/memberdeactivation"
 	"github.com/getsphericon/sphericon/internal/usecase/messageobservation"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/orderrecording"
@@ -176,6 +175,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/senderattention"
 	"github.com/getsphericon/sphericon/internal/usecase/sendingdomaindeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/tagdeletion"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
 	"github.com/getsphericon/sphericon/internal/usecase/topicarchiving"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -587,6 +587,7 @@ var infraPackage = do.Package(
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
+			ProviderCatalog:       do.MustInvoke[*providercatalog.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 			Users:                 do.MustInvoke[*users.Module](i),
@@ -1210,10 +1211,10 @@ var sendingPackage = do.Package(
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
 			do.MustInvoke[*inboundhandler.Handler](i), cfg.AppURL, do.MustInvoke[integrations.Confirmer](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*bindings.Chats](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*providercatalog.Module](i), hooks), nil
 	}),
-	// The record of a provider's refusal of an Integration's credentials, which Outbound send
+	// The record of a provider's refusal of a Connection's credentials, which Outbound send
 	// writes.
 	do.Lazy(func(i do.Injector) (*integrations.Standing, error) {
-		return integrations.NewStanding(do.MustInvoke[Clock](i)), nil
+		return integrations.NewStanding(do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomains.Module, error) {
 		return sendingdomains.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[domainname.MXLookup](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1401,7 +1402,7 @@ var usecasePackage = do.Package(
 	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
-		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
+		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*joinlinks.Module](i),
 			do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i),
 			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i),
 			do.MustInvoke[*contacterasure.UseCase](i)), nil
@@ -1448,8 +1449,8 @@ var usecasePackage = do.Package(
 		normalizer, _ := do.MustInvoke[providerexec.Executor](i).(providerexec.EventSourceNormalizer)
 		return eventsourceintake.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*eventrecording.Module](i), do.MustInvoke[*visitors.Module](i), do.MustInvoke[*eventsources.Module](i), normalizer, do.MustInvoke[Clock](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*memberdeactivation.UseCase, error) {
-		return memberdeactivation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*apitokens.Module](i)), nil
+	do.Lazy(func(i do.Injector) (*teammembers.UseCase, error) {
+		return teammembers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*joinlinks.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
@@ -1492,7 +1493,7 @@ var usecasePackage = do.Package(
 		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
-		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
+		return needsattentionreport.New(do.MustInvoke[*reputation.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[*webhookendpoints.Module](i), do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
 	// (a use case, ADR 0111), creating a Verified User's Workspace among them: on an Instance that
@@ -1684,6 +1685,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		CustomerImport:       do.MustInvoke[*customerimport.UseCase](i),
 		OrderHooks:           do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 		Connections:          do.MustInvoke[*connections.Module](i),
+		Limits:               do.MustInvoke[*providerlimit.Module](i),
 		ProviderCatalog:      do.MustInvoke[*providercatalog.Module](i),
 		AppURL:               do.MustInvoke[*config.Config](i).AppURL,
 		Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
@@ -1706,7 +1708,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
 		Tags:                 do.MustInvoke[*tags.Module](i),
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),
-		MemberDeactivation:   do.MustInvoke[*memberdeactivation.UseCase](i),
+		TeamMembers:          do.MustInvoke[*teammembers.UseCase](i),
 		CustomFieldRetyping:  do.MustInvoke[*customfieldretyping.UseCase](i),
 		Unsubscribe:          do.MustInvoke[*unsubscriberecording.UseCase](i),
 		Suppressions:         do.MustInvoke[*suppressions.Module](i),

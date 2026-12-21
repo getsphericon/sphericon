@@ -305,7 +305,7 @@ func TestATakeoverThatReadAnUnmarkedClaimLosesToAHandOverWrittenMeanwhile(t *tes
 	assert.Equal(t, 1, row.Attempt)
 }
 
-// The Provider limit's usage of an Integration counts an Unconfirmed message, which records the
+// The Provider limit's usage of a Connection counts an Unconfirmed message, which records the
 // Integration at the hand-over, whether the answer never came or the lease ran out.
 func TestAnUnconfirmedMessageCountsAgainstTheProviderLimitUsage(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -313,10 +313,11 @@ func TestAnUnconfirmedMessageCountsAgainstTheProviderLimitUsage(t *testing.T) {
 	id := int64(fixtures.IntegrationAcmeLimitD2ID)
 	provider := &answeringSender{EmailSender: env.CustomerMail, err: ambiguous()}
 	m := moduleHanding(env, provider, outboundmessages.Config{})
+	connectionID := connectionOf(t, env, fixtures.AcmeID, id).ID
 	usage := func() int {
 		got, err := testhelper.Module[*providerlimit.Module](env).Usage(ctx, acme(env))
 		require.NoError(t, err)
-		return got[id]
+		return got[connectionID]
 	}
 
 	res, err := m.Send(ctx, acme(env), named(marketing(t, env, "bc:usage:ambiguous", fixtures.ContactAliceID), id))

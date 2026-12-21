@@ -1166,6 +1166,67 @@ func (s *AttentionBroadcastObjectType) UnmarshalText(data []byte) error {
 	}
 }
 
+// A Connection whose account's standing needs attention (ADR 0327).
+// Ref: #/components/schemas/AttentionConnectionObject
+type AttentionConnectionObject struct {
+	Type AttentionConnectionObjectType `json:"type"`
+	ID   EntityID                      `json:"id"`
+}
+
+// GetType returns the value of Type.
+func (s *AttentionConnectionObject) GetType() AttentionConnectionObjectType {
+	return s.Type
+}
+
+// GetID returns the value of ID.
+func (s *AttentionConnectionObject) GetID() EntityID {
+	return s.ID
+}
+
+// SetType sets the value of Type.
+func (s *AttentionConnectionObject) SetType(val AttentionConnectionObjectType) {
+	s.Type = val
+}
+
+// SetID sets the value of ID.
+func (s *AttentionConnectionObject) SetID(val EntityID) {
+	s.ID = val
+}
+
+type AttentionConnectionObjectType string
+
+const (
+	AttentionConnectionObjectTypeConnection AttentionConnectionObjectType = "connection"
+)
+
+// AllValues returns all AttentionConnectionObjectType values.
+func (AttentionConnectionObjectType) AllValues() []AttentionConnectionObjectType {
+	return []AttentionConnectionObjectType{
+		AttentionConnectionObjectTypeConnection,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AttentionConnectionObjectType) MarshalText() ([]byte, error) {
+	switch s {
+	case AttentionConnectionObjectTypeConnection:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AttentionConnectionObjectType) UnmarshalText(data []byte) error {
+	switch AttentionConnectionObjectType(data) {
+	case AttentionConnectionObjectTypeConnection:
+		*s = AttentionConnectionObjectTypeConnection
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Counts for an SMS broadcast held for content refusals (ADR 0290).
 // Ref: #/components/schemas/AttentionContentRefusals
 type AttentionContentRefusals struct {
@@ -1526,16 +1587,16 @@ type AttentionKind string
 const (
 	AttentionKindSendingDomainVerificationLost       AttentionKind = "sendingDomainVerificationLost"
 	AttentionKindSendingDomainEnvelopeBroken         AttentionKind = "sendingDomainEnvelopeBroken"
-	AttentionKindIntegrationProviderStopped          AttentionKind = "integrationProviderStopped"
-	AttentionKindIntegrationProviderRefused          AttentionKind = "integrationProviderRefused"
+	AttentionKindConnectionProviderStopped           AttentionKind = "connectionProviderStopped"
+	AttentionKindConnectionProviderRefused           AttentionKind = "connectionProviderRefused"
 	AttentionKindBroadcastHeld                       AttentionKind = "broadcastHeld"
 	AttentionKindAutomationCannotSend                AttentionKind = "automationCannotSend"
 	AttentionKindDeliverabilityWarning               AttentionKind = "deliverabilityWarning"
 	AttentionKindSendCapSpent                        AttentionKind = "sendCapSpent"
 	AttentionKindProviderLimitSpent                  AttentionKind = "providerLimitSpent"
 	AttentionKindScheduledBroadcastOverSendCap       AttentionKind = "scheduledBroadcastOverSendCap"
-	AttentionKindIntegrationProviderProbation        AttentionKind = "integrationProviderProbation"
-	AttentionKindIntegrationProviderSandbox          AttentionKind = "integrationProviderSandbox"
+	AttentionKindConnectionProviderProbation         AttentionKind = "connectionProviderProbation"
+	AttentionKindConnectionProviderSandbox           AttentionKind = "connectionProviderSandbox"
 	AttentionKindEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
@@ -1555,16 +1616,16 @@ func (AttentionKind) AllValues() []AttentionKind {
 	return []AttentionKind{
 		AttentionKindSendingDomainVerificationLost,
 		AttentionKindSendingDomainEnvelopeBroken,
-		AttentionKindIntegrationProviderStopped,
-		AttentionKindIntegrationProviderRefused,
+		AttentionKindConnectionProviderStopped,
+		AttentionKindConnectionProviderRefused,
 		AttentionKindBroadcastHeld,
 		AttentionKindAutomationCannotSend,
 		AttentionKindDeliverabilityWarning,
 		AttentionKindSendCapSpent,
 		AttentionKindProviderLimitSpent,
 		AttentionKindScheduledBroadcastOverSendCap,
-		AttentionKindIntegrationProviderProbation,
-		AttentionKindIntegrationProviderSandbox,
+		AttentionKindConnectionProviderProbation,
+		AttentionKindConnectionProviderSandbox,
 		AttentionKindEnrollmentsFailed,
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
@@ -1587,9 +1648,9 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AttentionKindSendingDomainEnvelopeBroken:
 		return []byte(s), nil
-	case AttentionKindIntegrationProviderStopped:
+	case AttentionKindConnectionProviderStopped:
 		return []byte(s), nil
-	case AttentionKindIntegrationProviderRefused:
+	case AttentionKindConnectionProviderRefused:
 		return []byte(s), nil
 	case AttentionKindBroadcastHeld:
 		return []byte(s), nil
@@ -1603,9 +1664,9 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AttentionKindScheduledBroadcastOverSendCap:
 		return []byte(s), nil
-	case AttentionKindIntegrationProviderProbation:
+	case AttentionKindConnectionProviderProbation:
 		return []byte(s), nil
-	case AttentionKindIntegrationProviderSandbox:
+	case AttentionKindConnectionProviderSandbox:
 		return []byte(s), nil
 	case AttentionKindEnrollmentsFailed:
 		return []byte(s), nil
@@ -1645,11 +1706,11 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 	case AttentionKindSendingDomainEnvelopeBroken:
 		*s = AttentionKindSendingDomainEnvelopeBroken
 		return nil
-	case AttentionKindIntegrationProviderStopped:
-		*s = AttentionKindIntegrationProviderStopped
+	case AttentionKindConnectionProviderStopped:
+		*s = AttentionKindConnectionProviderStopped
 		return nil
-	case AttentionKindIntegrationProviderRefused:
-		*s = AttentionKindIntegrationProviderRefused
+	case AttentionKindConnectionProviderRefused:
+		*s = AttentionKindConnectionProviderRefused
 		return nil
 	case AttentionKindBroadcastHeld:
 		*s = AttentionKindBroadcastHeld
@@ -1669,11 +1730,11 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 	case AttentionKindScheduledBroadcastOverSendCap:
 		*s = AttentionKindScheduledBroadcastOverSendCap
 		return nil
-	case AttentionKindIntegrationProviderProbation:
-		*s = AttentionKindIntegrationProviderProbation
+	case AttentionKindConnectionProviderProbation:
+		*s = AttentionKindConnectionProviderProbation
 		return nil
-	case AttentionKindIntegrationProviderSandbox:
-		*s = AttentionKindIntegrationProviderSandbox
+	case AttentionKindConnectionProviderSandbox:
+		*s = AttentionKindConnectionProviderSandbox
 		return nil
 	case AttentionKindEnrollmentsFailed:
 		*s = AttentionKindEnrollmentsFailed
@@ -1755,6 +1816,7 @@ type AttentionObjectSum struct {
 	AttentionSendingDomainObject         AttentionSendingDomainObject
 	AttentionSendingDomainEnvelopeObject AttentionSendingDomainEnvelopeObject
 	AttentionIntegrationObject           AttentionIntegrationObject
+	AttentionConnectionObject            AttentionConnectionObject
 	AttentionAutomationObject            AttentionAutomationObject
 	AttentionWebhookEndpointObject       AttentionWebhookEndpointObject
 	AttentionEventSourceObject           AttentionEventSourceObject
@@ -1769,6 +1831,7 @@ const (
 	AttentionSendingDomainObjectAttentionObjectSum         AttentionObjectSumType = "sendingDomain"
 	AttentionSendingDomainEnvelopeObjectAttentionObjectSum AttentionObjectSumType = "sendingDomainEnvelope"
 	AttentionIntegrationObjectAttentionObjectSum           AttentionObjectSumType = "integration"
+	AttentionConnectionObjectAttentionObjectSum            AttentionObjectSumType = "connection"
 	AttentionAutomationObjectAttentionObjectSum            AttentionObjectSumType = "automation"
 	AttentionWebhookEndpointObjectAttentionObjectSum       AttentionObjectSumType = "webhookEndpoint"
 	AttentionEventSourceObjectAttentionObjectSum           AttentionObjectSumType = "eventSource"
@@ -1792,6 +1855,11 @@ func (s AttentionObjectSum) IsAttentionSendingDomainEnvelopeObject() bool {
 // IsAttentionIntegrationObject reports whether AttentionObjectSum is AttentionIntegrationObject.
 func (s AttentionObjectSum) IsAttentionIntegrationObject() bool {
 	return s.Type == AttentionIntegrationObjectAttentionObjectSum
+}
+
+// IsAttentionConnectionObject reports whether AttentionObjectSum is AttentionConnectionObject.
+func (s AttentionObjectSum) IsAttentionConnectionObject() bool {
+	return s.Type == AttentionConnectionObjectAttentionObjectSum
 }
 
 // IsAttentionAutomationObject reports whether AttentionObjectSum is AttentionAutomationObject.
@@ -1890,6 +1958,27 @@ func (s AttentionObjectSum) GetAttentionIntegrationObject() (v AttentionIntegrat
 func NewAttentionIntegrationObjectAttentionObjectSum(v AttentionIntegrationObject) AttentionObjectSum {
 	var s AttentionObjectSum
 	s.SetAttentionIntegrationObject(v)
+	return s
+}
+
+// SetAttentionConnectionObject sets AttentionObjectSum to AttentionConnectionObject.
+func (s *AttentionObjectSum) SetAttentionConnectionObject(v AttentionConnectionObject) {
+	s.Type = AttentionConnectionObjectAttentionObjectSum
+	s.AttentionConnectionObject = v
+}
+
+// GetAttentionConnectionObject returns AttentionConnectionObject and true boolean if AttentionObjectSum is AttentionConnectionObject.
+func (s AttentionObjectSum) GetAttentionConnectionObject() (v AttentionConnectionObject, ok bool) {
+	if !s.IsAttentionConnectionObject() {
+		return v, false
+	}
+	return s.AttentionConnectionObject, true
+}
+
+// NewAttentionConnectionObjectAttentionObjectSum returns new AttentionObjectSum from AttentionConnectionObject.
+func NewAttentionConnectionObjectAttentionObjectSum(v AttentionConnectionObject) AttentionObjectSum {
+	var s AttentionObjectSum
+	s.SetAttentionConnectionObject(v)
 	return s
 }
 
@@ -2511,140 +2600,142 @@ func NewPresenceTestAttributeTestSum(v PresenceTest) AttributeTestSum {
 type AuditAction string
 
 const (
-	AuditActionConnectionConfigure           AuditAction = "connection.configure"
-	AuditActionConnectionSetupFailed         AuditAction = "connection.setup_failed"
-	AuditActionConnectionOrderEventRetry     AuditAction = "connection.order_event_retry"
-	AuditActionConnectionAuthorizationUpdate AuditAction = "connection.authorization_update"
-	AuditActionMembershipUpdate              AuditAction = "membership.update"
-	AuditActionMembershipDeactivate          AuditAction = "membership.deactivate"
-	AuditActionMembershipReactivate          AuditAction = "membership.reactivate"
-	AuditActionMembershipDelete              AuditAction = "membership.delete"
-	AuditActionMembershipDomainJoin          AuditAction = "membership.domain_join"
-	AuditActionMembershipLinkJoin            AuditAction = "membership.link_join"
-	AuditActionJoinLinkCreate                AuditAction = "join_link.create"
-	AuditActionJoinLinkRevoke                AuditAction = "join_link.revoke"
-	AuditActionInvitationCreate              AuditAction = "invitation.create"
-	AuditActionInvitationAccept              AuditAction = "invitation.accept"
-	AuditActionInvitationRevoke              AuditAction = "invitation.revoke"
-	AuditActionUserLogin                     AuditAction = "user.login"
-	AuditActionUserIdentityLink              AuditAction = "user.identity_link"
-	AuditActionUserIdentityUnlink            AuditAction = "user.identity_unlink"
-	AuditActionUserEmailVerify               AuditAction = "user.email_verify"
-	AuditActionUserPasswordChange            AuditAction = "user.password_change"
-	AuditActionUserSignOutEverywhere         AuditAction = "user.sign_out_everywhere"
-	AuditActionUserSecondFactorEnroll        AuditAction = "user.second_factor_enroll"
-	AuditActionUserSecondFactorDisable       AuditAction = "user.second_factor_disable"
-	AuditActionUserSecondFactorReset         AuditAction = "user.second_factor_reset"
-	AuditActionUserRecoveryCodesRegenerate   AuditAction = "user.recovery_codes_regenerate"
-	AuditActionUserRecoveryCodeUse           AuditAction = "user.recovery_code_use"
-	AuditActionWorkspaceCreate               AuditAction = "workspace.create"
-	AuditActionWorkspaceUpdate               AuditAction = "workspace.update"
-	AuditActionWorkspaceMarketingEmailArmed  AuditAction = "workspace.marketing_email_armed"
-	AuditActionWorkspaceDelete               AuditAction = "workspace.delete"
-	AuditActionWorkspaceRestore              AuditAction = "workspace.restore"
-	AuditActionWorkspaceSuspend              AuditAction = "workspace.suspend"
-	AuditActionWorkspaceUnsuspend            AuditAction = "workspace.unsuspend"
-	AuditActionWorkspaceAbuseExempt          AuditAction = "workspace.abuse_exempt"
-	AuditActionWorkspaceAbuseUnexempt        AuditAction = "workspace.abuse_unexempt"
-	AuditActionWorkspaceSendCapChange        AuditAction = "workspace.send_cap_change"
-	AuditActionWorkspaceSendingRulesChange   AuditAction = "workspace.sending_rules_change"
-	AuditActionWorkspaceControlGroupChange   AuditAction = "workspace.control_group_change"
-	AuditActionContactImport                 AuditAction = "contact.import"
-	AuditActionSegmentErasure                AuditAction = "segment.erasure"
-	AuditActionContactExport                 AuditAction = "contact.export"
-	AuditActionUnsubscribeLift               AuditAction = "unsubscribe.lift"
-	AuditActionAuditLogExport                AuditAction = "audit_log.export"
-	AuditActionWebhookEndpointTest           AuditAction = "webhook_endpoint.test"
-	AuditActionAPITokenCreate                AuditAction = "api_token.create"
-	AuditActionAPITokenUpdate                AuditAction = "api_token.update"
-	AuditActionAPITokenDelete                AuditAction = "api_token.delete"
-	AuditActionEventSourceCreate             AuditAction = "event_source.create"
-	AuditActionEventSourceUpdate             AuditAction = "event_source.update"
-	AuditActionEventSourceDelete             AuditAction = "event_source.delete"
-	AuditActionEventSourceInputCreate        AuditAction = "event_source_input.create"
-	AuditActionEventSourceInputUpdate        AuditAction = "event_source_input.update"
-	AuditActionEventSourceInputArchive       AuditAction = "event_source_input.archive"
-	AuditActionEventSourceInputUnarchive     AuditAction = "event_source_input.unarchive"
-	AuditActionEventSourceInputDelete        AuditAction = "event_source_input.delete"
-	AuditActionEventSourceKeyCreate          AuditAction = "event_source_key.create"
-	AuditActionEventSourceKeyUpdate          AuditAction = "event_source_key.update"
-	AuditActionEventSourceKeyDelete          AuditAction = "event_source_key.delete"
-	AuditActionAutomationCreate              AuditAction = "automation.create"
-	AuditActionAutomationUpdate              AuditAction = "automation.update"
-	AuditActionAutomationDelete              AuditAction = "automation.delete"
-	AuditActionAutomationArchive             AuditAction = "automation.archive"
-	AuditActionAutomationUnarchive           AuditAction = "automation.unarchive"
-	AuditActionAutomationPublish             AuditAction = "automation.publish"
-	AuditActionAutomationRevert              AuditAction = "automation.revert"
-	AuditActionAutomationDeactivate          AuditAction = "automation.deactivate"
-	AuditActionBrandKitCreate                AuditAction = "brand_kit.create"
-	AuditActionBrandKitUpdate                AuditAction = "brand_kit.update"
-	AuditActionBrandKitDelete                AuditAction = "brand_kit.delete"
-	AuditActionBroadcastCreate               AuditAction = "broadcast.create"
-	AuditActionBroadcastUpdate               AuditAction = "broadcast.update"
-	AuditActionBroadcastDelete               AuditAction = "broadcast.delete"
-	AuditActionBroadcastArchive              AuditAction = "broadcast.archive"
-	AuditActionBroadcastUnarchive            AuditAction = "broadcast.unarchive"
-	AuditActionContactCreate                 AuditAction = "contact.create"
-	AuditActionContactUpdate                 AuditAction = "contact.update"
-	AuditActionContactDelete                 AuditAction = "contact.delete"
-	AuditActionCustomFieldCreate             AuditAction = "custom_field.create"
-	AuditActionCustomFieldUpdate             AuditAction = "custom_field.update"
-	AuditActionCustomFieldDelete             AuditAction = "custom_field.delete"
-	AuditActionTemplateCreate                AuditAction = "template.create"
-	AuditActionTemplateUpdate                AuditAction = "template.update"
-	AuditActionTemplateDelete                AuditAction = "template.delete"
-	AuditActionHoldCreate                    AuditAction = "hold.create"
-	AuditActionHoldUpdate                    AuditAction = "hold.update"
-	AuditActionHoldDelete                    AuditAction = "hold.delete"
-	AuditActionIdentitySecretCreate          AuditAction = "identity_secret.create"
-	AuditActionIdentitySecretUpdate          AuditAction = "identity_secret.update"
-	AuditActionIdentitySecretDelete          AuditAction = "identity_secret.delete"
-	AuditActionIntegrationCreate             AuditAction = "integration.create"
-	AuditActionIntegrationUpdate             AuditAction = "integration.update"
-	AuditActionIntegrationDelete             AuditAction = "integration.delete"
-	AuditActionIntegrationDiscard            AuditAction = "integration.discard"
-	AuditActionJoinDomainCreate              AuditAction = "join_domain.create"
-	AuditActionJoinDomainUpdate              AuditAction = "join_domain.update"
-	AuditActionJoinDomainDelete              AuditAction = "join_domain.delete"
-	AuditActionOnsiteFormCreate              AuditAction = "onsite_form.create"
-	AuditActionOnsiteFormUpdate              AuditAction = "onsite_form.update"
-	AuditActionOnsiteFormDelete              AuditAction = "onsite_form.delete"
-	AuditActionOnsiteFormArchive             AuditAction = "onsite_form.archive"
-	AuditActionOnsiteFormUnarchive           AuditAction = "onsite_form.unarchive"
-	AuditActionOnsiteFormPublish             AuditAction = "onsite_form.publish"
-	AuditActionOnsiteFormRevert              AuditAction = "onsite_form.revert"
-	AuditActionOnsiteFormDeactivate          AuditAction = "onsite_form.deactivate"
-	AuditActionRuleCreate                    AuditAction = "rule.create"
-	AuditActionRuleUpdate                    AuditAction = "rule.update"
-	AuditActionRuleDelete                    AuditAction = "rule.delete"
-	AuditActionRuleDiscard                   AuditAction = "rule.discard"
-	AuditActionRulePublish                   AuditAction = "rule.publish"
-	AuditActionRuleRevert                    AuditAction = "rule.revert"
-	AuditActionRuleDeactivate                AuditAction = "rule.deactivate"
-	AuditActionSegmentCreate                 AuditAction = "segment.create"
-	AuditActionSegmentUpdate                 AuditAction = "segment.update"
-	AuditActionSegmentDelete                 AuditAction = "segment.delete"
-	AuditActionSegmentArchive                AuditAction = "segment.archive"
-	AuditActionSegmentUnarchive              AuditAction = "segment.unarchive"
-	AuditActionSendingDomainCreate           AuditAction = "sending_domain.create"
-	AuditActionSendingDomainUpdate           AuditAction = "sending_domain.update"
-	AuditActionSendingDomainDelete           AuditAction = "sending_domain.delete"
-	AuditActionSendingDomainDiscard          AuditAction = "sending_domain.discard"
-	AuditActionTagCreate                     AuditAction = "tag.create"
-	AuditActionTagUpdate                     AuditAction = "tag.update"
-	AuditActionTagDelete                     AuditAction = "tag.delete"
-	AuditActionTopicCreate                   AuditAction = "topic.create"
-	AuditActionTopicUpdate                   AuditAction = "topic.update"
-	AuditActionTopicDelete                   AuditAction = "topic.delete"
-	AuditActionTopicArchive                  AuditAction = "topic.archive"
-	AuditActionTopicUnarchive                AuditAction = "topic.unarchive"
-	AuditActionTrackingDomainCreate          AuditAction = "tracking_domain.create"
-	AuditActionTrackingDomainUpdate          AuditAction = "tracking_domain.update"
-	AuditActionTrackingDomainDelete          AuditAction = "tracking_domain.delete"
-	AuditActionWebhookEndpointCreate         AuditAction = "webhook_endpoint.create"
-	AuditActionWebhookEndpointUpdate         AuditAction = "webhook_endpoint.update"
-	AuditActionWebhookEndpointDelete         AuditAction = "webhook_endpoint.delete"
+	AuditActionConnectionConfigure             AuditAction = "connection.configure"
+	AuditActionConnectionSetupFailed           AuditAction = "connection.setup_failed"
+	AuditActionConnectionOrderEventRetry       AuditAction = "connection.order_event_retry"
+	AuditActionConnectionOrderEventDiscard     AuditAction = "connection.order_event_discard"
+	AuditActionConnectionOrderEventAcknowledge AuditAction = "connection.order_event_acknowledge"
+	AuditActionConnectionAuthorizationUpdate   AuditAction = "connection.authorization_update"
+	AuditActionMembershipUpdate                AuditAction = "membership.update"
+	AuditActionMembershipDeactivate            AuditAction = "membership.deactivate"
+	AuditActionMembershipReactivate            AuditAction = "membership.reactivate"
+	AuditActionMembershipDelete                AuditAction = "membership.delete"
+	AuditActionMembershipDomainJoin            AuditAction = "membership.domain_join"
+	AuditActionMembershipLinkJoin              AuditAction = "membership.link_join"
+	AuditActionJoinLinkCreate                  AuditAction = "join_link.create"
+	AuditActionJoinLinkRevoke                  AuditAction = "join_link.revoke"
+	AuditActionInvitationCreate                AuditAction = "invitation.create"
+	AuditActionInvitationAccept                AuditAction = "invitation.accept"
+	AuditActionInvitationRevoke                AuditAction = "invitation.revoke"
+	AuditActionUserLogin                       AuditAction = "user.login"
+	AuditActionUserIdentityLink                AuditAction = "user.identity_link"
+	AuditActionUserIdentityUnlink              AuditAction = "user.identity_unlink"
+	AuditActionUserEmailVerify                 AuditAction = "user.email_verify"
+	AuditActionUserPasswordChange              AuditAction = "user.password_change"
+	AuditActionUserSignOutEverywhere           AuditAction = "user.sign_out_everywhere"
+	AuditActionUserSecondFactorEnroll          AuditAction = "user.second_factor_enroll"
+	AuditActionUserSecondFactorDisable         AuditAction = "user.second_factor_disable"
+	AuditActionUserSecondFactorReset           AuditAction = "user.second_factor_reset"
+	AuditActionUserRecoveryCodesRegenerate     AuditAction = "user.recovery_codes_regenerate"
+	AuditActionUserRecoveryCodeUse             AuditAction = "user.recovery_code_use"
+	AuditActionWorkspaceCreate                 AuditAction = "workspace.create"
+	AuditActionWorkspaceUpdate                 AuditAction = "workspace.update"
+	AuditActionWorkspaceMarketingEmailArmed    AuditAction = "workspace.marketing_email_armed"
+	AuditActionWorkspaceDelete                 AuditAction = "workspace.delete"
+	AuditActionWorkspaceRestore                AuditAction = "workspace.restore"
+	AuditActionWorkspaceSuspend                AuditAction = "workspace.suspend"
+	AuditActionWorkspaceUnsuspend              AuditAction = "workspace.unsuspend"
+	AuditActionWorkspaceAbuseExempt            AuditAction = "workspace.abuse_exempt"
+	AuditActionWorkspaceAbuseUnexempt          AuditAction = "workspace.abuse_unexempt"
+	AuditActionWorkspaceSendCapChange          AuditAction = "workspace.send_cap_change"
+	AuditActionWorkspaceSendingRulesChange     AuditAction = "workspace.sending_rules_change"
+	AuditActionWorkspaceControlGroupChange     AuditAction = "workspace.control_group_change"
+	AuditActionContactImport                   AuditAction = "contact.import"
+	AuditActionSegmentErasure                  AuditAction = "segment.erasure"
+	AuditActionContactExport                   AuditAction = "contact.export"
+	AuditActionUnsubscribeLift                 AuditAction = "unsubscribe.lift"
+	AuditActionAuditLogExport                  AuditAction = "audit_log.export"
+	AuditActionWebhookEndpointTest             AuditAction = "webhook_endpoint.test"
+	AuditActionAPITokenCreate                  AuditAction = "api_token.create"
+	AuditActionAPITokenUpdate                  AuditAction = "api_token.update"
+	AuditActionAPITokenDelete                  AuditAction = "api_token.delete"
+	AuditActionEventSourceCreate               AuditAction = "event_source.create"
+	AuditActionEventSourceUpdate               AuditAction = "event_source.update"
+	AuditActionEventSourceDelete               AuditAction = "event_source.delete"
+	AuditActionEventSourceInputCreate          AuditAction = "event_source_input.create"
+	AuditActionEventSourceInputUpdate          AuditAction = "event_source_input.update"
+	AuditActionEventSourceInputArchive         AuditAction = "event_source_input.archive"
+	AuditActionEventSourceInputUnarchive       AuditAction = "event_source_input.unarchive"
+	AuditActionEventSourceInputDelete          AuditAction = "event_source_input.delete"
+	AuditActionEventSourceKeyCreate            AuditAction = "event_source_key.create"
+	AuditActionEventSourceKeyUpdate            AuditAction = "event_source_key.update"
+	AuditActionEventSourceKeyDelete            AuditAction = "event_source_key.delete"
+	AuditActionAutomationCreate                AuditAction = "automation.create"
+	AuditActionAutomationUpdate                AuditAction = "automation.update"
+	AuditActionAutomationDelete                AuditAction = "automation.delete"
+	AuditActionAutomationArchive               AuditAction = "automation.archive"
+	AuditActionAutomationUnarchive             AuditAction = "automation.unarchive"
+	AuditActionAutomationPublish               AuditAction = "automation.publish"
+	AuditActionAutomationRevert                AuditAction = "automation.revert"
+	AuditActionAutomationDeactivate            AuditAction = "automation.deactivate"
+	AuditActionBrandKitCreate                  AuditAction = "brand_kit.create"
+	AuditActionBrandKitUpdate                  AuditAction = "brand_kit.update"
+	AuditActionBrandKitDelete                  AuditAction = "brand_kit.delete"
+	AuditActionBroadcastCreate                 AuditAction = "broadcast.create"
+	AuditActionBroadcastUpdate                 AuditAction = "broadcast.update"
+	AuditActionBroadcastDelete                 AuditAction = "broadcast.delete"
+	AuditActionBroadcastArchive                AuditAction = "broadcast.archive"
+	AuditActionBroadcastUnarchive              AuditAction = "broadcast.unarchive"
+	AuditActionContactCreate                   AuditAction = "contact.create"
+	AuditActionContactUpdate                   AuditAction = "contact.update"
+	AuditActionContactDelete                   AuditAction = "contact.delete"
+	AuditActionCustomFieldCreate               AuditAction = "custom_field.create"
+	AuditActionCustomFieldUpdate               AuditAction = "custom_field.update"
+	AuditActionCustomFieldDelete               AuditAction = "custom_field.delete"
+	AuditActionTemplateCreate                  AuditAction = "template.create"
+	AuditActionTemplateUpdate                  AuditAction = "template.update"
+	AuditActionTemplateDelete                  AuditAction = "template.delete"
+	AuditActionHoldCreate                      AuditAction = "hold.create"
+	AuditActionHoldUpdate                      AuditAction = "hold.update"
+	AuditActionHoldDelete                      AuditAction = "hold.delete"
+	AuditActionIdentitySecretCreate            AuditAction = "identity_secret.create"
+	AuditActionIdentitySecretUpdate            AuditAction = "identity_secret.update"
+	AuditActionIdentitySecretDelete            AuditAction = "identity_secret.delete"
+	AuditActionIntegrationCreate               AuditAction = "integration.create"
+	AuditActionIntegrationUpdate               AuditAction = "integration.update"
+	AuditActionIntegrationDelete               AuditAction = "integration.delete"
+	AuditActionIntegrationDiscard              AuditAction = "integration.discard"
+	AuditActionJoinDomainCreate                AuditAction = "join_domain.create"
+	AuditActionJoinDomainUpdate                AuditAction = "join_domain.update"
+	AuditActionJoinDomainDelete                AuditAction = "join_domain.delete"
+	AuditActionOnsiteFormCreate                AuditAction = "onsite_form.create"
+	AuditActionOnsiteFormUpdate                AuditAction = "onsite_form.update"
+	AuditActionOnsiteFormDelete                AuditAction = "onsite_form.delete"
+	AuditActionOnsiteFormArchive               AuditAction = "onsite_form.archive"
+	AuditActionOnsiteFormUnarchive             AuditAction = "onsite_form.unarchive"
+	AuditActionOnsiteFormPublish               AuditAction = "onsite_form.publish"
+	AuditActionOnsiteFormRevert                AuditAction = "onsite_form.revert"
+	AuditActionOnsiteFormDeactivate            AuditAction = "onsite_form.deactivate"
+	AuditActionRuleCreate                      AuditAction = "rule.create"
+	AuditActionRuleUpdate                      AuditAction = "rule.update"
+	AuditActionRuleDelete                      AuditAction = "rule.delete"
+	AuditActionRuleDiscard                     AuditAction = "rule.discard"
+	AuditActionRulePublish                     AuditAction = "rule.publish"
+	AuditActionRuleRevert                      AuditAction = "rule.revert"
+	AuditActionRuleDeactivate                  AuditAction = "rule.deactivate"
+	AuditActionSegmentCreate                   AuditAction = "segment.create"
+	AuditActionSegmentUpdate                   AuditAction = "segment.update"
+	AuditActionSegmentDelete                   AuditAction = "segment.delete"
+	AuditActionSegmentArchive                  AuditAction = "segment.archive"
+	AuditActionSegmentUnarchive                AuditAction = "segment.unarchive"
+	AuditActionSendingDomainCreate             AuditAction = "sending_domain.create"
+	AuditActionSendingDomainUpdate             AuditAction = "sending_domain.update"
+	AuditActionSendingDomainDelete             AuditAction = "sending_domain.delete"
+	AuditActionSendingDomainDiscard            AuditAction = "sending_domain.discard"
+	AuditActionTagCreate                       AuditAction = "tag.create"
+	AuditActionTagUpdate                       AuditAction = "tag.update"
+	AuditActionTagDelete                       AuditAction = "tag.delete"
+	AuditActionTopicCreate                     AuditAction = "topic.create"
+	AuditActionTopicUpdate                     AuditAction = "topic.update"
+	AuditActionTopicDelete                     AuditAction = "topic.delete"
+	AuditActionTopicArchive                    AuditAction = "topic.archive"
+	AuditActionTopicUnarchive                  AuditAction = "topic.unarchive"
+	AuditActionTrackingDomainCreate            AuditAction = "tracking_domain.create"
+	AuditActionTrackingDomainUpdate            AuditAction = "tracking_domain.update"
+	AuditActionTrackingDomainDelete            AuditAction = "tracking_domain.delete"
+	AuditActionWebhookEndpointCreate           AuditAction = "webhook_endpoint.create"
+	AuditActionWebhookEndpointUpdate           AuditAction = "webhook_endpoint.update"
+	AuditActionWebhookEndpointDelete           AuditAction = "webhook_endpoint.delete"
 )
 
 // AllValues returns all AuditAction values.
@@ -2653,6 +2744,8 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
 		AuditActionConnectionOrderEventRetry,
+		AuditActionConnectionOrderEventDiscard,
+		AuditActionConnectionOrderEventAcknowledge,
 		AuditActionConnectionAuthorizationUpdate,
 		AuditActionMembershipUpdate,
 		AuditActionMembershipDeactivate,
@@ -2795,6 +2888,10 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionConnectionSetupFailed:
 		return []byte(s), nil
 	case AuditActionConnectionOrderEventRetry:
+		return []byte(s), nil
+	case AuditActionConnectionOrderEventDiscard:
+		return []byte(s), nil
+	case AuditActionConnectionOrderEventAcknowledge:
 		return []byte(s), nil
 	case AuditActionConnectionAuthorizationUpdate:
 		return []byte(s), nil
@@ -3074,6 +3171,12 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionConnectionOrderEventRetry:
 		*s = AuditActionConnectionOrderEventRetry
+		return nil
+	case AuditActionConnectionOrderEventDiscard:
+		*s = AuditActionConnectionOrderEventDiscard
+		return nil
+	case AuditActionConnectionOrderEventAcknowledge:
+		*s = AuditActionConnectionOrderEventAcknowledge
 		return nil
 	case AuditActionConnectionAuthorizationUpdate:
 		*s = AuditActionConnectionAuthorizationUpdate
@@ -16775,8 +16878,18 @@ type ConnectionResource struct {
 	CanDelete bool `json:"canDelete"`
 	// Registration or release may require a retry if the provider call was interrupted.
 	OrderSubscriptionState OrderSubscriptionState `json:"orderSubscriptionState"`
-	// When a verified order most recently conflicted with an accepted financial fact.
-	LastOrderConflictAt OptTimestamp `json:"lastOrderConflictAt"`
+	// Provider limit set on the Connection: most messages per second, shared by every Integration through
+	// it (ADR 0327); null means none set.
+	MaxPerSecond NilInt32 `json:"maxPerSecond"`
+	// Provider limit set on the Connection: most messages per rolling 24 hours, shared by every
+	// Integration through it; null means none set.
+	MaxPerDay NilInt32 `json:"maxPerDay"`
+	// The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one
+	// set on a tie.
+	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
+	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
+	// through it, never per Integration.
+	Standing ConnectionStanding `json:"standing"`
 }
 
 // GetID returns the value of ID.
@@ -16829,9 +16942,24 @@ func (s *ConnectionResource) GetOrderSubscriptionState() OrderSubscriptionState 
 	return s.OrderSubscriptionState
 }
 
-// GetLastOrderConflictAt returns the value of LastOrderConflictAt.
-func (s *ConnectionResource) GetLastOrderConflictAt() OptTimestamp {
-	return s.LastOrderConflictAt
+// GetMaxPerSecond returns the value of MaxPerSecond.
+func (s *ConnectionResource) GetMaxPerSecond() NilInt32 {
+	return s.MaxPerSecond
+}
+
+// GetMaxPerDay returns the value of MaxPerDay.
+func (s *ConnectionResource) GetMaxPerDay() NilInt32 {
+	return s.MaxPerDay
+}
+
+// GetProviderLimit returns the value of ProviderLimit.
+func (s *ConnectionResource) GetProviderLimit() ProviderLimitStatus {
+	return s.ProviderLimit
+}
+
+// GetStanding returns the value of Standing.
+func (s *ConnectionResource) GetStanding() ConnectionStanding {
+	return s.Standing
 }
 
 // SetID sets the value of ID.
@@ -16884,9 +17012,24 @@ func (s *ConnectionResource) SetOrderSubscriptionState(val OrderSubscriptionStat
 	s.OrderSubscriptionState = val
 }
 
-// SetLastOrderConflictAt sets the value of LastOrderConflictAt.
-func (s *ConnectionResource) SetLastOrderConflictAt(val OptTimestamp) {
-	s.LastOrderConflictAt = val
+// SetMaxPerSecond sets the value of MaxPerSecond.
+func (s *ConnectionResource) SetMaxPerSecond(val NilInt32) {
+	s.MaxPerSecond = val
+}
+
+// SetMaxPerDay sets the value of MaxPerDay.
+func (s *ConnectionResource) SetMaxPerDay(val NilInt32) {
+	s.MaxPerDay = val
+}
+
+// SetProviderLimit sets the value of ProviderLimit.
+func (s *ConnectionResource) SetProviderLimit(val ProviderLimitStatus) {
+	s.ProviderLimit = val
+}
+
+// SetStanding sets the value of Standing.
+func (s *ConnectionResource) SetStanding(val ConnectionStanding) {
+	s.Standing = val
 }
 
 // ConnectionResourceHeaders wraps ConnectionResource with response headers.
@@ -16953,6 +17096,181 @@ func (s *ConnectionSettings) init() ConnectionSettings {
 		*s = m
 	}
 	return m
+}
+
+// What the provider says about a Connection's account (ADR 0327). A stopped account or refused
+// credentials hold every Integration through the Connection; the rest are warnings. A save of new
+// credentials clears all of it.
+// Ref: #/components/schemas/ConnectionStanding
+type ConnectionStanding struct {
+	// The most messages per second the provider reports the account allows; null when it reports none.
+	ReportedMaxPerSecond NilInt32 `json:"reportedMaxPerSecond"`
+	// The most messages per rolling 24 hours the provider reports the account allows; null when it reports
+	// none.
+	ReportedMaxPerDay NilInt32 `json:"reportedMaxPerDay"`
+	// What the provider last said it is doing about the account's sending; null is nothing.
+	Enforcement NilProviderEnforcement `json:"enforcement"`
+	// Whether the provider last said the account is in its sandbox.
+	Sandbox bool `json:"sandbox"`
+	// When the quota was last read, successfully or not; null before the first read.
+	QuotaCheckedAt NilTimestamp `json:"quotaCheckedAt"`
+	// When the read first failed, in the failing run it is still in; null while reads succeed. A failed
+	// read warns and never lifts an earlier stop.
+	QuotaUnavailableSince NilTimestamp `json:"quotaUnavailableSince"`
+	// When a send found the provider refusing the Connection's credentials; null while none has.
+	RefusedAt NilTimestamp `json:"refusedAt"`
+	// Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`;
+	// null when it holds none.
+	Hold NilHoldReason `json:"hold"`
+	// What is worth flagging about the account; empty when nothing is.
+	Warnings []ConnectionStandingWarning `json:"warnings"`
+}
+
+// GetReportedMaxPerSecond returns the value of ReportedMaxPerSecond.
+func (s *ConnectionStanding) GetReportedMaxPerSecond() NilInt32 {
+	return s.ReportedMaxPerSecond
+}
+
+// GetReportedMaxPerDay returns the value of ReportedMaxPerDay.
+func (s *ConnectionStanding) GetReportedMaxPerDay() NilInt32 {
+	return s.ReportedMaxPerDay
+}
+
+// GetEnforcement returns the value of Enforcement.
+func (s *ConnectionStanding) GetEnforcement() NilProviderEnforcement {
+	return s.Enforcement
+}
+
+// GetSandbox returns the value of Sandbox.
+func (s *ConnectionStanding) GetSandbox() bool {
+	return s.Sandbox
+}
+
+// GetQuotaCheckedAt returns the value of QuotaCheckedAt.
+func (s *ConnectionStanding) GetQuotaCheckedAt() NilTimestamp {
+	return s.QuotaCheckedAt
+}
+
+// GetQuotaUnavailableSince returns the value of QuotaUnavailableSince.
+func (s *ConnectionStanding) GetQuotaUnavailableSince() NilTimestamp {
+	return s.QuotaUnavailableSince
+}
+
+// GetRefusedAt returns the value of RefusedAt.
+func (s *ConnectionStanding) GetRefusedAt() NilTimestamp {
+	return s.RefusedAt
+}
+
+// GetHold returns the value of Hold.
+func (s *ConnectionStanding) GetHold() NilHoldReason {
+	return s.Hold
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *ConnectionStanding) GetWarnings() []ConnectionStandingWarning {
+	return s.Warnings
+}
+
+// SetReportedMaxPerSecond sets the value of ReportedMaxPerSecond.
+func (s *ConnectionStanding) SetReportedMaxPerSecond(val NilInt32) {
+	s.ReportedMaxPerSecond = val
+}
+
+// SetReportedMaxPerDay sets the value of ReportedMaxPerDay.
+func (s *ConnectionStanding) SetReportedMaxPerDay(val NilInt32) {
+	s.ReportedMaxPerDay = val
+}
+
+// SetEnforcement sets the value of Enforcement.
+func (s *ConnectionStanding) SetEnforcement(val NilProviderEnforcement) {
+	s.Enforcement = val
+}
+
+// SetSandbox sets the value of Sandbox.
+func (s *ConnectionStanding) SetSandbox(val bool) {
+	s.Sandbox = val
+}
+
+// SetQuotaCheckedAt sets the value of QuotaCheckedAt.
+func (s *ConnectionStanding) SetQuotaCheckedAt(val NilTimestamp) {
+	s.QuotaCheckedAt = val
+}
+
+// SetQuotaUnavailableSince sets the value of QuotaUnavailableSince.
+func (s *ConnectionStanding) SetQuotaUnavailableSince(val NilTimestamp) {
+	s.QuotaUnavailableSince = val
+}
+
+// SetRefusedAt sets the value of RefusedAt.
+func (s *ConnectionStanding) SetRefusedAt(val NilTimestamp) {
+	s.RefusedAt = val
+}
+
+// SetHold sets the value of Hold.
+func (s *ConnectionStanding) SetHold(val NilHoldReason) {
+	s.Hold = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *ConnectionStanding) SetWarnings(val []ConnectionStandingWarning) {
+	s.Warnings = val
+}
+
+// A reason to look at a Connection's account.
+// Ref: #/components/schemas/ConnectionStandingWarning
+type ConnectionStandingWarning string
+
+const (
+	ConnectionStandingWarningProviderQuotaUnavailable ConnectionStandingWarning = "providerQuotaUnavailable"
+	ConnectionStandingWarningProviderStopped          ConnectionStandingWarning = "providerStopped"
+	ConnectionStandingWarningProviderProbation        ConnectionStandingWarning = "providerProbation"
+	ConnectionStandingWarningProviderSandbox          ConnectionStandingWarning = "providerSandbox"
+)
+
+// AllValues returns all ConnectionStandingWarning values.
+func (ConnectionStandingWarning) AllValues() []ConnectionStandingWarning {
+	return []ConnectionStandingWarning{
+		ConnectionStandingWarningProviderQuotaUnavailable,
+		ConnectionStandingWarningProviderStopped,
+		ConnectionStandingWarningProviderProbation,
+		ConnectionStandingWarningProviderSandbox,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionStandingWarning) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionStandingWarningProviderQuotaUnavailable:
+		return []byte(s), nil
+	case ConnectionStandingWarningProviderStopped:
+		return []byte(s), nil
+	case ConnectionStandingWarningProviderProbation:
+		return []byte(s), nil
+	case ConnectionStandingWarningProviderSandbox:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionStandingWarning) UnmarshalText(data []byte) error {
+	switch ConnectionStandingWarning(data) {
+	case ConnectionStandingWarningProviderQuotaUnavailable:
+		*s = ConnectionStandingWarningProviderQuotaUnavailable
+		return nil
+	case ConnectionStandingWarningProviderStopped:
+		*s = ConnectionStandingWarningProviderStopped
+		return nil
+	case ConnectionStandingWarningProviderProbation:
+		*s = ConnectionStandingWarningProviderProbation
+		return nil
+	case ConnectionStandingWarningProviderSandbox:
+		*s = ConnectionStandingWarningProviderSandbox
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // ConnectionsDeleteAuthorizationNoContent is response for ConnectionsDeleteAuthorization operation.
@@ -20844,11 +21162,7 @@ type CreateIntegrationInput struct {
 	Enabled OptBool `json:"enabled"`
 	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
 	// this says, except a Built-in provider's sender such as the Test inbox.
-	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit.
-	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit.
-	MaxPerDay OptNilMaxPerDay              `json:"maxPerDay"`
+	IsDefault OptBool                      `json:"isDefault"`
 	Config    CreateIntegrationConfigInput `json:"config"`
 	// The Inbound adapter to read provider callbacks with, and its settings.
 	Inbound OptNilInboundInput `json:"inbound"`
@@ -20867,16 +21181,6 @@ func (s *CreateIntegrationInput) GetEnabled() OptBool {
 // GetIsDefault returns the value of IsDefault.
 func (s *CreateIntegrationInput) GetIsDefault() OptBool {
 	return s.IsDefault
-}
-
-// GetMaxPerSecond returns the value of MaxPerSecond.
-func (s *CreateIntegrationInput) GetMaxPerSecond() OptNilMaxPerSecond {
-	return s.MaxPerSecond
-}
-
-// GetMaxPerDay returns the value of MaxPerDay.
-func (s *CreateIntegrationInput) GetMaxPerDay() OptNilMaxPerDay {
-	return s.MaxPerDay
 }
 
 // GetConfig returns the value of Config.
@@ -20902,16 +21206,6 @@ func (s *CreateIntegrationInput) SetEnabled(val OptBool) {
 // SetIsDefault sets the value of IsDefault.
 func (s *CreateIntegrationInput) SetIsDefault(val OptBool) {
 	s.IsDefault = val
-}
-
-// SetMaxPerSecond sets the value of MaxPerSecond.
-func (s *CreateIntegrationInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
-	s.MaxPerSecond = val
-}
-
-// SetMaxPerDay sets the value of MaxPerDay.
-func (s *CreateIntegrationInput) SetMaxPerDay(val OptNilMaxPerDay) {
-	s.MaxPerDay = val
 }
 
 // SetConfig sets the value of Config.
@@ -29636,11 +29930,7 @@ type FirstSenderInput struct {
 	Enabled OptBool `json:"enabled"`
 	// Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever
 	// this says, except a Built-in provider's sender such as the Test inbox.
-	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); omit or null for no limit.
-	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit.
-	MaxPerDay OptNilMaxPerDay        `json:"maxPerDay"`
+	IsDefault OptBool                `json:"isDefault"`
 	Config    FirstSenderConfigInput `json:"config"`
 }
 
@@ -29657,16 +29947,6 @@ func (s *FirstSenderInput) GetEnabled() OptBool {
 // GetIsDefault returns the value of IsDefault.
 func (s *FirstSenderInput) GetIsDefault() OptBool {
 	return s.IsDefault
-}
-
-// GetMaxPerSecond returns the value of MaxPerSecond.
-func (s *FirstSenderInput) GetMaxPerSecond() OptNilMaxPerSecond {
-	return s.MaxPerSecond
-}
-
-// GetMaxPerDay returns the value of MaxPerDay.
-func (s *FirstSenderInput) GetMaxPerDay() OptNilMaxPerDay {
-	return s.MaxPerDay
 }
 
 // GetConfig returns the value of Config.
@@ -29687,16 +29967,6 @@ func (s *FirstSenderInput) SetEnabled(val OptBool) {
 // SetIsDefault sets the value of IsDefault.
 func (s *FirstSenderInput) SetIsDefault(val OptBool) {
 	s.IsDefault = val
-}
-
-// SetMaxPerSecond sets the value of MaxPerSecond.
-func (s *FirstSenderInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
-	s.MaxPerSecond = val
-}
-
-// SetMaxPerDay sets the value of MaxPerDay.
-func (s *FirstSenderInput) SetMaxPerDay(val OptNilMaxPerDay) {
-	s.MaxPerDay = val
 }
 
 // SetConfig sets the value of Config.
@@ -30779,6 +31049,7 @@ const (
 	HoldReasonWorkspacePendingDeletion HoldReason = "workspace_pending_deletion"
 	HoldReasonStaffHold                HoldReason = "staff_hold"
 	HoldReasonNoIntegration            HoldReason = "no_integration"
+	HoldReasonNoConnection             HoldReason = "no_connection"
 	HoldReasonUnverifiedDomain         HoldReason = "unverified_domain"
 	HoldReasonProviderStopped          HoldReason = "provider_stopped"
 	HoldReasonProviderRefused          HoldReason = "provider_refused"
@@ -30793,6 +31064,7 @@ func (HoldReason) AllValues() []HoldReason {
 		HoldReasonWorkspacePendingDeletion,
 		HoldReasonStaffHold,
 		HoldReasonNoIntegration,
+		HoldReasonNoConnection,
 		HoldReasonUnverifiedDomain,
 		HoldReasonProviderStopped,
 		HoldReasonProviderRefused,
@@ -30811,6 +31083,8 @@ func (s HoldReason) MarshalText() ([]byte, error) {
 	case HoldReasonStaffHold:
 		return []byte(s), nil
 	case HoldReasonNoIntegration:
+		return []byte(s), nil
+	case HoldReasonNoConnection:
 		return []byte(s), nil
 	case HoldReasonUnverifiedDomain:
 		return []byte(s), nil
@@ -30841,6 +31115,9 @@ func (s *HoldReason) UnmarshalText(data []byte) error {
 		return nil
 	case HoldReasonNoIntegration:
 		*s = HoldReasonNoIntegration
+		return nil
+	case HoldReasonNoConnection:
+		*s = HoldReasonNoConnection
 		return nil
 	case HoldReasonUnverifiedDomain:
 		*s = HoldReasonUnverifiedDomain
@@ -31615,12 +31892,11 @@ type IntegrationResource struct {
 	Enabled bool `json:"enabled"`
 	// Whether this is the default provider for its channel.
 	IsDefault bool `json:"isDefault"`
-	// Provider limit set on the Integration: most messages per second; null means none.
-	MaxPerSecond NilInt32 `json:"maxPerSecond"`
-	// Provider limit set on the Integration: most messages per rolling 24 hours; null means none.
-	MaxPerDay NilInt32 `json:"maxPerDay"`
-	// The Provider limit as enforced and 24-hour usage.
-	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
+	// Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or
+	// `provider_refused`, the Connection's standing, which holds every sender through it; or
+	// `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection
+	// (ADR 0327); null when nothing holds it.
+	ConnectionHold NilHoldReason `json:"connectionHold"`
 	// Provider config (secrets redacted).
 	Config IntegrationConfig `json:"config"`
 	// What is wrong with this sender's settings, by code and property; the caller words it. Empty when
@@ -31681,19 +31957,9 @@ func (s *IntegrationResource) GetIsDefault() bool {
 	return s.IsDefault
 }
 
-// GetMaxPerSecond returns the value of MaxPerSecond.
-func (s *IntegrationResource) GetMaxPerSecond() NilInt32 {
-	return s.MaxPerSecond
-}
-
-// GetMaxPerDay returns the value of MaxPerDay.
-func (s *IntegrationResource) GetMaxPerDay() NilInt32 {
-	return s.MaxPerDay
-}
-
-// GetProviderLimit returns the value of ProviderLimit.
-func (s *IntegrationResource) GetProviderLimit() ProviderLimitStatus {
-	return s.ProviderLimit
+// GetConnectionHold returns the value of ConnectionHold.
+func (s *IntegrationResource) GetConnectionHold() NilHoldReason {
+	return s.ConnectionHold
 }
 
 // GetConfig returns the value of Config.
@@ -31771,19 +32037,9 @@ func (s *IntegrationResource) SetIsDefault(val bool) {
 	s.IsDefault = val
 }
 
-// SetMaxPerSecond sets the value of MaxPerSecond.
-func (s *IntegrationResource) SetMaxPerSecond(val NilInt32) {
-	s.MaxPerSecond = val
-}
-
-// SetMaxPerDay sets the value of MaxPerDay.
-func (s *IntegrationResource) SetMaxPerDay(val NilInt32) {
-	s.MaxPerDay = val
-}
-
-// SetProviderLimit sets the value of ProviderLimit.
-func (s *IntegrationResource) SetProviderLimit(val ProviderLimitStatus) {
-	s.ProviderLimit = val
+// SetConnectionHold sets the value of ConnectionHold.
+func (s *IntegrationResource) SetConnectionHold(val NilHoldReason) {
+	s.ConnectionHold = val
 }
 
 // SetConfig sets the value of Config.
@@ -37119,6 +37375,72 @@ func NewNilProblemDetailsFromPtr(v *ProblemDetails) NilProblemDetails {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilProblemDetails) Ptr() *ProblemDetails {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilProviderEnforcement returns new NilProviderEnforcement with value set to v.
+func NewNilProviderEnforcement(v ProviderEnforcement) NilProviderEnforcement {
+	return NilProviderEnforcement{
+		Value: v,
+	}
+}
+
+// NilProviderEnforcement is nullable ProviderEnforcement.
+type NilProviderEnforcement struct {
+	Value ProviderEnforcement
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilProviderEnforcement) SetTo(v ProviderEnforcement) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilProviderEnforcement) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilProviderEnforcement) SetToNull() {
+	o.Null = true
+	var v ProviderEnforcement
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilProviderEnforcement) Get() (v ProviderEnforcement, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilProviderEnforcement) Or(d ProviderEnforcement) ProviderEnforcement {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilProviderEnforcementFromPtr returns new NilProviderEnforcement with value set to *v.
+//
+// A nil v is null.
+func NewNilProviderEnforcementFromPtr(v *ProviderEnforcement) NilProviderEnforcement {
+	if v == nil {
+		return NilProviderEnforcement{
+			Null: true,
+		}
+	}
+	return NewNilProviderEnforcement(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilProviderEnforcement) Ptr() *ProviderEnforcement {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -50717,6 +51039,49 @@ func (s *ProviderCategory) UnmarshalText(data []byte) error {
 	}
 }
 
+// What the provider is doing about an account's sending.
+// Ref: #/components/schemas/ProviderEnforcement
+type ProviderEnforcement string
+
+const (
+	ProviderEnforcementProbation ProviderEnforcement = "probation"
+	ProviderEnforcementShutdown  ProviderEnforcement = "shutdown"
+)
+
+// AllValues returns all ProviderEnforcement values.
+func (ProviderEnforcement) AllValues() []ProviderEnforcement {
+	return []ProviderEnforcement{
+		ProviderEnforcementProbation,
+		ProviderEnforcementShutdown,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ProviderEnforcement) MarshalText() ([]byte, error) {
+	switch s {
+	case ProviderEnforcementProbation:
+		return []byte(s), nil
+	case ProviderEnforcementShutdown:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ProviderEnforcement) UnmarshalText(data []byte) error {
+	switch ProviderEnforcement(data) {
+	case ProviderEnforcementProbation:
+		*s = ProviderEnforcementProbation
+		return nil
+	case ProviderEnforcementShutdown:
+		*s = ProviderEnforcementShutdown
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Where an effective Provider limit comes from.
 // Ref: #/components/schemas/ProviderLimitSource
 type ProviderLimitSource string
@@ -50760,14 +51125,15 @@ func (s *ProviderLimitSource) UnmarshalText(data []byte) error {
 	}
 }
 
-// The Provider limit as enforced, with the last 24 hours of usage.
+// The Provider limit as enforced.
 // Ref: #/components/schemas/ProviderLimitStatus
 type ProviderLimitStatus struct {
 	// Most messages per second.
 	PerSecond ProviderLimitValue `json:"perSecond"`
 	// Most messages per rolling 24 hours.
 	PerDay ProviderLimitValue `json:"perDay"`
-	// Messages the provider accepted from this Integration in the last 24 hours.
+	// Messages sent through the Connection over the last 24 hours, by every Integration through it: what
+	// the provider's own quota counts.
 	SentLast24h int32 `json:"sentLast24h"`
 	// Reasons to review the limit; empty when there is nothing to flag.
 	Warnings []ProviderLimitWarning `json:"warnings"`
@@ -50813,7 +51179,7 @@ func (s *ProviderLimitStatus) SetWarnings(val []ProviderLimitWarning) {
 	s.Warnings = val
 }
 
-// One effective ceiling: the lowest of the manual and provider values, manual on a tie.
+// One effective ceiling: the lowest of the set and the reported value, the set one on a tie.
 // Ref: #/components/schemas/ProviderLimitValue
 type ProviderLimitValue struct {
 	// The ceiling in messages; null means this window is not limited.
@@ -50842,26 +51208,19 @@ func (s *ProviderLimitValue) SetSource(val NilProviderLimitSource) {
 	s.Source = val
 }
 
-// A reason to look at an Integration's Provider limit.
+// A reason to look at a Connection's Provider limit. What the provider says about the account (its
+// quota, its standing) is `ConnectionStanding`.
 // Ref: #/components/schemas/ProviderLimitWarning
 type ProviderLimitWarning string
 
 const (
-	ProviderLimitWarningUnlimited                ProviderLimitWarning = "unlimited"
-	ProviderLimitWarningProviderQuotaUnavailable ProviderLimitWarning = "providerQuotaUnavailable"
-	ProviderLimitWarningProviderStopped          ProviderLimitWarning = "providerStopped"
-	ProviderLimitWarningProviderProbation        ProviderLimitWarning = "providerProbation"
-	ProviderLimitWarningProviderSandbox          ProviderLimitWarning = "providerSandbox"
+	ProviderLimitWarningUnlimited ProviderLimitWarning = "unlimited"
 )
 
 // AllValues returns all ProviderLimitWarning values.
 func (ProviderLimitWarning) AllValues() []ProviderLimitWarning {
 	return []ProviderLimitWarning{
 		ProviderLimitWarningUnlimited,
-		ProviderLimitWarningProviderQuotaUnavailable,
-		ProviderLimitWarningProviderStopped,
-		ProviderLimitWarningProviderProbation,
-		ProviderLimitWarningProviderSandbox,
 	}
 }
 
@@ -50869,14 +51228,6 @@ func (ProviderLimitWarning) AllValues() []ProviderLimitWarning {
 func (s ProviderLimitWarning) MarshalText() ([]byte, error) {
 	switch s {
 	case ProviderLimitWarningUnlimited:
-		return []byte(s), nil
-	case ProviderLimitWarningProviderQuotaUnavailable:
-		return []byte(s), nil
-	case ProviderLimitWarningProviderStopped:
-		return []byte(s), nil
-	case ProviderLimitWarningProviderProbation:
-		return []byte(s), nil
-	case ProviderLimitWarningProviderSandbox:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -50888,18 +51239,6 @@ func (s *ProviderLimitWarning) UnmarshalText(data []byte) error {
 	switch ProviderLimitWarning(data) {
 	case ProviderLimitWarningUnlimited:
 		*s = ProviderLimitWarningUnlimited
-		return nil
-	case ProviderLimitWarningProviderQuotaUnavailable:
-		*s = ProviderLimitWarningProviderQuotaUnavailable
-		return nil
-	case ProviderLimitWarningProviderStopped:
-		*s = ProviderLimitWarningProviderStopped
-		return nil
-	case ProviderLimitWarningProviderProbation:
-		*s = ProviderLimitWarningProviderProbation
-		return nil
-	case ProviderLimitWarningProviderSandbox:
-		*s = ProviderLimitWarningProviderSandbox
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -57105,7 +57444,8 @@ func (s *SegmentTrigger) SetCooldownHours(val EntryCooldownHours) {
 	s.CooldownHours = val
 }
 
-// Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
+// Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and
+// refuses an archived segment unless the live version already pins its version (ADR 0326).
 // Ref: #/components/schemas/SegmentTriggerInput
 type SegmentTriggerInput struct {
 	Kind          SegmentTriggerInputKind `json:"kind"`
@@ -62370,6 +62710,10 @@ type StoreOrderEvent struct {
 	Kind       string                 `json:"kind"`
 	Outcome    StoreOrderEventOutcome `json:"outcome"`
 	ReceivedAt Timestamp              `json:"receivedAt"`
+	// When a Member acknowledged this Conflict; only a conflicting delivery has it.
+	AcknowledgedAt OptTimestamp `json:"acknowledgedAt"`
+	// The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+	AcknowledgedBy OptEntityID `json:"acknowledgedBy"`
 }
 
 // GetID returns the value of ID.
@@ -62392,6 +62736,16 @@ func (s *StoreOrderEvent) GetReceivedAt() Timestamp {
 	return s.ReceivedAt
 }
 
+// GetAcknowledgedAt returns the value of AcknowledgedAt.
+func (s *StoreOrderEvent) GetAcknowledgedAt() OptTimestamp {
+	return s.AcknowledgedAt
+}
+
+// GetAcknowledgedBy returns the value of AcknowledgedBy.
+func (s *StoreOrderEvent) GetAcknowledgedBy() OptEntityID {
+	return s.AcknowledgedBy
+}
+
 // SetID sets the value of ID.
 func (s *StoreOrderEvent) SetID(val EntityID) {
 	s.ID = val
@@ -62410,6 +62764,16 @@ func (s *StoreOrderEvent) SetOutcome(val StoreOrderEventOutcome) {
 // SetReceivedAt sets the value of ReceivedAt.
 func (s *StoreOrderEvent) SetReceivedAt(val Timestamp) {
 	s.ReceivedAt = val
+}
+
+// SetAcknowledgedAt sets the value of AcknowledgedAt.
+func (s *StoreOrderEvent) SetAcknowledgedAt(val OptTimestamp) {
+	s.AcknowledgedAt = val
+}
+
+// SetAcknowledgedBy sets the value of AcknowledgedBy.
+func (s *StoreOrderEvent) SetAcknowledgedBy(val OptEntityID) {
+	s.AcknowledgedBy = val
 }
 
 // Ref: #/components/schemas/StoreOrderEventHistory
@@ -62443,11 +62807,12 @@ func (s *StoreOrderEventHistory) SetNextBefore(val OptEntityID) {
 type StoreOrderEventOutcome string
 
 const (
-	StoreOrderEventOutcomePending  StoreOrderEventOutcome = "pending"
-	StoreOrderEventOutcomeApplied  StoreOrderEventOutcome = "applied"
-	StoreOrderEventOutcomeConflict StoreOrderEventOutcome = "conflict"
-	StoreOrderEventOutcomeInvalid  StoreOrderEventOutcome = "invalid"
-	StoreOrderEventOutcomeFailed   StoreOrderEventOutcome = "failed"
+	StoreOrderEventOutcomePending   StoreOrderEventOutcome = "pending"
+	StoreOrderEventOutcomeApplied   StoreOrderEventOutcome = "applied"
+	StoreOrderEventOutcomeConflict  StoreOrderEventOutcome = "conflict"
+	StoreOrderEventOutcomeInvalid   StoreOrderEventOutcome = "invalid"
+	StoreOrderEventOutcomeFailed    StoreOrderEventOutcome = "failed"
+	StoreOrderEventOutcomeDiscarded StoreOrderEventOutcome = "discarded"
 )
 
 // AllValues returns all StoreOrderEventOutcome values.
@@ -62458,6 +62823,7 @@ func (StoreOrderEventOutcome) AllValues() []StoreOrderEventOutcome {
 		StoreOrderEventOutcomeConflict,
 		StoreOrderEventOutcomeInvalid,
 		StoreOrderEventOutcomeFailed,
+		StoreOrderEventOutcomeDiscarded,
 	}
 }
 
@@ -62473,6 +62839,8 @@ func (s StoreOrderEventOutcome) MarshalText() ([]byte, error) {
 	case StoreOrderEventOutcomeInvalid:
 		return []byte(s), nil
 	case StoreOrderEventOutcomeFailed:
+		return []byte(s), nil
+	case StoreOrderEventOutcomeDiscarded:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -62496,6 +62864,9 @@ func (s *StoreOrderEventOutcome) UnmarshalText(data []byte) error {
 		return nil
 	case StoreOrderEventOutcomeFailed:
 		*s = StoreOrderEventOutcomeFailed
+		return nil
+	case StoreOrderEventOutcomeDiscarded:
+		*s = StoreOrderEventOutcomeDiscarded
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -65798,12 +66169,18 @@ func (s *UpdateAutomationInput) SetSteps(val OptAutomationPathInput) {
 	s.Steps = val
 }
 
-// Update the Connection's name. Supplied settings are verified for the same Provider account before
-// saving.
+// Update the Connection's name and Provider limit. Supplied settings are verified for the same
+// Provider account before saving.
 // Ref: #/components/schemas/UpdateConnectionInput
 type UpdateConnectionInput struct {
 	Name          Name                  `json:"name"`
 	Authorization OptConnectionSettings `json:"authorization"`
+	// Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection
+	// together; null clears the limit, omit to keep.
+	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
+	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through
+	// the Connection together; null clears the limit, omit to keep.
+	MaxPerDay OptNilMaxPerDay `json:"maxPerDay"`
 }
 
 // GetName returns the value of Name.
@@ -65816,6 +66193,16 @@ func (s *UpdateConnectionInput) GetAuthorization() OptConnectionSettings {
 	return s.Authorization
 }
 
+// GetMaxPerSecond returns the value of MaxPerSecond.
+func (s *UpdateConnectionInput) GetMaxPerSecond() OptNilMaxPerSecond {
+	return s.MaxPerSecond
+}
+
+// GetMaxPerDay returns the value of MaxPerDay.
+func (s *UpdateConnectionInput) GetMaxPerDay() OptNilMaxPerDay {
+	return s.MaxPerDay
+}
+
 // SetName sets the value of Name.
 func (s *UpdateConnectionInput) SetName(val Name) {
 	s.Name = val
@@ -65824,6 +66211,16 @@ func (s *UpdateConnectionInput) SetName(val Name) {
 // SetAuthorization sets the value of Authorization.
 func (s *UpdateConnectionInput) SetAuthorization(val OptConnectionSettings) {
 	s.Authorization = val
+}
+
+// SetMaxPerSecond sets the value of MaxPerSecond.
+func (s *UpdateConnectionInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
+	s.MaxPerSecond = val
+}
+
+// SetMaxPerDay sets the value of MaxPerDay.
+func (s *UpdateConnectionInput) SetMaxPerDay(val OptNilMaxPerDay) {
+	s.MaxPerDay = val
 }
 
 // Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keeps its
@@ -66083,14 +66480,9 @@ func (s *UpdateEmailBroadcastInput) SetContent(val OptEmailBroadcastContentInput
 // the stored secret.
 // Ref: #/components/schemas/UpdateIntegrationInput
 type UpdateIntegrationInput struct {
-	Name      OptName `json:"name"`
-	Enabled   OptBool `json:"enabled"`
-	IsDefault OptBool `json:"isDefault"`
-	// Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep.
-	MaxPerSecond OptNilMaxPerSecond `json:"maxPerSecond"`
-	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit
-	// to keep.
-	MaxPerDay OptNilMaxPerDay           `json:"maxPerDay"`
+	Name      OptName                   `json:"name"`
+	Enabled   OptBool                   `json:"enabled"`
+	IsDefault OptBool                   `json:"isDefault"`
 	Config    OptIntegrationConfigInput `json:"config"`
 	// The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the
 	// adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new
@@ -66113,16 +66505,6 @@ func (s *UpdateIntegrationInput) GetEnabled() OptBool {
 // GetIsDefault returns the value of IsDefault.
 func (s *UpdateIntegrationInput) GetIsDefault() OptBool {
 	return s.IsDefault
-}
-
-// GetMaxPerSecond returns the value of MaxPerSecond.
-func (s *UpdateIntegrationInput) GetMaxPerSecond() OptNilMaxPerSecond {
-	return s.MaxPerSecond
-}
-
-// GetMaxPerDay returns the value of MaxPerDay.
-func (s *UpdateIntegrationInput) GetMaxPerDay() OptNilMaxPerDay {
-	return s.MaxPerDay
 }
 
 // GetConfig returns the value of Config.
@@ -66153,16 +66535,6 @@ func (s *UpdateIntegrationInput) SetEnabled(val OptBool) {
 // SetIsDefault sets the value of IsDefault.
 func (s *UpdateIntegrationInput) SetIsDefault(val OptBool) {
 	s.IsDefault = val
-}
-
-// SetMaxPerSecond sets the value of MaxPerSecond.
-func (s *UpdateIntegrationInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
-	s.MaxPerSecond = val
-}
-
-// SetMaxPerDay sets the value of MaxPerDay.
-func (s *UpdateIntegrationInput) SetMaxPerDay(val OptNilMaxPerDay) {
-	s.MaxPerDay = val
 }
 
 // SetConfig sets the value of Config.

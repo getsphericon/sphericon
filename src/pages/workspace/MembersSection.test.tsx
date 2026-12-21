@@ -55,6 +55,7 @@ const member: SiteMembershipResource = {
   source: 'invitation',
   createdAt: '2026-01-01T00:00:00Z',
   deactivatedAt: null,
+  hasJoinLink: false,
 }
 
 const invitation: SiteInvitationResource = {
@@ -368,6 +369,47 @@ test('deactivates a member after confirmation', async () => {
 
   await expect.poll(() => deactivated).toBe(true)
   await expect.element(screen.getByText('Member deactivated')).toBeInTheDocument()
+})
+
+test('the Deactivate dialog stays silent about the Join link of a member who made none', async () => {
+  worker.use(...members(), invites([]))
+  const first = await renderWithRouter(<MembersSection workspace={workspace} />)
+  await first.screen.getByRole('button', { name: 'More actions' }).click()
+  await first.screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  await expect.element(first.screen.getByRole('dialog')).toBeVisible()
+  await expect
+    .element(first.screen.getByRole('dialog').getByText(/join link was made by this member/))
+    .not.toBeInTheDocument()
+})
+
+test('the Deactivate dialog of a member with a Join link says it will end', async () => {
+  worker.use(
+    me(),
+    handleSiteMembershipsList({ body: [{ ...member, hasJoinLink: true }] }),
+    invites([]),
+  )
+  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  await expect
+    .element(screen.getByRole('dialog').getByText(/join link was made by this member/))
+    .toBeVisible()
+})
+
+test('the Delete for good dialog of a member with a Join link says it will end', async () => {
+  worker.use(
+    me(),
+    handleSiteMembershipsList({
+      body: [{ ...member, deactivatedAt: '2026-02-01T00:00:00Z', hasJoinLink: true }],
+    }),
+    invites([]),
+  )
+  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete for good' }).click()
+  await expect
+    .element(screen.getByRole('dialog').getByText(/join link was made by this member/))
+    .toBeVisible()
 })
 
 const deactivatedMember: SiteMembershipResource = {

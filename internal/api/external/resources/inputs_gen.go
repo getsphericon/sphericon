@@ -285,6 +285,8 @@ func (c *InputsImpl) ConnectionUpdate(source *external.UpdateConnectionInput) co
 	if source != nil {
 		connectionsUpdateInput.Name = string((*source).Name)
 		connectionsUpdateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization.Value)
+		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
+		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 	}
 	return connectionsUpdateInput
 }
@@ -683,8 +685,6 @@ func (c *InputsImpl) FirstSenderCreate(source external.FirstSenderInput) (integr
 	integrationsCreateInput.Name = c.externalapiNameToString(source.Name)
 	integrationsCreateInput.Enabled = boolPtrIn(source.Enabled)
 	integrationsCreateInput.IsDefault = boolIn(source.IsDefault)
-	integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn(source.MaxPerSecond)
-	integrationsCreateInput.MaxPerDay = maxPerDayPtrIn(source.MaxPerDay)
 	integrationsConfigInput, err := firstSenderConfigIn(c, source.Config)
 	if err != nil {
 		return integrationsCreateInput, err
@@ -733,8 +733,6 @@ func (c *InputsImpl) IntegrationCreate(source *external.CreateIntegrationInput) 
 		integrationsCreateInput.Name = c.externalapiNameToString((*source).Name)
 		integrationsCreateInput.Enabled = boolPtrIn((*source).Enabled)
 		integrationsCreateInput.IsDefault = boolIn((*source).IsDefault)
-		integrationsCreateInput.MaxPerSecond = maxPerSecondPtrIn((*source).MaxPerSecond)
-		integrationsCreateInput.MaxPerDay = maxPerDayPtrIn((*source).MaxPerDay)
 		integrationsConfigInput, err := integrationCreateConfigIn(c, (*source).Config)
 		if err != nil {
 			return integrationsCreateInput, err
@@ -755,8 +753,6 @@ func (c *InputsImpl) IntegrationUpdate(source *external.UpdateIntegrationInput, 
 		integrationsUpdateInput.Name = namePatch((*source).Name)
 		integrationsUpdateInput.Enabled = boolPatch((*source).Enabled)
 		integrationsUpdateInput.IsDefault = boolPatch((*source).IsDefault)
-		integrationsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
-		integrationsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 		patchField, err := integrationConfigPatch(c, (*source).Config)
 		if err != nil {
 			return integrationsUpdateInput, err

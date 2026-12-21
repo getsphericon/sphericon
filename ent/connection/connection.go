@@ -41,6 +41,10 @@ const (
 	FieldCanSetPause = "can_set_pause"
 	// FieldCanDelete holds the string denoting the can_delete field in the database.
 	FieldCanDelete = "can_delete"
+	// FieldMaxPerSecond holds the string denoting the max_per_second field in the database.
+	FieldMaxPerSecond = "max_per_second"
+	// FieldMaxPerDay holds the string denoting the max_per_day field in the database.
+	FieldMaxPerDay = "max_per_day"
 	// FieldExternalAccount holds the string denoting the external_account field in the database.
 	FieldExternalAccount = "external_account"
 	// FieldOrderSubscriptionURL holds the string denoting the order_subscription_url field in the database.
@@ -51,8 +55,6 @@ const (
 	FieldOrderSubscriptionSince = "order_subscription_since"
 	// FieldLastStoreSyncAt holds the string denoting the last_store_sync_at field in the database.
 	FieldLastStoreSyncAt = "last_store_sync_at"
-	// FieldLastOrderConflictAt holds the string denoting the last_order_conflict_at field in the database.
-	FieldLastOrderConflictAt = "last_order_conflict_at"
 	// FieldAuthorizationEncrypted holds the string denoting the authorization_encrypted field in the database.
 	FieldAuthorizationEncrypted = "authorization_encrypted"
 	// FieldCustomerImportMode holds the string denoting the customer_import_mode field in the database.
@@ -79,6 +81,8 @@ const (
 	EdgeIntegrations = "integrations"
 	// EdgeLimiter holds the string denoting the limiter edge name in mutations.
 	EdgeLimiter = "limiter"
+	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
+	EdgeProviderState = "provider_state"
 	// Table holds the table name of the connection in the database.
 	Table = "connections"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -109,6 +113,13 @@ const (
 	LimiterInverseTable = "connection_limiters"
 	// LimiterColumn is the table column denoting the limiter relation/edge.
 	LimiterColumn = "connection_id"
+	// ProviderStateTable is the table that holds the provider_state relation/edge.
+	ProviderStateTable = "connection_provider_state"
+	// ProviderStateInverseTable is the table name for the ConnectionProviderState entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionproviderstate" package.
+	ProviderStateInverseTable = "connection_provider_state"
+	// ProviderStateColumn is the table column denoting the provider_state relation/edge.
+	ProviderStateColumn = "connection_id"
 )
 
 // Columns holds all SQL columns for connection fields.
@@ -126,12 +137,13 @@ var Columns = []string{
 	FieldCanChangeAuthorization,
 	FieldCanSetPause,
 	FieldCanDelete,
+	FieldMaxPerSecond,
+	FieldMaxPerDay,
 	FieldExternalAccount,
 	FieldOrderSubscriptionURL,
 	FieldOrderSubscriptionState,
 	FieldOrderSubscriptionSince,
 	FieldLastStoreSyncAt,
-	FieldLastOrderConflictAt,
 	FieldAuthorizationEncrypted,
 	FieldCustomerImportMode,
 	FieldCustomerImportFields,
@@ -168,6 +180,10 @@ var (
 	SettingsVersionValidator func(int32) error
 	// DefaultPaused holds the default value on creation for the "paused" field.
 	DefaultPaused bool
+	// MaxPerSecondValidator is a validator for the "max_per_second" field. It is called by the builders before save.
+	MaxPerSecondValidator func(int) error
+	// MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
+	MaxPerDayValidator func(int) error
 	// DefaultOrderImportProcessed holds the default value on creation for the "order_import_processed" field.
 	DefaultOrderImportProcessed int64
 	// OrderImportProcessedValidator is a validator for the "order_import_processed" field. It is called by the builders before save.
@@ -262,6 +278,16 @@ func ByCanDelete(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCanDelete, opts...).ToFunc()
 }
 
+// ByMaxPerSecond orders the results by the max_per_second field.
+func ByMaxPerSecond(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxPerSecond, opts...).ToFunc()
+}
+
+// ByMaxPerDay orders the results by the max_per_day field.
+func ByMaxPerDay(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMaxPerDay, opts...).ToFunc()
+}
+
 // ByExternalAccount orders the results by the external_account field.
 func ByExternalAccount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExternalAccount, opts...).ToFunc()
@@ -285,11 +311,6 @@ func ByOrderSubscriptionSince(opts ...sql.OrderTermOption) OrderOption {
 // ByLastStoreSyncAt orders the results by the last_store_sync_at field.
 func ByLastStoreSyncAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastStoreSyncAt, opts...).ToFunc()
-}
-
-// ByLastOrderConflictAt orders the results by the last_order_conflict_at field.
-func ByLastOrderConflictAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastOrderConflictAt, opts...).ToFunc()
 }
 
 // ByAuthorizationEncrypted orders the results by the authorization_encrypted field.
@@ -373,6 +394,13 @@ func ByLimiterField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newLimiterStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByProviderStateField orders the results by provider_state field.
+func ByProviderStateField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newProviderStateStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -401,6 +429,13 @@ func newLimiterStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, LimiterTable, LimiterColumn),
 	)
 }
+func newProviderStateStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ProviderStateInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, ProviderStateTable, ProviderStateColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -419,4 +454,7 @@ const (
 	ReadsOf_HasLimiter              = "ConnectionLimiter"
 	ReadsOf_HasLimiterWith          = "ConnectionLimiter"
 	ReadsOf_ByLimiterField          = "ConnectionLimiter"
+	ReadsOf_HasProviderState        = "ConnectionProviderState"
+	ReadsOf_HasProviderStateWith    = "ConnectionProviderState"
+	ReadsOf_ByProviderStateField    = "ConnectionProviderState"
 )

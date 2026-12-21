@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -76,7 +77,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -1258,21 +1258,6 @@ func (_c *WorkspaceCreate) AddKnownHosts(v ...*KnownHost) *WorkspaceCreate {
 	return _c.AddKnownHostIDs(ids...)
 }
 
-// AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by IDs.
-func (_c *WorkspaceCreate) AddProviderLimiterIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddProviderLimiterIDs(ids...)
-	return _c
-}
-
-// AddProviderLimiters adds the "provider_limiters" edges to the ProviderLimiter entity.
-func (_c *WorkspaceCreate) AddProviderLimiters(v ...*ProviderLimiter) *WorkspaceCreate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddProviderLimiterIDs(ids...)
-}
-
 // AddConnectionLimiterIDs adds the "connection_limiters" edge to the ConnectionLimiter entity by IDs.
 func (_c *WorkspaceCreate) AddConnectionLimiterIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddConnectionLimiterIDs(ids...)
@@ -2096,6 +2081,21 @@ func (_c *WorkspaceCreate) AddIntegrationProviderStates(v ...*IntegrationProvide
 		ids[i] = v[i].ID
 	}
 	return _c.AddIntegrationProviderStateIDs(ids...)
+}
+
+// AddConnectionProviderStateIDs adds the "connection_provider_states" edge to the ConnectionProviderState entity by IDs.
+func (_c *WorkspaceCreate) AddConnectionProviderStateIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddConnectionProviderStateIDs(ids...)
+	return _c
+}
+
+// AddConnectionProviderStates adds the "connection_provider_states" edges to the ConnectionProviderState entity.
+func (_c *WorkspaceCreate) AddConnectionProviderStates(v ...*ConnectionProviderState) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddConnectionProviderStateIDs(ids...)
 }
 
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
@@ -3228,22 +3228,6 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.ProviderLimitersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.ProviderLimitersTable,
-			Columns: []string{workspace.ProviderLimitersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
 	if nodes := _c.mutation.ConnectionLimitersIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -4117,6 +4101,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionProviderStatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionProviderStatesTable,
+			Columns: []string{workspace.ConnectionProviderStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

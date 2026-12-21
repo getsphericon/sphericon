@@ -19,6 +19,10 @@ class StoreOrderEvent(AdditionalDataHolder, BackedModel, Parsable):
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # When a Member acknowledged this Conflict; only a conflicting delivery has it.
+    acknowledged_at: Optional[datetime.datetime] = None
+    # The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+    acknowledged_by: Optional[str] = None
     # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
     id: Optional[str] = None
     # The kind property
@@ -49,6 +53,8 @@ class StoreOrderEvent(AdditionalDataHolder, BackedModel, Parsable):
         from .store_order_event_outcome import StoreOrderEventOutcome
 
         fields: dict[str, Callable[[Any], None]] = {
+            "acknowledgedAt": lambda n : setattr(self, 'acknowledged_at', n.get_datetime_value()),
+            "acknowledgedBy": lambda n : setattr(self, 'acknowledged_by', n.get_str_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_str_value()),
             "outcome": lambda n : setattr(self, 'outcome', n.get_enum_value(StoreOrderEventOutcome)),
@@ -64,6 +70,8 @@ class StoreOrderEvent(AdditionalDataHolder, BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_datetime_value("acknowledgedAt", self.acknowledged_at)
+        writer.write_str_value("acknowledgedBy", self.acknowledged_by)
         writer.write_str_value("id", self.id)
         writer.write_str_value("kind", self.kind)
         writer.write_enum_value("outcome", self.outcome)

@@ -50,6 +50,8 @@ const (
 	EdgeWorkspace = "workspace"
 	// EdgeCandidates holds the string denoting the candidates edge name in mutations.
 	EdgeCandidates = "candidates"
+	// EdgeSegment holds the string denoting the segment edge name in mutations.
+	EdgeSegment = "segment"
 	// Table holds the table name of the segmenterasure in the database.
 	Table = "segment_erasures"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -66,6 +68,13 @@ const (
 	CandidatesInverseTable = "segment_erasure_candidates"
 	// CandidatesColumn is the table column denoting the candidates relation/edge.
 	CandidatesColumn = "segment_erasure_id"
+	// SegmentTable is the table that holds the segment relation/edge.
+	SegmentTable = "segment_erasures"
+	// SegmentInverseTable is the table name for the Segment entity.
+	// It exists in this package in order to avoid circular dependency with the "segment" package.
+	SegmentInverseTable = "segments"
+	// SegmentColumn is the table column denoting the segment relation/edge.
+	SegmentColumn = "segment_id"
 )
 
 // Columns holds all SQL columns for segmenterasure fields.
@@ -234,6 +243,13 @@ func ByCandidates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newCandidatesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// BySegmentField orders the results by segment field.
+func BySegmentField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSegmentStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -248,6 +264,13 @@ func newCandidatesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, CandidatesTable, CandidatesColumn),
 	)
 }
+func newSegmentStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SegmentInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, SegmentTable, SegmentColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -259,4 +282,7 @@ const (
 	ReadsOf_HasCandidatesWith = "SegmentErasureCandidate"
 	ReadsOf_ByCandidatesCount = "SegmentErasureCandidate"
 	ReadsOf_ByCandidates      = "SegmentErasureCandidate"
+	ReadsOf_HasSegment        = ""
+	ReadsOf_HasSegmentWith    = "Segment"
+	ReadsOf_BySegmentField    = "Segment"
 )

@@ -290,9 +290,7 @@ func TestSiteIntegrationsUsesSESConnection(t *testing.T) {
 	require.NoError(t, err)
 
 	input := &siteapi.SiteCreateIntegrationInput{
-		Config:       emailSenderInput("ses", connection.ID, "news@acme.test", "configurationSet", "newsletter"),
-		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(1),
-		MaxPerDay:    siteapi.NewOptNilMaxPerDay(100),
+		Config: emailSenderInput("ses", connection.ID, "news@acme.test", "configurationSet", "newsletter"),
 	}
 	_, err = other.SiteIntegrationsCreate(t.Context(), input, siteapi.SiteIntegrationsCreateParams{WorkspaceID: globex})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)

@@ -24,7 +24,7 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	// test writes: the Connection authorizes an account and saves its first sender, which is registered through the API.
 	first := firstSenderOf("twilio", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": twilioNumber, "senderKind": "number"})
 	sender := first.Value
-	sender.Name, sender.MaxPerSecond = "SMS", externalapi.NewOptNilMaxPerSecond(10)
+	sender.Name = "SMS"
 	connection, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
 		Name: "Twilio account", ProviderID: "twilio",
 		Authorization: externalapi.ConnectionSettings{
@@ -42,7 +42,6 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	assert.Equal(t, externalapi.IntegrationChannelSMS, row.Channel)
 	assert.Equal(t, "twilio", row.Provider)
 	assert.Equal(t, row.HookURL, env.Twilio.Webhooks(number).Inbound)
-	assert.Equal(t, externalapi.NewNilInt32(10), row.ProviderLimit.PerSecond.Limit)
 
 	read, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: row.ID})
 	require.NoError(t, err)

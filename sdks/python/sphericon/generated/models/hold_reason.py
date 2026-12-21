@@ -5,6 +5,7 @@ class HoldReason(str, Enum):
     Workspace_pending_deletion = "workspace_pending_deletion",
     Staff_hold = "staff_hold",
     No_integration = "no_integration",
+    No_connection = "no_connection",
     Unverified_domain = "unverified_domain",
     Provider_stopped = "provider_stopped",
     Provider_refused = "provider_refused",

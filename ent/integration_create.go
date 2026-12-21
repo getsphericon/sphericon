@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -179,34 +178,6 @@ func (_c *IntegrationCreate) SetNillableIsDefault(v *bool) *IntegrationCreate {
 	return _c
 }
 
-// SetMaxPerSecond sets the "max_per_second" field.
-func (_c *IntegrationCreate) SetMaxPerSecond(v int) *IntegrationCreate {
-	_c.mutation.SetMaxPerSecond(v)
-	return _c
-}
-
-// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableMaxPerSecond(v *int) *IntegrationCreate {
-	if v != nil {
-		_c.SetMaxPerSecond(*v)
-	}
-	return _c
-}
-
-// SetMaxPerDay sets the "max_per_day" field.
-func (_c *IntegrationCreate) SetMaxPerDay(v int) *IntegrationCreate {
-	_c.mutation.SetMaxPerDay(v)
-	return _c
-}
-
-// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableMaxPerDay(v *int) *IntegrationCreate {
-	if v != nil {
-		_c.SetMaxPerDay(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *IntegrationCreate) SetID(v int64) *IntegrationCreate {
 	_c.mutation.SetID(v)
@@ -236,25 +207,6 @@ func (_c *IntegrationCreate) AddTestSendReceipts(v ...*TestSendReceipt) *Integra
 		ids[i] = v[i].ID
 	}
 	return _c.AddTestSendReceiptIDs(ids...)
-}
-
-// SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
-func (_c *IntegrationCreate) SetProviderLimiterID(id int64) *IntegrationCreate {
-	_c.mutation.SetProviderLimiterID(id)
-	return _c
-}
-
-// SetNillableProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID if the given value is not nil.
-func (_c *IntegrationCreate) SetNillableProviderLimiterID(id *int64) *IntegrationCreate {
-	if id != nil {
-		_c = _c.SetProviderLimiterID(*id)
-	}
-	return _c
-}
-
-// SetProviderLimiter sets the "provider_limiter" edge to the ProviderLimiter entity.
-func (_c *IntegrationCreate) SetProviderLimiter(v *ProviderLimiter) *IntegrationCreate {
-	return _c.SetProviderLimiterID(v.ID)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the IntegrationProviderState entity by ID.
@@ -441,16 +393,6 @@ func (_c *IntegrationCreate) check() error {
 	if _, ok := _c.mutation.IsDefault(); !ok {
 		return &ValidationError{Name: "is_default", err: errors.New(`ent: missing required field "Integration.is_default"`)}
 	}
-	if v, ok := _c.mutation.MaxPerSecond(); ok {
-		if err := integration.MaxPerSecondValidator(v); err != nil {
-			return &ValidationError{Name: "max_per_second", err: fmt.Errorf(`ent: validator failed for field "Integration.max_per_second": %w`, err)}
-		}
-	}
-	if v, ok := _c.mutation.MaxPerDay(); ok {
-		if err := integration.MaxPerDayValidator(v); err != nil {
-			return &ValidationError{Name: "max_per_day", err: fmt.Errorf(`ent: validator failed for field "Integration.max_per_day": %w`, err)}
-		}
-	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Integration.workspace"`)}
 	}
@@ -534,14 +476,6 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 		_spec.SetField(integration.FieldIsDefault, field.TypeBool, value)
 		_node.IsDefault = value
 	}
-	if value, ok := _c.mutation.MaxPerSecond(); ok {
-		_spec.SetField(integration.FieldMaxPerSecond, field.TypeInt, value)
-		_node.MaxPerSecond = &value
-	}
-	if value, ok := _c.mutation.MaxPerDay(); ok {
-		_spec.SetField(integration.FieldMaxPerDay, field.TypeInt, value)
-		_node.MaxPerDay = &value
-	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -585,22 +519,6 @@ func (_c *IntegrationCreate) createSpec() (*Integration, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.ProviderLimiterIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   integration.ProviderLimiterTable,
-			Columns: []string{integration.ProviderLimiterColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

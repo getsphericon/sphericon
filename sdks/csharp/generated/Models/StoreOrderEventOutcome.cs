@@ -27,5 +27,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Failed,
         #pragma warning restore CS1591
+        [EnumMember(Value = "discarded")]
+        #pragma warning disable CS1591
+        Discarded,
+        #pragma warning restore CS1591
     }
 }

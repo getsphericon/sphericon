@@ -10,16 +10,16 @@ import java.util.Objects;
 public enum AttentionKind implements ValuedEnum {
     SendingDomainVerificationLost("sendingDomainVerificationLost"),
     SendingDomainEnvelopeBroken("sendingDomainEnvelopeBroken"),
-    IntegrationProviderStopped("integrationProviderStopped"),
-    IntegrationProviderRefused("integrationProviderRefused"),
+    ConnectionProviderStopped("connectionProviderStopped"),
+    ConnectionProviderRefused("connectionProviderRefused"),
     BroadcastHeld("broadcastHeld"),
     AutomationCannotSend("automationCannotSend"),
     DeliverabilityWarning("deliverabilityWarning"),
     SendCapSpent("sendCapSpent"),
     ProviderLimitSpent("providerLimitSpent"),
     ScheduledBroadcastOverSendCap("scheduledBroadcastOverSendCap"),
-    IntegrationProviderProbation("integrationProviderProbation"),
-    IntegrationProviderSandbox("integrationProviderSandbox"),
+    ConnectionProviderProbation("connectionProviderProbation"),
+    ConnectionProviderSandbox("connectionProviderSandbox"),
     EnrollmentsFailed("enrollmentsFailed"),
     BroadcastFailed("broadcastFailed"),
     WebhookDisabled("webhookDisabled"),
@@ -44,16 +44,16 @@ public enum AttentionKind implements ValuedEnum {
         switch(searchValue) {
             case "sendingDomainVerificationLost": return SendingDomainVerificationLost;
             case "sendingDomainEnvelopeBroken": return SendingDomainEnvelopeBroken;
-            case "integrationProviderStopped": return IntegrationProviderStopped;
-            case "integrationProviderRefused": return IntegrationProviderRefused;
+            case "connectionProviderStopped": return ConnectionProviderStopped;
+            case "connectionProviderRefused": return ConnectionProviderRefused;
             case "broadcastHeld": return BroadcastHeld;
             case "automationCannotSend": return AutomationCannotSend;
             case "deliverabilityWarning": return DeliverabilityWarning;
             case "sendCapSpent": return SendCapSpent;
             case "providerLimitSpent": return ProviderLimitSpent;
             case "scheduledBroadcastOverSendCap": return ScheduledBroadcastOverSendCap;
-            case "integrationProviderProbation": return IntegrationProviderProbation;
-            case "integrationProviderSandbox": return IntegrationProviderSandbox;
+            case "connectionProviderProbation": return ConnectionProviderProbation;
+            case "connectionProviderSandbox": return ConnectionProviderSandbox;
             case "enrollmentsFailed": return EnrollmentsFailed;
             case "broadcastFailed": return BroadcastFailed;
             case "webhookDisabled": return WebhookDisabled;

@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -82,7 +83,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -389,10 +389,18 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"connection_limiters", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"connection_limiters", "connection_id"}]["Connection"] = edgeRef{edge: "limiter", entity: "ConnectionLimiter"}
+	if serves[column{"connection_provider_state", "connection_id"}] == nil {
+		serves[column{"connection_provider_state", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"connection_provider_state", "connection_id"}]["Connection"] = edgeRef{edge: "provider_state", entity: "ConnectionProviderState"}
 	if serves[column{"connection_limiters", "connection_id"}] == nil {
 		serves[column{"connection_limiters", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"connection_limiters", "connection_id"}]["ConnectionLimiter"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"connection_provider_state", "connection_id"}] == nil {
+		serves[column{"connection_provider_state", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"connection_provider_state", "connection_id"}]["ConnectionProviderState"] = edgeRef{edge: "connection", entity: "Connection"}
 	if serves[column{"consent_stamps", "automation_id"}] == nil {
 		serves[column{"consent_stamps", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -545,10 +553,6 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"test_send_receipts", "integration_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"test_send_receipts", "integration_id"}]["Integration"] = edgeRef{edge: "test_send_receipts", entity: "TestSendReceipt"}
-	if serves[column{"provider_limiters", "integration_id"}] == nil {
-		serves[column{"provider_limiters", "integration_id"}] = map[string]edgeRef{}
-	}
-	serves[column{"provider_limiters", "integration_id"}]["Integration"] = edgeRef{edge: "provider_limiter", entity: "ProviderLimiter"}
 	if serves[column{"integration_provider_state", "integration_id"}] == nil {
 		serves[column{"integration_provider_state", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -625,6 +629,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"onsite_form_versions", "onsite_form_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"onsite_form_versions", "onsite_form_id"}]["OnsiteFormVersion"] = edgeRef{edge: "onsite_form", entity: "OnsiteForm"}
+	if serves[column{"onsite_form_versions", "segment_id"}] == nil {
+		serves[column{"onsite_form_versions", "segment_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"onsite_form_versions", "segment_id"}]["OnsiteFormVersion"] = edgeRef{edge: "segment", entity: "Segment"}
 	if serves[column{"orders", "contact_id"}] == nil {
 		serves[column{"orders", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -693,10 +701,6 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"outbound_messages", "template_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"outbound_messages", "template_id"}]["OutboundMessage"] = edgeRef{edge: "template", entity: "EmailTemplate"}
-	if serves[column{"provider_limiters", "integration_id"}] == nil {
-		serves[column{"provider_limiters", "integration_id"}] = map[string]edgeRef{}
-	}
-	serves[column{"provider_limiters", "integration_id"}]["ProviderLimiter"] = edgeRef{edge: "integration", entity: "Integration"}
 	if serves[column{"rule_versions", "rule_id"}] == nil {
 		serves[column{"rule_versions", "rule_id"}] = map[string]edgeRef{}
 	}
@@ -761,6 +765,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"segment_erasure_candidates", "segment_erasure_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"segment_erasure_candidates", "segment_erasure_id"}]["SegmentErasure"] = edgeRef{edge: "candidates", entity: "SegmentErasureCandidate"}
+	if serves[column{"segment_erasures", "segment_id"}] == nil {
+		serves[column{"segment_erasures", "segment_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"segment_erasures", "segment_id"}]["SegmentErasure"] = edgeRef{edge: "segment", entity: "Segment"}
 	if serves[column{"segment_erasure_candidates", "segment_erasure_id"}] == nil {
 		serves[column{"segment_erasure_candidates", "segment_erasure_id"}] = map[string]edgeRef{}
 	}
@@ -26728,6 +26736,21 @@ func (s *Scoped) refusedParentsConnection(ctx context.Context, err error, ms ...
 			}
 		}
 	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			if id, ok := m.ProviderStateID(); ok {
+				ids = append(ids, id)
+			}
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ConnectionProviderState.Query().Where(connectionproviderstate.IDIn(ids...), connectionproviderstate.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("provider_state: ConnectionProviderState: %w", ErrNotInWorkspace)
+			}
+		}
+	}
 	return err
 }
 
@@ -26976,6 +26999,42 @@ func (x *ConnectionScopedCreate) SetCanDelete(v bool) *ConnectionScopedCreate {
 
 const RoleOf_ConnectionScopedCreate_SetCanDelete = RoleStep
 
+// SetMaxPerSecond sets the "max_per_second" field.
+func (x *ConnectionScopedCreate) SetMaxPerSecond(v int) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetMaxPerSecond = RoleStep
+
+// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableMaxPerSecond(v *int) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableMaxPerSecond = RoleStep
+
+// SetMaxPerDay sets the "max_per_day" field.
+func (x *ConnectionScopedCreate) SetMaxPerDay(v int) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetMaxPerDay = RoleStep
+
+// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableMaxPerDay(v *int) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableMaxPerDay = RoleStep
+
 // SetExternalAccount sets the "external_account" field.
 func (x *ConnectionScopedCreate) SetExternalAccount(v string) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetExternalAccount(v) })
@@ -27055,24 +27114,6 @@ func (x *ConnectionScopedCreate) SetNillableLastStoreSyncAt(v *time.Time) *Conne
 }
 
 const RoleOf_ConnectionScopedCreate_SetNillableLastStoreSyncAt = RoleStep
-
-// SetLastOrderConflictAt sets the "last_order_conflict_at" field.
-func (x *ConnectionScopedCreate) SetLastOrderConflictAt(v time.Time) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetLastOrderConflictAt(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetLastOrderConflictAt = RoleStep
-
-// SetNillableLastOrderConflictAt sets the "last_order_conflict_at" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableLastOrderConflictAt(v *time.Time) *ConnectionScopedCreate {
-	if v != nil {
-		x.SetLastOrderConflictAt(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetNillableLastOrderConflictAt = RoleStep
 
 // SetAuthorizationEncrypted sets the "authorization_encrypted" field.
 func (x *ConnectionScopedCreate) SetAuthorizationEncrypted(v string) *ConnectionScopedCreate {
@@ -27263,6 +27304,32 @@ func (x *ConnectionScopedCreate) SetLimiter(v *ConnectionLimiter) *ConnectionSco
 }
 
 const RoleOf_ConnectionScopedCreate_SetLimiter = RoleStep
+
+// SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
+func (x *ConnectionScopedCreate) SetProviderStateID(id int64) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetProviderStateID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetProviderStateID = RoleStep
+
+// SetNillableProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableProviderStateID(id *int64) *ConnectionScopedCreate {
+	if id != nil {
+		x.SetProviderStateID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableProviderStateID = RoleStep
+
+// SetProviderState sets the "provider_state" edge to the ConnectionProviderState entity.
+func (x *ConnectionScopedCreate) SetProviderState(v *ConnectionProviderState) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetProviderState(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetProviderState = RoleStep
 
 const (
 	TypeOf_ConnectionScopedCreate      = TypeScopedCreate
@@ -27480,6 +27547,74 @@ func (x *ConnectionScopedUpdateOne) SetNillablePaused(v *bool) *ConnectionScoped
 
 const RoleOf_ConnectionScopedUpdateOne_SetNillablePaused = RoleStep
 
+// SetMaxPerSecond sets the "max_per_second" field.
+func (x *ConnectionScopedUpdateOne) SetMaxPerSecond(v int) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetMaxPerSecond = RoleStep
+
+// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableMaxPerSecond(v *int) *ConnectionScopedUpdateOne {
+	if v != nil {
+		x.SetMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableMaxPerSecond = RoleStep
+
+// AddMaxPerSecond adds value to the "max_per_second" field.
+func (x *ConnectionScopedUpdateOne) AddMaxPerSecond(v int) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_AddMaxPerSecond = RoleStep
+
+// ClearMaxPerSecond clears the value of the "max_per_second" field.
+func (x *ConnectionScopedUpdateOne) ClearMaxPerSecond() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearMaxPerSecond() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearMaxPerSecond = RoleStep
+
+// SetMaxPerDay sets the "max_per_day" field.
+func (x *ConnectionScopedUpdateOne) SetMaxPerDay(v int) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetMaxPerDay = RoleStep
+
+// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableMaxPerDay(v *int) *ConnectionScopedUpdateOne {
+	if v != nil {
+		x.SetMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableMaxPerDay = RoleStep
+
+// AddMaxPerDay adds value to the "max_per_day" field.
+func (x *ConnectionScopedUpdateOne) AddMaxPerDay(v int) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_AddMaxPerDay = RoleStep
+
+// ClearMaxPerDay clears the value of the "max_per_day" field.
+func (x *ConnectionScopedUpdateOne) ClearMaxPerDay() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearMaxPerDay() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearMaxPerDay = RoleStep
+
 // SetOrderSubscriptionURL sets the "order_subscription_url" field.
 func (x *ConnectionScopedUpdateOne) SetOrderSubscriptionURL(v string) *ConnectionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderSubscriptionURL(v) })
@@ -27579,32 +27714,6 @@ func (x *ConnectionScopedUpdateOne) ClearLastStoreSyncAt() *ConnectionScopedUpda
 }
 
 const RoleOf_ConnectionScopedUpdateOne_ClearLastStoreSyncAt = RoleStep
-
-// SetLastOrderConflictAt sets the "last_order_conflict_at" field.
-func (x *ConnectionScopedUpdateOne) SetLastOrderConflictAt(v time.Time) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetLastOrderConflictAt(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetLastOrderConflictAt = RoleStep
-
-// SetNillableLastOrderConflictAt sets the "last_order_conflict_at" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableLastOrderConflictAt(v *time.Time) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetLastOrderConflictAt(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetNillableLastOrderConflictAt = RoleStep
-
-// ClearLastOrderConflictAt clears the value of the "last_order_conflict_at" field.
-func (x *ConnectionScopedUpdateOne) ClearLastOrderConflictAt() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearLastOrderConflictAt() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_ClearLastOrderConflictAt = RoleStep
 
 // SetAuthorizationEncrypted sets the "authorization_encrypted" field.
 func (x *ConnectionScopedUpdateOne) SetAuthorizationEncrypted(v string) *ConnectionScopedUpdateOne {
@@ -27936,6 +28045,40 @@ func (x *ConnectionScopedUpdateOne) ClearLimiter() *ConnectionScopedUpdateOne {
 
 const RoleOf_ConnectionScopedUpdateOne_ClearLimiter = RoleStep
 
+// SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
+func (x *ConnectionScopedUpdateOne) SetProviderStateID(id int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetProviderStateID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetProviderStateID = RoleStep
+
+// SetNillableProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableProviderStateID(id *int64) *ConnectionScopedUpdateOne {
+	if id != nil {
+		x.SetProviderStateID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableProviderStateID = RoleStep
+
+// SetProviderState sets the "provider_state" edge to the ConnectionProviderState entity.
+func (x *ConnectionScopedUpdateOne) SetProviderState(v *ConnectionProviderState) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetProviderState(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetProviderState = RoleStep
+
+// ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
+func (x *ConnectionScopedUpdateOne) ClearProviderState() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearProviderState() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearProviderState = RoleStep
+
 // Save updates the Connection.
 func (x *ConnectionScopedUpdateOne) Save(ctx context.Context) (*Connection, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -28120,6 +28263,74 @@ func (x *ConnectionScopedUpdate) SetNillablePaused(v *bool) *ConnectionScopedUpd
 
 const RoleOf_ConnectionScopedUpdate_SetNillablePaused = RoleStep
 
+// SetMaxPerSecond sets the "max_per_second" field.
+func (x *ConnectionScopedUpdate) SetMaxPerSecond(v int) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetMaxPerSecond = RoleStep
+
+// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableMaxPerSecond(v *int) *ConnectionScopedUpdate {
+	if v != nil {
+		x.SetMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableMaxPerSecond = RoleStep
+
+// AddMaxPerSecond adds value to the "max_per_second" field.
+func (x *ConnectionScopedUpdate) AddMaxPerSecond(v int) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_AddMaxPerSecond = RoleStep
+
+// ClearMaxPerSecond clears the value of the "max_per_second" field.
+func (x *ConnectionScopedUpdate) ClearMaxPerSecond() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearMaxPerSecond() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearMaxPerSecond = RoleStep
+
+// SetMaxPerDay sets the "max_per_day" field.
+func (x *ConnectionScopedUpdate) SetMaxPerDay(v int) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetMaxPerDay = RoleStep
+
+// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableMaxPerDay(v *int) *ConnectionScopedUpdate {
+	if v != nil {
+		x.SetMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableMaxPerDay = RoleStep
+
+// AddMaxPerDay adds value to the "max_per_day" field.
+func (x *ConnectionScopedUpdate) AddMaxPerDay(v int) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_AddMaxPerDay = RoleStep
+
+// ClearMaxPerDay clears the value of the "max_per_day" field.
+func (x *ConnectionScopedUpdate) ClearMaxPerDay() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearMaxPerDay() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearMaxPerDay = RoleStep
+
 // SetOrderSubscriptionURL sets the "order_subscription_url" field.
 func (x *ConnectionScopedUpdate) SetOrderSubscriptionURL(v string) *ConnectionScopedUpdate {
 	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderSubscriptionURL(v) })
@@ -28219,32 +28430,6 @@ func (x *ConnectionScopedUpdate) ClearLastStoreSyncAt() *ConnectionScopedUpdate 
 }
 
 const RoleOf_ConnectionScopedUpdate_ClearLastStoreSyncAt = RoleStep
-
-// SetLastOrderConflictAt sets the "last_order_conflict_at" field.
-func (x *ConnectionScopedUpdate) SetLastOrderConflictAt(v time.Time) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetLastOrderConflictAt(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetLastOrderConflictAt = RoleStep
-
-// SetNillableLastOrderConflictAt sets the "last_order_conflict_at" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableLastOrderConflictAt(v *time.Time) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetLastOrderConflictAt(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetNillableLastOrderConflictAt = RoleStep
-
-// ClearLastOrderConflictAt clears the value of the "last_order_conflict_at" field.
-func (x *ConnectionScopedUpdate) ClearLastOrderConflictAt() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearLastOrderConflictAt() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_ClearLastOrderConflictAt = RoleStep
 
 // SetAuthorizationEncrypted sets the "authorization_encrypted" field.
 func (x *ConnectionScopedUpdate) SetAuthorizationEncrypted(v string) *ConnectionScopedUpdate {
@@ -28575,6 +28760,40 @@ func (x *ConnectionScopedUpdate) ClearLimiter() *ConnectionScopedUpdate {
 }
 
 const RoleOf_ConnectionScopedUpdate_ClearLimiter = RoleStep
+
+// SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
+func (x *ConnectionScopedUpdate) SetProviderStateID(id int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetProviderStateID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetProviderStateID = RoleStep
+
+// SetNillableProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableProviderStateID(id *int64) *ConnectionScopedUpdate {
+	if id != nil {
+		x.SetProviderStateID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableProviderStateID = RoleStep
+
+// SetProviderState sets the "provider_state" edge to the ConnectionProviderState entity.
+func (x *ConnectionScopedUpdate) SetProviderState(v *ConnectionProviderState) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetProviderState(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetProviderState = RoleStep
+
+// ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
+func (x *ConnectionScopedUpdate) ClearProviderState() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearProviderState() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearProviderState = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *ConnectionScopedUpdate) build(s *Scoped) *ConnectionUpdate {
@@ -29562,6 +29781,984 @@ const (
 	RoleOf_ConnectionLimiterScopedUpdate_Modify = RoleStep
 	RoleOf_ConnectionLimiterScopedUpdate_Save   = RoleStep
 	RoleOf_ConnectionLimiterScopedUpdate_Exec   = RoleStep
+)
+
+// ConnectionProviderStateScoped reaches ConnectionProviderState entities of one Workspace.
+type ConnectionProviderStateScoped struct{ s *Scoped }
+
+// ConnectionProviderState returns the ConnectionProviderState entities of the Workspace.
+func (s *Scoped) ConnectionProviderState() *ConnectionProviderStateScoped {
+	return &ConnectionProviderStateScoped{s: s}
+}
+
+const (
+	TypeOf_ConnectionProviderStateScoped             = TypeWrapper
+	EntityOf_ConnectionProviderStateScoped           = "ConnectionProviderState"
+	RoleOf_Scoped_ConnectionProviderState            = RoleNone
+	RoleOf_ConnectionProviderStateScoped_Query       = RoleRead
+	RoleOf_ConnectionProviderStateScoped_Get         = RoleRead
+	RoleOf_ConnectionProviderStateScoped_DeleteOneID = RoleStart
+	RoleOf_ConnectionProviderStateScoped_UpdateOneID = RoleStart
+	RoleOf_ConnectionProviderStateScoped_Delete      = RoleStart
+	RoleOf_ConnectionProviderStateScoped_Create      = RoleStart
+	RoleOf_ConnectionProviderStateScoped_CreateBulk  = RoleStart
+	RoleOf_ConnectionProviderStateScoped_Update      = RoleStart
+)
+
+// inConnectionProviderState confines predicates of ConnectionProviderState rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inConnectionProviderState(ps ...predicate.ConnectionProviderState) []predicate.ConnectionProviderState {
+	return append([]predicate.ConnectionProviderState{connectionproviderstate.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a ConnectionProviderState query already confined to the Workspace.
+func (t *ConnectionProviderStateScoped) Query() *ConnectionProviderStateQuery {
+	return t.s.c.ConnectionProviderState.Query().Where(t.s.inConnectionProviderState()...)
+}
+
+// Get returns the ConnectionProviderState with the id; a row of another Workspace is not found.
+func (t *ConnectionProviderStateScoped) Get(ctx context.Context, id int64) (*ConnectionProviderState, error) {
+	return t.Query().Where(connectionproviderstate.ID(id)).Only(ctx)
+}
+
+// writeConnectionProviderState runs a write of ConnectionProviderState rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeConnectionProviderState(ctx context.Context, verb string, where []predicate.ConnectionProviderState, unchanged unchangedRows, run func(s *Scoped) (wrote[ConnectionProviderState], error)) error {
+	return refusedReference(s.unrefusedWriteConnectionProviderState(ctx, verb, where, unchanged, run), "ConnectionProviderState")
+}
+
+// refusedParentsConnectionProviderState is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// ConnectionProviderState rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsConnectionProviderState(ctx context.Context, err error, ms ...*ConnectionProviderStateMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteConnectionProviderState is writeConnectionProviderState before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteConnectionProviderState(ctx context.Context, verb string, where []predicate.ConnectionProviderState, unchanged unchangedRows, run func(s *Scoped) (wrote[ConnectionProviderState], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// ConnectionProviderStateScopedDeleteOne deletes one ConnectionProviderState: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type ConnectionProviderStateScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ConnectionProviderState
+}
+
+// DeleteOneID deletes the ConnectionProviderState with the id; a row of another Workspace is not found.
+func (t *ConnectionProviderStateScoped) DeleteOneID(id int64) *ConnectionProviderStateScopedDeleteOne {
+	return &ConnectionProviderStateScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ConnectionProviderStateScopedDeleteOne) Where(ps ...predicate.ConnectionProviderState) *ConnectionProviderStateScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ConnectionProviderStateScopedDeleteOne       = TypeScopedDelete
+	EntityOf_ConnectionProviderStateScopedDeleteOne     = "ConnectionProviderState"
+	RoleOf_ConnectionProviderStateScopedDeleteOne_Where = RoleStep
+	RoleOf_ConnectionProviderStateScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *ConnectionProviderStateScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inConnectionProviderState(x.where...)
+	return x.s.writeConnectionProviderState(ctx, "delete", append([]predicate.ConnectionProviderState{connectionproviderstate.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ConnectionProviderState], error) {
+		return wrote[ConnectionProviderState]{gone: true}, s.c.ConnectionProviderState.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// ConnectionProviderStateScopedDelete deletes the ConnectionProviderState rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type ConnectionProviderStateScopedDelete struct {
+	s     *Scoped
+	where []predicate.ConnectionProviderState
+}
+
+// Delete deletes the ConnectionProviderState entities of the Workspace that match the predicates.
+func (t *ConnectionProviderStateScoped) Delete() *ConnectionProviderStateScopedDelete {
+	return &ConnectionProviderStateScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ConnectionProviderStateScopedDelete) Where(ps ...predicate.ConnectionProviderState) *ConnectionProviderStateScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ConnectionProviderStateScopedDelete       = TypeScopedDelete
+	EntityOf_ConnectionProviderStateScopedDelete     = "ConnectionProviderState"
+	RoleOf_ConnectionProviderStateScopedDelete_Where = RoleStep
+	RoleOf_ConnectionProviderStateScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *ConnectionProviderStateScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inConnectionProviderState(x.where...)
+	var n int
+	err := x.s.writeConnectionProviderState(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ConnectionProviderState], error) {
+		var err error
+		n, err = s.c.ConnectionProviderState.Delete().Where(where...).Exec(ctx)
+		return wrote[ConnectionProviderState]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// ConnectionProviderStateScopedCreate creates a ConnectionProviderState of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type ConnectionProviderStateScopedCreate struct {
+	s   *Scoped
+	set []func(*ConnectionProviderStateCreate)
+}
+
+// Create starts a ConnectionProviderState in the Workspace.
+func (t *ConnectionProviderStateScoped) Create() *ConnectionProviderStateScopedCreate {
+	return &ConnectionProviderStateScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *ConnectionProviderStateScopedCreate) raw(s *Scoped) *ConnectionProviderStateCreate {
+	b := s.c.ConnectionProviderState.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *ConnectionProviderStateScopedCreate) build(s *Scoped) *ConnectionProviderStateCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *ConnectionProviderStateScopedCreate) SetCreatedAt(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableCreatedAt(v *time.Time) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionProviderStateScopedCreate) SetUpdatedAt(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableUpdatedAt(v *time.Time) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetConnectionID sets the "connection_id" field.
+func (x *ConnectionProviderStateScopedCreate) SetConnectionID(v int64) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetConnectionID = RoleStep
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *ConnectionProviderStateScopedCreate) SetProviderMaxPerSecond(v int) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableProviderMaxPerSecond(v *int) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *ConnectionProviderStateScopedCreate) SetProviderMaxPerDay(v int) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableProviderMaxPerDay(v *int) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableProviderMaxPerDay = RoleStep
+
+// SetProviderEnforcement sets the "provider_enforcement" field.
+func (x *ConnectionProviderStateScopedCreate) SetProviderEnforcement(v providers.Enforcement) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderEnforcement(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetProviderEnforcement = RoleStep
+
+// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableProviderEnforcement(v *providers.Enforcement) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderEnforcement(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableProviderEnforcement = RoleStep
+
+// SetProviderSandbox sets the "provider_sandbox" field.
+func (x *ConnectionProviderStateScopedCreate) SetProviderSandbox(v bool) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderSandbox(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetProviderSandbox = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *ConnectionProviderStateScopedCreate) SetProviderRefusedAt(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetProviderRefusedAt = RoleStep
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableProviderRefusedAt(v *time.Time) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableProviderRefusedAt = RoleStep
+
+// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
+func (x *ConnectionProviderStateScopedCreate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderQuotaCheckedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetProviderQuotaCheckedAt = RoleStep
+
+// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableProviderQuotaCheckedAt(v *time.Time) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderQuotaCheckedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableProviderQuotaCheckedAt = RoleStep
+
+// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
+func (x *ConnectionProviderStateScopedCreate) SetProviderQuotaFailedAt(v time.Time) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetProviderQuotaFailedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetProviderQuotaFailedAt = RoleStep
+
+// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedCreate) SetNillableProviderQuotaFailedAt(v *time.Time) *ConnectionProviderStateScopedCreate {
+	if v != nil {
+		x.SetProviderQuotaFailedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetNillableProviderQuotaFailedAt = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *ConnectionProviderStateScopedCreate) SetConnection(v *Connection) *ConnectionProviderStateScopedCreate {
+	x.set = append(x.set, func(b *ConnectionProviderStateCreate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedCreate_SetConnection = RoleStep
+
+const (
+	TypeOf_ConnectionProviderStateScopedCreate      = TypeScopedCreate
+	EntityOf_ConnectionProviderStateScopedCreate    = "ConnectionProviderState"
+	RoleOf_ConnectionProviderStateScopedCreate_Save = RoleStep
+	RoleOf_ConnectionProviderStateScopedCreate_Exec = RoleStep
+)
+
+// Save creates the ConnectionProviderState.
+func (x *ConnectionProviderStateScopedCreate) Save(ctx context.Context) (*ConnectionProviderState, error) {
+	var created *ConnectionProviderState
+	err := x.s.writeConnectionProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConnectionProviderState], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsConnectionProviderState(ctx, err, b.Mutation())
+			return wrote[ConnectionProviderState]{}, err
+		}
+		return wrote[ConnectionProviderState]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ConnectionProviderStateScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// ConnectionProviderStateScopedCreateBulk creates several ConnectionProviderState entities of one Workspace at once.
+type ConnectionProviderStateScopedCreateBulk struct {
+	s  *Scoped
+	xs []*ConnectionProviderStateScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *ConnectionProviderStateScoped) CreateBulk(xs ...*ConnectionProviderStateScopedCreate) *ConnectionProviderStateScopedCreateBulk {
+	return &ConnectionProviderStateScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *ConnectionProviderStateScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("ConnectionProviderState: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *ConnectionProviderStateScopedCreateBulk) build(s *Scoped) *ConnectionProviderStateCreateBulk {
+	builders := make([]*ConnectionProviderStateCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.ConnectionProviderState.CreateBulk(builders...)
+}
+
+// Save creates the ConnectionProviderState entities.
+func (b *ConnectionProviderStateScopedCreateBulk) Save(ctx context.Context) ([]*ConnectionProviderState, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ConnectionProviderState
+	err := b.s.writeConnectionProviderState(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ConnectionProviderState], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsConnectionProviderState(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[ConnectionProviderState]{}, err
+		}
+		return wrote[ConnectionProviderState]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *ConnectionProviderStateScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionProviderStateScopedCreateBulk      = TypeScopedCreate
+	EntityOf_ConnectionProviderStateScopedCreateBulk    = "ConnectionProviderState"
+	RoleOf_ConnectionProviderStateScopedCreateBulk_Save = RoleStep
+	RoleOf_ConnectionProviderStateScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// ConnectionProviderStateScopedUpdateOne updates one ConnectionProviderState. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type ConnectionProviderStateScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ConnectionProviderState
+	set   []func(*ConnectionProviderStateUpdateOne)
+}
+
+// UpdateOneID updates the ConnectionProviderState with the id; a row of another Workspace is not found.
+func (t *ConnectionProviderStateScoped) UpdateOneID(id int64) *ConnectionProviderStateScopedUpdateOne {
+	return &ConnectionProviderStateScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ConnectionProviderStateScopedUpdateOne) Where(ps ...predicate.ConnectionProviderState) *ConnectionProviderStateScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetUpdatedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetProviderMaxPerSecond(v int) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableProviderMaxPerSecond(v *int) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableProviderMaxPerSecond = RoleStep
+
+// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
+func (x *ConnectionProviderStateScopedUpdateOne) AddProviderMaxPerSecond(v int) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.AddProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_AddProviderMaxPerSecond = RoleStep
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearProviderMaxPerSecond() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearProviderMaxPerSecond() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetProviderMaxPerDay(v int) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableProviderMaxPerDay(v *int) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableProviderMaxPerDay = RoleStep
+
+// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
+func (x *ConnectionProviderStateScopedUpdateOne) AddProviderMaxPerDay(v int) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.AddProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_AddProviderMaxPerDay = RoleStep
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearProviderMaxPerDay() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearProviderMaxPerDay() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearProviderMaxPerDay = RoleStep
+
+// SetProviderEnforcement sets the "provider_enforcement" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetProviderEnforcement(v providers.Enforcement) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderEnforcement(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetProviderEnforcement = RoleStep
+
+// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableProviderEnforcement(v *providers.Enforcement) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderEnforcement(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableProviderEnforcement = RoleStep
+
+// ClearProviderEnforcement clears the value of the "provider_enforcement" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearProviderEnforcement() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearProviderEnforcement() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearProviderEnforcement = RoleStep
+
+// SetProviderSandbox sets the "provider_sandbox" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetProviderSandbox(v bool) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderSandbox(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetProviderSandbox = RoleStep
+
+// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableProviderSandbox(v *bool) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderSandbox(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableProviderSandbox = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetProviderRefusedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetProviderRefusedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetProviderRefusedAt = "ProviderRefusedAt"
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableProviderRefusedAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableProviderRefusedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdateOne_SetNillableProviderRefusedAt = "ProviderRefusedAt"
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearProviderRefusedAt() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearProviderRefusedAt() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearProviderRefusedAt = RoleStep
+
+const ClearsState_ConnectionProviderStateScopedUpdateOne_ClearProviderRefusedAt = "ProviderRefusedAt"
+
+// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderQuotaCheckedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetProviderQuotaCheckedAt = RoleStep
+
+// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableProviderQuotaCheckedAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderQuotaCheckedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableProviderQuotaCheckedAt = RoleStep
+
+// ClearProviderQuotaCheckedAt clears the value of the "provider_quota_checked_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearProviderQuotaCheckedAt() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearProviderQuotaCheckedAt() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearProviderQuotaCheckedAt = RoleStep
+
+// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) SetProviderQuotaFailedAt(v time.Time) *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.SetProviderQuotaFailedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetProviderQuotaFailedAt = RoleStep
+
+// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdateOne) SetNillableProviderQuotaFailedAt(v *time.Time) *ConnectionProviderStateScopedUpdateOne {
+	if v != nil {
+		x.SetProviderQuotaFailedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_SetNillableProviderQuotaFailedAt = RoleStep
+
+// ClearProviderQuotaFailedAt clears the value of the "provider_quota_failed_at" field.
+func (x *ConnectionProviderStateScopedUpdateOne) ClearProviderQuotaFailedAt() *ConnectionProviderStateScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdateOne) { b.ClearProviderQuotaFailedAt() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdateOne_ClearProviderQuotaFailedAt = RoleStep
+
+// Save updates the ConnectionProviderState.
+func (x *ConnectionProviderStateScopedUpdateOne) Save(ctx context.Context) (*ConnectionProviderState, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *ConnectionProviderStateScopedUpdateOne) build(s *Scoped) *ConnectionProviderStateUpdateOne {
+	b := s.c.ConnectionProviderState.UpdateOneID(x.id).Where(s.inConnectionProviderState(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *ConnectionProviderStateScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ConnectionProviderState, error) {
+	where := x.s.inConnectionProviderState(x.where...)
+	var updated *ConnectionProviderState
+	err := x.s.writeConnectionProviderState(ctx, verb, append([]predicate.ConnectionProviderState{connectionproviderstate.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ConnectionProviderState], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsConnectionProviderState(ctx, err, b.Mutation())
+		return wrote[ConnectionProviderState]{rows: []*ConnectionProviderState{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ConnectionProviderStateScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionProviderStateScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_ConnectionProviderStateScopedUpdateOne     = "ConnectionProviderState"
+	RoleOf_ConnectionProviderStateScopedUpdateOne_Where = RoleStep
+	RoleOf_ConnectionProviderStateScopedUpdateOne_Save  = RoleStep
+	RoleOf_ConnectionProviderStateScopedUpdateOne_Exec  = RoleStep
+)
+
+// ConnectionProviderStateScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type ConnectionProviderStateScopedUpdate struct {
+	s     *Scoped
+	where []predicate.ConnectionProviderState
+	set   []func(*ConnectionProviderStateUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the ConnectionProviderState entities of the Workspace that match the predicates.
+func (t *ConnectionProviderStateScoped) Update() *ConnectionProviderStateScopedUpdate {
+	return &ConnectionProviderStateScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ConnectionProviderStateScopedUpdate) Where(ps ...predicate.ConnectionProviderState) *ConnectionProviderStateScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *ConnectionProviderStateScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ConnectionProviderStateScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(connectionproviderstate.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ConnectionProviderStateUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ConnectionProviderStateScopedUpdate) SetUpdatedAt(v time.Time) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
+func (x *ConnectionProviderStateScopedUpdate) SetProviderMaxPerSecond(v int) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetProviderMaxPerSecond = RoleStep
+
+// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableProviderMaxPerSecond(v *int) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderMaxPerSecond(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableProviderMaxPerSecond = RoleStep
+
+// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
+func (x *ConnectionProviderStateScopedUpdate) AddProviderMaxPerSecond(v int) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.AddProviderMaxPerSecond(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_AddProviderMaxPerSecond = RoleStep
+
+// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearProviderMaxPerSecond() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearProviderMaxPerSecond() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearProviderMaxPerSecond = RoleStep
+
+// SetProviderMaxPerDay sets the "provider_max_per_day" field.
+func (x *ConnectionProviderStateScopedUpdate) SetProviderMaxPerDay(v int) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetProviderMaxPerDay = RoleStep
+
+// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableProviderMaxPerDay(v *int) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderMaxPerDay(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableProviderMaxPerDay = RoleStep
+
+// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
+func (x *ConnectionProviderStateScopedUpdate) AddProviderMaxPerDay(v int) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.AddProviderMaxPerDay(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_AddProviderMaxPerDay = RoleStep
+
+// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearProviderMaxPerDay() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearProviderMaxPerDay() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearProviderMaxPerDay = RoleStep
+
+// SetProviderEnforcement sets the "provider_enforcement" field.
+func (x *ConnectionProviderStateScopedUpdate) SetProviderEnforcement(v providers.Enforcement) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetProviderEnforcement(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetProviderEnforcement = RoleStep
+
+// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableProviderEnforcement(v *providers.Enforcement) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderEnforcement(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableProviderEnforcement = RoleStep
+
+// ClearProviderEnforcement clears the value of the "provider_enforcement" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearProviderEnforcement() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearProviderEnforcement() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearProviderEnforcement = RoleStep
+
+// SetProviderSandbox sets the "provider_sandbox" field.
+func (x *ConnectionProviderStateScopedUpdate) SetProviderSandbox(v bool) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetProviderSandbox(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetProviderSandbox = RoleStep
+
+// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableProviderSandbox(v *bool) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderSandbox(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableProviderSandbox = RoleStep
+
+// SetProviderRefusedAt sets the "provider_refused_at" field.
+func (x *ConnectionProviderStateScopedUpdate) SetProviderRefusedAt(v time.Time) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetProviderRefusedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetProviderRefusedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdate_SetProviderRefusedAt = "ProviderRefusedAt"
+
+// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableProviderRefusedAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderRefusedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableProviderRefusedAt = RoleStep
+
+const SetsState_ConnectionProviderStateScopedUpdate_SetNillableProviderRefusedAt = "ProviderRefusedAt"
+
+// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearProviderRefusedAt() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearProviderRefusedAt() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearProviderRefusedAt = RoleStep
+
+const ClearsState_ConnectionProviderStateScopedUpdate_ClearProviderRefusedAt = "ProviderRefusedAt"
+
+// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
+func (x *ConnectionProviderStateScopedUpdate) SetProviderQuotaCheckedAt(v time.Time) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetProviderQuotaCheckedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetProviderQuotaCheckedAt = RoleStep
+
+// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableProviderQuotaCheckedAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderQuotaCheckedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableProviderQuotaCheckedAt = RoleStep
+
+// ClearProviderQuotaCheckedAt clears the value of the "provider_quota_checked_at" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearProviderQuotaCheckedAt() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearProviderQuotaCheckedAt() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearProviderQuotaCheckedAt = RoleStep
+
+// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
+func (x *ConnectionProviderStateScopedUpdate) SetProviderQuotaFailedAt(v time.Time) *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.SetProviderQuotaFailedAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetProviderQuotaFailedAt = RoleStep
+
+// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
+func (x *ConnectionProviderStateScopedUpdate) SetNillableProviderQuotaFailedAt(v *time.Time) *ConnectionProviderStateScopedUpdate {
+	if v != nil {
+		x.SetProviderQuotaFailedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_SetNillableProviderQuotaFailedAt = RoleStep
+
+// ClearProviderQuotaFailedAt clears the value of the "provider_quota_failed_at" field.
+func (x *ConnectionProviderStateScopedUpdate) ClearProviderQuotaFailedAt() *ConnectionProviderStateScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionProviderStateUpdate) { b.ClearProviderQuotaFailedAt() })
+	return x
+}
+
+const RoleOf_ConnectionProviderStateScopedUpdate_ClearProviderQuotaFailedAt = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *ConnectionProviderStateScopedUpdate) build(s *Scoped) *ConnectionProviderStateUpdate {
+	b := s.c.ConnectionProviderState.Update().Where(s.inConnectionProviderState(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *ConnectionProviderStateScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inConnectionProviderState(x.where...)
+	var n int
+	err := x.s.writeConnectionProviderState(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ConnectionProviderState], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsConnectionProviderState(ctx, err, b.Mutation())
+		return wrote[ConnectionProviderState]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *ConnectionProviderStateScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ConnectionProviderStateScopedUpdate        = TypeScopedUpdate
+	EntityOf_ConnectionProviderStateScopedUpdate      = "ConnectionProviderState"
+	RoleOf_ConnectionProviderStateScopedUpdate_Where  = RoleStep
+	RoleOf_ConnectionProviderStateScopedUpdate_Modify = RoleStep
+	RoleOf_ConnectionProviderStateScopedUpdate_Save   = RoleStep
+	RoleOf_ConnectionProviderStateScopedUpdate_Exec   = RoleStep
 )
 
 // ConsentStampScoped reaches ConsentStamp entities of one Workspace.
@@ -54828,21 +56025,6 @@ func (s *Scoped) refusedParentsIntegration(ctx context.Context, err error, ms ..
 	{
 		var ids []int64
 		for _, m := range ms {
-			if id, ok := m.ProviderLimiterID(); ok {
-				ids = append(ids, id)
-			}
-		}
-		slices.Sort(ids)
-		ids = slices.Compact(ids)
-		if len(ids) > 0 {
-			if n, countErr := s.c.ProviderLimiter.Query().Where(providerlimiter.IDIn(ids...), providerlimiter.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("provider_limiter: ProviderLimiter: %w", ErrNotInWorkspace)
-			}
-		}
-	}
-	{
-		var ids []int64
-		for _, m := range ms {
 			if id, ok := m.ProviderStateID(); ok {
 				ids = append(ids, id)
 			}
@@ -55265,42 +56447,6 @@ func (x *IntegrationScopedCreate) SetNillableIsDefault(v *bool) *IntegrationScop
 
 const RoleOf_IntegrationScopedCreate_SetNillableIsDefault = RoleStep
 
-// SetMaxPerSecond sets the "max_per_second" field.
-func (x *IntegrationScopedCreate) SetMaxPerSecond(v int) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetMaxPerSecond = RoleStep
-
-// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillableMaxPerSecond(v *int) *IntegrationScopedCreate {
-	if v != nil {
-		x.SetMaxPerSecond(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetNillableMaxPerSecond = RoleStep
-
-// SetMaxPerDay sets the "max_per_day" field.
-func (x *IntegrationScopedCreate) SetMaxPerDay(v int) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetMaxPerDay = RoleStep
-
-// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillableMaxPerDay(v *int) *IntegrationScopedCreate {
-	if v != nil {
-		x.SetMaxPerDay(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetNillableMaxPerDay = RoleStep
-
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *IntegrationScopedCreate) SetConnection(v *Connection) *IntegrationScopedCreate {
 	x.set = append(x.set, func(b *IntegrationCreate) { b.SetConnection(v) })
@@ -55324,32 +56470,6 @@ func (x *IntegrationScopedCreate) AddTestSendReceipts(v ...*TestSendReceipt) *In
 }
 
 const RoleOf_IntegrationScopedCreate_AddTestSendReceipts = RoleStep
-
-// SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
-func (x *IntegrationScopedCreate) SetProviderLimiterID(id int64) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetProviderLimiterID(id) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetProviderLimiterID = RoleStep
-
-// SetNillableProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID if the given value is not nil.
-func (x *IntegrationScopedCreate) SetNillableProviderLimiterID(id *int64) *IntegrationScopedCreate {
-	if id != nil {
-		x.SetProviderLimiterID(*id)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetNillableProviderLimiterID = RoleStep
-
-// SetProviderLimiter sets the "provider_limiter" edge to the ProviderLimiter entity.
-func (x *IntegrationScopedCreate) SetProviderLimiter(v *ProviderLimiter) *IntegrationScopedCreate {
-	x.set = append(x.set, func(b *IntegrationCreate) { b.SetProviderLimiter(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedCreate_SetProviderLimiter = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the IntegrationProviderState entity by ID.
 func (x *IntegrationScopedCreate) SetProviderStateID(id int64) *IntegrationScopedCreate {
@@ -55870,74 +56990,6 @@ func (x *IntegrationScopedUpdateOne) SetNillableIsDefault(v *bool) *IntegrationS
 
 const RoleOf_IntegrationScopedUpdateOne_SetNillableIsDefault = RoleStep
 
-// SetMaxPerSecond sets the "max_per_second" field.
-func (x *IntegrationScopedUpdateOne) SetMaxPerSecond(v int) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetMaxPerSecond = RoleStep
-
-// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillableMaxPerSecond(v *int) *IntegrationScopedUpdateOne {
-	if v != nil {
-		x.SetMaxPerSecond(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillableMaxPerSecond = RoleStep
-
-// AddMaxPerSecond adds value to the "max_per_second" field.
-func (x *IntegrationScopedUpdateOne) AddMaxPerSecond(v int) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_AddMaxPerSecond = RoleStep
-
-// ClearMaxPerSecond clears the value of the "max_per_second" field.
-func (x *IntegrationScopedUpdateOne) ClearMaxPerSecond() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearMaxPerSecond() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_ClearMaxPerSecond = RoleStep
-
-// SetMaxPerDay sets the "max_per_day" field.
-func (x *IntegrationScopedUpdateOne) SetMaxPerDay(v int) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetMaxPerDay = RoleStep
-
-// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillableMaxPerDay(v *int) *IntegrationScopedUpdateOne {
-	if v != nil {
-		x.SetMaxPerDay(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillableMaxPerDay = RoleStep
-
-// AddMaxPerDay adds value to the "max_per_day" field.
-func (x *IntegrationScopedUpdateOne) AddMaxPerDay(v int) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.AddMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_AddMaxPerDay = RoleStep
-
-// ClearMaxPerDay clears the value of the "max_per_day" field.
-func (x *IntegrationScopedUpdateOne) ClearMaxPerDay() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearMaxPerDay() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_ClearMaxPerDay = RoleStep
-
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *IntegrationScopedUpdateOne) SetConnection(v *Connection) *IntegrationScopedUpdateOne {
 	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetConnection(v) })
@@ -55993,40 +57045,6 @@ func (x *IntegrationScopedUpdateOne) RemoveTestSendReceipts(v ...*TestSendReceip
 }
 
 const RoleOf_IntegrationScopedUpdateOne_RemoveTestSendReceipts = RoleStep
-
-// SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
-func (x *IntegrationScopedUpdateOne) SetProviderLimiterID(id int64) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetProviderLimiterID(id) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetProviderLimiterID = RoleStep
-
-// SetNillableProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID if the given value is not nil.
-func (x *IntegrationScopedUpdateOne) SetNillableProviderLimiterID(id *int64) *IntegrationScopedUpdateOne {
-	if id != nil {
-		x.SetProviderLimiterID(*id)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetNillableProviderLimiterID = RoleStep
-
-// SetProviderLimiter sets the "provider_limiter" edge to the ProviderLimiter entity.
-func (x *IntegrationScopedUpdateOne) SetProviderLimiter(v *ProviderLimiter) *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.SetProviderLimiter(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_SetProviderLimiter = RoleStep
-
-// ClearProviderLimiter clears the "provider_limiter" edge to the ProviderLimiter entity.
-func (x *IntegrationScopedUpdateOne) ClearProviderLimiter() *IntegrationScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationUpdateOne) { b.ClearProviderLimiter() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdateOne_ClearProviderLimiter = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the IntegrationProviderState entity by ID.
 func (x *IntegrationScopedUpdateOne) SetProviderStateID(id int64) *IntegrationScopedUpdateOne {
@@ -56521,74 +57539,6 @@ func (x *IntegrationScopedUpdate) SetNillableIsDefault(v *bool) *IntegrationScop
 
 const RoleOf_IntegrationScopedUpdate_SetNillableIsDefault = RoleStep
 
-// SetMaxPerSecond sets the "max_per_second" field.
-func (x *IntegrationScopedUpdate) SetMaxPerSecond(v int) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetMaxPerSecond = RoleStep
-
-// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillableMaxPerSecond(v *int) *IntegrationScopedUpdate {
-	if v != nil {
-		x.SetMaxPerSecond(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillableMaxPerSecond = RoleStep
-
-// AddMaxPerSecond adds value to the "max_per_second" field.
-func (x *IntegrationScopedUpdate) AddMaxPerSecond(v int) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_AddMaxPerSecond = RoleStep
-
-// ClearMaxPerSecond clears the value of the "max_per_second" field.
-func (x *IntegrationScopedUpdate) ClearMaxPerSecond() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearMaxPerSecond() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_ClearMaxPerSecond = RoleStep
-
-// SetMaxPerDay sets the "max_per_day" field.
-func (x *IntegrationScopedUpdate) SetMaxPerDay(v int) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetMaxPerDay = RoleStep
-
-// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillableMaxPerDay(v *int) *IntegrationScopedUpdate {
-	if v != nil {
-		x.SetMaxPerDay(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillableMaxPerDay = RoleStep
-
-// AddMaxPerDay adds value to the "max_per_day" field.
-func (x *IntegrationScopedUpdate) AddMaxPerDay(v int) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.AddMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_AddMaxPerDay = RoleStep
-
-// ClearMaxPerDay clears the value of the "max_per_day" field.
-func (x *IntegrationScopedUpdate) ClearMaxPerDay() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearMaxPerDay() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_ClearMaxPerDay = RoleStep
-
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *IntegrationScopedUpdate) SetConnection(v *Connection) *IntegrationScopedUpdate {
 	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetConnection(v) })
@@ -56644,40 +57594,6 @@ func (x *IntegrationScopedUpdate) RemoveTestSendReceipts(v ...*TestSendReceipt) 
 }
 
 const RoleOf_IntegrationScopedUpdate_RemoveTestSendReceipts = RoleStep
-
-// SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
-func (x *IntegrationScopedUpdate) SetProviderLimiterID(id int64) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetProviderLimiterID(id) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetProviderLimiterID = RoleStep
-
-// SetNillableProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID if the given value is not nil.
-func (x *IntegrationScopedUpdate) SetNillableProviderLimiterID(id *int64) *IntegrationScopedUpdate {
-	if id != nil {
-		x.SetProviderLimiterID(*id)
-	}
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetNillableProviderLimiterID = RoleStep
-
-// SetProviderLimiter sets the "provider_limiter" edge to the ProviderLimiter entity.
-func (x *IntegrationScopedUpdate) SetProviderLimiter(v *ProviderLimiter) *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.SetProviderLimiter(v) })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_SetProviderLimiter = RoleStep
-
-// ClearProviderLimiter clears the "provider_limiter" edge to the ProviderLimiter entity.
-func (x *IntegrationScopedUpdate) ClearProviderLimiter() *IntegrationScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationUpdate) { b.ClearProviderLimiter() })
-	return x
-}
-
-const RoleOf_IntegrationScopedUpdate_ClearProviderLimiter = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the IntegrationProviderState entity by ID.
 func (x *IntegrationScopedUpdate) SetProviderStateID(id int64) *IntegrationScopedUpdate {
@@ -57141,132 +58057,6 @@ func (x *IntegrationProviderStateScopedCreate) SetNillableLastDeliveryNoticeAt(v
 
 const RoleOf_IntegrationProviderStateScopedCreate_SetNillableLastDeliveryNoticeAt = RoleStep
 
-// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
-func (x *IntegrationProviderStateScopedCreate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedCreate {
-	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetProviderMaxPerSecond = RoleStep
-
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedCreate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedCreate {
-	if v != nil {
-		x.SetProviderMaxPerSecond(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderMaxPerSecond = RoleStep
-
-// SetProviderMaxPerDay sets the "provider_max_per_day" field.
-func (x *IntegrationProviderStateScopedCreate) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedCreate {
-	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetProviderMaxPerDay = RoleStep
-
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedCreate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedCreate {
-	if v != nil {
-		x.SetProviderMaxPerDay(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderMaxPerDay = RoleStep
-
-// SetProviderEnforcement sets the "provider_enforcement" field.
-func (x *IntegrationProviderStateScopedCreate) SetProviderEnforcement(v providers.Enforcement) *IntegrationProviderStateScopedCreate {
-	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderEnforcement(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetProviderEnforcement = RoleStep
-
-// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedCreate) SetNillableProviderEnforcement(v *providers.Enforcement) *IntegrationProviderStateScopedCreate {
-	if v != nil {
-		x.SetProviderEnforcement(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderEnforcement = RoleStep
-
-// SetProviderSandbox sets the "provider_sandbox" field.
-func (x *IntegrationProviderStateScopedCreate) SetProviderSandbox(v bool) *IntegrationProviderStateScopedCreate {
-	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderSandbox(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetProviderSandbox = RoleStep
-
-// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedCreate) SetNillableProviderSandbox(v *bool) *IntegrationProviderStateScopedCreate {
-	if v != nil {
-		x.SetProviderSandbox(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderSandbox = RoleStep
-
-// SetProviderRefusedAt sets the "provider_refused_at" field.
-func (x *IntegrationProviderStateScopedCreate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedCreate {
-	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderRefusedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetProviderRefusedAt = RoleStep
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedCreate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedCreate {
-	if v != nil {
-		x.SetProviderRefusedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderRefusedAt = RoleStep
-
-// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
-func (x *IntegrationProviderStateScopedCreate) SetProviderQuotaCheckedAt(v time.Time) *IntegrationProviderStateScopedCreate {
-	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderQuotaCheckedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetProviderQuotaCheckedAt = RoleStep
-
-// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedCreate) SetNillableProviderQuotaCheckedAt(v *time.Time) *IntegrationProviderStateScopedCreate {
-	if v != nil {
-		x.SetProviderQuotaCheckedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderQuotaCheckedAt = RoleStep
-
-// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
-func (x *IntegrationProviderStateScopedCreate) SetProviderQuotaFailedAt(v time.Time) *IntegrationProviderStateScopedCreate {
-	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetProviderQuotaFailedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetProviderQuotaFailedAt = RoleStep
-
-// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedCreate) SetNillableProviderQuotaFailedAt(v *time.Time) *IntegrationProviderStateScopedCreate {
-	if v != nil {
-		x.SetProviderQuotaFailedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedCreate_SetNillableProviderQuotaFailedAt = RoleStep
-
 // SetIntegration sets the "integration" edge to the Integration entity.
 func (x *IntegrationProviderStateScopedCreate) SetIntegration(v *Integration) *IntegrationProviderStateScopedCreate {
 	x.set = append(x.set, func(b *IntegrationProviderStateCreate) { b.SetIntegration(v) })
@@ -57423,202 +58213,6 @@ func (x *IntegrationProviderStateScopedUpdateOne) ClearLastDeliveryNoticeAt() *I
 
 const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearLastDeliveryNoticeAt = RoleStep
 
-// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
-func (x *IntegrationProviderStateScopedUpdateOne) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderMaxPerSecond = RoleStep
-
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedUpdateOne {
-	if v != nil {
-		x.SetProviderMaxPerSecond(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderMaxPerSecond = RoleStep
-
-// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
-func (x *IntegrationProviderStateScopedUpdateOne) AddProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.AddProviderMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_AddProviderMaxPerSecond = RoleStep
-
-// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
-func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderMaxPerSecond() *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderMaxPerSecond() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderMaxPerSecond = RoleStep
-
-// SetProviderMaxPerDay sets the "provider_max_per_day" field.
-func (x *IntegrationProviderStateScopedUpdateOne) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderMaxPerDay = RoleStep
-
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedUpdateOne {
-	if v != nil {
-		x.SetProviderMaxPerDay(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderMaxPerDay = RoleStep
-
-// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
-func (x *IntegrationProviderStateScopedUpdateOne) AddProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.AddProviderMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_AddProviderMaxPerDay = RoleStep
-
-// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
-func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderMaxPerDay() *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderMaxPerDay() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderMaxPerDay = RoleStep
-
-// SetProviderEnforcement sets the "provider_enforcement" field.
-func (x *IntegrationProviderStateScopedUpdateOne) SetProviderEnforcement(v providers.Enforcement) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderEnforcement(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderEnforcement = RoleStep
-
-// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderEnforcement(v *providers.Enforcement) *IntegrationProviderStateScopedUpdateOne {
-	if v != nil {
-		x.SetProviderEnforcement(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderEnforcement = RoleStep
-
-// ClearProviderEnforcement clears the value of the "provider_enforcement" field.
-func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderEnforcement() *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderEnforcement() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderEnforcement = RoleStep
-
-// SetProviderSandbox sets the "provider_sandbox" field.
-func (x *IntegrationProviderStateScopedUpdateOne) SetProviderSandbox(v bool) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderSandbox(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderSandbox = RoleStep
-
-// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderSandbox(v *bool) *IntegrationProviderStateScopedUpdateOne {
-	if v != nil {
-		x.SetProviderSandbox(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderSandbox = RoleStep
-
-// SetProviderRefusedAt sets the "provider_refused_at" field.
-func (x *IntegrationProviderStateScopedUpdateOne) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderRefusedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderRefusedAt = RoleStep
-
-const SetsState_IntegrationProviderStateScopedUpdateOne_SetProviderRefusedAt = "ProviderRefusedAt"
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedUpdateOne {
-	if v != nil {
-		x.SetProviderRefusedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderRefusedAt = RoleStep
-
-const SetsState_IntegrationProviderStateScopedUpdateOne_SetNillableProviderRefusedAt = "ProviderRefusedAt"
-
-// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
-func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderRefusedAt() *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderRefusedAt() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderRefusedAt = RoleStep
-
-const ClearsState_IntegrationProviderStateScopedUpdateOne_ClearProviderRefusedAt = "ProviderRefusedAt"
-
-// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
-func (x *IntegrationProviderStateScopedUpdateOne) SetProviderQuotaCheckedAt(v time.Time) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderQuotaCheckedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderQuotaCheckedAt = RoleStep
-
-// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderQuotaCheckedAt(v *time.Time) *IntegrationProviderStateScopedUpdateOne {
-	if v != nil {
-		x.SetProviderQuotaCheckedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderQuotaCheckedAt = RoleStep
-
-// ClearProviderQuotaCheckedAt clears the value of the "provider_quota_checked_at" field.
-func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderQuotaCheckedAt() *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderQuotaCheckedAt() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderQuotaCheckedAt = RoleStep
-
-// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
-func (x *IntegrationProviderStateScopedUpdateOne) SetProviderQuotaFailedAt(v time.Time) *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.SetProviderQuotaFailedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetProviderQuotaFailedAt = RoleStep
-
-// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdateOne) SetNillableProviderQuotaFailedAt(v *time.Time) *IntegrationProviderStateScopedUpdateOne {
-	if v != nil {
-		x.SetProviderQuotaFailedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_SetNillableProviderQuotaFailedAt = RoleStep
-
-// ClearProviderQuotaFailedAt clears the value of the "provider_quota_failed_at" field.
-func (x *IntegrationProviderStateScopedUpdateOne) ClearProviderQuotaFailedAt() *IntegrationProviderStateScopedUpdateOne {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdateOne) { b.ClearProviderQuotaFailedAt() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdateOne_ClearProviderQuotaFailedAt = RoleStep
-
 // Save updates the IntegrationProviderState.
 func (x *IntegrationProviderStateScopedUpdateOne) Save(ctx context.Context) (*IntegrationProviderState, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -57734,202 +58328,6 @@ func (x *IntegrationProviderStateScopedUpdate) ClearLastDeliveryNoticeAt() *Inte
 }
 
 const RoleOf_IntegrationProviderStateScopedUpdate_ClearLastDeliveryNoticeAt = RoleStep
-
-// SetProviderMaxPerSecond sets the "provider_max_per_second" field.
-func (x *IntegrationProviderStateScopedUpdate) SetProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderMaxPerSecond = RoleStep
-
-// SetNillableProviderMaxPerSecond sets the "provider_max_per_second" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderMaxPerSecond(v *int) *IntegrationProviderStateScopedUpdate {
-	if v != nil {
-		x.SetProviderMaxPerSecond(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderMaxPerSecond = RoleStep
-
-// AddProviderMaxPerSecond adds value to the "provider_max_per_second" field.
-func (x *IntegrationProviderStateScopedUpdate) AddProviderMaxPerSecond(v int) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.AddProviderMaxPerSecond(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_AddProviderMaxPerSecond = RoleStep
-
-// ClearProviderMaxPerSecond clears the value of the "provider_max_per_second" field.
-func (x *IntegrationProviderStateScopedUpdate) ClearProviderMaxPerSecond() *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderMaxPerSecond() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderMaxPerSecond = RoleStep
-
-// SetProviderMaxPerDay sets the "provider_max_per_day" field.
-func (x *IntegrationProviderStateScopedUpdate) SetProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderMaxPerDay = RoleStep
-
-// SetNillableProviderMaxPerDay sets the "provider_max_per_day" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderMaxPerDay(v *int) *IntegrationProviderStateScopedUpdate {
-	if v != nil {
-		x.SetProviderMaxPerDay(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderMaxPerDay = RoleStep
-
-// AddProviderMaxPerDay adds value to the "provider_max_per_day" field.
-func (x *IntegrationProviderStateScopedUpdate) AddProviderMaxPerDay(v int) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.AddProviderMaxPerDay(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_AddProviderMaxPerDay = RoleStep
-
-// ClearProviderMaxPerDay clears the value of the "provider_max_per_day" field.
-func (x *IntegrationProviderStateScopedUpdate) ClearProviderMaxPerDay() *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderMaxPerDay() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderMaxPerDay = RoleStep
-
-// SetProviderEnforcement sets the "provider_enforcement" field.
-func (x *IntegrationProviderStateScopedUpdate) SetProviderEnforcement(v providers.Enforcement) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderEnforcement(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderEnforcement = RoleStep
-
-// SetNillableProviderEnforcement sets the "provider_enforcement" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderEnforcement(v *providers.Enforcement) *IntegrationProviderStateScopedUpdate {
-	if v != nil {
-		x.SetProviderEnforcement(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderEnforcement = RoleStep
-
-// ClearProviderEnforcement clears the value of the "provider_enforcement" field.
-func (x *IntegrationProviderStateScopedUpdate) ClearProviderEnforcement() *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderEnforcement() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderEnforcement = RoleStep
-
-// SetProviderSandbox sets the "provider_sandbox" field.
-func (x *IntegrationProviderStateScopedUpdate) SetProviderSandbox(v bool) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderSandbox(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderSandbox = RoleStep
-
-// SetNillableProviderSandbox sets the "provider_sandbox" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderSandbox(v *bool) *IntegrationProviderStateScopedUpdate {
-	if v != nil {
-		x.SetProviderSandbox(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderSandbox = RoleStep
-
-// SetProviderRefusedAt sets the "provider_refused_at" field.
-func (x *IntegrationProviderStateScopedUpdate) SetProviderRefusedAt(v time.Time) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderRefusedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderRefusedAt = RoleStep
-
-const SetsState_IntegrationProviderStateScopedUpdate_SetProviderRefusedAt = "ProviderRefusedAt"
-
-// SetNillableProviderRefusedAt sets the "provider_refused_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderRefusedAt(v *time.Time) *IntegrationProviderStateScopedUpdate {
-	if v != nil {
-		x.SetProviderRefusedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderRefusedAt = RoleStep
-
-const SetsState_IntegrationProviderStateScopedUpdate_SetNillableProviderRefusedAt = "ProviderRefusedAt"
-
-// ClearProviderRefusedAt clears the value of the "provider_refused_at" field.
-func (x *IntegrationProviderStateScopedUpdate) ClearProviderRefusedAt() *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderRefusedAt() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderRefusedAt = RoleStep
-
-const ClearsState_IntegrationProviderStateScopedUpdate_ClearProviderRefusedAt = "ProviderRefusedAt"
-
-// SetProviderQuotaCheckedAt sets the "provider_quota_checked_at" field.
-func (x *IntegrationProviderStateScopedUpdate) SetProviderQuotaCheckedAt(v time.Time) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderQuotaCheckedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderQuotaCheckedAt = RoleStep
-
-// SetNillableProviderQuotaCheckedAt sets the "provider_quota_checked_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderQuotaCheckedAt(v *time.Time) *IntegrationProviderStateScopedUpdate {
-	if v != nil {
-		x.SetProviderQuotaCheckedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderQuotaCheckedAt = RoleStep
-
-// ClearProviderQuotaCheckedAt clears the value of the "provider_quota_checked_at" field.
-func (x *IntegrationProviderStateScopedUpdate) ClearProviderQuotaCheckedAt() *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderQuotaCheckedAt() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderQuotaCheckedAt = RoleStep
-
-// SetProviderQuotaFailedAt sets the "provider_quota_failed_at" field.
-func (x *IntegrationProviderStateScopedUpdate) SetProviderQuotaFailedAt(v time.Time) *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.SetProviderQuotaFailedAt(v) })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetProviderQuotaFailedAt = RoleStep
-
-// SetNillableProviderQuotaFailedAt sets the "provider_quota_failed_at" field if the given value is not nil.
-func (x *IntegrationProviderStateScopedUpdate) SetNillableProviderQuotaFailedAt(v *time.Time) *IntegrationProviderStateScopedUpdate {
-	if v != nil {
-		x.SetProviderQuotaFailedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_SetNillableProviderQuotaFailedAt = RoleStep
-
-// ClearProviderQuotaFailedAt clears the value of the "provider_quota_failed_at" field.
-func (x *IntegrationProviderStateScopedUpdate) ClearProviderQuotaFailedAt() *IntegrationProviderStateScopedUpdate {
-	x.set = append(x.set, func(b *IntegrationProviderStateUpdate) { b.ClearProviderQuotaFailedAt() })
-	return x
-}
-
-const RoleOf_IntegrationProviderStateScopedUpdate_ClearProviderQuotaFailedAt = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *IntegrationProviderStateScopedUpdate) build(s *Scoped) *IntegrationProviderStateUpdate {
@@ -69143,6 +69541,14 @@ func (x *OnsiteFormVersionScopedCreate) SetOnsiteForm(v *OnsiteForm) *OnsiteForm
 
 const RoleOf_OnsiteFormVersionScopedCreate_SetOnsiteForm = RoleStep
 
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *OnsiteFormVersionScopedCreate) SetSegment(v *Segment) *OnsiteFormVersionScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormVersionCreate) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedCreate_SetSegment = RoleStep
+
 const (
 	TypeOf_OnsiteFormVersionScopedCreate      = TypeScopedCreate
 	EntityOf_OnsiteFormVersionScopedCreate    = "OnsiteFormVersion"
@@ -69433,14 +69839,6 @@ func (x *OnsiteFormVersionScopedUpdateOne) SetNillableSegmentID(v *int64) *Onsit
 
 const RoleOf_OnsiteFormVersionScopedUpdateOne_SetNillableSegmentID = RoleStep
 
-// AddSegmentID adds value to the "segment_id" field.
-func (x *OnsiteFormVersionScopedUpdateOne) AddSegmentID(v int64) *OnsiteFormVersionScopedUpdateOne {
-	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.AddSegmentID(v) })
-	return x
-}
-
-const RoleOf_OnsiteFormVersionScopedUpdateOne_AddSegmentID = RoleStep
-
 // ClearSegmentID clears the value of the "segment_id" field.
 func (x *OnsiteFormVersionScopedUpdateOne) ClearSegmentID() *OnsiteFormVersionScopedUpdateOne {
 	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearSegmentID() })
@@ -69498,6 +69896,22 @@ func (x *OnsiteFormVersionScopedUpdateOne) ClearOnsiteForm() *OnsiteFormVersionS
 }
 
 const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearOnsiteForm = RoleStep
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *OnsiteFormVersionScopedUpdateOne) SetSegment(v *Segment) *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_SetSegment = RoleStep
+
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (x *OnsiteFormVersionScopedUpdateOne) ClearSegment() *OnsiteFormVersionScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdateOne) { b.ClearSegment() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdateOne_ClearSegment = RoleStep
 
 // Save updates the OnsiteFormVersion.
 func (x *OnsiteFormVersionScopedUpdateOne) Save(ctx context.Context) (*OnsiteFormVersion, error) {
@@ -69753,14 +70167,6 @@ func (x *OnsiteFormVersionScopedUpdate) SetNillableSegmentID(v *int64) *OnsiteFo
 
 const RoleOf_OnsiteFormVersionScopedUpdate_SetNillableSegmentID = RoleStep
 
-// AddSegmentID adds value to the "segment_id" field.
-func (x *OnsiteFormVersionScopedUpdate) AddSegmentID(v int64) *OnsiteFormVersionScopedUpdate {
-	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.AddSegmentID(v) })
-	return x
-}
-
-const RoleOf_OnsiteFormVersionScopedUpdate_AddSegmentID = RoleStep
-
 // ClearSegmentID clears the value of the "segment_id" field.
 func (x *OnsiteFormVersionScopedUpdate) ClearSegmentID() *OnsiteFormVersionScopedUpdate {
 	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearSegmentID() })
@@ -69818,6 +70224,22 @@ func (x *OnsiteFormVersionScopedUpdate) ClearOnsiteForm() *OnsiteFormVersionScop
 }
 
 const RoleOf_OnsiteFormVersionScopedUpdate_ClearOnsiteForm = RoleStep
+
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *OnsiteFormVersionScopedUpdate) SetSegment(v *Segment) *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_SetSegment = RoleStep
+
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (x *OnsiteFormVersionScopedUpdate) ClearSegment() *OnsiteFormVersionScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormVersionUpdate) { b.ClearSegment() })
+	return x
+}
+
+const RoleOf_OnsiteFormVersionScopedUpdate_ClearSegment = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *OnsiteFormVersionScopedUpdate) build(s *Scoped) *OnsiteFormVersionUpdate {
@@ -78380,952 +78802,6 @@ const (
 	RoleOf_OutboundMessageScopedUpdate_Modify = RoleStep
 	RoleOf_OutboundMessageScopedUpdate_Save   = RoleStep
 	RoleOf_OutboundMessageScopedUpdate_Exec   = RoleStep
-)
-
-// ProviderLimiterScoped reaches ProviderLimiter entities of one Workspace.
-type ProviderLimiterScoped struct{ s *Scoped }
-
-// ProviderLimiter returns the ProviderLimiter entities of the Workspace.
-func (s *Scoped) ProviderLimiter() *ProviderLimiterScoped { return &ProviderLimiterScoped{s: s} }
-
-const (
-	TypeOf_ProviderLimiterScoped             = TypeWrapper
-	EntityOf_ProviderLimiterScoped           = "ProviderLimiter"
-	RoleOf_Scoped_ProviderLimiter            = RoleNone
-	RoleOf_ProviderLimiterScoped_Query       = RoleRead
-	RoleOf_ProviderLimiterScoped_Get         = RoleRead
-	RoleOf_ProviderLimiterScoped_DeleteOneID = RoleStart
-	RoleOf_ProviderLimiterScoped_UpdateOneID = RoleStart
-	RoleOf_ProviderLimiterScoped_Delete      = RoleStart
-	RoleOf_ProviderLimiterScoped_Create      = RoleStart
-	RoleOf_ProviderLimiterScoped_CreateBulk  = RoleStart
-	RoleOf_ProviderLimiterScoped_Update      = RoleStart
-)
-
-// inProviderLimiter confines predicates of ProviderLimiter rows to the Workspace of s: every read and write of
-// them goes through it.
-func (s *Scoped) inProviderLimiter(ps ...predicate.ProviderLimiter) []predicate.ProviderLimiter {
-	return append([]predicate.ProviderLimiter{providerlimiter.WorkspaceID(s.ws)}, ps...)
-}
-
-// Query returns a ProviderLimiter query already confined to the Workspace.
-func (t *ProviderLimiterScoped) Query() *ProviderLimiterQuery {
-	return t.s.c.ProviderLimiter.Query().Where(t.s.inProviderLimiter()...)
-}
-
-// Get returns the ProviderLimiter with the id; a row of another Workspace is not found.
-func (t *ProviderLimiterScoped) Get(ctx context.Context, id int64) (*ProviderLimiter, error) {
-	return t.Query().Where(providerlimiter.ID(id)).Only(ctx)
-}
-
-// writeProviderLimiter runs a write of ProviderLimiter rows: run builds it on the client of the scope it is
-// given and executes it, and reaches no other client. The
-// entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeProviderLimiter(ctx context.Context, verb string, where []predicate.ProviderLimiter, unchanged unchangedRows, run func(s *Scoped) (wrote[ProviderLimiter], error)) error {
-	return refusedReference(s.unrefusedWriteProviderLimiter(ctx, verb, where, unchanged, run), "ProviderLimiter")
-}
-
-// refusedParentsProviderLimiter is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
-// ProviderLimiter rows set an edge whose key is a column of the target's table (the write sets that column on
-// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
-// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
-// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
-// asked here; the targets are read again only after the write has failed, in the Workspace.
-func (s *Scoped) refusedParentsProviderLimiter(ctx context.Context, err error, ms ...*ProviderLimiterMutation) error {
-	if err == nil || !IsConstraintError(err) {
-		return err
-	}
-	return err
-}
-
-// unrefusedWriteProviderLimiter is writeProviderLimiter before the database's refusal of a reference is read.
-func (s *Scoped) unrefusedWriteProviderLimiter(ctx context.Context, verb string, where []predicate.ProviderLimiter, unchanged unchangedRows, run func(s *Scoped) (wrote[ProviderLimiter], error)) error {
-	_, err := run(s)
-	return err
-}
-
-// ProviderLimiterScopedDeleteOne deletes one ProviderLimiter: it keeps the row's id and its fences, and builds the
-// ent delete on the client the delete runs on.
-type ProviderLimiterScopedDeleteOne struct {
-	s     *Scoped
-	id    int64
-	where []predicate.ProviderLimiter
-}
-
-// DeleteOneID deletes the ProviderLimiter with the id; a row of another Workspace is not found.
-func (t *ProviderLimiterScoped) DeleteOneID(id int64) *ProviderLimiterScopedDeleteOne {
-	return &ProviderLimiterScopedDeleteOne{s: t.s, id: id}
-}
-
-// Where appends predicates the row must also match (fencing).
-func (x *ProviderLimiterScopedDeleteOne) Where(ps ...predicate.ProviderLimiter) *ProviderLimiterScopedDeleteOne {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-const (
-	TypeOf_ProviderLimiterScopedDeleteOne       = TypeScopedDelete
-	EntityOf_ProviderLimiterScopedDeleteOne     = "ProviderLimiter"
-	RoleOf_ProviderLimiterScopedDeleteOne_Where = RoleStep
-	RoleOf_ProviderLimiterScopedDeleteOne_Exec  = RoleStep
-)
-
-// Exec deletes the row; a missing row is a NotFoundError.
-func (x *ProviderLimiterScopedDeleteOne) Exec(ctx context.Context) error {
-	where := x.s.inProviderLimiter(x.where...)
-	return x.s.writeProviderLimiter(ctx, "delete", append([]predicate.ProviderLimiter{providerlimiter.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
-		return wrote[ProviderLimiter]{gone: true}, s.c.ProviderLimiter.DeleteOneID(x.id).Where(where...).Exec(ctx)
-	})
-}
-
-// ProviderLimiterScopedDelete deletes the ProviderLimiter rows of one Workspace that match its predicates, which it
-// keeps until the delete is built on the client it runs on.
-type ProviderLimiterScopedDelete struct {
-	s     *Scoped
-	where []predicate.ProviderLimiter
-}
-
-// Delete deletes the ProviderLimiter entities of the Workspace that match the predicates.
-func (t *ProviderLimiterScoped) Delete() *ProviderLimiterScopedDelete {
-	return &ProviderLimiterScopedDelete{s: t.s}
-}
-
-// Where appends predicates the rows must match.
-func (x *ProviderLimiterScopedDelete) Where(ps ...predicate.ProviderLimiter) *ProviderLimiterScopedDelete {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-const (
-	TypeOf_ProviderLimiterScopedDelete       = TypeScopedDelete
-	EntityOf_ProviderLimiterScopedDelete     = "ProviderLimiter"
-	RoleOf_ProviderLimiterScopedDelete_Where = RoleStep
-	RoleOf_ProviderLimiterScopedDelete_Exec  = RoleStep
-)
-
-// Exec deletes the rows and returns how many were deleted.
-func (x *ProviderLimiterScopedDelete) Exec(ctx context.Context) (int, error) {
-	where := x.s.inProviderLimiter(x.where...)
-	var n int
-	err := x.s.writeProviderLimiter(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
-		var err error
-		n, err = s.c.ProviderLimiter.Delete().Where(where...).Exec(ctx)
-		return wrote[ProviderLimiter]{}, err
-	})
-	return written(n, err)
-}
-
-// ---------------------------------------------------------------- create
-
-// ProviderLimiterScopedCreate creates a ProviderLimiter of one Workspace. It has no way to name a Workspace: it
-// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
-// runs on.
-type ProviderLimiterScopedCreate struct {
-	s   *Scoped
-	set []func(*ProviderLimiterCreate)
-}
-
-// Create starts a ProviderLimiter in the Workspace.
-func (t *ProviderLimiterScoped) Create() *ProviderLimiterScopedCreate {
-	return &ProviderLimiterScopedCreate{s: t.s}
-}
-
-// raw makes the ent create on the client of s, in its Workspace.
-func (x *ProviderLimiterScopedCreate) raw(s *Scoped) *ProviderLimiterCreate {
-	b := s.c.ProviderLimiter.Create().SetWorkspaceID(s.ws)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// build makes the ent create on the client of s.
-func (x *ProviderLimiterScopedCreate) build(s *Scoped) *ProviderLimiterCreate {
-	return x.raw(s)
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (x *ProviderLimiterScopedCreate) SetCreatedAt(v time.Time) *ProviderLimiterScopedCreate {
-	x.set = append(x.set, func(b *ProviderLimiterCreate) { b.SetCreatedAt(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetCreatedAt = RoleStep
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (x *ProviderLimiterScopedCreate) SetNillableCreatedAt(v *time.Time) *ProviderLimiterScopedCreate {
-	if v != nil {
-		x.SetCreatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetNillableCreatedAt = RoleStep
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *ProviderLimiterScopedCreate) SetUpdatedAt(v time.Time) *ProviderLimiterScopedCreate {
-	x.set = append(x.set, func(b *ProviderLimiterCreate) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetUpdatedAt = RoleStep
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (x *ProviderLimiterScopedCreate) SetNillableUpdatedAt(v *time.Time) *ProviderLimiterScopedCreate {
-	if v != nil {
-		x.SetUpdatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetNillableUpdatedAt = RoleStep
-
-// SetIntegrationID sets the "integration_id" field.
-func (x *ProviderLimiterScopedCreate) SetIntegrationID(v int64) *ProviderLimiterScopedCreate {
-	x.set = append(x.set, func(b *ProviderLimiterCreate) { b.SetIntegrationID(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetIntegrationID = RoleStep
-
-// SetSecondTokens sets the "second_tokens" field.
-func (x *ProviderLimiterScopedCreate) SetSecondTokens(v float64) *ProviderLimiterScopedCreate {
-	x.set = append(x.set, func(b *ProviderLimiterCreate) { b.SetSecondTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetSecondTokens = RoleStep
-
-// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
-func (x *ProviderLimiterScopedCreate) SetNillableSecondTokens(v *float64) *ProviderLimiterScopedCreate {
-	if v != nil {
-		x.SetSecondTokens(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetNillableSecondTokens = RoleStep
-
-// SetDayTokens sets the "day_tokens" field.
-func (x *ProviderLimiterScopedCreate) SetDayTokens(v float64) *ProviderLimiterScopedCreate {
-	x.set = append(x.set, func(b *ProviderLimiterCreate) { b.SetDayTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetDayTokens = RoleStep
-
-// SetNillableDayTokens sets the "day_tokens" field if the given value is not nil.
-func (x *ProviderLimiterScopedCreate) SetNillableDayTokens(v *float64) *ProviderLimiterScopedCreate {
-	if v != nil {
-		x.SetDayTokens(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetNillableDayTokens = RoleStep
-
-// SetRefilledAt sets the "refilled_at" field.
-func (x *ProviderLimiterScopedCreate) SetRefilledAt(v time.Time) *ProviderLimiterScopedCreate {
-	x.set = append(x.set, func(b *ProviderLimiterCreate) { b.SetRefilledAt(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetRefilledAt = RoleStep
-
-// SetIntegration sets the "integration" edge to the Integration entity.
-func (x *ProviderLimiterScopedCreate) SetIntegration(v *Integration) *ProviderLimiterScopedCreate {
-	x.set = append(x.set, func(b *ProviderLimiterCreate) { b.SetIntegration(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedCreate_SetIntegration = RoleStep
-
-const (
-	TypeOf_ProviderLimiterScopedCreate                        = TypeScopedCreate
-	EntityOf_ProviderLimiterScopedCreate                      = "ProviderLimiter"
-	RoleOf_ProviderLimiterScopedCreate_Save                   = RoleStep
-	RoleOf_ProviderLimiterScopedCreate_Exec                   = RoleStep
-	RoleOf_ProviderLimiterScopedCreate_OnConflictColumns      = RoleStart
-	RoleOf_ProviderLimiterScopedCreate_OnConflictColumnsWhere = RoleStart
-)
-
-// Save creates the ProviderLimiter.
-func (x *ProviderLimiterScopedCreate) Save(ctx context.Context) (*ProviderLimiter, error) {
-	var created *ProviderLimiter
-	err := x.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
-		b := x.build(s)
-		var err error
-		if created, err = b.Save(ctx); err != nil {
-			err = s.refusedParentsProviderLimiter(ctx, err, b.Mutation())
-			return wrote[ProviderLimiter]{}, err
-		}
-		return wrote[ProviderLimiter]{}, nil
-	})
-	return written(created, err)
-}
-
-// Exec is like Save, discarding the entity.
-func (x *ProviderLimiterScopedCreate) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-// ---------------------------------------------------------------- create bulk
-
-// ProviderLimiterScopedCreateBulk creates several ProviderLimiter entities of one Workspace at once.
-type ProviderLimiterScopedCreateBulk struct {
-	s  *Scoped
-	xs []*ProviderLimiterScopedCreate
-}
-
-// CreateBulk batches creates started on this Workspace.
-func (t *ProviderLimiterScoped) CreateBulk(xs ...*ProviderLimiterScopedCreate) *ProviderLimiterScopedCreateBulk {
-	return &ProviderLimiterScopedCreateBulk{s: t.s, xs: xs}
-}
-
-// refuseForeign refuses a create started on another Workspace's scope.
-func (b *ProviderLimiterScopedCreateBulk) refuseForeign() error {
-	for _, x := range b.xs {
-		if x.s.ws != b.s.ws {
-			return fmt.Errorf("ProviderLimiter: builder of another scope: %w", ErrNotInWorkspace)
-		}
-	}
-	return nil
-}
-
-// build makes the ent bulk create on the client of s, every create of it in the Workspace.
-func (b *ProviderLimiterScopedCreateBulk) build(s *Scoped) *ProviderLimiterCreateBulk {
-	builders := make([]*ProviderLimiterCreate, len(b.xs))
-	for i, x := range b.xs {
-		builders[i] = x.raw(s)
-	}
-	return s.c.ProviderLimiter.CreateBulk(builders...)
-}
-
-// Save creates the ProviderLimiter entities.
-func (b *ProviderLimiterScopedCreateBulk) Save(ctx context.Context) ([]*ProviderLimiter, error) {
-	if err := b.refuseForeign(); err != nil {
-		return nil, err
-	}
-	var created []*ProviderLimiter
-	err := b.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
-		raw := b.build(s)
-		var err error
-		if created, err = raw.Save(ctx); err != nil {
-			err = s.refusedParentsProviderLimiter(ctx, err, bulkMutations(raw.builders)...)
-			return wrote[ProviderLimiter]{}, err
-		}
-		return wrote[ProviderLimiter]{}, nil
-	})
-	return written(created, err)
-}
-
-// Exec is like Save, discarding the entities.
-func (b *ProviderLimiterScopedCreateBulk) Exec(ctx context.Context) error {
-	_, err := b.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_ProviderLimiterScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_ProviderLimiterScopedCreateBulk                 = "ProviderLimiter"
-	RoleOf_ProviderLimiterScopedCreateBulk_Save              = RoleStep
-	RoleOf_ProviderLimiterScopedCreateBulk_Exec              = RoleStep
-	RoleOf_ProviderLimiterScopedCreateBulk_OnConflictColumns = RoleStart
-)
-
-// ---------------------------------------------------------------- upsert
-
-// ProviderLimiterScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
-// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
-type ProviderLimiterScopedUpsert struct{ u *sql.UpdateSet }
-
-const (
-	TypeOf_ProviderLimiterScopedUpsert   = TypeScopedUpsert
-	EntityOf_ProviderLimiterScopedUpsert = "ProviderLimiter"
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *ProviderLimiterScopedUpsert) SetUpdatedAt(v time.Time) *ProviderLimiterScopedUpsert {
-	u.u.Set(providerlimiter.FieldUpdatedAt, v)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_SetUpdatedAt = RoleStep
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *ProviderLimiterScopedUpsert) UpdateUpdatedAt() *ProviderLimiterScopedUpsert {
-	u.u.SetExcluded(providerlimiter.FieldUpdatedAt)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_UpdateUpdatedAt = RoleStep
-
-// SetSecondTokens sets the "second_tokens" field.
-func (u *ProviderLimiterScopedUpsert) SetSecondTokens(v float64) *ProviderLimiterScopedUpsert {
-	u.u.Set(providerlimiter.FieldSecondTokens, v)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_SetSecondTokens = RoleStep
-
-// AddSecondTokens adds v to the "second_tokens" field.
-func (u *ProviderLimiterScopedUpsert) AddSecondTokens(v float64) *ProviderLimiterScopedUpsert {
-	u.u.Add(providerlimiter.FieldSecondTokens, v)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_AddSecondTokens = RoleStep
-
-// UpdateSecondTokens sets the "second_tokens" field to the value that was provided on create.
-func (u *ProviderLimiterScopedUpsert) UpdateSecondTokens() *ProviderLimiterScopedUpsert {
-	u.u.SetExcluded(providerlimiter.FieldSecondTokens)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_UpdateSecondTokens = RoleStep
-
-// ClearSecondTokens clears the value of the "second_tokens" field.
-func (u *ProviderLimiterScopedUpsert) ClearSecondTokens() *ProviderLimiterScopedUpsert {
-	u.u.SetNull(providerlimiter.FieldSecondTokens)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_ClearSecondTokens = RoleStep
-
-// SetDayTokens sets the "day_tokens" field.
-func (u *ProviderLimiterScopedUpsert) SetDayTokens(v float64) *ProviderLimiterScopedUpsert {
-	u.u.Set(providerlimiter.FieldDayTokens, v)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_SetDayTokens = RoleStep
-
-// AddDayTokens adds v to the "day_tokens" field.
-func (u *ProviderLimiterScopedUpsert) AddDayTokens(v float64) *ProviderLimiterScopedUpsert {
-	u.u.Add(providerlimiter.FieldDayTokens, v)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_AddDayTokens = RoleStep
-
-// UpdateDayTokens sets the "day_tokens" field to the value that was provided on create.
-func (u *ProviderLimiterScopedUpsert) UpdateDayTokens() *ProviderLimiterScopedUpsert {
-	u.u.SetExcluded(providerlimiter.FieldDayTokens)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_UpdateDayTokens = RoleStep
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (u *ProviderLimiterScopedUpsert) ClearDayTokens() *ProviderLimiterScopedUpsert {
-	u.u.SetNull(providerlimiter.FieldDayTokens)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_ClearDayTokens = RoleStep
-
-// SetRefilledAt sets the "refilled_at" field.
-func (u *ProviderLimiterScopedUpsert) SetRefilledAt(v time.Time) *ProviderLimiterScopedUpsert {
-	u.u.Set(providerlimiter.FieldRefilledAt, v)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_SetRefilledAt = RoleStep
-
-// UpdateRefilledAt sets the "refilled_at" field to the value that was provided on create.
-func (u *ProviderLimiterScopedUpsert) UpdateRefilledAt() *ProviderLimiterScopedUpsert {
-	u.u.SetExcluded(providerlimiter.FieldRefilledAt)
-	return u
-}
-
-const RoleOf_ProviderLimiterScopedUpsert_UpdateRefilledAt = RoleStep
-
-// ProviderLimiterScopedUpsertOne is the "upsert" of one ProviderLimiter: the create it was started on, which a setter
-// called later still changes, and what to do on a conflict.
-type ProviderLimiterScopedUpsertOne struct {
-	x        *ProviderLimiterScopedCreate
-	conflict []sql.ConflictOption
-	set      []func(*ProviderLimiterUpsertOne)
-}
-
-const (
-	TypeOf_ProviderLimiterScopedUpsertOne                 = TypeScopedUpsert
-	EntityOf_ProviderLimiterScopedUpsertOne               = "ProviderLimiter"
-	RoleOf_ProviderLimiterScopedUpsertOne_UpdateNewValues = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertOne_Ignore          = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertOne_DoNothing       = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertOne_Update          = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertOne_Exec            = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertOne_ID              = RoleStep
-)
-
-// OnConflictColumns configures the columns as conflict target. A conflicting row of
-// another Workspace is never updated.
-func (x *ProviderLimiterScopedCreate) OnConflictColumns(columns ...string) *ProviderLimiterScopedUpsertOne {
-	return x.OnConflictColumnsWhere(nil, columns...)
-}
-
-// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
-// index's predicate, which Postgres needs to infer the index from the columns.
-func (x *ProviderLimiterScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ProviderLimiterScopedUpsertOne {
-	return &ProviderLimiterScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
-}
-
-// UpdateNewValues updates the mutable fields using the new values set on create.
-func (u *ProviderLimiterScopedUpsertOne) UpdateNewValues() *ProviderLimiterScopedUpsertOne {
-	u.set = append(u.set, func(r *ProviderLimiterUpsertOne) { r.UpdateNewValues() })
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-func (u *ProviderLimiterScopedUpsertOne) Ignore() *ProviderLimiterScopedUpsertOne {
-	u.set = append(u.set, func(r *ProviderLimiterUpsertOne) { r.Ignore() })
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-func (u *ProviderLimiterScopedUpsertOne) DoNothing() *ProviderLimiterScopedUpsertOne {
-	u.set = append(u.set, func(r *ProviderLimiterUpsertOne) { r.DoNothing() })
-	return u
-}
-
-// Update overrides fields' `UPDATE` values.
-func (u *ProviderLimiterScopedUpsertOne) Update(set func(*ProviderLimiterScopedUpsert)) *ProviderLimiterScopedUpsertOne {
-	u.set = append(u.set, func(r *ProviderLimiterUpsertOne) {
-		r.Update(func(s *ProviderLimiterUpsert) { set(&ProviderLimiterScopedUpsert{u: s.UpdateSet}) })
-	})
-	return u
-}
-
-// build makes the ent upsert on the client of s.
-func (u *ProviderLimiterScopedUpsertOne) build(s *Scoped) (*ProviderLimiterUpsertOne, *ProviderLimiterMutation) {
-	b := u.x.build(s)
-	r := b.OnConflict(u.conflict...)
-	for _, set := range u.set {
-		set(r)
-	}
-	return r, b.Mutation()
-}
-
-// Exec executes the upsert.
-func (u *ProviderLimiterScopedUpsertOne) Exec(ctx context.Context) error {
-	_, err := u.ID(ctx)
-	return err
-}
-
-// ID is like Exec, returning the inserted or updated id.
-func (u *ProviderLimiterScopedUpsertOne) ID(ctx context.Context) (int64, error) {
-	var id int64
-	err := u.x.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
-		r, m := u.build(s)
-		var err error
-		if id, err = r.ID(ctx); err != nil {
-			err = s.refusedParentsProviderLimiter(ctx, err, m)
-			return wrote[ProviderLimiter]{}, err
-		}
-		return wrote[ProviderLimiter]{created: []int64{id}}, nil
-	})
-	return written(id, err)
-}
-
-// ProviderLimiterScopedUpsertBulk is the "upsert" of several ProviderLimiter entities.
-type ProviderLimiterScopedUpsertBulk struct {
-	b        *ProviderLimiterScopedCreateBulk
-	conflict []sql.ConflictOption
-	set      []func(*ProviderLimiterUpsertBulk)
-}
-
-const (
-	TypeOf_ProviderLimiterScopedUpsertBulk                 = TypeScopedUpsert
-	EntityOf_ProviderLimiterScopedUpsertBulk               = "ProviderLimiter"
-	RoleOf_ProviderLimiterScopedUpsertBulk_UpdateNewValues = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertBulk_Ignore          = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertBulk_DoNothing       = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertBulk_Update          = RoleStep
-	RoleOf_ProviderLimiterScopedUpsertBulk_Exec            = RoleStep
-)
-
-// OnConflictColumns configures the columns as conflict target. A conflicting row of
-// another Workspace is never updated.
-func (b *ProviderLimiterScopedCreateBulk) OnConflictColumns(columns ...string) *ProviderLimiterScopedUpsertBulk {
-	return &ProviderLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
-}
-
-// UpdateNewValues updates the mutable fields using the new values set on create.
-func (u *ProviderLimiterScopedUpsertBulk) UpdateNewValues() *ProviderLimiterScopedUpsertBulk {
-	u.set = append(u.set, func(r *ProviderLimiterUpsertBulk) { r.UpdateNewValues() })
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-func (u *ProviderLimiterScopedUpsertBulk) Ignore() *ProviderLimiterScopedUpsertBulk {
-	u.set = append(u.set, func(r *ProviderLimiterUpsertBulk) { r.Ignore() })
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-func (u *ProviderLimiterScopedUpsertBulk) DoNothing() *ProviderLimiterScopedUpsertBulk {
-	u.set = append(u.set, func(r *ProviderLimiterUpsertBulk) { r.DoNothing() })
-	return u
-}
-
-// Update overrides fields' `UPDATE` values.
-func (u *ProviderLimiterScopedUpsertBulk) Update(set func(*ProviderLimiterScopedUpsert)) *ProviderLimiterScopedUpsertBulk {
-	u.set = append(u.set, func(r *ProviderLimiterUpsertBulk) {
-		r.Update(func(s *ProviderLimiterUpsert) { set(&ProviderLimiterScopedUpsert{u: s.UpdateSet}) })
-	})
-	return u
-}
-
-// Exec executes the upsert.
-func (u *ProviderLimiterScopedUpsertBulk) Exec(ctx context.Context) error {
-	if err := u.b.refuseForeign(); err != nil {
-		return err
-	}
-	return u.b.s.writeProviderLimiter(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
-		raw := u.b.build(s)
-		r := raw.OnConflict(u.conflict...)
-		for _, set := range u.set {
-			set(r)
-		}
-		return wrote[ProviderLimiter]{}, s.refusedParentsProviderLimiter(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
-	})
-}
-
-// ---------------------------------------------------------------- update
-
-// ProviderLimiterScopedUpdateOne updates one ProviderLimiter. It has no way to move the row to another Workspace: it
-// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
-// the update runs on.
-type ProviderLimiterScopedUpdateOne struct {
-	s     *Scoped
-	id    int64
-	where []predicate.ProviderLimiter
-	set   []func(*ProviderLimiterUpdateOne)
-}
-
-// UpdateOneID updates the ProviderLimiter with the id; a row of another Workspace is not found.
-func (t *ProviderLimiterScoped) UpdateOneID(id int64) *ProviderLimiterScopedUpdateOne {
-	return &ProviderLimiterScopedUpdateOne{s: t.s, id: id}
-}
-
-// Where appends predicates the row must also match (fencing).
-func (x *ProviderLimiterScopedUpdateOne) Where(ps ...predicate.ProviderLimiter) *ProviderLimiterScopedUpdateOne {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *ProviderLimiterScopedUpdateOne) SetUpdatedAt(v time.Time) *ProviderLimiterScopedUpdateOne {
-	x.set = append(x.set, func(b *ProviderLimiterUpdateOne) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_SetUpdatedAt = RoleStep
-
-// SetSecondTokens sets the "second_tokens" field.
-func (x *ProviderLimiterScopedUpdateOne) SetSecondTokens(v float64) *ProviderLimiterScopedUpdateOne {
-	x.set = append(x.set, func(b *ProviderLimiterUpdateOne) { b.SetSecondTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_SetSecondTokens = RoleStep
-
-// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
-func (x *ProviderLimiterScopedUpdateOne) SetNillableSecondTokens(v *float64) *ProviderLimiterScopedUpdateOne {
-	if v != nil {
-		x.SetSecondTokens(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_SetNillableSecondTokens = RoleStep
-
-// AddSecondTokens adds value to the "second_tokens" field.
-func (x *ProviderLimiterScopedUpdateOne) AddSecondTokens(v float64) *ProviderLimiterScopedUpdateOne {
-	x.set = append(x.set, func(b *ProviderLimiterUpdateOne) { b.AddSecondTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_AddSecondTokens = RoleStep
-
-// ClearSecondTokens clears the value of the "second_tokens" field.
-func (x *ProviderLimiterScopedUpdateOne) ClearSecondTokens() *ProviderLimiterScopedUpdateOne {
-	x.set = append(x.set, func(b *ProviderLimiterUpdateOne) { b.ClearSecondTokens() })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_ClearSecondTokens = RoleStep
-
-// SetDayTokens sets the "day_tokens" field.
-func (x *ProviderLimiterScopedUpdateOne) SetDayTokens(v float64) *ProviderLimiterScopedUpdateOne {
-	x.set = append(x.set, func(b *ProviderLimiterUpdateOne) { b.SetDayTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_SetDayTokens = RoleStep
-
-// SetNillableDayTokens sets the "day_tokens" field if the given value is not nil.
-func (x *ProviderLimiterScopedUpdateOne) SetNillableDayTokens(v *float64) *ProviderLimiterScopedUpdateOne {
-	if v != nil {
-		x.SetDayTokens(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_SetNillableDayTokens = RoleStep
-
-// AddDayTokens adds value to the "day_tokens" field.
-func (x *ProviderLimiterScopedUpdateOne) AddDayTokens(v float64) *ProviderLimiterScopedUpdateOne {
-	x.set = append(x.set, func(b *ProviderLimiterUpdateOne) { b.AddDayTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_AddDayTokens = RoleStep
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (x *ProviderLimiterScopedUpdateOne) ClearDayTokens() *ProviderLimiterScopedUpdateOne {
-	x.set = append(x.set, func(b *ProviderLimiterUpdateOne) { b.ClearDayTokens() })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_ClearDayTokens = RoleStep
-
-// SetRefilledAt sets the "refilled_at" field.
-func (x *ProviderLimiterScopedUpdateOne) SetRefilledAt(v time.Time) *ProviderLimiterScopedUpdateOne {
-	x.set = append(x.set, func(b *ProviderLimiterUpdateOne) { b.SetRefilledAt(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_SetRefilledAt = RoleStep
-
-// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
-func (x *ProviderLimiterScopedUpdateOne) SetNillableRefilledAt(v *time.Time) *ProviderLimiterScopedUpdateOne {
-	if v != nil {
-		x.SetRefilledAt(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdateOne_SetNillableRefilledAt = RoleStep
-
-// Save updates the ProviderLimiter.
-func (x *ProviderLimiterScopedUpdateOne) Save(ctx context.Context) (*ProviderLimiter, error) {
-	return x.save(ctx, "update", skipUnchanged)
-}
-
-// build makes the ent update on the client of s.
-func (x *ProviderLimiterScopedUpdateOne) build(s *Scoped) *ProviderLimiterUpdateOne {
-	b := s.c.ProviderLimiter.UpdateOneID(x.id).Where(s.inProviderLimiter(x.where...)...)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// save is Save under a verb, doing with an unchanged row what unchanged says.
-func (x *ProviderLimiterScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ProviderLimiter, error) {
-	where := x.s.inProviderLimiter(x.where...)
-	var updated *ProviderLimiter
-	err := x.s.writeProviderLimiter(ctx, verb, append([]predicate.ProviderLimiter{providerlimiter.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
-		b := x.build(s)
-		var err error
-		updated, err = b.Save(ctx)
-		err = s.refusedParentsProviderLimiter(ctx, err, b.Mutation())
-		return wrote[ProviderLimiter]{rows: []*ProviderLimiter{updated}}, err
-	})
-	return written(updated, err)
-}
-
-// Exec is like Save, discarding the entity.
-func (x *ProviderLimiterScopedUpdateOne) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_ProviderLimiterScopedUpdateOne       = TypeScopedUpdate
-	EntityOf_ProviderLimiterScopedUpdateOne     = "ProviderLimiter"
-	RoleOf_ProviderLimiterScopedUpdateOne_Where = RoleStep
-	RoleOf_ProviderLimiterScopedUpdateOne_Save  = RoleStep
-	RoleOf_ProviderLimiterScopedUpdateOne_Exec  = RoleStep
-)
-
-// ProviderLimiterScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
-// what its setters and modifiers set, and builds the ent update on the client the update runs on.
-type ProviderLimiterScopedUpdate struct {
-	s     *Scoped
-	where []predicate.ProviderLimiter
-	set   []func(*ProviderLimiterUpdate)
-	// modErr is set when a Modify modifier tried to assign workspace_id.
-	modErr error
-}
-
-// Update updates the ProviderLimiter entities of the Workspace that match the predicates.
-func (t *ProviderLimiterScoped) Update() *ProviderLimiterScopedUpdate {
-	return &ProviderLimiterScopedUpdate{s: t.s}
-}
-
-// Where appends predicates the rows must match.
-func (x *ProviderLimiterScopedUpdate) Where(ps ...predicate.ProviderLimiter) *ProviderLimiterScopedUpdate {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-// Modify adds a statement modifier for computed assignments the typed setters cannot
-// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
-// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
-// workspace_id is refused: each modifier is probed against a scratch statement here, and
-// Save fails with ErrWorkspaceAssign.
-func (x *ProviderLimiterScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ProviderLimiterScopedUpdate {
-	for _, m := range modifiers {
-		probe := &ScopedAssign{u: sql.Update(providerlimiter.Table)}
-		m(probe)
-		if probe.workspace {
-			x.modErr = ErrWorkspaceAssign
-		}
-		x.set = append(x.set, func(b *ProviderLimiterUpdate) {
-			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
-		})
-	}
-	return x
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *ProviderLimiterScopedUpdate) SetUpdatedAt(v time.Time) *ProviderLimiterScopedUpdate {
-	x.set = append(x.set, func(b *ProviderLimiterUpdate) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_SetUpdatedAt = RoleStep
-
-// SetSecondTokens sets the "second_tokens" field.
-func (x *ProviderLimiterScopedUpdate) SetSecondTokens(v float64) *ProviderLimiterScopedUpdate {
-	x.set = append(x.set, func(b *ProviderLimiterUpdate) { b.SetSecondTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_SetSecondTokens = RoleStep
-
-// SetNillableSecondTokens sets the "second_tokens" field if the given value is not nil.
-func (x *ProviderLimiterScopedUpdate) SetNillableSecondTokens(v *float64) *ProviderLimiterScopedUpdate {
-	if v != nil {
-		x.SetSecondTokens(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_SetNillableSecondTokens = RoleStep
-
-// AddSecondTokens adds value to the "second_tokens" field.
-func (x *ProviderLimiterScopedUpdate) AddSecondTokens(v float64) *ProviderLimiterScopedUpdate {
-	x.set = append(x.set, func(b *ProviderLimiterUpdate) { b.AddSecondTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_AddSecondTokens = RoleStep
-
-// ClearSecondTokens clears the value of the "second_tokens" field.
-func (x *ProviderLimiterScopedUpdate) ClearSecondTokens() *ProviderLimiterScopedUpdate {
-	x.set = append(x.set, func(b *ProviderLimiterUpdate) { b.ClearSecondTokens() })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_ClearSecondTokens = RoleStep
-
-// SetDayTokens sets the "day_tokens" field.
-func (x *ProviderLimiterScopedUpdate) SetDayTokens(v float64) *ProviderLimiterScopedUpdate {
-	x.set = append(x.set, func(b *ProviderLimiterUpdate) { b.SetDayTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_SetDayTokens = RoleStep
-
-// SetNillableDayTokens sets the "day_tokens" field if the given value is not nil.
-func (x *ProviderLimiterScopedUpdate) SetNillableDayTokens(v *float64) *ProviderLimiterScopedUpdate {
-	if v != nil {
-		x.SetDayTokens(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_SetNillableDayTokens = RoleStep
-
-// AddDayTokens adds value to the "day_tokens" field.
-func (x *ProviderLimiterScopedUpdate) AddDayTokens(v float64) *ProviderLimiterScopedUpdate {
-	x.set = append(x.set, func(b *ProviderLimiterUpdate) { b.AddDayTokens(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_AddDayTokens = RoleStep
-
-// ClearDayTokens clears the value of the "day_tokens" field.
-func (x *ProviderLimiterScopedUpdate) ClearDayTokens() *ProviderLimiterScopedUpdate {
-	x.set = append(x.set, func(b *ProviderLimiterUpdate) { b.ClearDayTokens() })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_ClearDayTokens = RoleStep
-
-// SetRefilledAt sets the "refilled_at" field.
-func (x *ProviderLimiterScopedUpdate) SetRefilledAt(v time.Time) *ProviderLimiterScopedUpdate {
-	x.set = append(x.set, func(b *ProviderLimiterUpdate) { b.SetRefilledAt(v) })
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_SetRefilledAt = RoleStep
-
-// SetNillableRefilledAt sets the "refilled_at" field if the given value is not nil.
-func (x *ProviderLimiterScopedUpdate) SetNillableRefilledAt(v *time.Time) *ProviderLimiterScopedUpdate {
-	if v != nil {
-		x.SetRefilledAt(*v)
-	}
-	return x
-}
-
-const RoleOf_ProviderLimiterScopedUpdate_SetNillableRefilledAt = RoleStep
-
-// build makes the ent update on the client of s.
-func (x *ProviderLimiterScopedUpdate) build(s *Scoped) *ProviderLimiterUpdate {
-	b := s.c.ProviderLimiter.Update().Where(s.inProviderLimiter(x.where...)...)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// Save updates the rows and
-// returns how many changed.
-func (x *ProviderLimiterScopedUpdate) Save(ctx context.Context) (int, error) {
-	if x.modErr != nil {
-		return 0, x.modErr
-	}
-	where := x.s.inProviderLimiter(x.where...)
-	var n int
-	err := x.s.writeProviderLimiter(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ProviderLimiter], error) {
-		b := x.build(s)
-		var err error
-		n, err = b.Save(ctx)
-		err = s.refusedParentsProviderLimiter(ctx, err, b.Mutation())
-		return wrote[ProviderLimiter]{}, err
-	})
-	return written(n, err)
-}
-
-// Exec is like Save, discarding the count.
-func (x *ProviderLimiterScopedUpdate) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_ProviderLimiterScopedUpdate        = TypeScopedUpdate
-	EntityOf_ProviderLimiterScopedUpdate      = "ProviderLimiter"
-	RoleOf_ProviderLimiterScopedUpdate_Where  = RoleStep
-	RoleOf_ProviderLimiterScopedUpdate_Modify = RoleStep
-	RoleOf_ProviderLimiterScopedUpdate_Save   = RoleStep
-	RoleOf_ProviderLimiterScopedUpdate_Exec   = RoleStep
 )
 
 // ProviderOAuthAttemptScoped reaches ProviderOAuthAttempt entities of one Workspace.
@@ -88035,6 +87511,14 @@ func (x *SegmentErasureScopedCreate) AddCandidates(v ...*SegmentErasureCandidate
 
 const RoleOf_SegmentErasureScopedCreate_AddCandidates = RoleStep
 
+// SetSegment sets the "segment" edge to the Segment entity.
+func (x *SegmentErasureScopedCreate) SetSegment(v *Segment) *SegmentErasureScopedCreate {
+	x.set = append(x.set, func(b *SegmentErasureCreate) { b.SetSegment(v) })
+	return x
+}
+
+const RoleOf_SegmentErasureScopedCreate_SetSegment = RoleStep
+
 const (
 	TypeOf_SegmentErasureScopedCreate      = TypeScopedCreate
 	EntityOf_SegmentErasureScopedCreate    = "SegmentErasure"
@@ -95888,6 +95372,42 @@ func (x *StoreOrderEventScopedCreate) SetProcessingState(v storeorderprocessing.
 
 const RoleOf_StoreOrderEventScopedCreate_SetProcessingState = RoleStep
 
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (x *StoreOrderEventScopedCreate) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConflictAcknowledgedAt(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetConflictAcknowledgedAt = RoleStep
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (x *StoreOrderEventScopedCreate) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventScopedCreate {
+	if v != nil {
+		x.SetConflictAcknowledgedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetNillableConflictAcknowledgedAt = RoleStep
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (x *StoreOrderEventScopedCreate) SetConflictAcknowledgedBy(v int64) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConflictAcknowledgedBy(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetConflictAcknowledgedBy = RoleStep
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (x *StoreOrderEventScopedCreate) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventScopedCreate {
+	if v != nil {
+		x.SetConflictAcknowledgedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetNillableConflictAcknowledgedBy = RoleStep
+
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *StoreOrderEventScopedCreate) SetConnection(v *Connection) *StoreOrderEventScopedCreate {
 	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConnection(v) })
@@ -95895,6 +95415,32 @@ func (x *StoreOrderEventScopedCreate) SetConnection(v *Connection) *StoreOrderEv
 }
 
 const RoleOf_StoreOrderEventScopedCreate_SetConnection = RoleStep
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (x *StoreOrderEventScopedCreate) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConflictAcknowledgerID(id) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetConflictAcknowledgerID = RoleStep
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (x *StoreOrderEventScopedCreate) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventScopedCreate {
+	if id != nil {
+		x.SetConflictAcknowledgerID(*id)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetNillableConflictAcknowledgerID = RoleStep
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (x *StoreOrderEventScopedCreate) SetConflictAcknowledger(v *User) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConflictAcknowledger(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetConflictAcknowledger = RoleStep
 
 const (
 	TypeOf_StoreOrderEventScopedCreate                        = TypeScopedCreate
@@ -96060,6 +95606,60 @@ func (u *StoreOrderEventScopedUpsert) UpdateProcessingState() *StoreOrderEventSc
 const RoleOf_StoreOrderEventScopedUpsert_UpdateProcessingState = RoleStep
 
 const SetsState_StoreOrderEventScopedUpsert_UpdateProcessingState = "ProcessingState"
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (u *StoreOrderEventScopedUpsert) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventScopedUpsert {
+	u.u.Set(storeorderevent.FieldConflictAcknowledgedAt, v)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_SetConflictAcknowledgedAt = RoleStep
+
+const SetsState_StoreOrderEventScopedUpsert_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// UpdateConflictAcknowledgedAt sets the "conflict_acknowledged_at" field to the value that was provided on create.
+func (u *StoreOrderEventScopedUpsert) UpdateConflictAcknowledgedAt() *StoreOrderEventScopedUpsert {
+	u.u.SetExcluded(storeorderevent.FieldConflictAcknowledgedAt)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_UpdateConflictAcknowledgedAt = RoleStep
+
+const SetsState_StoreOrderEventScopedUpsert_UpdateConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (u *StoreOrderEventScopedUpsert) ClearConflictAcknowledgedAt() *StoreOrderEventScopedUpsert {
+	u.u.SetNull(storeorderevent.FieldConflictAcknowledgedAt)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_ClearConflictAcknowledgedAt = RoleStep
+
+const ClearsState_StoreOrderEventScopedUpsert_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (u *StoreOrderEventScopedUpsert) SetConflictAcknowledgedBy(v int64) *StoreOrderEventScopedUpsert {
+	u.u.Set(storeorderevent.FieldConflictAcknowledgedBy, v)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_SetConflictAcknowledgedBy = RoleStep
+
+// UpdateConflictAcknowledgedBy sets the "conflict_acknowledged_by" field to the value that was provided on create.
+func (u *StoreOrderEventScopedUpsert) UpdateConflictAcknowledgedBy() *StoreOrderEventScopedUpsert {
+	u.u.SetExcluded(storeorderevent.FieldConflictAcknowledgedBy)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_UpdateConflictAcknowledgedBy = RoleStep
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (u *StoreOrderEventScopedUpsert) ClearConflictAcknowledgedBy() *StoreOrderEventScopedUpsert {
+	u.u.SetNull(storeorderevent.FieldConflictAcknowledgedBy)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_ClearConflictAcknowledgedBy = RoleStep
 
 // StoreOrderEventScopedUpsertOne is the "upsert" of one StoreOrderEvent: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -96282,6 +95882,98 @@ const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableProcessingState = RoleSte
 
 const SetsState_StoreOrderEventScopedUpdateOne_SetNillableProcessingState = "ProcessingState"
 
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledgedAt(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetConflictAcknowledgedAt = RoleStep
+
+const SetsState_StoreOrderEventScopedUpdateOne_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdateOne) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventScopedUpdateOne {
+	if v != nil {
+		x.SetConflictAcknowledgedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableConflictAcknowledgedAt = RoleStep
+
+const SetsState_StoreOrderEventScopedUpdateOne_SetNillableConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (x *StoreOrderEventScopedUpdateOne) ClearConflictAcknowledgedAt() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearConflictAcknowledgedAt() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledgedAt = RoleStep
+
+const ClearsState_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledgedBy(v int64) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledgedBy(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetConflictAcknowledgedBy = RoleStep
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdateOne) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventScopedUpdateOne {
+	if v != nil {
+		x.SetConflictAcknowledgedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableConflictAcknowledgedBy = RoleStep
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (x *StoreOrderEventScopedUpdateOne) ClearConflictAcknowledgedBy() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearConflictAcknowledgedBy() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledgedBy = RoleStep
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledgerID(id) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetConflictAcknowledgerID = RoleStep
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (x *StoreOrderEventScopedUpdateOne) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventScopedUpdateOne {
+	if id != nil {
+		x.SetConflictAcknowledgerID(*id)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableConflictAcknowledgerID = RoleStep
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledger(v *User) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledger(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetConflictAcknowledger = RoleStep
+
+// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
+func (x *StoreOrderEventScopedUpdateOne) ClearConflictAcknowledger() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearConflictAcknowledger() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledger = RoleStep
+
 // Save updates the StoreOrderEvent.
 func (x *StoreOrderEventScopedUpdateOne) Save(ctx context.Context) (*StoreOrderEvent, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -96409,6 +96101,98 @@ func (x *StoreOrderEventScopedUpdate) SetNillableProcessingState(v *storeorderpr
 const RoleOf_StoreOrderEventScopedUpdate_SetNillableProcessingState = RoleStep
 
 const SetsState_StoreOrderEventScopedUpdate_SetNillableProcessingState = "ProcessingState"
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetConflictAcknowledgedAt(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetConflictAcknowledgedAt = RoleStep
+
+const SetsState_StoreOrderEventScopedUpdate_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdate) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventScopedUpdate {
+	if v != nil {
+		x.SetConflictAcknowledgedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetNillableConflictAcknowledgedAt = RoleStep
+
+const SetsState_StoreOrderEventScopedUpdate_SetNillableConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (x *StoreOrderEventScopedUpdate) ClearConflictAcknowledgedAt() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearConflictAcknowledgedAt() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_ClearConflictAcknowledgedAt = RoleStep
+
+const ClearsState_StoreOrderEventScopedUpdate_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledgedBy(v int64) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetConflictAcknowledgedBy(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetConflictAcknowledgedBy = RoleStep
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdate) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventScopedUpdate {
+	if v != nil {
+		x.SetConflictAcknowledgedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetNillableConflictAcknowledgedBy = RoleStep
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (x *StoreOrderEventScopedUpdate) ClearConflictAcknowledgedBy() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearConflictAcknowledgedBy() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_ClearConflictAcknowledgedBy = RoleStep
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetConflictAcknowledgerID(id) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetConflictAcknowledgerID = RoleStep
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (x *StoreOrderEventScopedUpdate) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventScopedUpdate {
+	if id != nil {
+		x.SetConflictAcknowledgerID(*id)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetNillableConflictAcknowledgerID = RoleStep
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledger(v *User) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetConflictAcknowledger(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetConflictAcknowledger = RoleStep
+
+// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
+func (x *StoreOrderEventScopedUpdate) ClearConflictAcknowledger() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearConflictAcknowledger() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_ClearConflictAcknowledger = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *StoreOrderEventScopedUpdate) build(s *Scoped) *StoreOrderEventUpdate {

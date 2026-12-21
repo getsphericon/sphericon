@@ -2,20 +2,23 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteConnectionsCatalog,
+  handleSiteConnectionsGet,
   handleSiteConnectionsList,
   handleSiteWorkspacesList,
   handleSiteIntegrationsGet,
   handleSiteIntegrationsSaveCredentials,
 } from '../../generated/site/msw.gen.ts'
-import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type { ConnectionDetails, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { Route as senderRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   emailIntegration,
   genericEmailConfig,
+  siteProvider,
+  noProviderLimit,
+  standing,
   testId,
   workspace,
-  siteProvider,
 } from '../../test/payloads.ts'
 import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
@@ -24,7 +27,7 @@ import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { SenderModal } from './settings/sending-sender.tsx'
 
-function connection(id: string, providerId: string, name: string): ConnectionResource {
+function connection(id: string, providerId: string, name: string): ConnectionDetails {
   return {
     id,
     providerId,
@@ -36,6 +39,10 @@ function connection(id: string, providerId: string, name: string): ConnectionRes
     canSetPause: true,
     canDelete: true,
     orderSubscriptionState: 'inactive',
+    ...noProviderLimit(),
+    standing: standing(),
+    needsAttention: false,
+    waitingOrderEvents: 0,
   }
 }
 
@@ -91,6 +98,12 @@ async function open(
   worker.use(
     handleSiteWorkspacesList({ body: [ws] }),
     handleSiteIntegrationsGet({ body: integration }),
+    handleSiteConnectionsGet({
+      body:
+        'connectionId' in integration.config && integration.config.connectionId === smsAccount.id
+          ? smsAccount
+          : relayAccount,
+    }),
     save,
     handleSiteConnectionsList({
       body: [relayAccount, smsAccount],

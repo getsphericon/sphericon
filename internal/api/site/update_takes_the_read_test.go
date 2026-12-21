@@ -181,6 +181,26 @@ func TestSiteIntegrationUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	assert.JSONEq(t, string(stored), string(kept), "the redacted secret the read shows keeps the stored one")
 }
 
+func TestSiteConnectionUpdateTakesTheConnectionAsRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	ctx := t.Context()
+	get := siteapi.SiteConnectionsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: idStr(fixtures.ConnectionAcmeSesID)}
+	read, err := c.SiteConnectionsGet(ctx, get)
+	require.NoError(t, err)
+	body := testhelper.Resend[siteapi.SiteUpdateConnectionInput](t, read)
+	body.Name = "Renamed"
+
+	_, err = c.SiteConnectionsUpdate(ctx, &body, siteapi.SiteConnectionsUpdateParams(get))
+	require.NoError(t, err)
+	after, err := c.SiteConnectionsGet(ctx, get)
+	require.NoError(t, err)
+
+	want := *read
+	want.Name, want.SettingsVersion = "Renamed", after.SettingsVersion
+	assert.Equal(t, want, *after)
+}
+
 // The draft's document is saved again and rendered as the fixture's body was, so the body reads
 // back unchanged.
 func TestSiteEmailBroadcastUpdateTakesTheBroadcastAsRead(t *testing.T) {

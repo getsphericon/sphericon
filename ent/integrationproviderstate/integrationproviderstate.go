@@ -3,12 +3,10 @@
 package integrationproviderstate
 
 import (
-	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 const (
@@ -26,20 +24,6 @@ const (
 	FieldIntegrationID = "integration_id"
 	// FieldLastDeliveryNoticeAt holds the string denoting the last_delivery_notice_at field in the database.
 	FieldLastDeliveryNoticeAt = "last_delivery_notice_at"
-	// FieldProviderMaxPerSecond holds the string denoting the provider_max_per_second field in the database.
-	FieldProviderMaxPerSecond = "provider_max_per_second"
-	// FieldProviderMaxPerDay holds the string denoting the provider_max_per_day field in the database.
-	FieldProviderMaxPerDay = "provider_max_per_day"
-	// FieldProviderEnforcement holds the string denoting the provider_enforcement field in the database.
-	FieldProviderEnforcement = "provider_enforcement"
-	// FieldProviderSandbox holds the string denoting the provider_sandbox field in the database.
-	FieldProviderSandbox = "provider_sandbox"
-	// FieldProviderRefusedAt holds the string denoting the provider_refused_at field in the database.
-	FieldProviderRefusedAt = "provider_refused_at"
-	// FieldProviderQuotaCheckedAt holds the string denoting the provider_quota_checked_at field in the database.
-	FieldProviderQuotaCheckedAt = "provider_quota_checked_at"
-	// FieldProviderQuotaFailedAt holds the string denoting the provider_quota_failed_at field in the database.
-	FieldProviderQuotaFailedAt = "provider_quota_failed_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeIntegration holds the string denoting the integration edge name in mutations.
@@ -70,13 +54,6 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldIntegrationID,
 	FieldLastDeliveryNoticeAt,
-	FieldProviderMaxPerSecond,
-	FieldProviderMaxPerDay,
-	FieldProviderEnforcement,
-	FieldProviderSandbox,
-	FieldProviderRefusedAt,
-	FieldProviderQuotaCheckedAt,
-	FieldProviderQuotaFailedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -96,19 +73,7 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
-	// DefaultProviderSandbox holds the default value on creation for the "provider_sandbox" field.
-	DefaultProviderSandbox bool
 )
-
-// ProviderEnforcementValidator is a validator for the "provider_enforcement" field enum values. It is called by the builders before save.
-func ProviderEnforcementValidator(pe providers.Enforcement) error {
-	switch pe {
-	case "probation", "shutdown":
-		return nil
-	default:
-		return fmt.Errorf("integrationproviderstate: invalid enum value for provider_enforcement field: %q", pe)
-	}
-}
 
 // OrderOption defines the ordering options for the IntegrationProviderState queries.
 type OrderOption func(*sql.Selector)
@@ -141,41 +106,6 @@ func ByIntegrationID(opts ...sql.OrderTermOption) OrderOption {
 // ByLastDeliveryNoticeAt orders the results by the last_delivery_notice_at field.
 func ByLastDeliveryNoticeAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastDeliveryNoticeAt, opts...).ToFunc()
-}
-
-// ByProviderMaxPerSecond orders the results by the provider_max_per_second field.
-func ByProviderMaxPerSecond(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderMaxPerSecond, opts...).ToFunc()
-}
-
-// ByProviderMaxPerDay orders the results by the provider_max_per_day field.
-func ByProviderMaxPerDay(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderMaxPerDay, opts...).ToFunc()
-}
-
-// ByProviderEnforcement orders the results by the provider_enforcement field.
-func ByProviderEnforcement(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderEnforcement, opts...).ToFunc()
-}
-
-// ByProviderSandbox orders the results by the provider_sandbox field.
-func ByProviderSandbox(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderSandbox, opts...).ToFunc()
-}
-
-// ByProviderRefusedAt orders the results by the provider_refused_at field.
-func ByProviderRefusedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderRefusedAt, opts...).ToFunc()
-}
-
-// ByProviderQuotaCheckedAt orders the results by the provider_quota_checked_at field.
-func ByProviderQuotaCheckedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderQuotaCheckedAt, opts...).ToFunc()
-}
-
-// ByProviderQuotaFailedAt orders the results by the provider_quota_failed_at field.
-func ByProviderQuotaFailedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderQuotaFailedAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

@@ -28,9 +28,11 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   emailIntegration,
   page,
+  siteProvider,
+  noProviderLimit,
+  standing,
   testId,
   workspace as workspacePayload,
-  siteProvider,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
 import { recording } from '../../../test/recording.ts'
@@ -124,6 +126,8 @@ function senderConnection(id: string, providerId: string, name: string): Connect
     canSetPause: true,
     canDelete: true,
     orderSubscriptionState: 'inactive',
+    ...noProviderLimit(),
+    standing: standing(),
   }
 }
 
@@ -428,12 +432,6 @@ const telegramBot: SiteIntegrationResource = {
   channel: 'telegram',
   provider: 'telegram',
   isDefault: true,
-  providerLimit: {
-    perSecond: { limit: 30, source: 'provider' },
-    perDay: { limit: null, source: null },
-    sentLast24h: 0,
-    warnings: [],
-  },
   config: telegramConfig,
   inbound: { adapter: 'telegram', values: {}, secretsSet: ['secret'], secretsRetiring: [] },
   lastDeliveryNoticeAt: null,

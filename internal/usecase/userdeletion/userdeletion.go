@@ -15,6 +15,7 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/membershipsunchecked"
@@ -33,6 +34,7 @@ type UseCase struct {
 	users       *users.Module
 	removal     *usersunchecked.Module
 	memberships *memberships.Module
+	joinLinks   *joinlinks.Module
 	leave       *membershipsunchecked.Module
 	links       *users.Links
 	factors     *secondfactors.Module
@@ -46,10 +48,10 @@ type UseCase struct {
 // of the Users (throttle.KindLogin), the budget every proof of a signed-in User feeds, and passwords
 // the hasher the stored passwords were made with: the password is proven through the login
 // module's one prove path over them. The Workspaces say which of the User's sole-owned ones are live.
-func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module, links *users.Links, factors *secondfactors.Module, ws *workspaces.Module, budget login.Throttle, passwords *credentials.Hasher, erasure *contacterasure.UseCase) *UseCase {
+func New(bus *events.Bus, usersModule *users.Module, members *memberships.Module, joinLinks *joinlinks.Module, links *users.Links, factors *secondfactors.Module, ws *workspaces.Module, budget login.Throttle, passwords *credentials.Hasher, erasure *contacterasure.UseCase) *UseCase {
 	return &UseCase{
 		bus: bus, users: usersModule, removal: usersunchecked.New(usersModule, bus),
-		memberships: members, leave: membershipsunchecked.New(members, bus), links: links, factors: factors,
+		memberships: members, joinLinks: joinLinks, leave: membershipsunchecked.New(members, bus), links: links, factors: factors,
 		workspaces: ws, erasure: erasure,
 		login: login.New(login.Config[*ent.User]{Throttle: budget, Passwords: passwords}),
 	}
@@ -166,7 +168,10 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		if slices.Contains(owned.SoleOwned, m.WorkspaceID) {
 			err = uc.leave.LeaveDoomedWorkspaceIn(ctx, ts, userID)
 		} else {
-			err = uc.memberships.LeaveIn(ctx, ts, userID)
+			// The Join link they made ends with their Membership (ADR 0325).
+			if err = uc.memberships.LeaveIn(ctx, ts, userID); err == nil {
+				err = uc.joinLinks.EndOfCreatorIn(ctx, ts, userID)
+			}
 		}
 		if err != nil {
 			return err

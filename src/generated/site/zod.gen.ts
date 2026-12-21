@@ -125,16 +125,16 @@ export const zAttentionContentRefusals = z.object({
 export const zAttentionKind = z.enum([
   'sendingDomainVerificationLost',
   'sendingDomainEnvelopeBroken',
-  'integrationProviderStopped',
-  'integrationProviderRefused',
+  'connectionProviderStopped',
+  'connectionProviderRefused',
   'broadcastHeld',
   'automationCannotSend',
   'deliverabilityWarning',
   'sendCapSpent',
   'providerLimitSpent',
   'scheduledBroadcastOverSendCap',
-  'integrationProviderProbation',
-  'integrationProviderSandbox',
+  'connectionProviderProbation',
+  'connectionProviderSandbox',
   'enrollmentsFailed',
   'broadcastFailed',
   'webhookDisabled',
@@ -173,6 +173,8 @@ export const zAuditAction = z.enum([
   'connection.configure',
   'connection.setup_failed',
   'connection.order_event_retry',
+  'connection.order_event_discard',
+  'connection.order_event_acknowledge',
   'connection.authorization_update',
   'membership.update',
   'membership.deactivate',
@@ -1085,6 +1087,16 @@ export const zConnectionPermissionCheck = z.object({
  * Write-only account settings. Field names come from the installed Provider manifest.
  */
 export const zConnectionSettings = z.record(z.string(), z.string());
+
+/**
+ * A reason to look at a Connection's account.
+ */
+export const zConnectionStandingWarning = z.enum([
+  'providerQuotaUnavailable',
+  'providerStopped',
+  'providerProbation',
+  'providerSandbox'
+]);
 
 /**
  * The evidence of consent collected outside sphericon (ADR 0077), kept in the immutable `sms.confirmed` Event to answer a proof request
@@ -2482,6 +2494,7 @@ export const zHoldReason = z.enum([
   'workspace_pending_deletion',
   'staff_hold',
   'no_integration',
+  'no_connection',
   'unverified_domain',
   'provider_stopped',
   'provider_refused',
@@ -3907,12 +3920,17 @@ export const zProviderCategory = z.enum([
 ]);
 
 /**
+ * What the provider is doing about an account's sending.
+ */
+export const zProviderEnforcement = z.enum(['probation', 'shutdown']);
+
+/**
  * Where an effective Provider limit comes from
  */
 export const zProviderLimitSource = z.enum(['manual', 'provider']);
 
 /**
- * One effective ceiling: the lowest of the manual and provider values, manual on a tie
+ * One effective ceiling: the lowest of the set and the reported value, the set one on a tie
  */
 export const zProviderLimitValue = z.object({
   limit: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
@@ -3920,18 +3938,12 @@ export const zProviderLimitValue = z.object({
 });
 
 /**
- * A reason to look at an Integration's Provider limit
+ * A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.
  */
-export const zProviderLimitWarning = z.enum([
-  'unlimited',
-  'providerQuotaUnavailable',
-  'providerStopped',
-  'providerProbation',
-  'providerSandbox'
-]);
+export const zProviderLimitWarning = z.enum(['unlimited']);
 
 /**
- * The Provider limit as enforced, with the last 24 hours of usage
+ * The Provider limit as enforced
  */
 export const zProviderLimitStatus = z.object({
   perSecond: zProviderLimitValue,
@@ -4308,7 +4320,7 @@ export const zSavedEnrollmentTarget = z.object({
 });
 
 /**
- * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
+ * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).
  */
 export const zSegmentTriggerInput = z.strictObject({
   kind: z.enum(['segment']),
@@ -4385,8 +4397,6 @@ export const zCreateIntegrationInput = z.object({
   name: zName,
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
   config: zCreateIntegrationConfigInput,
   inbound: zInboundInput.nullable().exactOptional()
 });
@@ -5096,6 +5106,15 @@ export const zSiteAttentionBroadcastSubject = z.object({
 });
 
 /**
+ * A Connection a Needs attention item is about: the standing of its account (ADR 0327)
+ */
+export const zSiteAttentionConnectionSubject = z.object({
+  type: z.enum(['connection']),
+  id: zEntityId,
+  name: z.string()
+});
+
+/**
  * An Event source input a Needs attention item is about
  */
 export const zSiteAttentionEventSourceSubject = z.object({
@@ -5151,6 +5170,7 @@ export const zSiteAttentionSubject = z.discriminatedUnion('type', [
   zSiteAttentionSendingDomainSubject.extend({ type: z.literal('sendingDomain') }),
   zSiteAttentionSendingDomainEnvelopeSubject.extend({ type: z.literal('sendingDomainEnvelope') }),
   zSiteAttentionIntegrationSubject.extend({ type: z.literal('integration') }),
+  zSiteAttentionConnectionSubject.extend({ type: z.literal('connection') }),
   zSiteAttentionAutomationSubject.extend({ type: z.literal('automation') }),
   zSiteAttentionWebhookEndpointSubject.extend({ type: z.literal('webhookEndpoint') }),
   zSiteAttentionEventSourceSubject.extend({ type: z.literal('eventSource') })
@@ -6772,8 +6792,6 @@ export const zFirstSenderInput = z.strictObject({
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
   config: zFirstSenderConfigInput
 });
 
@@ -6832,8 +6850,6 @@ export const zSiteCreateIntegrationInput = z.strictObject({
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
   config: zSiteCreateIntegrationConfigInput,
   inbound: zSiteInboundInput.nullable().exactOptional()
 });
@@ -7221,6 +7237,31 @@ export const zSiteSetConfirmedOptInInput = z.strictObject({
 });
 
 /**
+ * Request body for updating a Connection from the console. It takes what an update takes, and the
+ * read's other members are taken and ignored (ADR 0206).
+ */
+export const zSiteUpdateConnectionInput = z.strictObject({
+  name: zName,
+  authorization: zConnectionSettings.exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional(),
+  id: z.unknown().exactOptional(),
+  providerId: z.unknown().exactOptional(),
+  settingsVersion: z.unknown().exactOptional(),
+  paused: z.unknown().exactOptional(),
+  managed: z.unknown().exactOptional(),
+  canChangeAuthorization: z.unknown().exactOptional(),
+  canSetPause: z.unknown().exactOptional(),
+  canDelete: z.unknown().exactOptional(),
+  orderSubscriptionState: z.unknown().exactOptional(),
+  providerLimit: z.unknown().exactOptional(),
+  standing: z.unknown().exactOptional(),
+  oauthMetadata: z.unknown().exactOptional(),
+  waitingOrderEvents: z.unknown().exactOptional(),
+  needsAttention: z.unknown().exactOptional()
+});
+
+/**
  * Change the Control group; a field left out stays as it is. Turning it on starts a period, and
  * turning it off, changing its share or resetting it ends the running one: each period keeps its
  * own figures in the report.
@@ -7287,15 +7328,12 @@ export const zSiteUpdateIntegrationInput = z.strictObject({
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
   retireSecrets: z.boolean().exactOptional(),
   inbound: zSiteInboundInput.nullable().exactOptional(),
   id: z.unknown().exactOptional(),
   channel: z.unknown().exactOptional(),
   provider: z.unknown().exactOptional(),
-  providerLimit: z.unknown().exactOptional(),
-  authorizationRefused: z.unknown().exactOptional(),
+  connectionHold: z.unknown().exactOptional(),
   builtIn: z.unknown().exactOptional(),
   needsAttention: z.unknown().exactOptional(),
   config: z.unknown().exactOptional(),
@@ -7322,7 +7360,8 @@ export const zSiteUpdateMembershipInput = z.strictObject({
   name: z.unknown().exactOptional(),
   source: z.unknown().exactOptional(),
   createdAt: z.unknown().exactOptional(),
-  deactivatedAt: z.unknown().exactOptional()
+  deactivatedAt: z.unknown().exactOptional(),
+  hasJoinLink: z.unknown().exactOptional()
 });
 
 /**
@@ -8231,7 +8270,8 @@ export const zStoreOrderEventOutcome = z.enum([
   'applied',
   'conflict',
   'invalid',
-  'failed'
+  'failed',
+  'discarded'
 ]);
 
 export const zSupersededConsentEventProperties = z.object({
@@ -9006,6 +9046,21 @@ export const zBroadcastDue = z.object({
   notYetDueCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
 });
 
+/**
+ * What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it.
+ */
+export const zConnectionStanding = z.object({
+  reportedMaxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  reportedMaxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  enforcement: zProviderEnforcement.nullable(),
+  sandbox: z.boolean(),
+  quotaCheckedAt: zTimestamp.nullable(),
+  quotaUnavailableSince: zTimestamp.nullable(),
+  refusedAt: zTimestamp.nullable(),
+  hold: zHoldReason.nullable(),
+  warnings: z.array(zConnectionStandingWarning)
+});
+
 export const zConnectionDetails = z.object({
   id: zEntityId,
   name: zName,
@@ -9017,8 +9072,12 @@ export const zConnectionDetails = z.object({
   canSetPause: z.boolean(),
   canDelete: z.boolean(),
   orderSubscriptionState: zOrderSubscriptionState,
-  lastOrderConflictAt: zTimestamp.exactOptional(),
+  maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  providerLimit: zProviderLimitStatus,
+  standing: zConnectionStanding,
   oauthMetadata: zConnectionOAuthMetadata.exactOptional(),
+  waitingOrderEvents: z.int(),
   needsAttention: z.boolean()
 });
 
@@ -9036,7 +9095,10 @@ export const zConnectionResource = z.object({
   canSetPause: z.boolean(),
   canDelete: z.boolean(),
   orderSubscriptionState: zOrderSubscriptionState,
-  lastOrderConflictAt: zTimestamp.exactOptional()
+  maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
+  providerLimit: zProviderLimitStatus,
+  standing: zConnectionStanding
 });
 
 /**
@@ -10167,10 +10229,7 @@ export const zSiteIntegrationResource = z.object({
   provider: z.string(),
   enabled: z.boolean(),
   isDefault: z.boolean(),
-  maxPerSecond: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  maxPerDay: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).nullable(),
-  providerLimit: zProviderLimitStatus,
-  authorizationRefused: z.boolean().exactOptional(),
+  connectionHold: zHoldReason.nullable(),
   builtIn: z.boolean(),
   needsAttention: z.boolean(),
   config: zSiteIntegrationConfig,
@@ -10284,7 +10343,8 @@ export const zSiteMembershipResource = z.object({
   role: zSiteMembershipRole,
   source: zSiteMembershipSource,
   createdAt: zTimestamp,
-  deactivatedAt: zTimestamp.nullable()
+  deactivatedAt: zTimestamp.nullable(),
+  hasJoinLink: z.boolean()
 });
 
 export const zSiteOnsiteFormListItem = z.object({
@@ -10795,7 +10855,9 @@ export const zStoreOrderEvent = z.object({
   id: zEntityId,
   kind: z.string(),
   outcome: zStoreOrderEventOutcome,
-  receivedAt: zTimestamp
+  receivedAt: zTimestamp,
+  acknowledgedAt: zTimestamp.exactOptional(),
+  acknowledgedBy: zEntityId.exactOptional()
 });
 
 export const zStoreOrderEventHistory = z.object({
@@ -11212,11 +11274,13 @@ export const zSetFieldStepInput = z.strictObject({
 });
 
 /**
- * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+ * Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
  */
-export const zUpdateConnectionInput = z.strictObject({
+export const zUpdateConnectionInput = z.object({
   name: zName,
-  authorization: zConnectionSettings.exactOptional()
+  authorization: zConnectionSettings.exactOptional(),
+  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
+  maxPerDay: zMaxPerDay.nullable().exactOptional()
 });
 
 /**
@@ -11253,8 +11317,6 @@ export const zUpdateIntegrationInput = z.object({
   name: zName.exactOptional(),
   enabled: z.boolean().exactOptional(),
   isDefault: z.boolean().exactOptional(),
-  maxPerSecond: zMaxPerSecond.nullable().exactOptional(),
-  maxPerDay: zMaxPerDay.nullable().exactOptional(),
   config: zIntegrationConfigInput.exactOptional(),
   inbound: zInboundInput.nullable().exactOptional(),
   retireSecrets: z.boolean().exactOptional()
@@ -15686,7 +15748,7 @@ export const zSiteConnectionsGetPath = z.object({
  */
 export const zSiteConnectionsGetResponse = zConnectionDetails;
 
-export const zSiteConnectionsUpdateBody = zUpdateConnectionInput;
+export const zSiteConnectionsUpdateBody = zSiteUpdateConnectionInput;
 
 export const zSiteConnectionsUpdatePath = z.object({
   workspaceId: zEntityId,
@@ -17120,6 +17182,26 @@ export const zSiteOnsiteFormsUnarchivePath = z.object({
  * The request has succeeded.
  */
 export const zSiteOnsiteFormsUnarchiveResponse = zSiteOnsiteFormResource;
+
+export const zSiteConnectionsAcknowledgeStoreOrderEventPath = z.object({
+  workspaceId: zEntityId,
+  orderEventId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteConnectionsAcknowledgeStoreOrderEventResponse = z.void();
+
+export const zSiteConnectionsDiscardStoreOrderEventPath = z.object({
+  workspaceId: zEntityId,
+  orderEventId: zEntityId
+});
+
+/**
+ * There is no content to send for this request, but the headers may be useful.
+ */
+export const zSiteConnectionsDiscardStoreOrderEventResponse = z.void();
 
 export const zSiteConnectionsRetryStoreOrderEventPath = z.object({
   workspaceId: zEntityId,

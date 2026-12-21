@@ -17,13 +17,16 @@ enum HoldReason {
   /** No email integration can send: the one named is disabled or archived, or there is no default */
   no_integration,
 
+  /** The sender's Provider is not a Built-in provider and the sender has no connection, so there is no account to send through: it is held until a connection is attached to it (ADR 0327) */
+  no_connection,
+
   /** The sender's domain is not a verified sending domain */
   unverified_domain,
 
-  /** The email provider has stopped sending from the integration's account */
+  /** The provider has stopped sending from the connection's account: every integration through it is held (ADR 0327) */
   provider_stopped,
 
-  /** The provider refused the integration's credentials or account at send time (a revoked bot token or API key, a suspended account, a sender the account cannot use): saving the integration again with working credentials lifts it */
+  /** The provider refused the connection's credentials or account at send time (a revoked bot token or API key, a suspended account, a sender the account cannot use): every integration through it is held until the connection is saved again with working credentials (ADR 0327) */
   provider_refused,
 
   /** An email broadcast's hard bounces reached the core's limits (at least 10, and at least 5% of what it sent): its remaining recipients wait until a member continues it in the console or cancels it (ADR 0269) */

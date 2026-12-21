@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * One effective ceiling: the lowest of the manual and provider values, manual on a tie
+ * One effective ceiling: the lowest of the set and the reported value, the set one on a tie
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ProviderLimitValue implements AdditionalDataHolder, BackedModel, Parsable {

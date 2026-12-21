@@ -49,24 +49,6 @@ module Sphericon
           @backing_store.set("isDefault", value)
         end
 
-        # Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-        def max_per_day
-          @backing_store.get("maxPerDay")
-        end
-
-        def max_per_day=(value)
-          @backing_store.set("maxPerDay", value)
-        end
-
-        # Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-        def max_per_second
-          @backing_store.get("maxPerSecond")
-        end
-
-        def max_per_second=(value)
-          @backing_store.set("maxPerSecond", value)
-        end
-
         # Blank names it after where it sends from: its host, its region or endpoint, its bot or its sender
         def name
           @backing_store.get("name")
@@ -99,8 +81,6 @@ module Sphericon
             "enabled" => ->(n) { @backing_store.set("enabled", n.get_boolean_value) },
             "inbound" => ->(n) { @backing_store.set("inbound", n.get_object_value(->(pn) { Sphericon::Generated::Models::InboundInput.create_from_discriminator_value(pn) })) },
             "isDefault" => ->(n) { @backing_store.set("isDefault", n.get_boolean_value) },
-            "maxPerDay" => ->(n) { @backing_store.set("maxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerDay.create_from_discriminator_value(pn) })) },
-            "maxPerSecond" => ->(n) { @backing_store.set("maxPerSecond", n.get_object_value(->(pn) { Sphericon::Generated::Models::MaxPerSecond.create_from_discriminator_value(pn) })) },
             "name" => ->(n) { @backing_store.set("name", n.get_string_value) }
           }
         end
@@ -115,8 +95,6 @@ module Sphericon
           writer.write_boolean_value("enabled", @backing_store.get("enabled"))
           writer.write_object_value("inbound", @backing_store.get("inbound"))
           writer.write_boolean_value("isDefault", @backing_store.get("isDefault"))
-          writer.write_object_value("maxPerDay", @backing_store.get("maxPerDay"))
-          writer.write_object_value("maxPerSecond", @backing_store.get("maxPerSecond"))
           writer.write_string_value("name", @backing_store.get("name"))
         end
       end

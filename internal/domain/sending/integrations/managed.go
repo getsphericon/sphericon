@@ -22,7 +22,7 @@ type ManagedInput struct {
 // Provider is the account's own: the Channel's use schema in its manifest decides what the sender
 // takes.
 func (m *Module) ProvisionManaged(ctx context.Context, s *ent.Scoped, in ManagedInput) (View, error) {
-	account, err := m.accounts.PrepareManaged(ctx, in.Account)
+	account, err := m.connections.PrepareManaged(ctx, in.Account)
 	if err != nil {
 		return View{}, err
 	}

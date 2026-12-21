@@ -3,10 +3,6 @@
 // those columns with it. It names no Provider (ADR 0319): a Provider is an ID from the catalog.
 package providers
 
-// BuiltIn reports whether a sender stored with this Connection is a Built-in provider's: a sender
-// with no Connection (ADR 0319). Nothing else is stored without one.
-func BuiltIn(connectionID *int64) bool { return connectionID == nil }
-
 // Enforcement is a provider's measure against an account for the mail it sent (SES
 // EnforcementStatus).
 type Enforcement string

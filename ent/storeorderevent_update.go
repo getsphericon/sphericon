@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
@@ -62,9 +63,74 @@ func (_u *StoreOrderEventUpdate) SetNillableProcessingState(v *storeorderprocess
 	return _u
 }
 
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (_u *StoreOrderEventUpdate) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventUpdate {
+	_u.mutation.SetConflictAcknowledgedAt(v)
+	return _u
+}
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (_u *StoreOrderEventUpdate) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventUpdate {
+	if v != nil {
+		_u.SetConflictAcknowledgedAt(*v)
+	}
+	return _u
+}
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (_u *StoreOrderEventUpdate) ClearConflictAcknowledgedAt() *StoreOrderEventUpdate {
+	_u.mutation.ClearConflictAcknowledgedAt()
+	return _u
+}
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (_u *StoreOrderEventUpdate) SetConflictAcknowledgedBy(v int64) *StoreOrderEventUpdate {
+	_u.mutation.SetConflictAcknowledgedBy(v)
+	return _u
+}
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (_u *StoreOrderEventUpdate) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventUpdate {
+	if v != nil {
+		_u.SetConflictAcknowledgedBy(*v)
+	}
+	return _u
+}
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (_u *StoreOrderEventUpdate) ClearConflictAcknowledgedBy() *StoreOrderEventUpdate {
+	_u.mutation.ClearConflictAcknowledgedBy()
+	return _u
+}
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (_u *StoreOrderEventUpdate) SetConflictAcknowledgerID(id int64) *StoreOrderEventUpdate {
+	_u.mutation.SetConflictAcknowledgerID(id)
+	return _u
+}
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (_u *StoreOrderEventUpdate) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventUpdate {
+	if id != nil {
+		_u = _u.SetConflictAcknowledgerID(*id)
+	}
+	return _u
+}
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (_u *StoreOrderEventUpdate) SetConflictAcknowledger(v *User) *StoreOrderEventUpdate {
+	return _u.SetConflictAcknowledgerID(v.ID)
+}
+
 // Mutation returns the StoreOrderEventMutation object of the builder.
 func (_u *StoreOrderEventUpdate) Mutation() *StoreOrderEventMutation {
 	return _u.mutation
+}
+
+// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
+func (_u *StoreOrderEventUpdate) ClearConflictAcknowledger() *StoreOrderEventUpdate {
+	_u.mutation.ClearConflictAcknowledger()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -149,6 +215,41 @@ func (_u *StoreOrderEventUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if value, ok := _u.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
 	}
+	if value, ok := _u.mutation.ConflictAcknowledgedAt(); ok {
+		_spec.SetField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ConflictAcknowledgedAtCleared() {
+		_spec.ClearField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime)
+	}
+	if _u.mutation.ConflictAcknowledgerCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.ConflictAcknowledgerTable,
+			Columns: []string{storeorderevent.ConflictAcknowledgerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConflictAcknowledgerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.ConflictAcknowledgerTable,
+			Columns: []string{storeorderevent.ConflictAcknowledgerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -203,9 +304,74 @@ func (_u *StoreOrderEventUpdateOne) SetNillableProcessingState(v *storeorderproc
 	return _u
 }
 
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (_u *StoreOrderEventUpdateOne) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventUpdateOne {
+	_u.mutation.SetConflictAcknowledgedAt(v)
+	return _u
+}
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (_u *StoreOrderEventUpdateOne) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventUpdateOne {
+	if v != nil {
+		_u.SetConflictAcknowledgedAt(*v)
+	}
+	return _u
+}
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (_u *StoreOrderEventUpdateOne) ClearConflictAcknowledgedAt() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearConflictAcknowledgedAt()
+	return _u
+}
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (_u *StoreOrderEventUpdateOne) SetConflictAcknowledgedBy(v int64) *StoreOrderEventUpdateOne {
+	_u.mutation.SetConflictAcknowledgedBy(v)
+	return _u
+}
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (_u *StoreOrderEventUpdateOne) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventUpdateOne {
+	if v != nil {
+		_u.SetConflictAcknowledgedBy(*v)
+	}
+	return _u
+}
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (_u *StoreOrderEventUpdateOne) ClearConflictAcknowledgedBy() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearConflictAcknowledgedBy()
+	return _u
+}
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (_u *StoreOrderEventUpdateOne) SetConflictAcknowledgerID(id int64) *StoreOrderEventUpdateOne {
+	_u.mutation.SetConflictAcknowledgerID(id)
+	return _u
+}
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (_u *StoreOrderEventUpdateOne) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventUpdateOne {
+	if id != nil {
+		_u = _u.SetConflictAcknowledgerID(*id)
+	}
+	return _u
+}
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (_u *StoreOrderEventUpdateOne) SetConflictAcknowledger(v *User) *StoreOrderEventUpdateOne {
+	return _u.SetConflictAcknowledgerID(v.ID)
+}
+
 // Mutation returns the StoreOrderEventMutation object of the builder.
 func (_u *StoreOrderEventUpdateOne) Mutation() *StoreOrderEventMutation {
 	return _u.mutation
+}
+
+// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
+func (_u *StoreOrderEventUpdateOne) ClearConflictAcknowledger() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearConflictAcknowledger()
+	return _u
 }
 
 // Where appends a list predicates to the StoreOrderEventUpdate builder.
@@ -319,6 +485,41 @@ func (_u *StoreOrderEventUpdateOne) sqlSave(ctx context.Context) (_node *StoreOr
 	}
 	if value, ok := _u.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.ConflictAcknowledgedAt(); ok {
+		_spec.SetField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ConflictAcknowledgedAtCleared() {
+		_spec.ClearField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime)
+	}
+	if _u.mutation.ConflictAcknowledgerCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.ConflictAcknowledgerTable,
+			Columns: []string{storeorderevent.ConflictAcknowledgerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConflictAcknowledgerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   storeorderevent.ConflictAcknowledgerTable,
+			Columns: []string{storeorderevent.ConflictAcknowledgerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &StoreOrderEvent{config: _u.config}

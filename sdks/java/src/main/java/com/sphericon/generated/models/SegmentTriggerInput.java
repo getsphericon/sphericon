@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Select a saved Segment. The draft follows the segment&apos;s latest version, and Publish pins it.
+ * Select a saved Segment. The draft follows the segment&apos;s latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class SegmentTriggerInput implements BackedModel, Parsable {

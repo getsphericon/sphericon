@@ -397,16 +397,16 @@ func listQuery(ws *ent.Scoped, filter ListFilter) *ent.SegmentQuery {
 var _ = db.Declare(
 	db.Fault(authortable.UnapprovedIndex("Segment"),
 		authortable.UnapprovedFault),
-	db.Fault("segment_versions_by_number",
+	db.Fault("segment_versions_by_workspace_number",
 		"a save appends the next number of its Segment under the Workspace's lock, which every save of it holds"),
 )
 
 // Archive puts a Segment aside (ADR 0100): it leaves the lists and new work, and Unarchive brings
 // it back. Only Live use would refuse it (ADR 0099), and none needs a Segment: a draft Broadcast
-// is not Live use (scheduling it is then refused), and a Broadcast past draft holds a copy of the
-// Condition (ADR 0065) and keeps its reference only as provenance. A missing Segment is
+// is not Live use (scheduling it is then refused), and a Broadcast past draft holds a pin of a
+// Segment version (ADR 0316), not a copy of its Condition. A missing Segment is
 // ErrNotFound; archiving an archived one changes nothing. It returns the Segment. The archive
-// holds the Workspace's lock (ADR 0099), so a draft being scheduled meanwhile either took its copy
+// holds the Workspace's lock (ADR 0099), so a draft being scheduled meanwhile either took its pin
 // first or finds the Segment archived.
 func (s *Module) Archive(ctx context.Context, ws *ent.Scoped, id int64) (*ent.Segment, error) {
 	err := s.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {

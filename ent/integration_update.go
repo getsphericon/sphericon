@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -215,60 +214,6 @@ func (_u *IntegrationUpdate) SetNillableIsDefault(v *bool) *IntegrationUpdate {
 	return _u
 }
 
-// SetMaxPerSecond sets the "max_per_second" field.
-func (_u *IntegrationUpdate) SetMaxPerSecond(v int) *IntegrationUpdate {
-	_u.mutation.ResetMaxPerSecond()
-	_u.mutation.SetMaxPerSecond(v)
-	return _u
-}
-
-// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableMaxPerSecond(v *int) *IntegrationUpdate {
-	if v != nil {
-		_u.SetMaxPerSecond(*v)
-	}
-	return _u
-}
-
-// AddMaxPerSecond adds value to the "max_per_second" field.
-func (_u *IntegrationUpdate) AddMaxPerSecond(v int) *IntegrationUpdate {
-	_u.mutation.AddMaxPerSecond(v)
-	return _u
-}
-
-// ClearMaxPerSecond clears the value of the "max_per_second" field.
-func (_u *IntegrationUpdate) ClearMaxPerSecond() *IntegrationUpdate {
-	_u.mutation.ClearMaxPerSecond()
-	return _u
-}
-
-// SetMaxPerDay sets the "max_per_day" field.
-func (_u *IntegrationUpdate) SetMaxPerDay(v int) *IntegrationUpdate {
-	_u.mutation.ResetMaxPerDay()
-	_u.mutation.SetMaxPerDay(v)
-	return _u
-}
-
-// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableMaxPerDay(v *int) *IntegrationUpdate {
-	if v != nil {
-		_u.SetMaxPerDay(*v)
-	}
-	return _u
-}
-
-// AddMaxPerDay adds value to the "max_per_day" field.
-func (_u *IntegrationUpdate) AddMaxPerDay(v int) *IntegrationUpdate {
-	_u.mutation.AddMaxPerDay(v)
-	return _u
-}
-
-// ClearMaxPerDay clears the value of the "max_per_day" field.
-func (_u *IntegrationUpdate) ClearMaxPerDay() *IntegrationUpdate {
-	_u.mutation.ClearMaxPerDay()
-	return _u
-}
-
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_u *IntegrationUpdate) SetConnection(v *Connection) *IntegrationUpdate {
 	return _u.SetConnectionID(v.ID)
@@ -287,25 +232,6 @@ func (_u *IntegrationUpdate) AddTestSendReceipts(v ...*TestSendReceipt) *Integra
 		ids[i] = v[i].ID
 	}
 	return _u.AddTestSendReceiptIDs(ids...)
-}
-
-// SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
-func (_u *IntegrationUpdate) SetProviderLimiterID(id int64) *IntegrationUpdate {
-	_u.mutation.SetProviderLimiterID(id)
-	return _u
-}
-
-// SetNillableProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableProviderLimiterID(id *int64) *IntegrationUpdate {
-	if id != nil {
-		_u = _u.SetProviderLimiterID(*id)
-	}
-	return _u
-}
-
-// SetProviderLimiter sets the "provider_limiter" edge to the ProviderLimiter entity.
-func (_u *IntegrationUpdate) SetProviderLimiter(v *ProviderLimiter) *IntegrationUpdate {
-	return _u.SetProviderLimiterID(v.ID)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the IntegrationProviderState entity by ID.
@@ -417,12 +343,6 @@ func (_u *IntegrationUpdate) RemoveTestSendReceipts(v ...*TestSendReceipt) *Inte
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTestSendReceiptIDs(ids...)
-}
-
-// ClearProviderLimiter clears the "provider_limiter" edge to the ProviderLimiter entity.
-func (_u *IntegrationUpdate) ClearProviderLimiter() *IntegrationUpdate {
-	_u.mutation.ClearProviderLimiter()
-	return _u
 }
 
 // ClearProviderState clears the "provider_state" edge to the IntegrationProviderState entity.
@@ -568,16 +488,6 @@ func (_u *IntegrationUpdate) check() error {
 			return &ValidationError{Name: "ingest_key", err: fmt.Errorf(`ent: validator failed for field "Integration.ingest_key": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.MaxPerSecond(); ok {
-		if err := integration.MaxPerSecondValidator(v); err != nil {
-			return &ValidationError{Name: "max_per_second", err: fmt.Errorf(`ent: validator failed for field "Integration.max_per_second": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.MaxPerDay(); ok {
-		if err := integration.MaxPerDayValidator(v); err != nil {
-			return &ValidationError{Name: "max_per_day", err: fmt.Errorf(`ent: validator failed for field "Integration.max_per_day": %w`, err)}
-		}
-	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Integration.workspace"`)
 	}
@@ -643,24 +553,6 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.IsDefault(); ok {
 		_spec.SetField(integration.FieldIsDefault, field.TypeBool, value)
-	}
-	if value, ok := _u.mutation.MaxPerSecond(); ok {
-		_spec.SetField(integration.FieldMaxPerSecond, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedMaxPerSecond(); ok {
-		_spec.AddField(integration.FieldMaxPerSecond, field.TypeInt, value)
-	}
-	if _u.mutation.MaxPerSecondCleared() {
-		_spec.ClearField(integration.FieldMaxPerSecond, field.TypeInt)
-	}
-	if value, ok := _u.mutation.MaxPerDay(); ok {
-		_spec.SetField(integration.FieldMaxPerDay, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedMaxPerDay(); ok {
-		_spec.AddField(integration.FieldMaxPerDay, field.TypeInt, value)
-	}
-	if _u.mutation.MaxPerDayCleared() {
-		_spec.ClearField(integration.FieldMaxPerDay, field.TypeInt)
 	}
 	if _u.mutation.ConnectionCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -729,35 +621,6 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ProviderLimiterCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   integration.ProviderLimiterTable,
-			Columns: []string{integration.ProviderLimiterColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderLimiterIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   integration.ProviderLimiterTable,
-			Columns: []string{integration.ProviderLimiterColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1173,60 +1036,6 @@ func (_u *IntegrationUpdateOne) SetNillableIsDefault(v *bool) *IntegrationUpdate
 	return _u
 }
 
-// SetMaxPerSecond sets the "max_per_second" field.
-func (_u *IntegrationUpdateOne) SetMaxPerSecond(v int) *IntegrationUpdateOne {
-	_u.mutation.ResetMaxPerSecond()
-	_u.mutation.SetMaxPerSecond(v)
-	return _u
-}
-
-// SetNillableMaxPerSecond sets the "max_per_second" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableMaxPerSecond(v *int) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetMaxPerSecond(*v)
-	}
-	return _u
-}
-
-// AddMaxPerSecond adds value to the "max_per_second" field.
-func (_u *IntegrationUpdateOne) AddMaxPerSecond(v int) *IntegrationUpdateOne {
-	_u.mutation.AddMaxPerSecond(v)
-	return _u
-}
-
-// ClearMaxPerSecond clears the value of the "max_per_second" field.
-func (_u *IntegrationUpdateOne) ClearMaxPerSecond() *IntegrationUpdateOne {
-	_u.mutation.ClearMaxPerSecond()
-	return _u
-}
-
-// SetMaxPerDay sets the "max_per_day" field.
-func (_u *IntegrationUpdateOne) SetMaxPerDay(v int) *IntegrationUpdateOne {
-	_u.mutation.ResetMaxPerDay()
-	_u.mutation.SetMaxPerDay(v)
-	return _u
-}
-
-// SetNillableMaxPerDay sets the "max_per_day" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableMaxPerDay(v *int) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetMaxPerDay(*v)
-	}
-	return _u
-}
-
-// AddMaxPerDay adds value to the "max_per_day" field.
-func (_u *IntegrationUpdateOne) AddMaxPerDay(v int) *IntegrationUpdateOne {
-	_u.mutation.AddMaxPerDay(v)
-	return _u
-}
-
-// ClearMaxPerDay clears the value of the "max_per_day" field.
-func (_u *IntegrationUpdateOne) ClearMaxPerDay() *IntegrationUpdateOne {
-	_u.mutation.ClearMaxPerDay()
-	return _u
-}
-
 // SetConnection sets the "connection" edge to the Connection entity.
 func (_u *IntegrationUpdateOne) SetConnection(v *Connection) *IntegrationUpdateOne {
 	return _u.SetConnectionID(v.ID)
@@ -1245,25 +1054,6 @@ func (_u *IntegrationUpdateOne) AddTestSendReceipts(v ...*TestSendReceipt) *Inte
 		ids[i] = v[i].ID
 	}
 	return _u.AddTestSendReceiptIDs(ids...)
-}
-
-// SetProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID.
-func (_u *IntegrationUpdateOne) SetProviderLimiterID(id int64) *IntegrationUpdateOne {
-	_u.mutation.SetProviderLimiterID(id)
-	return _u
-}
-
-// SetNillableProviderLimiterID sets the "provider_limiter" edge to the ProviderLimiter entity by ID if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableProviderLimiterID(id *int64) *IntegrationUpdateOne {
-	if id != nil {
-		_u = _u.SetProviderLimiterID(*id)
-	}
-	return _u
-}
-
-// SetProviderLimiter sets the "provider_limiter" edge to the ProviderLimiter entity.
-func (_u *IntegrationUpdateOne) SetProviderLimiter(v *ProviderLimiter) *IntegrationUpdateOne {
-	return _u.SetProviderLimiterID(v.ID)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the IntegrationProviderState entity by ID.
@@ -1375,12 +1165,6 @@ func (_u *IntegrationUpdateOne) RemoveTestSendReceipts(v ...*TestSendReceipt) *I
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTestSendReceiptIDs(ids...)
-}
-
-// ClearProviderLimiter clears the "provider_limiter" edge to the ProviderLimiter entity.
-func (_u *IntegrationUpdateOne) ClearProviderLimiter() *IntegrationUpdateOne {
-	_u.mutation.ClearProviderLimiter()
-	return _u
 }
 
 // ClearProviderState clears the "provider_state" edge to the IntegrationProviderState entity.
@@ -1539,16 +1323,6 @@ func (_u *IntegrationUpdateOne) check() error {
 			return &ValidationError{Name: "ingest_key", err: fmt.Errorf(`ent: validator failed for field "Integration.ingest_key": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.MaxPerSecond(); ok {
-		if err := integration.MaxPerSecondValidator(v); err != nil {
-			return &ValidationError{Name: "max_per_second", err: fmt.Errorf(`ent: validator failed for field "Integration.max_per_second": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.MaxPerDay(); ok {
-		if err := integration.MaxPerDayValidator(v); err != nil {
-			return &ValidationError{Name: "max_per_day", err: fmt.Errorf(`ent: validator failed for field "Integration.max_per_day": %w`, err)}
-		}
-	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Integration.workspace"`)
 	}
@@ -1632,24 +1406,6 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 	if value, ok := _u.mutation.IsDefault(); ok {
 		_spec.SetField(integration.FieldIsDefault, field.TypeBool, value)
 	}
-	if value, ok := _u.mutation.MaxPerSecond(); ok {
-		_spec.SetField(integration.FieldMaxPerSecond, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedMaxPerSecond(); ok {
-		_spec.AddField(integration.FieldMaxPerSecond, field.TypeInt, value)
-	}
-	if _u.mutation.MaxPerSecondCleared() {
-		_spec.ClearField(integration.FieldMaxPerSecond, field.TypeInt)
-	}
-	if value, ok := _u.mutation.MaxPerDay(); ok {
-		_spec.SetField(integration.FieldMaxPerDay, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedMaxPerDay(); ok {
-		_spec.AddField(integration.FieldMaxPerDay, field.TypeInt, value)
-	}
-	if _u.mutation.MaxPerDayCleared() {
-		_spec.ClearField(integration.FieldMaxPerDay, field.TypeInt)
-	}
 	if _u.mutation.ConnectionCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -1717,35 +1473,6 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(testsendreceipt.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ProviderLimiterCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   integration.ProviderLimiterTable,
-			Columns: []string{integration.ProviderLimiterColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderLimiterIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   integration.ProviderLimiterTable,
-			Columns: []string{integration.ProviderLimiterColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

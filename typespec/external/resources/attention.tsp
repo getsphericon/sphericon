@@ -10,6 +10,7 @@ enum AttentionObjectType {
   sendingDomain,
   sendingDomainEnvelope,
   integration,
+  connection,
   broadcast,
   automation,
   webhookEndpoint,
@@ -37,6 +38,9 @@ model AttentionSendingDomainEnvelopeObject
   is AttentionObjectOf<AttentionObjectType.sendingDomainEnvelope>;
 model AttentionIntegrationObject
   is AttentionObjectOf<AttentionObjectType.integration>;
+/** A Connection whose account's standing needs attention (ADR 0327). */
+model AttentionConnectionObject
+  is AttentionObjectOf<AttentionObjectType.connection>;
 model AttentionAutomationObject
   is AttentionObjectOf<AttentionObjectType.automation>;
 model AttentionWebhookEndpointObject
@@ -64,6 +68,7 @@ union AttentionObject {
   sendingDomain: AttentionSendingDomainObject,
   sendingDomainEnvelope: AttentionSendingDomainEnvelopeObject,
   integration: AttentionIntegrationObject,
+  connection: AttentionConnectionObject,
   automation: AttentionAutomationObject,
   webhookEndpoint: AttentionWebhookEndpointObject,
   eventSource: AttentionEventSourceObject,

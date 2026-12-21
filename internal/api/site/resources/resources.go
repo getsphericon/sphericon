@@ -91,6 +91,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -279,6 +280,7 @@ import (
 // goverter:extend attentionSendingDomainType
 // goverter:extend attentionSendingDomainEnvelopeType
 // goverter:extend attentionIntegrationType
+// goverter:extend attentionConnectionType
 // goverter:extend attentionAutomationType
 // goverter:extend attentionWebhookEndpointType
 // goverter:extend attentionEventSourceType
@@ -569,6 +571,7 @@ type Converter interface {
 	AttentionSendingDomainSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainSubject
 	AttentionSendingDomainEnvelopeSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionSendingDomainEnvelopeSubject
 	AttentionIntegrationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionIntegrationSubject
+	AttentionConnectionSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionConnectionSubject
 	AttentionAutomationSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionAutomationSubject
 	AttentionWebhookEndpointSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionWebhookEndpointSubject
 	AttentionEventSourceSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionEventSourceSubject
@@ -895,14 +898,18 @@ type Converter interface {
 	AutomationHttpHeaderToResource(source automations.HeaderName) siteapi.AutomationHTTPHeader
 	TelegramButtonToResource(source telegram.Button) siteapi.TelegramButton
 
-	// goverter:map LastOrderConflictAt | optTimestamp
-	ConnectionToResource(source *ent.Connection) siteapi.ConnectionResource
+	// goverter:map . Standing | connectionStanding
+	// goverter:map . ProviderLimit | connectionProviderLimit
+	// goverter:context usage
+	ConnectionToResource(source *ent.Connection, usage map[int64]int) siteapi.ConnectionResource
 
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderID
-	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
-	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
+	// goverter:map Connection Standing | connectionStanding
+	// goverter:map Connection ProviderLimit | connectionProviderLimit
+	// goverter:context usage
+	ConnectionDetailsToResource(source connections.Details, usage map[int64]int) siteapi.ConnectionDetails
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
@@ -947,11 +954,14 @@ type Converter interface {
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
+	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
+	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
 	StoreOrderEventToResource(source *ent.StoreOrderEvent) siteapi.StoreOrderEvent
 	// goverter:enum:transform value
 	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) siteapi.StoreOrderEventOutcome
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []siteapi.StoreOrderEvent
-	ConnectionsToResources(source []*ent.Connection) []siteapi.ConnectionResource
+	// goverter:context usage
+	ConnectionsToResources(source []*ent.Connection, usage map[int64]int) []siteapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) siteapi.ConnectionSender
 	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
@@ -993,7 +1003,7 @@ type Converter interface {
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
 	// goverter:map LastDeliveryNoticeAt | nilTimestamp
-	// goverter:map AuthorizationRefused | optTrue
+	// goverter:map ConnectionHold | connectionHold
 	// goverter:context canManage
 	// goverter:map . EditableSettings | editableSenderSettings
 	// goverter:map . AttachmentSettings | senderAttachmentSettings
@@ -1183,10 +1193,11 @@ type Converter interface {
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []siteapi.SiteCapturedMessageSummary
 
 	// The member's identity comes from the loaded User edge.
-	// goverter:map Edges.User.Email Email
-	// goverter:map Edges.User.Name Name
-	MembershipToResource(source *ent.Membership) siteapi.SiteMembershipResource
-	MembershipsToResources(source []*ent.Membership) []siteapi.SiteMembershipResource
+	// goverter:autoMap Membership
+	// goverter:map Membership.Edges.User.Email Email
+	// goverter:map Membership.Edges.User.Name Name
+	MemberToResource(source teammembers.Member) siteapi.SiteMembershipResource
+	MembersToResources(source []teammembers.Member) []siteapi.SiteMembershipResource
 
 	// goverter:map . InvitedByEmail | inviterEmail
 	// goverter:map Email | pendingEmail
@@ -1680,6 +1691,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) siteapi.ProviderLimitWarning
 	// goverter:enum:transform value
+	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) siteapi.ConnectionStandingWarning
+	// goverter:enum:transform value
 	RuleActionStatusToResource(source ruleaction.Outcome) siteapi.RuleActionStatus
 	// goverter:map Detail | optNonEmpty
 	RuleActionResultToResource(source ruleaction.Result) siteapi.RuleActionResult
@@ -1896,6 +1909,53 @@ func openRate(v float32) siteapi.OpenRate {
 // nilInt32 renders a limit: null when there is none.
 func nilInt32(v *int) siteapi.NilInt32 {
 	return siteapi.NewNilInt32FromPtr(convert.Int32Ptr(v))
+}
+
+// connectionProviderLimit is the Provider limit a Connection's Integrations are held to (ADR 0327), of a
+// row read with its provider state.
+//
+// goverter:context usage
+func connectionProviderLimit(c Converter, v *ent.Connection, usage map[int64]int) siteapi.ProviderLimitStatus {
+	return c.ProviderLimitToStatus(providerlimit.StatusOf(v, usage[v.ID]))
+}
+
+// connectionStanding is what the provider says about a Connection's account (ADR 0327), of a row read
+// with its provider state.
+func connectionStanding(c Converter, v *ent.Connection) siteapi.ConnectionStanding {
+	standing := providerlimit.StandingOf(v)
+	return siteapi.ConnectionStanding{
+		ReportedMaxPerSecond:  nilInt32(standing.PerSecond),
+		ReportedMaxPerDay:     nilInt32(standing.PerDay),
+		Enforcement:           nilEnforcement(standing.Enforcement),
+		Sandbox:               standing.Sandbox,
+		QuotaCheckedAt:        nilTimestamp(standing.QuotaCheckedAt),
+		QuotaUnavailableSince: nilTimestamp(standing.QuotaFailedAt),
+		RefusedAt:             nilTimestamp(standing.RefusedAt),
+		Hold:                  connectionHold(c, standing.Hold()),
+		Warnings: lo.Map(standing.Warnings(), func(w providerlimit.StandingWarning, _ int) siteapi.ConnectionStandingWarning {
+			return c.ConnectionStandingWarningToResource(w)
+		}),
+	}
+}
+
+// nilEnforcement is what the provider is doing about the account's sending: null for nothing.
+func nilEnforcement(v providers.Enforcement) siteapi.NilProviderEnforcement {
+	switch v {
+	case providers.EnforcementProbation:
+		return siteapi.NewNilProviderEnforcement(siteapi.ProviderEnforcementProbation)
+	case providers.EnforcementShutdown:
+		return siteapi.NewNilProviderEnforcement(siteapi.ProviderEnforcementShutdown)
+	case providers.EnforcementNone:
+	}
+	return siteapi.NilProviderEnforcement{Null: true}
+}
+
+// connectionHold is why a Connection holds its Integrations (ADR 0327); null when it holds none.
+func connectionHold(c Converter, h holdreason.Reason) siteapi.NilHoldReason {
+	if h == "" {
+		return noHold()
+	}
+	return siteapi.NewNilHoldReason(c.HoldReasonToResource(h))
 }
 
 // providerLimitSource is null exactly when the window has no limit (its source is empty).
@@ -2959,6 +3019,8 @@ func attentionSubject(c Converter, s needsattentionreport.Subject) siteapi.SiteA
 		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum(c.AttentionSendingDomainEnvelopeSubjectToResource(s))}
 	case needsattentionreport.ObjectIntegration:
 		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionIntegrationSubjectSiteAttentionSubjectSum(c.AttentionIntegrationSubjectToResource(s))}
+	case needsattentionreport.ObjectConnection:
+		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionConnectionSubjectSiteAttentionSubjectSum(c.AttentionConnectionSubjectToResource(s))}
 	case needsattentionreport.ObjectAutomation:
 		return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionAutomationSubjectSiteAttentionSubjectSum(c.AttentionAutomationSubjectToResource(s))}
 	case needsattentionreport.ObjectWebhookEndpoint:
@@ -2987,6 +3049,11 @@ func attentionSendingDomainEnvelopeType(needsattentionreport.ObjectType) siteapi
 // attentionIntegrationType is the discriminator of an Integration subject's arm.
 func attentionIntegrationType(needsattentionreport.ObjectType) siteapi.SiteAttentionIntegrationSubjectType {
 	return siteapi.SiteAttentionIntegrationSubjectTypeIntegration
+}
+
+// attentionConnectionType is the discriminator of a Connection subject's arm.
+func attentionConnectionType(needsattentionreport.ObjectType) siteapi.SiteAttentionConnectionSubjectType {
+	return siteapi.SiteAttentionConnectionSubjectTypeConnection
 }
 
 // attentionAutomationType is the discriminator of an Automation subject's arm.

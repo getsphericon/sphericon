@@ -28,8 +28,6 @@ type Mutation struct {
 	published_at        *time.Time
 	completion_deadline *time.Time
 	audience            *onsiteformdef.Audience
-	segment_id          *int64
-	addsegment_id       *int64
 	segment_version     *int64
 	addsegment_version  *int64
 	clearedFields       map[string]struct{}
@@ -37,6 +35,8 @@ type Mutation struct {
 	clearedworkspace    bool
 	onsite_form         *int64
 	clearedonsite_form  bool
+	segment             *int64
+	clearedsegment      bool
 	predicates          []predicate.OnsiteFormVersion
 }
 
@@ -311,31 +311,12 @@ func (m *Mutation) ResetAudience() {
 
 // SetSegmentID sets the "segment_id" field.
 func (m *Mutation) SetSegmentID(i int64) {
-	m.segment_id = &i
-	m.addsegment_id = nil
+	m.segment = &i
 }
 
 // SegmentID returns the value of the "segment_id" field in the mutation.
 func (m *Mutation) SegmentID() (r int64, exists bool) {
-	v := m.segment_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddSegmentID adds i to the "segment_id" field.
-func (m *Mutation) AddSegmentID(i int64) {
-	if m.addsegment_id != nil {
-		*m.addsegment_id += i
-	} else {
-		m.addsegment_id = &i
-	}
-}
-
-// AddedSegmentID returns the value that was added to the "segment_id" field in this mutation.
-func (m *Mutation) AddedSegmentID() (r int64, exists bool) {
-	v := m.addsegment_id
+	v := m.segment
 	if v == nil {
 		return
 	}
@@ -344,8 +325,7 @@ func (m *Mutation) AddedSegmentID() (r int64, exists bool) {
 
 // ClearSegmentID clears the value of the "segment_id" field.
 func (m *Mutation) ClearSegmentID() {
-	m.segment_id = nil
-	m.addsegment_id = nil
+	m.segment = nil
 	m.clearedFields[FieldSegmentID] = struct{}{}
 }
 
@@ -357,8 +337,7 @@ func (m *Mutation) SegmentIDCleared() bool {
 
 // ResetSegmentID resets all changes to the "segment_id" field.
 func (m *Mutation) ResetSegmentID() {
-	m.segment_id = nil
-	m.addsegment_id = nil
+	m.segment = nil
 	delete(m.clearedFields, FieldSegmentID)
 }
 
@@ -469,6 +448,33 @@ func (m *Mutation) ResetOnsiteForm() {
 	m.clearedonsite_form = false
 }
 
+// ClearSegment clears the "segment" edge to the Segment entity.
+func (m *Mutation) ClearSegment() {
+	m.clearedsegment = true
+	m.clearedFields[FieldSegmentID] = struct{}{}
+}
+
+// SegmentCleared reports if the "segment" edge to the Segment entity was cleared.
+func (m *Mutation) SegmentCleared() bool {
+	return m.SegmentIDCleared() || m.clearedsegment
+}
+
+// SegmentIDs returns the "segment" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SegmentID instead. It exists only for internal usage by the builders.
+func (m *Mutation) SegmentIDs() (ids []int64) {
+	if id := m.segment; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSegment resets all changes to the "segment" edge.
+func (m *Mutation) ResetSegment() {
+	m.segment = nil
+	m.clearedsegment = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.OnsiteFormVersion) {
 	m.predicates = append(m.predicates, ps...)
@@ -537,7 +543,7 @@ func (m *Mutation) Fields() []string {
 	if m.audience != nil {
 		fields = append(fields, FieldAudience)
 	}
-	if m.segment_id != nil {
+	if m.segment != nil {
 		fields = append(fields, FieldSegmentID)
 	}
 	if m.segment_version != nil {
@@ -695,9 +701,6 @@ func (m *Mutation) AddedFields() []string {
 	if m.addversion != nil {
 		fields = append(fields, FieldVersion)
 	}
-	if m.addsegment_id != nil {
-		fields = append(fields, FieldSegmentID)
-	}
 	if m.addsegment_version != nil {
 		fields = append(fields, FieldSegmentVersion)
 	}
@@ -711,8 +714,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldVersion:
 		return m.AddedVersion()
-	case FieldSegmentID:
-		return m.AddedSegmentID()
 	case FieldSegmentVersion:
 		return m.AddedSegmentVersion()
 	}
@@ -730,13 +731,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddVersion(v)
-		return nil
-	case FieldSegmentID:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSegmentID(v)
 		return nil
 	case FieldSegmentVersion:
 		v, ok := value.(int64)
@@ -844,12 +838,15 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.onsite_form != nil {
 		edges = append(edges, EdgeOnsiteForm)
+	}
+	if m.segment != nil {
+		edges = append(edges, EdgeSegment)
 	}
 	return edges
 }
@@ -866,13 +863,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.onsite_form; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeSegment:
+		if id := m.segment; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	return edges
 }
 
@@ -884,12 +885,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedonsite_form {
 		edges = append(edges, EdgeOnsiteForm)
+	}
+	if m.clearedsegment {
+		edges = append(edges, EdgeSegment)
 	}
 	return edges
 }
@@ -902,6 +906,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeOnsiteForm:
 		return m.clearedonsite_form
+	case EdgeSegment:
+		return m.clearedsegment
 	}
 	return false
 }
@@ -916,6 +922,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeOnsiteForm:
 		m.ClearOnsiteForm()
 		return nil
+	case EdgeSegment:
+		m.ClearSegment()
+		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormVersion unique edge %s", name)
 }
@@ -929,6 +938,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeOnsiteForm:
 		m.ResetOnsiteForm()
+		return nil
+	case EdgeSegment:
+		m.ResetSegment()
 		return nil
 	}
 	return fmt.Errorf("unknown OnsiteFormVersion edge %s", name)

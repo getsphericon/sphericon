@@ -445,7 +445,7 @@ func encodeSiteConnectionsSenderOptionsRequest(
 }
 
 func encodeSiteConnectionsUpdateRequest(
-	req *UpdateConnectionInput,
+	req *SiteUpdateConnectionInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

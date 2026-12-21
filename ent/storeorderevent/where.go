@@ -86,6 +86,16 @@ func NormalizedOrder(v []byte) predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(sql.FieldEQ(FieldNormalizedOrder, v))
 }
 
+// ConflictAcknowledgedAt applies equality check predicate on the "conflict_acknowledged_at" field. It's identical to ConflictAcknowledgedAtEQ.
+func ConflictAcknowledgedAt(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldConflictAcknowledgedAt, v))
+}
+
+// ConflictAcknowledgedBy applies equality check predicate on the "conflict_acknowledged_by" field. It's identical to ConflictAcknowledgedByEQ.
+func ConflictAcknowledgedBy(v int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldConflictAcknowledgedBy, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(sql.FieldEQ(FieldCreatedAt, v))
@@ -351,6 +361,86 @@ func ProcessingStateNotIn(vs ...storeorderprocessing.State) predicate.StoreOrder
 	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldProcessingState, v...))
 }
 
+// ConflictAcknowledgedAtEQ applies the EQ predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtEQ(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldConflictAcknowledgedAt, v))
+}
+
+// ConflictAcknowledgedAtNEQ applies the NEQ predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtNEQ(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldConflictAcknowledgedAt, v))
+}
+
+// ConflictAcknowledgedAtIn applies the In predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtIn(vs ...time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIn(FieldConflictAcknowledgedAt, vs...))
+}
+
+// ConflictAcknowledgedAtNotIn applies the NotIn predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtNotIn(vs ...time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldConflictAcknowledgedAt, vs...))
+}
+
+// ConflictAcknowledgedAtGT applies the GT predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtGT(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldGT(FieldConflictAcknowledgedAt, v))
+}
+
+// ConflictAcknowledgedAtGTE applies the GTE predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtGTE(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldGTE(FieldConflictAcknowledgedAt, v))
+}
+
+// ConflictAcknowledgedAtLT applies the LT predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtLT(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldLT(FieldConflictAcknowledgedAt, v))
+}
+
+// ConflictAcknowledgedAtLTE applies the LTE predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtLTE(v time.Time) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldLTE(FieldConflictAcknowledgedAt, v))
+}
+
+// ConflictAcknowledgedAtIsNil applies the IsNil predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtIsNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldConflictAcknowledgedAt))
+}
+
+// ConflictAcknowledgedAtNotNil applies the NotNil predicate on the "conflict_acknowledged_at" field.
+func ConflictAcknowledgedAtNotNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldConflictAcknowledgedAt))
+}
+
+// ConflictAcknowledgedByEQ applies the EQ predicate on the "conflict_acknowledged_by" field.
+func ConflictAcknowledgedByEQ(v int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldEQ(FieldConflictAcknowledgedBy, v))
+}
+
+// ConflictAcknowledgedByNEQ applies the NEQ predicate on the "conflict_acknowledged_by" field.
+func ConflictAcknowledgedByNEQ(v int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNEQ(FieldConflictAcknowledgedBy, v))
+}
+
+// ConflictAcknowledgedByIn applies the In predicate on the "conflict_acknowledged_by" field.
+func ConflictAcknowledgedByIn(vs ...int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIn(FieldConflictAcknowledgedBy, vs...))
+}
+
+// ConflictAcknowledgedByNotIn applies the NotIn predicate on the "conflict_acknowledged_by" field.
+func ConflictAcknowledgedByNotIn(vs ...int64) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotIn(FieldConflictAcknowledgedBy, vs...))
+}
+
+// ConflictAcknowledgedByIsNil applies the IsNil predicate on the "conflict_acknowledged_by" field.
+func ConflictAcknowledgedByIsNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldIsNull(FieldConflictAcknowledgedBy))
+}
+
+// ConflictAcknowledgedByNotNil applies the NotNil predicate on the "conflict_acknowledged_by" field.
+func ConflictAcknowledgedByNotNil() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(sql.FieldNotNull(FieldConflictAcknowledgedBy))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(func(s *sql.Selector) {
@@ -389,6 +479,29 @@ func HasConnection() predicate.StoreOrderEvent {
 func HasConnectionWith(preds ...predicate.Connection) predicate.StoreOrderEvent {
 	return predicate.StoreOrderEvent(func(s *sql.Selector) {
 		step := newConnectionStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasConflictAcknowledger applies the HasEdge predicate on the "conflict_acknowledger" edge.
+func HasConflictAcknowledger() predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ConflictAcknowledgerTable, ConflictAcknowledgerColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConflictAcknowledgerWith applies the HasEdge predicate on the "conflict_acknowledger" edge with a given conditions (other predicates).
+func HasConflictAcknowledgerWith(preds ...predicate.User) predicate.StoreOrderEvent {
+	return predicate.StoreOrderEvent(func(s *sql.Selector) {
+		step := newConflictAcknowledgerStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -77,8 +77,6 @@ class FirstSenderInput implements BackedModel, Parsable
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([FirstSenderConfigInput::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
-            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([MaxPerDay::class, 'createFromDiscriminatorValue'])),
-            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([MaxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
         ];
     }
@@ -93,30 +91,6 @@ class FirstSenderInput implements BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'isDefault'");
-    }
-
-    /**
-     * Gets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-     * @return MaxPerDay|null
-    */
-    public function getMaxPerDay(): ?MaxPerDay {
-        $val = $this->getBackingStore()->get('maxPerDay');
-        if (is_null($val) || $val instanceof MaxPerDay) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerDay'");
-    }
-
-    /**
-     * Gets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-     * @return MaxPerSecond|null
-    */
-    public function getMaxPerSecond(): ?MaxPerSecond {
-        $val = $this->getBackingStore()->get('maxPerSecond');
-        if (is_null($val) || $val instanceof MaxPerSecond) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerSecond'");
     }
 
     /**
@@ -139,8 +113,6 @@ class FirstSenderInput implements BackedModel, Parsable
         $writer->writeObjectValue('config', $this->getConfig());
         $writer->writeBooleanValue('enabled', $this->getEnabled());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
-        $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
-        $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
     }
 
@@ -174,22 +146,6 @@ class FirstSenderInput implements BackedModel, Parsable
     */
     public function setIsDefault(?bool $value): void {
         $this->getBackingStore()->set('isDefault', $value);
-    }
-
-    /**
-     * Sets the maxPerDay property value. Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-     * @param MaxPerDay|null $value Value to set for the maxPerDay property.
-    */
-    public function setMaxPerDay(?MaxPerDay $value): void {
-        $this->getBackingStore()->set('maxPerDay', $value);
-    }
-
-    /**
-     * Sets the maxPerSecond property value. Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-     * @param MaxPerSecond|null $value Value to set for the maxPerSecond property.
-    */
-    public function setMaxPerSecond(?MaxPerSecond $value): void {
-        $this->getBackingStore()->set('maxPerSecond', $value);
     }
 
     /**

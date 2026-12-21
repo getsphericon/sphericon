@@ -12,6 +12,7 @@ public enum HoldReason implements ValuedEnum {
     Workspace_pending_deletion("workspace_pending_deletion"),
     Staff_hold("staff_hold"),
     No_integration("no_integration"),
+    No_connection("no_connection"),
     Unverified_domain("unverified_domain"),
     Provider_stopped("provider_stopped"),
     Provider_refused("provider_refused"),
@@ -31,6 +32,7 @@ public enum HoldReason implements ValuedEnum {
             case "workspace_pending_deletion": return Workspace_pending_deletion;
             case "staff_hold": return Staff_hold;
             case "no_integration": return No_integration;
+            case "no_connection": return No_connection;
             case "unverified_domain": return Unverified_domain;
             case "provider_stopped": return Provider_stopped;
             case "provider_refused": return Provider_refused;

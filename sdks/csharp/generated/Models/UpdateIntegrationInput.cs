@@ -60,38 +60,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("isDefault"); }
             set { BackingStore?.Set("isDefault", value); }
         }
-        /// <summary>Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.MaxPerDay? MaxPerDay
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerDay?>("maxPerDay"); }
-            set { BackingStore?.Set("maxPerDay", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.MaxPerDay MaxPerDay
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay"); }
-            set { BackingStore?.Set("maxPerDay", value); }
-        }
-#endif
-        /// <summary>Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public global::Sphericon.Generated.Models.MaxPerSecond? MaxPerSecond
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerSecond?>("maxPerSecond"); }
-            set { BackingStore?.Set("maxPerSecond", value); }
-        }
-#nullable restore
-#else
-        public global::Sphericon.Generated.Models.MaxPerSecond MaxPerSecond
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.MaxPerSecond>("maxPerSecond"); }
-            set { BackingStore?.Set("maxPerSecond", value); }
-        }
-#endif
         /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -143,8 +111,6 @@ namespace Sphericon.Generated.Models
                 { "enabled", n => { Enabled = n.GetBoolValue(); } },
                 { "inbound", n => { Inbound = n.GetObjectValue<global::Sphericon.Generated.Models.InboundInput>(global::Sphericon.Generated.Models.InboundInput.CreateFromDiscriminatorValue); } },
                 { "isDefault", n => { IsDefault = n.GetBoolValue(); } },
-                { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerDay>(global::Sphericon.Generated.Models.MaxPerDay.CreateFromDiscriminatorValue); } },
-                { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>(global::Sphericon.Generated.Models.MaxPerSecond.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "retireSecrets", n => { RetireSecrets = n.GetBoolValue(); } },
             };
@@ -160,8 +126,6 @@ namespace Sphericon.Generated.Models
             writer.WriteBoolValue("enabled", Enabled);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.InboundInput>("inbound", Inbound);
             writer.WriteBoolValue("isDefault", IsDefault);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerDay>("maxPerDay", MaxPerDay);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.MaxPerSecond>("maxPerSecond", MaxPerSecond);
             writer.WriteStringValue("name", Name);
             writer.WriteBoolValue("retireSecrets", RetireSecrets);
         }

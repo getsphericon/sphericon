@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * The Provider limit as enforced, with the last 24 hours of usage
+ * The Provider limit as enforced
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ProviderLimitStatus implements AdditionalDataHolder, BackedModel, Parsable {
@@ -88,7 +88,7 @@ public class ProviderLimitStatus implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("perSecond");
     }
     /**
-     * Gets the sentLast24h property value. Messages the provider accepted from this Integration in the last 24 hours
+     * Gets the sentLast24h property value. Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider&apos;s own quota counts
      * @return a {@link Integer}
      */
     @jakarta.annotation.Nullable
@@ -145,7 +145,7 @@ public class ProviderLimitStatus implements AdditionalDataHolder, BackedModel, P
         this.backingStore.set("perSecond", value);
     }
     /**
-     * Sets the sentLast24h property value. Messages the provider accepted from this Integration in the last 24 hours
+     * Sets the sentLast24h property value. Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider&apos;s own quota counts
      * @param value Value to set for the sentLast24h property.
      */
     public void setSentLast24h(@jakarta.annotation.Nullable final Integer value) {

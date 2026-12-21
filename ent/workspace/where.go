@@ -3333,29 +3333,6 @@ func HasKnownHostsWith(preds ...predicate.KnownHost) predicate.Workspace {
 	})
 }
 
-// HasProviderLimiters applies the HasEdge predicate on the "provider_limiters" edge.
-func HasProviderLimiters() predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, ProviderLimitersTable, ProviderLimitersColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasProviderLimitersWith applies the HasEdge predicate on the "provider_limiters" edge with a given conditions (other predicates).
-func HasProviderLimitersWith(preds ...predicate.ProviderLimiter) predicate.Workspace {
-	return predicate.Workspace(func(s *sql.Selector) {
-		step := newProviderLimitersStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasConnectionLimiters applies the HasEdge predicate on the "connection_limiters" edge.
 func HasConnectionLimiters() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
@@ -4613,6 +4590,29 @@ func HasIntegrationProviderStates() predicate.Workspace {
 func HasIntegrationProviderStatesWith(preds ...predicate.IntegrationProviderState) predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {
 		step := newIntegrationProviderStatesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasConnectionProviderStates applies the HasEdge predicate on the "connection_provider_states" edge.
+func HasConnectionProviderStates() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ConnectionProviderStatesTable, ConnectionProviderStatesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConnectionProviderStatesWith applies the HasEdge predicate on the "connection_provider_states" edge with a given conditions (other predicates).
+func HasConnectionProviderStatesWith(preds ...predicate.ConnectionProviderState) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newConnectionProviderStatesStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -4,7 +4,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import {
   siteConnectionsGetOptions,
@@ -69,7 +68,18 @@ function StoreDetails({
         provider={provider}
         oauth={oauth || Boolean(store.oauthMetadata)}
       />
-      {store.paused && <Alert>{t(($) => $.settings.store.connectionPaused)}</Alert>}
+      {store.paused && (
+        <Alert>
+          <Stack gap="xs">
+            <Text>{t(($) => $.settings.store.connectionPaused)}</Text>
+            {store.waitingOrderEvents > 0 && (
+              <Text>
+                {t(($) => $.settings.store.waitingOrders, { count: store.waitingOrderEvents })}
+              </Text>
+            )}
+          </Stack>
+        </Alert>
+      )}
       {canManage && (
         <>
           {provider.capabilities.includes(ProviderCapability.COMMERCE_SYNC) && (
@@ -238,11 +248,6 @@ function StoreEvents({
             </Button>
           )}
         </Group>
-      )}
-      {store.lastOrderConflictAt && (
-        <Alert title={t(($) => $.settings.connections.lastOrderConflict)}>
-          <RelativeTime value={store.lastOrderConflictAt} />
-        </Alert>
       )}
       <Title order={3}>{t(($) => $.settings.orderEvents.title)}</Title>
       <StoreOrderEvents workspaceId={workspaceId} connectionId={store.id} canRetry={available} />

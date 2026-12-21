@@ -3,29 +3,13 @@ using System.Runtime.Serialization;
 using System;
 namespace Sphericon.Generated.Models
 {
-    /// <summary>A reason to look at an Integration&apos;s Provider limit</summary>
+    /// <summary>A reason to look at a Connection&apos;s Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.</summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum ProviderLimitWarning
     {
         [EnumMember(Value = "unlimited")]
         #pragma warning disable CS1591
         Unlimited,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "providerQuotaUnavailable")]
-        #pragma warning disable CS1591
-        ProviderQuotaUnavailable,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "providerStopped")]
-        #pragma warning disable CS1591
-        ProviderStopped,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "providerProbation")]
-        #pragma warning disable CS1591
-        ProviderProbation,
-        #pragma warning restore CS1591
-        [EnumMember(Value = "providerSandbox")]
-        #pragma warning disable CS1591
-        ProviderSandbox,
         #pragma warning restore CS1591
     }
 }

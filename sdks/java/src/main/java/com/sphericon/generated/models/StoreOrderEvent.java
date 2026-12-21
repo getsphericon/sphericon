@@ -39,6 +39,22 @@ public class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsa
         return new StoreOrderEvent();
     }
     /**
+     * Gets the acknowledgedAt property value. When a Member acknowledged this Conflict; only a conflicting delivery has it.
+     * @return a {@link OffsetDateTime}
+     */
+    @jakarta.annotation.Nullable
+    public OffsetDateTime getAcknowledgedAt() {
+        return this.backingStore.get("acknowledgedAt");
+    }
+    /**
+     * Gets the acknowledgedBy property value. The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getAcknowledgedBy() {
+        return this.backingStore.get("acknowledgedBy");
+    }
+    /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
      * @return a {@link Map<String, Object>}
      */
@@ -65,7 +81,9 @@ public class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        deserializerMap.put("acknowledgedAt", (n) -> { this.setAcknowledgedAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("acknowledgedBy", (n) -> { this.setAcknowledgedBy(n.getStringValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getStringValue()); });
         deserializerMap.put("outcome", (n) -> { this.setOutcome(n.getEnumValue(StoreOrderEventOutcome::forValue)); });
@@ -110,11 +128,27 @@ public class StoreOrderEvent implements AdditionalDataHolder, BackedModel, Parsa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeOffsetDateTimeValue("acknowledgedAt", this.getAcknowledgedAt());
+        writer.writeStringValue("acknowledgedBy", this.getAcknowledgedBy());
         writer.writeStringValue("id", this.getId());
         writer.writeStringValue("kind", this.getKind());
         writer.writeEnumValue("outcome", this.getOutcome());
         writer.writeOffsetDateTimeValue("receivedAt", this.getReceivedAt());
         writer.writeAdditionalData(this.getAdditionalData());
+    }
+    /**
+     * Sets the acknowledgedAt property value. When a Member acknowledged this Conflict; only a conflicting delivery has it.
+     * @param value Value to set for the acknowledgedAt property.
+     */
+    public void setAcknowledgedAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
+        this.backingStore.set("acknowledgedAt", value);
+    }
+    /**
+     * Sets the acknowledgedBy property value. The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+     * @param value Value to set for the acknowledgedBy property.
+     */
+    public void setAcknowledgedBy(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("acknowledgedBy", value);
     }
     /**
      * Sets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.

@@ -27,6 +27,12 @@ enum AuditAction {
   /** Requeued a failed store order delivery */
   connectionOrderEventRetry: "connection.order_event_retry",
 
+  /** Discarded a failed store order delivery */
+  connectionOrderEventDiscard: "connection.order_event_discard",
+
+  /** Acknowledged a store order Conflict */
+  connectionOrderEventAcknowledge: "connection.order_event_acknowledge",
+
   /** Replaced a Connection’s authorization settings */
   connectionAuthorizationUpdate: "connection.authorization_update",
 

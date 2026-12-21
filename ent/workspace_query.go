@@ -34,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -81,7 +82,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -164,7 +164,6 @@ type WorkspaceQuery struct {
 	withEventSourceKeys                *EventSourceKeyQuery
 	withEventSourceIdentifies          *EventSourceIdentifyQuery
 	withKnownHosts                     *KnownHostQuery
-	withProviderLimiters               *ProviderLimiterQuery
 	withConnectionLimiters             *ConnectionLimiterQuery
 	withSendCapLimiters                *SendCapLimiterQuery
 	withHolds                          *HoldQuery
@@ -220,6 +219,7 @@ type WorkspaceQuery struct {
 	withAuditEntries                   *AuditEntryQuery
 	withUsages                         *UsageQuery
 	withIntegrationProviderStates      *IntegrationProviderStateQuery
+	withConnectionProviderStates       *ConnectionProviderStateQuery
 	withSendingDomainEnvelopes         *SendingDomainEnvelopeQuery
 	withWebhookAttempts                *WebhookAttemptQuery
 	withWebhookEndpointHealths         *WebhookEndpointHealthQuery
@@ -1135,28 +1135,6 @@ func (_q *WorkspaceQuery) QueryKnownHosts() *KnownHostQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(knownhost.Table, knownhost.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.KnownHostsTable, workspace.KnownHostsColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryProviderLimiters chains the current query on the "provider_limiters" edge.
-func (_q *WorkspaceQuery) QueryProviderLimiters() *ProviderLimiterQuery {
-	query := (&ProviderLimiterClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(providerlimiter.Table, providerlimiter.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ProviderLimitersTable, workspace.ProviderLimitersColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2374,6 +2352,28 @@ func (_q *WorkspaceQuery) QueryIntegrationProviderStates() *IntegrationProviderS
 	return query
 }
 
+// QueryConnectionProviderStates chains the current query on the "connection_provider_states" edge.
+func (_q *WorkspaceQuery) QueryConnectionProviderStates() *ConnectionProviderStateQuery {
+	query := (&ConnectionProviderStateClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(connectionproviderstate.Table, connectionproviderstate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionProviderStatesTable, workspace.ConnectionProviderStatesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QuerySendingDomainEnvelopes chains the current query on the "sending_domain_envelopes" edge.
 func (_q *WorkspaceQuery) QuerySendingDomainEnvelopes() *SendingDomainEnvelopeQuery {
 	query := (&SendingDomainEnvelopeClient{config: _q.config}).Query()
@@ -2716,7 +2716,6 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withEventSourceKeys:                _q.withEventSourceKeys.Clone(),
 		withEventSourceIdentifies:          _q.withEventSourceIdentifies.Clone(),
 		withKnownHosts:                     _q.withKnownHosts.Clone(),
-		withProviderLimiters:               _q.withProviderLimiters.Clone(),
 		withConnectionLimiters:             _q.withConnectionLimiters.Clone(),
 		withSendCapLimiters:                _q.withSendCapLimiters.Clone(),
 		withHolds:                          _q.withHolds.Clone(),
@@ -2772,6 +2771,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withAuditEntries:                   _q.withAuditEntries.Clone(),
 		withUsages:                         _q.withUsages.Clone(),
 		withIntegrationProviderStates:      _q.withIntegrationProviderStates.Clone(),
+		withConnectionProviderStates:       _q.withConnectionProviderStates.Clone(),
 		withSendingDomainEnvelopes:         _q.withSendingDomainEnvelopes.Clone(),
 		withWebhookAttempts:                _q.withWebhookAttempts.Clone(),
 		withWebhookEndpointHealths:         _q.withWebhookEndpointHealths.Clone(),
@@ -3221,17 +3221,6 @@ func (_q *WorkspaceQuery) WithKnownHosts(opts ...func(*KnownHostQuery)) *Workspa
 		opt(query)
 	}
 	_q.withKnownHosts = query
-	return _q
-}
-
-// WithProviderLimiters tells the query-builder to eager-load the nodes that are connected to
-// the "provider_limiters" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithProviderLimiters(opts ...func(*ProviderLimiterQuery)) *WorkspaceQuery {
-	query := (&ProviderLimiterClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withProviderLimiters = query
 	return _q
 }
 
@@ -3840,6 +3829,17 @@ func (_q *WorkspaceQuery) WithIntegrationProviderStates(opts ...func(*Integratio
 	return _q
 }
 
+// WithConnectionProviderStates tells the query-builder to eager-load the nodes that are connected to
+// the "connection_provider_states" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithConnectionProviderStates(opts ...func(*ConnectionProviderStateQuery)) *WorkspaceQuery {
+	query := (&ConnectionProviderStateClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConnectionProviderStates = query
+	return _q
+}
+
 // WithSendingDomainEnvelopes tells the query-builder to eager-load the nodes that are connected to
 // the "sending_domain_envelopes" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithSendingDomainEnvelopes(opts ...func(*SendingDomainEnvelopeQuery)) *WorkspaceQuery {
@@ -4014,7 +4014,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withEventSourceKeys != nil,
 			_q.withEventSourceIdentifies != nil,
 			_q.withKnownHosts != nil,
-			_q.withProviderLimiters != nil,
 			_q.withConnectionLimiters != nil,
 			_q.withSendCapLimiters != nil,
 			_q.withHolds != nil,
@@ -4070,6 +4069,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withAuditEntries != nil,
 			_q.withUsages != nil,
 			_q.withIntegrationProviderStates != nil,
+			_q.withConnectionProviderStates != nil,
 			_q.withSendingDomainEnvelopes != nil,
 			_q.withWebhookAttempts != nil,
 			_q.withWebhookEndpointHealths != nil,
@@ -4386,13 +4386,6 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadKnownHosts(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.KnownHosts = []*KnownHost{} },
 			func(n *Workspace, e *KnownHost) { n.Edges.KnownHosts = append(n.Edges.KnownHosts, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withProviderLimiters; query != nil {
-		if err := _q.loadProviderLimiters(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.ProviderLimiters = []*ProviderLimiter{} },
-			func(n *Workspace, e *ProviderLimiter) { n.Edges.ProviderLimiters = append(n.Edges.ProviderLimiters, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -4817,6 +4810,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace) { n.Edges.IntegrationProviderStates = []*IntegrationProviderState{} },
 			func(n *Workspace, e *IntegrationProviderState) {
 				n.Edges.IntegrationProviderStates = append(n.Edges.IntegrationProviderStates, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withConnectionProviderStates; query != nil {
+		if err := _q.loadConnectionProviderStates(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ConnectionProviderStates = []*ConnectionProviderState{} },
+			func(n *Workspace, e *ConnectionProviderState) {
+				n.Edges.ConnectionProviderStates = append(n.Edges.ConnectionProviderStates, e)
 			}); err != nil {
 			return nil, err
 		}
@@ -6051,36 +6053,6 @@ func (_q *WorkspaceQuery) loadKnownHosts(ctx context.Context, query *KnownHostQu
 	}
 	query.Where(predicate.KnownHost(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.KnownHostsColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.WorkspaceID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
-func (_q *WorkspaceQuery) loadProviderLimiters(ctx context.Context, query *ProviderLimiterQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ProviderLimiter)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[int64]*Workspace)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(providerlimiter.FieldWorkspaceID)
-	}
-	query.Where(predicate.ProviderLimiter(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.ProviderLimitersColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -7731,6 +7703,36 @@ func (_q *WorkspaceQuery) loadIntegrationProviderStates(ctx context.Context, que
 	}
 	query.Where(predicate.IntegrationProviderState(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.IntegrationProviderStatesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadConnectionProviderStates(ctx context.Context, query *ConnectionProviderStateQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ConnectionProviderState)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectionproviderstate.FieldWorkspaceID)
+	}
+	query.Where(predicate.ConnectionProviderState(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ConnectionProviderStatesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

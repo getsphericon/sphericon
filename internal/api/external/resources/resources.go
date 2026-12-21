@@ -479,12 +479,15 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend attentionSendingDomainType
 // goverter:extend attentionSendingDomainEnvelopeType
 // goverter:extend attentionIntegrationType
+// goverter:extend attentionConnectionType
 // goverter:extend attentionAutomationType
 // goverter:extend attentionWebhookEndpointType
 // goverter:extend attentionEventSourceType
 type Converter interface {
-	// goverter:map LastOrderConflictAt | optTimestamp
-	ConnectionToResource(source *ent.Connection) externalapi.ConnectionResource
+	// goverter:map . Standing | connectionStanding
+	// goverter:map . ProviderLimit | connectionProviderLimit
+	// goverter:context usage
+	ConnectionToResource(source *ent.Connection, usage map[int64]int) externalapi.ConnectionResource
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
 	ConnectionCheckReport(source connections.CheckReport) *externalapi.ConnectionCheck
@@ -521,11 +524,14 @@ type Converter interface {
 	// goverter:map . Kind | storeOrderEventKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
+	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
+	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
 	StoreOrderEventToResource(source *ent.StoreOrderEvent) externalapi.StoreOrderEvent
 	// goverter:enum:transform value
 	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) externalapi.StoreOrderEventOutcome
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderEvent
-	ConnectionsToResources(source []*ent.Connection) []externalapi.ConnectionResource
+	// goverter:context usage
+	ConnectionsToResources(source []*ent.Connection, usage map[int64]int) []externalapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
 	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
 	// goverter:enum:transform value
@@ -540,7 +546,8 @@ type Converter interface {
 	OptionPageToResource(source providercatalog.OptionsPage) externalapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) externalapi.ConnectionOption
 	// goverter:map Next NextCursor | omitEmpty
-	ConnectionList(source pagination.NewestPage[*ent.Connection]) externalapi.ConnectionList
+	// goverter:context usage
+	ConnectionList(source pagination.NewestPage[*ent.Connection], usage map[int64]int) externalapi.ConnectionList
 	// A page of a Connection's order event history: its cursor is absent on the last page.
 	// goverter:map NextBefore NextBefore | nextBefore
 	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) externalapi.StoreOrderEventHistory
@@ -574,6 +581,7 @@ type Converter interface {
 	AttentionSendingDomainObjectToResource(source needsattentionreport.Subject) externalapi.AttentionSendingDomainObject
 	AttentionSendingDomainEnvelopeObjectToResource(source needsattentionreport.Subject) externalapi.AttentionSendingDomainEnvelopeObject
 	AttentionIntegrationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionIntegrationObject
+	AttentionConnectionObjectToResource(source needsattentionreport.Subject) externalapi.AttentionConnectionObject
 	AttentionAutomationObjectToResource(source needsattentionreport.Subject) externalapi.AttentionAutomationObject
 	AttentionWebhookEndpointObjectToResource(source needsattentionreport.Subject) externalapi.AttentionWebhookEndpointObject
 	AttentionEventSourceObjectToResource(source needsattentionreport.Subject) externalapi.AttentionEventSourceObject
@@ -1088,6 +1096,7 @@ type Converter interface {
 	// goverter:map Config | integrationConfig
 	// goverter:map Inbound | inboundResource
 	// goverter:map InboundAdapters | inboundAdapterNames
+	// goverter:map ConnectionHold | connectionHold
 	IntegrationToResource(source integrations.View) (externalapi.IntegrationResource, error)
 
 	// A Message is the delivery record of one send: its delivery state folds in what the provider reported.
@@ -1529,6 +1538,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) externalapi.ProviderLimitWarning
 	// goverter:enum:transform value
+	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) externalapi.ConnectionStandingWarning
+	// goverter:enum:transform value
 	RuleActionStatusToResource(source ruleaction.Outcome) externalapi.RuleActionStatus
 	// goverter:map Detail | optNonEmpty
 	RuleActionResultToResource(source ruleaction.Result) externalapi.RuleActionResult
@@ -1617,6 +1628,53 @@ func nilCurrencyCode(v *string) externalapi.NilCurrencyCode {
 // durationSeconds is a duration in whole seconds, null when there was nothing to measure.
 func durationSeconds(d *time.Duration) externalapi.NilInt64 {
 	return externalapi.NewNilInt64FromPtr(convert.WholeSeconds(d))
+}
+
+// connectionProviderLimit is the Provider limit a Connection's Integrations are held to (ADR 0327), of a
+// row read with its provider state.
+//
+// goverter:context usage
+func connectionProviderLimit(c Converter, v *ent.Connection, usage map[int64]int) externalapi.ProviderLimitStatus {
+	return c.ProviderLimitToStatus(providerlimit.StatusOf(v, usage[v.ID]))
+}
+
+// connectionStanding is what the provider says about a Connection's account (ADR 0327), of a row read
+// with its provider state.
+func connectionStanding(c Converter, v *ent.Connection) externalapi.ConnectionStanding {
+	standing := providerlimit.StandingOf(v)
+	return externalapi.ConnectionStanding{
+		ReportedMaxPerSecond:  nilInt32(standing.PerSecond),
+		ReportedMaxPerDay:     nilInt32(standing.PerDay),
+		Enforcement:           nilEnforcement(standing.Enforcement),
+		Sandbox:               standing.Sandbox,
+		QuotaCheckedAt:        nilTimestamp(standing.QuotaCheckedAt),
+		QuotaUnavailableSince: nilTimestamp(standing.QuotaFailedAt),
+		RefusedAt:             nilTimestamp(standing.RefusedAt),
+		Hold:                  connectionHold(c, standing.Hold()),
+		Warnings: lo.Map(standing.Warnings(), func(w providerlimit.StandingWarning, _ int) externalapi.ConnectionStandingWarning {
+			return c.ConnectionStandingWarningToResource(w)
+		}),
+	}
+}
+
+// nilEnforcement is what the provider is doing about the account's sending: null for nothing.
+func nilEnforcement(v providers.Enforcement) externalapi.NilProviderEnforcement {
+	switch v {
+	case providers.EnforcementProbation:
+		return externalapi.NewNilProviderEnforcement(externalapi.ProviderEnforcementProbation)
+	case providers.EnforcementShutdown:
+		return externalapi.NewNilProviderEnforcement(externalapi.ProviderEnforcementShutdown)
+	case providers.EnforcementNone:
+	}
+	return externalapi.NilProviderEnforcement{Null: true}
+}
+
+// connectionHold is why a Connection holds its Integrations (ADR 0327); null when it holds none.
+func connectionHold(c Converter, h holdreason.Reason) externalapi.NilHoldReason {
+	if h == "" {
+		return externalapi.NilHoldReason{Null: true}
+	}
+	return externalapi.NewNilHoldReason(c.HoldReasonToResource(h))
 }
 
 // nilEntityID renders an optional reference: null when there is none.
@@ -2516,6 +2574,8 @@ func attentionObject(c Converter, s needsattentionreport.Subject) externalapi.At
 		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionSendingDomainEnvelopeObjectAttentionObjectSum(c.AttentionSendingDomainEnvelopeObjectToResource(s))}
 	case needsattentionreport.ObjectIntegration:
 		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionIntegrationObjectAttentionObjectSum(c.AttentionIntegrationObjectToResource(s))}
+	case needsattentionreport.ObjectConnection:
+		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionConnectionObjectAttentionObjectSum(c.AttentionConnectionObjectToResource(s))}
 	case needsattentionreport.ObjectAutomation:
 		return externalapi.AttentionObject{OneOf: externalapi.NewAttentionAutomationObjectAttentionObjectSum(c.AttentionAutomationObjectToResource(s))}
 	case needsattentionreport.ObjectWebhookEndpoint:
@@ -2544,6 +2604,11 @@ func attentionSendingDomainEnvelopeType(needsattentionreport.ObjectType) externa
 // attentionIntegrationType is the discriminator of an Integration object's arm.
 func attentionIntegrationType(needsattentionreport.ObjectType) externalapi.AttentionIntegrationObjectType {
 	return externalapi.AttentionIntegrationObjectTypeIntegration
+}
+
+// attentionConnectionType is the discriminator of a Connection object's arm.
+func attentionConnectionType(needsattentionreport.ObjectType) externalapi.AttentionConnectionObjectType {
+	return externalapi.AttentionConnectionObjectTypeConnection
 }
 
 // attentionAutomationType is the discriminator of an Automation object's arm.

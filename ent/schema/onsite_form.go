@@ -4,7 +4,9 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -59,10 +61,30 @@ func (OnsiteFormVersion) Fields() []ent.Field {
 		field.Time("published_at").Optional().Nillable().Annotations(Attribute("the clock of the publication that made the version available on the customer site")),
 		field.Time("completion_deadline").Optional().Nillable(),
 		field.Enum("audience").GoType(onsiteformdef.Audience("")).Annotations(Authored{}),
-		field.Int64("segment_id").Optional().Nillable().Annotations(Authored{}, NoKey{Reason: "the pin below names a Segment version by number and outlives whatever happens to the Segment row"}),
+		// The Segment the audience names, a key to it within the Workspace (ADR 0316): a draft naming a missing or
+		// foreign Segment is refused at its field. The pin below stays a number, with no key to the version row.
+		field.Int64("segment_id").Optional().Nillable().Annotations(Authored{}),
 		// The number of the Segment version the form pinned when a version was first published (ADR 0316):
 		// the audience reads that version's Condition. Null in a draft, and for a version whose
 		// audience names no Segment. It is the system's pin, never authored.
 		field.Int64("segment_version").Optional().Nillable().Positive(),
+	}
+}
+
+func (OnsiteFormVersion) Edges() []ent.Edge {
+	return []ent.Edge{
+		// A Segment is archived, never deleted (ADR 0100), so the reference always resolves, as history too:
+		// only Workspace erasure purges it, after the versions.
+		edge.To("segment", Segment.Type).
+			Field("segment_id").
+			Unique().
+			Annotations(entsql.OnDelete(entsql.Restrict)),
+	}
+}
+
+func (OnsiteFormVersion) Indexes() []ent.Index {
+	return []ent.Index{
+		// Backs the key to the Segment: the forms that name one.
+		index.Fields("workspace_id", "segment_id"),
 	}
 }

@@ -27,7 +27,7 @@ func SaveTelegramToken(t *testing.T, c *siteapi.Client, workspace, sender siteap
 	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
 	// test writes: the sender uses the newly saved credentials.
-	return c.SiteConnectionsUpdate(t.Context(), &siteapi.UpdateConnectionInput{
+	return c.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
 		Name: siteapi.Name(row.Name), Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"token": token}),
 	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: cfg.ConnectionID.Value})
 }

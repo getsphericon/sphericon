@@ -7,12 +7,10 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .hold_reason import HoldReason
     from .inbound_resource import InboundResource
     from .integration_channel import IntegrationChannel
     from .integration_config import IntegrationConfig
-    from .integration_resource_max_per_day import IntegrationResource_maxPerDay
-    from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
-    from .provider_limit_status import ProviderLimitStatus
     from .sender_warning import SenderWarning
     from .timestamp import Timestamp
 
@@ -30,6 +28,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     channel: Optional[IntegrationChannel] = None
     # Provider config (secrets redacted)
     config: Optional[IntegrationConfig] = None
+    # Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it.
+    connection_hold: Optional[HoldReason] = None
     # Creation timestamp
     created_at: Optional[datetime.datetime] = None
     # When the integration was deleted (discarded); null while it is kept. A deleted integration is no longer listed, is read-only and cannot be restored, but stays readable by id for the history that names it; it is never the default, takes no new work, and its hook still reads the provider's callbacks.
@@ -46,16 +46,10 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
     inbound_adapters: Optional[list[str]] = None
     # Whether this is the default provider for its channel
     is_default: Optional[bool] = None
-    # Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-    max_per_day: Optional[IntegrationResource_maxPerDay] = None
-    # Provider limit set on the Integration: most messages per second; null means none
-    max_per_second: Optional[IntegrationResource_maxPerSecond] = None
     # Human-readable label
     name: Optional[str] = None
     # Concrete provider
     provider: Optional[str] = None
-    # The Provider limit as enforced and 24-hour usage
-    provider_limit: Optional[ProviderLimitStatus] = None
     # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. A provider's reading of the integration (its quota, standing and refusal) does not move it
     revision: Optional[int] = None
     # Last update timestamp
@@ -79,27 +73,24 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
+        from .hold_reason import HoldReason
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
-        from .integration_resource_max_per_day import IntegrationResource_maxPerDay
-        from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
-        from .provider_limit_status import ProviderLimitStatus
         from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
+        from .hold_reason import HoldReason
         from .inbound_resource import InboundResource
         from .integration_channel import IntegrationChannel
         from .integration_config import IntegrationConfig
-        from .integration_resource_max_per_day import IntegrationResource_maxPerDay
-        from .integration_resource_max_per_second import IntegrationResource_maxPerSecond
-        from .provider_limit_status import ProviderLimitStatus
         from .sender_warning import SenderWarning
         from .timestamp import Timestamp
 
         fields: dict[str, Callable[[Any], None]] = {
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(IntegrationChannel)),
             "config": lambda n : setattr(self, 'config', n.get_object_value(IntegrationConfig)),
+            "connectionHold": lambda n : setattr(self, 'connection_hold', n.get_enum_value(HoldReason)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "discardedAt": lambda n : setattr(self, 'discarded_at', n.get_object_value(Timestamp)),
             "enabled": lambda n : setattr(self, 'enabled', n.get_bool_value()),
@@ -108,11 +99,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
             "inbound": lambda n : setattr(self, 'inbound', n.get_object_value(InboundResource)),
             "inboundAdapters": lambda n : setattr(self, 'inbound_adapters', n.get_collection_of_primitive_values(str)),
             "isDefault": lambda n : setattr(self, 'is_default', n.get_bool_value()),
-            "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(IntegrationResource_maxPerDay)),
-            "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(IntegrationResource_maxPerSecond)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
             "provider": lambda n : setattr(self, 'provider', n.get_str_value()),
-            "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
             "warnings": lambda n : setattr(self, 'warnings', n.get_collection_of_object_values(SenderWarning)),
@@ -129,6 +117,7 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_enum_value("channel", self.channel)
         writer.write_object_value("config", self.config)
+        writer.write_enum_value("connectionHold", self.connection_hold)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_object_value("discardedAt", self.discarded_at)
         writer.write_bool_value("enabled", self.enabled)
@@ -137,11 +126,8 @@ class IntegrationResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("inbound", self.inbound)
         writer.write_collection_of_primitive_values("inboundAdapters", self.inbound_adapters)
         writer.write_bool_value("isDefault", self.is_default)
-        writer.write_object_value("maxPerDay", self.max_per_day)
-        writer.write_object_value("maxPerSecond", self.max_per_second)
         writer.write_str_value("name", self.name)
         writer.write_str_value("provider", self.provider)
-        writer.write_object_value("providerLimit", self.provider_limit)
         writer.write_int_value("revision", self.revision)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_collection_of_object_values("warnings", self.warnings)

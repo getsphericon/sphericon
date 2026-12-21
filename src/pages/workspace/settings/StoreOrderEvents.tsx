@@ -1,14 +1,19 @@
-import { Button, EmptyState } from '@mantine/core'
+import { Button, EmptyState, Group, Menu } from '@mantine/core'
+import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { CursorTable } from '../../../components/CursorTable.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
+import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import {
+  siteConnectionsAcknowledgeStoreOrderEventMutation,
+  siteConnectionsDiscardStoreOrderEventMutation,
   siteConnectionsListStoreOrderEventsInfiniteOptions,
   siteConnectionsRetryStoreOrderEventMutation,
 } from '../../../generated/site/@tanstack/react-query.gen.ts'
+import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useResourceMutation } from '../../../hooks/useResourceMutation.ts'
 import { suspenseInfinite } from '../../../utils/suspenseInfinite.ts'
 
@@ -28,6 +33,24 @@ export function StoreOrderEvents({
     mutation: siteConnectionsRetryStoreOrderEventMutation(),
     errorTitle: t(($) => $.settings.orderEvents.retryError),
   })
+  const discard = useResourceMutation({
+    mutation: siteConnectionsDiscardStoreOrderEventMutation(),
+    errorTitle: t(($) => $.settings.orderEvents.discardError),
+  })
+  const acknowledge = useResourceMutation({
+    mutation: siteConnectionsAcknowledgeStoreOrderEventMutation(),
+    errorTitle: t(($) => $.settings.orderEvents.acknowledgeError),
+  })
+  const confirmDiscard = useConfirmation()
+  // A discarded delivery is never applied and its order data is deleted: the person is asked first.
+  const discardEvent = (eventId: string) =>
+    confirmDiscard({
+      title: t(($) => $.settings.orderEvents.discardTitle),
+      description: t(($) => $.settings.orderEvents.discardDescription),
+      confirmLabel: t(($) => $.settings.orderEvents.discard),
+      onConfirm: () => discard.mutate({ path: { workspaceId, orderEventId: eventId } }),
+    })
+  const settling = retry.isPending || discard.isPending || acknowledge.isPending
   const errorTitle = t(($) => $.settings.orderEvents.retryHistory)
 
   return (
@@ -69,19 +92,55 @@ export function StoreOrderEvents({
             id: 'actions',
             header: '',
             meta: { align: 'end' },
-            cell: ({ row: { original: event } }) =>
-              canRetry &&
-              event.outcome === 'failed' && (
-                <Button
-                  size="compact-xs"
-                  variant="subtle"
-                  loading={retry.isPending && retry.variables.path.orderEventId === event.id}
-                  disabled={retry.isPending}
-                  onClick={() => retry.mutate({ path: { workspaceId, orderEventId: event.id } })}
-                >
-                  {t(($) => $.settings.orderEvents.retry)}
-                </Button>
-              ),
+            cell: ({ row: { original: event } }) => {
+              if (!canRetry) {
+                return null
+              }
+              if (event.outcome === 'failed') {
+                return (
+                  <Group gap="xs" justify="flex-end" wrap="nowrap">
+                    <Button
+                      size="compact-xs"
+                      variant="subtle"
+                      loading={retry.isPending && retry.variables.path.orderEventId === event.id}
+                      disabled={settling}
+                      onClick={() =>
+                        retry.mutate({ path: { workspaceId, orderEventId: event.id } })
+                      }
+                    >
+                      {t(($) => $.settings.orderEvents.retry)}
+                    </Button>
+                    <RowActionsMenu>
+                      <Menu.Item
+                        leftSection={<IconTrash size={16} />}
+                        disabled={settling}
+                        onClick={() => discardEvent(event.id)}
+                      >
+                        {t(($) => $.settings.orderEvents.discard)}
+                      </Menu.Item>
+                    </RowActionsMenu>
+                  </Group>
+                )
+              }
+              if (event.outcome === 'conflict' && !event.acknowledgedAt) {
+                return (
+                  <Button
+                    size="compact-xs"
+                    variant="subtle"
+                    loading={
+                      acknowledge.isPending && acknowledge.variables.path.orderEventId === event.id
+                    }
+                    disabled={settling}
+                    onClick={() =>
+                      acknowledge.mutate({ path: { workspaceId, orderEventId: event.id } })
+                    }
+                  >
+                    {t(($) => $.settings.orderEvents.acknowledge)}
+                  </Button>
+                )
+              }
+              return null
+            },
           },
         ]}
       />

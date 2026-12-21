@@ -113,7 +113,7 @@ func TestTelegramRouteUsesTheCurrentConnectionToken(t *testing.T) {
 	assert.Equal(t, acmeBotUsername, cfg.Address)
 	rotated := env.Telegram.Rotate(acmeBotID)
 	// test writes: rotating the Connection updates its route without rewriting the sender's bot settings.
-	_, err = c.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	_, err = c.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name: account.Name, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"token": rotated}),
 	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID})
 	require.NoError(t, err)
@@ -164,9 +164,11 @@ func TestSiteTelegramConnectsABot(t *testing.T) {
 	assert.Equal(t, "telegram", cfg.ProviderID)
 	assert.Equal(t, siteapi.IntegrationChannelTelegram, row.Channel)
 	assert.Equal(t, "telegram", row.Inbound.Value.Adapter, "inbound is the telegram adapter")
-	assert.Equal(t, siteapi.NewNilInt32(30), row.ProviderLimit.PerSecond.Limit)
-	assert.Equal(t, siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceProvider), row.ProviderLimit.PerSecond.Source)
-	assert.True(t, row.ProviderLimit.PerDay.Limit.Null, "no 24-hour value")
+	account, err := c.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: cfg.ConnectionID.Or("")})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilInt32(30), account.ProviderLimit.PerSecond.Limit, "Telegram's limit is its Connection's")
+	assert.Equal(t, siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceProvider), account.ProviderLimit.PerSecond.Source)
+	assert.True(t, account.ProviderLimit.PerDay.Limit.Null, "no 24-hour value")
 
 	calls := env.Telegram.Requests()
 	methods := lo.Map(calls, func(r telegramtest.Request, _ int) string { return r.Method })

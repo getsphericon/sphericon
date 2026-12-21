@@ -35,18 +35,22 @@ import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
-  genericEmailConfig,
-  emailIntegration,
-  page,
-  testId,
-  TIMESTAMPS,
-  workspace as workspacePayload,
-  siteProvider,
   ALL_SETUP_STEPS,
+  TIMESTAMPS,
+  emailIntegration,
+  genericEmailConfig,
+  page,
+  siteProvider,
+  noProviderLimit,
+  standing,
+  testId,
+  workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { problem } from '../../../test/problem.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { refusedStanding } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
@@ -63,6 +67,8 @@ const account: ConnectionResource = {
   canSetPause: true,
   canDelete: true,
   orderSubscriptionState: 'inactive',
+  ...noProviderLimit(),
+  standing: standing(),
 }
 
 const catalog = handleSiteConnectionsCatalog({
@@ -434,9 +440,12 @@ test('a Member without the permission to manage integrations reads the page and 
     [],
     [
       handleSiteIntegrationsList({
-        body: [{ ...sender(1, 'Newsletter', 'news@example.com'), authorizationRefused: true }],
+        body: [
+          { ...sender(1, 'Newsletter', 'news@example.com'), connectionHold: 'provider_refused' },
+        ],
       }),
     ],
+    { record: { ...account, standing: refusedStanding } },
   )
   // Why the account is in its state is the status's popover, read by anyone.
   await screen.getByRole('button', { name: 'Authorization refused' }).first().click()
@@ -817,4 +826,54 @@ test('a Member without the permission to manage Sending domains or the Workspace
     .element(business.getByText('Only an owner or admin of this workspace can state it.'))
     .toBeVisible()
   await expectAccessible()
+})
+
+// The Provider limit is the Connection's (ADR 0327): its page shows the limit in force beside what
+// the provider reports, and who manages integrations sets it there.
+test('shows the Provider limit of the account and sets it', async () => {
+  const saved: unknown[] = []
+  const limited: ConnectionResource = {
+    ...account,
+    maxPerSecond: 5,
+    providerLimit: {
+      perSecond: { limit: 5, source: 'manual' },
+      perDay: { limit: 50000, source: 'provider' },
+      sentLast24h: 12,
+      warnings: [],
+    },
+    standing: standing({ reportedMaxPerSecond: 14, reportedMaxPerDay: 50000 }),
+  }
+  const { screen } = await mount(
+    ['integrations:manage'],
+    [
+      handleSiteConnectionsCheck({ body: available }),
+      handleSiteIntegrationsList({ body: [] }),
+      handleSiteConnectionsUpdate(recording(saved, limited)),
+    ],
+    { record: limited },
+  )
+
+  await expect.element(screen.getByText('Per second: 5')).toBeVisible()
+  await expect.element(screen.getByText('Per 24 h: 50,000')).toBeVisible()
+  await expect
+    .element(screen.getByText('The provider reports: 14 per second, 50,000 per 24 h'))
+    .toBeVisible()
+  await screen.getByRole('button', { name: 'Provider limit' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Provider limit' })
+  await dialog.getByRole('textbox', { name: 'Max per second' }).fill('')
+  await dialog.getByRole('button', { name: 'Save limits' }).click()
+  await expect
+    .poll(() => saved)
+    .toEqual([
+      expect.objectContaining({ name: 'Marketing relay', maxPerSecond: null, maxPerDay: null }),
+    ])
+})
+
+test('a Member without the permission to manage integrations reads the Provider limit only', async () => {
+  const { screen } = await mount([], [handleSiteIntegrationsList({ body: [] })])
+
+  await expect.element(screen.getByText('Per second: Unlimited')).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Provider limit' }))
+    .not.toBeInTheDocument()
 })

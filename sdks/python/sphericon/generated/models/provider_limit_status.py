@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 @dataclass
 class ProviderLimitStatus(AdditionalDataHolder, BackedModel, Parsable):
     """
-    The Provider limit as enforced, with the last 24 hours of usage
+    The Provider limit as enforced
     """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
@@ -23,7 +23,7 @@ class ProviderLimitStatus(AdditionalDataHolder, BackedModel, Parsable):
     per_day: Optional[ProviderLimitValue] = None
     # Most messages per second
     per_second: Optional[ProviderLimitValue] = None
-    # Messages the provider accepted from this Integration in the last 24 hours
+    # Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts
     sent_last24h: Optional[int] = None
     # Reasons to review the limit; empty when there is nothing to flag
     warnings: Optional[list[ProviderLimitWarning]] = None

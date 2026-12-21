@@ -86,20 +86,20 @@ test.each<Row>([
       'Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain.',
   },
   {
-    kind: 'integrationProviderStopped',
+    kind: 'connectionProviderStopped',
     severity: 'blocked',
     names: ['Main SES'],
-    title: 'Your provider has stopped the account behind Main SES',
+    title: 'Your provider has stopped the account of Main SES',
     detail:
-      'Nothing sends through it until the provider reinstates the account. Resolve it with the provider.',
+      'Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider.',
   },
   {
-    kind: 'integrationProviderRefused',
+    kind: 'connectionProviderRefused',
     severity: 'blocked',
     names: ['Twilio'],
-    title: "Twilio's credentials or account were refused by its provider",
+    title: 'The credentials or account of Twilio were refused by its provider',
     detail:
-      'Nothing sends through it until its connection gets working credentials or it is saved again',
+      'Nothing sends through its integrations until it is saved again with working credentials',
   },
   {
     kind: 'broadcastHeld',
@@ -134,7 +134,7 @@ test.each<Row>([
     holdReason: 'provider_stopped',
     title: 'Welcome cannot send its emails',
     detail:
-      'Your email provider has stopped sending from your account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account. Each email waits until this is fixed.',
+      "Your email provider has stopped sending from the connection's account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account. Each email waits until this is fixed.",
   },
   {
     kind: 'automationCannotSend',
@@ -185,20 +185,20 @@ test.each<Row>([
     detail: 'The rest goes out as the limit refills',
   },
   {
-    kind: 'integrationProviderProbation',
+    kind: 'connectionProviderProbation',
     severity: 'degraded',
     names: ['Review SES'],
-    title: 'Your provider has put the account behind Review SES under review',
+    title: 'Your provider has put the account of Review SES under review',
     detail:
-      'It still sends, but if its bounce or complaint rate stays high, the provider may stop it. Keep bounces and complaints low.',
+      'Its integrations still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low.',
   },
   {
-    kind: 'integrationProviderSandbox',
+    kind: 'connectionProviderSandbox',
     severity: 'degraded',
     names: ['Staging SES'],
     title: "Staging SES is in its provider's sandbox",
     detail:
-      'It sends only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
+      'Its integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
   },
   {
     kind: 'integrationNoInboundAdapter',
@@ -270,20 +270,20 @@ test.each<Row>([
       'Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.',
   },
   {
-    kind: 'integrationProviderStopped',
+    kind: 'connectionProviderStopped',
     severity: 'blocked',
     names: ['Main SES', 'Backup SES'],
-    title: 'Your providers have stopped the accounts behind 2 integrations',
+    title: 'Your providers have stopped the accounts of 2 connections',
     detail:
-      'Nothing sends through them until the providers reinstate the accounts. Resolve it with each provider.',
+      'Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.',
   },
   {
-    kind: 'integrationProviderRefused',
+    kind: 'connectionProviderRefused',
     severity: 'blocked',
     names: ['Twilio', 'News bot'],
-    title: 'The credentials of 2 integrations were refused by their providers',
+    title: 'The credentials of 2 connections were refused by their providers',
     detail:
-      'Nothing sends through them until their connections get working credentials or each is saved again',
+      'Nothing sends through their integrations until each is saved again with working credentials',
   },
   {
     kind: 'broadcastHeld',
@@ -314,24 +314,24 @@ test.each<Row>([
     kind: 'providerLimitSpent',
     severity: 'degraded',
     names: ['Main SES', 'Backup SES'],
-    title: '2 integrations have sent their daily limits',
+    title: '2 connections have sent their daily limits',
     detail: 'The rest goes out as the limits refill',
   },
   {
-    kind: 'integrationProviderProbation',
+    kind: 'connectionProviderProbation',
     severity: 'degraded',
     names: ['Main SES', 'Backup SES'],
-    title: 'Your providers have put the accounts behind 2 integrations under review',
+    title: 'Your providers have put the accounts of 2 connections under review',
     detail:
-      'They still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.',
+      'Their integrations still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.',
   },
   {
-    kind: 'integrationProviderSandbox',
+    kind: 'connectionProviderSandbox',
     severity: 'degraded',
     names: ['Main SES', 'Backup SES'],
-    title: "2 integrations are in their provider's sandbox",
+    title: "2 connections are in their provider's sandbox",
     detail:
-      'They send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
+      'Their integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.',
   },
   {
     kind: 'integrationNoInboundAdapter',

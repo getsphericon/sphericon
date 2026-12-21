@@ -1,4 +1,4 @@
-// The send limits a caller may set, shared by every contract that takes one: an Integration's
+// The send limits a caller may set, shared by every contract that takes one: a Connection's
 // Provider limit on /site and /api, a Workspace's Send cap on the Staff API (ADR 0067).
 
 namespace Sphericon;

@@ -317,9 +317,9 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "sendingDomainEnvelopeBroken":
 		return nil
-	case "integrationProviderStopped":
+	case "connectionProviderStopped":
 		return nil
-	case "integrationProviderRefused":
+	case "connectionProviderRefused":
 		return nil
 	case "broadcastHeld":
 		return nil
@@ -333,9 +333,9 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "scheduledBroadcastOverSendCap":
 		return nil
-	case "integrationProviderProbation":
+	case "connectionProviderProbation":
 		return nil
-	case "integrationProviderSandbox":
+	case "connectionProviderSandbox":
 		return nil
 	case "enrollmentsFailed":
 		return nil
@@ -592,6 +592,10 @@ func (s AuditAction) Validate() error {
 	case "connection.setup_failed":
 		return nil
 	case "connection.order_event_retry":
+		return nil
+	case "connection.order_event_discard":
+		return nil
+	case "connection.order_event_acknowledge":
 		return nil
 	case "connection.authorization_update":
 		return nil
@@ -6873,6 +6877,28 @@ func (s *ConnectionDetails) Validate() error {
 		})
 	}
 	if err := func() error {
+		if err := s.ProviderLimit.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "providerLimit",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Standing.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "standing",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if value, ok := s.OAuthMetadata.Get(); ok {
 			if err := func() error {
 				if err := value.Validate(); err != nil {
@@ -7159,6 +7185,28 @@ func (s *ConnectionResource) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.ProviderLimit.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "providerLimit",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Standing.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "standing",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -7197,6 +7245,97 @@ func (s *ConnectionSender) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s *ConnectionStanding) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Enforcement.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "enforcement",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Hold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "hold",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Warnings == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Warnings {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "warnings",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s ConnectionStandingWarning) Validate() error {
+	switch s {
+	case "providerQuotaUnavailable":
+		return nil
+	case "providerStopped":
+		return nil
+	case "providerProbation":
+		return nil
+	case "providerSandbox":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *ConsentAutomation) Validate() error {
@@ -17037,42 +17176,6 @@ func (s *FirstSenderInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if value, ok := s.MaxPerSecond.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "maxPerSecond",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.MaxPerDay.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "maxPerDay",
-			Error: err,
-		})
-	}
-	if err := func() error {
 		if err := s.Config.Validate(); err != nil {
 			return err
 		}
@@ -17682,6 +17785,8 @@ func (s HoldReason) Validate() error {
 	case "staff_hold":
 		return nil
 	case "no_integration":
+		return nil
+	case "no_connection":
 		return nil
 	case "unverified_domain":
 		return nil
@@ -23212,6 +23317,17 @@ func (s ProviderCategory) Validate() error {
 	}
 }
 
+func (s ProviderEnforcement) Validate() error {
+	switch s {
+	case "probation":
+		return nil
+	case "shutdown":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s ProviderLimitSource) Validate() error {
 	switch s {
 	case "manual":
@@ -23318,14 +23434,6 @@ func (s *ProviderLimitValue) Validate() error {
 func (s ProviderLimitWarning) Validate() error {
 	switch s {
 	case "unlimited":
-		return nil
-	case "providerQuotaUnavailable":
-		return nil
-	case "providerStopped":
-		return nil
-	case "providerProbation":
-		return nil
-	case "providerSandbox":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -29046,6 +29154,49 @@ func (s SiteAttentionBroadcastSubjectType) Validate() error {
 	}
 }
 
+func (s *SiteAttentionConnectionSubject) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Type.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "type",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAttentionConnectionSubjectType) Validate() error {
+	switch s {
+	case "connection":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *SiteAttentionEventSourceSubject) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -29453,6 +29604,11 @@ func (s SiteAttentionSubjectSum) Validate() error {
 		return nil
 	case SiteAttentionIntegrationSubjectSiteAttentionSubjectSum:
 		if err := s.SiteAttentionIntegrationSubject.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SiteAttentionConnectionSubjectSiteAttentionSubjectSum:
+		if err := s.SiteAttentionConnectionSubject.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -31843,42 +31999,6 @@ func (s *SiteCreateIntegrationInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "name",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.MaxPerSecond.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "maxPerSecond",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.MaxPerDay.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "maxPerDay",
 			Error: err,
 		})
 	}
@@ -34537,13 +34657,20 @@ func (s *SiteIntegrationResource) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.ProviderLimit.Validate(); err != nil {
-			return err
+		if value, ok := s.ConnectionHold.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "providerLimit",
+			Name:  "connectionHold",
 			Error: err,
 		})
 	}
@@ -43428,6 +43555,65 @@ func (s *SiteUpdateConfirmationEmailInput) Validate() error {
 	return nil
 }
 
+func (s *SiteUpdateConnectionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Name.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "name",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.MaxPerSecond.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "maxPerSecond",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.MaxPerDay.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "maxPerDay",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteUpdateContactInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -43771,42 +43957,6 @@ func (s *SiteUpdateIntegrationInput) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "name",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.MaxPerSecond.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "maxPerSecond",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.MaxPerDay.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "maxPerDay",
 			Error: err,
 		})
 	}
@@ -46044,6 +46194,24 @@ func (s *StoreOrderEvent) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.AcknowledgedBy.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "acknowledgedBy",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -46119,6 +46287,8 @@ func (s StoreOrderEventOutcome) Validate() error {
 	case "invalid":
 		return nil
 	case "failed":
+		return nil
+	case "discarded":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -47828,29 +47998,6 @@ func (s TriggerSourceKind) Validate() error {
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
-}
-
-func (s *UpdateConnectionInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Name.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "name",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
 }
 
 func (s *UpdateSiteSendingDomainInput) Validate() error {

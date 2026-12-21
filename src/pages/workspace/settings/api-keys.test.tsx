@@ -49,6 +49,7 @@ test('shows the API tokens of the workspace and the personal tokens, each saying
           role: 'owner',
           source: 'creator',
           deactivatedAt: null,
+          hasJoinLink: false,
           createdAt: '2026-01-01T00:00:00Z',
         },
       ],

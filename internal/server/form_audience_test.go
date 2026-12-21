@@ -79,6 +79,9 @@ func TestFormAudienceUsesWorkspaceMembershipAfterIdentify(t *testing.T) {
 		VisitorID: device, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactSqConfirmerAliceEmail),
 	})
 	require.NoError(t, err)
+	// The Segment of the broken-pin form names a Tag the Workspace no longer has: its pinned Condition does
+	// not compile, so that form shows to nobody and the other forms still answer (ADR 0316).
 	assert.ElementsMatch(t, []formsapi.EntityID{member, known}, eligible(key))
+	assert.NotContains(t, eligible(key), testhelper.EID[formsapi.EntityID](fixtures.OnsiteFormSqConfirmerBrokenPinID))
 	assert.Empty(t, eligible(fixtures.GlobexCollectKey))
 }

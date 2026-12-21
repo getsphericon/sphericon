@@ -16,10 +16,13 @@ import {
   siteMembershipsUpdateMutation,
   siteUserGetMeOptions,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import type { SiteMembershipRole, SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import type {
+  SiteMembershipResource,
+  SiteMembershipRole,
+  SiteWorkspaceResource,
+} from '../../generated/site/types.gen.ts'
 import { zSiteMembershipRole } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
-import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { can } from '../../utils/permissions.ts'
 
@@ -44,22 +47,38 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     successMessage: t(($) => $.settings.members.deactivated),
     errorTitle: t(($) => $.settings.members.deactivateError),
   })
-  const onDeactivate = (id: string) =>
+  // A member who made the Workspace's Join link ends it with their access: the dialog says so (ADR 0325).
+  const withJoinLinkNote = (description: string, member: SiteMembershipResource) =>
+    member.hasJoinLink
+      ? `${description} ${t(($) => $.settings.members.joinLinkWillEnd)}`
+      : description
+  const onDeactivate = (member: SiteMembershipResource) =>
     confirm({
       title: t(($) => $.settings.members.deactivateConfirmTitle),
-      description: t(($) => $.settings.members.deactivateConfirmDescription),
+      description: withJoinLinkNote(
+        t(($) => $.settings.members.deactivateConfirmDescription),
+        member,
+      ),
       confirmLabel: t(($) => $.settings.members.deactivate),
-      onConfirm: () => deactivateMutation.mutate({ path: { workspaceId, membershipId: id } }),
+      onConfirm: () =>
+        deactivateMutation.mutate({ path: { workspaceId, membershipId: member.id } }),
     })
 
-  const onDeleteForGood = useDeleteResource({
+  const deleteForGoodMutation = useResourceMutation({
     mutation: siteMembershipsDeleteMutation(),
-    pathOf: (id) => ({ workspaceId, membershipId: id }),
     successMessage: t(($) => $.settings.members.deletedForGood),
     errorTitle: t(($) => $.settings.members.deleteForGoodError),
-    title: t(($) => $.settings.members.deleteForGoodConfirmTitle),
-    consequence: t(($) => $.settings.members.deleteForGoodConfirmDescription),
   })
+  const onDeleteForGood = (member: SiteMembershipResource) =>
+    confirm({
+      title: t(($) => $.settings.members.deleteForGoodConfirmTitle),
+      description: withJoinLinkNote(
+        t(($) => $.settings.members.deleteForGoodConfirmDescription),
+        member,
+      ),
+      onConfirm: () =>
+        deleteForGoodMutation.mutate({ path: { workspaceId, membershipId: member.id } }),
+    })
 
   const reactivateMutation = useResourceMutation({
     mutation: siteMembershipsReactivateMutation(),
@@ -126,9 +145,9 @@ function MembersTable({
   roleChange: { id: string; role: SiteMembershipRole } | null
   onChangeRole: (id: string, role: SiteMembershipRole) => void
   onResetSecondFactor: (id: string) => void
-  onDeactivate: (id: string) => void
+  onDeactivate: (member: SiteMembershipResource) => void
   onReactivate: (id: string) => void
-  onDeleteForGood: (id: string) => void
+  onDeleteForGood: (member: SiteMembershipResource) => void
 }) {
   const { t } = useTranslation()
   const listOptions = siteMembershipsListOptions({ path: { workspaceId } })
@@ -214,7 +233,7 @@ function MembersTable({
                   <Menu.Divider />
                   <Menu.Item
                     leftSection={<IconTrash size={16} />}
-                    onClick={() => onDeleteForGood(record.id)}
+                    onClick={() => onDeleteForGood(record)}
                   >
                     {t(($) => $.settings.members.deleteForGood)}
                   </Menu.Item>
@@ -236,7 +255,7 @@ function MembersTable({
                 {canManage ? (
                   <Menu.Item
                     leftSection={<IconUserMinus size={16} />}
-                    onClick={() => onDeactivate(record.id)}
+                    onClick={() => onDeactivate(record)}
                   >
                     {t(($) => $.settings.members.deactivate)}
                   </Menu.Item>

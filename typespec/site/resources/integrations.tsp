@@ -73,12 +73,6 @@ model SiteCreateIntegrationInput {
   /** Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox */
   isDefault?: boolean;
 
-  /** Provider limit: most messages per second (1 to 10 000); omit or null for no limit */
-  maxPerSecond?: MaxPerSecond | null;
-
-  /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit */
-  maxPerDay?: MaxPerDay | null;
-
   config: SiteCreateIntegrationConfigInput;
 
   /** The Inbound adapter to read provider callbacks with, and its settings. */
@@ -148,17 +142,8 @@ model SiteIntegrationResource {
   /** Whether this is the default provider for its channel */
   isDefault: boolean;
 
-  /** Provider limit: most messages per second; null means no per-second limit */
-  maxPerSecond: int32 | null;
-
-  /** Provider limit: most messages per rolling 24 hours; null means no daily limit */
-  maxPerDay: int32 | null;
-
-  /** The Provider limit as enforced (manual and provider-reported values) and 24-hour usage */
-  providerLimit: ProviderLimitStatus;
-
-  /** True when the provider refused this sender's authorization and sending waits for its Connection to get new credentials or for a save of the sender. */
-  authorizationRefused?: boolean;
+  /** Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. The Connection's page says more. */
+  connectionHold: HoldReason | null;
 
   /** True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the Provider's own flag, as its manifest sets it. */
   builtIn: boolean;

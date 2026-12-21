@@ -3,6 +3,8 @@ import type {
   IntegrationChannel,
   AutomationTrigger,
   ChannelConsent,
+  ConnectionResource,
+  ConnectionStanding,
   ConsentHistoryEntry,
   ContactConsent,
   SiteAutomationDraftReview,
@@ -487,14 +489,7 @@ export function emailIntegration(
     provider: 'smtp',
     enabled: true,
     isDefault: false,
-    maxPerSecond: null,
-    maxPerDay: null,
-    providerLimit: {
-      perSecond: { limit: null, source: null },
-      perDay: { limit: null, source: null },
-      sentLast24h: 0,
-      warnings: ['unlimited'],
-    },
+    connectionHold: null,
     config: {
       kind: 'generic',
       providerId: 'smtp',
@@ -806,18 +801,18 @@ type AttentionSubjectType = SiteAttentionSubject['type']
 const ATTENTION_SUBJECT_TYPE = {
   sendingDomainVerificationLost: 'sendingDomain',
   sendingDomainEnvelopeBroken: 'sendingDomainEnvelope',
-  integrationProviderStopped: 'integration',
-  integrationProviderRefused: 'integration',
+  connectionProviderStopped: 'connection',
+  connectionProviderRefused: 'connection',
   broadcastHeld: 'broadcast',
   automationCannotSend: 'automation',
   automationTriggerQuiet: 'automation',
   deliverabilityWarning: null,
   sendCapSpent: null,
   notifyCapReached: null,
-  providerLimitSpent: 'integration',
+  providerLimitSpent: 'connection',
   scheduledBroadcastOverSendCap: 'broadcast',
-  integrationProviderProbation: 'integration',
-  integrationProviderSandbox: 'integration',
+  connectionProviderProbation: 'connection',
+  connectionProviderSandbox: 'connection',
   integrationNoInboundAdapter: 'integration',
   integrationSilentIngestHook: 'integration',
   enrollmentsFailed: 'automation',
@@ -987,3 +982,37 @@ export const SHOPIFY_SETUP_PROVIDER = siteProvider({
   logoHash: '',
   maturity: 'stable',
 })
+
+// A Connection with no Provider limit set and none reported (ADR 0327): the fields a Connection
+// carries for it, spread into its payload.
+export function noProviderLimit(): Pick<
+  ConnectionResource,
+  'maxPerSecond' | 'maxPerDay' | 'providerLimit'
+> {
+  return {
+    maxPerSecond: null,
+    maxPerDay: null,
+    providerLimit: {
+      perSecond: { limit: null, source: null },
+      perDay: { limit: null, source: null },
+      sentLast24h: 0,
+      warnings: ['unlimited'],
+    },
+  }
+}
+
+// What the provider says of an account when it says nothing (ADR 0327).
+export function standing(extra: Partial<ConnectionStanding> = {}): ConnectionStanding {
+  return {
+    reportedMaxPerSecond: null,
+    reportedMaxPerDay: null,
+    enforcement: null,
+    sandbox: false,
+    quotaCheckedAt: null,
+    quotaUnavailableSince: null,
+    refusedAt: null,
+    hold: null,
+    warnings: [],
+    ...extra,
+  }
+}

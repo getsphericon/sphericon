@@ -19,9 +19,11 @@ const (
 	Invalid State = "invalid"
 	// Failed is an event whose processing failed.
 	Failed State = "failed"
+	// Discarded is a failed event a Member dropped without applying it.
+	Discarded State = "discarded"
 )
 
-var order = closedset.Order[State]{Pending: 0, Applied: 1, Conflict: 2, Invalid: 3, Failed: 4}
+var order = closedset.Order[State]{Pending: 0, Applied: 1, Conflict: 2, Invalid: 3, Failed: 4, Discarded: 5}
 
 // Values is every State as a string, for the ent enum column typed with it.
 func (State) Values() []string { return order.Values() }

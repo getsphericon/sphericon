@@ -37,7 +37,7 @@ func getIntegration(t *testing.T, c *siteapi.Client, workspace, id siteapi.Entit
 	return row
 }
 
-// The console's Provider limit and inbound forms send the Integration as read with their
+// The console's inbound form sends the Integration as read with their
 // changes: the update takes it, leaves the credentials and every secret as stored, and applies
 // the rest.
 func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
@@ -48,13 +48,11 @@ func TestSiteIntegrationsUpdateTakesTheIntegrationAsRead(t *testing.T) {
 	var in siteapi.SiteUpdateIntegrationInput
 	readInto(t, read, &in)
 	in.Name = siteapi.NewOptName("Renamed relay")
-	in.MaxPerSecond = siteapi.NewOptNilMaxPerSecond(5)
 	updated, err := c.SiteIntegrationsUpdate(t.Context(), &in,
 		siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: read.ID})
 	require.NoError(t, err)
 
 	assert.Equal(t, "Renamed relay", updated.Name)
-	assert.Equal(t, int32(5), updated.MaxPerSecond.Or(0))
 	assert.Equal(t, read.Config, updated.Config, "the credentials stay as stored")
 }
 

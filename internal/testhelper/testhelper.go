@@ -92,7 +92,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 
 	// The pgx driver behind database/sql.
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -874,7 +873,8 @@ type inboxResolver struct {
 }
 
 func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
-	if integ != nil && providers.BuiltIn(integ.ConnectionID) {
+	if integ != nil && integ.ConnectionID == nil {
+		// No Connection: the real Resolver knows from the manifest whether it is a Built-in provider's.
 		return r.real.EmailSender(ctx, s, integ)
 	}
 	if integ != nil && integ.InboundAdapter != nil {
@@ -1044,7 +1044,7 @@ func workerConfig(injector do.Injector) *river.Config {
 func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client, injector do.Injector) {
 	tb.Helper()
 	cfg := workerConfig(injector)
-	add(tb, p, sqlDB, cfg, jobs.NewRefreshIntegrationQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewRefreshConnectionQuotaWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewReleaseWebhookWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*integrations.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewVerifySendingDomainWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*sendingdomains.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewRunSegmentErasureWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*contacterasure.UseCase](injector)))
@@ -1053,6 +1053,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[*ent.Unscoped](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewAttentionTickWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*webhookendpoints.Module](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
+	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneStoreOrderEventsArgs](jobs.Deps{Callbacks: do.MustInvoke[*callbackinterpretation.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneEventSourceIdentifiesArgs](jobs.Deps{EventSources: do.MustInvoke[*eventsources.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPruneWorker[jobs.PruneReceiptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))

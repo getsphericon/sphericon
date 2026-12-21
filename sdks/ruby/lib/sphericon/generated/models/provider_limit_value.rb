@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # One effective ceiling: the lowest of the manual and provider values, manual on a tie
+      # One effective ceiling: the lowest of the set and the reported value, the set one on a tie
       class ProviderLimitValue
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel

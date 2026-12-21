@@ -15,7 +15,7 @@ func (m *Module) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (
 	if row.ConnectionID == nil {
 		return nil, fmt.Errorf("%w: integration %d has no account", messaging.ErrUnusableConfig, row.ID)
 	}
-	account, err := m.accounts.Authorize(ctx, s, *row.ConnectionID, false)
+	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
 	if err != nil {
 		return nil, err
 	}

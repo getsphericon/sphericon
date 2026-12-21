@@ -272,7 +272,7 @@ test('changes a sender in its modal at its own address, with its status, default
     )
 })
 
-test('a sender row of the table opens its modal, and its menu sets the default and the limit', async () => {
+test('a sender row of the table opens its modal, and its menu sets the default', async () => {
   const second = { ...news, id: testId(2), name: 'Second', isDefault: false }
   const defaults: unknown[] = []
   serve([news, second], { body: available })
@@ -285,7 +285,6 @@ test('a sender row of the table opens its modal, and its menu sets the default a
   const senders = screen.getByRole('region', { name: 'Senders' })
   const row = senders.getByRole('row', { name: /Second/ })
   await row.getByRole('button', { name: 'More actions' }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Provider limit' })).toBeVisible()
   await expect.element(screen.getByRole('menuitem', { name: 'Disable sender' })).toBeVisible()
   await screen.getByRole('menuitem', { name: 'Set as default' }).click()
   await expect.poll(() => defaults).toEqual([{ isDefault: true }])

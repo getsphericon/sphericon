@@ -44,7 +44,8 @@ func (in Observation) actionAndFigures() (string, Figures, error) {
 	}
 }
 
-// Observe records the Tracker's interaction and its report increment in the same transaction.
+// Observe records the Tracker's interaction and its report increment in the same transaction, without
+// the Workspace lock.
 func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation) error {
 	action, figures, err := in.actionAndFigures()
 	if err != nil {
@@ -54,10 +55,14 @@ func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+	// An observation takes no Workspace lock (ADR 0326): it reads the published version and the archive
+	// state in its own transaction and adds to the day's figures with the atomic upsert, so a busy site
+	// neither waits on a Publish, a Segment save or an order intake nor makes them wait. A Publish that
+	// lands between the read and the commit leaves the observation in the version the visitor saw.
+	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
 		now := m.now()
 		// Observations describe the content already on screen. Only submission has a completion deadline.
-		form, version, err := publishedVersion(ctx, l.Scope(), in.ID, in.Version)
+		form, version, err := publishedVersion(ctx, ts, in.ID, in.Version)
 		if err != nil {
 			return err
 		}
@@ -79,16 +84,16 @@ func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation
 		if err := in.Context.addTo(ev.Properties); err != nil {
 			return err
 		}
-		return m.bus.ReserveAndPublishIn(ctx, l.Scope(), ev, func(ctx context.Context, available bool) (bool, error) {
+		return m.bus.ReserveAndPublishIn(ctx, ts, ev, func(ctx context.Context, available bool) (bool, error) {
 			if !available {
 				return false, nil
 			}
-			who, err := m.visitors.SeeIn(ctx, l.Scope(), visitors.Ref{VisitorID: visitorID})
+			who, err := m.visitors.SeeIn(ctx, ts, visitors.Ref{VisitorID: visitorID})
 			if err != nil {
 				return false, err
 			}
 			ev.ContactID = who.ContactID
-			err = recordFiguresIn(ctx, l.Scope(), form.ID, version.ID, in.Device, now, figures)
+			err = recordFiguresIn(ctx, ts, form.ID, version.ID, in.Device, now, figures)
 			return err == nil, err
 		})
 	})

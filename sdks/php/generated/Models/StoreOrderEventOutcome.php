@@ -10,4 +10,5 @@ class StoreOrderEventOutcome extends Enum {
     public const CONFLICT = "conflict";
     public const INVALID = "invalid";
     public const FAILED = "failed";
+    public const DISCARDED = "discarded";
 }

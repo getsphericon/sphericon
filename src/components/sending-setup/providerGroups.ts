@@ -25,6 +25,12 @@ export function senderAddress({ config, provider }: SiteIntegrationResource) {
   return config.address || provider
 }
 
+// Whether a Connection needs a Member's attention: its provider refused its credentials or says
+// something about the account (ADR 0327).
+function connectionNeedsAttention({ standing }: ConnectionResource) {
+  return standing.hold !== null || standing.warnings.length > 0
+}
+
 export interface ProviderAccount {
   connection: ConnectionResource
   senders: SiteIntegrationResource[]
@@ -83,7 +89,8 @@ export function providerGroups(
       continue
     }
     const group = groupOf(connection.providerId)
-    const attention = own.some((sender) => sender.needsAttention)
+    const attention =
+      connectionNeedsAttention(connection) || own.some((sender) => sender.needsAttention)
     group.accounts.push({ connection, senders: own, attention })
     group.paused += connection.paused ? 1 : 0
     group.attention += attention ? 1 : 0

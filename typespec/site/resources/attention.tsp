@@ -21,7 +21,7 @@ model SiteAttentionBroadcastSubject {
 model SiteAttentionObjectSubjectOf<Type extends string> {
   type: Type;
 
-  /** Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type` */
+  /** Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type` */
   id: EntityId;
 
   /** Its name: the domain, the label, the name, or the endpoint's URL */
@@ -39,6 +39,9 @@ model SiteAttentionIntegrationSubject {
   /** The Channel the Integration sends on */
   channel: IntegrationChannel;
 }
+/** A Connection a Needs attention item is about: the standing of its account (ADR 0327) */
+model SiteAttentionConnectionSubject
+  is SiteAttentionObjectSubjectOf<"connection">;
 model SiteAttentionAutomationSubject
   is SiteAttentionObjectSubjectOf<"automation">;
 model SiteAttentionWebhookEndpointSubject
@@ -68,6 +71,7 @@ union SiteAttentionSubject {
   sendingDomain: SiteAttentionSendingDomainSubject,
   sendingDomainEnvelope: SiteAttentionSendingDomainEnvelopeSubject,
   integration: SiteAttentionIntegrationSubject,
+  connection: SiteAttentionConnectionSubject,
   automation: SiteAttentionAutomationSubject,
   webhookEndpoint: SiteAttentionWebhookEndpointSubject,
   eventSource: SiteAttentionEventSourceSubject,

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -73,7 +74,7 @@ func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.M
 	mods := testhelper.Module[outboundmessages.Modules](env)
 	mods.Chats = bindings.NewChats(env.Bus, now)
 	mods.Limits = providerlimit.New(env.Unscoped, now)
-	mods.Standing = integrations.NewStanding(now)
+	mods.Standing = integrations.NewStanding(testhelper.Module[*connections.Module](env), now)
 	mods.Caps = frequencycap.New(env.Bus, now)
 	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},
 		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), mods, outboundmessages.Deps{}, outboundmessages.Config{}, now)

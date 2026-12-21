@@ -597,6 +597,12 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
 	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error)
+	// SiteConnectionsAcknowledgeStoreOrderEvent implements SiteConnections_acknowledgeStoreOrderEvent operation.
+	//
+	// Acknowledge a Conflict, keeping the fact already accepted.
+	//
+	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge
+	SiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Context, params SiteConnectionsAcknowledgeStoreOrderEventParams) error
 	// SiteConnectionsCatalog implements SiteConnections_catalog operation.
 	//
 	// Discover the effective Provider implementations on this Instance.
@@ -662,6 +668,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 	SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (*SiteConnectionDependencies, error)
+	// SiteConnectionsDiscardStoreOrderEvent implements SiteConnections_discardStoreOrderEvent operation.
+	//
+	// Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its
+	// own like a retry.
+	//
+	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/discard
+	SiteConnectionsDiscardStoreOrderEvent(ctx context.Context, params SiteConnectionsDiscardStoreOrderEventParams) error
 	// SiteConnectionsGet implements SiteConnections_get operation.
 	//
 	// Read a Connection's metadata.
@@ -762,7 +775,7 @@ type Handler interface {
 	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}
-	SiteConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)
+	SiteConnectionsUpdate(ctx context.Context, req *SiteUpdateConnectionInput, params SiteConnectionsUpdateParams) (*ConnectionResource, error)
 	// SiteConnectionsUpdateCustomerImport implements SiteConnections_updateCustomerImport operation.
 	//
 	// Save the import mode and the fields selected for manual import. The answer reads back what was

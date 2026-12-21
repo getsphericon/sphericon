@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -64,14 +65,15 @@ const (
 	ObjectSendingDomain         ObjectType = "sendingDomain"
 	ObjectSendingDomainEnvelope ObjectType = "sendingDomainEnvelope"
 	ObjectIntegration           ObjectType = "integration"
+	ObjectConnection            ObjectType = "connection"
 	ObjectBroadcast             ObjectType = "broadcast"
 	ObjectAutomation            ObjectType = "automation"
 	ObjectWebhookEndpoint       ObjectType = "webhookEndpoint"
 	ObjectEventSource           ObjectType = "eventSource"
 )
 
-// Subject is the object an item is about. Channel is a Broadcast's or an Integration's, whose
-// pages open it. An Event source subject identifies the source and the affected input.
+// Subject is the object an item is about: a Connection for the standing of its account (ADR 0327).
+// Channel is a Broadcast's or an Integration's, whose pages open it. An Event source subject identifies the source and the affected input.
 type Subject struct {
 	Type      ObjectType
 	ID        int64
@@ -141,11 +143,11 @@ func severitiesOf(kind Kind) []Severity {
 	switch kind {
 	case KindSendingDomainEnvelopeBroken:
 		return lo.Uniq(lo.Values(severityOnMXFailure))
-	case KindSendingDomainVerificationLost, KindIntegrationProviderStopped, KindIntegrationProviderRefused,
+	case KindSendingDomainVerificationLost, KindConnectionProviderStopped, KindConnectionProviderRefused,
 		KindBroadcastHeld, KindAutomationCannotSend, KindPostalAddressMissing, KindConsentStatementMissing:
 		return []Severity{SeverityBlocked}
 	case KindDeliverabilityWarning, KindSendCapSpent, KindNotifyCapReached, KindScheduledBroadcastOverSendCap, KindProviderLimitSpent,
-		KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
+		KindConnectionProviderProbation, KindConnectionProviderSandbox, KindSendingDomainNotBulkReady, KindIntegrationNoInboundAdapter,
 		KindMailboxProviderRejectsSendingDomain, KindEventSourceQuiet, KindAutomationTriggerQuiet, KindIntegrationSilentIngestHook:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled:
@@ -175,6 +177,7 @@ type UseCase struct {
 	automations  *automations.Module
 	domains      *sendingdomains.Module
 	integrations *integrations.Module
+	connections  *connections.Module
 	notifies     *notifies.Module
 	reputation   *reputation.Module
 	eventSources *eventsources.Module
@@ -186,8 +189,8 @@ type UseCase struct {
 // reads when the Workspace's Notify cap was reached; rates reads the Sender rejections of the Sending
 // domains by Mailbox provider; sources reads the Quiet Event sources; and now is the Instance clock. The observer reads Workspace standing from holds and records observations
 // with observation, while endpoints say who subscribes, in a transaction of the bus.
-func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, observation *attentionobservation.Module, bus *events.Bus, notifier *notifies.Module, sources *eventsources.Module, now func() time.Time) *UseCase {
-	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, observation: observation, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs, eventSources: sources}
+func New(rates *reputation.Module, out *outboundmessages.Module, catalogue *broadcasts.Module, senders *automations.Module, domains *sendingdomains.Module, integs *integrations.Module, accounts *connections.Module, standing *holds.Holds, endpoints *webhookendpoints.Module, observation *attentionobservation.Module, bus *events.Bus, notifier *notifies.Module, sources *eventsources.Module, now func() time.Time) *UseCase {
+	return &UseCase{reputation: rates, notifies: notifier, holds: standing, endpoints: endpoints, observation: observation, bus: bus, now: now, out: out, broadcasts: catalogue, automations: senders, domains: domains, integrations: integs, connections: accounts, eventSources: sources}
 }
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a
@@ -225,8 +228,9 @@ func (m *UseCase) readers() []reader {
 	return []reader{
 		{m.domainsLost, []Kind{KindSendingDomainVerificationLost}},
 		{m.brokenEnvelopes, []Kind{KindSendingDomainEnvelopeBroken}},
-		{m.integrationStandings, []Kind{KindIntegrationProviderRefused, KindIntegrationProviderStopped,
-			KindIntegrationProviderProbation, KindIntegrationProviderSandbox, KindProviderLimitSpent}},
+		{m.connectionStandings, []Kind{KindConnectionProviderRefused, KindConnectionProviderStopped,
+			KindConnectionProviderProbation, KindConnectionProviderSandbox}},
+		{m.providerLimitSpent, []Kind{KindProviderLimitSpent}},
 		{m.integrationsWithoutInboundAdapter, []Kind{KindIntegrationNoInboundAdapter}},
 		{m.integrationsWithSilentIngestHooks, []Kind{KindIntegrationSilentIngestHook}},
 		{m.heldBroadcasts, []Kind{KindBroadcastHeld}},
@@ -335,34 +339,44 @@ func (m *UseCase) brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ at) ([]I
 	}), nil
 }
 
-// integrationStandings reads the standing of every enabled Integration as the provider last
-// reported it, and whether it sent its Provider limit over the last 24 hours.
-func (m *UseCase) integrationStandings(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
-	standings, err := m.integrations.ProviderStandings(ctx, s)
+// connectionStandings reads the standing of every Connection a live Integration sends through, as
+// the provider last reported it: one item per Connection however many Integrations go through it,
+// none per Integration (ADR 0327).
+func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	standings, err := m.connections.Standings(ctx, s)
 	if err != nil {
 		return nil, err
 	}
 	var items []Item
 	for _, st := range standings {
-		subject := &Subject{Type: ObjectIntegration, ID: st.Integration.ID, Name: st.Integration.Name, Channel: st.Integration.Channel}
-		if st.RefusedAt != nil {
-			items = append(items, Item{Kind: KindIntegrationProviderRefused, Count: 1, Subject: subject, Since: st.RefusedAt})
+		subject := &Subject{Type: ObjectConnection, ID: st.Connection.ID, Name: st.Connection.Name}
+		if st.Standing.RefusedAt != nil {
+			items = append(items, Item{Kind: KindConnectionProviderRefused, Count: 1, Subject: subject, Since: st.Standing.RefusedAt})
 		}
-		switch st.Effective.Enforcement {
+		switch st.Standing.Enforcement {
 		case providers.EnforcementShutdown:
-			items = append(items, Item{Kind: KindIntegrationProviderStopped, Count: 1, Subject: subject})
+			items = append(items, Item{Kind: KindConnectionProviderStopped, Count: 1, Subject: subject})
 		case providers.EnforcementProbation:
-			items = append(items, Item{Kind: KindIntegrationProviderProbation, Count: 1, Subject: subject})
+			items = append(items, Item{Kind: KindConnectionProviderProbation, Count: 1, Subject: subject})
 		case providers.EnforcementNone:
 		}
-		if st.Effective.Sandbox {
-			items = append(items, Item{Kind: KindIntegrationProviderSandbox, Count: 1, Subject: subject})
-		}
-		if st.LimitSpent {
-			items = append(items, Item{Kind: KindProviderLimitSpent, Count: 1, Subject: subject})
+		if st.Standing.Sandbox {
+			items = append(items, Item{Kind: KindConnectionProviderSandbox, Count: 1, Subject: subject})
 		}
 	}
 	return items, nil
+}
+
+// providerLimitSpent reads the Connections that sent their Provider limit over the last 24 hours: one
+// item per Connection however many Integrations go through it (ADR 0327).
+func (m *UseCase) providerLimitSpent(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	spent, err := m.integrations.OverProviderLimit(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(spent, func(c *ent.Connection, _ int) Item {
+		return Item{Kind: KindProviderLimitSpent, Count: 1, Subject: &Subject{Type: ObjectConnection, ID: c.ID, Name: c.Name}}
+	}), nil
 }
 
 // integrationsWithoutInboundAdapter reads the enabled email Integrations with no Inbound adapter: their mail goes

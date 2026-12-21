@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
+ * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).
 */
 class SegmentTriggerInput implements BackedModel, Parsable 
 {

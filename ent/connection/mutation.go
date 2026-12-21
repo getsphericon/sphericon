@@ -31,12 +31,15 @@ type Mutation struct {
 	can_change_authorization     *bool
 	can_set_pause                *bool
 	can_delete                   *bool
+	max_per_second               *int
+	addmax_per_second            *int
+	max_per_day                  *int
+	addmax_per_day               *int
 	external_account             *string
 	order_subscription_url       *string
 	order_subscription_state     *ordersubscription.State
 	order_subscription_since     *time.Time
 	last_store_sync_at           *time.Time
-	last_order_conflict_at       *time.Time
 	authorization_encrypted      *string
 	customer_import_mode         *customerimportmode.Mode
 	customer_import_fields       *[]string
@@ -59,6 +62,8 @@ type Mutation struct {
 	clearedintegrations          bool
 	limiter                      *int64
 	clearedlimiter               bool
+	provider_state               *int64
+	clearedprovider_state        bool
 	predicates                   []predicate.Connection
 }
 
@@ -337,6 +342,112 @@ func (m *Mutation) ResetCanDelete() {
 	m.can_delete = nil
 }
 
+// SetMaxPerSecond sets the "max_per_second" field.
+func (m *Mutation) SetMaxPerSecond(i int) {
+	m.max_per_second = &i
+	m.addmax_per_second = nil
+}
+
+// MaxPerSecond returns the value of the "max_per_second" field in the mutation.
+func (m *Mutation) MaxPerSecond() (r int, exists bool) {
+	v := m.max_per_second
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddMaxPerSecond adds i to the "max_per_second" field.
+func (m *Mutation) AddMaxPerSecond(i int) {
+	if m.addmax_per_second != nil {
+		*m.addmax_per_second += i
+	} else {
+		m.addmax_per_second = &i
+	}
+}
+
+// AddedMaxPerSecond returns the value that was added to the "max_per_second" field in this mutation.
+func (m *Mutation) AddedMaxPerSecond() (r int, exists bool) {
+	v := m.addmax_per_second
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMaxPerSecond clears the value of the "max_per_second" field.
+func (m *Mutation) ClearMaxPerSecond() {
+	m.max_per_second = nil
+	m.addmax_per_second = nil
+	m.clearedFields[FieldMaxPerSecond] = struct{}{}
+}
+
+// MaxPerSecondCleared returns if the "max_per_second" field was cleared in this mutation.
+func (m *Mutation) MaxPerSecondCleared() bool {
+	_, ok := m.clearedFields[FieldMaxPerSecond]
+	return ok
+}
+
+// ResetMaxPerSecond resets all changes to the "max_per_second" field.
+func (m *Mutation) ResetMaxPerSecond() {
+	m.max_per_second = nil
+	m.addmax_per_second = nil
+	delete(m.clearedFields, FieldMaxPerSecond)
+}
+
+// SetMaxPerDay sets the "max_per_day" field.
+func (m *Mutation) SetMaxPerDay(i int) {
+	m.max_per_day = &i
+	m.addmax_per_day = nil
+}
+
+// MaxPerDay returns the value of the "max_per_day" field in the mutation.
+func (m *Mutation) MaxPerDay() (r int, exists bool) {
+	v := m.max_per_day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddMaxPerDay adds i to the "max_per_day" field.
+func (m *Mutation) AddMaxPerDay(i int) {
+	if m.addmax_per_day != nil {
+		*m.addmax_per_day += i
+	} else {
+		m.addmax_per_day = &i
+	}
+}
+
+// AddedMaxPerDay returns the value that was added to the "max_per_day" field in this mutation.
+func (m *Mutation) AddedMaxPerDay() (r int, exists bool) {
+	v := m.addmax_per_day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMaxPerDay clears the value of the "max_per_day" field.
+func (m *Mutation) ClearMaxPerDay() {
+	m.max_per_day = nil
+	m.addmax_per_day = nil
+	m.clearedFields[FieldMaxPerDay] = struct{}{}
+}
+
+// MaxPerDayCleared returns if the "max_per_day" field was cleared in this mutation.
+func (m *Mutation) MaxPerDayCleared() bool {
+	_, ok := m.clearedFields[FieldMaxPerDay]
+	return ok
+}
+
+// ResetMaxPerDay resets all changes to the "max_per_day" field.
+func (m *Mutation) ResetMaxPerDay() {
+	m.max_per_day = nil
+	m.addmax_per_day = nil
+	delete(m.clearedFields, FieldMaxPerDay)
+}
+
 // SetExternalAccount sets the "external_account" field.
 func (m *Mutation) SetExternalAccount(s string) {
 	m.external_account = &s
@@ -482,38 +593,6 @@ func (m *Mutation) LastStoreSyncAtCleared() bool {
 func (m *Mutation) ResetLastStoreSyncAt() {
 	m.last_store_sync_at = nil
 	delete(m.clearedFields, FieldLastStoreSyncAt)
-}
-
-// SetLastOrderConflictAt sets the "last_order_conflict_at" field.
-func (m *Mutation) SetLastOrderConflictAt(t time.Time) {
-	m.last_order_conflict_at = &t
-}
-
-// LastOrderConflictAt returns the value of the "last_order_conflict_at" field in the mutation.
-func (m *Mutation) LastOrderConflictAt() (r time.Time, exists bool) {
-	v := m.last_order_conflict_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearLastOrderConflictAt clears the value of the "last_order_conflict_at" field.
-func (m *Mutation) ClearLastOrderConflictAt() {
-	m.last_order_conflict_at = nil
-	m.clearedFields[FieldLastOrderConflictAt] = struct{}{}
-}
-
-// LastOrderConflictAtCleared returns if the "last_order_conflict_at" field was cleared in this mutation.
-func (m *Mutation) LastOrderConflictAtCleared() bool {
-	_, ok := m.clearedFields[FieldLastOrderConflictAt]
-	return ok
-}
-
-// ResetLastOrderConflictAt resets all changes to the "last_order_conflict_at" field.
-func (m *Mutation) ResetLastOrderConflictAt() {
-	m.last_order_conflict_at = nil
-	delete(m.clearedFields, FieldLastOrderConflictAt)
 }
 
 // SetAuthorizationEncrypted sets the "authorization_encrypted" field.
@@ -975,6 +1054,45 @@ func (m *Mutation) ResetLimiter() {
 	m.clearedlimiter = false
 }
 
+// SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by id.
+func (m *Mutation) SetProviderStateID(id int64) {
+	m.provider_state = &id
+}
+
+// ClearProviderState clears the "provider_state" edge to the ConnectionProviderState entity.
+func (m *Mutation) ClearProviderState() {
+	m.clearedprovider_state = true
+}
+
+// ProviderStateCleared reports if the "provider_state" edge to the ConnectionProviderState entity was cleared.
+func (m *Mutation) ProviderStateCleared() bool {
+	return m.clearedprovider_state
+}
+
+// ProviderStateID returns the "provider_state" edge ID in the mutation.
+func (m *Mutation) ProviderStateID() (id int64, exists bool) {
+	if m.provider_state != nil {
+		return *m.provider_state, true
+	}
+	return
+}
+
+// ProviderStateIDs returns the "provider_state" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ProviderStateID instead. It exists only for internal usage by the builders.
+func (m *Mutation) ProviderStateIDs() (ids []int64) {
+	if id := m.provider_state; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetProviderState resets all changes to the "provider_state" edge.
+func (m *Mutation) ResetProviderState() {
+	m.provider_state = nil
+	m.clearedprovider_state = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.Connection) {
 	m.predicates = append(m.predicates, ps...)
@@ -1009,7 +1127,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 27)
+	fields := make([]string, 0, 28)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1046,6 +1164,12 @@ func (m *Mutation) Fields() []string {
 	if m.can_delete != nil {
 		fields = append(fields, FieldCanDelete)
 	}
+	if m.max_per_second != nil {
+		fields = append(fields, FieldMaxPerSecond)
+	}
+	if m.max_per_day != nil {
+		fields = append(fields, FieldMaxPerDay)
+	}
 	if m.external_account != nil {
 		fields = append(fields, FieldExternalAccount)
 	}
@@ -1060,9 +1184,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.last_store_sync_at != nil {
 		fields = append(fields, FieldLastStoreSyncAt)
-	}
-	if m.last_order_conflict_at != nil {
-		fields = append(fields, FieldLastOrderConflictAt)
 	}
 	if m.authorization_encrypted != nil {
 		fields = append(fields, FieldAuthorizationEncrypted)
@@ -1123,6 +1244,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.CanSetPause()
 	case FieldCanDelete:
 		return m.CanDelete()
+	case FieldMaxPerSecond:
+		return m.MaxPerSecond()
+	case FieldMaxPerDay:
+		return m.MaxPerDay()
 	case FieldExternalAccount:
 		return m.ExternalAccount()
 	case FieldOrderSubscriptionURL:
@@ -1133,8 +1258,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.OrderSubscriptionSince()
 	case FieldLastStoreSyncAt:
 		return m.LastStoreSyncAt()
-	case FieldLastOrderConflictAt:
-		return m.LastOrderConflictAt()
 	case FieldAuthorizationEncrypted:
 		return m.AuthorizationEncrypted()
 	case FieldCustomerImportMode:
@@ -1253,6 +1376,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCanDelete(v)
 		return nil
+	case FieldMaxPerSecond:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxPerSecond(v)
+		return nil
+	case FieldMaxPerDay:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxPerDay(v)
+		return nil
 	case FieldExternalAccount:
 		v, ok := value.(string)
 		if !ok {
@@ -1287,13 +1424,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLastStoreSyncAt(v)
-		return nil
-	case FieldLastOrderConflictAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastOrderConflictAt(v)
 		return nil
 	case FieldAuthorizationEncrypted:
 		v, ok := value.(string)
@@ -1369,6 +1499,12 @@ func (m *Mutation) AddedFields() []string {
 	if m.addsettings_version != nil {
 		fields = append(fields, FieldSettingsVersion)
 	}
+	if m.addmax_per_second != nil {
+		fields = append(fields, FieldMaxPerSecond)
+	}
+	if m.addmax_per_day != nil {
+		fields = append(fields, FieldMaxPerDay)
+	}
 	if m.addorder_import_processed != nil {
 		fields = append(fields, FieldOrderImportProcessed)
 	}
@@ -1382,6 +1518,10 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case FieldSettingsVersion:
 		return m.AddedSettingsVersion()
+	case FieldMaxPerSecond:
+		return m.AddedMaxPerSecond()
+	case FieldMaxPerDay:
+		return m.AddedMaxPerDay()
 	case FieldOrderImportProcessed:
 		return m.AddedOrderImportProcessed()
 	}
@@ -1399,6 +1539,20 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddSettingsVersion(v)
+		return nil
+	case FieldMaxPerSecond:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxPerSecond(v)
+		return nil
+	case FieldMaxPerDay:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxPerDay(v)
 		return nil
 	case FieldOrderImportProcessed:
 		v, ok := value.(int64)
@@ -1418,6 +1572,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDiscardedAt) {
 		fields = append(fields, FieldDiscardedAt)
 	}
+	if m.FieldCleared(FieldMaxPerSecond) {
+		fields = append(fields, FieldMaxPerSecond)
+	}
+	if m.FieldCleared(FieldMaxPerDay) {
+		fields = append(fields, FieldMaxPerDay)
+	}
 	if m.FieldCleared(FieldExternalAccount) {
 		fields = append(fields, FieldExternalAccount)
 	}
@@ -1429,9 +1589,6 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldLastStoreSyncAt) {
 		fields = append(fields, FieldLastStoreSyncAt)
-	}
-	if m.FieldCleared(FieldLastOrderConflictAt) {
-		fields = append(fields, FieldLastOrderConflictAt)
 	}
 	if m.FieldCleared(FieldCustomerImportFields) {
 		fields = append(fields, FieldCustomerImportFields)
@@ -1468,6 +1625,12 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldDiscardedAt:
 		m.ClearDiscardedAt()
 		return nil
+	case FieldMaxPerSecond:
+		m.ClearMaxPerSecond()
+		return nil
+	case FieldMaxPerDay:
+		m.ClearMaxPerDay()
+		return nil
 	case FieldExternalAccount:
 		m.ClearExternalAccount()
 		return nil
@@ -1479,9 +1642,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldLastStoreSyncAt:
 		m.ClearLastStoreSyncAt()
-		return nil
-	case FieldLastOrderConflictAt:
-		m.ClearLastOrderConflictAt()
 		return nil
 	case FieldCustomerImportFields:
 		m.ClearCustomerImportFields()
@@ -1545,6 +1705,12 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldCanDelete:
 		m.ResetCanDelete()
 		return nil
+	case FieldMaxPerSecond:
+		m.ResetMaxPerSecond()
+		return nil
+	case FieldMaxPerDay:
+		m.ResetMaxPerDay()
+		return nil
 	case FieldExternalAccount:
 		m.ResetExternalAccount()
 		return nil
@@ -1559,9 +1725,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLastStoreSyncAt:
 		m.ResetLastStoreSyncAt()
-		return nil
-	case FieldLastOrderConflictAt:
-		m.ResetLastOrderConflictAt()
 		return nil
 	case FieldAuthorizationEncrypted:
 		m.ResetAuthorizationEncrypted()
@@ -1596,7 +1759,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1608,6 +1771,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.limiter != nil {
 		edges = append(edges, EdgeLimiter)
+	}
+	if m.provider_state != nil {
+		edges = append(edges, EdgeProviderState)
 	}
 	return edges
 }
@@ -1636,13 +1802,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.limiter; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeProviderState:
+		if id := m.provider_state; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.removedstore_order_events != nil {
 		edges = append(edges, EdgeStoreOrderEvents)
 	}
@@ -1674,7 +1844,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1686,6 +1856,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedlimiter {
 		edges = append(edges, EdgeLimiter)
+	}
+	if m.clearedprovider_state {
+		edges = append(edges, EdgeProviderState)
 	}
 	return edges
 }
@@ -1702,6 +1875,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedintegrations
 	case EdgeLimiter:
 		return m.clearedlimiter
+	case EdgeProviderState:
+		return m.clearedprovider_state
 	}
 	return false
 }
@@ -1715,6 +1890,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeLimiter:
 		m.ClearLimiter()
+		return nil
+	case EdgeProviderState:
+		m.ClearProviderState()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection unique edge %s", name)
@@ -1735,6 +1913,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeLimiter:
 		m.ResetLimiter()
+		return nil
+	case EdgeProviderState:
+		m.ResetProviderState()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection edge %s", name)

@@ -36,14 +36,8 @@ model IntegrationResource {
   /** Whether this is the default provider for its channel */
   isDefault: boolean;
 
-  /** Provider limit set on the Integration: most messages per second; null means none */
-  maxPerSecond: int32 | null;
-
-  /** Provider limit set on the Integration: most messages per rolling 24 hours; null means none */
-  maxPerDay: int32 | null;
-
-  /** The Provider limit as enforced and 24-hour usage */
-  providerLimit: ProviderLimitStatus;
+  /** Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. */
+  connectionHold: HoldReason | null;
 
   /** Provider config (secrets redacted) */
   config: IntegrationConfig;
@@ -124,14 +118,7 @@ const integrationExample: IntegrationResource = #{
   provider: "generic",
   enabled: true,
   isDefault: true,
-  maxPerSecond: 10,
-  maxPerDay: null,
-  providerLimit: #{
-    perSecond: #{ limit: 10, source: ProviderLimitSource.manual },
-    perDay: #{ limit: null, source: null },
-    sentLast24h: 320,
-    warnings: #[],
-  },
+  connectionHold: null,
   config: #{
     kind: "generic",
     providerId: "example-mail",

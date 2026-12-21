@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -15,24 +16,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// ProviderStanding is an enabled Integration as its provider last reported on it, and whether it
-// sent its Provider limit: what of it Needs attention (ADR 0102).
-type ProviderStanding struct {
-	Integration *ent.Integration
-	// Effective is the ceilings it is held to, with the enforcement and the sandbox its provider
-	// last reported.
-	Effective providerlimit.Effective
-	// RefusedAt is when a send found the provider refusing its credentials, nil while none has.
-	RefusedAt *time.Time
-	// LimitSpent is whether it sent its Provider limit per day over the last 24 hours.
-	LimitSpent bool
-}
-
-// ProviderStandings reads the standing of every enabled Integration of the Workspace, as its
-// provider last reported it, and whether it sent its Provider limit over the last 24 hours at the
-// Provider limit's clock.
-func (m *Module) ProviderStandings(ctx context.Context, s *ent.Scoped) ([]ProviderStanding, error) {
-	integs, err := s.Integration().Query().Where(Live()).WithProviderState().All(ctx)
+// OverProviderLimit reads the Connections of the Workspace that a live Integration sends through and
+// that sent their Provider limit per day over the last 24 hours at the Provider limit's clock (ADR
+// 0327): one entry per Connection however many Integrations go through it.
+func (m *Module) OverProviderLimit(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, error) {
+	rows, err := s.Connection().Query().
+		Where(entconnection.Paused(false), entconnection.DiscardedAtIsNil(), entconnection.HasIntegrationsWith(Live())).
+		Order(ent.Asc(entconnection.FieldID)).
+		WithProviderState().
+		All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -40,16 +32,10 @@ func (m *Module) ProviderStandings(ctx context.Context, s *ent.Scoped) ([]Provid
 	if err != nil {
 		return nil, err
 	}
-	standings := make([]ProviderStanding, 0, len(integs))
-	for _, integ := range integs {
-		eff := providerlimit.EffectiveOf(integ)
-		limit := eff.PerDay.Limit
-		standings = append(standings, ProviderStanding{
-			Integration: integ, Effective: eff, RefusedAt: providerlimit.Refused(integ),
-			LimitSpent: limit != nil && usage[integ.ID] >= *limit,
-		})
-	}
-	return standings, nil
+	return lo.Filter(rows, func(row *ent.Connection, _ int) bool {
+		limit := providerlimit.EffectiveOfConnection(row).PerDay.Limit
+		return limit != nil && usage[row.ID] >= *limit
+	}), nil
 }
 
 // WithoutInboundAdapter reads the enabled email Integrations of the Workspace that name no Inbound

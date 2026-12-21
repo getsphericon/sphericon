@@ -14,6 +14,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -23,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -34,8 +34,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/integrationbounds"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -81,16 +79,16 @@ var constraints = db.Declare(
 
 var errUnknownProvider = errors.New("unsupported provider")
 
-// RefreshQuotaArgs is the job that reads one Integration's provider send quota (ADR 0023); the
-// job runner works it (internal/jobs).
+// RefreshQuotaArgs is the job that reads one Connection's provider send quota and standing (ADR
+// 0023, ADR 0327); the job runner works it (internal/jobs).
 type RefreshQuotaArgs struct {
 	jobkind.Workspace
 
-	IntegrationID int64 `json:"integration_id"`
+	ConnectionID int64 `json:"connection_id"`
 }
 
 // Kind is the job's kind in the queue.
-func (RefreshQuotaArgs) Kind() string { return "integration_quota_refresh" }
+func (RefreshQuotaArgs) Kind() string { return "connection_quota_refresh" }
 
 // ReleaseWebhookArgs is the job that lets the Provider of a deleted Integration go of its hook URL
 // (ReleaseWebhook), queued in the deletion's transaction (ADR 0145) so that it runs iff
@@ -110,7 +108,7 @@ type Module struct {
 	cipher          *secrets.Cipher
 	catalog         *messaging.Catalog
 	providerCatalog *providercatalog.Module
-	accounts        *connections.Module
+	connections     *connections.Module
 	// hooks registers and releases a sender's hook URL at its Provider (ConfigureHook).
 	hooks providerexec.HookConfigurer
 	// handler passes a callback to its adapter's VerifyCallback (ADR 0254, ADR 0319).
@@ -126,10 +124,10 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, providerCatalog *providercatalog.Module, hooks providerexec.HookConfigurer) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, connections *connections.Module, now func() time.Time, providerCatalog *providercatalog.Module, hooks providerexec.HookConfigurer) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, handler: inboundHandler, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, accounts: accounts, now: now, providerCatalog: providerCatalog, hooks: hooks,
+		limits: limits, chats: chats, connections: connections, now: now, providerCatalog: providerCatalog, hooks: hooks,
 	}
 }
 
@@ -162,33 +160,28 @@ type ConfigInput struct {
 }
 
 // CreateInput is a new Integration. A blank Name names it after where it sends from (defaultName).
-// Enabled defaults to true when nil; a nil Provider limit is no limit. The first Integration of a
+// Enabled defaults to true when nil. The first Integration of a
 // Channel is its default whatever IsDefault says, but a sender of a Built-in provider.
 type CreateInput struct {
-	Name         string
-	Enabled      *bool
-	IsDefault    bool
-	MaxPerSecond *int
-	MaxPerDay    *int
-	Config       ConfigInput
+	Name      string
+	Enabled   *bool
+	IsDefault bool
+	Config    ConfigInput
 	// Inbound is the Inbound adapter to read callbacks with, and its settings (ADR 0254); the zero
 	// value names none.
 	Inbound inbound.Input
 }
 
-// UpdateInput is a patch of an Integration: a field that keeps leaves the stored value. A Provider
-// limit clears to no limit. An absent Config leaves the stored one as it is. Name, Enabled, IsDefault
+// UpdateInput is a patch of an Integration: a field that keeps leaves the stored value. An absent Config leaves the stored one as it is. Name, Enabled, IsDefault
 // and Config cannot be cleared.
 type UpdateInput struct {
 	// Revision is the Integration's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
-	Revision     *int64
-	Name         patch.Field[string]
-	Enabled      patch.Field[bool]
-	IsDefault    patch.Field[bool]
-	MaxPerSecond patch.Field[int]
-	MaxPerDay    patch.Field[int]
-	Config       patch.Field[ConfigInput]
+	Revision  *int64
+	Name      patch.Field[string]
+	Enabled   patch.Field[bool]
+	IsDefault patch.Field[bool]
+	Config    patch.Field[ConfigInput]
 	// Inbound sets the Inbound adapter and its settings in full, or clears it; RetireSecrets drops
 	// the retiring value of every rotating secret (see sealInbound).
 	Inbound       patch.Field[inbound.Input]
@@ -208,9 +201,6 @@ func (m *Module) createOnAccount(ctx context.Context, s *ent.Scoped, in CreateIn
 }
 
 func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, account *connections.PreparedAccount) (View, error) {
-	if err := checkProviderLimit(in.MaxPerSecond, in.MaxPerDay); err != nil {
-		return View{}, err
-	}
 	channel, plaintext, err := m.encode(ctx, s, in.Config)
 	if err != nil {
 		return View{}, err
@@ -267,21 +257,22 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 			SetIngestKey(key).
 			SetNillableInboundAdapter(inb.adapter).
 			SetEnabled(enabled).
-			SetIsDefault(isDefault).
-			SetNillableMaxPerSecond(in.MaxPerSecond).
-			SetNillableMaxPerDay(in.MaxPerDay)
+			SetIsDefault(isDefault)
 		create.SetNillableConnectionID(senderConnection(&in.Config))
 		if inb.sealed != nil {
 			create.SetInboundSettingsEncrypted(*inb.sealed)
 		}
-		row, err = saveNewSender(ctx, ts, create, kind)
+		row, err = saveNewSender(ctx, ts, create)
 		if err != nil {
+			return err
+		}
+		if err := m.reportRate(ctx, ts, row.ConnectionID, kind.perSecond); err != nil {
 			return err
 		}
 		return m.discoverQuota(ctx, q, row)
 	}
 	err = m.writeSender(ctx, s, senderWrite{
-		input: &in, channel: channel, builtIn: in.Config.Generic.ConnectionID == nil && account == nil, account: account,
+		input: &in, channel: channel, builtIn: use.BuiltIn, account: account,
 	}, insert)
 	if err != nil {
 		if undo != nil {
@@ -310,7 +301,7 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 		// with promotions and deletions (ADR 0108).
 		return m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
 			if plan.account != nil {
-				account, err := m.accounts.InsertAccount(ctx, wl, plan.account)
+				account, err := m.connections.InsertAccount(ctx, wl, plan.account)
 				if err != nil {
 					return err
 				}
@@ -349,9 +340,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return View{}, err
 		}
 		name = &n
-	}
-	if err := checkProviderLimit(in.MaxPerSecond.Ptr(), in.MaxPerDay.Ptr()); err != nil {
-		return View{}, err
 	}
 	if err := kind.adapters.fitsWrite(in.Inbound); err != nil {
 		return View{}, err
@@ -397,20 +385,15 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if err != nil {
 			return err
 		}
-		var rate *int
 		if edit.connected {
-			rate = kind.perSecond
-		}
-		if err := renewState(ctx, wl.Scope(), updated, sealed != nil, rate); err != nil {
-			return err
-		}
-		if updated, err = withStateByID(ctx, wl.Scope(), row.ID); err != nil {
-			return err
+			if err := m.reportRate(ctx, wl.Scope(), updated.ConnectionID, kind.perSecond); err != nil {
+				return err
+			}
 		}
 		if sealed == nil {
 			return nil
 		}
-		// New credentials or endpoint: what the provider allows may have changed.
+		// A new endpoint: what the provider allows may have changed.
 		return m.discoverQuota(ctx, q, updated)
 	})
 	if err != nil {
@@ -467,42 +450,25 @@ func saveEdit(ctx context.Context, wl *ent.WorkspaceLocked, row *ent.Integration
 // withStateByID reads the Integration id of the scope, deleted or not, with its provider state (ADR
 // 0168).
 func withStateByID(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
-	return s.Integration().QueryWithDiscarded().Where(integration.ID(id)).WithProviderState().Only(ctx)
+	return s.Integration().QueryWithDiscarded().Where(integration.ID(id)).WithProviderState().
+		WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).Only(ctx)
 }
 
-// withState is the query of the scope's kept Integrations, each with its provider state (ADR 0168).
+// withState is the query of the scope's kept Integrations, each with its provider state (ADR 0168)
+// and the Connection it sends through with its own (ADR 0327).
 func withState(s *ent.Scoped) *ent.IntegrationQuery {
-	return s.Integration().Query().WithProviderState()
+	return s.Integration().Query().WithProviderState().WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() })
 }
 
-// renewState writes, on the transaction s of a save of saved, what the save changes of the
-// provider's word on it. New credentials (newCredentials) may name another account: the account's
-// standing read with the old ones goes until the read the save schedules, so a failed one holds
-// nothing, and the provider's refusal of the old ones is lifted. A provider just connected again
-// is held to its own rate (rate, nil when there is none to store).
-func renewState(ctx context.Context, s *ent.Scoped, saved *ent.Integration, newCredentials bool, rate *int) error {
-	if !newCredentials && rate == nil {
+// reportRate stores a Provider's own send rate on the Connection the sender sends through, as the
+// per-second side of what the provider reports (ADR 0023, ADR 0327): a provider just connected
+// again is held to its own rate. It stores nothing for a sender with no Connection or a provider
+// that names no rate this way.
+func (m *Module) reportRate(ctx context.Context, s *ent.Scoped, connectionID *int64, perSecond *int) error {
+	if connectionID == nil || perSecond == nil {
 		return nil
 	}
-	upd := stateOf(s, saved.ID)
-	if newCredentials {
-		upd.ClearProviderEnforcement().SetProviderSandbox(false)
-	}
-	if rate != nil {
-		upd.SetProviderMaxPerSecond(*rate)
-	}
-	if err := wroteState(upd.Save(ctx)); err != nil {
-		return err
-	}
-	if !newCredentials {
-		return nil
-	}
-	state, err := s.IntegrationProviderState().Query().Where(integrationproviderstate.IntegrationID(saved.ID)).Only(ctx)
-	if err != nil {
-		return err
-	}
-	saved.Edges.ProviderState = state
-	return renewCredentials(ctx, s, saved)
+	return m.connections.SetReportedRate(ctx, s, *connectionID, *perSecond)
 }
 
 // refuseDiscarded is ErrNotFound for a deleted Integration, which is discarded and kept (ADR 0049).
@@ -551,29 +517,7 @@ func applyEdit(upd *ent.IntegrationScopedUpdateOne, in UpdateInput, name, sealed
 			upd.SetInboundAdapter(*inb.adapter).SetInboundSettingsEncrypted(*inb.sealed)
 		}
 	}
-	in.MaxPerSecond.Apply(upd.SetMaxPerSecond, upd.ClearMaxPerSecond)
-	in.MaxPerDay.Apply(upd.SetMaxPerDay, upd.ClearMaxPerDay)
 	in.IsDefault.ApplySet(upd.SetIsDefault)
-}
-
-// limitLabels words the Provider limit fields for a person: a refusal of both names them so.
-var limitLabels = validation.Labels{
-	fieldname.MaxPerSecond: i18n.FieldsMaxPerSecond,
-	fieldname.MaxPerDay:    i18n.FieldsMaxPerDay,
-}
-
-// checkProviderLimit refuses a Provider limit outside the contract's bounds; nil leaves it unset.
-func checkProviderLimit(perSecond, perDay *int) error {
-	var refusals []error
-	if perSecond != nil {
-		refusals = append(refusals, validation.Range(fieldname.MaxPerSecond, *perSecond,
-			integrationbounds.MaxPerSecondMin, integrationbounds.MaxPerSecondMax))
-	}
-	if perDay != nil {
-		refusals = append(refusals, validation.Range(fieldname.MaxPerDay, *perDay,
-			workspacebounds.MaxPerDayMin, workspacebounds.MaxPerDayMax))
-	}
-	return limitLabels.Fields(refusals...)
 }
 
 // refuse is the refusal of the request field named field, worded by key with args.
@@ -581,14 +525,25 @@ func refuse(field string, key i18n.ID, args map[string]any) error {
 	return validation.RefuseField(field, "integrations: "+key.Key(), key).Args(args)
 }
 
-// discoverQuota queues a saved Integration's send quota lookup (ADR 0023) on q, the transaction of
-// the save, when its provider can report one (SES; the Test inbox its own ceiling), so the lookup
-// is queued iff the save commits. Providers without a quota are skipped.
+// discoverQuota queues the send quota lookup (ADR 0023) of the Connection a saved Integration sends
+// through on q, the transaction of the save, when its provider can report one (SES), so the lookup
+// is queued iff the save commits. Providers without a quota, and senders with no Connection, are
+// skipped.
 func (m *Module) discoverQuota(ctx context.Context, q events.Enqueuer, row *ent.Integration) error {
-	if !m.reportsQuota(ctx, row) {
+	if row.ConnectionID == nil || !m.reportsQuota(ctx, row) {
 		return nil
 	}
-	return q.Enqueue(ctx, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, IntegrationID: row.ID}, nil)
+	return q.Enqueue(ctx, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, ConnectionID: *row.ConnectionID}, nil)
+}
+
+// discoverAccountQuota is discoverQuota for a Connection whose credentials were just saved, which
+// has the readings of the old ones cleared (ADR 0327).
+func (m *Module) discoverAccountQuota(ctx context.Context, q events.Enqueuer, row *ent.Connection) error {
+	periodic, err := m.providerCatalog.PeriodicQuotaProviders(ctx)
+	if err != nil || !slices.Contains(periodic, row.ProviderID) {
+		return err
+	}
+	return q.Enqueue(ctx, RefreshQuotaArgs{WorkspaceID: row.WorkspaceID, ConnectionID: row.ID}, nil)
 }
 
 // reportsQuota reports whether the Integration's provider can say what it allows: whether its
@@ -698,7 +653,7 @@ func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hoo
 	if generic == nil || !generic.Channel.SetsUpSMSAccount() || c.connectionID == nil {
 		return c.plaintext, nil, nil
 	}
-	account, err := m.accounts.AuthorizeSMS(ctx, ts, *c.connectionID, false)
+	account, err := m.connections.AuthorizeSMS(ctx, ts, *c.connectionID, false)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -727,7 +682,7 @@ func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Int
 }
 
 func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, connectionID int64, edit *configEdit) error {
-	account, err := m.accounts.AuthorizeSMS(ctx, scope, connectionID, false)
+	account, err := m.connections.AuthorizeSMS(ctx, scope, connectionID, false)
 	if err != nil {
 		return err
 	}
@@ -749,7 +704,7 @@ func (m *Module) claimEditedSender(ctx context.Context, scope *ent.Scoped, row *
 	return nil
 }
 
-func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate, kind providerKind) (*ent.Integration, error) {
+func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate) (*ent.Integration, error) {
 	var row *ent.Integration
 	if err := constraints.Write(ctx, ts, func() (err error) {
 		row, err = create.Save(ctx)
@@ -757,10 +712,9 @@ func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationS
 	}); err != nil {
 		return nil, err
 	}
-	// What the provider says about it lives beside it (ADR 0168).
+	// The time of its last Delivery notice lives beside it (ADR 0168).
 	state, err := ts.IntegrationProviderState().Create().
 		SetIntegrationID(row.ID).
-		SetNillableProviderMaxPerSecond(kind.perSecond).
 		Save(ctx)
 	if err != nil {
 		return nil, err

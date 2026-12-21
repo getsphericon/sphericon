@@ -4,16 +4,17 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
 )
 
-const identifyRetention = 7 * 24 * time.Hour
+// identifyRetention is the window of every receipt (ADR 0326, ADR 0215), not the seven days of ADR 0295.
+const identifyRetention = events.ReceiptLifetime
 
 // Identified reports whether a successful Identify still protects its message ID. A fast check
 // before DNS can skip work on ordinary retries. ClaimIdentifyIn decides concurrent deliveries.

@@ -108,6 +108,8 @@ export const AuditAction = {
   CONNECTION_CONFIGURE: 'connection.configure',
   CONNECTION_SETUP_FAILED: 'connection.setup_failed',
   CONNECTION_ORDER_EVENT_RETRY: 'connection.order_event_retry',
+  CONNECTION_ORDER_EVENT_DISCARD: 'connection.order_event_discard',
+  CONNECTION_ORDER_EVENT_ACKNOWLEDGE: 'connection.order_event_acknowledge',
   CONNECTION_AUTHORIZATION_UPDATE: 'connection.authorization_update',
   MEMBERSHIP_UPDATE: 'membership.update',
   MEMBERSHIP_DEACTIVATE: 'membership.deactivate',

@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
@@ -79,7 +80,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/providerlimiter"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleauthor"
@@ -1486,21 +1486,6 @@ func (_u *WorkspaceUpdate) AddKnownHosts(v ...*KnownHost) *WorkspaceUpdate {
 	return _u.AddKnownHostIDs(ids...)
 }
 
-// AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by IDs.
-func (_u *WorkspaceUpdate) AddProviderLimiterIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.AddProviderLimiterIDs(ids...)
-	return _u
-}
-
-// AddProviderLimiters adds the "provider_limiters" edges to the ProviderLimiter entity.
-func (_u *WorkspaceUpdate) AddProviderLimiters(v ...*ProviderLimiter) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddProviderLimiterIDs(ids...)
-}
-
 // AddConnectionLimiterIDs adds the "connection_limiters" edge to the ConnectionLimiter entity by IDs.
 func (_u *WorkspaceUpdate) AddConnectionLimiterIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddConnectionLimiterIDs(ids...)
@@ -2324,6 +2309,21 @@ func (_u *WorkspaceUpdate) AddIntegrationProviderStates(v ...*IntegrationProvide
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationProviderStateIDs(ids...)
+}
+
+// AddConnectionProviderStateIDs adds the "connection_provider_states" edge to the ConnectionProviderState entity by IDs.
+func (_u *WorkspaceUpdate) AddConnectionProviderStateIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddConnectionProviderStateIDs(ids...)
+	return _u
+}
+
+// AddConnectionProviderStates adds the "connection_provider_states" edges to the ConnectionProviderState entity.
+func (_u *WorkspaceUpdate) AddConnectionProviderStates(v ...*ConnectionProviderState) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionProviderStateIDs(ids...)
 }
 
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
@@ -3216,27 +3216,6 @@ func (_u *WorkspaceUpdate) RemoveKnownHosts(v ...*KnownHost) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveKnownHostIDs(ids...)
-}
-
-// ClearProviderLimiters clears all "provider_limiters" edges to the ProviderLimiter entity.
-func (_u *WorkspaceUpdate) ClearProviderLimiters() *WorkspaceUpdate {
-	_u.mutation.ClearProviderLimiters()
-	return _u
-}
-
-// RemoveProviderLimiterIDs removes the "provider_limiters" edge to ProviderLimiter entities by IDs.
-func (_u *WorkspaceUpdate) RemoveProviderLimiterIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.RemoveProviderLimiterIDs(ids...)
-	return _u
-}
-
-// RemoveProviderLimiters removes "provider_limiters" edges to ProviderLimiter entities.
-func (_u *WorkspaceUpdate) RemoveProviderLimiters(v ...*ProviderLimiter) *WorkspaceUpdate {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveProviderLimiterIDs(ids...)
 }
 
 // ClearConnectionLimiters clears all "connection_limiters" edges to the ConnectionLimiter entity.
@@ -4392,6 +4371,27 @@ func (_u *WorkspaceUpdate) RemoveIntegrationProviderStates(v ...*IntegrationProv
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationProviderStateIDs(ids...)
+}
+
+// ClearConnectionProviderStates clears all "connection_provider_states" edges to the ConnectionProviderState entity.
+func (_u *WorkspaceUpdate) ClearConnectionProviderStates() *WorkspaceUpdate {
+	_u.mutation.ClearConnectionProviderStates()
+	return _u
+}
+
+// RemoveConnectionProviderStateIDs removes the "connection_provider_states" edge to ConnectionProviderState entities by IDs.
+func (_u *WorkspaceUpdate) RemoveConnectionProviderStateIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveConnectionProviderStateIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionProviderStates removes "connection_provider_states" edges to ConnectionProviderState entities.
+func (_u *WorkspaceUpdate) RemoveConnectionProviderStates(v ...*ConnectionProviderState) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionProviderStateIDs(ids...)
 }
 
 // ClearSendingDomainEnvelopes clears all "sending_domain_envelopes" edges to the SendingDomainEnvelope entity.
@@ -6588,51 +6588,6 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(knownhost.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.ProviderLimitersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.ProviderLimitersTable,
-			Columns: []string{workspace.ProviderLimitersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedProviderLimitersIDs(); len(nodes) > 0 && !_u.mutation.ProviderLimitersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.ProviderLimitersTable,
-			Columns: []string{workspace.ProviderLimitersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderLimitersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.ProviderLimitersTable,
-			Columns: []string{workspace.ProviderLimitersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -9115,6 +9070,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ConnectionProviderStatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionProviderStatesTable,
+			Columns: []string{workspace.ConnectionProviderStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionProviderStatesIDs(); len(nodes) > 0 && !_u.mutation.ConnectionProviderStatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionProviderStatesTable,
+			Columns: []string{workspace.ConnectionProviderStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionProviderStatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionProviderStatesTable,
+			Columns: []string{workspace.ConnectionProviderStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.SendingDomainEnvelopesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -10683,21 +10683,6 @@ func (_u *WorkspaceUpdateOne) AddKnownHosts(v ...*KnownHost) *WorkspaceUpdateOne
 	return _u.AddKnownHostIDs(ids...)
 }
 
-// AddProviderLimiterIDs adds the "provider_limiters" edge to the ProviderLimiter entity by IDs.
-func (_u *WorkspaceUpdateOne) AddProviderLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.AddProviderLimiterIDs(ids...)
-	return _u
-}
-
-// AddProviderLimiters adds the "provider_limiters" edges to the ProviderLimiter entity.
-func (_u *WorkspaceUpdateOne) AddProviderLimiters(v ...*ProviderLimiter) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddProviderLimiterIDs(ids...)
-}
-
 // AddConnectionLimiterIDs adds the "connection_limiters" edge to the ConnectionLimiter entity by IDs.
 func (_u *WorkspaceUpdateOne) AddConnectionLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddConnectionLimiterIDs(ids...)
@@ -11521,6 +11506,21 @@ func (_u *WorkspaceUpdateOne) AddIntegrationProviderStates(v ...*IntegrationProv
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationProviderStateIDs(ids...)
+}
+
+// AddConnectionProviderStateIDs adds the "connection_provider_states" edge to the ConnectionProviderState entity by IDs.
+func (_u *WorkspaceUpdateOne) AddConnectionProviderStateIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddConnectionProviderStateIDs(ids...)
+	return _u
+}
+
+// AddConnectionProviderStates adds the "connection_provider_states" edges to the ConnectionProviderState entity.
+func (_u *WorkspaceUpdateOne) AddConnectionProviderStates(v ...*ConnectionProviderState) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionProviderStateIDs(ids...)
 }
 
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
@@ -12413,27 +12413,6 @@ func (_u *WorkspaceUpdateOne) RemoveKnownHosts(v ...*KnownHost) *WorkspaceUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveKnownHostIDs(ids...)
-}
-
-// ClearProviderLimiters clears all "provider_limiters" edges to the ProviderLimiter entity.
-func (_u *WorkspaceUpdateOne) ClearProviderLimiters() *WorkspaceUpdateOne {
-	_u.mutation.ClearProviderLimiters()
-	return _u
-}
-
-// RemoveProviderLimiterIDs removes the "provider_limiters" edge to ProviderLimiter entities by IDs.
-func (_u *WorkspaceUpdateOne) RemoveProviderLimiterIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.RemoveProviderLimiterIDs(ids...)
-	return _u
-}
-
-// RemoveProviderLimiters removes "provider_limiters" edges to ProviderLimiter entities.
-func (_u *WorkspaceUpdateOne) RemoveProviderLimiters(v ...*ProviderLimiter) *WorkspaceUpdateOne {
-	ids := make([]int64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveProviderLimiterIDs(ids...)
 }
 
 // ClearConnectionLimiters clears all "connection_limiters" edges to the ConnectionLimiter entity.
@@ -13589,6 +13568,27 @@ func (_u *WorkspaceUpdateOne) RemoveIntegrationProviderStates(v ...*IntegrationP
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationProviderStateIDs(ids...)
+}
+
+// ClearConnectionProviderStates clears all "connection_provider_states" edges to the ConnectionProviderState entity.
+func (_u *WorkspaceUpdateOne) ClearConnectionProviderStates() *WorkspaceUpdateOne {
+	_u.mutation.ClearConnectionProviderStates()
+	return _u
+}
+
+// RemoveConnectionProviderStateIDs removes the "connection_provider_states" edge to ConnectionProviderState entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveConnectionProviderStateIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveConnectionProviderStateIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionProviderStates removes "connection_provider_states" edges to ConnectionProviderState entities.
+func (_u *WorkspaceUpdateOne) RemoveConnectionProviderStates(v ...*ConnectionProviderState) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionProviderStateIDs(ids...)
 }
 
 // ClearSendingDomainEnvelopes clears all "sending_domain_envelopes" edges to the SendingDomainEnvelope entity.
@@ -15822,51 +15822,6 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.ProviderLimitersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.ProviderLimitersTable,
-			Columns: []string{workspace.ProviderLimitersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedProviderLimitersIDs(); len(nodes) > 0 && !_u.mutation.ProviderLimitersCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.ProviderLimitersTable,
-			Columns: []string{workspace.ProviderLimitersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.ProviderLimitersIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   workspace.ProviderLimitersTable,
-			Columns: []string{workspace.ProviderLimitersColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(providerlimiter.FieldID, field.TypeInt64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.ConnectionLimitersCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -18335,6 +18290,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConnectionProviderStatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionProviderStatesTable,
+			Columns: []string{workspace.ConnectionProviderStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionProviderStatesIDs(); len(nodes) > 0 && !_u.mutation.ConnectionProviderStatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionProviderStatesTable,
+			Columns: []string{workspace.ConnectionProviderStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionProviderStatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionProviderStatesTable,
+			Columns: []string{workspace.ConnectionProviderStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

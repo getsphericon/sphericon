@@ -16,32 +16,29 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
 
-func TestTwoUsesShareAConnectionQuotaAcrossWorkers(t *testing.T) {
+func TestTwoWorkersShareAConnectionLimit(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()
 	clock := testhelper.NewClock(env.FixturesNow())
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	globex := env.DB.Scoped(fixtures.GlobexID)
-	reserve := func(s *ent.Scoped, integration, account int64) (providerlimit.Shortfall, error) {
+	reserve := func(s *ent.Scoped, account int64) (providerlimit.Shortfall, error) {
 		worker := providerlimit.NewBuckets(env.Bus.WithinAuditTx, clock.Now)
-		// test writes: workers reserve the same Connection quota through distinct Sending integrations.
+		// test writes: workers reserve the same Connection limit on behalf of distinct Sending integrations.
 		return worker.Reserve(ctx, s, providerlimit.Reservation{
-			IntegrationID: integration, Limits: providerlimit.Limits{PerDay: new(1)},
-			ConnectionID: account, AccountLimits: providerlimit.Limits{PerSecond: new(1)},
+			ConnectionID: account, Limits: providerlimit.Limits{PerSecond: new(1)},
 		})
 	}
 
-	ids := []int64{fixtures.IntegrationAcmeSesID, fixtures.IntegrationAcmeSmsID}
 	type result struct {
-		id    int64
 		short providerlimit.Shortfall
 		err   error
 	}
-	results := make(chan result, len(ids))
-	for _, id := range ids {
+	results := make(chan result, 2)
+	for range 2 {
 		go func() {
-			short, err := reserve(acme, id, fixtures.ConnectionAcmeVonageID)
-			results <- result{id, short, err}
+			short, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
+			results <- result{short, err}
 		}()
 	}
 	replies := []result{<-results, <-results}
@@ -53,14 +50,14 @@ func TestTwoUsesShareAConnectionQuotaAcrossWorkers(t *testing.T) {
 	assert.Equal(t, time.Second, denied.short.Wait)
 	assert.Equal(t, deferralcause.ProviderLimit, denied.short.Cause)
 
-	healthy, err := reserve(globex, fixtures.IntegrationGlobexID, fixtures.ConnectionGlobexVonageID)
+	healthy, err := reserve(globex, fixtures.ConnectionGlobexVonageID)
 	require.NoError(t, err)
 	assert.Zero(t, healthy.Wait)
 
 	clock.Advance(time.Second)
-	retry, err := reserve(acme, denied.id, fixtures.ConnectionAcmeVonageID)
+	retry, err := reserve(acme, fixtures.ConnectionAcmeVonageID)
 	require.NoError(t, err)
-	assert.Zero(t, retry.Wait, "a denied account reservation left the per-use daily token available")
+	assert.Zero(t, retry.Wait, "the wait the denial reported was enough")
 }
 
 func TestTransactionalSpendConsumesTheConnectionsDailyQuota(t *testing.T) {
@@ -70,8 +67,8 @@ func TestTransactionalSpendConsumesTheConnectionsDailyQuota(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	ctx := t.Context()
 	r := providerlimit.Reservation{
-		ConnectionID:  fixtures.ConnectionAcmeVonageID,
-		AccountLimits: providerlimit.Limits{PerDay: new(1)},
+		ConnectionID: fixtures.ConnectionAcmeVonageID,
+		Limits:       providerlimit.Limits{PerDay: new(1)},
 	}
 	// test writes: these two transactional calls consume capacity even when it is exhausted.
 	require.NoError(t, buckets.Spend(ctx, s, r))

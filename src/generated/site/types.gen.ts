@@ -240,16 +240,16 @@ export type AttentionContentRefusals = {
 export const AttentionKind = {
   SENDING_DOMAIN_VERIFICATION_LOST: 'sendingDomainVerificationLost',
   SENDING_DOMAIN_ENVELOPE_BROKEN: 'sendingDomainEnvelopeBroken',
-  INTEGRATION_PROVIDER_STOPPED: 'integrationProviderStopped',
-  INTEGRATION_PROVIDER_REFUSED: 'integrationProviderRefused',
+  CONNECTION_PROVIDER_STOPPED: 'connectionProviderStopped',
+  CONNECTION_PROVIDER_REFUSED: 'connectionProviderRefused',
   BROADCAST_HELD: 'broadcastHeld',
   AUTOMATION_CANNOT_SEND: 'automationCannotSend',
   DELIVERABILITY_WARNING: 'deliverabilityWarning',
   SEND_CAP_SPENT: 'sendCapSpent',
   PROVIDER_LIMIT_SPENT: 'providerLimitSpent',
   SCHEDULED_BROADCAST_OVER_SEND_CAP: 'scheduledBroadcastOverSendCap',
-  INTEGRATION_PROVIDER_PROBATION: 'integrationProviderProbation',
-  INTEGRATION_PROVIDER_SANDBOX: 'integrationProviderSandbox',
+  CONNECTION_PROVIDER_PROBATION: 'connectionProviderProbation',
+  CONNECTION_PROVIDER_SANDBOX: 'connectionProviderSandbox',
   ENROLLMENTS_FAILED: 'enrollmentsFailed',
   BROADCAST_FAILED: 'broadcastFailed',
   WEBHOOK_DISABLED: 'webhookDisabled',
@@ -348,6 +348,8 @@ export const AuditAction = {
   CONNECTION_CONFIGURE: 'connection.configure',
   CONNECTION_SETUP_FAILED: 'connection.setup_failed',
   CONNECTION_ORDER_EVENT_RETRY: 'connection.order_event_retry',
+  CONNECTION_ORDER_EVENT_DISCARD: 'connection.order_event_discard',
+  CONNECTION_ORDER_EVENT_ACKNOWLEDGE: 'connection.order_event_acknowledge',
   CONNECTION_AUTHORIZATION_UPDATE: 'connection.authorization_update',
   MEMBERSHIP_UPDATE: 'membership.update',
   MEMBERSHIP_DEACTIVATE: 'membership.deactivate',
@@ -3380,13 +3382,29 @@ export type ConnectionDetails = {
    */
   orderSubscriptionState: OrderSubscriptionState;
   /**
-   * When a verified order most recently conflicted with an accepted financial fact.
+   * Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set
    */
-  lastOrderConflictAt?: Timestamp;
+  maxPerSecond: number | null;
+  /**
+   * Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set
+   */
+  maxPerDay: number | null;
+  /**
+   * The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie
+   */
+  providerLimit: ProviderLimitStatus;
+  /**
+   * What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration.
+   */
+  standing: ConnectionStanding;
   /**
    * Present for a Connection tied to an OAuth account.
    */
   oauthMetadata?: ConnectionOAuthMetadata;
+  /**
+   * How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.
+   */
+  waitingOrderEvents: number;
   /**
    * Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention).
    */
@@ -3498,9 +3516,21 @@ export type ConnectionResource = {
    */
   orderSubscriptionState: OrderSubscriptionState;
   /**
-   * When a verified order most recently conflicted with an accepted financial fact.
+   * Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set
    */
-  lastOrderConflictAt?: Timestamp;
+  maxPerSecond: number | null;
+  /**
+   * Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set
+   */
+  maxPerDay: number | null;
+  /**
+   * The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie
+   */
+  providerLimit: ProviderLimitStatus;
+  /**
+   * What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration.
+   */
+  standing: ConnectionStanding;
 };
 
 /**
@@ -3517,6 +3547,63 @@ export type ConnectionSender = {
 export type ConnectionSettings = {
   [key: string]: string;
 };
+
+/**
+ * What the provider says about a Connection's account (ADR 0327). A stopped account or refused credentials hold every Integration through the Connection; the rest are warnings. A save of new credentials clears all of it.
+ */
+export type ConnectionStanding = {
+  /**
+   * The most messages per second the provider reports the account allows; null when it reports none.
+   */
+  reportedMaxPerSecond: number | null;
+  /**
+   * The most messages per rolling 24 hours the provider reports the account allows; null when it reports none.
+   */
+  reportedMaxPerDay: number | null;
+  /**
+   * What the provider last said it is doing about the account's sending; null is nothing.
+   */
+  enforcement: ProviderEnforcement | null;
+  /**
+   * Whether the provider last said the account is in its sandbox.
+   */
+  sandbox: boolean;
+  /**
+   * When the quota was last read, successfully or not; null before the first read.
+   */
+  quotaCheckedAt: Timestamp | null;
+  /**
+   * When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.
+   */
+  quotaUnavailableSince: Timestamp | null;
+  /**
+   * When a send found the provider refusing the Connection's credentials; null while none has.
+   */
+  refusedAt: Timestamp | null;
+  /**
+   * Why the Connection holds every Integration through it, `provider_stopped` or `provider_refused`; null when it holds none.
+   */
+  hold: HoldReason | null;
+  /**
+   * What is worth flagging about the account; empty when nothing is.
+   */
+  warnings: Array<ConnectionStandingWarning>;
+};
+
+/**
+ * A reason to look at a Connection's account.
+ */
+export const ConnectionStandingWarning = {
+  PROVIDER_QUOTA_UNAVAILABLE: 'providerQuotaUnavailable',
+  PROVIDER_STOPPED: 'providerStopped',
+  PROVIDER_PROBATION: 'providerProbation',
+  PROVIDER_SANDBOX: 'providerSandbox'
+} as const;
+
+/**
+ * A reason to look at a Connection's account.
+ */
+export type ConnectionStandingWarning = typeof ConnectionStandingWarning[keyof typeof ConnectionStandingWarning];
 
 /**
  * An Automation the consent read names, archived or not
@@ -5474,14 +5561,6 @@ export type CreateIntegrationInput = {
    * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Built-in provider's sender such as the Test inbox
    */
   isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-   */
-  maxPerDay?: MaxPerDay | null;
   config: CreateIntegrationConfigInput;
   /**
    * The Inbound adapter to read provider callbacks with, and its settings.
@@ -7712,14 +7791,6 @@ export type FirstSenderInput = {
    * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
    */
   isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-   */
-  maxPerDay?: MaxPerDay | null;
   config: FirstSenderConfigInput;
 };
 
@@ -7969,6 +8040,7 @@ export const HoldReason = {
   WORKSPACE_PENDING_DELETION: 'workspace_pending_deletion',
   STAFF_HOLD: 'staff_hold',
   NO_INTEGRATION: 'no_integration',
+  NO_CONNECTION: 'no_connection',
   UNVERIFIED_DOMAIN: 'unverified_domain',
   PROVIDER_STOPPED: 'provider_stopped',
   PROVIDER_REFUSED: 'provider_refused',
@@ -10452,6 +10524,16 @@ export const ProviderCategory = {
 export type ProviderCategory = typeof ProviderCategory[keyof typeof ProviderCategory];
 
 /**
+ * What the provider is doing about an account's sending.
+ */
+export const ProviderEnforcement = { PROBATION: 'probation', SHUTDOWN: 'shutdown' } as const;
+
+/**
+ * What the provider is doing about an account's sending.
+ */
+export type ProviderEnforcement = typeof ProviderEnforcement[keyof typeof ProviderEnforcement];
+
+/**
  * Where an effective Provider limit comes from
  */
 export const ProviderLimitSource = { MANUAL: 'manual', PROVIDER: 'provider' } as const;
@@ -10462,7 +10544,7 @@ export const ProviderLimitSource = { MANUAL: 'manual', PROVIDER: 'provider' } as
 export type ProviderLimitSource = typeof ProviderLimitSource[keyof typeof ProviderLimitSource];
 
 /**
- * The Provider limit as enforced, with the last 24 hours of usage
+ * The Provider limit as enforced
  */
 export type ProviderLimitStatus = {
   /**
@@ -10474,7 +10556,7 @@ export type ProviderLimitStatus = {
    */
   perDay: ProviderLimitValue;
   /**
-   * Messages the provider accepted from this Integration in the last 24 hours
+   * Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts
    */
   sentLast24h: number;
   /**
@@ -10484,7 +10566,7 @@ export type ProviderLimitStatus = {
 };
 
 /**
- * One effective ceiling: the lowest of the manual and provider values, manual on a tie
+ * One effective ceiling: the lowest of the set and the reported value, the set one on a tie
  */
 export type ProviderLimitValue = {
   /**
@@ -10498,18 +10580,12 @@ export type ProviderLimitValue = {
 };
 
 /**
- * A reason to look at an Integration's Provider limit
+ * A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.
  */
-export const ProviderLimitWarning = {
-  UNLIMITED: 'unlimited',
-  PROVIDER_QUOTA_UNAVAILABLE: 'providerQuotaUnavailable',
-  PROVIDER_STOPPED: 'providerStopped',
-  PROVIDER_PROBATION: 'providerProbation',
-  PROVIDER_SANDBOX: 'providerSandbox'
-} as const;
+export const ProviderLimitWarning = { UNLIMITED: 'unlimited' } as const;
 
 /**
- * A reason to look at an Integration's Provider limit
+ * A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.
  */
 export type ProviderLimitWarning = typeof ProviderLimitWarning[keyof typeof ProviderLimitWarning];
 
@@ -11597,7 +11673,7 @@ export type SegmentTrigger = {
 };
 
 /**
- * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it.
+ * Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).
  */
 export type SegmentTriggerInput = {
   kind: 'segment';
@@ -13482,7 +13558,7 @@ export type SiteApiTokenResource = {
 export type SiteAttentionAutomationSubject = {
   type: 'automation';
   /**
-   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   * Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type`
    */
   id: EntityId;
   /**
@@ -13508,6 +13584,21 @@ export type SiteAttentionBroadcastSubject = {
    * The Channel the Broadcast sends on
    */
   channel: BroadcastChannel;
+};
+
+/**
+ * A Connection a Needs attention item is about: the standing of its account (ADR 0327)
+ */
+export type SiteAttentionConnectionSubject = {
+  type: 'connection';
+  /**
+   * Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type`
+   */
+  id: EntityId;
+  /**
+   * Its name: the domain, the label, the name, or the endpoint's URL
+   */
+  name: string;
 };
 
 /**
@@ -13539,7 +13630,7 @@ export type SiteAttentionEventSourceSubject = {
 export type SiteAttentionIntegrationSubject = {
   type: 'integration';
   /**
-   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   * Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type`
    */
   id: EntityId;
   /**
@@ -13634,7 +13725,7 @@ export type SiteAttentionList = {
 export type SiteAttentionSendingDomainEnvelopeSubject = {
   type: 'sendingDomainEnvelope';
   /**
-   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   * Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type`
    */
   id: EntityId;
   /**
@@ -13649,7 +13740,7 @@ export type SiteAttentionSendingDomainEnvelopeSubject = {
 export type SiteAttentionSendingDomainSubject = {
   type: 'sendingDomain';
   /**
-   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   * Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type`
    */
   id: EntityId;
   /**
@@ -13670,6 +13761,8 @@ export type SiteAttentionSubject = ({
 } & SiteAttentionSendingDomainEnvelopeSubject) | ({
   type: 'integration';
 } & SiteAttentionIntegrationSubject) | ({
+  type: 'connection';
+} & SiteAttentionConnectionSubject) | ({
   type: 'automation';
 } & SiteAttentionAutomationSubject) | ({
   type: 'webhookEndpoint';
@@ -13683,7 +13776,7 @@ export type SiteAttentionSubject = ({
 export type SiteAttentionWebhookEndpointSubject = {
   type: 'webhookEndpoint';
   /**
-   * Its id: a Sending domain, a Sending domain envelope, an Integration, an Automation or a Webhook endpoint, by `type`
+   * Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type`
    */
   id: EntityId;
   /**
@@ -15194,14 +15287,6 @@ export type SiteCreateIntegrationInput = {
    * Whether it becomes its Channel's default. The first Integration of a Channel is its default whatever this says, except a Test inbox
    */
   isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); omit or null for no limit
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); omit or null for no limit
-   */
-  maxPerDay?: MaxPerDay | null;
   config: SiteCreateIntegrationConfigInput;
   /**
    * The Inbound adapter to read provider callbacks with, and its settings.
@@ -16472,21 +16557,9 @@ export type SiteIntegrationResource = {
    */
   isDefault: boolean;
   /**
-   * Provider limit: most messages per second; null means no per-second limit
+   * Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it. The Connection's page says more.
    */
-  maxPerSecond: number | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours; null means no daily limit
-   */
-  maxPerDay: number | null;
-  /**
-   * The Provider limit as enforced (manual and provider-reported values) and 24-hour usage
-   */
-  providerLimit: ProviderLimitStatus;
-  /**
-   * True when the provider refused this sender's authorization and sending waits for its Connection to get new credentials or for a save of the sender.
-   */
-  authorizationRefused?: boolean;
+  connectionHold: HoldReason | null;
   /**
    * True when this sender's Provider is a Built-in provider (a sender of one has no Connection): the Provider's own flag, as its manifest sets it.
    */
@@ -16877,6 +16950,10 @@ export type SiteMembershipResource = {
    * When an Owner or Admin deactivated the member (ADR 0318); null for a member with access
    */
   deactivatedAt: Timestamp | null;
+  /**
+   * Whether the member made the Workspace's standing Join link, which ends when they are Deactivated or removed (ADR 0325)
+   */
+  hasJoinLink: boolean;
 };
 
 /**
@@ -20844,6 +20921,79 @@ export type SiteUpdateConfirmationEmailInput = {
 };
 
 /**
+ * Request body for updating a Connection from the console. It takes what an update takes, and the
+ * read's other members are taken and ignored (ADR 0206).
+ */
+export type SiteUpdateConnectionInput = {
+  name: Name;
+  authorization?: ConnectionSettings;
+  /**
+   * Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep
+   */
+  maxPerDay?: MaxPerDay | null;
+  /**
+   * The resource's `id` as read: taken and ignored
+   */
+  id?: unknown;
+  /**
+   * The resource's `providerId` as read: taken and ignored
+   */
+  providerId?: unknown;
+  /**
+   * The resource's `settingsVersion` as read: taken and ignored
+   */
+  settingsVersion?: unknown;
+  /**
+   * The resource's `paused` as read: taken and ignored
+   */
+  paused?: unknown;
+  /**
+   * The resource's `managed` as read: taken and ignored
+   */
+  managed?: unknown;
+  /**
+   * The resource's `canChangeAuthorization` as read: taken and ignored
+   */
+  canChangeAuthorization?: unknown;
+  /**
+   * The resource's `canSetPause` as read: taken and ignored
+   */
+  canSetPause?: unknown;
+  /**
+   * The resource's `canDelete` as read: taken and ignored
+   */
+  canDelete?: unknown;
+  /**
+   * The resource's `orderSubscriptionState` as read: taken and ignored
+   */
+  orderSubscriptionState?: unknown;
+  /**
+   * The resource's `providerLimit` as read: taken and ignored
+   */
+  providerLimit?: unknown;
+  /**
+   * The resource's `standing` as read: taken and ignored
+   */
+  standing?: unknown;
+  /**
+   * The resource's `oauthMetadata` as read: taken and ignored
+   */
+  oauthMetadata?: unknown;
+  /**
+   * The resource's `waitingOrderEvents` as read: taken and ignored
+   */
+  waitingOrderEvents?: unknown;
+  /**
+   * The resource's `needsAttention` as read: taken and ignored
+   */
+  needsAttention?: unknown;
+};
+
+/**
  * Site request body for updating a contact: the fields the console edits, written whole (ADR 0203).
  * A `''` text clears it, a `null` time zone, country or birthday clears it, and the tags are the
  * complete set. The subject id and the custom fields are the tracker's and /api's: an update keeps
@@ -21092,14 +21242,6 @@ export type SiteUpdateIntegrationInput = {
   enabled?: boolean;
   isDefault?: boolean;
   /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
-   */
-  maxPerDay?: MaxPerDay | null;
-  /**
    * Stop accepting the retiring value of every rotating secret
    */
   retireSecrets?: boolean;
@@ -21120,13 +21262,9 @@ export type SiteUpdateIntegrationInput = {
    */
   provider?: unknown;
   /**
-   * The resource's `providerLimit` as read: taken and ignored
+   * The resource's `connectionHold` as read: taken and ignored
    */
-  providerLimit?: unknown;
-  /**
-   * The resource's `authorizationRefused` as read: taken and ignored
-   */
-  authorizationRefused?: unknown;
+  connectionHold?: unknown;
   /**
    * The resource's `builtIn` as read: taken and ignored
    */
@@ -21263,6 +21401,10 @@ export type SiteUpdateMembershipInput = {
    * The resource's `deactivatedAt` as read: taken and ignored
    */
   deactivatedAt?: unknown;
+  /**
+   * The resource's `hasJoinLink` as read: taken and ignored
+   */
+  hasJoinLink?: unknown;
 };
 
 /**
@@ -23004,6 +23146,14 @@ export type StoreOrderEvent = {
   kind: string;
   outcome: StoreOrderEventOutcome;
   receivedAt: Timestamp;
+  /**
+   * When a Member acknowledged this Conflict; only a conflicting delivery has it.
+   */
+  acknowledgedAt?: Timestamp;
+  /**
+   * The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+   */
+  acknowledgedBy?: EntityId;
 };
 
 export type StoreOrderEventHistory = {
@@ -23019,7 +23169,8 @@ export const StoreOrderEventOutcome = {
   APPLIED: 'applied',
   CONFLICT: 'conflict',
   INVALID: 'invalid',
-  FAILED: 'failed'
+  FAILED: 'failed',
+  DISCARDED: 'discarded'
 } as const;
 
 /**
@@ -23854,11 +24005,19 @@ export type UpdateAutomationInput = {
 };
 
 /**
- * Update the Connection's name. Supplied settings are verified for the same Provider account before saving.
+ * Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
  */
 export type UpdateConnectionInput = {
   name: Name;
   authorization?: ConnectionSettings;
+  /**
+   * Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep
+   */
+  maxPerSecond?: MaxPerSecond | null;
+  /**
+   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep
+   */
+  maxPerDay?: MaxPerDay | null;
 };
 
 /**
@@ -23942,14 +24101,6 @@ export type UpdateIntegrationInput = {
   name?: Name;
   enabled?: boolean;
   isDefault?: boolean;
-  /**
-   * Provider limit: most messages per second (1 to 10 000); null clears the limit, omit to keep
-   */
-  maxPerSecond?: MaxPerSecond | null;
-  /**
-   * Provider limit: most messages per rolling 24 hours (1 to 100 000 000); null clears the limit, omit to keep
-   */
-  maxPerDay?: MaxPerDay | null;
   config?: IntegrationConfigInput;
   /**
    * The Inbound adapter to read provider callbacks with; null removes it, omit to keep. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it
@@ -30256,7 +30407,7 @@ export type SiteConnectionsGetResponses = {
 export type SiteConnectionsGetResponse = SiteConnectionsGetResponses[keyof SiteConnectionsGetResponses];
 
 export type SiteConnectionsUpdateData = {
-  body: UpdateConnectionInput;
+  body: SiteUpdateConnectionInput;
   path: {
     /**
      * The Workspace id: its short opaque public address and the route key for nested
@@ -35115,6 +35266,72 @@ export type SiteOnsiteFormsUnarchiveResponses = {
 };
 
 export type SiteOnsiteFormsUnarchiveResponse = SiteOnsiteFormsUnarchiveResponses[keyof SiteOnsiteFormsUnarchiveResponses];
+
+export type SiteConnectionsAcknowledgeStoreOrderEventData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    orderEventId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge';
+};
+
+export type SiteConnectionsAcknowledgeStoreOrderEventErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsAcknowledgeStoreOrderEventError = SiteConnectionsAcknowledgeStoreOrderEventErrors[keyof SiteConnectionsAcknowledgeStoreOrderEventErrors];
+
+export type SiteConnectionsAcknowledgeStoreOrderEventResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteConnectionsAcknowledgeStoreOrderEventResponse = SiteConnectionsAcknowledgeStoreOrderEventResponses[keyof SiteConnectionsAcknowledgeStoreOrderEventResponses];
+
+export type SiteConnectionsDiscardStoreOrderEventData = {
+  body?: never;
+  path: {
+    workspaceId: EntityId;
+    orderEventId: EntityId;
+  };
+  query?: never;
+  url: '/workspaces/{workspaceId}/order-events/{orderEventId}/discard';
+};
+
+export type SiteConnectionsDiscardStoreOrderEventErrors = {
+  /**
+   * The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the
+   * status is the response's and the body's `status`, and `code` tells apart the answers a client
+   * branches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the
+   * rate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a
+   * limited operation's other answers carry too; the body's `retryAfter` is the wait for a client
+   * that reads only the body. Every operation declares it, as the `default` response (ADR 0103).
+   */
+  default: ProblemDetails;
+};
+
+export type SiteConnectionsDiscardStoreOrderEventError = SiteConnectionsDiscardStoreOrderEventErrors[keyof SiteConnectionsDiscardStoreOrderEventErrors];
+
+export type SiteConnectionsDiscardStoreOrderEventResponses = {
+  /**
+   * There is no content to send for this request, but the headers may be useful.
+   */
+  204: void;
+};
+
+export type SiteConnectionsDiscardStoreOrderEventResponse = SiteConnectionsDiscardStoreOrderEventResponses[keyof SiteConnectionsDiscardStoreOrderEventResponses];
 
 export type SiteConnectionsRetryStoreOrderEventData = {
   body?: never;

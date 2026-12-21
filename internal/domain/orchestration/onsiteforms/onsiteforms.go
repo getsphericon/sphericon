@@ -3,6 +3,7 @@ package onsiteforms
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
@@ -149,12 +150,22 @@ func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.OnsiteForm, ent.Ons
 	return s.OnsiteForm().VersionedStore()
 }
 
-func (versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.OnsiteFormVersion, in Definition) (Definition, error) {
+func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.OnsiteFormVersion, in Definition) (Definition, error) {
 	if err := validation.Range(fieldname.Definition+"."+fieldname.DelaySeconds, int(in.DisplayRules.DelaySeconds), onsiteformsbounds.DelaySecondsMin, onsiteformsbounds.DelaySecondsMax); err != nil {
 		return Definition{}, err
 	}
 	if in.Audience.UsesSegment() != (in.SegmentID != nil) {
 		return Definition{}, validation.RefuseField(fieldname.Definition+"."+fieldname.SegmentID, "onsiteforms: segmentId is required only for Segment audiences", i18n.ErrorsSegmentInvalid)
+	}
+	if in.SegmentID != nil {
+		// The key to the Segment within the Workspace is the fault behind this refusal: a Segment of another
+		// Workspace or a missing one is refused at its field, not at Publish (ADR 0316).
+		if _, err := v.segments.Get(ctx, l.Scope(), *in.SegmentID); err != nil {
+			if errors.Is(err, segments.ErrNotFound) {
+				return Definition{}, validation.RefuseField(fieldname.Definition+"."+fieldname.SegmentID, "onsiteforms: segment not found", i18n.ErrorsSegmentNotFound)
+			}
+			return Definition{}, err
+		}
 	}
 	if err := validation.Range(fieldname.Definition+"."+fieldname.ScrollPercent, int(in.DisplayRules.ScrollPercent), onsiteformsbounds.ScrollPercentMin, onsiteformsbounds.ScrollPercentMax); err != nil {
 		return Definition{}, err

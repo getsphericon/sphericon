@@ -85,6 +85,18 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the connectionHold property value. Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it.
+     * @return HoldReason|null
+    */
+    public function getConnectionHold(): ?HoldReason {
+        $val = $this->getBackingStore()->get('connectionHold');
+        if (is_null($val) || $val instanceof HoldReason) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'connectionHold'");
+    }
+
+    /**
      * Gets the createdAt property value. Creation timestamp
      * @return DateTime|null
     */
@@ -129,6 +141,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
         return  [
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(IntegrationChannel::class)),
             'config' => fn(ParseNode $n) => $o->setConfig($n->getObjectValue([IntegrationConfig::class, 'createFromDiscriminatorValue'])),
+            'connectionHold' => fn(ParseNode $n) => $o->setConnectionHold($n->getEnumValue(HoldReason::class)),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'discardedAt' => fn(ParseNode $n) => $o->setDiscardedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'enabled' => fn(ParseNode $n) => $o->setEnabled($n->getBooleanValue()),
@@ -144,11 +157,8 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
                 $this->setInboundAdapters($val);
             },
             'isDefault' => fn(ParseNode $n) => $o->setIsDefault($n->getBooleanValue()),
-            'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([IntegrationResource_maxPerDay::class, 'createFromDiscriminatorValue'])),
-            'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([IntegrationResource_maxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
             'provider' => fn(ParseNode $n) => $o->setProvider($n->getStringValue()),
-            'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
             'warnings' => fn(ParseNode $n) => $o->setWarnings($n->getCollectionOfObjectValues([SenderWarning::class, 'createFromDiscriminatorValue'])),
@@ -218,30 +228,6 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the maxPerDay property value. Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-     * @return IntegrationResource_maxPerDay|null
-    */
-    public function getMaxPerDay(): ?IntegrationResource_maxPerDay {
-        $val = $this->getBackingStore()->get('maxPerDay');
-        if (is_null($val) || $val instanceof IntegrationResource_maxPerDay) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerDay'");
-    }
-
-    /**
-     * Gets the maxPerSecond property value. Provider limit set on the Integration: most messages per second; null means none
-     * @return IntegrationResource_maxPerSecond|null
-    */
-    public function getMaxPerSecond(): ?IntegrationResource_maxPerSecond {
-        $val = $this->getBackingStore()->get('maxPerSecond');
-        if (is_null($val) || $val instanceof IntegrationResource_maxPerSecond) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'maxPerSecond'");
-    }
-
-    /**
      * Gets the name property value. Human-readable label
      * @return string|null
     */
@@ -263,18 +249,6 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'provider'");
-    }
-
-    /**
-     * Gets the providerLimit property value. The Provider limit as enforced and 24-hour usage
-     * @return ProviderLimitStatus|null
-    */
-    public function getProviderLimit(): ?ProviderLimitStatus {
-        $val = $this->getBackingStore()->get('providerLimit');
-        if (is_null($val) || $val instanceof ProviderLimitStatus) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'providerLimit'");
     }
 
     /**
@@ -322,6 +296,7 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     public function serialize(SerializationWriter $writer): void {
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeObjectValue('config', $this->getConfig());
+        $writer->writeEnumValue('connectionHold', $this->getConnectionHold());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeObjectValue('discardedAt', $this->getDiscardedAt());
         $writer->writeBooleanValue('enabled', $this->getEnabled());
@@ -330,11 +305,8 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('inbound', $this->getInbound());
         $writer->writeCollectionOfPrimitiveValues('inboundAdapters', $this->getInboundAdapters());
         $writer->writeBooleanValue('isDefault', $this->getIsDefault());
-        $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
-        $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
         $writer->writeStringValue('provider', $this->getProvider());
-        $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
         $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeCollectionOfObjectValues('warnings', $this->getWarnings());
@@ -371,6 +343,14 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setConfig(?IntegrationConfig $value): void {
         $this->getBackingStore()->set('config', $value);
+    }
+
+    /**
+     * Sets the connectionHold property value. Why the Connection this sender sends through holds it (ADR 0327): `provider_stopped` or `provider_refused`, the Connection's standing, which holds every sender through it; or `no_connection` for a sender of a Provider that is not a Built-in provider and has no Connection (ADR 0327); null when nothing holds it.
+     * @param HoldReason|null $value Value to set for the connectionHold property.
+    */
+    public function setConnectionHold(?HoldReason $value): void {
+        $this->getBackingStore()->set('connectionHold', $value);
     }
 
     /**
@@ -438,22 +418,6 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the maxPerDay property value. Provider limit set on the Integration: most messages per rolling 24 hours; null means none
-     * @param IntegrationResource_maxPerDay|null $value Value to set for the maxPerDay property.
-    */
-    public function setMaxPerDay(?IntegrationResource_maxPerDay $value): void {
-        $this->getBackingStore()->set('maxPerDay', $value);
-    }
-
-    /**
-     * Sets the maxPerSecond property value. Provider limit set on the Integration: most messages per second; null means none
-     * @param IntegrationResource_maxPerSecond|null $value Value to set for the maxPerSecond property.
-    */
-    public function setMaxPerSecond(?IntegrationResource_maxPerSecond $value): void {
-        $this->getBackingStore()->set('maxPerSecond', $value);
-    }
-
-    /**
      * Sets the name property value. Human-readable label
      * @param string|null $value Value to set for the name property.
     */
@@ -467,14 +431,6 @@ class IntegrationResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setProvider(?string $value): void {
         $this->getBackingStore()->set('provider', $value);
-    }
-
-    /**
-     * Sets the providerLimit property value. The Provider limit as enforced and 24-hour usage
-     * @param ProviderLimitStatus|null $value Value to set for the providerLimit property.
-    */
-    public function setProviderLimit(?ProviderLimitStatus $value): void {
-        $this->getBackingStore()->set('providerLimit', $value);
     }
 
     /**

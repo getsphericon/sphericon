@@ -15,19 +15,21 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
 // StoreOrderEventQuery is the builder for querying StoreOrderEvent entities.
 type StoreOrderEventQuery struct {
 	config
-	ctx            *QueryContext
-	order          []storeorderevent.OrderOption
-	inters         []Interceptor
-	predicates     []predicate.StoreOrderEvent
-	withWorkspace  *WorkspaceQuery
-	withConnection *ConnectionQuery
-	modifiers      []func(*sql.Selector)
+	ctx                      *QueryContext
+	order                    []storeorderevent.OrderOption
+	inters                   []Interceptor
+	predicates               []predicate.StoreOrderEvent
+	withWorkspace            *WorkspaceQuery
+	withConnection           *ConnectionQuery
+	withConflictAcknowledger *UserQuery
+	modifiers                []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -101,6 +103,28 @@ func (_q *StoreOrderEventQuery) QueryConnection() *ConnectionQuery {
 			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, selector),
 			sqlgraph.To(connection.Table, connection.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, storeorderevent.ConnectionTable, storeorderevent.ConnectionColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryConflictAcknowledger chains the current query on the "conflict_acknowledger" edge.
+func (_q *StoreOrderEventQuery) QueryConflictAcknowledger() *UserQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, selector),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, storeorderevent.ConflictAcknowledgerTable, storeorderevent.ConflictAcknowledgerColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -295,13 +319,14 @@ func (_q *StoreOrderEventQuery) Clone() *StoreOrderEventQuery {
 		return nil
 	}
 	return &StoreOrderEventQuery{
-		config:         _q.config,
-		ctx:            _q.ctx.Clone(),
-		order:          append([]storeorderevent.OrderOption{}, _q.order...),
-		inters:         append([]Interceptor{}, _q.inters...),
-		predicates:     append([]predicate.StoreOrderEvent{}, _q.predicates...),
-		withWorkspace:  _q.withWorkspace.Clone(),
-		withConnection: _q.withConnection.Clone(),
+		config:                   _q.config,
+		ctx:                      _q.ctx.Clone(),
+		order:                    append([]storeorderevent.OrderOption{}, _q.order...),
+		inters:                   append([]Interceptor{}, _q.inters...),
+		predicates:               append([]predicate.StoreOrderEvent{}, _q.predicates...),
+		withWorkspace:            _q.withWorkspace.Clone(),
+		withConnection:           _q.withConnection.Clone(),
+		withConflictAcknowledger: _q.withConflictAcknowledger.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -328,6 +353,17 @@ func (_q *StoreOrderEventQuery) WithConnection(opts ...func(*ConnectionQuery)) *
 		opt(query)
 	}
 	_q.withConnection = query
+	return _q
+}
+
+// WithConflictAcknowledger tells the query-builder to eager-load the nodes that are connected to
+// the "conflict_acknowledger" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *StoreOrderEventQuery) WithConflictAcknowledger(opts ...func(*UserQuery)) *StoreOrderEventQuery {
+	query := (&UserClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConflictAcknowledger = query
 	return _q
 }
 
@@ -409,9 +445,10 @@ func (_q *StoreOrderEventQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*StoreOrderEvent{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
 			_q.withConnection != nil,
+			_q.withConflictAcknowledger != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -444,6 +481,12 @@ func (_q *StoreOrderEventQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	if query := _q.withConnection; query != nil {
 		if err := _q.loadConnection(ctx, query, nodes, nil,
 			func(n *StoreOrderEvent, e *Connection) { n.Edges.Connection = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withConflictAcknowledger; query != nil {
+		if err := _q.loadConflictAcknowledger(ctx, query, nodes, nil,
+			func(n *StoreOrderEvent, e *User) { n.Edges.ConflictAcknowledger = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -508,6 +551,38 @@ func (_q *StoreOrderEventQuery) loadConnection(ctx context.Context, query *Conne
 	}
 	return nil
 }
+func (_q *StoreOrderEventQuery) loadConflictAcknowledger(ctx context.Context, query *UserQuery, nodes []*StoreOrderEvent, init func(*StoreOrderEvent), assign func(*StoreOrderEvent, *User)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*StoreOrderEvent)
+	for i := range nodes {
+		if nodes[i].ConflictAcknowledgedBy == nil {
+			continue
+		}
+		fk := *nodes[i].ConflictAcknowledgedBy
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(user.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "conflict_acknowledged_by" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *StoreOrderEventQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -542,6 +617,9 @@ func (_q *StoreOrderEventQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withConnection != nil {
 			_spec.Node.AddColumnOnce(storeorderevent.FieldConnectionID)
+		}
+		if _q.withConflictAcknowledger != nil {
+			_spec.Node.AddColumnOnce(storeorderevent.FieldConflictAcknowledgedBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

@@ -5503,6 +5503,10 @@ const (
 	ConnectionAcmeVonageID = 1
 	// ConnectionAcmeVonageName is from fixtures/connections.
 	ConnectionAcmeVonageName = "Acme Vonage account"
+	// ConnectionBcThrottleSpentID is from fixtures/connections.
+	ConnectionBcThrottleSpentID = 3372995060
+	// ConnectionBcThrottleSpentName is from fixtures/connections.
+	ConnectionBcThrottleSpentName = "smtp fixture account (spent)"
 	// ConnectionGlobexVonageID is from fixtures/connections.
 	ConnectionGlobexVonageID = 900
 	// ConnectionGlobexVonageName is from fixtures/connections.
@@ -5515,6 +5519,12 @@ const (
 	ConnectionJcSmsTwilioKeyID = 928022
 	// ConnectionJcSmsTwilioKeyName is from fixtures/connections.
 	ConnectionJcSmsTwilioKeyName = "Jc sms Twilio account"
+	// ConnectionLimiterBcRelaySlow1SpentID is from fixtures/connection_limiters.
+	ConnectionLimiterBcRelaySlow1SpentID = 995051
+	// ConnectionLimiterBcThrottleSpentID is from fixtures/connection_limiters.
+	ConnectionLimiterBcThrottleSpentID = 995050
+	// ConnectionLimiterHoldingID is from fixtures/connection_limiters.
+	ConnectionLimiterHoldingID = 947801
 	// ConnectionMeridianSmtpID is from fixtures/connections.
 	ConnectionMeridianSmtpID = 985006
 	// ConnectionMeridianSmtpName is from fixtures/connections.
@@ -5523,6 +5533,10 @@ const (
 	ConnectionSesSetMissingID = 1110020
 	// ConnectionSesSetMissingName is from fixtures/connections.
 	ConnectionSesSetMissingName = "Marketing account"
+	// ConnectionStrainedSesID is from fixtures/connections.
+	ConnectionStrainedSesID = 31000037
+	// ConnectionStrainedSesName is from fixtures/connections.
+	ConnectionStrainedSesName = "ses fixture account"
 	// ContactActivityOrdinaryEmail is from fixtures/contacts.
 	ContactActivityOrdinaryEmail = "ordinary@activitydestination.test"
 	// ContactActivityOrdinaryID is from fixtures/contacts.
@@ -10519,6 +10533,12 @@ const (
 	IntegrationAcmeLimitS2IngestKey = "omik_test_integrationacmelimits2"
 	// IntegrationAcmeLimitS2Name is from fixtures/integrations.
 	IntegrationAcmeLimitS2Name = "Limited relay S2"
+	// IntegrationAcmeLimitS2TwinID is from fixtures/integrations.
+	IntegrationAcmeLimitS2TwinID = 950075
+	// IntegrationAcmeLimitS2TwinIngestKey is from fixtures/integrations.
+	IntegrationAcmeLimitS2TwinIngestKey = "omik_test_integrationacmelimits2twin"
+	// IntegrationAcmeLimitS2TwinName is from fixtures/integrations.
+	IntegrationAcmeLimitS2TwinName = "Limited relay S2 twin"
 	// IntegrationAcmeMailgunID is from fixtures/integrations.
 	IntegrationAcmeMailgunID = 21
 	// IntegrationAcmeMailgunIngestKey is from fixtures/integrations.
@@ -11863,6 +11883,24 @@ const (
 	IntegrationStrainedDefaultIngestKey = "omik_test_integrationstraineddefault"
 	// IntegrationStrainedDefaultName is from fixtures/integrations.
 	IntegrationStrainedDefaultName = "Strained SMTP"
+	// IntegrationStrainedSecondID is from fixtures/integrations.
+	IntegrationStrainedSecondID = 980051
+	// IntegrationStrainedSecondIngestKey is from fixtures/integrations.
+	IntegrationStrainedSecondIngestKey = "omik_test_integrationstrainedsecond"
+	// IntegrationStrainedSecondName is from fixtures/integrations.
+	IntegrationStrainedSecondName = "Strained second SMTP"
+	// IntegrationStrandedDefaultID is from fixtures/integrations.
+	IntegrationStrandedDefaultID = 3373000
+	// IntegrationStrandedDefaultIngestKey is from fixtures/integrations.
+	IntegrationStrandedDefaultIngestKey = "omik_test_integrationstranded"
+	// IntegrationStrandedDefaultName is from fixtures/integrations.
+	IntegrationStrandedDefaultName = "Stranded SMTP"
+	// IntegrationStrandedInboxID is from fixtures/integrations.
+	IntegrationStrandedInboxID = 3373001
+	// IntegrationStrandedInboxIngestKey is from fixtures/integrations.
+	IntegrationStrandedInboxIngestKey = "omik_test_integrationstrandedinbox"
+	// IntegrationStrandedInboxName is from fixtures/integrations.
+	IntegrationStrandedInboxName = "Test inbox"
 	// IntegrationSurgeDefaultID is from fixtures/integrations.
 	IntegrationSurgeDefaultID = 903800
 	// IntegrationSurgeDefaultIngestKey is from fixtures/integrations.
@@ -13193,6 +13231,10 @@ const (
 	OnsiteFormSqConfirmerAnonymousID = 974034
 	// OnsiteFormSqConfirmerAnonymousName is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerAnonymousName = "For anonymous Visitors"
+	// OnsiteFormSqConfirmerBrokenPinID is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerBrokenPinID = 974035
+	// OnsiteFormSqConfirmerBrokenPinName is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerBrokenPinName = "For a Segment whose pinned Condition no longer compiles"
 	// OnsiteFormSqConfirmerExcludedID is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerExcludedID = 974032
 	// OnsiteFormSqConfirmerExcludedName is from fixtures/onsite_forms.
@@ -14233,16 +14275,6 @@ const (
 	ProductionTokenName = "Production API key"
 	// ProductionTokenPrefix is from fixtures/api_tokens.
 	ProductionTokenPrefix = "cb_live_prod01"
-	// ProviderLimiterAcmeID is from fixtures/provider_limiters.
-	ProviderLimiterAcmeID = 1
-	// ProviderLimiterBcRelaySlow1SpentID is from fixtures/provider_limiters.
-	ProviderLimiterBcRelaySlow1SpentID = 995051
-	// ProviderLimiterBcThrottleSpentID is from fixtures/provider_limiters.
-	ProviderLimiterBcThrottleSpentID = 995050
-	// ProviderLimiterGlobexID is from fixtures/provider_limiters.
-	ProviderLimiterGlobexID = 900
-	// ProviderLimiterHoldingID is from fixtures/provider_limiters.
-	ProviderLimiterHoldingID = 947801
 	// ProviderOAuthAttemptAcmeID is from fixtures/provider_oauth_attempts.
 	ProviderOAuthAttemptAcmeID = 1
 	// ProviderOAuthAttemptGlobexID is from fixtures/provider_oauth_attempts.
@@ -16769,6 +16801,22 @@ const (
 	StrainedID = 980050
 	// StrainedName is from fixtures/workspaces.
 	StrainedName = "Strained"
+	// StrandedCollectKey is from fixtures/workspaces.
+	StrandedCollectKey = "omck_test_stranded_collect_key"
+	// StrandedID is from fixtures/workspaces.
+	StrandedID = 3373000
+	// StrandedName is from fixtures/workspaces.
+	StrandedName = "Stranded"
+	// StrandedOwnerUnaEmail is from fixtures/users.
+	StrandedOwnerUnaEmail = "una@stranded.test"
+	// StrandedOwnerUnaID is from fixtures/users.
+	StrandedOwnerUnaID = 3373000
+	// StrandedOwnerUnaName is from fixtures/users.
+	StrandedOwnerUnaName = "Una"
+	// StrandedOwnerUnaPassword is from fixtures/users.
+	StrandedOwnerUnaPassword = "password"
+	// StrandedUnaMembershipID is from fixtures/memberships.
+	StrandedUnaMembershipID = 3373000
 	// StrictCollectKey is from fixtures/workspaces.
 	StrictCollectKey = "omck_test_strict_collect_key"
 	// StrictID is from fixtures/workspaces.

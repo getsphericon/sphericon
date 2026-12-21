@@ -254,7 +254,7 @@ func SendStateValidator(ss sendstate.State) error {
 // HoldReasonValidator is a validator for the "hold_reason" field enum values. It is called by the builders before save.
 func HoldReasonValidator(hr holdreason.Reason) error {
 	switch hr {
-	case "workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces", "content_refused":
+	case "workspace_suspended", "workspace_pending_deletion", "staff_hold", "no_integration", "no_connection", "unverified_domain", "provider_stopped", "provider_refused", "high_bounces", "content_refused":
 		return nil
 	default:
 		return fmt.Errorf("broadcast: invalid enum value for hold_reason field: %q", hr)

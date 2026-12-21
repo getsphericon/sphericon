@@ -23,6 +23,7 @@ import {
   madeUpBotProvider,
   madeUpBuiltInProvider,
   madeUpProvider,
+  refusedStanding,
 } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { SendingProvidersPage } from './sending-providers.tsx'
@@ -56,7 +57,7 @@ async function renderList(workspace: SiteWorkspaceResource, search?: Record<stri
 }
 
 test('lists one row per Provider, a made-up one and a Built-in one', async () => {
-  const relay = connection(10, 'fixture-sender', { name: 'Main relay' })
+  const relay = connection(10, 'fixture-sender', { name: 'Main relay', standing: refusedStanding })
   const backup = connection(11, 'fixture-sender', { name: 'Backup relay', paused: true })
   serve(manager, {
     catalog: [madeUpProvider, madeUpBuiltInProvider, SHOPIFY_SETUP_PROVIDER],
@@ -65,7 +66,7 @@ test('lists one row per Provider, a made-up one and a Built-in one', async () =>
       genericSender(
         1,
         { providerId: 'fixture-sender', connectionId: relay.id, address: 'news@example.com' },
-        { authorizationRefused: true, needsAttention: true },
+        { connectionHold: 'provider_refused', needsAttention: true },
       ),
       genericSender(2, {
         providerId: 'fixture-sender',
@@ -103,7 +104,7 @@ test('a sender the server does not flag adds no attention, whatever else it says
       genericSender(
         1,
         { providerId: 'fixture-sender', connectionId: relay.id, address: 'news@example.com' },
-        { authorizationRefused: true, needsAttention: false },
+        { connectionHold: 'provider_refused', needsAttention: false },
       ),
     ],
   })

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
 
@@ -27,6 +28,7 @@ type OnsiteFormVersionQuery struct {
 	predicates     []predicate.OnsiteFormVersion
 	withWorkspace  *WorkspaceQuery
 	withOnsiteForm *OnsiteFormQuery
+	withSegment    *SegmentQuery
 	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -101,6 +103,28 @@ func (_q *OnsiteFormVersionQuery) QueryOnsiteForm() *OnsiteFormQuery {
 			sqlgraph.From(onsiteformversion.Table, onsiteformversion.FieldID, selector),
 			sqlgraph.To(onsiteform.Table, onsiteform.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, onsiteformversion.OnsiteFormTable, onsiteformversion.OnsiteFormColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QuerySegment chains the current query on the "segment" edge.
+func (_q *OnsiteFormVersionQuery) QuerySegment() *SegmentQuery {
+	query := (&SegmentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(onsiteformversion.Table, onsiteformversion.FieldID, selector),
+			sqlgraph.To(segment.Table, segment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, onsiteformversion.SegmentTable, onsiteformversion.SegmentColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -302,6 +326,7 @@ func (_q *OnsiteFormVersionQuery) Clone() *OnsiteFormVersionQuery {
 		predicates:     append([]predicate.OnsiteFormVersion{}, _q.predicates...),
 		withWorkspace:  _q.withWorkspace.Clone(),
 		withOnsiteForm: _q.withOnsiteForm.Clone(),
+		withSegment:    _q.withSegment.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -328,6 +353,17 @@ func (_q *OnsiteFormVersionQuery) WithOnsiteForm(opts ...func(*OnsiteFormQuery))
 		opt(query)
 	}
 	_q.withOnsiteForm = query
+	return _q
+}
+
+// WithSegment tells the query-builder to eager-load the nodes that are connected to
+// the "segment" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OnsiteFormVersionQuery) WithSegment(opts ...func(*SegmentQuery)) *OnsiteFormVersionQuery {
+	query := (&SegmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withSegment = query
 	return _q
 }
 
@@ -409,9 +445,10 @@ func (_q *OnsiteFormVersionQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	var (
 		nodes       = []*OnsiteFormVersion{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
 			_q.withOnsiteForm != nil,
+			_q.withSegment != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -444,6 +481,12 @@ func (_q *OnsiteFormVersionQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	if query := _q.withOnsiteForm; query != nil {
 		if err := _q.loadOnsiteForm(ctx, query, nodes, nil,
 			func(n *OnsiteFormVersion, e *OnsiteForm) { n.Edges.OnsiteForm = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withSegment; query != nil {
+		if err := _q.loadSegment(ctx, query, nodes, nil,
+			func(n *OnsiteFormVersion, e *Segment) { n.Edges.Segment = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -508,6 +551,38 @@ func (_q *OnsiteFormVersionQuery) loadOnsiteForm(ctx context.Context, query *Ons
 	}
 	return nil
 }
+func (_q *OnsiteFormVersionQuery) loadSegment(ctx context.Context, query *SegmentQuery, nodes []*OnsiteFormVersion, init func(*OnsiteFormVersion), assign func(*OnsiteFormVersion, *Segment)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*OnsiteFormVersion)
+	for i := range nodes {
+		if nodes[i].SegmentID == nil {
+			continue
+		}
+		fk := *nodes[i].SegmentID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(segment.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "segment_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *OnsiteFormVersionQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -542,6 +617,9 @@ func (_q *OnsiteFormVersionQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withOnsiteForm != nil {
 			_spec.Node.AddColumnOnce(onsiteformversion.FieldOnsiteFormID)
+		}
+		if _q.withSegment != nil {
+			_spec.Node.AddColumnOnce(onsiteformversion.FieldSegmentID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

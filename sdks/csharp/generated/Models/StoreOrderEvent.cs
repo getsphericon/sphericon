@@ -14,6 +14,28 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class StoreOrderEvent : IAdditionalDataHolder, IBackedModel, IParsable
     {
+        /// <summary>When a Member acknowledged this Conflict; only a conflicting delivery has it.</summary>
+        public DateTimeOffset? AcknowledgedAt
+        {
+            get { return BackingStore?.Get<DateTimeOffset?>("acknowledgedAt"); }
+            set { BackingStore?.Set("acknowledgedAt", value); }
+        }
+        /// <summary>The User id of the Member who acknowledged this Conflict; absent once that User is erased.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? AcknowledgedBy
+        {
+            get { return BackingStore?.Get<string?>("acknowledgedBy"); }
+            set { BackingStore?.Set("acknowledgedBy", value); }
+        }
+#nullable restore
+#else
+        public string AcknowledgedBy
+        {
+            get { return BackingStore?.Get<string>("acknowledgedBy"); }
+            set { BackingStore?.Set("acknowledgedBy", value); }
+        }
+#endif
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
         {
@@ -92,6 +114,8 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "acknowledgedAt", n => { AcknowledgedAt = n.GetDateTimeOffsetValue(); } },
+                { "acknowledgedBy", n => { AcknowledgedBy = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetStringValue(); } },
                 { "outcome", n => { Outcome = n.GetEnumValue<global::Sphericon.Generated.Models.StoreOrderEventOutcome>(); } },
@@ -105,6 +129,8 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteDateTimeOffsetValue("acknowledgedAt", AcknowledgedAt);
+            writer.WriteStringValue("acknowledgedBy", AcknowledgedBy);
             writer.WriteStringValue("id", Id);
             writer.WriteStringValue("kind", Kind);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.StoreOrderEventOutcome>("outcome", Outcome);

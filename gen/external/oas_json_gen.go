@@ -2037,6 +2037,153 @@ func (s *AttentionBroadcastObjectType) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *AttentionConnectionObject) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *AttentionConnectionObject) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("type")
+		s.Type.Encode(e)
+	}
+	{
+		e.FieldStart("id")
+		s.ID.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfAttentionConnectionObject = [2]string{
+	0: "type",
+	1: "id",
+}
+
+// Decode decodes AttentionConnectionObject from json.
+func (s *AttentionConnectionObject) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AttentionConnectionObject to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "type":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Type.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"type\"")
+			}
+		case "id":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.ID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"id\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode AttentionConnectionObject")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfAttentionConnectionObject) {
+					name = jsonFieldsNameOfAttentionConnectionObject[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *AttentionConnectionObject) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AttentionConnectionObject) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes AttentionConnectionObjectType as json.
+func (s AttentionConnectionObjectType) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes AttentionConnectionObjectType from json.
+func (s *AttentionConnectionObjectType) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode AttentionConnectionObjectType to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch AttentionConnectionObjectType(v) {
+	case AttentionConnectionObjectTypeConnection:
+		*s = AttentionConnectionObjectTypeConnection
+	default:
+		*s = AttentionConnectionObjectType(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s AttentionConnectionObjectType) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *AttentionConnectionObjectType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *AttentionContentRefusals) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -2808,10 +2955,10 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindSendingDomainVerificationLost
 	case AttentionKindSendingDomainEnvelopeBroken:
 		*s = AttentionKindSendingDomainEnvelopeBroken
-	case AttentionKindIntegrationProviderStopped:
-		*s = AttentionKindIntegrationProviderStopped
-	case AttentionKindIntegrationProviderRefused:
-		*s = AttentionKindIntegrationProviderRefused
+	case AttentionKindConnectionProviderStopped:
+		*s = AttentionKindConnectionProviderStopped
+	case AttentionKindConnectionProviderRefused:
+		*s = AttentionKindConnectionProviderRefused
 	case AttentionKindBroadcastHeld:
 		*s = AttentionKindBroadcastHeld
 	case AttentionKindAutomationCannotSend:
@@ -2824,10 +2971,10 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindProviderLimitSpent
 	case AttentionKindScheduledBroadcastOverSendCap:
 		*s = AttentionKindScheduledBroadcastOverSendCap
-	case AttentionKindIntegrationProviderProbation:
-		*s = AttentionKindIntegrationProviderProbation
-	case AttentionKindIntegrationProviderSandbox:
-		*s = AttentionKindIntegrationProviderSandbox
+	case AttentionKindConnectionProviderProbation:
+		*s = AttentionKindConnectionProviderProbation
+	case AttentionKindConnectionProviderSandbox:
+		*s = AttentionKindConnectionProviderSandbox
 	case AttentionKindEnrollmentsFailed:
 		*s = AttentionKindEnrollmentsFailed
 	case AttentionKindBroadcastFailed:
@@ -3081,6 +3228,16 @@ func (s AttentionObjectSum) encodeFields(e *jx.Encoder) {
 				s.ID.Encode(e)
 			}
 		}
+	case AttentionConnectionObjectAttentionObjectSum:
+		e.FieldStart("type")
+		e.Str("connection")
+		{
+			s := s.AttentionConnectionObject
+			{
+				e.FieldStart("id")
+				s.ID.Encode(e)
+			}
+		}
 	case AttentionAutomationObjectAttentionObjectSum:
 		e.FieldStart("type")
 		e.Str("automation")
@@ -3161,6 +3318,9 @@ func (s *AttentionObjectSum) Decode(d *jx.Decoder) error {
 				case "integration":
 					s.Type = AttentionIntegrationObjectAttentionObjectSum
 					found = true
+				case "connection":
+					s.Type = AttentionConnectionObjectAttentionObjectSum
+					found = true
 				case "automation":
 					s.Type = AttentionAutomationObjectAttentionObjectSum
 					found = true
@@ -3198,6 +3358,10 @@ func (s *AttentionObjectSum) Decode(d *jx.Decoder) error {
 		}
 	case AttentionIntegrationObjectAttentionObjectSum:
 		if err := s.AttentionIntegrationObject.Decode(d); err != nil {
+			return err
+		}
+	case AttentionConnectionObjectAttentionObjectSum:
+		if err := s.AttentionConnectionObject.Decode(d); err != nil {
 			return err
 		}
 	case AttentionAutomationObjectAttentionObjectSum:
@@ -4372,6 +4536,10 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionConnectionSetupFailed
 	case AuditActionConnectionOrderEventRetry:
 		*s = AuditActionConnectionOrderEventRetry
+	case AuditActionConnectionOrderEventDiscard:
+		*s = AuditActionConnectionOrderEventDiscard
+	case AuditActionConnectionOrderEventAcknowledge:
+		*s = AuditActionConnectionOrderEventAcknowledge
 	case AuditActionConnectionAuthorizationUpdate:
 		*s = AuditActionConnectionAuthorizationUpdate
 	case AuditActionMembershipUpdate:
@@ -28416,14 +28584,24 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		s.OrderSubscriptionState.Encode(e)
 	}
 	{
-		if s.LastOrderConflictAt.Set {
-			e.FieldStart("lastOrderConflictAt")
-			s.LastOrderConflictAt.Encode(e)
-		}
+		e.FieldStart("maxPerSecond")
+		s.MaxPerSecond.Encode(e)
+	}
+	{
+		e.FieldStart("maxPerDay")
+		s.MaxPerDay.Encode(e)
+	}
+	{
+		e.FieldStart("providerLimit")
+		s.ProviderLimit.Encode(e)
+	}
+	{
+		e.FieldStart("standing")
+		s.Standing.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfConnectionResource = [11]string{
+var jsonFieldsNameOfConnectionResource = [14]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -28434,7 +28612,10 @@ var jsonFieldsNameOfConnectionResource = [11]string{
 	7:  "canSetPause",
 	8:  "canDelete",
 	9:  "orderSubscriptionState",
-	10: "lastOrderConflictAt",
+	10: "maxPerSecond",
+	11: "maxPerDay",
+	12: "providerLimit",
+	13: "standing",
 }
 
 // Decode decodes ConnectionResource from json.
@@ -28560,15 +28741,45 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"orderSubscriptionState\"")
 			}
-		case "lastOrderConflictAt":
+		case "maxPerSecond":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
-				s.LastOrderConflictAt.Reset()
-				if err := s.LastOrderConflictAt.Decode(d); err != nil {
+				if err := s.MaxPerSecond.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"lastOrderConflictAt\"")
+				return errors.Wrap(err, "decode field \"maxPerSecond\"")
+			}
+		case "maxPerDay":
+			requiredBitSet[1] |= 1 << 3
+			if err := func() error {
+				if err := s.MaxPerDay.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"maxPerDay\"")
+			}
+		case "providerLimit":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.ProviderLimit.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"providerLimit\"")
+			}
+		case "standing":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.Standing.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"standing\"")
 			}
 		default:
 			return d.Skip()
@@ -28581,7 +28792,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000011,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -28788,6 +28999,279 @@ func (s ConnectionSettings) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionSettings) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ConnectionStanding) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ConnectionStanding) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("reportedMaxPerSecond")
+		s.ReportedMaxPerSecond.Encode(e)
+	}
+	{
+		e.FieldStart("reportedMaxPerDay")
+		s.ReportedMaxPerDay.Encode(e)
+	}
+	{
+		e.FieldStart("enforcement")
+		s.Enforcement.Encode(e)
+	}
+	{
+		e.FieldStart("sandbox")
+		e.Bool(s.Sandbox)
+	}
+	{
+		e.FieldStart("quotaCheckedAt")
+		s.QuotaCheckedAt.Encode(e)
+	}
+	{
+		e.FieldStart("quotaUnavailableSince")
+		s.QuotaUnavailableSince.Encode(e)
+	}
+	{
+		e.FieldStart("refusedAt")
+		s.RefusedAt.Encode(e)
+	}
+	{
+		e.FieldStart("hold")
+		s.Hold.Encode(e)
+	}
+	{
+		e.FieldStart("warnings")
+		e.ArrStart()
+		for _, elem := range s.Warnings {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfConnectionStanding = [9]string{
+	0: "reportedMaxPerSecond",
+	1: "reportedMaxPerDay",
+	2: "enforcement",
+	3: "sandbox",
+	4: "quotaCheckedAt",
+	5: "quotaUnavailableSince",
+	6: "refusedAt",
+	7: "hold",
+	8: "warnings",
+}
+
+// Decode decodes ConnectionStanding from json.
+func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionStanding to nil")
+	}
+	var requiredBitSet [2]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "reportedMaxPerSecond":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.ReportedMaxPerSecond.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reportedMaxPerSecond\"")
+			}
+		case "reportedMaxPerDay":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.ReportedMaxPerDay.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reportedMaxPerDay\"")
+			}
+		case "enforcement":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Enforcement.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"enforcement\"")
+			}
+		case "sandbox":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Bool()
+				s.Sandbox = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sandbox\"")
+			}
+		case "quotaCheckedAt":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.QuotaCheckedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"quotaCheckedAt\"")
+			}
+		case "quotaUnavailableSince":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.QuotaUnavailableSince.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"quotaUnavailableSince\"")
+			}
+		case "refusedAt":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.RefusedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"refusedAt\"")
+			}
+		case "hold":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.Hold.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"hold\"")
+			}
+		case "warnings":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				s.Warnings = make([]ConnectionStandingWarning, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem ConnectionStandingWarning
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Warnings = append(s.Warnings, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"warnings\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConnectionStanding")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [2]uint8{
+		0b11111111,
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfConnectionStanding) {
+					name = jsonFieldsNameOfConnectionStanding[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ConnectionStanding) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionStanding) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionStandingWarning as json.
+func (s ConnectionStandingWarning) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionStandingWarning from json.
+func (s *ConnectionStandingWarning) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionStandingWarning to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionStandingWarning(v) {
+	case ConnectionStandingWarningProviderQuotaUnavailable:
+		*s = ConnectionStandingWarningProviderQuotaUnavailable
+	case ConnectionStandingWarningProviderStopped:
+		*s = ConnectionStandingWarningProviderStopped
+	case ConnectionStandingWarningProviderProbation:
+		*s = ConnectionStandingWarningProviderProbation
+	case ConnectionStandingWarningProviderSandbox:
+		*s = ConnectionStandingWarningProviderSandbox
+	default:
+		*s = ConnectionStandingWarning(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionStandingWarning) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionStandingWarning) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -35684,18 +36168,6 @@ func (s *CreateIntegrationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.MaxPerSecond.Set {
-			e.FieldStart("maxPerSecond")
-			s.MaxPerSecond.Encode(e)
-		}
-	}
-	{
-		if s.MaxPerDay.Set {
-			e.FieldStart("maxPerDay")
-			s.MaxPerDay.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("config")
 		s.Config.Encode(e)
 	}
@@ -35707,14 +36179,12 @@ func (s *CreateIntegrationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfCreateIntegrationInput = [7]string{
+var jsonFieldsNameOfCreateIntegrationInput = [5]string{
 	0: "name",
 	1: "enabled",
 	2: "isDefault",
-	3: "maxPerSecond",
-	4: "maxPerDay",
-	5: "config",
-	6: "inbound",
+	3: "config",
+	4: "inbound",
 }
 
 // Decode decodes CreateIntegrationInput from json.
@@ -35756,28 +36226,8 @@ func (s *CreateIntegrationInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"isDefault\"")
 			}
-		case "maxPerSecond":
-			if err := func() error {
-				s.MaxPerSecond.Reset()
-				if err := s.MaxPerSecond.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"maxPerSecond\"")
-			}
-		case "maxPerDay":
-			if err := func() error {
-				s.MaxPerDay.Reset()
-				if err := s.MaxPerDay.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"maxPerDay\"")
-			}
 		case "config":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.Config.Decode(d); err != nil {
 					return err
@@ -35806,7 +36256,7 @@ func (s *CreateIntegrationInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00100001,
+		0b00001001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -53500,30 +53950,16 @@ func (s *FirstSenderInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.MaxPerSecond.Set {
-			e.FieldStart("maxPerSecond")
-			s.MaxPerSecond.Encode(e)
-		}
-	}
-	{
-		if s.MaxPerDay.Set {
-			e.FieldStart("maxPerDay")
-			s.MaxPerDay.Encode(e)
-		}
-	}
-	{
 		e.FieldStart("config")
 		s.Config.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfFirstSenderInput = [6]string{
+var jsonFieldsNameOfFirstSenderInput = [4]string{
 	0: "name",
 	1: "enabled",
 	2: "isDefault",
-	3: "maxPerSecond",
-	4: "maxPerDay",
-	5: "config",
+	3: "config",
 }
 
 // Decode decodes FirstSenderInput from json.
@@ -53565,28 +54001,8 @@ func (s *FirstSenderInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"isDefault\"")
 			}
-		case "maxPerSecond":
-			if err := func() error {
-				s.MaxPerSecond.Reset()
-				if err := s.MaxPerSecond.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"maxPerSecond\"")
-			}
-		case "maxPerDay":
-			if err := func() error {
-				s.MaxPerDay.Reset()
-				if err := s.MaxPerDay.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"maxPerDay\"")
-			}
 		case "config":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.Config.Decode(d); err != nil {
 					return err
@@ -53605,7 +54021,7 @@ func (s *FirstSenderInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00100001,
+		0b00001001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -55790,6 +56206,8 @@ func (s *HoldReason) Decode(d *jx.Decoder) error {
 		*s = HoldReasonStaffHold
 	case HoldReasonNoIntegration:
 		*s = HoldReasonNoIntegration
+	case HoldReasonNoConnection:
+		*s = HoldReasonNoConnection
 	case HoldReasonUnverifiedDomain:
 		*s = HoldReasonUnverifiedDomain
 	case HoldReasonProviderStopped:
@@ -57586,16 +58004,8 @@ func (s *IntegrationResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.IsDefault)
 	}
 	{
-		e.FieldStart("maxPerSecond")
-		s.MaxPerSecond.Encode(e)
-	}
-	{
-		e.FieldStart("maxPerDay")
-		s.MaxPerDay.Encode(e)
-	}
-	{
-		e.FieldStart("providerLimit")
-		s.ProviderLimit.Encode(e)
+		e.FieldStart("connectionHold")
+		s.ConnectionHold.Encode(e)
 	}
 	{
 		e.FieldStart("config")
@@ -57643,25 +58053,23 @@ func (s *IntegrationResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfIntegrationResource = [18]string{
+var jsonFieldsNameOfIntegrationResource = [16]string{
 	0:  "id",
 	1:  "name",
 	2:  "channel",
 	3:  "provider",
 	4:  "enabled",
 	5:  "isDefault",
-	6:  "maxPerSecond",
-	7:  "maxPerDay",
-	8:  "providerLimit",
-	9:  "config",
-	10: "warnings",
-	11: "inbound",
-	12: "inboundAdapters",
-	13: "hookUrl",
-	14: "discardedAt",
-	15: "revision",
-	16: "createdAt",
-	17: "updatedAt",
+	6:  "connectionHold",
+	7:  "config",
+	8:  "warnings",
+	9:  "inbound",
+	10: "inboundAdapters",
+	11: "hookUrl",
+	12: "discardedAt",
+	13: "revision",
+	14: "createdAt",
+	15: "updatedAt",
 }
 
 // Decode decodes IntegrationResource from json.
@@ -57669,7 +58077,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode IntegrationResource to nil")
 	}
-	var requiredBitSet [3]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -57741,38 +58149,18 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"isDefault\"")
 			}
-		case "maxPerSecond":
+		case "connectionHold":
 			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				if err := s.MaxPerSecond.Decode(d); err != nil {
+				if err := s.ConnectionHold.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"maxPerSecond\"")
-			}
-		case "maxPerDay":
-			requiredBitSet[0] |= 1 << 7
-			if err := func() error {
-				if err := s.MaxPerDay.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"maxPerDay\"")
-			}
-		case "providerLimit":
-			requiredBitSet[1] |= 1 << 0
-			if err := func() error {
-				if err := s.ProviderLimit.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"providerLimit\"")
+				return errors.Wrap(err, "decode field \"connectionHold\"")
 			}
 		case "config":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Config.Decode(d); err != nil {
 					return err
@@ -57782,7 +58170,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"config\"")
 			}
 		case "warnings":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.Warnings = make([]SenderWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -57800,7 +58188,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"warnings\"")
 			}
 		case "inbound":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.Inbound.Decode(d); err != nil {
 					return err
@@ -57810,7 +58198,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inbound\"")
 			}
 		case "inboundAdapters":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				s.InboundAdapters = make([]string, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -57830,7 +58218,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"inboundAdapters\"")
 			}
 		case "hookUrl":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				v, err := d.Str()
 				s.HookURL = string(v)
@@ -57842,7 +58230,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hookUrl\"")
 			}
 		case "discardedAt":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.DiscardedAt.Decode(d); err != nil {
 					return err
@@ -57852,7 +58240,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"discardedAt\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -57862,7 +58250,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"revision\"")
 			}
 		case "createdAt":
-			requiredBitSet[2] |= 1 << 0
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -57872,7 +58260,7 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[2] |= 1 << 1
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -57890,10 +58278,9 @@ func (s *IntegrationResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [3]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
 		0b11111111,
-		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -64969,6 +65356,50 @@ func (s NilProblemDetails) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilProblemDetails) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ProviderEnforcement as json.
+func (o NilProviderEnforcement) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	e.Str(string(o.Value))
+}
+
+// Decode decodes ProviderEnforcement from json.
+func (o *NilProviderEnforcement) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilProviderEnforcement to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v ProviderEnforcement
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilProviderEnforcement) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilProviderEnforcement) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -79636,6 +80067,46 @@ func (s *ProviderCategory) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ProviderEnforcement as json.
+func (s ProviderEnforcement) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ProviderEnforcement from json.
+func (s *ProviderEnforcement) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderEnforcement to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ProviderEnforcement(v) {
+	case ProviderEnforcementProbation:
+		*s = ProviderEnforcementProbation
+	case ProviderEnforcementShutdown:
+		*s = ProviderEnforcementShutdown
+	default:
+		*s = ProviderEnforcement(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderEnforcement) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderEnforcement) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ProviderLimitSource as json.
 func (s ProviderLimitSource) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -79956,14 +80427,6 @@ func (s *ProviderLimitWarning) Decode(d *jx.Decoder) error {
 	switch ProviderLimitWarning(v) {
 	case ProviderLimitWarningUnlimited:
 		*s = ProviderLimitWarningUnlimited
-	case ProviderLimitWarningProviderQuotaUnavailable:
-		*s = ProviderLimitWarningProviderQuotaUnavailable
-	case ProviderLimitWarningProviderStopped:
-		*s = ProviderLimitWarningProviderStopped
-	case ProviderLimitWarningProviderProbation:
-		*s = ProviderLimitWarningProviderProbation
-	case ProviderLimitWarningProviderSandbox:
-		*s = ProviderLimitWarningProviderSandbox
 	default:
 		*s = ProviderLimitWarning(v)
 	}
@@ -100893,13 +101356,27 @@ func (s *StoreOrderEvent) encodeFields(e *jx.Encoder) {
 		e.FieldStart("receivedAt")
 		s.ReceivedAt.Encode(e)
 	}
+	{
+		if s.AcknowledgedAt.Set {
+			e.FieldStart("acknowledgedAt")
+			s.AcknowledgedAt.Encode(e)
+		}
+	}
+	{
+		if s.AcknowledgedBy.Set {
+			e.FieldStart("acknowledgedBy")
+			s.AcknowledgedBy.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfStoreOrderEvent = [4]string{
+var jsonFieldsNameOfStoreOrderEvent = [6]string{
 	0: "id",
 	1: "kind",
 	2: "outcome",
 	3: "receivedAt",
+	4: "acknowledgedAt",
+	5: "acknowledgedBy",
 }
 
 // Decode decodes StoreOrderEvent from json.
@@ -100952,6 +101429,26 @@ func (s *StoreOrderEvent) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"receivedAt\"")
+			}
+		case "acknowledgedAt":
+			if err := func() error {
+				s.AcknowledgedAt.Reset()
+				if err := s.AcknowledgedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"acknowledgedAt\"")
+			}
+		case "acknowledgedBy":
+			if err := func() error {
+				s.AcknowledgedBy.Reset()
+				if err := s.AcknowledgedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"acknowledgedBy\"")
 			}
 		default:
 			return d.Skip()
@@ -101158,6 +101655,8 @@ func (s *StoreOrderEventOutcome) Decode(d *jx.Decoder) error {
 		*s = StoreOrderEventOutcomeInvalid
 	case StoreOrderEventOutcomeFailed:
 		*s = StoreOrderEventOutcomeFailed
+	case StoreOrderEventOutcomeDiscarded:
+		*s = StoreOrderEventOutcomeDiscarded
 	default:
 		*s = StoreOrderEventOutcome(v)
 	}
@@ -107131,11 +107630,25 @@ func (s *UpdateConnectionInput) encodeFields(e *jx.Encoder) {
 			s.Authorization.Encode(e)
 		}
 	}
+	{
+		if s.MaxPerSecond.Set {
+			e.FieldStart("maxPerSecond")
+			s.MaxPerSecond.Encode(e)
+		}
+	}
+	{
+		if s.MaxPerDay.Set {
+			e.FieldStart("maxPerDay")
+			s.MaxPerDay.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfUpdateConnectionInput = [2]string{
+var jsonFieldsNameOfUpdateConnectionInput = [4]string{
 	0: "name",
 	1: "authorization",
+	2: "maxPerSecond",
+	3: "maxPerDay",
 }
 
 // Decode decodes UpdateConnectionInput from json.
@@ -107166,6 +107679,26 @@ func (s *UpdateConnectionInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"authorization\"")
+			}
+		case "maxPerSecond":
+			if err := func() error {
+				s.MaxPerSecond.Reset()
+				if err := s.MaxPerSecond.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"maxPerSecond\"")
+			}
+		case "maxPerDay":
+			if err := func() error {
+				s.MaxPerDay.Reset()
+				if err := s.MaxPerDay.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"maxPerDay\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -107712,18 +108245,6 @@ func (s *UpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.MaxPerSecond.Set {
-			e.FieldStart("maxPerSecond")
-			s.MaxPerSecond.Encode(e)
-		}
-	}
-	{
-		if s.MaxPerDay.Set {
-			e.FieldStart("maxPerDay")
-			s.MaxPerDay.Encode(e)
-		}
-	}
-	{
 		if s.Config.Set {
 			e.FieldStart("config")
 			s.Config.Encode(e)
@@ -107743,15 +108264,13 @@ func (s *UpdateIntegrationInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpdateIntegrationInput = [8]string{
+var jsonFieldsNameOfUpdateIntegrationInput = [6]string{
 	0: "name",
 	1: "enabled",
 	2: "isDefault",
-	3: "maxPerSecond",
-	4: "maxPerDay",
-	5: "config",
-	6: "inbound",
-	7: "retireSecrets",
+	3: "config",
+	4: "inbound",
+	5: "retireSecrets",
 }
 
 // Decode decodes UpdateIntegrationInput from json.
@@ -107791,26 +108310,6 @@ func (s *UpdateIntegrationInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"isDefault\"")
-			}
-		case "maxPerSecond":
-			if err := func() error {
-				s.MaxPerSecond.Reset()
-				if err := s.MaxPerSecond.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"maxPerSecond\"")
-			}
-		case "maxPerDay":
-			if err := func() error {
-				s.MaxPerDay.Reset()
-				if err := s.MaxPerDay.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"maxPerDay\"")
 			}
 		case "config":
 			if err := func() error {

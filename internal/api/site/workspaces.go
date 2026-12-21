@@ -213,7 +213,7 @@ func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, _ siteapi.SiteWorks
 func (h *Handlers) SiteWorkspacesLeave(ctx context.Context, _ siteapi.SiteWorkspacesLeaveParams) error {
 	s := workspaceScope(ctx)
 	userID := auth.GetSiteAuth(ctx).User.ID
-	return h.Memberships.Leave(ctx, s, userID)
+	return h.TeamMembers.Leave(ctx, s, userID)
 }
 
 // SiteWorkspaceDeletionsRestore restores a Workspace in its deletion window. The operation is

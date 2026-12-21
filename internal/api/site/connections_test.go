@@ -50,7 +50,7 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 
 		_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: globex, ConnectionID: created.ID})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-		_, err = other.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{Name: "Another Workspace"},
+		_, err = other.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{Name: "Another Workspace"},
 			siteapi.SiteConnectionsUpdateParams{WorkspaceID: globex, ConnectionID: created.ID})
 		testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	}
@@ -79,8 +79,8 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 
 func connectionIDs(rows []siteapi.ConnectionResource) []siteapi.EntityID {
 	ids := make([]siteapi.EntityID, 0, len(rows))
-	for _, row := range rows {
-		ids = append(ids, row.ID)
+	for i := range rows {
+		ids = append(ids, rows[i].ID)
 	}
 	return ids
 }
@@ -147,7 +147,7 @@ func TestSiteManagedConnectionEnforcesMemberControls(t *testing.T) {
 	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerManaged), deps.DeleteBlockedBy)
 
 	update := siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: id}
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.UpdateConnectionInput{
+	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name: account.Name, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "replacement"}),
 	}, update)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)

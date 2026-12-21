@@ -17,7 +17,13 @@ import type {
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { SHOPIFY_SETUP_PROVIDER, testId, workspace } from '../../../test/payloads.ts'
+import {
+  SHOPIFY_SETUP_PROVIDER,
+  noProviderLimit,
+  standing,
+  testId,
+  workspace,
+} from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -103,6 +109,8 @@ test.each([
           canSetPause: true,
           canDelete: true,
           orderSubscriptionState: 'inactive',
+          ...noProviderLimit(),
+          standing: standing(),
         },
       ],
     }),
@@ -129,6 +137,9 @@ test('opens only the chosen account and keeps the guide beneath both stores', as
     canSetPause: true,
     canDelete: true,
     orderSubscriptionState: 'inactive',
+    ...noProviderLimit(),
+    standing: standing(),
+    waitingOrderEvents: 0,
     needsAttention: false,
     oauthMetadata: { account: 'north.example.com', hasAuthorization: true, grantedScopes: [] },
   }

@@ -16,13 +16,13 @@ export const ProviderLimitFields = withFieldGroup({
   defaultValues: noLimits,
   render: function Render({ group }) {
     const { t } = useTranslation()
-    const hint = t(($) => $.settings.integrations.providerLimit.hint)
+    const hint = t(($) => $.settings.connections.limit.hint)
     return (
       <Group grow align="flex-start">
         <group.AppField name="maxPerSecond">
           {(field) => (
             <field.NumberField
-              label={t(($) => $.settings.integrations.providerLimit.perSecond)}
+              label={t(($) => $.settings.connections.limit.perSecond)}
               description={hint}
               allowDecimal={false}
               allowNegative={false}
@@ -34,7 +34,7 @@ export const ProviderLimitFields = withFieldGroup({
         <group.AppField name="maxPerDay">
           {(field) => (
             <field.NumberField
-              label={t(($) => $.settings.integrations.providerLimit.perDay)}
+              label={t(($) => $.settings.connections.limit.perDay)}
               description={hint}
               allowDecimal={false}
               allowNegative={false}

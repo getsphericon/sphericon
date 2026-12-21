@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # The Provider limit as enforced, with the last 24 hours of usage
+      # The Provider limit as enforced
       class ProviderLimitStatus
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -41,7 +41,7 @@ module Sphericon
           @backing_store.set("perSecond", value)
         end
 
-        # Messages the provider accepted from this Integration in the last 24 hours
+        # Messages sent through the Connection over the last 24 hours, by every Integration through it: what the provider's own quota counts
         def sent_last24h
           @backing_store.get("sentLast24h")
         end

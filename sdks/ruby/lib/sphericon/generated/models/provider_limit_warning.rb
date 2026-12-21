@@ -3,13 +3,9 @@
 module Sphericon
   module Generated
     module Models
-      # A reason to look at an Integration's Provider limit
+      # A reason to look at a Connection's Provider limit. What the provider says about the account (its quota, its standing) is `ConnectionStanding`.
       ProviderLimitWarning = {
-        Unlimited: "unlimited",
-        ProviderQuotaUnavailable: "providerQuotaUnavailable",
-        ProviderStopped: "providerStopped",
-        ProviderProbation: "providerProbation",
-        ProviderSandbox: "providerSandbox"
+        Unlimited: "unlimited"
       }.freeze
     end
   end

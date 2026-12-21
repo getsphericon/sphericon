@@ -6,4 +6,5 @@ class StoreOrderEventOutcome(str, Enum):
     Conflict = "conflict",
     Invalid = "invalid",
     Failed = "failed",
+    Discarded = "discarded",
 

@@ -1,0 +1,224 @@
+package connections
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/qmuntal/stateless"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+)
+
+// What the provider says about a Connection's account (ADR 0327) lives in the Connection's provider
+// state (ADR 0168), a row beside it that this package makes with the Connection and that its quota
+// read and the sends through it write. A write of it moves nothing of the Connection.
+
+var _ = db.Declare(
+	db.Fault("connection_provider_state_connection_id_key", "a provider state is made once, with its Connection (createState)"),
+)
+
+// createState makes the provider state of the Connection id, on the transaction s that creates it.
+func createState(ctx context.Context, s *ent.Scoped, id int64) error {
+	return s.ConnectionProviderState().Create().SetConnectionID(id).SetProviderSandbox(false).Exec(ctx)
+}
+
+// WithStanding loads the provider state onto the Connection rows, which a read or a write that returned
+// them did not, as the contract shows it.
+func WithStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.Connection) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	ids := make([]int64, len(rows))
+	for i, row := range rows {
+		ids[i] = row.ID
+	}
+	states, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionIDIn(ids...)).All(ctx)
+	if err != nil {
+		return err
+	}
+	byID := make(map[int64]*ent.ConnectionProviderState, len(states))
+	for _, state := range states {
+		byID[state.ConnectionID] = state
+	}
+	for _, row := range rows {
+		state, ok := byID[row.ID]
+		if !ok {
+			return fmt.Errorf("connections: Connection %d has no provider state", row.ID)
+		}
+		row.Edges.ProviderState = state
+	}
+	return nil
+}
+
+// withStandingOrError is the row of a read or a write with its provider state, or the error of either.
+func withStandingOrError(ctx context.Context, s *ent.Scoped, row *ent.Connection, err error) (*ent.Connection, error) {
+	if err != nil {
+		return nil, err
+	}
+	if err := WithStanding(ctx, s, row); err != nil {
+		return nil, err
+	}
+	return row, nil
+}
+
+// RecordQuotaInput is what the provider reported for a Connection (Quota) and the moment it was read (At).
+type RecordQuotaInput struct {
+	Quota messaging.Quota
+	At    time.Time
+}
+
+// RecordQuota stores the quota and standing the provider reported for the Connection id, with the
+// moment it was read, and ends a recorded failure.
+func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
+	quota := in.Quota
+	upd := stateOf(s, id).SetProviderQuotaCheckedAt(in.At).
+		SetNillableProviderMaxPerSecond(quota.PerSecond).
+		SetNillableProviderMaxPerDay(quota.PerDay).
+		SetProviderSandbox(quota.Sandbox).
+		ClearProviderQuotaFailedAt()
+	if quota.PerSecond == nil {
+		upd.ClearProviderMaxPerSecond()
+	}
+	if quota.PerDay == nil {
+		upd.ClearProviderMaxPerDay()
+	}
+	if quota.Enforcement == providers.EnforcementNone {
+		upd.ClearProviderEnforcement()
+	} else {
+		upd.SetProviderEnforcement(quota.Enforcement)
+	}
+	return wroteState(upd.Save(ctx))
+}
+
+// RecordQuotaUnavailable stores that the read for the Connection id failed: the moment it was
+// read, and the moment it first failed, which a second failure keeps. The last known quota and
+// standing stay, so a blip neither lifts a ceiling nor a stop. started is true when this failure
+// is the first since the last success.
+func (m *Module) RecordQuotaUnavailable(ctx context.Context, s *ent.Scoped, id int64, at time.Time) (bool, error) {
+	if err := wroteState(stateOf(s, id).SetProviderQuotaCheckedAt(at).Save(ctx)); err != nil {
+		return false, err
+	}
+	n, err := stateOf(s, id).
+		Where(connectionproviderstate.ProviderQuotaFailedAtIsNil()).
+		SetProviderQuotaFailedAt(at).
+		Save(ctx)
+	return n > 0, err
+}
+
+// SetReportedRate stores the send rate the Connection's Provider reports for its accounts, as the
+// per-second side of what the provider reports (ADR 0023), for a Provider that names one without a
+// read.
+func (m *Module) SetReportedRate(ctx context.Context, s *ent.Scoped, id int64, perSecond int) error {
+	return wroteState(stateOf(s, id).SetProviderMaxPerSecond(perSecond).Save(ctx))
+}
+
+// RenewCredentials clears everything the provider said about the Connection's account on the
+// transaction s of a save of new credentials, which may name another account (ADR 0327): the quota
+// it reported, its enforcement and sandbox, when they were read and when a read failed, and its
+// refusal of the old credentials. The Integrations through it are tried at the next send, and the
+// read the save schedules says what the new account allows. The write moves the state's updated_at
+// even where nothing was set, so a late refusal of the credentials it replaced misses
+// (RecordRefused).
+func RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) error {
+	if err := wroteState(stateOf(s, id).
+		ClearProviderMaxPerSecond().ClearProviderMaxPerDay().ClearProviderEnforcement().SetProviderSandbox(false).
+		ClearProviderQuotaCheckedAt().ClearProviderQuotaFailedAt().
+		Save(ctx)); err != nil {
+		return err
+	}
+	read, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(ctx)
+	if err != nil {
+		return err
+	}
+	return refusalMachine(lifecycle.Storage[refusal]{
+		Read: func(context.Context) (refusal, error) { return refusalOf(read.ProviderRefusedAt), nil },
+		Write: func(ctx context.Context, _, _ refusal) (bool, error) {
+			n, err := stateOf(s, id).Where(connectionproviderstate.ProviderRefusedAtNotNil()).ClearProviderRefusedAt().Save(ctx)
+			return n == 1, err
+		},
+	}).FireCtx(ctx, triggerRenew)
+}
+
+// stateOf is the update of the provider state of the Connection id (ADR 0168).
+func stateOf(s *ent.Scoped, id int64) *ent.ConnectionProviderStateScopedUpdate {
+	return s.ConnectionProviderState().Update().Where(connectionproviderstate.ConnectionID(id))
+}
+
+// wroteState is the error of an unconditional write of one Connection's provider state: one that
+// found no row is one, since every Connection has its row.
+func wroteState(n int, err error) error {
+	if err == nil && n != 1 {
+		return fmt.Errorf("connections: the write of a provider state found %d rows, not 1", n)
+	}
+	return err
+}
+
+// RecordRefused stores, at the clock, that the provider refused the credentials the Connection id
+// was read with (provider_refused_at), which holds every Integration through it until new
+// credentials are saved. read is the state as the send that the provider refused read it: the
+// refusal is of those credentials only, so one that lands after any other write of the state, a
+// save of new credentials among them (RenewCredentials), changes nothing, and the next send the
+// provider refuses records it. A refusal already recorded changes nothing either.
+func (m *Module) RecordRefused(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
+	err := refusalMachine(lifecycle.Storage[refusal]{
+		Read: func(context.Context) (refusal, error) { return refusalOf(read.ProviderRefusedAt), nil },
+		Write: func(ctx context.Context, _, _ refusal) (bool, error) {
+			n, err := stateOf(s, read.ConnectionID).
+				Where(connectionproviderstate.UpdatedAtEQ(read.UpdatedAt), connectionproviderstate.ProviderRefusedAtIsNil()).
+				SetProviderRefusedAt(at).
+				Save(ctx)
+			return n == 1, err
+		},
+	}).FireCtx(ctx, triggerRefuse)
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return nil
+	}
+	return err
+}
+
+// refusal is the provider's standing of a Connection's credentials, kept as provider_refused_at: a
+// machine (ADR 0109). A send the provider refused holds every Integration through the Connection,
+// and a save of new credentials lifts it, so a background send races the Member's save: each move
+// is conditioned on the state it judged.
+type refusal string
+
+const (
+	refusalAccepted refusal = "accepted"
+	refusalRefused  refusal = "refused"
+)
+
+type refusalTrigger string
+
+const (
+	// triggerRefuse is a send the provider refused for its credentials.
+	triggerRefuse refusalTrigger = "refuse"
+	// triggerRenew is a save of new credentials.
+	triggerRenew refusalTrigger = "renew"
+)
+
+func refusalOf(refusedAt *time.Time) refusal {
+	if refusedAt != nil {
+		return refusalRefused
+	}
+	return refusalAccepted
+}
+
+// refusalMachine is the table of the credentials' standing: a refusal already recorded and new
+// credentials of a Connection nothing refused change nothing.
+func refusalMachine(storage lifecycle.Storage[refusal]) *stateless.StateMachine {
+	m := lifecycle.New(storage)
+	m.Configure(refusalAccepted).
+		Permit(triggerRefuse, refusalRefused).
+		Ignore(triggerRenew)
+	m.Configure(refusalRefused).
+		Permit(triggerRenew, refusalAccepted).
+		Ignore(triggerRefuse)
+	return m
+}
