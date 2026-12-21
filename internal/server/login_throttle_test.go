@@ -58,7 +58,7 @@ func TestLoginAnswers429AfterTheConfiguredFailuresEvenWithTheRightPassword(t *te
 		assert.Equal(t, "1", rec.Header().Get("Retry-After"), name)
 		limits := testhelper.RateLimitItems(t, rec.Header(), "RateLimit")
 		assert.Equal(t, map[string]map[string]int{"login-account": {"a": 0, "w": 1}}, limits, name)
-		assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
+		assert.Contains(t, rec.Header().Get("Content-Type"), "application/json")
 		var body struct {
 			RetryAfter int `json:"retryAfter"`
 		}

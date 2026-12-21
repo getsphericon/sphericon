@@ -86,7 +86,11 @@ func TestHumanEndpointsAnswer429OverTheLimit(t *testing.T) {
 			rec := sendEndpoint(t, env, endpoint, `{}`, nil)
 			require.Equal(t, http.StatusTooManyRequests, rec.Code)
 			assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
-			assert.Contains(t, rec.Body.String(), `"status":429`)
+			var refusal siteapi.SiteError
+			require.NoError(t, refusal.UnmarshalJSON(rec.Body.Bytes()))
+			assert.Empty(t, refusal.Fields)
+			assert.NotEmpty(t, refusal.Form.Value)
+			assert.Equal(t, int32(60), refusal.RetryAfter.Value)
 			assert.Equal(t, "60", rec.Header().Get("Retry-After"))
 			policies := testhelper.RateLimitItems(t, rec.Header(), "RateLimit-Policy")
 			assert.Equal(t, map[string]map[string]int{"human": {"q": humanLimit, "w": 60}}, policies)
