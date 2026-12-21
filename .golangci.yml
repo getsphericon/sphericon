@@ -363,51 +363,51 @@ linters:
           - revive
         text: '^argument-limit:'
       # Temporary exclusions for packages with seven-argument functions (ADR 0338).
-      - path: ^internal/domain/orchestration/onsiteforms/[^/]+\\.go$
+      - path: ^internal/domain/orchestration/onsiteforms/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/domain/orchestration/rules/[^/]+\\.go$
+      - path: ^internal/domain/orchestration/rules/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/domain/sending/callbackinterpretation/[^/]+\\.go$
+      - path: ^internal/domain/sending/callbackinterpretation/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/domain/sending/connections/[^/]+\\.go$
+      - path: ^internal/domain/sending/connections/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/domain/sending/frequencycap/[^/]+\\.go$
+      - path: ^internal/domain/sending/frequencycap/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/domain/sending/outboundmessages/engagement/[^/]+\\.go$
+      - path: ^internal/domain/sending/outboundmessages/engagement/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/domain/sending/sendingdomains/[^/]+\\.go$
+      - path: ^internal/domain/sending/sendingdomains/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/infra/webhook/[^/]+\\.go$
+      - path: ^internal/infra/webhook/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/jobs/[^/]+\\.go$
+      - path: ^internal/jobs/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/kernel/linktarget/[^/]+\\.go$
+      - path: ^internal/kernel/linktarget/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/usecase/analyticsreport/[^/]+\\.go$
+      - path: ^internal/usecase/analyticsreport/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/usecase/marketingarmingupgrade/[^/]+\\.go$
+      - path: ^internal/usecase/marketingarmingupgrade/[^/]+\.go$
         linters:
           - revive
         text: '^argument-limit:'
