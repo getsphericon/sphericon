@@ -48,6 +48,12 @@ func (c *ConverterImpl) Collect(source *Members) collect.ProblemDetails {
 				collectapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToCollectapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			collectapiProblemDetails.ServedVersions = make([]collect.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				collectapiProblemDetails.ServedVersions[l] = collect.APIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return collectapiProblemDetails
 }
@@ -194,6 +200,12 @@ func (c *ConverterImpl) Forms(source *Members) forms.ProblemDetails {
 			formsapiProblemDetails.Workspaces = make([]forms.SoleOwnedWorkspace, len((*source).Workspaces))
 			for k := 0; k < len((*source).Workspaces); k++ {
 				formsapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToFormsapiSoleOwnedWorkspace((*source).Workspaces[k])
+			}
+		}
+		if (*source).ServedVersions != nil {
+			formsapiProblemDetails.ServedVersions = make([]forms.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				formsapiProblemDetails.ServedVersions[l] = forms.APIVersion((*source).ServedVersions[l])
 			}
 		}
 	}
@@ -344,6 +356,12 @@ func (c *ConverterImpl) Service(source *Members) service.ProblemDetails {
 				serviceapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToServiceapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			serviceapiProblemDetails.ServedVersions = make([]service.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				serviceapiProblemDetails.ServedVersions[l] = service.APIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return serviceapiProblemDetails
 }
@@ -492,6 +510,12 @@ func (c *ConverterImpl) Staff(source *Members) staff.ProblemDetails {
 				staffapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToStaffapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
+		if (*source).ServedVersions != nil {
+			staffapiProblemDetails.ServedVersions = make([]staff.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				staffapiProblemDetails.ServedVersions[l] = staff.APIVersion((*source).ServedVersions[l])
+			}
+		}
 	}
 	return staffapiProblemDetails
 }
@@ -638,6 +662,12 @@ func (c *ConverterImpl) Staffee(source *Members) staffee.ProblemDetails {
 			staffeeapiProblemDetails.Workspaces = make([]staffee.SoleOwnedWorkspace, len((*source).Workspaces))
 			for k := 0; k < len((*source).Workspaces); k++ {
 				staffeeapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToStaffeeapiSoleOwnedWorkspace((*source).Workspaces[k])
+			}
+		}
+		if (*source).ServedVersions != nil {
+			staffeeapiProblemDetails.ServedVersions = make([]staffee.APIVersion, len((*source).ServedVersions))
+			for l := 0; l < len((*source).ServedVersions); l++ {
+				staffeeapiProblemDetails.ServedVersions[l] = staffee.APIVersion((*source).ServedVersions[l])
 			}
 		}
 	}

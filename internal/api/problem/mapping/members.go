@@ -25,6 +25,8 @@ type Members struct {
 	Debug         OptionalDebug
 	UsedBy        []UsedBy
 	Workspaces    []Workspace
+	// Only the external renderer populates this optional member (ADR 0222).
+	ServedVersions []string
 }
 
 // Field records a refused input and its JSON Pointer.
