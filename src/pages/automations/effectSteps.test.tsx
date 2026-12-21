@@ -114,14 +114,16 @@ async function editing(steps: AutomationStep[] = [TAG]) {
     draftAutomation(steps),
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList({ body: pageOf([THIS, NURTURE, BIRTHDAY]) }),
+    handleSiteAutomationsList((info) =>
+      HttpResponse.json(listing([THIS, NURTURE, BIRTHDAY])(info)),
+    ),
     handleSiteAutomationEnrollmentTargetsList({
       body: pageOf([{ id: NURTURE.id, name: NURTURE.name }]),
     }),
     handleSiteAutomationEnrollmentTargetsGet({
       body: { id: NURTURE.id, name: NURTURE.name, unavailableReason: null },
     }),
-    getSiteTopicsListMockHandler(pageOf([PROMOTIONS])),
+    getSiteTopicsListMockHandler(listing([PROMOTIONS])),
   )
 }
 
@@ -599,7 +601,7 @@ test('a stored Record opt-out of an archived Topic shows its name', async () => 
     draftAutomation([stored]),
     handleSiteCustomFieldsList({ body: pageOf(CATALOGUE) }),
     handleSiteMembershipsList({ body: [ANN] }),
-    handleSiteAutomationsList({ body: pageOf([THIS]) }),
+    handleSiteAutomationsList((info) => HttpResponse.json(listing([THIS])(info))),
     getSiteTopicsListMockHandler(
       listing(
         [PROMOTIONS],
@@ -641,7 +643,7 @@ test('a stored Record opt-out of an archived Automation shows its name', async (
         )(info),
       ),
     ),
-    getSiteTopicsListMockHandler(pageOf([PROMOTIONS])),
+    getSiteTopicsListMockHandler(listing([PROMOTIONS])),
   )
 
   await nodeButton(screen, 'Record opt-out').click()
