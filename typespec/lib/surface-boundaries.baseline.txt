@@ -67,11 +67,6 @@ Go internal/api/problem/mapping/mapping.go -> gen/collect#ProblemCode
 Go internal/api/problem/mapping/mapping.go -> gen/collect#ProblemDetails
 Go internal/api/problem/mapping/mapping.go -> gen/collect#Timestamp
 Go internal/api/problem/mapping/mapping.go -> gen/collect#UsedByKind
-Go internal/api/problem/mapping/mapping.go -> gen/external
-Go internal/api/problem/mapping/mapping.go -> gen/external#ProblemCode
-Go internal/api/problem/mapping/mapping.go -> gen/external#ProblemDetails
-Go internal/api/problem/mapping/mapping.go -> gen/external#Timestamp
-Go internal/api/problem/mapping/mapping.go -> gen/external#UsedByKind
 Go internal/api/problem/mapping/mapping.go -> gen/forms
 Go internal/api/problem/mapping/mapping.go -> gen/forms#ProblemCode
 Go internal/api/problem/mapping/mapping.go -> gen/forms#ProblemDetails
@@ -103,9 +98,6 @@ Go internal/api/problem/pointer.go -> gen/site
 Go internal/api/problem/pointer.go -> gen/site#FieldProblem
 Go internal/api/problem/problem.go -> gen/collect
 Go internal/api/problem/problem.go -> gen/collect#ProblemDetailsStatusCodeWithHeaders
-Go internal/api/problem/problem.go -> gen/external
-Go internal/api/problem/problem.go -> gen/external#ProblemDetails
-Go internal/api/problem/problem.go -> gen/external#ProblemDetailsStatusCodeWithHeaders
 Go internal/api/problem/problem.go -> gen/forms
 Go internal/api/problem/problem.go -> gen/forms#ProblemDetailsStatusCodeWithHeaders
 Go internal/api/problem/problem.go -> gen/service
@@ -115,7 +107,6 @@ Go internal/api/problem/problem.go -> gen/site#NewOptInt32
 Go internal/api/problem/problem.go -> gen/site#NewOptProblemDebug
 Go internal/api/problem/problem.go -> gen/site#NewOptString
 Go internal/api/problem/problem.go -> gen/site#NewOptTimestamp
-Go internal/api/problem/problem.go -> gen/site#OptString
 Go internal/api/problem/problem.go -> gen/site#OptTimestamp
 Go internal/api/problem/problem.go -> gen/site#ProblemDetails
 Go internal/api/problem/problem.go -> gen/site#ProblemDetailsStatusCodeWithHeaders
@@ -124,14 +115,10 @@ Go internal/api/problem/problem.go -> gen/staff
 Go internal/api/problem/problem.go -> gen/staff#ProblemDetailsStatusCodeWithHeaders
 Go internal/api/problem/problem.go -> gen/staffee
 Go internal/api/problem/problem.go -> gen/staffee#ProblemDetailsStatusCodeWithHeaders
-Go internal/api/problem/refusal.go -> gen/external
-Go internal/api/problem/refusal.go -> gen/external#OptString
-Go internal/api/problem/refusal.go -> gen/external#ReviewRefusal
 Go internal/api/problem/refusal.go -> gen/site
 Go internal/api/problem/refusal.go -> gen/site#EntityId
 Go internal/api/problem/refusal.go -> gen/site#NewOptInt32
 Go internal/api/problem/refusal.go -> gen/site#NewOptString
-Go internal/api/problem/refusal.go -> gen/site#ProblemDetails
 Go internal/api/problem/refusal.go -> gen/site#ReviewRefusal
 Go internal/api/problem/refusal.go -> gen/site#UsedBy
 Go internal/server/forms.go -> gen/collect

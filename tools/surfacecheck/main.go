@@ -20,6 +20,7 @@ const module = "github.com/getsphericon/sphericon/"
 
 var driverOwners = map[string]string{
 	"internal/api/collect":          "collect",
+	"internal/api/problem/external": "external",
 	"internal/api/external":         "external",
 	"internal/api/site":             "site",
 	"internal/api/staff":            "staff",
