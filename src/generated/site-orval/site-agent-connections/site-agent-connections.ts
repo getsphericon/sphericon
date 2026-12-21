@@ -62,6 +62,8 @@ export const getSiteAgentConnectionsListUrl = (workspaceId: string,) => {
 
 /**
  * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteAgentConnectionsList = async (workspaceId: string, options?: RequestInit): Promise<SiteAgentConnectionResource[]> => {
 
@@ -125,7 +127,11 @@ export type SiteAgentConnectionsListQueryResult = NonNullable<Awaited<ReturnType
 export type SiteAgentConnectionsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+/**
+ * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAgentConnectionsList<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -136,7 +142,11 @@ export function useSiteAgentConnectionsList<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
-/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+/**
+ * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAgentConnectionsList<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -147,12 +157,20 @@ export function useSiteAgentConnectionsList<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
-/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+/**
+ * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAgentConnectionsList<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
-/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+/**
+ * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAgentConnectionsList<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -192,22 +210,38 @@ export type SiteAgentConnectionsListSuspenseQueryResult = NonNullable<Awaited<Re
 export type SiteAgentConnectionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+/**
+ * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
-/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+/**
+ * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
-/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+/**
+ * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError> }
-/** List the Agent connections the caller may see: their own, or every member's with members:manage */
+/**
+ * List the Agent connections the caller may see: their own, or every member's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAgentConnectionsListSuspense<TData = Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAgentConnectionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -236,6 +270,9 @@ export const getSiteAgentConnectionsDeleteUrl = (workspaceId: string,
 
 /**
  * Revoke an Agent connection: the caller's own, or anyone's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param agentConnectionId Unique identifier
  */
 export const siteAgentConnectionsDelete = async (workspaceId: string,
     agentConnectionId: string, options?: RequestInit): Promise<void> => {
@@ -302,7 +339,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAgentConnectionsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteAgentConnectionsDelete>>>
 
     export type SiteAgentConnectionsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAgentConnectionsDeleteMutationVariables = {workspaceId: string;agentConnectionId: string}
+    export type SiteAgentConnectionsDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+agentConnectionId: string}
 
     /** Revoke an Agent connection: the caller's own, or anyone's with members:manage */
 export const useSiteAgentConnectionsDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },

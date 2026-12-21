@@ -88,6 +88,8 @@ export const getSiteIntegrationsListUrl = (workspaceId: string,) => {
 
 /**
  * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteIntegrationsList = async (workspaceId: string, options?: RequestInit): Promise<SiteIntegrationResource[]> => {
 
@@ -151,7 +153,11 @@ export type SiteIntegrationsListQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteIntegrationsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's sending-provider integrations; a deleted one is not listed */
+/**
+ * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIntegrationsList<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -162,7 +168,11 @@ export function useSiteIntegrationsList<TData = Awaited<ReturnType<typeof siteIn
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
-/** List the workspace's sending-provider integrations; a deleted one is not listed */
+/**
+ * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIntegrationsList<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -173,12 +183,20 @@ export function useSiteIntegrationsList<TData = Awaited<ReturnType<typeof siteIn
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
-/** List the workspace's sending-provider integrations; a deleted one is not listed */
+/**
+ * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIntegrationsList<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
-/** List the workspace's sending-provider integrations; a deleted one is not listed */
+/**
+ * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIntegrationsList<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -218,22 +236,38 @@ export type SiteIntegrationsListSuspenseQueryResult = NonNullable<Awaited<Return
 export type SiteIntegrationsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's sending-provider integrations; a deleted one is not listed */
+/**
+ * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIntegrationsListSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
-/** List the workspace's sending-provider integrations; a deleted one is not listed */
+/**
+ * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIntegrationsListSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
-/** List the workspace's sending-provider integrations; a deleted one is not listed */
+/**
+ * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIntegrationsListSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsList>>, TError> }
-/** List the workspace's sending-provider integrations; a deleted one is not listed */
+/**
+ * List the workspace's sending-provider integrations; a deleted one is not listed
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIntegrationsListSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -261,6 +295,8 @@ export const getSiteIntegrationsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create an integration. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteIntegrationsCreate = async (workspaceId: string,
     siteCreateIntegrationInput: SiteCreateIntegrationInput, options?: RequestInit): Promise<SiteIntegrationResource> => {
@@ -327,7 +363,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteIntegrationsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsCreate>>>
     export type SiteIntegrationsCreateMutationBody = SiteCreateIntegrationInput
     export type SiteIntegrationsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIntegrationsCreateMutationVariables = {workspaceId: string;data: SiteCreateIntegrationInput}
+    export type SiteIntegrationsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateIntegrationInput}
 
     /** Create an integration. Owners and admins only. */
 export const useSiteIntegrationsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -351,6 +392,9 @@ export const useSiteIntegrationsCreate = <TError = globalThis.Error & { info?: S
 
 /**
  * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
  */
 export const siteIntegrationsGet = async (workspaceId: string,
     integrationId: string, options?: RequestInit): Promise<SiteIntegrationResource> => {
@@ -417,7 +461,12 @@ export type SiteIntegrationsGetQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteIntegrationsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get an integration by id, deleted or not */
+/**
+ * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsGet<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>> & Pick<
@@ -429,7 +478,12 @@ export function useSiteIntegrationsGet<TData = Awaited<ReturnType<typeof siteInt
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
-/** Get an integration by id, deleted or not */
+/**
+ * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsGet<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>> & Pick<
@@ -441,13 +495,23 @@ export function useSiteIntegrationsGet<TData = Awaited<ReturnType<typeof siteInt
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
-/** Get an integration by id, deleted or not */
+/**
+ * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsGet<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
-/** Get an integration by id, deleted or not */
+/**
+ * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsGet<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -489,25 +553,45 @@ export type SiteIntegrationsGetSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteIntegrationsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get an integration by id, deleted or not */
+/**
+ * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsGetSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
-/** Get an integration by id, deleted or not */
+/**
+ * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsGetSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
-/** Get an integration by id, deleted or not */
+/**
+ * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsGetSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsGet>>, TError> }
-/** Get an integration by id, deleted or not */
+/**
+ * Get an integration by id, deleted or not
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsGetSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -537,6 +621,9 @@ export const getSiteIntegrationsUpdateUrl = (workspaceId: string,
 
 /**
  * Update an integration; a deleted one is read-only and answers 404. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
  */
 export const siteIntegrationsUpdate = async (workspaceId: string,
     integrationId: string,
@@ -604,7 +691,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteIntegrationsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsUpdate>>>
     export type SiteIntegrationsUpdateMutationBody = SiteUpdateIntegrationInput
     export type SiteIntegrationsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIntegrationsUpdateMutationVariables = {workspaceId: string;integrationId: string;data: SiteUpdateIntegrationInput}
+    export type SiteIntegrationsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+integrationId: string;data: SiteUpdateIntegrationInput}
 
     /** Update an integration; a deleted one is read-only and answers 404. Owners and admins only. */
 export const useSiteIntegrationsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -628,6 +722,9 @@ export const useSiteIntegrationsUpdate = <TError = globalThis.Error & { info?: S
 
 /**
  * Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A hook URL registered at the Provider is released, best effort. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
  */
 export const siteIntegrationsDelete = async (workspaceId: string,
     integrationId: string, options?: RequestInit): Promise<void> => {
@@ -694,7 +791,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteIntegrationsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsDelete>>>
 
     export type SiteIntegrationsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIntegrationsDeleteMutationVariables = {workspaceId: string;integrationId: string}
+    export type SiteIntegrationsDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+integrationId: string}
 
     /** Delete an integration for good: it leaves the list, gives up the default and is never restored; what it sent keeps its history. Refused with 409 while a scheduled or sending broadcast, or an active email automation through the default, uses it. A hook URL registered at the Provider is released, best effort. Owners and admins only. */
 export const useSiteIntegrationsDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -718,6 +822,9 @@ export const useSiteIntegrationsDelete = <TError = globalThis.Error & { info?: S
 
 /**
  * Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
  */
 export const siteIntegrationsSaveCredentials = async (workspaceId: string,
     integrationId: string,
@@ -785,7 +892,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteIntegrationsSaveCredentialsMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsSaveCredentials>>>
     export type SiteIntegrationsSaveCredentialsMutationBody = SiteSaveIntegrationCredentialsInput
     export type SiteIntegrationsSaveCredentialsMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIntegrationsSaveCredentialsMutationVariables = {workspaceId: string;integrationId: string;data: SiteSaveIntegrationCredentialsInput}
+    export type SiteIntegrationsSaveCredentialsMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+integrationId: string;data: SiteSaveIntegrationCredentialsInput}
 
     /** Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only. */
 export const useSiteIntegrationsSaveCredentials = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -809,6 +923,9 @@ export const useSiteIntegrationsSaveCredentials = <TError = globalThis.Error & {
 
 /**
  * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
  */
 export const siteIntegrationsInspectHook = async (workspaceId: string,
     integrationId: string, options?: RequestInit): Promise<HookStatus> => {
@@ -875,7 +992,12 @@ export type SiteIntegrationsInspectHookQueryResult = NonNullable<Awaited<ReturnT
 export type SiteIntegrationsInspectHookQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Check whether the integration owns its callback endpoint without changing it. */
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>> & Pick<
@@ -887,7 +1009,12 @@ export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
-/** Check whether the integration owns its callback endpoint without changing it. */
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>> & Pick<
@@ -899,13 +1026,23 @@ export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
-/** Check whether the integration owns its callback endpoint without changing it. */
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
-/** Check whether the integration owns its callback endpoint without changing it. */
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsInspectHook<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
@@ -947,25 +1084,45 @@ export type SiteIntegrationsInspectHookSuspenseQueryResult = NonNullable<Awaited
 export type SiteIntegrationsInspectHookSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Check whether the integration owns its callback endpoint without changing it. */
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsInspectHookSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
-/** Check whether the integration owns its callback endpoint without changing it. */
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsInspectHookSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
-/** Check whether the integration owns its callback endpoint without changing it. */
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsInspectHookSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError> }
-/** Check whether the integration owns its callback endpoint without changing it. */
+/**
+ * Check whether the integration owns its callback endpoint without changing it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
+ */
 export function useSiteIntegrationsInspectHookSuspense<TData = Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     integrationId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIntegrationsInspectHook>>, TError, TData>>, fetch?: RequestInit}
@@ -995,6 +1152,9 @@ export const getSiteIntegrationsConfigureHookUrl = (workspaceId: string,
 
 /**
  * Register a free callback endpoint or release the endpoint this integration owns.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
  */
 export const siteIntegrationsConfigureHook = async (workspaceId: string,
     integrationId: string,
@@ -1062,7 +1222,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteIntegrationsConfigureHookMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsConfigureHook>>>
     export type SiteIntegrationsConfigureHookMutationBody = HookActionInput
     export type SiteIntegrationsConfigureHookMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIntegrationsConfigureHookMutationVariables = {workspaceId: string;integrationId: string;data: HookActionInput}
+    export type SiteIntegrationsConfigureHookMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+integrationId: string;data: HookActionInput}
 
     /** Register a free callback endpoint or release the endpoint this integration owns. */
 export const useSiteIntegrationsConfigureHook = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1086,6 +1253,9 @@ export const useSiteIntegrationsConfigureHook = <TError = globalThis.Error & { i
 
 /**
  * Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
  */
 export const siteIntegrationsRegenerateKey = async (workspaceId: string,
     integrationId: string, options?: RequestInit): Promise<SiteIntegrationResource> => {
@@ -1152,7 +1322,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteIntegrationsRegenerateKeyMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsRegenerateKey>>>
 
     export type SiteIntegrationsRegenerateKeyMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIntegrationsRegenerateKeyMutationVariables = {workspaceId: string;integrationId: string}
+    export type SiteIntegrationsRegenerateKeyMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+integrationId: string}
 
     /** Replace the integration's hook key: the old hook URL stops working at once; a hook URL registered at the Provider follows it (the Provider's refusal is a 400); a deleted integration answers 404. Owners and admins only. */
 export const useSiteIntegrationsRegenerateKey = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1176,6 +1353,9 @@ export const useSiteIntegrationsRegenerateKey = <TError = globalThis.Error & { i
 
 /**
  * Send a test email to the signed-in User through this Integration. The result identifies any System sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param integrationId Unique identifier
  */
 export const siteIntegrationsTestSend = async (workspaceId: string,
     integrationId: string, options?: RequestInit): Promise<TestSendEmailBroadcastResult> => {
@@ -1242,7 +1422,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteIntegrationsTestSendMutationResult = NonNullable<Awaited<ReturnType<typeof siteIntegrationsTestSend>>>
 
     export type SiteIntegrationsTestSendMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIntegrationsTestSendMutationVariables = {workspaceId: string;integrationId: string}
+    export type SiteIntegrationsTestSendMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+integrationId: string}
 
     /** Send a test email to the signed-in User through this Integration. The result identifies any System sender fallback (ADR 0041). A Test send creates no Outbound message and does not complete setup. */
 export const useSiteIntegrationsTestSend = <TError = globalThis.Error & { info?: SiteError; status?: number },

@@ -1205,6 +1205,9 @@ export const useSitePublicPreferencesCreateReturn = <TError = globalThis.Error &
  * holds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set
  * up, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24
  * hours.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteConfirmationRequestsCreate = async (workspaceId: string,
     contactId: string, options?: RequestInit): Promise<ConfirmationRequestResult> => {
@@ -1271,7 +1274,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConfirmationRequestsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteConfirmationRequestsCreate>>>
 
     export type SiteConfirmationRequestsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConfirmationRequestsCreateMutationVariables = {workspaceId: string;contactId: string}
+    export type SiteConfirmationRequestsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string}
 
     /**
  * Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation
@@ -1305,6 +1315,9 @@ export const useSiteConfirmationRequestsCreate = <TError = globalThis.Error & { 
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteContactConsentsGet = async (workspaceId: string,
     contactId: string, options?: RequestInit): Promise<ContactConsent> => {
@@ -1377,6 +1390,9 @@ export type SiteContactConsentsGetQueryError = globalThis.Error & { info?: SiteE
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1395,6 +1411,9 @@ export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof site
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1413,6 +1432,9 @@ export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof site
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1425,6 +1447,9 @@ export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof site
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1473,6 +1498,9 @@ export type SiteContactConsentsGetSuspenseQueryError = globalThis.Error & { info
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1485,6 +1513,9 @@ export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typ
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1497,6 +1528,9 @@ export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typ
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1509,6 +1543,9 @@ export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typ
  * source, when, how and the message it answered, the Engagement tracking consent, and the
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1546,6 +1583,9 @@ export const getSiteContactOptOutsCreateUrl = (workspaceId: string,
  * has no Destination on the Channel, for a source the Channel does not take, and for an Automation
  * that is archived, sends no email or is not the Workspace's. Answers no body: the contact's
  * consent is read after it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteContactOptOutsCreate = async (workspaceId: string,
     contactId: string,
@@ -1613,7 +1653,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactOptOutsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactOptOutsCreate>>>
     export type SiteContactOptOutsCreateMutationBody = ContactOptOutInput
     export type SiteContactOptOutsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactOptOutsCreateMutationVariables = {workspaceId: string;contactId: string;data: ContactOptOutInput}
+    export type SiteContactOptOutsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: ContactOptOutInput}
 
     /**
  * Record an opt-out the contact made by another route (a call, a reply) of its Destination on a

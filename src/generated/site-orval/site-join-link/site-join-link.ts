@@ -379,6 +379,8 @@ export const useSitePublicJoinLinksAccept = <TError = globalThis.Error & { info?
 
 /**
  * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteJoinLinkGet = async (workspaceId: string, options?: RequestInit): Promise<SiteJoinLinkResource> => {
 
@@ -442,7 +444,11 @@ export type SiteJoinLinkGetQueryResult = NonNullable<Awaited<ReturnType<typeof s
 export type SiteJoinLinkGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the Join link (Owner and Admin only). */
+/**
+ * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -453,7 +459,11 @@ export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLin
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
-/** Read the Join link (Owner and Admin only). */
+/**
+ * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -464,12 +474,20 @@ export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLin
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
-/** Read the Join link (Owner and Admin only). */
+/**
+ * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
-/** Read the Join link (Owner and Admin only). */
+/**
+ * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -509,22 +527,38 @@ export type SiteJoinLinkGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteJoinLinkGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the Join link (Owner and Admin only). */
+/**
+ * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
-/** Read the Join link (Owner and Admin only). */
+/**
+ * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
-/** Read the Join link (Owner and Admin only). */
+/**
+ * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
-/** Read the Join link (Owner and Admin only). */
+/**
+ * Read the Join link (Owner and Admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -553,6 +587,8 @@ export const getSiteJoinLinkCreateUrl = (workspaceId: string,) => {
 /**
  * Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
  * `join_link.create`.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteJoinLinkCreate = async (workspaceId: string,
     siteCreateJoinLinkInput: SiteCreateJoinLinkInput, options?: RequestInit): Promise<SiteJoinLinkResource> => {
@@ -619,7 +655,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteJoinLinkCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinLinkCreate>>>
     export type SiteJoinLinkCreateMutationBody = SiteCreateJoinLinkInput
     export type SiteJoinLinkCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteJoinLinkCreateMutationVariables = {workspaceId: string;data: SiteCreateJoinLinkInput}
+    export type SiteJoinLinkCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateJoinLinkInput}
 
     /**
  * Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
@@ -646,6 +687,8 @@ export const useSiteJoinLinkCreate = <TError = globalThis.Error & { info?: SiteE
 /**
  * Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as
  * `join_link.revoke`.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteJoinLinkRevoke = async (workspaceId: string, options?: RequestInit): Promise<void> => {
 
@@ -711,7 +754,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteJoinLinkRevokeMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinLinkRevoke>>>
 
     export type SiteJoinLinkRevokeMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteJoinLinkRevokeMutationVariables = {workspaceId: string}
+    export type SiteJoinLinkRevokeMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string}
 
     /**
  * Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as

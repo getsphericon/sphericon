@@ -86,6 +86,8 @@ export const getSiteDomainJoinGetUrl = (workspaceId: string,) => {
 
 /**
  * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteDomainJoinGet = async (workspaceId: string, options?: RequestInit): Promise<SiteDomainJoinResource> => {
 
@@ -149,7 +151,11 @@ export type SiteDomainJoinGetQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type SiteDomainJoinGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the domain join switch (owner and admin only). */
+/**
+ * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -160,7 +166,11 @@ export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomai
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
-/** Read the domain join switch (owner and admin only). */
+/**
+ * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -171,12 +181,20 @@ export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomai
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
-/** Read the domain join switch (owner and admin only). */
+/**
+ * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
-/** Read the domain join switch (owner and admin only). */
+/**
+ * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -216,22 +234,38 @@ export type SiteDomainJoinGetSuspenseQueryResult = NonNullable<Awaited<ReturnTyp
 export type SiteDomainJoinGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the domain join switch (owner and admin only). */
+/**
+ * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
-/** Read the domain join switch (owner and admin only). */
+/**
+ * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
-/** Read the domain join switch (owner and admin only). */
+/**
+ * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
-/** Read the domain join switch (owner and admin only). */
+/**
+ * Read the domain join switch (owner and admin only).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -260,6 +294,8 @@ export const getSiteDomainJoinSetUrl = (workspaceId: string,) => {
 /**
  * Switch domain join on or off (owner and admin only). Switching it on adds nobody who is already
  * a User: only an address proven afterwards joins. Recorded as an Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteDomainJoinSet = async (workspaceId: string,
     siteSetDomainJoinInput: SiteSetDomainJoinInput, options?: RequestInit): Promise<SiteDomainJoinResource> => {
@@ -326,7 +362,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteDomainJoinSetMutationResult = NonNullable<Awaited<ReturnType<typeof siteDomainJoinSet>>>
     export type SiteDomainJoinSetMutationBody = SiteSetDomainJoinInput
     export type SiteDomainJoinSetMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteDomainJoinSetMutationVariables = {workspaceId: string;data: SiteSetDomainJoinInput}
+    export type SiteDomainJoinSetMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSetDomainJoinInput}
 
     /**
  * Switch domain join on or off (owner and admin only). Switching it on adds nobody who is already
@@ -352,6 +393,8 @@ export const useSiteDomainJoinSet = <TError = globalThis.Error & { info?: SiteEr
 
 /**
  * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteJoinDomainsList = async (workspaceId: string, options?: RequestInit): Promise<SiteJoinDomainResource[]> => {
 
@@ -415,7 +458,11 @@ export type SiteJoinDomainsListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteJoinDomainsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Workspace's Join domains (owner and admin only), pending and verified. */
+/**
+ * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -426,7 +473,11 @@ export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
-/** List the Workspace's Join domains (owner and admin only), pending and verified. */
+/**
+ * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -437,12 +488,20 @@ export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
-/** List the Workspace's Join domains (owner and admin only), pending and verified. */
+/**
+ * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
-/** List the Workspace's Join domains (owner and admin only), pending and verified. */
+/**
+ * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -482,22 +541,38 @@ export type SiteJoinDomainsListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteJoinDomainsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Workspace's Join domains (owner and admin only), pending and verified. */
+/**
+ * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
-/** List the Workspace's Join domains (owner and admin only), pending and verified. */
+/**
+ * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
-/** List the Workspace's Join domains (owner and admin only), pending and verified. */
+/**
+ * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
-/** List the Workspace's Join domains (owner and admin only), pending and verified. */
+/**
+ * List the Workspace's Join domains (owner and admin only), pending and verified.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -527,6 +602,8 @@ export const getSiteJoinDomainsCreateUrl = (workspaceId: string,) => {
  * Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
  * `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid
  * hostname is 400, a domain the Workspace already has is 409.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteJoinDomainsCreate = async (workspaceId: string,
     siteAddJoinDomainInput: SiteAddJoinDomainInput, options?: RequestInit): Promise<SiteJoinDomainResource> => {
@@ -593,7 +670,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteJoinDomainsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinDomainsCreate>>>
     export type SiteJoinDomainsCreateMutationBody = SiteAddJoinDomainInput
     export type SiteJoinDomainsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteJoinDomainsCreateMutationVariables = {workspaceId: string;data: SiteAddJoinDomainInput}
+    export type SiteJoinDomainsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteAddJoinDomainInput}
 
     /**
  * Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at

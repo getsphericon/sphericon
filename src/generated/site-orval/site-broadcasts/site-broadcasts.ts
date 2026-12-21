@@ -118,6 +118,8 @@ export const getSiteBroadcastsListUrl = (workspaceId: string,
 
 /**
  * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteBroadcastsList = async (workspaceId: string,
     params?: SiteBroadcastsListParams, options?: RequestInit): Promise<SiteBroadcastsList200> => {
@@ -184,7 +186,11 @@ export type SiteBroadcastsListQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type SiteBroadcastsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the broadcasts of every Channel, each as its summary */
+/**
+ * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBroadcastsList<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteBroadcastsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>> & Pick<
@@ -196,7 +202,11 @@ export function useSiteBroadcastsList<TData = Awaited<ReturnType<typeof siteBroa
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
-/** List the broadcasts of every Channel, each as its summary */
+/**
+ * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBroadcastsList<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteBroadcastsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>> & Pick<
@@ -208,13 +218,21 @@ export function useSiteBroadcastsList<TData = Awaited<ReturnType<typeof siteBroa
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
-/** List the broadcasts of every Channel, each as its summary */
+/**
+ * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBroadcastsList<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteBroadcastsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
-/** List the broadcasts of every Channel, each as its summary */
+/**
+ * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBroadcastsList<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteBroadcastsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
@@ -256,25 +274,41 @@ export type SiteBroadcastsListSuspenseQueryResult = NonNullable<Awaited<ReturnTy
 export type SiteBroadcastsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the broadcasts of every Channel, each as its summary */
+/**
+ * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBroadcastsListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteBroadcastsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
-/** List the broadcasts of every Channel, each as its summary */
+/**
+ * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBroadcastsListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteBroadcastsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
-/** List the broadcasts of every Channel, each as its summary */
+/**
+ * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBroadcastsListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteBroadcastsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsList>>, TError> }
-/** List the broadcasts of every Channel, each as its summary */
+/**
+ * List the broadcasts of every Channel, each as its summary
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteBroadcastsListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteBroadcastsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsList>>, TError, TData>>, fetch?: RequestInit}
@@ -304,6 +338,9 @@ export const getSiteBroadcastsGetUrl = (workspaceId: string,
 
 /**
  * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastsGet = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteBroadcastSummary> => {
@@ -370,7 +407,12 @@ export type SiteBroadcastsGetQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type SiteBroadcastsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteBroadcastsGet<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>> & Pick<
@@ -382,7 +424,12 @@ export function useSiteBroadcastsGet<TData = Awaited<ReturnType<typeof siteBroad
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
-/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteBroadcastsGet<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>> & Pick<
@@ -394,13 +441,23 @@ export function useSiteBroadcastsGet<TData = Awaited<ReturnType<typeof siteBroad
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
-/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteBroadcastsGet<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
-/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteBroadcastsGet<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -442,25 +499,45 @@ export type SiteBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<ReturnTyp
 export type SiteBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
-/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
-/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastsGet>>, TError> }
-/** Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures */
+/**
+ * Read a broadcast of any Channel as its summary; its Channel's own read answers its content and the rest of its figures
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -492,6 +569,9 @@ export const getSiteBroadcastsArchiveUrl = (workspaceId: string,
  * Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking and
  * figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot
  * be archived (409). Archiving an archived broadcast changes nothing.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastsArchive = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteBroadcastSummary> => {
@@ -558,7 +638,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteBroadcastsArchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsArchive>>>
 
     export type SiteBroadcastsArchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteBroadcastsArchiveMutationVariables = {workspaceId: string;broadcastId: string}
+    export type SiteBroadcastsArchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string}
 
     /**
  * Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking and
@@ -589,6 +676,9 @@ export const useSiteBroadcastsArchive = <TError = globalThis.Error & { info?: Si
  * a message gets one afterwards. A message already handed to the provider goes out, since a
  * provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held
  * broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastsCancel = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteBroadcastSummary> => {
@@ -655,7 +745,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteBroadcastsCancelMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsCancel>>>
 
     export type SiteBroadcastsCancelMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteBroadcastsCancelMutationVariables = {workspaceId: string;broadcastId: string}
+    export type SiteBroadcastsCancelMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string}
 
     /**
  * Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without
@@ -688,6 +785,9 @@ export const useSiteBroadcastsCancel = <TError = globalThis.Error & { info?: Sit
  * the Audit log, and wakes the existing pending recipients. The broadcast is never held for
  * that reason again. A stale revision or a broadcast without an applicable hold returns 409.
  * Continue is available in the console.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastsContinue = async (workspaceId: string,
     broadcastId: string,
@@ -755,7 +855,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteBroadcastsContinueMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsContinue>>>
     export type SiteBroadcastsContinueMutationBody = RevisionInput
     export type SiteBroadcastsContinueMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteBroadcastsContinueMutationVariables = {workspaceId: string;broadcastId: string;data: RevisionInput}
+    export type SiteBroadcastsContinueMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: RevisionInput}
 
     /**
  * Continue a broadcast held for hard bounces (`high_bounces`, ADR 0269) or SMS content refusals
@@ -787,6 +894,9 @@ export const useSiteBroadcastsContinue = <TError = globalThis.Error & { info?: S
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastLinksList = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteBroadcastLinkClicksList> => {
@@ -857,6 +967,9 @@ export type SiteBroadcastLinksListQueryError = globalThis.Error & { info?: SiteE
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -873,6 +986,9 @@ export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof site
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -889,6 +1005,9 @@ export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof site
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -899,6 +1018,9 @@ export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof site
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -945,6 +1067,9 @@ export type SiteBroadcastLinksListSuspenseQueryError = globalThis.Error & { info
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -955,6 +1080,9 @@ export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typ
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -965,6 +1093,9 @@ export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typ
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -975,6 +1106,9 @@ export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typ
  * The links of a broadcast that were clicked, with a count each, most clicked first. The counts
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1010,6 +1144,9 @@ export const getSiteBroadcastsReviewUrl = (workspaceId: string,
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastsReview = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteBroadcastReview> => {
@@ -1083,6 +1220,9 @@ export type SiteBroadcastsReviewQueryError = globalThis.Error & { info?: SiteErr
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1102,6 +1242,9 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1121,6 +1264,9 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1134,6 +1280,9 @@ export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBr
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastsReview<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1183,6 +1332,9 @@ export type SiteBroadcastsReviewSuspenseQueryError = globalThis.Error & { info?:
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1196,6 +1348,9 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1209,6 +1364,9 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1222,6 +1380,9 @@ export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeo
  * would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault
  * (`segmentId`, `content.fromEmail`), so the confirmation shows them all at once. A broadcast that
  * cannot be sent is still answered with 200; only an unknown broadcast is a 404.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export function useSiteBroadcastsReviewSuspense<TData = Awaited<ReturnType<typeof siteBroadcastsReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1252,6 +1413,9 @@ export const getSiteBroadcastsScheduleUrl = (workspaceId: string,
 
 /**
  * Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastsSchedule = async (workspaceId: string,
     broadcastId: string,
@@ -1319,7 +1483,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteBroadcastsScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsSchedule>>>
     export type SiteBroadcastsScheduleMutationBody = SiteScheduleBroadcastInput
     export type SiteBroadcastsScheduleMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteBroadcastsScheduleMutationVariables = {workspaceId: string;broadcastId: string;data: SiteScheduleBroadcastInput}
+    export type SiteBroadcastsScheduleMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteScheduleBroadcastInput}
 
     /** Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). */
 export const useSiteBroadcastsSchedule = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1343,6 +1514,9 @@ export const useSiteBroadcastsSchedule = <TError = globalThis.Error & { info?: S
 
 /**
  * Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastsSend = async (workspaceId: string,
     broadcastId: string,
@@ -1410,7 +1584,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteBroadcastsSendMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsSend>>>
     export type SiteBroadcastsSendMutationBody = RevisionInput
     export type SiteBroadcastsSendMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteBroadcastsSendMutationVariables = {workspaceId: string;broadcastId: string;data: RevisionInput}
+    export type SiteBroadcastsSendMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: RevisionInput}
 
     /** Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `content.fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit). */
 export const useSiteBroadcastsSend = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1434,6 +1615,9 @@ export const useSiteBroadcastsSend = <TError = globalThis.Error & { info?: SiteE
 
 /**
  * Bring an archived broadcast back to the list, in the send state it had
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteBroadcastsUnarchive = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteBroadcastSummary> => {
@@ -1500,7 +1684,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteBroadcastsUnarchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsUnarchive>>>
 
     export type SiteBroadcastsUnarchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteBroadcastsUnarchiveMutationVariables = {workspaceId: string;broadcastId: string}
+    export type SiteBroadcastsUnarchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string}
 
     /** Bring an archived broadcast back to the list, in the send state it had */
 export const useSiteBroadcastsUnarchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1523,6 +1714,8 @@ export const useSiteBroadcastsUnarchive = <TError = globalThis.Error & { info?: 
 
 /**
  * Create a draft email broadcast, which sends on email from then on
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteEmailBroadcastsCreate = async (workspaceId: string,
     siteCreateEmailBroadcastInput: SiteCreateEmailBroadcastInput, options?: RequestInit): Promise<SiteEmailBroadcastResource> => {
@@ -1589,7 +1782,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEmailBroadcastsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEmailBroadcastsCreate>>>
     export type SiteEmailBroadcastsCreateMutationBody = SiteCreateEmailBroadcastInput
     export type SiteEmailBroadcastsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEmailBroadcastsCreateMutationVariables = {workspaceId: string;data: SiteCreateEmailBroadcastInput}
+    export type SiteEmailBroadcastsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateEmailBroadcastInput}
 
     /** Create a draft email broadcast, which sends on email from then on */
 export const useSiteEmailBroadcastsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1613,6 +1811,9 @@ export const useSiteEmailBroadcastsCreate = <TError = globalThis.Error & { info?
 
 /**
  * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteEmailBroadcastsGet = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteEmailBroadcastResource> => {
@@ -1679,7 +1880,12 @@ export type SiteEmailBroadcastsGetQueryResult = NonNullable<Awaited<ReturnType<t
 export type SiteEmailBroadcastsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+/**
+ * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteEmailBroadcastsGet<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>> & Pick<
@@ -1691,7 +1897,12 @@ export function useSiteEmailBroadcastsGet<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
-/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+/**
+ * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteEmailBroadcastsGet<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>> & Pick<
@@ -1703,13 +1914,23 @@ export function useSiteEmailBroadcastsGet<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
-/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+/**
+ * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteEmailBroadcastsGet<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
-/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+/**
+ * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteEmailBroadcastsGet<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1751,25 +1972,45 @@ export type SiteEmailBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<Retu
 export type SiteEmailBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+/**
+ * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteEmailBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
-/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+/**
+ * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteEmailBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
-/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+/**
+ * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteEmailBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError> }
-/** Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft */
+/**
+ * Read an email broadcast, its progress included while it is sending and its lint warnings while it is a draft
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteEmailBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEmailBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1799,6 +2040,9 @@ export const getSiteEmailBroadcastsUpdateUrl = (workspaceId: string,
 
 /**
  * Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteEmailBroadcastsUpdate = async (workspaceId: string,
     broadcastId: string,
@@ -1866,7 +2110,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEmailBroadcastsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEmailBroadcastsUpdate>>>
     export type SiteEmailBroadcastsUpdateMutationBody = SiteUpdateEmailBroadcastInput
     export type SiteEmailBroadcastsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEmailBroadcastsUpdateMutationVariables = {workspaceId: string;broadcastId: string;data: SiteUpdateEmailBroadcastInput}
+    export type SiteEmailBroadcastsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteUpdateEmailBroadcastInput}
 
     /** Save a draft email broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
 export const useSiteEmailBroadcastsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1896,6 +2147,9 @@ export const useSiteEmailBroadcastsUpdate = <TError = globalThis.Error & { info?
  * names the `sender` that made it. While the Workspace has no verified Sending domain the preview goes from the
  * System sender and only to the asking User's own address (ADR 0041): another address is refused
  * with 400, the System sender's caps answer 429.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteEmailBroadcastsTestSend = async (workspaceId: string,
     broadcastId: string,
@@ -1963,7 +2217,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEmailBroadcastsTestSendMutationResult = NonNullable<Awaited<ReturnType<typeof siteEmailBroadcastsTestSend>>>
     export type SiteEmailBroadcastsTestSendMutationBody = SiteTestSendEmailBroadcastInput
     export type SiteEmailBroadcastsTestSendMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEmailBroadcastsTestSendMutationVariables = {workspaceId: string;broadcastId: string;data: SiteTestSendEmailBroadcastInput}
+    export type SiteEmailBroadcastsTestSendMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteTestSendEmailBroadcastInput}
 
     /**
  * Send a one-off rendered preview of an email broadcast to the address given, through the
@@ -1998,6 +2259,8 @@ export const useSiteEmailBroadcastsTestSend = <TError = globalThis.Error & { inf
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSendingWindowForecastsCreate = async (workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: RequestInit): Promise<SiteSendingWindowForecast> => {
@@ -2070,6 +2333,8 @@ export type SiteSendingWindowForecastsCreateQueryError = globalThis.Error & { in
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2088,6 +2353,8 @@ export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<t
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2106,6 +2373,8 @@ export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<t
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2118,6 +2387,8 @@ export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<t
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2166,6 +2437,8 @@ export type SiteSendingWindowForecastsCreateSuspenseQueryError = globalThis.Erro
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2178,6 +2451,8 @@ export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<Retu
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2190,6 +2465,8 @@ export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<Retu
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2202,6 +2479,8 @@ export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<Retu
  * and Integration would wait for their window, judged in every zone their number may be in and
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -2231,6 +2510,8 @@ export const getSiteSmsBroadcastsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create a draft SMS broadcast, which sends on SMS from then on
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSmsBroadcastsCreate = async (workspaceId: string,
     siteCreateSmsBroadcastInput: SiteCreateSmsBroadcastInput, options?: RequestInit): Promise<SiteSmsBroadcastResource> => {
@@ -2297,7 +2578,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSmsBroadcastsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsBroadcastsCreate>>>
     export type SiteSmsBroadcastsCreateMutationBody = SiteCreateSmsBroadcastInput
     export type SiteSmsBroadcastsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsBroadcastsCreateMutationVariables = {workspaceId: string;data: SiteCreateSmsBroadcastInput}
+    export type SiteSmsBroadcastsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateSmsBroadcastInput}
 
     /** Create a draft SMS broadcast, which sends on SMS from then on */
 export const useSiteSmsBroadcastsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2321,6 +2607,9 @@ export const useSiteSmsBroadcastsCreate = <TError = globalThis.Error & { info?: 
 
 /**
  * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteSmsBroadcastsGet = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteSmsBroadcastResource> => {
@@ -2387,7 +2676,12 @@ export type SiteSmsBroadcastsGetQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteSmsBroadcastsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read an SMS broadcast, its progress included while it is sending */
+/**
+ * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteSmsBroadcastsGet<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>> & Pick<
@@ -2399,7 +2693,12 @@ export function useSiteSmsBroadcastsGet<TData = Awaited<ReturnType<typeof siteSm
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
-/** Read an SMS broadcast, its progress included while it is sending */
+/**
+ * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteSmsBroadcastsGet<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>> & Pick<
@@ -2411,13 +2710,23 @@ export function useSiteSmsBroadcastsGet<TData = Awaited<ReturnType<typeof siteSm
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
-/** Read an SMS broadcast, its progress included while it is sending */
+/**
+ * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteSmsBroadcastsGet<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
-/** Read an SMS broadcast, its progress included while it is sending */
+/**
+ * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteSmsBroadcastsGet<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -2459,25 +2768,45 @@ export type SiteSmsBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<Return
 export type SiteSmsBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read an SMS broadcast, its progress included while it is sending */
+/**
+ * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteSmsBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
-/** Read an SMS broadcast, its progress included while it is sending */
+/**
+ * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteSmsBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
-/** Read an SMS broadcast, its progress included while it is sending */
+/**
+ * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteSmsBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError> }
-/** Read an SMS broadcast, its progress included while it is sending */
+/**
+ * Read an SMS broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteSmsBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSmsBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -2507,6 +2836,9 @@ export const getSiteSmsBroadcastsUpdateUrl = (workspaceId: string,
 
 /**
  * Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteSmsBroadcastsUpdate = async (workspaceId: string,
     broadcastId: string,
@@ -2574,7 +2906,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSmsBroadcastsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsBroadcastsUpdate>>>
     export type SiteSmsBroadcastsUpdateMutationBody = SiteUpdateSmsBroadcastInput
     export type SiteSmsBroadcastsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsBroadcastsUpdateMutationVariables = {workspaceId: string;broadcastId: string;data: SiteUpdateSmsBroadcastInput}
+    export type SiteSmsBroadcastsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteUpdateSmsBroadcastInput}
 
     /** Save a draft SMS broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
 export const useSiteSmsBroadcastsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2600,6 +2939,9 @@ export const useSiteSmsBroadcastsUpdate = <TError = globalThis.Error & { info?: 
  * Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
  * Integration, with sample merge data. It skips Send-eligibility and leaves no message and no
  * figure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteSmsBroadcastsTestSend = async (workspaceId: string,
     broadcastId: string,
@@ -2667,7 +3009,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSmsBroadcastsTestSendMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsBroadcastsTestSend>>>
     export type SiteSmsBroadcastsTestSendMutationBody = SiteTestSendSmsBroadcastInput
     export type SiteSmsBroadcastsTestSendMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsBroadcastsTestSendMutationVariables = {workspaceId: string;broadcastId: string;data: SiteTestSendSmsBroadcastInput}
+    export type SiteSmsBroadcastsTestSendMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteTestSendSmsBroadcastInput}
 
     /**
  * Send the rendered text of an SMS broadcast to the phone number given, through the broadcast's
@@ -2694,6 +3043,8 @@ export const useSiteSmsBroadcastsTestSend = <TError = globalThis.Error & { info?
 
 /**
  * Create a draft Telegram broadcast, which sends on Telegram from then on
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTelegramBroadcastsCreate = async (workspaceId: string,
     siteCreateTelegramBroadcastInput: SiteCreateTelegramBroadcastInput, options?: RequestInit): Promise<SiteTelegramBroadcastResource> => {
@@ -2760,7 +3111,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTelegramBroadcastsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramBroadcastsCreate>>>
     export type SiteTelegramBroadcastsCreateMutationBody = SiteCreateTelegramBroadcastInput
     export type SiteTelegramBroadcastsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTelegramBroadcastsCreateMutationVariables = {workspaceId: string;data: SiteCreateTelegramBroadcastInput}
+    export type SiteTelegramBroadcastsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateTelegramBroadcastInput}
 
     /** Create a draft Telegram broadcast, which sends on Telegram from then on */
 export const useSiteTelegramBroadcastsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -2784,6 +3140,9 @@ export const useSiteTelegramBroadcastsCreate = <TError = globalThis.Error & { in
 
 /**
  * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteTelegramBroadcastsGet = async (workspaceId: string,
     broadcastId: string, options?: RequestInit): Promise<SiteTelegramBroadcastResource> => {
@@ -2850,7 +3209,12 @@ export type SiteTelegramBroadcastsGetQueryResult = NonNullable<Awaited<ReturnTyp
 export type SiteTelegramBroadcastsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a Telegram broadcast, its progress included while it is sending */
+/**
+ * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteTelegramBroadcastsGet<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>> & Pick<
@@ -2862,7 +3226,12 @@ export function useSiteTelegramBroadcastsGet<TData = Awaited<ReturnType<typeof s
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
-/** Read a Telegram broadcast, its progress included while it is sending */
+/**
+ * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteTelegramBroadcastsGet<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>> & Pick<
@@ -2874,13 +3243,23 @@ export function useSiteTelegramBroadcastsGet<TData = Awaited<ReturnType<typeof s
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
-/** Read a Telegram broadcast, its progress included while it is sending */
+/**
+ * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteTelegramBroadcastsGet<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
-/** Read a Telegram broadcast, its progress included while it is sending */
+/**
+ * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteTelegramBroadcastsGet<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -2922,25 +3301,45 @@ export type SiteTelegramBroadcastsGetSuspenseQueryResult = NonNullable<Awaited<R
 export type SiteTelegramBroadcastsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read a Telegram broadcast, its progress included while it is sending */
+/**
+ * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteTelegramBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
-/** Read a Telegram broadcast, its progress included while it is sending */
+/**
+ * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteTelegramBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
-/** Read a Telegram broadcast, its progress included while it is sending */
+/**
+ * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteTelegramBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError> }
-/** Read a Telegram broadcast, its progress included while it is sending */
+/**
+ * Read a Telegram broadcast, its progress included while it is sending
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
 export function useSiteTelegramBroadcastsGetSuspense<TData = Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramBroadcastsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -2970,6 +3369,9 @@ export const getSiteTelegramBroadcastsUpdateUrl = (workspaceId: string,
 
 /**
  * Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
  */
 export const siteTelegramBroadcastsUpdate = async (workspaceId: string,
     broadcastId: string,
@@ -3037,7 +3439,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTelegramBroadcastsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramBroadcastsUpdate>>>
     export type SiteTelegramBroadcastsUpdateMutationBody = SiteUpdateTelegramBroadcastInput
     export type SiteTelegramBroadcastsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTelegramBroadcastsUpdateMutationVariables = {workspaceId: string;broadcastId: string;data: SiteUpdateTelegramBroadcastInput}
+    export type SiteTelegramBroadcastsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: SiteUpdateTelegramBroadcastInput}
 
     /** Save a draft Telegram broadcast whole (ADR 0203). An archived broadcast is a 409, and so is one past draft. */
 export const useSiteTelegramBroadcastsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },

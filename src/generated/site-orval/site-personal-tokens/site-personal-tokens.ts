@@ -86,6 +86,8 @@ export const getSitePersonalTokensGrantableScopesUrl = (workspaceId: string,) =>
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const sitePersonalTokensGrantableScopes = async (workspaceId: string, options?: RequestInit): Promise<PersonalScope[]> => {
 
@@ -152,6 +154,8 @@ export type SitePersonalTokensGrantableScopesQueryError = globalThis.Error & { i
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>> & Pick<
@@ -166,6 +170,8 @@ export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>> & Pick<
@@ -180,6 +186,8 @@ export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
@@ -188,6 +196,8 @@ export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
@@ -231,6 +241,8 @@ export type SitePersonalTokensGrantableScopesSuspenseQueryError = globalThis.Err
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
@@ -239,6 +251,8 @@ export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<Ret
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
@@ -247,6 +261,8 @@ export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<Ret
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
@@ -255,6 +271,8 @@ export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<Ret
 /**
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
@@ -284,6 +302,8 @@ export const getSitePersonalTokensListUrl = (workspaceId: string,) => {
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const sitePersonalTokensList = async (workspaceId: string, options?: RequestInit): Promise<SitePersonalTokenResource[]> => {
 
@@ -350,6 +370,8 @@ export type SitePersonalTokensListQueryError = globalThis.Error & { info?: SiteE
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensList<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>> & Pick<
@@ -364,6 +386,8 @@ export function useSitePersonalTokensList<TData = Awaited<ReturnType<typeof site
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensList<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>> & Pick<
@@ -378,6 +402,8 @@ export function useSitePersonalTokensList<TData = Awaited<ReturnType<typeof site
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensList<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
@@ -386,6 +412,8 @@ export function useSitePersonalTokensList<TData = Awaited<ReturnType<typeof site
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensList<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
@@ -429,6 +457,8 @@ export type SitePersonalTokensListSuspenseQueryError = globalThis.Error & { info
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
@@ -437,6 +467,8 @@ export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typ
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
@@ -445,6 +477,8 @@ export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typ
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
@@ -453,6 +487,8 @@ export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typ
 /**
  * List the active Personal tokens the caller may see: their own, or every member's with
  * members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePersonalTokensListSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData>>, fetch?: RequestInit}
@@ -484,6 +520,8 @@ export const getSitePersonalTokensCreateUrl = (workspaceId: string,) => {
  * mint one, with the scopes their Role may grant: another is refused (403 permission_required).
  * A scope that is no `PersonalScope` (a token-only scope such as `tokens:write`) is not a request
  * this operation decodes (400).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const sitePersonalTokensCreate = async (workspaceId: string,
     siteCreatePersonalTokenInput: SiteCreatePersonalTokenInput, options?: RequestInit): Promise<SiteCreatePersonalTokenResponse> => {
@@ -550,7 +588,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SitePersonalTokensCreateMutationResult = NonNullable<Awaited<ReturnType<typeof sitePersonalTokensCreate>>>
     export type SitePersonalTokensCreateMutationBody = SiteCreatePersonalTokenInput
     export type SitePersonalTokensCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePersonalTokensCreateMutationVariables = {workspaceId: string;data: SiteCreatePersonalTokenInput}
+    export type SitePersonalTokensCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreatePersonalTokenInput}
 
     /**
  * Mint a Personal token of the caller's own; the full secret is returned once. Any member may
@@ -579,6 +622,9 @@ export const useSitePersonalTokensCreate = <TError = globalThis.Error & { info?:
 
 /**
  * Revoke a Personal token: the caller's own, or anyone's with members:manage
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param personalTokenId Unique identifier
  */
 export const sitePersonalTokensDelete = async (workspaceId: string,
     personalTokenId: string, options?: RequestInit): Promise<void> => {
@@ -645,7 +691,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SitePersonalTokensDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof sitePersonalTokensDelete>>>
 
     export type SitePersonalTokensDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePersonalTokensDeleteMutationVariables = {workspaceId: string;personalTokenId: string}
+    export type SitePersonalTokensDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+personalTokenId: string}
 
     /** Revoke a Personal token: the caller's own, or anyone's with members:manage */
 export const useSitePersonalTokensDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },

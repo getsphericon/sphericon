@@ -108,6 +108,8 @@ export const getSiteRulesListUrl = (workspaceId: string,
 
 /**
  * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteRulesList = async (workspaceId: string,
     params?: SiteRulesListParams, options?: RequestInit): Promise<SiteRulesList200> => {
@@ -174,7 +176,11 @@ export type SiteRulesListQueryResult = NonNullable<Awaited<ReturnType<typeof sit
 export type SiteRulesListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteRulesList<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteRulesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>> & Pick<
@@ -186,7 +192,11 @@ export function useSiteRulesList<TData = Awaited<ReturnType<typeof siteRulesList
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteRulesList<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteRulesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>> & Pick<
@@ -198,13 +208,21 @@ export function useSiteRulesList<TData = Awaited<ReturnType<typeof siteRulesList
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteRulesList<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteRulesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteRulesList<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteRulesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
@@ -246,25 +264,41 @@ export type SiteRulesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<ty
 export type SiteRulesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteRulesListSuspense<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteRulesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteRulesListSuspense<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteRulesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteRulesListSuspense<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteRulesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteRulesListSuspense<TData = Awaited<ReturnType<typeof siteRulesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteRulesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesList>>, TError, TData>>, fetch?: RequestInit}
@@ -293,6 +327,8 @@ export const getSiteRulesCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteRulesCreate = async (workspaceId: string,
     siteCreateRuleInput: SiteCreateRuleInput, options?: RequestInit): Promise<SiteRuleResource> => {
@@ -359,7 +395,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteRulesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesCreate>>>
     export type SiteRulesCreateMutationBody = SiteCreateRuleInput
     export type SiteRulesCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesCreateMutationVariables = {workspaceId: string;data: SiteCreateRuleInput}
+    export type SiteRulesCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateRuleInput}
 
     /** Create a resource from the site UI */
 export const useSiteRulesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -383,6 +424,9 @@ export const useSiteRulesCreate = <TError = globalThis.Error & { info?: SiteErro
 
 /**
  * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRulesGet = async (workspaceId: string,
     ruleId: string, options?: RequestInit): Promise<SiteRuleResource> => {
@@ -449,7 +493,12 @@ export type SiteRulesGetQueryResult = NonNullable<Awaited<ReturnType<typeof site
 export type SiteRulesGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRulesGet<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>> & Pick<
@@ -461,7 +510,12 @@ export function useSiteRulesGet<TData = Awaited<ReturnType<typeof siteRulesGet>>
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRulesGet<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>> & Pick<
@@ -473,13 +527,23 @@ export function useSiteRulesGet<TData = Awaited<ReturnType<typeof siteRulesGet>>
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRulesGet<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRulesGet<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -521,25 +585,45 @@ export type SiteRulesGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteRulesGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRulesGetSuspense<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRulesGetSuspense<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRulesGetSuspense<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRulesGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRulesGetSuspense<TData = Awaited<ReturnType<typeof siteRulesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRulesGet>>, TError, TData>>, fetch?: RequestInit}
@@ -569,6 +653,9 @@ export const getSiteRulesUpdateUrl = (workspaceId: string,
 
 /**
  * Update a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRulesUpdate = async (workspaceId: string,
     ruleId: string,
@@ -636,7 +723,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteRulesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesUpdate>>>
     export type SiteRulesUpdateMutationBody = SiteUpdateRuleInput
     export type SiteRulesUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesUpdateMutationVariables = {workspaceId: string;ruleId: string;data: SiteUpdateRuleInput}
+    export type SiteRulesUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+ruleId: string;data: SiteUpdateRuleInput}
 
     /** Update a resource from the site UI */
 export const useSiteRulesUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -660,6 +754,9 @@ export const useSiteRulesUpdate = <TError = globalThis.Error & { info?: SiteErro
 
 /**
  * Delete a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRulesDelete = async (workspaceId: string,
     ruleId: string, options?: RequestInit): Promise<void> => {
@@ -726,7 +823,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteRulesDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesDelete>>>
 
     export type SiteRulesDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesDeleteMutationVariables = {workspaceId: string;ruleId: string}
+    export type SiteRulesDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+ruleId: string}
 
     /** Delete a resource from the site UI */
 export const useSiteRulesDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -750,6 +854,9 @@ export const useSiteRulesDelete = <TError = globalThis.Error & { info?: SiteErro
 
 /**
  * Deactivate a Rule: it stops firing
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRulesDeactivate = async (workspaceId: string,
     ruleId: string, options?: RequestInit): Promise<SiteRuleResource> => {
@@ -816,7 +923,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteRulesDeactivateMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesDeactivate>>>
 
     export type SiteRulesDeactivateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesDeactivateMutationVariables = {workspaceId: string;ruleId: string}
+    export type SiteRulesDeactivateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+ruleId: string}
 
     /** Deactivate a Rule: it stops firing */
 export const useSiteRulesDeactivate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -840,6 +954,9 @@ export const useSiteRulesDeactivate = <TError = globalThis.Error & { info?: Site
 
 /**
  * Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRulesCreateFiringPreview = async (workspaceId: string,
     ruleId: string,
@@ -907,7 +1024,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteRulesCreateFiringPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesCreateFiringPreview>>>
     export type SiteRulesCreateFiringPreviewMutationBody = DryRunRuleInput
     export type SiteRulesCreateFiringPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesCreateFiringPreviewMutationVariables = {workspaceId: string;ruleId: string;data: DryRunRuleInput}
+    export type SiteRulesCreateFiringPreviewMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+ruleId: string;data: DryRunRuleInput}
 
     /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
 export const useSiteRulesCreateFiringPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -939,6 +1063,9 @@ export const useSiteRulesCreateFiringPreview = <TError = globalThis.Error & { in
 
 /**
  * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRuleFiringsList = async (workspaceId: string,
     ruleId: string,
@@ -1008,7 +1135,12 @@ export type SiteRuleFiringsListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteRuleFiringsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List a Rule's Firings, newest first */
+/**
+ * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string,
@@ -1021,7 +1153,12 @@ export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRul
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
-/** List a Rule's Firings, newest first */
+/**
+ * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string,
@@ -1034,14 +1171,24 @@ export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRul
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
-/** List a Rule's Firings, newest first */
+/**
+ * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
-/** List a Rule's Firings, newest first */
+/**
+ * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string,
@@ -1085,28 +1232,48 @@ export type SiteRuleFiringsListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteRuleFiringsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List a Rule's Firings, newest first */
+/**
+ * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string,
     params: undefined |  SiteRuleFiringsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
-/** List a Rule's Firings, newest first */
+/**
+ * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
-/** List a Rule's Firings, newest first */
+/**
+ * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
-/** List a Rule's Firings, newest first */
+/**
+ * List a Rule's Firings, newest first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
+ */
 export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     ruleId: string,
@@ -1137,6 +1304,9 @@ export const getSiteRulesPublishUrl = (workspaceId: string,
 
 /**
  * Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRulesPublish = async (workspaceId: string,
     ruleId: string,
@@ -1204,7 +1374,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteRulesPublishMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesPublish>>>
     export type SiteRulesPublishMutationBody = RevisionInput
     export type SiteRulesPublishMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesPublishMutationVariables = {workspaceId: string;ruleId: string;data: RevisionInput}
+    export type SiteRulesPublishMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+ruleId: string;data: RevisionInput}
 
     /** Publish a Rule: its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. */
 export const useSiteRulesPublish = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1228,6 +1405,9 @@ export const useSiteRulesPublish = <TError = globalThis.Error & { info?: SiteErr
 
 /**
  * Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRulesRevert = async (workspaceId: string,
     ruleId: string, options?: RequestInit): Promise<SiteRuleResource> => {
@@ -1294,7 +1474,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteRulesRevertMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesRevert>>>
 
     export type SiteRulesRevertMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesRevertMutationVariables = {workspaceId: string;ruleId: string}
+    export type SiteRulesRevertMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+ruleId: string}
 
     /** Drop the draft: the live version is again the latest. 409 when there is no draft or nothing is live. */
 export const useSiteRulesRevert = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1321,6 +1508,9 @@ export const useSiteRulesRevert = <TError = globalThis.Error & { info?: SiteErro
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export const siteRulesReview = async (workspaceId: string,
     ruleId: string, options?: RequestInit): Promise<SiteRuleDraftReview> => {
@@ -1392,6 +1582,9 @@ export type SiteRulesReviewQueryError = globalThis.Error & { info?: SiteError; s
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export function useSiteRulesReview<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1409,6 +1602,9 @@ export function useSiteRulesReview<TData = Awaited<ReturnType<typeof siteRulesRe
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export function useSiteRulesReview<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1426,6 +1622,9 @@ export function useSiteRulesReview<TData = Awaited<ReturnType<typeof siteRulesRe
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export function useSiteRulesReview<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1437,6 +1636,9 @@ export function useSiteRulesReview<TData = Awaited<ReturnType<typeof siteRulesRe
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export function useSiteRulesReview<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1484,6 +1686,9 @@ export type SiteRulesReviewSuspenseQueryError = globalThis.Error & { info?: Site
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1495,6 +1700,9 @@ export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof sit
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1506,6 +1714,9 @@ export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof sit
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1517,6 +1728,9 @@ export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof sit
  * was last published, the host of every HTTP Action URL the draft adds, and the revision that was
  * read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with
  * the same problem and field (ADR 0203).
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param ruleId Unique identifier
  */
 export function useSiteRulesReviewSuspense<TData = Awaited<ReturnType<typeof siteRulesReview>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,

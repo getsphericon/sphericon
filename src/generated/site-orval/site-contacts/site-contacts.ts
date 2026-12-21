@@ -117,6 +117,8 @@ export const getSiteContactsListUrl = (workspaceId: string,
 
 /**
  * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteContactsList = async (workspaceId: string,
     params?: SiteContactsListParams, options?: RequestInit): Promise<SiteContactsList200> => {
@@ -183,7 +185,11 @@ export type SiteContactsListQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type SiteContactsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteContactsList<TData = Awaited<ReturnType<typeof siteContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteContactsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactsList>>, TError, TData>> & Pick<
@@ -195,7 +201,11 @@ export function useSiteContactsList<TData = Awaited<ReturnType<typeof siteContac
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteContactsList<TData = Awaited<ReturnType<typeof siteContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteContactsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactsList>>, TError, TData>> & Pick<
@@ -207,13 +217,21 @@ export function useSiteContactsList<TData = Awaited<ReturnType<typeof siteContac
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteContactsList<TData = Awaited<ReturnType<typeof siteContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteContactsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteContactsList<TData = Awaited<ReturnType<typeof siteContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteContactsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactsList>>, TError, TData>>, fetch?: RequestInit}
@@ -255,25 +273,41 @@ export type SiteContactsListSuspenseQueryResult = NonNullable<Awaited<ReturnType
 export type SiteContactsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteContactsListSuspense<TData = Awaited<ReturnType<typeof siteContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteContactsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteContactsListSuspense<TData = Awaited<ReturnType<typeof siteContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteContactsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteContactsListSuspense<TData = Awaited<ReturnType<typeof siteContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteContactsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteContactsListSuspense<TData = Awaited<ReturnType<typeof siteContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteContactsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactsList>>, TError, TData>>, fetch?: RequestInit}
@@ -302,6 +336,8 @@ export const getSiteContactsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteContactsCreate = async (workspaceId: string,
     siteCreateContactInput: SiteCreateContactInput, options?: RequestInit): Promise<SiteContactResource> => {
@@ -368,7 +404,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactsCreate>>>
     export type SiteContactsCreateMutationBody = SiteCreateContactInput
     export type SiteContactsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactsCreateMutationVariables = {workspaceId: string;data: SiteCreateContactInput}
+    export type SiteContactsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateContactInput}
 
     /** Create a resource from the site UI */
 export const useSiteContactsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -392,6 +433,9 @@ export const useSiteContactsCreate = <TError = globalThis.Error & { info?: SiteE
 
 /**
  * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteContactsGet = async (workspaceId: string,
     contactId: string, options?: RequestInit): Promise<SiteContactResource> => {
@@ -458,7 +502,12 @@ export type SiteContactsGetQueryResult = NonNullable<Awaited<ReturnType<typeof s
 export type SiteContactsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactsGet<TData = Awaited<ReturnType<typeof siteContactsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactsGet>>, TError, TData>> & Pick<
@@ -470,7 +519,12 @@ export function useSiteContactsGet<TData = Awaited<ReturnType<typeof siteContact
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactsGet<TData = Awaited<ReturnType<typeof siteContactsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactsGet>>, TError, TData>> & Pick<
@@ -482,13 +536,23 @@ export function useSiteContactsGet<TData = Awaited<ReturnType<typeof siteContact
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactsGet<TData = Awaited<ReturnType<typeof siteContactsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactsGet<TData = Awaited<ReturnType<typeof siteContactsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -530,25 +594,45 @@ export type SiteContactsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteContactsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactsGetSuspense<TData = Awaited<ReturnType<typeof siteContactsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactsGetSuspense<TData = Awaited<ReturnType<typeof siteContactsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactsGetSuspense<TData = Awaited<ReturnType<typeof siteContactsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactsGetSuspense<TData = Awaited<ReturnType<typeof siteContactsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -578,6 +662,9 @@ export const getSiteContactsUpdateUrl = (workspaceId: string,
 
 /**
  * Update a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteContactsUpdate = async (workspaceId: string,
     contactId: string,
@@ -645,7 +732,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactsUpdate>>>
     export type SiteContactsUpdateMutationBody = SiteUpdateContactInput
     export type SiteContactsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactsUpdateMutationVariables = {workspaceId: string;contactId: string;data: SiteUpdateContactInput}
+    export type SiteContactsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: SiteUpdateContactInput}
 
     /** Update a resource from the site UI */
 export const useSiteContactsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -669,6 +763,9 @@ export const useSiteContactsUpdate = <TError = globalThis.Error & { info?: SiteE
 
 /**
  * Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteContactsDelete = async (workspaceId: string,
     contactId: string, options?: RequestInit): Promise<void> => {
@@ -735,7 +832,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactsDelete>>>
 
     export type SiteContactsDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactsDeleteMutationVariables = {workspaceId: string;contactId: string}
+    export type SiteContactsDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string}
 
     /** Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Owner or admin only. */
 export const useSiteContactsDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -776,6 +880,9 @@ export const getSiteContactDataExportsCreateUrl = (workspaceId: string,
 
 /**
  * Export everything held about one contact as a streamed JSON download. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteContactDataExportsCreate = async (workspaceId: string,
     contactId: string, options?: RequestInit): Promise<siteContactDataExportsCreateResponseSuccess> => {
@@ -842,7 +949,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactDataExportsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactDataExportsCreate>>>
 
     export type SiteContactDataExportsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactDataExportsCreateMutationVariables = {workspaceId: string;contactId: string}
+    export type SiteContactDataExportsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string}
 
     /** Export everything held about one contact as a streamed JSON download. Owners and admins only. */
 export const useSiteContactDataExportsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -885,6 +999,8 @@ export const useSiteContactDataExportsCreate = <TError = globalThis.Error & { in
  * is read: no file is kept. The query takes the Contacts list's filter, which narrows the
  * contacts, the segment's when one is named. An unknown segment is a 404, no column a 400. Owners
  * and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteContactCsvExportsCreate = async (workspaceId: string,
     siteContactCsvExportInput: SiteContactCsvExportInput,
@@ -952,7 +1068,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactCsvExportsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactCsvExportsCreate>>>
     export type SiteContactCsvExportsCreateMutationBody = SiteContactCsvExportInput
     export type SiteContactCsvExportsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactCsvExportsCreateMutationVariables = {workspaceId: string;data: SiteContactCsvExportInput;params?: SiteContactCsvExportsCreateParams}
+    export type SiteContactCsvExportsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteContactCsvExportInput;params?: SiteContactCsvExportsCreateParams}
 
     /**
  * Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen.
@@ -984,6 +1105,7 @@ export const useSiteContactCsvExportsCreate = <TError = globalThis.Error & { inf
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export const siteContactCsvExportsDownload = async (workspaceId: EntityId,
     token: string, options?: RequestInit): Promise<string> => {
@@ -1054,6 +1176,7 @@ export type SiteContactCsvExportsDownloadQueryError = globalThis.Error & { info?
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export function useSiteContactCsvExportsDownload<TData = Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
@@ -1070,6 +1193,7 @@ export function useSiteContactCsvExportsDownload<TData = Awaited<ReturnType<type
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export function useSiteContactCsvExportsDownload<TData = Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
@@ -1086,6 +1210,7 @@ export function useSiteContactCsvExportsDownload<TData = Awaited<ReturnType<type
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export function useSiteContactCsvExportsDownload<TData = Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
@@ -1096,6 +1221,7 @@ export function useSiteContactCsvExportsDownload<TData = Awaited<ReturnType<type
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export function useSiteContactCsvExportsDownload<TData = Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
@@ -1142,6 +1268,7 @@ export type SiteContactCsvExportsDownloadSuspenseQueryError = globalThis.Error &
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export function useSiteContactCsvExportsDownloadSuspense<TData = Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
@@ -1152,6 +1279,7 @@ export function useSiteContactCsvExportsDownloadSuspense<TData = Awaited<ReturnT
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export function useSiteContactCsvExportsDownloadSuspense<TData = Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
@@ -1162,6 +1290,7 @@ export function useSiteContactCsvExportsDownloadSuspense<TData = Awaited<ReturnT
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export function useSiteContactCsvExportsDownloadSuspense<TData = Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
@@ -1172,6 +1301,7 @@ export function useSiteContactCsvExportsDownloadSuspense<TData = Awaited<ReturnT
  * Download the CSV export a link was issued for. The link works once, for the session that asked
  * for it, within a minute of being issued; any other is a 400. The export is recorded in the
  * Audit log as it starts. Owners and admins only.
+ * @param token The token of the link
  */
 export function useSiteContactCsvExportsDownloadSuspense<TData = Awaited<ReturnType<typeof siteContactCsvExportsDownload>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
@@ -1219,6 +1349,8 @@ export const getSitePrivacyDataExportsCreateUrl = (workspaceId: string,) => {
 /**
  * Export everything held about the contact that holds one email address (a Privacy request) as a
  * streamed JSON download, as the export of a contact by id does. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const sitePrivacyDataExportsCreate = async (workspaceId: string,
     sitePrivacyRequestInput: SitePrivacyRequestInput, options?: RequestInit): Promise<sitePrivacyDataExportsCreateResponseSuccess> => {
@@ -1285,7 +1417,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SitePrivacyDataExportsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyDataExportsCreate>>>
     export type SitePrivacyDataExportsCreateMutationBody = SitePrivacyRequestInput
     export type SitePrivacyDataExportsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePrivacyDataExportsCreateMutationVariables = {workspaceId: string;data: SitePrivacyRequestInput}
+    export type SitePrivacyDataExportsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SitePrivacyRequestInput}
 
     /**
  * Export everything held about the contact that holds one email address (a Privacy request) as a
@@ -1315,6 +1452,8 @@ export const useSitePrivacyDataExportsCreate = <TError = globalThis.Error & { in
  * are anonymized (also when no contact holds it) and opt-outs survive. Answers
  * 404 when neither a contact nor delivery records hold the address. Owner or
  * admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const sitePrivacyErasuresCreate = async (workspaceId: string,
     sitePrivacyRequestInput: SitePrivacyRequestInput, options?: RequestInit): Promise<void> => {
@@ -1381,7 +1520,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SitePrivacyErasuresCreateMutationResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyErasuresCreate>>>
     export type SitePrivacyErasuresCreateMutationBody = SitePrivacyRequestInput
     export type SitePrivacyErasuresCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePrivacyErasuresCreateMutationVariables = {workspaceId: string;data: SitePrivacyRequestInput}
+    export type SitePrivacyErasuresCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SitePrivacyRequestInput}
 
     /**
  * Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as
@@ -1413,6 +1557,8 @@ export const useSitePrivacyErasuresCreate = <TError = globalThis.Error & { info?
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const sitePrivacyLookupsCreate = async (workspaceId: string,
     sitePrivacyLookupInput: SitePrivacyLookupInput, options?: RequestInit): Promise<SiteContactHoldings> => {
@@ -1484,6 +1630,8 @@ export type SitePrivacyLookupsCreateQueryError = globalThis.Error & { info?: Sit
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1501,6 +1649,8 @@ export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof si
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1518,6 +1668,8 @@ export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof si
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1529,6 +1681,8 @@ export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof si
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePrivacyLookupsCreate<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1576,6 +1730,8 @@ export type SitePrivacyLookupsCreateSuspenseQueryError = globalThis.Error & { in
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1587,6 +1743,8 @@ export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<t
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1598,6 +1756,8 @@ export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<t
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1609,6 +1769,8 @@ export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<t
  * counts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSitePrivacyLookupsCreateSuspense<TData = Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,

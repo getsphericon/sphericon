@@ -86,6 +86,8 @@ export const getSiteCustomFieldsListUrl = (workspaceId: string,) => {
 
 /**
  * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteCustomFieldsList = async (workspaceId: string, options?: RequestInit): Promise<SiteCustomFieldsList200> => {
 
@@ -149,7 +151,11 @@ export type SiteCustomFieldsListQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteCustomFieldsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's custom field definitions */
+/**
+ * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCustomFieldsList<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -160,7 +166,11 @@ export function useSiteCustomFieldsList<TData = Awaited<ReturnType<typeof siteCu
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
-/** List the workspace's custom field definitions */
+/**
+ * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCustomFieldsList<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -171,12 +181,20 @@ export function useSiteCustomFieldsList<TData = Awaited<ReturnType<typeof siteCu
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
-/** List the workspace's custom field definitions */
+/**
+ * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCustomFieldsList<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
-/** List the workspace's custom field definitions */
+/**
+ * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCustomFieldsList<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -216,22 +234,38 @@ export type SiteCustomFieldsListSuspenseQueryResult = NonNullable<Awaited<Return
 export type SiteCustomFieldsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's custom field definitions */
+/**
+ * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCustomFieldsListSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
-/** List the workspace's custom field definitions */
+/**
+ * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCustomFieldsListSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
-/** List the workspace's custom field definitions */
+/**
+ * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCustomFieldsListSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsList>>, TError> }
-/** List the workspace's custom field definitions */
+/**
+ * List the workspace's custom field definitions
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteCustomFieldsListSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -260,6 +294,9 @@ export const getSiteCustomFieldsGetUrl = (workspaceId: string,
 
 /**
  * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
  */
 export const siteCustomFieldsGet = async (workspaceId: string,
     customFieldId: string, options?: RequestInit): Promise<SiteCustomFieldResource> => {
@@ -326,7 +363,12 @@ export type SiteCustomFieldsGetQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteCustomFieldsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get one custom field definition: what its editor opens with and reloads */
+/**
+ * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsGet<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>> & Pick<
@@ -338,7 +380,12 @@ export function useSiteCustomFieldsGet<TData = Awaited<ReturnType<typeof siteCus
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
-/** Get one custom field definition: what its editor opens with and reloads */
+/**
+ * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsGet<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>> & Pick<
@@ -350,13 +397,23 @@ export function useSiteCustomFieldsGet<TData = Awaited<ReturnType<typeof siteCus
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
-/** Get one custom field definition: what its editor opens with and reloads */
+/**
+ * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsGet<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
-/** Get one custom field definition: what its editor opens with and reloads */
+/**
+ * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsGet<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -398,25 +455,45 @@ export type SiteCustomFieldsGetSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteCustomFieldsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get one custom field definition: what its editor opens with and reloads */
+/**
+ * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsGetSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
-/** Get one custom field definition: what its editor opens with and reloads */
+/**
+ * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsGetSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
-/** Get one custom field definition: what its editor opens with and reloads */
+/**
+ * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsGetSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError> }
-/** Get one custom field definition: what its editor opens with and reloads */
+/**
+ * Get one custom field definition: what its editor opens with and reloads
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsGetSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -446,6 +523,9 @@ export const getSiteCustomFieldsUpdateUrl = (workspaceId: string,
 
 /**
  * Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
  */
 export const siteCustomFieldsUpdate = async (workspaceId: string,
     customFieldId: string,
@@ -513,7 +593,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteCustomFieldsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteCustomFieldsUpdate>>>
     export type SiteCustomFieldsUpdateMutationBody = SiteUpdateCustomFieldInput
     export type SiteCustomFieldsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteCustomFieldsUpdateMutationVariables = {workspaceId: string;customFieldId: string;data: SiteUpdateCustomFieldInput}
+    export type SiteCustomFieldsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+customFieldId: string;data: SiteUpdateCustomFieldInput}
 
     /** Rename a custom field or change its type. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). Owners and admins only. */
 export const useSiteCustomFieldsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -545,6 +632,9 @@ export const useSiteCustomFieldsUpdate = <TError = globalThis.Error & { info?: S
 
 /**
  * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
  */
 export const siteCustomFieldsUnreadCount = async (workspaceId: string,
     customFieldId: string,
@@ -614,7 +704,12 @@ export type SiteCustomFieldsUnreadCountQueryResult = NonNullable<Awaited<ReturnT
 export type SiteCustomFieldsUnreadCountQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+/**
+ * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsUnreadCount<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string,
@@ -627,7 +722,12 @@ export function useSiteCustomFieldsUnreadCount<TData = Awaited<ReturnType<typeof
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
-/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+/**
+ * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsUnreadCount<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string,
@@ -640,14 +740,24 @@ export function useSiteCustomFieldsUnreadCount<TData = Awaited<ReturnType<typeof
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
-/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+/**
+ * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsUnreadCount<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string,
     params: SiteCustomFieldsUnreadCountParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
-/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+/**
+ * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsUnreadCount<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string,
@@ -691,28 +801,48 @@ export type SiteCustomFieldsUnreadCountSuspenseQueryResult = NonNullable<Awaited
 export type SiteCustomFieldsUnreadCountSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+/**
+ * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsUnreadCountSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string,
     params: SiteCustomFieldsUnreadCountParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
-/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+/**
+ * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsUnreadCountSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string,
     params: SiteCustomFieldsUnreadCountParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
-/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+/**
+ * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsUnreadCountSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string,
     params: SiteCustomFieldsUnreadCountParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError> }
-/** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+/**
+ * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param customFieldId Unique identifier
+ */
 export function useSiteCustomFieldsUnreadCountSuspense<TData = Awaited<ReturnType<typeof siteCustomFieldsUnreadCount>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     customFieldId: string,

@@ -58,6 +58,8 @@ export const getSiteSmsPreviewCreateUrl = (workspaceId: string,) => {
  * go out as to a sample Contact, from the same render, and the parts it takes. It writes nothing
  * and sends nothing. A text that does not render is a 400 with its reason under `/text`, as a
  * save's. Every Member who may edit a message may preview it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSmsPreviewCreate = async (workspaceId: string,
     sitePreviewSmsInput: SitePreviewSmsInput, options?: RequestInit): Promise<SitePreviewSmsResult> => {
@@ -124,7 +126,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSmsPreviewCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsPreviewCreate>>>
     export type SiteSmsPreviewCreateMutationBody = SitePreviewSmsInput
     export type SiteSmsPreviewCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsPreviewCreateMutationVariables = {workspaceId: string;data: SitePreviewSmsInput}
+    export type SiteSmsPreviewCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SitePreviewSmsInput}
 
     /**
  * Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would

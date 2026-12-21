@@ -1,17 +1,17 @@
-diff --git a/dist/generate-content-mapper-output-kcDqsPYQ.mjs b/dist/generate-content-mapper-output-kcDqsPYQ.mjs
-index 7badda5385d2db2d1da7c647643a526261259980..0f8de7ce801220fe3c33ddbb4e8c0f05cd18cd4e 100644
---- a/dist/generate-content-mapper-output-kcDqsPYQ.mjs
-+++ b/dist/generate-content-mapper-output-kcDqsPYQ.mjs
-@@ -7,7 +7,7 @@ import fs, { readFile } from "node:fs/promises";
+diff --git a/dist/generate-0c4057a6.mjs b/dist/generate-0c4057a6.mjs
+index 24eb312a9c068a92e986a3a69106dac911f97a2b..d849511535205f97ca531c700846f6d71f22027e 100644
+--- a/dist/generate-0c4057a6.mjs
++++ b/dist/generate-0c4057a6.mjs
+@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
  import { bundle } from "@scalar/json-magic/bundle";
  import { fetchUrls, parseJson, parseYaml, readFiles } from "@scalar/json-magic/bundle/plugins/node";
  import { upgrade, validate } from "@scalar/openapi-parser";
 -import yaml from "js-yaml";
 +import * as yaml from "js-yaml";
+ import { a as normalizeOptions, o as logger, r as getHeadersForUrl } from "./options-a90189a1.mjs";
  import fs$1 from "node:fs";
- import { styleText } from "node:util";
  import { createJiti } from "jiti";
-@@ -1466,16 +1466,8 @@ async function bundleAndDereferenceExternalRefs(input, parserOptions, origin, is
+@@ -1460,16 +1460,8 @@ async function bundleAndDereferenceExternalRefs(input, parserOptions, origin, is
  * document as a literal property and the validator would reject it with
  * "Property << is not expected to be here" (#4102). Add `merge` back on top of
  * JSON_SCHEMA to keep both behaviours.
@@ -19,34 +19,34 @@ index 7badda5385d2db2d1da7c647643a526261259980..0f8de7ce801220fe3c33ddbb4e8c0f05
 -* js-yaml ships this exact type as `types.merge` but does not declare it in
 -* `@types/js-yaml`, so it is redefined here; the loader keys the merge off the
 -* tag name, not the type instance.
--*/
+ */
 -const MERGE_KEY_TYPE = new yaml.Type("tag:yaml.org,2002:merge", {
 -	kind: "scalar",
 -	resolve: (data) => data === "<<" || data === null
 -});
 -const SPEC_YAML_SCHEMA = yaml.JSON_SCHEMA.extend({ implicit: [MERGE_KEY_TYPE] });
-+*/
 +const SPEC_YAML_SCHEMA = yaml.JSON_SCHEMA.withTags(yaml.mergeTag);
  /**
  * Load the top-level spec into an inline object so we can scan it for external
  * `$ref`s before `bundle()` resolves them. The top-level target is trusted
-diff --git a/dist/options-vuA692Dr.mjs b/dist/options-vuA692Dr.mjs
-index 736ce3e7627f2f08983747121193c209cddb58f5..94b4e91ce0048ff9794e06ef634b9d378a64ad47 100644
---- a/dist/options-vuA692Dr.mjs
-+++ b/dist/options-vuA692Dr.mjs
-@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
+diff --git a/dist/options-a90189a1.mjs b/dist/options-a90189a1.mjs
+index e78c7d1a67901406ace03532752aa73e7b784f41..d267490e818e7711843c000078481c52a9492ea5 100644
+--- a/dist/options-a90189a1.mjs
++++ b/dist/options-a90189a1.mjs
+@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
  import path from "node:path";
+ import { styleText } from "node:util";
  import { FETCH_HTTP_CLIENTS, FormDataArrayHandling, NamingConvention, OutputClient, OutputHttpClient, OutputMockType, OutputMode, PropertySortOrder, RefComponentSuffix, createLogger, dynamicImport, getFileInfo, getSchemaLibrary, getTagKey, isBoolean, isFunction, isNullish, isObject, isString, isUrl, normalizeAngularRuntimeValidation, normalizeRuntimeValidation, operationZodOverrideKeys, pascal, resolveInstalledVersions, upath } from "@orval/core";
- import { access } from "node:fs/promises";
 -import yaml from "js-yaml";
 +import * as yaml from "js-yaml";
- import fs$1, { existsSync } from "node:fs";
- import { styleText } from "node:util";
  import JSON5 from "json5";
-diff --git a/dist/write-zod-specs-DziBbRfg.mjs b/dist/write-zod-specs-DziBbRfg.mjs
---- a/dist/write-zod-specs-DziBbRfg.mjs
-+++ b/dist/write-zod-specs-DziBbRfg.mjs
-@@ -426,7 +426,7 @@
+ import { createPathsMatcher, parseTsconfig } from "get-tsconfig";
+ // package.json
+diff --git a/dist/write-zod-specs-7eda1719.mjs b/dist/write-zod-specs-7eda1719.mjs
+index 51dc948b61742ce87aca26f62973e37b16d117e0..4baf691756b1c24dd6652a3a20d56fadca25f3e4 100644
+--- a/dist/write-zod-specs-7eda1719.mjs
++++ b/dist/write-zod-specs-7eda1719.mjs
+@@ -426,7 +426,7 @@ function generateZodSchemaFileContent(header, schemas, zodVariant, includeZodImp
  	].join("\n");
  	return `${header}${importBlock ? `${importBlock}\n\n` : ""}${schemaContent}\n`;
  }
@@ -55,7 +55,7 @@ diff --git a/dist/write-zod-specs-DziBbRfg.mjs b/dist/write-zod-specs-DziBbRfg.m
  	const consts = entry.consts ? `${entry.consts}\n\n` : "";
  	const rawName = isComponentRef(entry.ref) ? getRefInfo(entry.ref, context).originalName : void 0;
  	const schema = rawName ? context.spec.components?.schemas?.[rawName] : void 0;
-@@ -448,8 +448,15 @@
+@@ -448,8 +448,15 @@ function renderReusableSchemaEntry(entry, context, zodVariant) {
  		}) : void 0;
  		let typeBody = resolved ? resolved.value : "unknown";
  		for (const imp of resolved?.imports ?? []) {
@@ -73,7 +73,7 @@ diff --git a/dist/write-zod-specs-DziBbRfg.mjs b/dist/write-zod-specs-DziBbRfg.m
  		}
  		const seenSubModels = /* @__PURE__ */ new Set();
  		const subModels = (resolved?.schemas ?? []).filter((s) => {
-@@ -727,7 +734,8 @@
+@@ -727,7 +734,8 @@ function generateZodSchemasInlineReusable(builder, output, includeZodImport = tr
  	const rewritten = rewriteReusableSchemas(entries);
  	const refinementImports = rewritten.flatMap((entry) => entry.imports ?? []);
  	if (refinementImportsCollector) refinementImportsCollector.push(...refinementImports);
@@ -83,7 +83,7 @@ diff --git a/dist/write-zod-specs-DziBbRfg.mjs b/dist/write-zod-specs-DziBbRfg.m
  	const paramsImport = paramsMutator && includeParamsImport && bodyReferencesMutator(components, paramsMutator) ? `${buildMutatorImportStatement(paramsMutator)}\n` : "";
  	const { importLine: modelsImport, block: modelTypeChecks } = generateZodModelTypeChecks(context, rewritten, components, {
  		moduleContent,
-@@ -847,13 +855,14 @@
+@@ -847,13 +855,14 @@ async function writeZodSchemasReusable(builder, schemasPath, fileExtension, head
  	const componentNames = new Set(Object.keys(builder.spec.components?.schemas ?? {}).map((schemaName) => resolveSchemaName(`#/components/schemas/${schemaName}`, context)));
  	const aliasesByCanonical = getAliasesByCanonical(schemaOutputPlan, new Set(rewritten.map((entry) => entry.name)));
  	const aliasNames = new Set([...aliasesByCanonical.values()].flat());

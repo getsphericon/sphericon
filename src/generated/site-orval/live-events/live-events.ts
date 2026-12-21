@@ -67,6 +67,8 @@ export const getSiteLiveEventsListUrl = (workspaceId: string,
 
 /**
  * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteLiveEventsList = async (workspaceId: string,
     params?: SiteLiveEventsListParams, options?: RequestInit): Promise<SiteLiveEventsList200> => {
@@ -133,7 +135,11 @@ export type SiteLiveEventsListQueryResult = NonNullable<Awaited<ReturnType<typeo
 export type SiteLiveEventsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Tracking attempts received in the last 24 hours, newest first. */
+/**
+ * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteLiveEventsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>> & Pick<
@@ -145,7 +151,11 @@ export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLive
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
-/** Tracking attempts received in the last 24 hours, newest first. */
+/**
+ * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>> & Pick<
@@ -157,13 +167,21 @@ export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLive
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
-/** Tracking attempts received in the last 24 hours, newest first. */
+/**
+ * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
-/** Tracking attempts received in the last 24 hours, newest first. */
+/**
+ * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
@@ -205,25 +223,41 @@ export type SiteLiveEventsListSuspenseQueryResult = NonNullable<Awaited<ReturnTy
 export type SiteLiveEventsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Tracking attempts received in the last 24 hours, newest first. */
+/**
+ * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteLiveEventsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
-/** Tracking attempts received in the last 24 hours, newest first. */
+/**
+ * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
-/** Tracking attempts received in the last 24 hours, newest first. */
+/**
+ * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
-/** Tracking attempts received in the last 24 hours, newest first. */
+/**
+ * Tracking attempts received in the last 24 hours, newest first.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}

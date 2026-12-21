@@ -105,6 +105,8 @@ export const getSiteTopicChoicesListUrl = (workspaceId: string,
 
 /**
  * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTopicChoicesList = async (workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: RequestInit): Promise<SiteTopicChoicesList200> => {
@@ -171,7 +173,11 @@ export type SiteTopicChoicesListQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteTopicChoicesListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTopicChoicesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>> & Pick<
@@ -183,7 +189,11 @@ export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTo
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
-/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>> & Pick<
@@ -195,13 +205,21 @@ export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTo
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
-/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
-/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
@@ -243,25 +261,41 @@ export type SiteTopicChoicesListSuspenseQueryResult = NonNullable<Awaited<Return
 export type SiteTopicChoicesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTopicChoicesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
-/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
-/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
-/** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+/**
+ * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
@@ -298,6 +332,8 @@ export const getSiteTopicsListUrl = (workspaceId: string,
 
 /**
  * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTopicsList = async (workspaceId: string,
     params?: SiteTopicsListParams, options?: RequestInit): Promise<SiteTopicsList200> => {
@@ -364,7 +400,11 @@ export type SiteTopicsListQueryResult = NonNullable<Awaited<ReturnType<typeof si
 export type SiteTopicsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List Topics in the Workspace. */
+/**
+ * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTopicsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>> & Pick<
@@ -376,7 +416,11 @@ export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsLi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List Topics in the Workspace. */
+/**
+ * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>> & Pick<
@@ -388,13 +432,21 @@ export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsLi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List Topics in the Workspace. */
+/**
+ * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List Topics in the Workspace. */
+/**
+ * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicsList<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
@@ -436,25 +488,41 @@ export type SiteTopicsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<t
 export type SiteTopicsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List Topics in the Workspace. */
+/**
+ * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicsListSuspense<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTopicsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List Topics in the Workspace. */
+/**
+ * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicsListSuspense<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List Topics in the Workspace. */
+/**
+ * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicsListSuspense<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsList>>, TError> }
-/** List Topics in the Workspace. */
+/**
+ * List Topics in the Workspace.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTopicsListSuspense<TData = Awaited<ReturnType<typeof siteTopicsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTopicsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsList>>, TError, TData>>, fetch?: RequestInit}
@@ -483,6 +551,8 @@ export const getSiteTopicsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create a Topic from its name.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTopicsCreate = async (workspaceId: string,
     siteCreateTopicInput: SiteCreateTopicInput, options?: RequestInit): Promise<SiteCreatedTopic> => {
@@ -549,7 +619,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTopicsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTopicsCreate>>>
     export type SiteTopicsCreateMutationBody = SiteCreateTopicInput
     export type SiteTopicsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTopicsCreateMutationVariables = {workspaceId: string;data: SiteCreateTopicInput}
+    export type SiteTopicsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateTopicInput}
 
     /** Create a Topic from its name. */
 export const useSiteTopicsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -573,6 +648,9 @@ export const useSiteTopicsCreate = <TError = globalThis.Error & { info?: SiteErr
 
 /**
  * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
  */
 export const siteTopicsGet = async (workspaceId: string,
     topicId: string, options?: RequestInit): Promise<SiteTopicChoice> => {
@@ -639,7 +717,12 @@ export type SiteTopicsGetQueryResult = NonNullable<Awaited<ReturnType<typeof sit
 export type SiteTopicsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Resolve the label and availability of a saved Topic. */
+/**
+ * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
+ */
 export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>> & Pick<
@@ -651,7 +734,12 @@ export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Resolve the label and availability of a saved Topic. */
+/**
+ * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
+ */
 export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>> & Pick<
@@ -663,13 +751,23 @@ export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Resolve the label and availability of a saved Topic. */
+/**
+ * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
+ */
 export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Resolve the label and availability of a saved Topic. */
+/**
+ * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
+ */
 export function useSiteTopicsGet<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -711,25 +809,45 @@ export type SiteTopicsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<ty
 export type SiteTopicsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Resolve the label and availability of a saved Topic. */
+/**
+ * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
+ */
 export function useSiteTopicsGetSuspense<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Resolve the label and availability of a saved Topic. */
+/**
+ * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
+ */
 export function useSiteTopicsGetSuspense<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Resolve the label and availability of a saved Topic. */
+/**
+ * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
+ */
 export function useSiteTopicsGetSuspense<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicsGet>>, TError> }
-/** Resolve the label and availability of a saved Topic. */
+/**
+ * Resolve the label and availability of a saved Topic.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
+ */
 export function useSiteTopicsGetSuspense<TData = Awaited<ReturnType<typeof siteTopicsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     topicId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -759,6 +877,9 @@ export const getSiteTopicsUpdateUrl = (workspaceId: string,
 
 /**
  * Replace a kept Topic's editable values.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
  */
 export const siteTopicsUpdate = async (workspaceId: string,
     topicId: string,
@@ -826,7 +947,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTopicsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTopicsUpdate>>>
     export type SiteTopicsUpdateMutationBody = SiteUpdateTopicInput
     export type SiteTopicsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTopicsUpdateMutationVariables = {workspaceId: string;topicId: string;data: SiteUpdateTopicInput}
+    export type SiteTopicsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+topicId: string;data: SiteUpdateTopicInput}
 
     /** Replace a kept Topic's editable values. */
 export const useSiteTopicsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -850,6 +978,9 @@ export const useSiteTopicsUpdate = <TError = globalThis.Error & { info?: SiteErr
 
 /**
  * Archive a Topic. Refused while live work uses it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
  */
 export const siteTopicsArchive = async (workspaceId: string,
     topicId: string, options?: RequestInit): Promise<void> => {
@@ -916,7 +1047,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTopicsArchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteTopicsArchive>>>
 
     export type SiteTopicsArchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTopicsArchiveMutationVariables = {workspaceId: string;topicId: string}
+    export type SiteTopicsArchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+topicId: string}
 
     /** Archive a Topic. Refused while live work uses it. */
 export const useSiteTopicsArchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -940,6 +1078,9 @@ export const useSiteTopicsArchive = <TError = globalThis.Error & { info?: SiteEr
 
 /**
  * Restore an archived Topic. Refused while a kept Topic has its name.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param topicId Unique identifier
  */
 export const siteTopicsUnarchive = async (workspaceId: string,
     topicId: string, options?: RequestInit): Promise<void> => {
@@ -1006,7 +1147,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTopicsUnarchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteTopicsUnarchive>>>
 
     export type SiteTopicsUnarchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTopicsUnarchiveMutationVariables = {workspaceId: string;topicId: string}
+    export type SiteTopicsUnarchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+topicId: string}
 
     /** Restore an archived Topic. Refused while a kept Topic has its name. */
 export const useSiteTopicsUnarchive = <TError = globalThis.Error & { info?: SiteError; status?: number },

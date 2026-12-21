@@ -84,6 +84,8 @@ export const getSiteTrackingDomainsListUrl = (workspaceId: string,) => {
 
 /**
  * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTrackingDomainsList = async (workspaceId: string, options?: RequestInit): Promise<TrackingDomainResource[]> => {
 
@@ -147,7 +149,11 @@ export type SiteTrackingDomainsListQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteTrackingDomainsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+/**
+ * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -158,7 +164,11 @@ export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof sit
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
-/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+/**
+ * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -169,12 +179,20 @@ export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof sit
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
-/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+/**
+ * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
-/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+/**
+ * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -214,22 +232,38 @@ export type SiteTrackingDomainsListSuspenseQueryResult = NonNullable<Awaited<Ret
 export type SiteTrackingDomainsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+/**
+ * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
-/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+/**
+ * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
-/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+/**
+ * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
-/** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
+/**
+ * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -257,6 +291,8 @@ export const getSiteTrackingDomainsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTrackingDomainsCreate = async (workspaceId: string,
     setTrackingDomainInput: SetTrackingDomainInput, options?: RequestInit): Promise<TrackingDomainResource> => {
@@ -323,7 +359,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTrackingDomainsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTrackingDomainsCreate>>>
     export type SiteTrackingDomainsCreateMutationBody = SetTrackingDomainInput
     export type SiteTrackingDomainsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTrackingDomainsCreateMutationVariables = {workspaceId: string;data: SetTrackingDomainInput}
+    export type SiteTrackingDomainsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SetTrackingDomainInput}
 
     /** Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 400; 404 when the Instance offers no Tracking domains. */
 export const useSiteTrackingDomainsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },

@@ -58,6 +58,9 @@ export const getSiteSmsConsentsCreateConfirmationUrl = (workspaceId: string,
  * Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation
  * with its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on
  * the number stays. It does not lift an opt-out. 400 when the contact has no phone.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteSmsConsentsCreateConfirmation = async (workspaceId: string,
     contactId: string,
@@ -125,7 +128,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSmsConsentsCreateConfirmationMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsConsentsCreateConfirmation>>>
     export type SiteSmsConsentsCreateConfirmationMutationBody = ConsentEvidence
     export type SiteSmsConsentsCreateConfirmationMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsConsentsCreateConfirmationMutationVariables = {workspaceId: string;contactId: string;data: ConsentEvidence}
+    export type SiteSmsConsentsCreateConfirmationMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: ConsentEvidence}
 
     /**
  * Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation

@@ -89,6 +89,9 @@ export const getSiteEventSourcesUpdateUrl = (workspaceId: string,
 
 /**
  * Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a fresh one. Lowering trust keeps access.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesUpdate = async (workspaceId: string,
     inputId: string,
@@ -156,7 +159,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesUpdate>>>
     export type SiteEventSourcesUpdateMutationBody = SiteUpdateEventSourceInput
     export type SiteEventSourcesUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesUpdateMutationVariables = {workspaceId: string;inputId: string;data: SiteUpdateEventSourceInput}
+    export type SiteEventSourcesUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string;data: SiteUpdateEventSourceInput}
 
     /** Replace an input's name and server-only declaration. Elevation revokes existing Keys and issues a fresh one. Lowering trust keeps access. */
 export const useSiteEventSourcesUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -180,6 +190,9 @@ export const useSiteEventSourcesUpdate = <TError = globalThis.Error & { info?: S
 
 /**
  * Archive the input and immediately revoke all its Keys.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesArchive = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<void> => {
@@ -246,7 +259,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesArchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesArchive>>>
 
     export type SiteEventSourcesArchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesArchiveMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesArchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string}
 
     /** Archive the input and immediately revoke all its Keys. */
 export const useSiteEventSourcesArchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -270,6 +290,9 @@ export const useSiteEventSourcesArchive = <TError = globalThis.Error & { info?: 
 
 /**
  * Pause intake while keeping the input and its Keys.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesDisable = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<void> => {
@@ -336,7 +359,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesDisableMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesDisable>>>
 
     export type SiteEventSourcesDisableMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesDisableMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesDisableMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string}
 
     /** Pause intake while keeping the input and its Keys. */
 export const useSiteEventSourcesDisable = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -360,6 +390,9 @@ export const useSiteEventSourcesDisable = <TError = globalThis.Error & { info?: 
 
 /**
  * Resume intake using the input’s still-valid Keys.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesEnable = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<void> => {
@@ -426,7 +459,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesEnableMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesEnable>>>
 
     export type SiteEventSourcesEnableMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesEnableMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesEnableMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string}
 
     /** Resume intake using the input’s still-valid Keys. */
 export const useSiteEventSourcesEnable = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -450,6 +490,9 @@ export const useSiteEventSourcesEnable = <TError = globalThis.Error & { info?: S
 
 /**
  * Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesCreateKeyRotation = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<SiteEventSourceKeyResponse> => {
@@ -516,7 +559,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesCreateKeyRotationMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesCreateKeyRotation>>>
 
     export type SiteEventSourcesCreateKeyRotationMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesCreateKeyRotationMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesCreateKeyRotationMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string}
 
     /** Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap. */
 export const useSiteEventSourcesCreateKeyRotation = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -540,6 +590,9 @@ export const useSiteEventSourcesCreateKeyRotation = <TError = globalThis.Error &
 
 /**
  * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesListKeys = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<SiteEventSourceKeyResource[]> => {
@@ -606,7 +659,12 @@ export type SiteEventSourcesListKeysQueryResult = NonNullable<Awaited<ReturnType
 export type SiteEventSourcesListKeysQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+/**
+ * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ */
 export function useSiteEventSourcesListKeys<TData = Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     inputId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError, TData>> & Pick<
@@ -618,7 +676,12 @@ export function useSiteEventSourcesListKeys<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError> }
-/** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+/**
+ * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ */
 export function useSiteEventSourcesListKeys<TData = Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     inputId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError, TData>> & Pick<
@@ -630,13 +693,23 @@ export function useSiteEventSourcesListKeys<TData = Awaited<ReturnType<typeof si
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError> }
-/** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+/**
+ * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ */
 export function useSiteEventSourcesListKeys<TData = Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     inputId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError> }
-/** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+/**
+ * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ */
 export function useSiteEventSourcesListKeys<TData = Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     inputId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError, TData>>, fetch?: RequestInit}
@@ -678,25 +751,45 @@ export type SiteEventSourcesListKeysSuspenseQueryResult = NonNullable<Awaited<Re
 export type SiteEventSourcesListKeysSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+/**
+ * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ */
 export function useSiteEventSourcesListKeysSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     inputId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError> }
-/** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+/**
+ * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ */
 export function useSiteEventSourcesListKeysSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     inputId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError> }
-/** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+/**
+ * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ */
 export function useSiteEventSourcesListKeysSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     inputId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError> }
-/** List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap. */
+/**
+ * List an input's valid Keys: the current one first, then a rotation's predecessor with the end of its overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ */
 export function useSiteEventSourcesListKeysSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     inputId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesListKeys>>, TError, TData>>, fetch?: RequestInit}
@@ -726,6 +819,9 @@ export const getSiteEventSourcesCreateKeyUrl = (workspaceId: string,
 
 /**
  * Issue an input's Key after loss of access. Refuses to replace a valid Key.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesCreateKey = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<SiteEventSourceKeyResponse> => {
@@ -792,7 +888,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesCreateKeyMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesCreateKey>>>
 
     export type SiteEventSourcesCreateKeyMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesCreateKeyMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesCreateKeyMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string}
 
     /** Issue an input's Key after loss of access. Refuses to replace a valid Key. */
 export const useSiteEventSourcesCreateKey = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -816,6 +919,9 @@ export const useSiteEventSourcesCreateKey = <TError = globalThis.Error & { info?
 
 /**
  * Revoke all of an input's Keys immediately while preserving its activity and Visitors.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesRevokeKeys = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<void> => {
@@ -882,7 +988,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesRevokeKeysMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesRevokeKeys>>>
 
     export type SiteEventSourcesRevokeKeysMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesRevokeKeysMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesRevokeKeysMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string}
 
     /** Revoke all of an input's Keys immediately while preserving its activity and Visitors. */
 export const useSiteEventSourcesRevokeKeys = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -907,6 +1020,10 @@ export const useSiteEventSourcesRevokeKeys = <TError = globalThis.Error & { info
 
 /**
  * Retire one Key at once, such as the previous Key during a rotation's overlap.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
+ * @param keyId Unique identifier
  */
 export const siteEventSourcesRetireKey = async (workspaceId: string,
     inputId: string,
@@ -974,7 +1091,16 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesRetireKeyMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesRetireKey>>>
 
     export type SiteEventSourcesRetireKeyMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesRetireKeyMutationVariables = {workspaceId: string;inputId: string;keyId: string}
+    export type SiteEventSourcesRetireKeyMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string;
+/** Unique identifier */
+keyId: string}
 
     /** Retire one Key at once, such as the previous Key during a rotation's overlap. */
 export const useSiteEventSourcesRetireKey = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -998,6 +1124,9 @@ export const useSiteEventSourcesRetireKey = <TError = globalThis.Error & { info?
 
 /**
  * Restore an archived input and its history. A fresh Key is required for intake.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param inputId Stable identifier of the input
  */
 export const siteEventSourcesUnarchive = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<void> => {
@@ -1064,7 +1193,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEventSourcesUnarchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesUnarchive>>>
 
     export type SiteEventSourcesUnarchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesUnarchiveMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesUnarchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Stable identifier of the input */
+inputId: string}
 
     /** Restore an archived input and its history. A fresh Key is required for intake. */
 export const useSiteEventSourcesUnarchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1087,6 +1223,8 @@ export const useSiteEventSourcesUnarchive = <TError = globalThis.Error & { info?
 
 /**
  * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteEventSourcesList = async (workspaceId: string, options?: RequestInit): Promise<SiteEventSourceResource[]> => {
 
@@ -1150,7 +1288,11 @@ export type SiteEventSourcesListQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteEventSourcesListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Workspace's Event source inputs and safe Key metadata. */
+/**
+ * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -1161,7 +1303,11 @@ export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEv
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
-/** List the Workspace's Event source inputs and safe Key metadata. */
+/**
+ * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -1172,12 +1318,20 @@ export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEv
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
-/** List the Workspace's Event source inputs and safe Key metadata. */
+/**
+ * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
-/** List the Workspace's Event source inputs and safe Key metadata. */
+/**
+ * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -1217,22 +1371,38 @@ export type SiteEventSourcesListSuspenseQueryResult = NonNullable<Awaited<Return
 export type SiteEventSourcesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the Workspace's Event source inputs and safe Key metadata. */
+/**
+ * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
-/** List the Workspace's Event source inputs and safe Key metadata. */
+/**
+ * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
-/** List the Workspace's Event source inputs and safe Key metadata. */
+/**
+ * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
-/** List the Workspace's Event source inputs and safe Key metadata. */
+/**
+ * List the Workspace's Event source inputs and safe Key metadata.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient

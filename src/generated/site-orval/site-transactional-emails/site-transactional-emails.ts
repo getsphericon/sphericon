@@ -75,6 +75,8 @@ export const getSiteTransactionalEmailsListUrl = (workspaceId: string,
 
 /**
  * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTransactionalEmailsList = async (workspaceId: string,
     params?: SiteTransactionalEmailsListParams, options?: RequestInit): Promise<SiteTransactionalEmailsList200> => {
@@ -141,7 +143,11 @@ export type SiteTransactionalEmailsListQueryResult = NonNullable<Awaited<ReturnT
 export type SiteTransactionalEmailsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List transactional sends, most recent first */
+/**
+ * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTransactionalEmailsList<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTransactionalEmailsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>> & Pick<
@@ -153,7 +159,11 @@ export function useSiteTransactionalEmailsList<TData = Awaited<ReturnType<typeof
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
-/** List transactional sends, most recent first */
+/**
+ * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTransactionalEmailsList<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>> & Pick<
@@ -165,13 +175,21 @@ export function useSiteTransactionalEmailsList<TData = Awaited<ReturnType<typeof
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
-/** List transactional sends, most recent first */
+/**
+ * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTransactionalEmailsList<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
-/** List transactional sends, most recent first */
+/**
+ * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTransactionalEmailsList<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
@@ -213,25 +231,41 @@ export type SiteTransactionalEmailsListSuspenseQueryResult = NonNullable<Awaited
 export type SiteTransactionalEmailsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List transactional sends, most recent first */
+/**
+ * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTransactionalEmailsListSuspense<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTransactionalEmailsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
-/** List transactional sends, most recent first */
+/**
+ * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTransactionalEmailsListSuspense<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
-/** List transactional sends, most recent first */
+/**
+ * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTransactionalEmailsListSuspense<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError> }
-/** List transactional sends, most recent first */
+/**
+ * List transactional sends, most recent first
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTransactionalEmailsListSuspense<TData = Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTransactionalEmailsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTransactionalEmailsList>>, TError, TData>>, fetch?: RequestInit}

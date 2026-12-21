@@ -89,6 +89,8 @@ export const getSiteImagesCreateUrl = (workspaceId: string,) => {
  * (400). A file larger than the Instance's image limit is refused before it is stored (413). The
  * answer is 409 with code `image_storage_not_configured` when the Instance has no storage for
  * uploads. Every Member who may edit a message may upload.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteImagesCreate = async (workspaceId: string,
     siteImagesCreateBody: Blob, options?: RequestInit): Promise<SiteImage> => {
@@ -155,7 +157,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteImagesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteImagesCreate>>>
     export type SiteImagesCreateMutationBody = Blob
     export type SiteImagesCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteImagesCreateMutationVariables = {workspaceId: string;data: Blob}
+    export type SiteImagesCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: Blob}
 
     /**
  * Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they
@@ -194,6 +201,8 @@ export const useSiteImagesCreate = <TError = globalThis.Error & { info?: SiteErr
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteImagesList = async (workspaceId: string,
     params?: SiteImagesListParams, options?: RequestInit): Promise<SiteImagesList200> => {
@@ -263,6 +272,8 @@ export type SiteImagesListQueryError = globalThis.Error & { info?: SiteError; st
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -278,6 +289,8 @@ export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesLi
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -293,6 +306,8 @@ export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesLi
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -302,6 +317,8 @@ export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesLi
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -347,6 +364,8 @@ export type SiteImagesListSuspenseQueryError = globalThis.Error & { info?: SiteE
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -356,6 +375,8 @@ export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof site
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -365,6 +386,8 @@ export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof site
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -374,6 +397,8 @@ export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof site
 /**
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,

@@ -58,6 +58,9 @@ export const getSiteEngagementTrackingGrantsCreateUrl = (workspaceId: string,
  * Record a grant of tracking the person made to you (by phone, by reply) for one of the
  * contact's Destinations, as `manual`, now. It is refused with a conflict over a standing
  * `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteEngagementTrackingGrantsCreate = async (workspaceId: string,
     contactId: string,
@@ -125,7 +128,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEngagementTrackingGrantsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEngagementTrackingGrantsCreate>>>
     export type SiteEngagementTrackingGrantsCreateMutationBody = SiteRecordEngagementTrackingInput
     export type SiteEngagementTrackingGrantsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEngagementTrackingGrantsCreateMutationVariables = {workspaceId: string;contactId: string;data: SiteRecordEngagementTrackingInput}
+    export type SiteEngagementTrackingGrantsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: SiteRecordEngagementTrackingInput}
 
     /**
  * Record a grant of tracking the person made to you (by phone, by reply) for one of the
@@ -155,6 +165,9 @@ export const useSiteEngagementTrackingGrantsCreate = <TError = globalThis.Error 
  * Record a refusal of tracking the person made to you (by phone, by reply) for one of the
  * contact's Destinations, as `manual`, now. It always applies and is kept in the immutable
  * `<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteEngagementTrackingRefusalsCreate = async (workspaceId: string,
     contactId: string,
@@ -222,7 +235,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEngagementTrackingRefusalsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEngagementTrackingRefusalsCreate>>>
     export type SiteEngagementTrackingRefusalsCreateMutationBody = SiteRecordEngagementTrackingInput
     export type SiteEngagementTrackingRefusalsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEngagementTrackingRefusalsCreateMutationVariables = {workspaceId: string;contactId: string;data: SiteRecordEngagementTrackingInput}
+    export type SiteEngagementTrackingRefusalsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: SiteRecordEngagementTrackingInput}
 
     /**
  * Record a refusal of tracking the person made to you (by phone, by reply) for one of the

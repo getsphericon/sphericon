@@ -73,6 +73,9 @@ export const getSiteContactTimelinesGetUrl = (workspaceId: string,
 
 /**
  * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteContactTimelinesGet = async (workspaceId: string,
     contactId: string,
@@ -142,7 +145,12 @@ export type SiteContactTimelinesGetQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteContactTimelinesGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** The last 30 report days of one Contact's events, by occurrence and action. */
+/**
+ * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
@@ -155,7 +163,12 @@ export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof sit
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
-/** The last 30 report days of one Contact's events, by occurrence and action. */
+/**
+ * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
@@ -168,14 +181,24 @@ export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof sit
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
-/** The last 30 report days of one Contact's events, by occurrence and action. */
+/**
+ * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
-/** The last 30 report days of one Contact's events, by occurrence and action. */
+/**
+ * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
@@ -219,28 +242,48 @@ export type SiteContactTimelinesGetSuspenseQueryResult = NonNullable<Awaited<Ret
 export type SiteContactTimelinesGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** The last 30 report days of one Contact's events, by occurrence and action. */
+/**
+ * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
     params: undefined |  SiteContactTimelinesGetParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
-/** The last 30 report days of one Contact's events, by occurrence and action. */
+/**
+ * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
-/** The last 30 report days of one Contact's events, by occurrence and action. */
+/**
+ * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
-/** The last 30 report days of one Contact's events, by occurrence and action. */
+/**
+ * The last 30 report days of one Contact's events, by occurrence and action.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
@@ -278,6 +321,8 @@ export const getSiteEventsListUrl = (workspaceId: string,
 
 /**
  * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteEventsList = async (workspaceId: string,
     params?: SiteEventsListParams, options?: RequestInit): Promise<SiteEventsList200> => {
@@ -344,7 +389,11 @@ export type SiteEventsListQueryResult = NonNullable<Awaited<ReturnType<typeof si
 export type SiteEventsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List events for the site UI (most recent first) */
+/**
+ * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteEventsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>> & Pick<
@@ -356,7 +405,11 @@ export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsLi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
-/** List events for the site UI (most recent first) */
+/**
+ * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>> & Pick<
@@ -368,13 +421,21 @@ export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsLi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
-/** List events for the site UI (most recent first) */
+/**
+ * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
-/** List events for the site UI (most recent first) */
+/**
+ * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
@@ -416,25 +477,41 @@ export type SiteEventsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<t
 export type SiteEventsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List events for the site UI (most recent first) */
+/**
+ * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteEventsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
-/** List events for the site UI (most recent first) */
+/**
+ * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
-/** List events for the site UI (most recent first) */
+/**
+ * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
-/** List events for the site UI (most recent first) */
+/**
+ * List events for the site UI (most recent first)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof siteEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsList>>, TError, TData>>, fetch?: RequestInit}
@@ -463,6 +540,8 @@ export const getSiteEventsActionsUrl = (workspaceId: string,) => {
 
 /**
  * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteEventsActions = async (workspaceId: string, options?: RequestInit): Promise<SiteEventActionsResult> => {
 
@@ -526,7 +605,11 @@ export type SiteEventsActionsQueryResult = NonNullable<Awaited<ReturnType<typeof
 export type SiteEventsActionsQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Distinct event actions in the workspace, sorted — powers the segment builder */
+/**
+ * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsActions<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -537,7 +620,11 @@ export function useSiteEventsActions<TData = Awaited<ReturnType<typeof siteEvent
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
-/** Distinct event actions in the workspace, sorted — powers the segment builder */
+/**
+ * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsActions<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -548,12 +635,20 @@ export function useSiteEventsActions<TData = Awaited<ReturnType<typeof siteEvent
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
-/** Distinct event actions in the workspace, sorted — powers the segment builder */
+/**
+ * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsActions<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
-/** Distinct event actions in the workspace, sorted — powers the segment builder */
+/**
+ * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsActions<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -593,22 +688,38 @@ export type SiteEventsActionsSuspenseQueryResult = NonNullable<Awaited<ReturnTyp
 export type SiteEventsActionsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Distinct event actions in the workspace, sorted — powers the segment builder */
+/**
+ * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsActionsSuspense<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
-/** Distinct event actions in the workspace, sorted — powers the segment builder */
+/**
+ * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsActionsSuspense<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
-/** Distinct event actions in the workspace, sorted — powers the segment builder */
+/**
+ * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsActionsSuspense<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsActions>>, TError> }
-/** Distinct event actions in the workspace, sorted — powers the segment builder */
+/**
+ * Distinct event actions in the workspace, sorted — powers the segment builder
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteEventsActionsSuspense<TData = Awaited<ReturnType<typeof siteEventsActions>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventsActions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -645,6 +756,8 @@ export const getSiteEventsPropertyKeysUrl = (workspaceId: string,
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteEventsPropertyKeys = async (workspaceId: string,
     params: SiteEventsPropertyKeysParams, options?: RequestInit): Promise<SiteEventPropertyKeysResult> => {
@@ -714,6 +827,8 @@ export type SiteEventsPropertyKeysQueryError = globalThis.Error & { info?: SiteE
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteEventsPropertyKeys<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -729,6 +844,8 @@ export function useSiteEventsPropertyKeys<TData = Awaited<ReturnType<typeof site
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteEventsPropertyKeys<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -744,6 +861,8 @@ export function useSiteEventsPropertyKeys<TData = Awaited<ReturnType<typeof site
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteEventsPropertyKeys<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -753,6 +872,8 @@ export function useSiteEventsPropertyKeys<TData = Awaited<ReturnType<typeof site
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteEventsPropertyKeys<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -798,6 +919,8 @@ export type SiteEventsPropertyKeysSuspenseQueryError = globalThis.Error & { info
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -807,6 +930,8 @@ export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typ
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -816,6 +941,8 @@ export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typ
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -825,6 +952,8 @@ export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typ
 /**
  * The property keys of the most recent events of the action, distinct and sorted — powers the
  * automation Trigger's Enrollment key picker
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export function useSiteEventsPropertyKeysSuspense<TData = Awaited<ReturnType<typeof siteEventsPropertyKeys>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,

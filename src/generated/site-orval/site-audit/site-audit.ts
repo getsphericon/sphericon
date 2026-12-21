@@ -100,6 +100,8 @@ export const getSiteAuditListUrl = (workspaceId: string,
 
 /**
  * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteAuditList = async (workspaceId: string,
     params?: SiteAuditListParams, options?: RequestInit): Promise<AuditEntryList> => {
@@ -174,7 +176,11 @@ export type SiteAuditListQueryResult = NonNullable<Awaited<ReturnType<typeof sit
 export type SiteAuditListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditList<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteAuditListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>> & Pick<
@@ -186,7 +192,11 @@ export function useSiteAuditList<TData = Awaited<ReturnType<typeof siteAuditList
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditList<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>> & Pick<
@@ -198,13 +208,21 @@ export function useSiteAuditList<TData = Awaited<ReturnType<typeof siteAuditList
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditList<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditList<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
@@ -246,25 +264,41 @@ export type SiteAuditListSuspenseQueryResult = NonNullable<Awaited<ReturnType<ty
 export type SiteAuditListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteAuditListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAuditList>>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditListSuspense<TData = Awaited<ReturnType<typeof siteAuditList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData>>, fetch?: RequestInit}
@@ -306,25 +340,41 @@ export type SiteAuditListSuspenseInfiniteQueryResult = NonNullable<Awaited<Retur
 export type SiteAuditListSuspenseInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteAuditListParams, options: { query:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError> }
-/** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+/**
+ * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteAuditListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteAuditList>>, SiteAuditListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteAuditListParams, options?: { query?:Partial<UseSuspenseInfiniteQueryOptions<Awaited<ReturnType<typeof siteAuditList>>, TError, TData, QueryKey, SiteAuditListParams['cursor']>>, fetch?: RequestInit}

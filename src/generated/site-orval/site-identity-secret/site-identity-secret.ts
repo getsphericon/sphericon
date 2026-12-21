@@ -63,6 +63,8 @@ export const getSiteIdentitySecretGetUrl = (workspaceId: string,) => {
 
 /**
  * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteIdentitySecretGet = async (workspaceId: string, options?: RequestInit): Promise<SiteIdentitySecretResource> => {
 
@@ -126,7 +128,11 @@ export type SiteIdentitySecretGetQueryResult = NonNullable<Awaited<ReturnType<ty
 export type SiteIdentitySecretGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** The workspace's identity secret. Owners and admins only */
+/**
+ * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -137,7 +143,11 @@ export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteI
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
-/** The workspace's identity secret. Owners and admins only */
+/**
+ * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -148,12 +158,20 @@ export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteI
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
-/** The workspace's identity secret. Owners and admins only */
+/**
+ * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
-/** The workspace's identity secret. Owners and admins only */
+/**
+ * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -193,22 +211,38 @@ export type SiteIdentitySecretGetSuspenseQueryResult = NonNullable<Awaited<Retur
 export type SiteIdentitySecretGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** The workspace's identity secret. Owners and admins only */
+/**
+ * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
-/** The workspace's identity secret. Owners and admins only */
+/**
+ * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
-/** The workspace's identity secret. Owners and admins only */
+/**
+ * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
-/** The workspace's identity secret. Owners and admins only */
+/**
+ * The workspace's identity secret. Owners and admins only
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient

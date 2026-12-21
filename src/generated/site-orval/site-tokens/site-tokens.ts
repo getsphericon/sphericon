@@ -85,6 +85,8 @@ export const getSiteTokensListUrl = (workspaceId: string,) => {
 
 /**
  * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTokensList = async (workspaceId: string, options?: RequestInit): Promise<SiteApiTokenResource[]> => {
 
@@ -148,7 +150,11 @@ export type SiteTokensListQueryResult = NonNullable<Awaited<ReturnType<typeof si
 export type SiteTokensListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+/**
+ * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTokensList<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -159,7 +165,11 @@ export function useSiteTokensList<TData = Awaited<ReturnType<typeof siteTokensLi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
-/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+/**
+ * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTokensList<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -170,12 +180,20 @@ export function useSiteTokensList<TData = Awaited<ReturnType<typeof siteTokensLi
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
-/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+/**
+ * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTokensList<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
-/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+/**
+ * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTokensList<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -215,22 +233,38 @@ export type SiteTokensListSuspenseQueryResult = NonNullable<Awaited<ReturnType<t
 export type SiteTokensListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+/**
+ * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTokensListSuspense<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
-/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+/**
+ * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTokensListSuspense<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
-/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+/**
+ * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTokensListSuspense<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTokensList>>, TError> }
-/** List the workspace's API tokens, revoked ones included (marked by `revokedAt`) */
+/**
+ * List the workspace's API tokens, revoked ones included (marked by `revokedAt`)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTokensListSuspense<TData = Awaited<ReturnType<typeof siteTokensList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTokensList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -258,6 +292,8 @@ export const getSiteTokensCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create an API token; the full secret is returned once. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTokensCreate = async (workspaceId: string,
     siteCreateTokenInput: SiteCreateTokenInput, options?: RequestInit): Promise<SiteCreateTokenResponse> => {
@@ -324,7 +360,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTokensCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTokensCreate>>>
     export type SiteTokensCreateMutationBody = SiteCreateTokenInput
     export type SiteTokensCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTokensCreateMutationVariables = {workspaceId: string;data: SiteCreateTokenInput}
+    export type SiteTokensCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteCreateTokenInput}
 
     /** Create an API token; the full secret is returned once. Owners and admins only. */
 export const useSiteTokensCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -348,6 +389,9 @@ export const useSiteTokensCreate = <TError = globalThis.Error & { info?: SiteErr
 
 /**
  * Rename an active API token. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param tokenId Unique identifier
  */
 export const siteTokensUpdate = async (workspaceId: string,
     tokenId: string,
@@ -415,7 +459,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTokensUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTokensUpdate>>>
     export type SiteTokensUpdateMutationBody = SiteUpdateTokenInput
     export type SiteTokensUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTokensUpdateMutationVariables = {workspaceId: string;tokenId: string;data: SiteUpdateTokenInput}
+    export type SiteTokensUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+tokenId: string;data: SiteUpdateTokenInput}
 
     /** Rename an active API token. Owners and admins only. */
 export const useSiteTokensUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -439,6 +490,9 @@ export const useSiteTokensUpdate = <TError = globalThis.Error & { info?: SiteErr
 
 /**
  * Revoke an API token. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param tokenId Unique identifier
  */
 export const siteTokensDelete = async (workspaceId: string,
     tokenId: string, options?: RequestInit): Promise<void> => {
@@ -505,7 +559,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTokensDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteTokensDelete>>>
 
     export type SiteTokensDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTokensDeleteMutationVariables = {workspaceId: string;tokenId: string}
+    export type SiteTokensDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+tokenId: string}
 
     /** Revoke an API token. Owners and admins only. */
 export const useSiteTokensDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },

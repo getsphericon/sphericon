@@ -96,6 +96,8 @@ export const getSiteWebhooksListUrl = (workspaceId: string,
 
 /**
  * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWebhooksList = async (workspaceId: string,
     params?: SiteWebhooksListParams, options?: RequestInit): Promise<SiteWebhooksList200> => {
@@ -162,7 +164,11 @@ export type SiteWebhooksListQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type SiteWebhooksListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List webhook endpoints. Owners and admins only. */
+/**
+ * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWebhooksList<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteWebhooksListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>> & Pick<
@@ -174,7 +180,11 @@ export function useSiteWebhooksList<TData = Awaited<ReturnType<typeof siteWebhoo
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
-/** List webhook endpoints. Owners and admins only. */
+/**
+ * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWebhooksList<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteWebhooksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>> & Pick<
@@ -186,13 +196,21 @@ export function useSiteWebhooksList<TData = Awaited<ReturnType<typeof siteWebhoo
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
-/** List webhook endpoints. Owners and admins only. */
+/**
+ * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWebhooksList<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteWebhooksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
-/** List webhook endpoints. Owners and admins only. */
+/**
+ * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWebhooksList<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteWebhooksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
@@ -234,25 +252,41 @@ export type SiteWebhooksListSuspenseQueryResult = NonNullable<Awaited<ReturnType
 export type SiteWebhooksListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List webhook endpoints. Owners and admins only. */
+/**
+ * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWebhooksListSuspense<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteWebhooksListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
-/** List webhook endpoints. Owners and admins only. */
+/**
+ * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWebhooksListSuspense<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteWebhooksListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
-/** List webhook endpoints. Owners and admins only. */
+/**
+ * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWebhooksListSuspense<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteWebhooksListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksList>>, TError> }
-/** List webhook endpoints. Owners and admins only. */
+/**
+ * List webhook endpoints. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteWebhooksListSuspense<TData = Awaited<ReturnType<typeof siteWebhooksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteWebhooksListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksList>>, TError, TData>>, fetch?: RequestInit}
@@ -281,6 +315,8 @@ export const getSiteWebhooksCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires Suppression management permission.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteWebhooksCreate = async (workspaceId: string,
     createWebhookInput: CreateWebhookInput, options?: RequestInit): Promise<SiteWebhookEndpointResource> => {
@@ -347,7 +383,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWebhooksCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksCreate>>>
     export type SiteWebhooksCreateMutationBody = CreateWebhookInput
     export type SiteWebhooksCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWebhooksCreateMutationVariables = {workspaceId: string;data: CreateWebhookInput}
+    export type SiteWebhooksCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: CreateWebhookInput}
 
     /** Create a webhook endpoint. Owners and admins only. Selecting Suppression events also requires Suppression management permission. */
 export const useSiteWebhooksCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -371,6 +412,9 @@ export const useSiteWebhooksCreate = <TError = globalThis.Error & { info?: SiteE
 
 /**
  * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
  */
 export const siteWebhooksGet = async (workspaceId: string,
     webhookId: string, options?: RequestInit): Promise<SiteWebhookEndpointResource> => {
@@ -437,7 +481,12 @@ export type SiteWebhooksGetQueryResult = NonNullable<Awaited<ReturnType<typeof s
 export type SiteWebhooksGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a webhook endpoint by ID. Owners and admins only. */
+/**
+ * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
 export function useSiteWebhooksGet<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     webhookId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>> & Pick<
@@ -449,7 +498,12 @@ export function useSiteWebhooksGet<TData = Awaited<ReturnType<typeof siteWebhook
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
-/** Get a webhook endpoint by ID. Owners and admins only. */
+/**
+ * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
 export function useSiteWebhooksGet<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     webhookId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>> & Pick<
@@ -461,13 +515,23 @@ export function useSiteWebhooksGet<TData = Awaited<ReturnType<typeof siteWebhook
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
-/** Get a webhook endpoint by ID. Owners and admins only. */
+/**
+ * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
 export function useSiteWebhooksGet<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     webhookId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
-/** Get a webhook endpoint by ID. Owners and admins only. */
+/**
+ * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
 export function useSiteWebhooksGet<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     webhookId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
@@ -509,25 +573,45 @@ export type SiteWebhooksGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteWebhooksGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a webhook endpoint by ID. Owners and admins only. */
+/**
+ * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
 export function useSiteWebhooksGetSuspense<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     webhookId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
-/** Get a webhook endpoint by ID. Owners and admins only. */
+/**
+ * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
 export function useSiteWebhooksGetSuspense<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     webhookId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
-/** Get a webhook endpoint by ID. Owners and admins only. */
+/**
+ * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
 export function useSiteWebhooksGetSuspense<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     webhookId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWebhooksGet>>, TError> }
-/** Get a webhook endpoint by ID. Owners and admins only. */
+/**
+ * Get a webhook endpoint by ID. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
+ */
 export function useSiteWebhooksGetSuspense<TData = Awaited<ReturnType<typeof siteWebhooksGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     webhookId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWebhooksGet>>, TError, TData>>, fetch?: RequestInit}
@@ -557,6 +641,9 @@ export const getSiteWebhooksUpdateUrl = (workspaceId: string,
 
 /**
  * Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires Suppression management permission.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
  */
 export const siteWebhooksUpdate = async (workspaceId: string,
     webhookId: string,
@@ -624,7 +711,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWebhooksUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksUpdate>>>
     export type SiteWebhooksUpdateMutationBody = SiteUpdateWebhookInput
     export type SiteWebhooksUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWebhooksUpdateMutationVariables = {workspaceId: string;webhookId: string;data: SiteUpdateWebhookInput}
+    export type SiteWebhooksUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+webhookId: string;data: SiteUpdateWebhookInput}
 
     /** Update a webhook endpoint. Owners and admins only. Keeping or selecting Suppression events requires Suppression management permission. */
 export const useSiteWebhooksUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -648,6 +742,9 @@ export const useSiteWebhooksUpdate = <TError = globalThis.Error & { info?: SiteE
 
 /**
  * Delete a webhook endpoint. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
  */
 export const siteWebhooksDelete = async (workspaceId: string,
     webhookId: string, options?: RequestInit): Promise<void> => {
@@ -714,7 +811,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWebhooksDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksDelete>>>
 
     export type SiteWebhooksDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWebhooksDeleteMutationVariables = {workspaceId: string;webhookId: string}
+    export type SiteWebhooksDeleteMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+webhookId: string}
 
     /** Delete a webhook endpoint. Owners and admins only. */
 export const useSiteWebhooksDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -738,6 +842,9 @@ export const useSiteWebhooksDelete = <TError = globalThis.Error & { info?: SiteE
 
 /**
  * Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
  */
 export const siteWebhooksRegenerateSecret = async (workspaceId: string,
     webhookId: string, options?: RequestInit): Promise<SiteWebhookEndpointResource> => {
@@ -804,7 +911,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWebhooksRegenerateSecretMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksRegenerateSecret>>>
 
     export type SiteWebhooksRegenerateSecretMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWebhooksRegenerateSecretMutationVariables = {workspaceId: string;webhookId: string}
+    export type SiteWebhooksRegenerateSecretMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+webhookId: string}
 
     /** Replace the signing secret. The old one stops verifying at once; the new one is in the response. Owners and admins only. */
 export const useSiteWebhooksRegenerateSecret = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -828,6 +942,9 @@ export const useSiteWebhooksRegenerateSecret = <TError = globalThis.Error & { in
 
 /**
  * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Owners and admins only.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param webhookId Unique identifier
  */
 export const siteWebhooksTest = async (workspaceId: string,
     webhookId: string,
@@ -895,7 +1012,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWebhooksTestMutationResult = NonNullable<Awaited<ReturnType<typeof siteWebhooksTest>>>
     export type SiteWebhooksTestMutationBody = TestWebhookInput
     export type SiteWebhooksTestMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWebhooksTestMutationVariables = {workspaceId: string;webhookId: string;data: TestWebhookInput}
+    export type SiteWebhooksTestMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+webhookId: string;data: TestWebhookInput}
 
     /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Owners and admins only. */
 export const useSiteWebhooksTest = <TError = globalThis.Error & { info?: SiteError; status?: number },

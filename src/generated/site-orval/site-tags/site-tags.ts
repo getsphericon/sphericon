@@ -97,6 +97,9 @@ export const getSiteTagsListForContactUrl = (workspaceId: string,
 
 /**
  * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteTagsListForContact = async (workspaceId: string,
     contactId: string,
@@ -166,7 +169,12 @@ export type SiteTagsListForContactQueryResult = NonNullable<Awaited<ReturnType<t
 export type SiteTagsListForContactQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the tags a contact has */
+/**
+ * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTagsListForContact<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
@@ -179,7 +187,12 @@ export function useSiteTagsListForContact<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
-/** List the tags a contact has */
+/**
+ * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTagsListForContact<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
@@ -192,14 +205,24 @@ export function useSiteTagsListForContact<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
-/** List the tags a contact has */
+/**
+ * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTagsListForContact<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
     params?: SiteTagsListForContactParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
-/** List the tags a contact has */
+/**
+ * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTagsListForContact<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
@@ -243,28 +266,48 @@ export type SiteTagsListForContactSuspenseQueryResult = NonNullable<Awaited<Retu
 export type SiteTagsListForContactSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the tags a contact has */
+/**
+ * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTagsListForContactSuspense<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
     params: undefined |  SiteTagsListForContactParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
-/** List the tags a contact has */
+/**
+ * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTagsListForContactSuspense<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
     params?: SiteTagsListForContactParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
-/** List the tags a contact has */
+/**
+ * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTagsListForContactSuspense<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
     params?: SiteTagsListForContactParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsListForContact>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsListForContact>>, TError> }
-/** List the tags a contact has */
+/**
+ * List the tags a contact has
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
 export function useSiteTagsListForContactSuspense<TData = Awaited<ReturnType<typeof siteTagsListForContact>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     contactId: string,
@@ -295,6 +338,9 @@ export const getSiteTagsApplyUrl = (workspaceId: string,
 
 /**
  * Apply a tag to a contact, creating the tag on first use. Idempotent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
  */
 export const siteTagsApply = async (workspaceId: string,
     contactId: string,
@@ -362,7 +408,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTagsApplyMutationResult = NonNullable<Awaited<ReturnType<typeof siteTagsApply>>>
     export type SiteTagsApplyMutationBody = ApplyTagInput
     export type SiteTagsApplyMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTagsApplyMutationVariables = {workspaceId: string;contactId: string;data: ApplyTagInput}
+    export type SiteTagsApplyMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: ApplyTagInput}
 
     /** Apply a tag to a contact, creating the tag on first use. Idempotent. */
 export const useSiteTagsApply = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -485,6 +538,8 @@ export const useSiteTagsRemove = <TError = globalThis.Error & { info?: SiteError
 
 /**
  * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTagsList = async (workspaceId: string,
     params?: SiteTagsListParams, options?: RequestInit): Promise<SiteTagsList200> => {
@@ -551,7 +606,11 @@ export type SiteTagsListQueryResult = NonNullable<Awaited<ReturnType<typeof site
 export type SiteTagsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's tags (feeds the segment builder) */
+/**
+ * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTagsList<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTagsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>> & Pick<
@@ -563,7 +622,11 @@ export function useSiteTagsList<TData = Awaited<ReturnType<typeof siteTagsList>>
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
-/** List the workspace's tags (feeds the segment builder) */
+/**
+ * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTagsList<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTagsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>> & Pick<
@@ -575,13 +638,21 @@ export function useSiteTagsList<TData = Awaited<ReturnType<typeof siteTagsList>>
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
-/** List the workspace's tags (feeds the segment builder) */
+/**
+ * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTagsList<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTagsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
-/** List the workspace's tags (feeds the segment builder) */
+/**
+ * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTagsList<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTagsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
@@ -623,25 +694,41 @@ export type SiteTagsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typ
 export type SiteTagsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List the workspace's tags (feeds the segment builder) */
+/**
+ * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTagsListSuspense<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteTagsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
-/** List the workspace's tags (feeds the segment builder) */
+/**
+ * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTagsListSuspense<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTagsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
-/** List the workspace's tags (feeds the segment builder) */
+/**
+ * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTagsListSuspense<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTagsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTagsList>>, TError> }
-/** List the workspace's tags (feeds the segment builder) */
+/**
+ * List the workspace's tags (feeds the segment builder)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteTagsListSuspense<TData = Awaited<ReturnType<typeof siteTagsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteTagsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTagsList>>, TError, TData>>, fetch?: RequestInit}

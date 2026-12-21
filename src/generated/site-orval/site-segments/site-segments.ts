@@ -391,6 +391,8 @@ export const useSiteSegmentErasureJobsStop = <TError = globalThis.Error & { info
 
 /**
  * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSegmentsList = async (workspaceId: string,
     params?: SiteSegmentsListParams, options?: RequestInit): Promise<SiteSegmentsList200> => {
@@ -465,7 +467,11 @@ export type SiteSegmentsListInfiniteQueryResult = NonNullable<Awaited<ReturnType
 export type SiteSegmentsListInfiniteQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentsList>>, SiteSegmentsListParams['page']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteSegmentsListParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData, QueryKey, SiteSegmentsListParams['page']>> & Pick<
@@ -477,7 +483,11 @@ export function useSiteSegmentsListInfinite<TData = InfiniteData<Awaited<ReturnT
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentsList>>, SiteSegmentsListParams['page']>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentsList>>, SiteSegmentsListParams['page']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData, QueryKey, SiteSegmentsListParams['page']>> & Pick<
@@ -489,13 +499,21 @@ export function useSiteSegmentsListInfinite<TData = InfiniteData<Awaited<ReturnT
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentsList>>, SiteSegmentsListParams['page']>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentsList>>, SiteSegmentsListParams['page']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData, QueryKey, SiteSegmentsListParams['page']>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof siteSegmentsList>>, SiteSegmentsListParams['page']>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsListInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentsList>>, SiteSegmentsListParams['page']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData, QueryKey, SiteSegmentsListParams['page']>>, fetch?: RequestInit}
@@ -537,7 +555,11 @@ export type SiteSegmentsListQueryResult = NonNullable<Awaited<ReturnType<typeof 
 export type SiteSegmentsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsList<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteSegmentsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>> & Pick<
@@ -549,7 +571,11 @@ export function useSiteSegmentsList<TData = Awaited<ReturnType<typeof siteSegmen
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsList<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>> & Pick<
@@ -561,13 +587,21 @@ export function useSiteSegmentsList<TData = Awaited<ReturnType<typeof siteSegmen
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsList<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsList<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
@@ -609,25 +643,41 @@ export type SiteSegmentsListSuspenseQueryResult = NonNullable<Awaited<ReturnType
 export type SiteSegmentsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params: undefined |  SiteSegmentsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> }
-/** List resources for the site UI */
+/**
+ * List resources for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSegmentsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     params?: SiteSegmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData>>, fetch?: RequestInit}
@@ -656,6 +706,8 @@ export const getSiteSegmentsCreateUrl = (workspaceId: string,) => {
 
 /**
  * Create a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSegmentsCreate = async (workspaceId: string,
     createSegmentInput: CreateSegmentInput, options?: RequestInit): Promise<SiteSegmentResource> => {
@@ -722,7 +774,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSegmentsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsCreate>>>
     export type SiteSegmentsCreateMutationBody = CreateSegmentInput
     export type SiteSegmentsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSegmentsCreateMutationVariables = {workspaceId: string;data: CreateSegmentInput}
+    export type SiteSegmentsCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: CreateSegmentInput}
 
     /** Create a resource from the site UI */
 export const useSiteSegmentsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -745,6 +802,8 @@ export const useSiteSegmentsCreate = <TError = globalThis.Error & { info?: SiteE
 
 /**
  * Preview how many active contacts match an unsaved Condition
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSegmentsPreview = async (workspaceId: string,
     sitePreviewSegmentInput: SitePreviewSegmentInput, options?: RequestInit): Promise<SitePreviewSegmentResult> => {
@@ -811,7 +870,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSegmentsPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsPreview>>>
     export type SiteSegmentsPreviewMutationBody = SitePreviewSegmentInput
     export type SiteSegmentsPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSegmentsPreviewMutationVariables = {workspaceId: string;data: SitePreviewSegmentInput}
+    export type SiteSegmentsPreviewMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SitePreviewSegmentInput}
 
     /** Preview how many active contacts match an unsaved Condition */
 export const useSiteSegmentsPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -835,6 +899,9 @@ export const useSiteSegmentsPreview = <TError = globalThis.Error & { info?: Site
 
 /**
  * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentsGet = async (workspaceId: string,
     segmentId: string, options?: RequestInit): Promise<SiteSegmentResource> => {
@@ -901,7 +968,12 @@ export type SiteSegmentsGetQueryResult = NonNullable<Awaited<ReturnType<typeof s
 export type SiteSegmentsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentsGet<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>> & Pick<
@@ -913,7 +985,12 @@ export function useSiteSegmentsGet<TData = Awaited<ReturnType<typeof siteSegment
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentsGet<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>> & Pick<
@@ -925,13 +1002,23 @@ export function useSiteSegmentsGet<TData = Awaited<ReturnType<typeof siteSegment
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentsGet<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentsGet<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -973,25 +1060,45 @@ export type SiteSegmentsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteSegmentsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> }
-/** Get a resource by ID for the site UI */
+/**
+ * Get a resource by ID for the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1021,6 +1128,9 @@ export const getSiteSegmentsUpdateUrl = (workspaceId: string,
 
 /**
  * Update a resource from the site UI
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentsUpdate = async (workspaceId: string,
     segmentId: string,
@@ -1088,7 +1198,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSegmentsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsUpdate>>>
     export type SiteSegmentsUpdateMutationBody = SiteUpdateSegmentInput
     export type SiteSegmentsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSegmentsUpdateMutationVariables = {workspaceId: string;segmentId: string;data: SiteUpdateSegmentInput}
+    export type SiteSegmentsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+segmentId: string;data: SiteUpdateSegmentInput}
 
     /** Update a resource from the site UI */
 export const useSiteSegmentsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1112,6 +1229,9 @@ export const useSiteSegmentsUpdate = <TError = globalThis.Error & { info?: SiteE
 
 /**
  * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentsArchive = async (workspaceId: string,
     segmentId: string, options?: RequestInit): Promise<SiteSegmentResource> => {
@@ -1178,7 +1298,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSegmentsArchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsArchive>>>
 
     export type SiteSegmentsArchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSegmentsArchiveMutationVariables = {workspaceId: string;segmentId: string}
+    export type SiteSegmentsArchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+segmentId: string}
 
     /** Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it. */
 export const useSiteSegmentsArchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1213,6 +1340,9 @@ export const useSiteSegmentsArchive = <TError = globalThis.Error & { info?: Site
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentContactsList = async (workspaceId: string,
     segmentId: string,
@@ -1296,6 +1426,9 @@ export type SiteSegmentContactsListQueryError = globalThis.Error & { info?: Site
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1314,6 +1447,9 @@ export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof sit
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1332,6 +1468,9 @@ export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof sit
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1344,6 +1483,9 @@ export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof sit
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsList<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1393,6 +1535,9 @@ export type SiteSegmentContactsListSuspenseQueryError = globalThis.Error & { inf
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1405,6 +1550,9 @@ export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<ty
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1417,6 +1565,9 @@ export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<ty
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1429,6 +1580,9 @@ export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<ty
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentContactsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1478,6 +1632,9 @@ export type SiteSegmentContactsListSuspenseInfiniteQueryError = globalThis.Error
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1490,6 +1647,9 @@ export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1502,6 +1662,9 @@ export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1514,6 +1677,9 @@ export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<
  * cursor on the contact id: a contact that joins while the pages are read neither shifts a page
  * nor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor
  * no page handed out is a 400.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export function useSiteSegmentContactsListSuspenseInfinite<TData = InfiniteData<Awaited<ReturnType<typeof siteSegmentContactsList>>, SiteSegmentContactsListParams['cursor']>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
@@ -1545,6 +1711,9 @@ export const getSiteSegmentErasurePreviewsGetUrl = (workspaceId: string,
 
 /**
  * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentErasurePreviewsGet = async (workspaceId: string,
     segmentId: string, options?: RequestInit): Promise<SiteSegmentErasure> => {
@@ -1611,7 +1780,12 @@ export type SiteSegmentErasurePreviewsGetQueryResult = NonNullable<Awaited<Retur
 export type SiteSegmentErasurePreviewsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+/**
+ * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentErasurePreviewsGet<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>> & Pick<
@@ -1623,7 +1797,12 @@ export function useSiteSegmentErasurePreviewsGet<TData = Awaited<ReturnType<type
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
-/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+/**
+ * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentErasurePreviewsGet<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>> & Pick<
@@ -1635,13 +1814,23 @@ export function useSiteSegmentErasurePreviewsGet<TData = Awaited<ReturnType<type
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
-/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+/**
+ * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentErasurePreviewsGet<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
-/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+/**
+ * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentErasurePreviewsGet<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1683,25 +1872,45 @@ export type SiteSegmentErasurePreviewsGetSuspenseQueryResult = NonNullable<Await
 export type SiteSegmentErasurePreviewsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+/**
+ * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
-/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+/**
+ * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
-/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+/**
+ * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> }
-/** Read the full count to confirm and the progress of the Segment's latest Erasure. */
+/**
+ * Read the full count to confirm and the progress of the Segment's latest Erasure.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentErasurePreviewsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData>>, fetch?: RequestInit}
@@ -1732,6 +1941,9 @@ export const getSiteSegmentErasuresCreateUrl = (workspaceId: string,
 /**
  * Start an Erasure when the confirmed count is current and positive. A response without a job
  * means nothing started. A different count requires confirmation again.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentErasuresCreate = async (workspaceId: string,
     segmentId: string,
@@ -1799,7 +2011,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSegmentErasuresCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentErasuresCreate>>>
     export type SiteSegmentErasuresCreateMutationBody = SiteStartSegmentErasureInput
     export type SiteSegmentErasuresCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSegmentErasuresCreateMutationVariables = {workspaceId: string;segmentId: string;data: SiteStartSegmentErasureInput}
+    export type SiteSegmentErasuresCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+segmentId: string;data: SiteStartSegmentErasureInput}
 
     /**
  * Start an Erasure when the confirmed count is current and positive. A response without a job
@@ -1826,6 +2045,9 @@ export const useSiteSegmentErasuresCreate = <TError = globalThis.Error & { info?
 
 /**
  * Restore an archived resource
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentsUnarchive = async (workspaceId: string,
     segmentId: string, options?: RequestInit): Promise<SiteSegmentResource> => {
@@ -1892,7 +2114,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSegmentsUnarchiveMutationResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsUnarchive>>>
 
     export type SiteSegmentsUnarchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSegmentsUnarchiveMutationVariables = {workspaceId: string;segmentId: string}
+    export type SiteSegmentsUnarchiveMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+segmentId: string}
 
     /** Restore an archived resource */
 export const useSiteSegmentsUnarchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1916,6 +2145,9 @@ export const useSiteSegmentsUnarchive = <TError = globalThis.Error & { info?: Si
 
 /**
  * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentUsesList = async (workspaceId: string,
     segmentId: string, options?: RequestInit): Promise<SegmentUseList> => {
@@ -1982,7 +2214,12 @@ export type SiteSegmentUsesListQueryResult = NonNullable<Awaited<ReturnType<type
 export type SiteSegmentUsesListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+/**
+ * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentUsesList<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>> & Pick<
@@ -1994,7 +2231,12 @@ export function useSiteSegmentUsesList<TData = Awaited<ReturnType<typeof siteSeg
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
-/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+/**
+ * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentUsesList<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>> & Pick<
@@ -2006,13 +2248,23 @@ export function useSiteSegmentUsesList<TData = Awaited<ReturnType<typeof siteSeg
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
-/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+/**
+ * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentUsesList<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
-/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+/**
+ * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentUsesList<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
@@ -2054,25 +2306,45 @@ export type SiteSegmentUsesListSuspenseQueryResult = NonNullable<Awaited<ReturnT
 export type SiteSegmentUsesListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+/**
+ * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentUsesListSuspense<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
-/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+/**
+ * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentUsesListSuspense<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
-/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+/**
+ * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentUsesListSuspense<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> }
-/** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
+/**
+ * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentUsesListSuspense<TData = Awaited<ReturnType<typeof siteSegmentUsesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData>>, fetch?: RequestInit}
@@ -2110,6 +2382,9 @@ export const getSiteSegmentVersionsListUrl = (workspaceId: string,
 
 /**
  * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
  */
 export const siteSegmentVersionsList = async (workspaceId: string,
     segmentId: string,
@@ -2179,7 +2454,12 @@ export type SiteSegmentVersionsListQueryResult = NonNullable<Awaited<ReturnType<
 export type SiteSegmentVersionsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List a segment's versions, newest first (ADR 0316) */
+/**
+ * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentVersionsList<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string,
@@ -2192,7 +2472,12 @@ export function useSiteSegmentVersionsList<TData = Awaited<ReturnType<typeof sit
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
-/** List a segment's versions, newest first (ADR 0316) */
+/**
+ * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentVersionsList<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string,
@@ -2205,14 +2490,24 @@ export function useSiteSegmentVersionsList<TData = Awaited<ReturnType<typeof sit
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
-/** List a segment's versions, newest first (ADR 0316) */
+/**
+ * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentVersionsList<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string,
     params?: SiteSegmentVersionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
-/** List a segment's versions, newest first (ADR 0316) */
+/**
+ * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentVersionsList<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string,
@@ -2256,28 +2551,48 @@ export type SiteSegmentVersionsListSuspenseQueryResult = NonNullable<Awaited<Ret
 export type SiteSegmentVersionsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** List a segment's versions, newest first (ADR 0316) */
+/**
+ * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentVersionsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string,
     params: undefined |  SiteSegmentVersionsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
-/** List a segment's versions, newest first (ADR 0316) */
+/**
+ * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentVersionsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string,
     params?: SiteSegmentVersionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
-/** List a segment's versions, newest first (ADR 0316) */
+/**
+ * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentVersionsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string,
     params?: SiteSegmentVersionsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> }
-/** List a segment's versions, newest first (ADR 0316) */
+/**
+ * List a segment's versions, newest first (ADR 0316)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param segmentId Unique identifier
+ */
 export function useSiteSegmentVersionsListSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string,
     segmentId: string,
@@ -2309,6 +2624,7 @@ export const getSiteSegmentVersionsGetUrl = (workspaceId: EntityId,
 
 /**
  * Read one version of a segment by its number
+ * @param number The version's number within the segment
  */
 export const siteSegmentVersionsGet = async (workspaceId: EntityId,
     segmentId: EntityId,
@@ -2378,7 +2694,10 @@ export type SiteSegmentVersionsGetQueryResult = NonNullable<Awaited<ReturnType<t
 export type SiteSegmentVersionsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read one version of a segment by its number */
+/**
+ * Read one version of a segment by its number
+ * @param number The version's number within the segment
+ */
 export function useSiteSegmentVersionsGet<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     segmentId: EntityId,
@@ -2391,7 +2710,10 @@ export function useSiteSegmentVersionsGet<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
-/** Read one version of a segment by its number */
+/**
+ * Read one version of a segment by its number
+ * @param number The version's number within the segment
+ */
 export function useSiteSegmentVersionsGet<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     segmentId: EntityId,
@@ -2404,14 +2726,20 @@ export function useSiteSegmentVersionsGet<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
-/** Read one version of a segment by its number */
+/**
+ * Read one version of a segment by its number
+ * @param number The version's number within the segment
+ */
 export function useSiteSegmentVersionsGet<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     segmentId: EntityId,
     number: VersionNumber, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
-/** Read one version of a segment by its number */
+/**
+ * Read one version of a segment by its number
+ * @param number The version's number within the segment
+ */
 export function useSiteSegmentVersionsGet<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     segmentId: EntityId,
@@ -2455,28 +2783,40 @@ export type SiteSegmentVersionsGetSuspenseQueryResult = NonNullable<Awaited<Retu
 export type SiteSegmentVersionsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** Read one version of a segment by its number */
+/**
+ * Read one version of a segment by its number
+ * @param number The version's number within the segment
+ */
 export function useSiteSegmentVersionsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     segmentId: EntityId,
     number: VersionNumber, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
-/** Read one version of a segment by its number */
+/**
+ * Read one version of a segment by its number
+ * @param number The version's number within the segment
+ */
 export function useSiteSegmentVersionsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     segmentId: EntityId,
     number: VersionNumber, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
-/** Read one version of a segment by its number */
+/**
+ * Read one version of a segment by its number
+ * @param number The version's number within the segment
+ */
 export function useSiteSegmentVersionsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     segmentId: EntityId,
     number: VersionNumber, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> }
-/** Read one version of a segment by its number */
+/**
+ * Read one version of a segment by its number
+ * @param number The version's number within the segment
+ */
 export function useSiteSegmentVersionsGetSuspense<TData = Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     segmentId: EntityId,

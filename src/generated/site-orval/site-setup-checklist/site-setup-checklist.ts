@@ -63,6 +63,8 @@ export const getSiteSetupChecklistGetUrl = (workspaceId: string,) => {
 
 /**
  * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteSetupChecklistGet = async (workspaceId: string, options?: RequestInit): Promise<SiteSetupProgress> => {
 
@@ -126,7 +128,11 @@ export type SiteSetupChecklistGetQueryResult = NonNullable<Awaited<ReturnType<ty
 export type SiteSetupChecklistGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** The Workspace's Setup checklist for the calling Member */
+/**
+ * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSetupChecklistGet<TData = Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -137,7 +143,11 @@ export function useSiteSetupChecklistGet<TData = Awaited<ReturnType<typeof siteS
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError> }
-/** The Workspace's Setup checklist for the calling Member */
+/**
+ * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSetupChecklistGet<TData = Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -148,12 +158,20 @@ export function useSiteSetupChecklistGet<TData = Awaited<ReturnType<typeof siteS
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError> }
-/** The Workspace's Setup checklist for the calling Member */
+/**
+ * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSetupChecklistGet<TData = Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError> }
-/** The Workspace's Setup checklist for the calling Member */
+/**
+ * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSetupChecklistGet<TData = Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
@@ -193,22 +211,38 @@ export type SiteSetupChecklistGetSuspenseQueryResult = NonNullable<Awaited<Retur
 export type SiteSetupChecklistGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** The Workspace's Setup checklist for the calling Member */
+/**
+ * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSetupChecklistGetSuspense<TData = Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError> }
-/** The Workspace's Setup checklist for the calling Member */
+/**
+ * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSetupChecklistGetSuspense<TData = Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError> }
-/** The Workspace's Setup checklist for the calling Member */
+/**
+ * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSetupChecklistGetSuspense<TData = Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError> }
-/** The Workspace's Setup checklist for the calling Member */
+/**
+ * The Workspace's Setup checklist for the calling Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
 export function useSiteSetupChecklistGetSuspense<TData = Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSetupChecklistGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient

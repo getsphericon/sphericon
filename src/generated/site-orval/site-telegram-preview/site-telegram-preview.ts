@@ -58,6 +58,8 @@ export const getSiteTelegramPreviewCreateUrl = (workspaceId: string,) => {
  * of it would go out as to a sample Contact, from the same render. It writes nothing and sends
  * nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
  * Member who may edit a message may preview it.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
  */
 export const siteTelegramPreviewCreate = async (workspaceId: string,
     sitePreviewTelegramInput: SitePreviewTelegramInput, options?: RequestInit): Promise<SitePreviewTelegramResult> => {
@@ -124,7 +126,12 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTelegramPreviewCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramPreviewCreate>>>
     export type SiteTelegramPreviewCreateMutationBody = SitePreviewTelegramInput
     export type SiteTelegramPreviewCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTelegramPreviewCreateMutationVariables = {workspaceId: string;data: SitePreviewTelegramInput}
+    export type SiteTelegramPreviewCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SitePreviewTelegramInput}
 
     /**
  * Render a Telegram message's text that is not saved, for its editor's Preview: the text a send
