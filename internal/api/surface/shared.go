@@ -7,7 +7,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 
@@ -61,11 +60,9 @@ import (
 // Shared is what the /site and /api handlers are both built from: each surface's Deps embeds it,
 // and the container provides it once, so a module both surfaces call is added here, never to each.
 type Shared struct {
-	CustomerImport *customerimport.UseCase
-	OrderHooks     *callbackinterpretation.OrderHooks
-	Connections    *connections.Module
-	// Limits reads the sends through each Connection over the last 24 hours, which a Connection shows beside its Provider limit (ADR 0327).
-	Limits          *providerlimit.Module
+	CustomerImport  *customerimport.UseCase
+	OrderHooks      *callbackinterpretation.OrderHooks
+	Connections     *connections.Module
 	ProviderCatalog *providercatalog.Module
 	AppURL          origin.Origin
 

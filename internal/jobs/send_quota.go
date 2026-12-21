@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 )
 
@@ -27,23 +26,18 @@ type RefreshSendQuotasWorker struct {
 
 	ent         *ent.Unscoped
 	connections *connections.Module
-	catalog     *providercatalog.Module
 }
 
 // NewRefreshSendQuotasWorker builds the worker that queues a quota read of every Connection due one,
 // among those of the Providers that request periodic checks.
-func NewRefreshSendQuotasWorker(unscoped *ent.Unscoped, accounts *connections.Module, catalog *providercatalog.Module) *RefreshSendQuotasWorker {
-	return &RefreshSendQuotasWorker{ent: unscoped, connections: accounts, catalog: catalog}
+func NewRefreshSendQuotasWorker(unscoped *ent.Unscoped, accounts *connections.Module) *RefreshSendQuotasWorker {
+	return &RefreshSendQuotasWorker{ent: unscoped, connections: accounts}
 }
 
 // Work fans the hourly tick out into one RefreshConnectionQuota job per Connection (ADR 0327), so
 // each lookup has its own isolation and retry (the Sending-domain recheck pattern).
 func (w *RefreshSendQuotasWorker) Work(ctx context.Context, _ *river.Job[RefreshSendQuotasArgs]) error {
-	periodic, err := w.catalog.PeriodicQuotaProviders(ctx)
-	if err != nil {
-		return err
-	}
-	due, err := w.connections.DueForQuotaRefresh(ctx, w.ent, periodic, quotaRefreshBatchSize)
+	due, err := w.connections.DueForQuotaRefresh(ctx, w.ent, quotaRefreshBatchSize)
 	if err != nil {
 		return err
 	}

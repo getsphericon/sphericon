@@ -124,10 +124,10 @@ type Module struct {
 // hook URLs are built from, confirm performs an adapter's confirm action (WebConfirmer; a test's
 // stand-in records it), limits the Provider limit's reads the 24-hour usage comes from, chats
 // stores Start tokens, and now is the Instance clock a quota lookup is read against.
-func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, connections *connections.Module, now func() time.Time, providerCatalog *providercatalog.Module, hooks providerexec.HookConfigurer) *Module {
+func New(bus *events.Bus, cipher *secrets.Cipher, catalog *messaging.Catalog, inboundHandler *handler.Handler, appURL origin.Origin, confirm Confirmer, limits *providerlimit.Module, chats *bindings.Chats, accounts *connections.Module, now func() time.Time, providerCatalog *providercatalog.Module, hooks providerexec.HookConfigurer) *Module {
 	return &Module{
 		bus: bus, cipher: cipher, catalog: catalog, handler: inboundHandler, appURL: appURL, confirm: confirm,
-		limits: limits, chats: chats, connections: connections, now: now, providerCatalog: providerCatalog, hooks: hooks,
+		limits: limits, chats: chats, connections: accounts, now: now, providerCatalog: providerCatalog, hooks: hooks,
 	}
 }
 

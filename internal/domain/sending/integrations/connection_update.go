@@ -28,7 +28,7 @@ func (m *Module) UpdateConnection(ctx context.Context, s *ent.Scoped, id int64, 
 	if err != nil {
 		return nil, err
 	}
-	if err := connections.WithStanding(ctx, s, row); err != nil {
+	if err := m.connections.WithStanding(ctx, s, row); err != nil {
 		return nil, err
 	}
 	return row, nil

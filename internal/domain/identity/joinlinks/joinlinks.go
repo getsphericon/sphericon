@@ -177,17 +177,17 @@ func (m *Module) EndOfCreatorIn(ctx context.Context, ts *ent.Scoped, userID int6
 	})
 }
 
-// CreatorID is the User who made the Workspace's Join link while it stands. ok is false when the
+// CreatorID is the User who made the Workspace's Join link while it stands. It is nil when the
 // Workspace has none, or it has ended or its creator is gone.
-func (m *Module) CreatorID(ctx context.Context, s *ent.Scoped) (id int64, ok bool, err error) {
+func (m *Module) CreatorID(ctx context.Context, s *ent.Scoped) (*int64, error) {
 	row, err := s.JoinLink().Query().Where(m.unended()).Only(ctx)
-	if ent.IsNotFound(err) || err == nil && row.CreatedBy == nil {
-		return 0, false, nil
+	if ent.IsNotFound(err) {
+		return nil, nil
 	}
 	if err != nil {
-		return 0, false, err
+		return nil, err
 	}
-	return *row.CreatedBy, true, nil
+	return row.CreatedBy, nil
 }
 
 // Standing looks up the Join link whose token is raw, with its Workspace, while it has not ended.

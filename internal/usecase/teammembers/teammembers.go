@@ -136,9 +136,9 @@ func (u *UseCase) member(ctx context.Context, s *ent.Scoped, m *ent.Membership) 
 
 // madeJoinLink reads who made the standing Join link once and says whether a Membership's member did.
 func (u *UseCase) madeJoinLink(ctx context.Context, s *ent.Scoped) (func(*ent.Membership) bool, error) {
-	creator, ok, err := u.joinLinks.CreatorID(ctx, s)
+	creator, err := u.joinLinks.CreatorID(ctx, s)
 	if err != nil {
 		return nil, err
 	}
-	return func(m *ent.Membership) bool { return ok && m.UserID == creator }, nil
+	return func(m *ent.Membership) bool { return creator != nil && m.UserID == *creator }, nil
 }

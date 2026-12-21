@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // DueForQuotaRefresh returns up to limit Connections of the providers whose quota is due a read,
@@ -18,7 +17,11 @@ import (
 // already-read ones. Only a Connection with a kept sender is read: one account is read once however
 // many senders use it. A deleted Connection is skipped (ADR 0099). The read crosses Workspaces, so it
 // takes the job's raw client.
-func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, periodic []providers.ID, limit int) ([]*ent.Connection, error) {
+func (m *Module) DueForQuotaRefresh(ctx context.Context, client *ent.Unscoped, limit int) ([]*ent.Connection, error) {
+	periodic, err := m.catalog.PeriodicQuotaProviders(ctx)
+	if err != nil {
+		return nil, err
+	}
 	if len(periodic) == 0 {
 		return nil, nil
 	}

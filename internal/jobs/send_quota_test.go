@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -29,7 +28,7 @@ func TestRefreshSendQuotasWorkerFansOutOneJobPerSESConnection(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, ses)
 
-	require.NoError(t, jobs.NewRefreshSendQuotasWorker(e.Unscoped, testhelper.Module[*connections.Module](e.TestEnv), testhelper.Module[*providercatalog.Module](e.TestEnv)).Work(e.workCtx(), job(jobs.RefreshSendQuotasArgs{})))
+	require.NoError(t, jobs.NewRefreshSendQuotasWorker(e.Unscoped, testhelper.Module[*connections.Module](e.TestEnv)).Work(e.workCtx(), job(jobs.RefreshSendQuotasArgs{})))
 
 	refreshes := queuedArgs[integrations.RefreshQuotaArgs](t, e.TestEnv, "connection_quota_refresh")
 	refreshed := lo.Map(refreshes, func(args integrations.RefreshQuotaArgs, _ int) int64 { return args.ConnectionID })

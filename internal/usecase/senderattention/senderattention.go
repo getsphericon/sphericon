@@ -1,7 +1,7 @@
 // Package senderattention is the use case that reads and writes the senders (Integrations) and
-// accounts (Connections) the Site API shows with the setup attention only the Workspace knows
+// accounts (Connections) the APIs show with setup attention and usage against the Provider limit
 // (ADR 0102, ADR 0111): the integrations module cannot ask outboundmessages, which sits above it
-// (ADR 0305), so each operation here makes its one call to the sender's module and marks the result.
+// (ADR 0305), so the use case combines their results.
 package senderattention
 
 import (
@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 )
 
 // UseCase answers with senders that carry their needs-attention mark. Every call receives the
@@ -20,12 +21,13 @@ type UseCase struct {
 	senders     *integrations.Module
 	connections *connections.Module
 	outbound    *outboundmessages.Module
+	limits      *providerlimit.Module
 }
 
 // New builds the use case over the senders, the accounts and the Outbound send that judges a
 // sender's setup.
-func New(senders *integrations.Module, connections *connections.Module, outbound *outboundmessages.Module) *UseCase {
-	return &UseCase{senders: senders, connections: connections, outbound: outbound}
+func New(senders *integrations.Module, accounts *connections.Module, outbound *outboundmessages.Module, limits *providerlimit.Module) *UseCase {
+	return &UseCase{senders: senders, connections: accounts, outbound: outbound, limits: limits}
 }
 
 // List reads the senders of the Workspace.
@@ -74,20 +76,20 @@ func (u *UseCase) RegenerateKey(ctx context.Context, s *ent.Scoped, id int64) (i
 }
 
 // Account reads an account with its grant metadata; it needs attention when any of its senders does.
-func (u *UseCase) Account(ctx context.Context, s *ent.Scoped, id int64) (connections.Details, error) {
+func (u *UseCase) Account(ctx context.Context, s *ent.Scoped, id int64) (WithUsage[connections.Details], error) {
 	details, err := u.connections.GetWithOAuthMetadata(ctx, s, id)
 	if err != nil {
-		return connections.Details{}, err
+		return WithUsage[connections.Details]{}, err
 	}
 	views, err := u.senders.OfConnection(ctx, s, details.Connection.ID)
 	if err != nil {
-		return connections.Details{}, err
+		return WithUsage[connections.Details]{}, err
 	}
 	if err := u.outbound.MarkSetupAttention(ctx, s, views); err != nil {
-		return connections.Details{}, err
+		return WithUsage[connections.Details]{}, err
 	}
 	details.NeedsAttention = slices.ContainsFunc(views, func(v integrations.View) bool { return v.NeedsAttention })
-	return details, nil
+	return withUsage(ctx, s, u.limits, details, nil)
 }
 
 func (u *UseCase) marked(ctx context.Context, s *ent.Scoped, view integrations.View) (integrations.View, error) {
