@@ -46,8 +46,6 @@ var (
 	// ErrUnknownSender: an event test's filter names a Broadcast or an Automation the Workspace does
 	// not have (ADR 0153), an unknown reference. The message names the test's path and the id.
 	ErrUnknownSender = validation.InvalidReference("segments: unknown sender", i18n.ErrorsSegmentSenderUnknown)
-	// ErrBadCursor: a cursor of a Segment's Contacts that no page handed out.
-	ErrBadCursor = validation.InvalidReference("segments: invalid cursor", i18n.ErrorsSegmentCursorInvalid)
 )
 
 // RefuseUnknownSender is the refusal of a Condition whose event test's filter names the sender n,
@@ -230,39 +228,29 @@ type ContactsInput struct {
 	Limit int
 }
 
-// PageInput names a page of a stored Segment's Contacts as a client reads them: by the cursor the
-// page before handed out, empty for the first.
-type PageInput struct {
-	Search    string
+// ContactsListInput names a page of a stored Segment's Contacts by number: those whose name or
+// email contains Search, when it is not empty.
+type ContactsListInput struct {
 	SegmentID int64
-	Cursor    string
-	// Limit is as ContactsInput's.
-	Limit int
+	Search    string
+	Page      pagination.Params
 }
 
-// ContactPage is a page of a Segment's Contacts and the cursor of the page after it, empty on the
-// last.
-type ContactPage struct {
-	Contacts []*ent.Contact
-	Next     string
-}
-
-// ContactsPage is Contacts read by the cursor a page handed out (pagination.IDCursor): one no page
-// handed out is ErrBadCursor.
-func (s *Module) ContactsPage(ctx context.Context, ws *ent.Scoped, in PageInput) (ContactPage, error) {
-	after, ok := pagination.ParseIDCursor(in.Cursor)
-	if !ok {
-		return ContactPage{}, ErrBadCursor
-	}
-	page, err := s.Contacts(ctx, ws, ContactsInput{Search: in.Search, SegmentID: &in.SegmentID, After: after, Limit: in.Limit})
+// ContactsList is one page of the Contacts a stored Segment matches by number, ascending by id,
+// with the Segment's member count as its total (ADR 0342). Membership is evaluated live, so a
+// Contact that joins or leaves while the pages are read can shift a page; Contacts, whose keyset
+// does not, is the full and stable read. An unknown Segment is ErrNotFound.
+func (s *Module) ContactsList(ctx context.Context, ws *ent.Scoped, in ContactsListInput) (pagination.Page[*ent.Contact], error) {
+	pred, err := s.matching(ctx, ws, &in.SegmentID)
 	if err != nil {
-		return ContactPage{}, err
+		return pagination.Page[*ent.Contact]{}, err
 	}
-	out := ContactPage{Contacts: page.Items}
-	if page.Next > 0 {
-		out.Next = pagination.IDCursor(page.Next)
+	if in.Search != "" {
+		pred = contact.And(append(contacts.Filter{Search: in.Search}.Where(), pred)...)
 	}
-	return out, nil
+	q := ws.Contact().Query().Where(pred).Order(ent.Asc(contact.FieldID)).
+		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) })
+	return pagination.List(ctx, in.Page, q)
 }
 
 // Contacts returns one page of the Contacts a stored Segment matches, evaluated live, or of every
@@ -369,16 +357,9 @@ type ListFilter struct {
 }
 
 // List returns one page of the Workspace's Segments with their authors, ascending by id: the kept
-// ones, or with archived the archived ones.
+// ones, or with archived the archived ones: the one list /site and /api both read (ADR 0342).
 func (s *Module) List(ctx context.Context, ws *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Segment], error) {
 	return pagination.List(ctx, p, listQuery(ws, filter).Order(ent.Asc(segment.FieldID)))
-}
-
-// Page returns one page of the Workspace's Segments with their authors, newest first with the id as
-// the tiebreaker (ADR 0222): the kept ones, or with archived the archived ones. A cursor no page
-// handed out is pagination.ErrBadCursor.
-func (s *Module) Page(ctx context.Context, ws *ent.Scoped, p pagination.NewestParams, filter ListFilter) (pagination.NewestPage[*ent.Segment], error) {
-	return pagination.ReadNewest(ctx, listQuery(ws, filter), p, func(r *ent.Segment) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Segments filter lets through, with their authors.

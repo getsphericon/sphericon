@@ -56,7 +56,7 @@ func encodeStaffSignUpSurveyGetResponse(response *StaffSignupSurveyResponseResou
 	return nil
 }
 
-func encodeStaffWorkspaceAuditListResponse(response *StaffAuditEntryList, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffWorkspaceAuditListResponse(response *StaffWorkspaceAuditListOK, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

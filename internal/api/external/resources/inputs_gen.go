@@ -14,7 +14,6 @@ import (
 	topics "github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -78,13 +77,6 @@ func (c *InputsImpl) AuditFilter(source external.AuditEntriesListParams) events.
 	eventsAuditFilter.IP = stringIn(source.IP)
 	eventsAuditFilter.RequestID = stringIn(source.RequestID)
 	return eventsAuditFilter
-}
-func (c *InputsImpl) AuditQuery(source external.AuditEntriesListParams) auditlog.Query {
-	var auditlogQuery auditlog.Query
-	auditlogQuery.Filter = c.AuditFilter(source)
-	auditlogQuery.Cursor = stringIn(source.Cursor)
-	auditlogQuery.Limit = limitIn(source.Limit)
-	return auditlogQuery
 }
 func (c *InputsImpl) AutomationCreate(source *external.CreateAutomationInput) (automations.CreateInput, error) {
 	var automationsCreateInput automations.CreateInput
@@ -417,12 +409,6 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	// contactsUpsertInput.Claimed: ignore
 	contactsUpsertInput.VouchedKeys = theAPIVouches(source)
 	return contactsUpsertInput
-}
-func (c *InputsImpl) ContactsPage(source external.ContactsListParams) contacts.PageInput {
-	var contactsPageInput contacts.PageInput
-	contactsPageInput.Cursor = stringIn(source.Cursor)
-	contactsPageInput.Limit = limitIn(source.Limit)
-	return contactsPageInput
 }
 func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfieldtype.Type {
 	var customfieldtypeType customfieldtype.Type

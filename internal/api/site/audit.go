@@ -5,19 +5,21 @@ import (
 	"strconv"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/kernel/attachment"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/seqreader"
 )
 
 // SiteAuditList shows the Workspace's Audit log, newest first. Owner and admin only;
 // an instance without an Enterprise license answers 402 (ADR 0014, ADR 0022).
-func (h *Handlers) SiteAuditList(ctx context.Context, params siteapi.SiteAuditListParams) (*siteapi.AuditEntryList, error) {
-	page, err := h.Audit.Page(ctx, workspaceScope(ctx), inputs.AuditQuery(params))
+func (h *Handlers) SiteAuditList(ctx context.Context, params siteapi.SiteAuditListParams) (*siteapi.SiteAuditListOK, error) {
+	page, err := h.Audit.Page(ctx, workspaceScope(ctx), auditlog.Query{Filter: inputs.AuditFilter(params), Page: pagination.ParamsOf(params.Page, params.PageSize)})
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.AuditEntryList(page)), nil
+	return mapper.AuditEntriesListPage(page), nil
 }
 
 // SiteAuditFacets lists the actors, actions and target types that occur in the Workspace's

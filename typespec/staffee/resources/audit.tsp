@@ -1,5 +1,3 @@
-import "../transport/cursor-pages.tsp";
-
 using TypeSpec.Http;
 
 namespace Sphericon;
@@ -25,9 +23,6 @@ model StaffAuditActor {
 /** One immutable Audit entry of a Workspace. Secrets are never recorded; they appear as changed only. */
 model StaffAuditEntryResource is AuditEntryOf<StaffAuditActor>;
 
-/** A page of a Workspace's Audit log, newest first */
-model StaffAuditEntryList is CursorPage<StaffAuditEntryResource>;
-
 @tag("StaffMember Workspaces")
 // The Staff Enterprise surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).  The routes of its operations extend it.
 @route("/workspaces/{workspaceId}/audit-entries")
@@ -37,9 +32,9 @@ namespace StaffWorkspaceAudit {
   @requiresStaffPermissions(#[StaffPermission.workspaceAuditLogRead])
   op list(
     @path workspaceId: EntityId,
-    ...CursorQuery,
+    ...PageQuery,
 
     /** Only entries recording this action. */
     @query action?: string,
-  ): StaffAuditEntryList | Problem;
+  ): Page<StaffAuditEntryResource> | Problem;
 }

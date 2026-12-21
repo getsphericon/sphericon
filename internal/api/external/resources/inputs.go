@@ -20,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -243,9 +242,7 @@ type Inputs interface {
 	SegmentsListFilter(source externalapi.SegmentsListParams) segments.ListFilter
 	// goverter:ignore Search
 	TopicsListFilter(source externalapi.TopicsListParams) topics.ListFilter
-	// The Audit log's query: an absent bound is unbounded and an absent filter matches every entry.
-	// goverter:map . Filter
-	AuditQuery(source externalapi.AuditEntriesListParams) auditlog.Query
+	// The Audit log's filter: an absent bound is unbounded and an absent filter matches every entry.
 	// goverter:map ActorKind | auditActorKindIn
 	// goverter:map Action | auditActionIn
 	// goverter:map From | optTimestampIn
@@ -274,8 +271,6 @@ type Inputs interface {
 	FiringsFilter(source externalapi.RuleFiringsListParams) rules.FiringsFilter
 	// goverter:map ContactID ContactID | entityIDIn
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
-	// A page of the Contact list, read newest first after its cursor (ADR 0222).
-	ContactsPage(source externalapi.ContactsListParams) contacts.PageInput
 	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn

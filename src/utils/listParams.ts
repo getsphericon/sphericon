@@ -2,6 +2,7 @@ import { siteTagsListQueryPageSizeMax } from '../generated/site-orval/forms.ts'
 import type {
   SiteAutomationsListParams,
   SiteBroadcastsListParams,
+  SiteSegmentContactsListParams,
   SiteSegmentVersionsListParams,
   SiteCapturedMessagesListParams,
   SiteContactsListParams,
@@ -87,6 +88,12 @@ export const broadcastsListParams = (
 // The versions of a Segment (ADR 0316), newest first.
 export const segmentVersionsListParams = (page: number): SiteSegmentVersionsListParams =>
   paging({ page })
+
+// A Segment's Contacts, ascending by id (ADR 0342).
+export const segmentContactsListParams = (search: TextSearch): SiteSegmentContactsListParams => ({
+  ...paging(search, 25),
+  ...searched(search),
+})
 
 export const capturedMessagesListParams = (search: TextSearch): SiteCapturedMessagesListParams => ({
   ...paging(search, 20),

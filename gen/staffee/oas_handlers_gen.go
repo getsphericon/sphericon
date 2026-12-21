@@ -567,7 +567,7 @@ func (s *Server) handleStaffWorkspaceAuditListRequest(args [1]string, argsEscape
 
 	var rawBody []byte
 
-	var response *StaffAuditEntryList
+	var response *StaffWorkspaceAuditListOK
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -582,13 +582,13 @@ func (s *Server) handleStaffWorkspaceAuditListRequest(args [1]string, argsEscape
 					In:   "path",
 				}: params.WorkspaceID,
 				{
-					Name: "cursor",
+					Name: "page",
 					In:   "query",
-				}: params.Cursor,
+				}: params.Page,
 				{
-					Name: "limit",
+					Name: "pageSize",
 					In:   "query",
-				}: params.Limit,
+				}: params.PageSize,
 				{
 					Name: "action",
 					In:   "query",
@@ -601,7 +601,7 @@ func (s *Server) handleStaffWorkspaceAuditListRequest(args [1]string, argsEscape
 		type (
 			Request  = struct{}
 			Params   = StaffWorkspaceAuditListParams
-			Response = *StaffAuditEntryList
+			Response = *StaffWorkspaceAuditListOK
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

@@ -67,43 +67,6 @@ func TestExternalConsentRecordsAreReadBackByTheIDTheirCreateAnswered(t *testing.
 	})
 }
 
-// Each of the four lists pages by cursor with no row skipped or repeated, and refuses a cursor no
-// page handed out.
-func TestExternalConsentRecordListsPageByCursor(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := sxCursor(t, env, apitokens.ScopeContactsRead)
-	ctx := t.Context()
-
-	t.Run("Suppressions", func(t *testing.T) {
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.SuppressionList, error) {
-			return c.SuppressionsList(ctx, externalapi.SuppressionsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.SuppressionResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorSuppressionCID, fixtures.SxCursorSuppressionBID, fixtures.SxCursorSuppressionAID)
-	})
-	t.Run("Unsubscribes", func(t *testing.T) {
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.UnsubscribeList, error) {
-			return c.UnsubscribesList(ctx, externalapi.UnsubscribesListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.UnsubscribeResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorUnsubscribeCID, fixtures.SxCursorUnsubscribeBID, fixtures.SxCursorUnsubscribeAID)
-	})
-	t.Run("Confirmations", func(t *testing.T) {
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.ConfirmationList, error) {
-			return c.ConfirmationsList(ctx, externalapi.ConfirmationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.ConfirmationResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorConfirmationCID, fixtures.SxCursorConfirmationBID, fixtures.SxCursorConfirmationAID)
-	})
-	t.Run("Engagement tracking consents", func(t *testing.T) {
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.EngagementTrackingConsentList, error) {
-			return c.EngagementTrackingList(ctx, externalapi.EngagementTrackingListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.EngagementTrackingConsentResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorTrackingCID, fixtures.SxCursorTrackingBID, fixtures.SxCursorTrackingAID)
-	})
-	t.Run("a cursor no page handed out", func(t *testing.T) {
-		_, err := c.SuppressionsList(ctx, externalapi.SuppressionsListParams{Cursor: externalapi.NewOptString("not a cursor!")})
-		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	})
-}
-
 // The lookup answers the state of an address a Contact holds and of one no Contact holds, and a
 // suppressed address reads as suppressed, as the send path acts on it.
 func TestExternalDestinationLookupAnswersTheStateOfAnAddressWithAndWithoutAContact(t *testing.T) {

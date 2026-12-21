@@ -27,7 +27,7 @@ func (UnimplementedHandler) AttentionGet(ctx context.Context) (r *AttentionList,
 // List the Workspace's Audit log, newest first (Enterprise; needs the `audit:read` scope).
 //
 // GET /audit-entries
-func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (r *AuditEntryList, _ error) {
+func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (r *AuditEntryPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -83,10 +83,10 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 
 // AutomationsList implements Automations_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /automations
-func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
+func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -239,7 +239,7 @@ func (UnimplementedHandler) BroadcastsGetSegment(ctx context.Context, params Bro
 // at `/<channel>-broadcasts` (ADR 0330).
 //
 // GET /broadcasts
-func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastList, _ error) {
+func (UnimplementedHandler) BroadcastsList(ctx context.Context, params BroadcastsListParams) (r *BroadcastPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -355,7 +355,7 @@ func (UnimplementedHandler) CapturedMessagesGet(ctx context.Context, params Capt
 // List the Captured messages, newest first, without their content (read one for it).
 //
 // GET /captured-messages
-func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessageList, _ error) {
+func (UnimplementedHandler) CapturedMessagesList(ctx context.Context, params CapturedMessagesListParams) (r *CapturedMessagePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -408,7 +408,7 @@ func (UnimplementedHandler) ConfirmationsGet(ctx context.Context, params Confirm
 // with `POST /destination-lookups`.
 //
 // GET /confirmations
-func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (r *ConfirmationList, _ error) {
+func (UnimplementedHandler) ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (r *ConfirmationPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -719,10 +719,10 @@ func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetP
 
 // ContactsList implements Contacts_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /contacts
-func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactList, _ error) {
+func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -747,10 +747,10 @@ func (UnimplementedHandler) CustomFieldsGet(ctx context.Context, params CustomFi
 
 // CustomFieldsList implements CustomFields_list operation.
 //
-// List the workspace's custom field definitions, newest first, a page at a time.
+// List the workspace's custom field definitions, ascending by id, a page at a time.
 //
 // GET /custom-fields
-func (UnimplementedHandler) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (r *CustomFieldList, _ error) {
+func (UnimplementedHandler) CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (r *CustomFieldPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -909,7 +909,7 @@ func (UnimplementedHandler) EngagementTrackingGrantsCreate(ctx context.Context, 
 // filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /engagement-tracking-consents
-func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (r *EngagementTrackingConsentList, _ error) {
+func (UnimplementedHandler) EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (r *EngagementTrackingConsentPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -940,7 +940,7 @@ func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params Enrollmen
 // List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
 //
 // GET /automations/{automationId}/enrollments
-func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentList, _ error) {
+func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -958,7 +958,7 @@ func (UnimplementedHandler) EnrollmentsTimeline(ctx context.Context, params Enro
 // List unique event actions.
 //
 // GET /events/actions
-func (UnimplementedHandler) EventActionsList(ctx context.Context, params EventActionsListParams) (r *EventActionList, _ error) {
+func (UnimplementedHandler) EventActionsList(ctx context.Context) (r *EventActionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1124,7 +1124,7 @@ func (UnimplementedHandler) PrivacyErasuresCreate(ctx context.Context, req *Priv
 // List a Rule's Firings, newest first. Needs the automations:read scope.
 //
 // GET /rules/{ruleId}/firings
-func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (r *RuleFiringList, _ error) {
+func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (r *RuleFiringPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1166,10 +1166,10 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 
 // RulesList implements Rules_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /rules
-func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
+func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RulePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1286,7 +1286,7 @@ func (UnimplementedHandler) SegmentVersionsGet(ctx context.Context, params Segme
 // 0316). Needs the segments:read scope.
 //
 // GET /segments/{segmentId}/versions
-func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (r *SegmentVersionList, _ error) {
+func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (r *SegmentVersionPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1320,10 +1320,10 @@ func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetP
 
 // SegmentsList implements Segments_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /segments
-func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentList, _ error) {
+func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1432,7 +1432,7 @@ func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params Sen
 // its reason. Needs the automations:read scope.
 //
 // GET /automations/{automationId}/skipped-entries
-func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryList, _ error) {
+func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1462,7 +1462,7 @@ func (UnimplementedHandler) SuppressionsGet(ctx context.Context, params Suppress
 // address filter: an address is looked up with `POST /destination-lookups`.
 //
 // GET /suppressions
-func (UnimplementedHandler) SuppressionsList(ctx context.Context, params SuppressionsListParams) (r *SuppressionList, _ error) {
+func (UnimplementedHandler) SuppressionsList(ctx context.Context, params SuppressionsListParams) (r *SuppressionPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1490,7 +1490,7 @@ func (UnimplementedHandler) TagsDelete(ctx context.Context, params TagsDeletePar
 // List the workspace's tags.
 //
 // GET /tags
-func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r *TagList, _ error) {
+func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams) (r *TagPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1499,7 +1499,7 @@ func (UnimplementedHandler) TagsList(ctx context.Context, params TagsListParams)
 // List the tags a contact has.
 //
 // GET /contacts/{contactId}/tags
-func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsListForContactParams) (r *TagList, _ error) {
+func (UnimplementedHandler) TagsListForContact(ctx context.Context, params TagsListForContactParams) (r *ContactTagPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1581,10 +1581,10 @@ func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGe
 
 // TemplatesList implements Templates_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /templates
-func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplateList, _ error) {
+func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplatePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1665,10 +1665,10 @@ func (UnimplementedHandler) TopicsGet(ctx context.Context, params TopicsGetParam
 
 // TopicsList implements Topics_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /topics
-func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicList, _ error) {
+func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1793,7 +1793,7 @@ func (UnimplementedHandler) UnsubscribesGet(ctx context.Context, params Unsubscr
 // looked up with `POST /destination-lookups`.
 //
 // GET /unsubscribes
-func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (r *UnsubscribeList, _ error) {
+func (UnimplementedHandler) UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (r *UnsubscribePage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1836,7 +1836,7 @@ func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetP
 
 // WebhooksList implements Webhooks_list operation.
 //
-// List resources, newest first, a page at a time (ADR 0222).
+// List resources, a page at a time.
 //
 // GET /webhooks
 func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookList, _ error) {

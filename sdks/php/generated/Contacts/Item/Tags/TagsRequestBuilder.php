@@ -10,8 +10,8 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Contacts\Item\Tags\Item\WithTagItemRequestBuilder;
 use Sphericon\Generated\Models\ApplyTagInput;
+use Sphericon\Generated\Models\ContactTagPage;
 use Sphericon\Generated\Models\ProblemDetails;
-use Sphericon\Generated\Models\TagList;
 use Sphericon\Generated\Models\TagResource;
 
 /**
@@ -36,7 +36,7 @@ class TagsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contactId}/tags{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/contacts/{contactId}/tags{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -47,7 +47,7 @@ class TagsRequestBuilder extends BaseRequestBuilder
     /**
      * List the tags a contact has
      * @param TagsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<TagList|null>
+     * @return Promise<ContactTagPage|null>
      * @throws Exception
     */
     public function get(?TagsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -55,7 +55,7 @@ class TagsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [TagList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [ContactTagPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

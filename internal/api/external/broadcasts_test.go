@@ -94,13 +94,17 @@ func TestExternalBroadcastsListPaginates(t *testing.T) {
 	broadcastIDs := func(items []externalapi.BroadcastSummary) []externalapi.EntityID {
 		return lo.Map(items, func(b externalapi.BroadcastSummary, _ int) externalapi.EntityID { return b.ID })
 	}
-	firstFour, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(4)})
+	firstFour, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(4)})
 	require.NoError(t, err)
 	four := broadcastIDs(firstFour.Items)
 
-	pages := cursorPages(t, func(cursor externalapi.OptString) (*externalapi.BroadcastList, error) {
-		return c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(2)})
-	})
+	var pages [][]externalapi.BroadcastSummary
+	for page := int32(1); page <= firstFour.TotalPages*2; page++ {
+		got, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(2)})
+		require.NoError(t, err)
+		assert.Equal(t, firstFour.TotalItems, got.TotalItems, "every page carries the totals of the list")
+		pages = append(pages, got.Items)
+	}
 	require.NotEmpty(t, lo.Drop(pages, 2), "more than four Broadcasts")
 	assert.Equal(t, four, broadcastIDs(lo.Flatten(pages[:2])), "pages of two hold the first four, in the order a page of four does")
 	assert.Empty(t, lo.FindDuplicates(broadcastIDs(lo.Flatten(pages))), "no Broadcast is read twice")

@@ -23,9 +23,9 @@ import type {
   ApplyTagInput,
   AttentionList,
   AuditEntriesListParams,
-  AuditEntryList,
+  AuditEntryPage,
   AutomationDraftReview,
-  AutomationList,
+  AutomationPage,
   AutomationReport,
   AutomationResource,
   AutomationsArchiveHeaders,
@@ -38,7 +38,7 @@ import type {
   AutomationsUnarchiveHeaders,
   AutomationsUpdateHeaders,
   BrandKitResource,
-  BroadcastList,
+  BroadcastPage,
   BroadcastReport,
   BroadcastReview,
   BroadcastSummary,
@@ -50,10 +50,10 @@ import type {
   BroadcastsSetSegmentHeaders,
   BroadcastsUnarchiveHeaders,
   BroadcastsUnscheduleHeaders,
-  CapturedMessageList,
+  CapturedMessagePage,
   CapturedMessageResource,
   CapturedMessagesListParams,
-  ConfirmationList,
+  ConfirmationPage,
   ConfirmationRequestResult,
   ConfirmationRequestsCreateHeaders,
   ConfirmationResource,
@@ -85,8 +85,9 @@ import type {
   ConnectionsUpdateEventImportParams,
   ContactConsent,
   ContactExportDocument,
-  ContactList,
+  ContactPage,
   ContactResource,
+  ContactTagPage,
   ContactsBatchUpsertHeaders,
   ContactsCreateHeaders,
   ContactsListParams,
@@ -111,7 +112,7 @@ import type {
   CreateTopicInput,
   CreateUnsubscribeInput,
   CreateWebhookInput,
-  CustomFieldList,
+  CustomFieldPage,
   CustomFieldResource,
   CustomFieldUnreadCount,
   CustomFieldsListParams,
@@ -131,18 +132,17 @@ import type {
   EmailBroadcastsUpdateHeaders,
   EmailSchemaResult,
   EmailsSendHeaders,
-  EngagementTrackingConsentList,
+  EngagementTrackingConsentPage,
   EngagementTrackingConsentResource,
   EngagementTrackingGrantsCreateHeaders,
   EngagementTrackingListParams,
   EngagementTrackingRefusalsCreateHeaders,
-  EnrollmentList,
+  EnrollmentPage,
   EnrollmentResource,
   EnrollmentTimeline,
   EnrollmentsListParams,
   EntityId,
   EventActionList,
-  EventActionsListParams,
   EventImportProgress,
   EventImportSettings,
   EventsCreateHeaders,
@@ -175,9 +175,9 @@ import type {
   RecordedEngagementTrackingConsent,
   RuleDraftReview,
   RuleDryRunResource,
-  RuleFiringList,
+  RuleFiringPage,
   RuleFiringsListParams,
-  RuleList,
+  RulePage,
   RuleResource,
   RulesCreateHeaders,
   RulesDeactivateHeaders,
@@ -189,10 +189,10 @@ import type {
   RunEventImportInput,
   RunOrderImportInput,
   ScheduleBroadcastInput,
-  SegmentList,
+  SegmentPage,
   SegmentResource,
   SegmentUseList,
-  SegmentVersionList,
+  SegmentVersionPage,
   SegmentVersionResource,
   SegmentVersionsListParams,
   SegmentsArchiveHeaders,
@@ -214,17 +214,17 @@ import type {
   SetEventImportInput,
   SetTrackingDomainInput,
   SkippedEntriesListParams,
-  SkippedEntryList,
+  SkippedEntryPage,
   SmsBroadcastResource,
   SmsBroadcastsCreateHeaders,
   SmsBroadcastsTestSendHeaders,
   SmsBroadcastsUpdateHeaders,
   StoreOrderEventHistory,
-  SuppressionList,
+  SuppressionPage,
   SuppressionResource,
   SuppressionsCreateHeaders,
   SuppressionsListParams,
-  TagList,
+  TagPage,
   TagResource,
   TagsApplyHeaders,
   TagsListForContactParams,
@@ -234,7 +234,7 @@ import type {
   TelegramBroadcastsUpdateHeaders,
   TelegramStartLinkResource,
   TelegramStartLinksIssueHeaders,
-  TemplateList,
+  TemplatePage,
   TemplateResource,
   TemplatesCreateHeaders,
   TemplatesListParams,
@@ -245,7 +245,7 @@ import type {
   TestWebhookInput,
   TokensCreateHeaders,
   TokensListParams,
-  TopicList,
+  TopicPage,
   TopicResource,
   TopicSubscription,
   TopicSubscriptionChange,
@@ -260,7 +260,7 @@ import type {
   TrackingDomainsCreateHeaders,
   TrackingDomainsVerifyHeaders,
   UnsubscribeLiftsCreateHeaders,
-  UnsubscribeList,
+  UnsubscribePage,
   UnsubscribeResource,
   UnsubscribesCreateHeaders,
   UnsubscribesListParams,
@@ -371,7 +371,7 @@ export const attentionGet = async ( options?: RequestInit): Promise<attentionGet
 
 
 export type auditEntriesListResponse200 = {
-  data: AuditEntryList
+  data: AuditEntryPage
   status: 200
 }
 
@@ -428,7 +428,7 @@ export const auditEntriesList = async (params?: AuditEntriesListParams, options?
 
 
 export type automationsListResponse200 = {
-  data: AutomationList
+  data: AutomationPage
   status: 200
 }
 
@@ -462,7 +462,7 @@ export const getAutomationsListUrl = (params?: AutomationsListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const automationsList = async (params?: AutomationsListParams, options?: RequestInit): Promise<automationsListResponse> => {
 
@@ -740,7 +740,7 @@ export const automationsDeactivate = async (automationId: string,
 
 
 export type enrollmentsListResponse200 = {
-  data: EnrollmentList
+  data: EnrollmentPage
   status: 200
 }
 
@@ -1065,7 +1065,7 @@ export const automationsReview = async (automationId: string, options?: RequestI
 
 
 export type skippedEntriesListResponse200 = {
-  data: SkippedEntryList
+  data: SkippedEntryPage
   status: 200
 }
 
@@ -1229,7 +1229,7 @@ export const brandKitGet = async ( options?: RequestInit): Promise<brandKitGetRe
 
 
 export type broadcastsListResponse200 = {
-  data: BroadcastList
+  data: BroadcastPage
   status: 200
 }
 
@@ -1845,7 +1845,7 @@ export const broadcastsUnschedule = async (broadcastId: string,
 
 
 export type capturedMessagesListResponse200 = {
-  data: CapturedMessageList
+  data: CapturedMessagePage
   status: 200
 }
 
@@ -2110,7 +2110,7 @@ export const confirmationsCreate = async (createConfirmationInput: CreateConfirm
 
 
 export type confirmationsListResponse200 = {
-  data: ConfirmationList
+  data: ConfirmationPage
   status: 200
 }
 
@@ -3481,7 +3481,7 @@ export const connectionsUpdateTopicSubscription = async (connectionId: string,
 
 
 export type contactsListResponse200 = {
-  data: ContactList
+  data: ContactPage
   status: 200
 }
 
@@ -3515,7 +3515,7 @@ export const getContactsListUrl = (params?: ContactsListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const contactsList = async (params?: ContactsListParams, options?: RequestInit): Promise<contactsListResponse> => {
 
@@ -3970,7 +3970,7 @@ export const contactDataExportsCreate = async (contactId: string, options?: Requ
 
 
 export type tagsListForContactResponse200 = {
-  data: TagList
+  data: ContactTagPage
   status: 200
 }
 
@@ -4185,7 +4185,7 @@ export const telegramStartLinksIssue = async (contactId: string,
 
 
 export type customFieldsListResponse200 = {
-  data: CustomFieldList
+  data: CustomFieldPage
   status: 200
 }
 
@@ -4219,7 +4219,7 @@ export const getCustomFieldsListUrl = (params?: CustomFieldsListParams,) => {
 }
 
 /**
- * List the workspace's custom field definitions, newest first, a page at a time
+ * List the workspace's custom field definitions, ascending by id, a page at a time
  */
 export const customFieldsList = async (params?: CustomFieldsListParams, options?: RequestInit): Promise<customFieldsListResponse> => {
 
@@ -4836,7 +4836,7 @@ export const emailSchemaGet = async ( options?: RequestInit): Promise<emailSchem
 
 
 export type engagementTrackingListResponse200 = {
-  data: EngagementTrackingConsentList
+  data: EngagementTrackingConsentPage
   status: 200
 }
 
@@ -5225,27 +5225,20 @@ export type eventActionsListResponseError = (eventActionsListResponseDefault) & 
 
 export type eventActionsListResponse = (eventActionsListResponseSuccess | eventActionsListResponseError)
 
-export const getEventActionsListUrl = (params?: EventActionsListParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getEventActionsListUrl = () => {
 
-  Object.entries(params || {}).forEach(([key, value]) => {
 
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
 
-  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/events/actions?${stringifiedParams}` : `${externalConfig.baseUrl}/events/actions`
+  return `${externalConfig.baseUrl}/events/actions`
 }
 
 /**
  * List unique event actions
  */
-export const eventActionsList = async (params?: EventActionsListParams, options?: RequestInit): Promise<eventActionsListResponse> => {
+export const eventActionsList = async ( options?: RequestInit): Promise<eventActionsListResponse> => {
 
-  const res = await fetch(getEventActionsListUrl(params),
+  const res = await fetch(getEventActionsListUrl(),
   {
     ...options,
     method: 'GET',
@@ -6040,7 +6033,7 @@ export const connectionsCatalog = async ( options?: RequestInit): Promise<connec
 
 
 export type rulesListResponse200 = {
-  data: RuleList
+  data: RulePage
   status: 200
 }
 
@@ -6074,7 +6067,7 @@ export const getRulesListUrl = (params?: RulesListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const rulesList = async (params?: RulesListParams, options?: RequestInit): Promise<rulesListResponse> => {
 
@@ -6403,7 +6396,7 @@ export const firingPreviewsCreate = async (ruleId: string,
 
 
 export type ruleFiringsListResponse200 = {
-  data: RuleFiringList
+  data: RuleFiringPage
   status: 200
 }
 
@@ -6614,7 +6607,7 @@ export const rulesReview = async (ruleId: string, options?: RequestInit): Promis
 
 
 export type segmentsListResponse200 = {
-  data: SegmentList
+  data: SegmentPage
   status: 200
 }
 
@@ -6648,7 +6641,7 @@ export const getSegmentsListUrl = (params?: SegmentsListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const segmentsList = async (params?: SegmentsListParams, options?: RequestInit): Promise<segmentsListResponse> => {
 
@@ -7027,7 +7020,7 @@ export const segmentUsesList = async (segmentId: string, options?: RequestInit):
 
 
 export type segmentVersionsListResponse200 = {
-  data: SegmentVersionList
+  data: SegmentVersionPage
   status: 200
 }
 
@@ -7763,7 +7756,7 @@ export const suppressionsCreate = async (createSuppressionInput: CreateSuppressi
 
 
 export type suppressionsListResponse200 = {
-  data: SuppressionList
+  data: SuppressionPage
   status: 200
 }
 
@@ -7870,7 +7863,7 @@ export const suppressionsGet = async (suppressionId: string, options?: RequestIn
 
 
 export type tagsListResponse200 = {
-  data: TagList
+  data: TagPage
   status: 200
 }
 
@@ -8130,7 +8123,7 @@ export const telegramBroadcastsUpdate = async (broadcastId: string,
 
 
 export type templatesListResponse200 = {
-  data: TemplateList
+  data: TemplatePage
   status: 200
 }
 
@@ -8172,7 +8165,7 @@ export const getTemplatesListUrl = (params?: TemplatesListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const templatesList = async (params?: TemplatesListParams, options?: RequestInit): Promise<templatesListResponse> => {
 
@@ -8607,7 +8600,7 @@ export const tokensDelete = async (tokenId: EntityId, options?: RequestInit): Pr
 
 
 export type topicsListResponse200 = {
-  data: TopicList
+  data: TopicPage
   status: 200
 }
 
@@ -8641,7 +8634,7 @@ export const getTopicsListUrl = (params?: TopicsListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const topicsList = async (params?: TopicsListParams, options?: RequestInit): Promise<topicsListResponse> => {
 
@@ -9289,7 +9282,7 @@ export const unsubscribesCreate = async (createUnsubscribeInput: CreateUnsubscri
 
 
 export type unsubscribesListResponse200 = {
-  data: UnsubscribeList
+  data: UnsubscribePage
   status: 200
 }
 
@@ -9490,7 +9483,7 @@ export const getWebhooksListUrl = (params?: WebhooksListParams,) => {
 }
 
 /**
- * List resources, newest first, a page at a time (ADR 0222)
+ * List resources, a page at a time
  */
 export const webhooksList = async (params?: WebhooksListParams, options?: RequestInit): Promise<webhooksListResponse> => {
 

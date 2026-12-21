@@ -100,7 +100,7 @@ model CapturedMessageResource {
   links: string[];
 }
 
-/** A page of the Captured messages, without their content. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null. */
+/** A page of the Captured messages, without their content, newest first, with the exact totals of the list (ADR 0342) */
 @example(#{
   items: #[
     #{
@@ -117,9 +117,10 @@ model CapturedMessageResource {
       createdAt: "2026-03-14T09:30:00Z",
     }
   ],
-  nextCursor: null,
+  totalItems: 1,
+  totalPages: 1,
 })
-model CapturedMessageList is CursorPage<CapturedMessageSummary>;
+model CapturedMessagePage is NumberedPage<CapturedMessageSummary>;
 
 /** Captured messages: what the Workspace's Test inbox kept instead of sending out (ADR 0058). Reading needs the `captured_messages:read` scope, deleting `captured_messages:write`. */
 @tag("Captured Messages")
@@ -132,8 +133,8 @@ interface CapturedMessages {
   @requiresScopes(#[ApiTokenScope.capturedMessagesRead])
   list(
     ...ResourceCollectionParameters<CapturedMessageResource>,
-    ...CursorQuery,
-  ): RateLimited<CapturedMessageList> | ApiProblem;
+    ...NumberedQuery,
+  ): RateLimited<CapturedMessagePage> | ApiProblem;
 
   /** Read one Captured message in full: headers, HTML, text and links */
   @readsResource(CapturedMessageResource)

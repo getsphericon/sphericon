@@ -310,28 +310,10 @@
             }
           },
           {
-            "name": "cursor",
-            "in": "query",
-            "required": false,
-            "description": "The `nextCursor` of the page before, opaque; absent for the first page",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
+            "$ref": "#/components/parameters/PageQuery.page"
           },
           {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Most items on the page: 25 when absent, at most 100; a larger limit is refused",
-            "schema": {
-              "type": "integer",
-              "format": "int32",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 25
-            },
-            "explode": false
+            "$ref": "#/components/parameters/PageQuery.pageSize"
           },
           {
             "name": "action",
@@ -350,7 +332,38 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StaffAuditEntryList"
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StaffAuditEntryResource"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
                 }
               }
             }
@@ -2004,30 +2017,6 @@
         "type": "string",
         "enum": ["user", "api_token", "staff", "system", "service"],
         "description": "Who performed an audited change, as the Workspace's own team sees it"
-      },
-      "StaffAuditEntryList": {
-        "type": "object",
-        "required": ["items", "nextCursor"],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StaffAuditEntryResource"
-            }
-          },
-          "nextCursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Pass as `cursor` for the next page; null on the last page"
-          }
-        },
-        "description": "A page of a Workspace's Audit log, newest first"
       },
       "StaffAuditEntryResource": {
         "type": "object",

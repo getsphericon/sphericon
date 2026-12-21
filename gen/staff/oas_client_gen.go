@@ -191,7 +191,7 @@ type Invoker interface {
 	// own settings.
 	//
 	// GET /instance/audit-entries
-	StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, options ...RequestOption) (*StaffInstanceAuditEntryList, error)
+	StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, options ...RequestOption) (*StaffInstanceListAuditEntriesOK, error)
 	// StaffInstancePreviewTelemetryReport invokes StaffInstance_previewTelemetryReport operation.
 	//
 	// The Telemetry report exactly as the Instance would send it now (ADR 0032): the body the published
@@ -2501,12 +2501,12 @@ func (c *Client) sendStaffInstanceListActivityWorkspaces(ctx context.Context, pa
 // own settings.
 //
 // GET /instance/audit-entries
-func (c *Client) StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, options ...RequestOption) (*StaffInstanceAuditEntryList, error) {
+func (c *Client) StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, options ...RequestOption) (*StaffInstanceListAuditEntriesOK, error) {
 	res, err := c.sendStaffInstanceListAuditEntries(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, requestOptions ...RequestOption) (res *StaffInstanceAuditEntryList, err error) {
+func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams, requestOptions ...RequestOption) (res *StaffInstanceListAuditEntriesOK, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffInstance_listAuditEntries"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -2560,16 +2560,16 @@ func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params S
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -2577,15 +2577,15 @@ func (c *Client) sendStaffInstanceListAuditEntries(ctx context.Context, params S
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil

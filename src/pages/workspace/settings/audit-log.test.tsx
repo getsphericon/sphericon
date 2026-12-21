@@ -24,7 +24,10 @@ const workspace = workspacePayload({
 function serveTheLog() {
   worker.use(
     getSiteAuditListMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         {
           requestId: null,

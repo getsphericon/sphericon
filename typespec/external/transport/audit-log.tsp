@@ -23,7 +23,7 @@ model AuditActor {
 /** One immutable Audit entry (Enterprise) */
 model AuditEntryResource is AuditEntryOf<AuditActor>;
 
-/** A page of Audit entries, newest first */
+/** A page of Audit entries, newest first by id, with the exact total of the entries that match the filters (ADR 0342) */
 @example(#{
   items: #[
     #{
@@ -45,9 +45,10 @@ model AuditEntryResource is AuditEntryOf<AuditActor>;
       userAgent: "Mozilla/5.0",
     }
   ],
-  nextCursor: null,
+  totalItems: 1,
+  totalPages: 1,
 })
-model AuditEntryList is CursorPage<AuditEntryResource>;
+model AuditEntryPage is NumberedPage<AuditEntryResource>;
 
 /** Filters of an Audit log read; every one is optional and they combine with AND */
 model AuditFilter {

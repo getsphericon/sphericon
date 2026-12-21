@@ -1,19 +1,18 @@
-import { Card, EmptyState, Stack } from '@mantine/core'
-import { startTransition, useState } from 'react'
+import { Card, Stack } from '@mantine/core'
+import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { AuditActionName } from '../components/AuditActionName.tsx'
 import { CredentialNote } from '../components/CredentialNote.tsx'
-import { CursorTable } from '../components/CursorTable.tsx'
-import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { PagedTable } from '../components/PagedTable.tsx'
 import type { StaffAuditEntryResource } from '../generated/staffee-orval/models.ts'
 import { AuditAction } from '../generated/staffee-orval/models.ts'
-import { getStaffWorkspaceAuditListSuspenseInfiniteQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { getStaffWorkspaceAuditListQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
+import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
+import { withPage } from '../searchSchemas.ts'
+import { staffAuditParams } from '../utils/staffAuditParams.ts'
 import { AuditActionFilter } from './AuditActionFilter.tsx'
 import { formatDateTime } from './format.ts'
-
-const PAGE_SIZE = 25
 
 function ActorLabel({ entry }: { entry: StaffAuditEntryResource }) {
   const { t } = useTranslation()
@@ -33,41 +32,37 @@ function targetLabel({ target }: StaffAuditEntryResource) {
   return detail ? `${target.type} ${detail}` : target.type
 }
 
-// The log's entries: the picked action filters the list's own query. The card changes it in a
-// transition, so the rows shown stay until the filtered ones are in.
-function AuditRows({
-  workspaceId,
-  action,
-  onActionChange,
-}: {
-  workspaceId: string
-  action: string | null
-  onActionChange: (action: string | null) => void
-}) {
+// The log's entries, a numbered page at a time: the page and the picked action are the route's
+// search, which preloads the page; a change of the action starts again from the first page.
+function AuditRows({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const params = { limit: PAGE_SIZE, ...(action && { action }) }
+  const navigate = useNavigate()
+  const search = consoleWorkspaceRoute.useSearch()
+  const action = search.action ?? null
 
   return (
-    <CursorTable
-      options={getStaffWorkspaceAuditListSuspenseInfiniteQueryOptions(workspaceId, params)}
-      loadMoreLabel={t(($) => $.console.workspace.auditLog.loadMore)}
+    <PagedTable
+      options={getStaffWorkspaceAuditListQueryOptions(workspaceId, staffAuditParams(search))}
+      onPageChange={(next) => void navigate({ to: '.', search: withPage(next) })}
+      collection={t(($) => $.console.workspace.auditLog.title)}
+      showToolbarTitle={false}
       loadErrorTitle={t(($) => $.console.workspace.auditLog.loadError)}
       rowClick="none"
-      getRowId={(entry) => entry.id}
-      emptyState={
-        <EmptyState
-          title={
-            action
-              ? t(($) => $.table.noSearchResults)
-              : t(($) => $.console.workspace.auditLog.empty)
-          }
-        />
-      }
-      toolbarFilter={
+      empty={{
+        title: action
+          ? t(($) => $.table.noSearchResults)
+          : t(($) => $.console.workspace.auditLog.empty),
+      }}
+      searchField={
         <AuditActionFilter
           actions={Object.values(AuditAction)}
           value={action}
-          onChange={onActionChange}
+          onChange={(next) =>
+            void navigate({
+              to: '.',
+              search: (prev) => ({ ...prev, action: next ?? undefined, page: 1 }),
+            })
+          }
         />
       }
       columns={[
@@ -104,26 +99,10 @@ function AuditRows({
 // A Workspace's Audit log, newest first: who changed what, so a Staff member can see recent
 // changes made by its team.
 export function AuditLogCard({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation()
-  const [action, setAction] = useState<string | null>(null)
-
   return (
     <Card withBorder>
       <Stack>
-        <QueryBoundary
-          fallback={<BlockSkeleton />}
-          errorTitle={t(($) => $.console.workspace.auditLog.loadError)}
-        >
-          <AuditRows
-            workspaceId={workspaceId}
-            action={action}
-            onActionChange={(next) => {
-              startTransition(() => {
-                setAction(next)
-              })
-            }}
-          />
-        </QueryBoundary>
+        <AuditRows workspaceId={workspaceId} />
       </Stack>
     </Card>
   )

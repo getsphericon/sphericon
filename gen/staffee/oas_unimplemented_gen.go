@@ -37,7 +37,7 @@ func (UnimplementedHandler) StaffSignUpSurveyGet(ctx context.Context, params Sta
 // is then recorded.
 //
 // GET /workspaces/{workspaceId}/audit-entries
-func (UnimplementedHandler) StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (r *StaffAuditEntryList, _ error) {
+func (UnimplementedHandler) StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams) (r *StaffWorkspaceAuditListOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

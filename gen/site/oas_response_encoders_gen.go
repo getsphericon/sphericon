@@ -412,7 +412,7 @@ func encodeSiteAuditGetRetentionResponse(response *SiteAuditRetention, w http.Re
 	return nil
 }
 
-func encodeSiteAuditListResponse(response *AuditEntryList, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteAuditListResponse(response *SiteAuditListOK, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -5558,7 +5558,7 @@ func encodeSiteSecondFactorStartEnrollmentResponse(response *SiteSecondFactorEnr
 	return nil
 }
 
-func encodeSiteSegmentContactsListResponse(response *SiteSegmentContactList, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSegmentContactsListResponse(response *SiteSegmentContactsListOK, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

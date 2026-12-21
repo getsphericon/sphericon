@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateUnsubscribeInput;
 use Sphericon\Generated\Models\ProblemDetails;
-use Sphericon\Generated\Models\UnsubscribeList;
+use Sphericon\Generated\Models\UnsubscribePage;
 use Sphericon\Generated\Models\UnsubscribeResource;
 use Sphericon\Generated\Unsubscribes\Item\WithUnsubscribeItemRequestBuilder;
 
@@ -36,7 +36,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/unsubscribes{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/unsubscribes{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -47,7 +47,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
     /**
      * List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param UnsubscribesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<UnsubscribeList|null>
+     * @return Promise<UnsubscribePage|null>
      * @throws Exception
     */
     public function get(?UnsubscribesRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -55,7 +55,7 @@ class UnsubscribesRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [UnsubscribeList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [UnsubscribePage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

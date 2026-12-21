@@ -1646,7 +1646,6 @@ export default interface Resources {
           "description": "The changes Staff members, or the instance itself, made to this instance's own settings",
           "empty": "No recorded changes",
           "loadError": "Could not load the instance audit log",
-          "loadMore": "Load more",
           "noValue": "none",
           "time": "Time",
           "title": "Instance audit log"
@@ -1990,7 +1989,6 @@ export default interface Resources {
           "actorToken": "API token #{{id}}",
           "empty": "No recorded changes",
           "loadError": "Could not load the audit log",
-          "loadMore": "Load more",
           "target": "Target",
           "time": "Time",
           "title": "Audit log"
@@ -3648,7 +3646,6 @@ export default interface Resources {
       "lineFilterDone": "Done",
       "lineFilterTests": "Lines (1 test)" | "Lines ({{count, number}} tests)",
       "lineFilterTitle": "Orders with a line that matches",
-      "loadMoreContacts": "Load more contacts",
       "matchesEveryContact": "Every contact",
       "matchingContacts": "Matching contacts",
       "nameLabel": "Name",
@@ -3739,7 +3736,6 @@ export default interface Resources {
         "last30Days": "Last 30 days",
         "last7Days": "Last 7 days",
         "loadError": "Failed to load the audit log",
-        "loadMore": "Load more",
         "noMatches": "No entries match the filters",
         "period": "Period",
         "requestId": "Request id",

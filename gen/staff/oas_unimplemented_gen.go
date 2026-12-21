@@ -161,7 +161,7 @@ func (UnimplementedHandler) StaffInstanceListActivityWorkspaces(ctx context.Cont
 // own settings.
 //
 // GET /instance/audit-entries
-func (UnimplementedHandler) StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams) (r *StaffInstanceAuditEntryList, _ error) {
+func (UnimplementedHandler) StaffInstanceListAuditEntries(ctx context.Context, params StaffInstanceListAuditEntriesParams) (r *StaffInstanceListAuditEntriesOK, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

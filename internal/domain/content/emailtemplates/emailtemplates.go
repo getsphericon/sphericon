@@ -185,15 +185,9 @@ type ListFilter struct {
 }
 
 // List returns a page of the Workspace's Templates with their authors, ascending by id (a
-// catalogue).
+// catalogue): the one list /site and /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, in ListFilter) (pagination.Page[*ent.EmailTemplate], error) {
 	return pagination.List(ctx, p, listQuery(s, in).Order(ent.Asc(emailtemplate.FieldID)))
-}
-
-// Page returns one page of the Workspace's Templates with their authors, newest first with the id
-// as the tiebreaker (ADR 0222). A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, p pagination.NewestParams, in ListFilter) (pagination.NewestPage[*ent.EmailTemplate], error) {
-	return pagination.ReadNewest(ctx, listQuery(s, in), p, func(r *ent.EmailTemplate) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
 }
 
 // listQuery is the Templates a search and the purposes let through (every purpose for none), with their

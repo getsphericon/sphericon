@@ -12,7 +12,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 use Microsoft\Kiota\Abstractions\Types\TypeUtils;
 
 /**
- * A page of the Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. It counts no total: follow `nextCursor` until it is null.
+ * The Workspace's unique event actions, in alphabetical order, not newest first: an action is a name, not a row. A bounded set: every action is in one response, with no cursor and no total (ADR 0342).
 */
 class EventActionList implements AdditionalDataHolder, BackedModel, Parsable 
 {
@@ -67,12 +67,11 @@ class EventActionList implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'items' => fn(ParseNode $n) => $o->setItems($n->getCollectionOfObjectValues([EventActionResource::class, 'createFromDiscriminatorValue'])),
-            'nextCursor' => fn(ParseNode $n) => $o->setNextCursor($n->getObjectValue([EventActionList_nextCursor::class, 'createFromDiscriminatorValue'])),
         ];
     }
 
     /**
-     * Gets the items property value. The items property
+     * Gets the items property value. Every item of the set
      * @return array<EventActionResource>|null
     */
     public function getItems(): ?array {
@@ -86,24 +85,11 @@ class EventActionList implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @return EventActionList_nextCursor|null
-    */
-    public function getNextCursor(): ?EventActionList_nextCursor {
-        $val = $this->getBackingStore()->get('nextCursor');
-        if (is_null($val) || $val instanceof EventActionList_nextCursor) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'nextCursor'");
-    }
-
-    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfObjectValues('items', $this->getItems());
-        $writer->writeObjectValue('nextCursor', $this->getNextCursor());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -124,19 +110,11 @@ class EventActionList implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the items property value. The items property
+     * Sets the items property value. Every item of the set
      * @param array<EventActionResource>|null $value Value to set for the items property.
     */
     public function setItems(?array $value): void {
         $this->getBackingStore()->set('items', $value);
-    }
-
-    /**
-     * Sets the nextCursor property value. Pass as `cursor` for the next page; null on the last page
-     * @param EventActionList_nextCursor|null $value Value to set for the nextCursor property.
-    */
-    public function setNextCursor(?EventActionList_nextCursor $value): void {
-        $this->getBackingStore()->set('nextCursor', $value);
     }
 
 }

@@ -2313,34 +2313,6 @@ func (s *StaffEnrolment) SetURI(val string) {
 // StaffInstanceAcknowledgeNoticeNoContent is response for StaffInstanceAcknowledgeNotice operation.
 type StaffInstanceAcknowledgeNoticeNoContent struct{}
 
-// A page of the Instance audit log, newest first.
-// Ref: #/components/schemas/StaffInstanceAuditEntryList
-type StaffInstanceAuditEntryList struct {
-	Items []StaffInstanceAuditEntryResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *StaffInstanceAuditEntryList) GetItems() []StaffInstanceAuditEntryResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *StaffInstanceAuditEntryList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *StaffInstanceAuditEntryList) SetItems(val []StaffInstanceAuditEntryResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *StaffInstanceAuditEntryList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
 // One entry of the Instance audit log (ADR 0070): a Staff member changed a setting of the Instance
 // itself, or the Instance changed it.
 // Ref: #/components/schemas/StaffInstanceAuditEntryResource
@@ -2441,6 +2413,70 @@ func (s *StaffInstanceEmailFigures) SetAccepted(val int32) {
 // SetUnconfirmed sets the value of Unconfirmed.
 func (s *StaffInstanceEmailFigures) SetUnconfirmed(val int32) {
 	s.Unconfirmed = val
+}
+
+// Paginated response.
+type StaffInstanceListAuditEntriesOK struct {
+	// List of items.
+	Items []StaffInstanceAuditEntryResource `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *StaffInstanceListAuditEntriesOK) GetItems() []StaffInstanceAuditEntryResource {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *StaffInstanceListAuditEntriesOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *StaffInstanceListAuditEntriesOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *StaffInstanceListAuditEntriesOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *StaffInstanceListAuditEntriesOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *StaffInstanceListAuditEntriesOK) SetItems(val []StaffInstanceAuditEntryResource) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *StaffInstanceListAuditEntriesOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *StaffInstanceListAuditEntriesOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *StaffInstanceListAuditEntriesOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *StaffInstanceListAuditEntriesOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // StaffInstanceSetActivityDestinationNoContent is response for StaffInstanceSetActivityDestination operation.

@@ -106,7 +106,7 @@ type Invoker interface {
 	// is then recorded.
 	//
 	// GET /workspaces/{workspaceId}/audit-entries
-	StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, options ...RequestOption) (*StaffAuditEntryList, error)
+	StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, options ...RequestOption) (*StaffWorkspaceAuditListOK, error)
 	// StaffWorkspacesClearHold invokes StaffWorkspaces_clearHold operation.
 	//
 	// Clear a hold owned by the signed-in Staff member. A missing hold changes nothing.
@@ -538,12 +538,12 @@ func (c *Client) sendStaffSignUpSurveyGet(ctx context.Context, params StaffSignU
 // is then recorded.
 //
 // GET /workspaces/{workspaceId}/audit-entries
-func (c *Client) StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, options ...RequestOption) (*StaffAuditEntryList, error) {
+func (c *Client) StaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, options ...RequestOption) (*StaffWorkspaceAuditListOK, error) {
 	res, err := c.sendStaffWorkspaceAuditList(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, requestOptions ...RequestOption) (res *StaffAuditEntryList, err error) {
+func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWorkspaceAuditListParams, requestOptions ...RequestOption) (res *StaffWorkspaceAuditListOK, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("StaffWorkspaceAudit_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -619,16 +619,16 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 	stage = "EncodeQueryParams"
 	q := uri.NewQueryEncoder()
 	{
-		// Encode "cursor" parameter.
+		// Encode "page" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "cursor",
+			Name:    "page",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Cursor.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil
 		}); err != nil {
@@ -636,15 +636,15 @@ func (c *Client) sendStaffWorkspaceAuditList(ctx context.Context, params StaffWo
 		}
 	}
 	{
-		// Encode "limit" parameter.
+		// Encode "pageSize" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "limit",
+			Name:    "pageSize",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Limit.Get(); ok {
+			if val, ok := params.PageSize.Get(); ok {
 				return e.EncodeValue(conv.Int32ToString(val))
 			}
 			return nil

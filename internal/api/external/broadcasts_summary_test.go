@@ -27,7 +27,7 @@ func TestExternalBroadcastListNamesTheChannelWithoutContentAndTheReadHasIt(t *te
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, authorScopes...)
 
-	listed, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(100)})
+	listed, err := c.BroadcastsList(t.Context(), externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	inList := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityID { return b.ID })
 
@@ -119,7 +119,7 @@ func TestExternalBroadcastListNamesTheAudience(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, authorScopes...)
 
-	listed, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{Limit: externalapi.NewOptInt32(100)})
+	listed, err := c.BroadcastsList(ctx, externalapi.BroadcastsListParams{PageSize: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
 	byID := lo.KeyBy(listed.Items, func(b externalapi.BroadcastSummary) externalapi.EntityID { return b.ID })
 	targeted, ok := byID[entityIDString(fixtures.BroadcastProSegmentID)]

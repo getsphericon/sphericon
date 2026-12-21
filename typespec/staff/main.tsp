@@ -7,6 +7,7 @@ import "./transport/scalars.tsp";
 import "./transport/staff-permissions.tsp";
 import "./transport/errors.tsp";
 import "./transport/limits.tsp";
+import "./transport/pagination.tsp";
 import "./transport/signup-items.tsp";
 import "./resources/auth.tsp";
 import "./resources/invitations.tsp";

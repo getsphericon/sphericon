@@ -715,15 +715,6 @@ export interface StaffAuditEntryResource {
 }
 
 /**
- * A page of a Workspace's Audit log, newest first
- */
-export interface StaffAuditEntryList {
-  items: StaffAuditEntryResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
-/**
  * A rate as the (numerator, denominator, rate) triple (ADR 0011)
  */
 export interface StaffRate {
@@ -1159,15 +1150,34 @@ export type StaffWorkspacesList200 = {
 };
 
 export type StaffWorkspaceAuditListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: PageQueryPageSizeParameter;
   /** Only entries recording this action. */
   action?: string;
+};
+
+/**
+ * Paginated response
+ */
+export type StaffWorkspaceAuditList200 = {
+  /** List of items */
+  items: StaffAuditEntryResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
 };
 

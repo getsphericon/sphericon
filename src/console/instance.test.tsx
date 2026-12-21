@@ -70,7 +70,13 @@ const state = (over: Partial<StaffInstanceState> = {}): StaffInstanceState => ({
 beforeEach(() => {
   worker.use(
     signedInStaff(),
-    getStaffInstanceListAuditEntriesMockHandler({ nextCursor: null, items: [] }),
+    getStaffInstanceListAuditEntriesMockHandler({
+      items: [],
+      page: 1,
+      pageSize: 25,
+      totalItems: 0,
+      totalPages: 0,
+    }),
     getStaffInstanceGetActivityDestinationMockHandler({}),
     getStaffInstanceGetLicenseMockHandler(staffLicense()),
     getStaffInstanceGetEmailFiguresMockHandler({ accepted: 0, unconfirmed: 0 }),
@@ -387,7 +393,10 @@ test('the Instance audit log says who changed which setting from what to what', 
   worker.use(
     getStaffInstanceGetStateMockHandler(state({ defaultSendCap: { perDay: 2000 } })),
     getStaffInstanceListAuditEntriesMockHandler({
-      nextCursor: null,
+      page: 1,
+      pageSize: 25,
+      totalItems: 1,
+      totalPages: 1,
       items: [
         {
           id: testId(2),

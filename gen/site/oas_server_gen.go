@@ -126,7 +126,7 @@ type Handler interface {
 	// List the workspace's Audit log, newest first (Enterprise; owner and admin only).
 	//
 	// GET /workspaces/{workspaceId}/audit-entries
-	SiteAuditList(ctx context.Context, params SiteAuditListParams) (*AuditEntryList, error)
+	SiteAuditList(ctx context.Context, params SiteAuditListParams) (*SiteAuditListOK, error)
 	// SiteAuditSetRetention implements SiteAudit_setRetention operation.
 	//
 	// Set or clear the Audit log retention window; recorded as an Audit entry (Enterprise; owner and admin
@@ -1942,13 +1942,13 @@ type Handler interface {
 	SiteSecondFactorStartEnrollment(ctx context.Context, req *SiteSecondFactorStartInput) (*SiteSecondFactorEnrollment, error)
 	// SiteSegmentContactsList implements SiteSegmentContacts_list operation.
 	//
-	// List the contacts a segment matches right now, evaluated live, ascending by id, read by a cursor on
-	// the contact id: a contact that joins while the pages are read neither shifts a page nor comes twice.
-	// A stored condition that no longer fits the contact schema is a 400; a cursor no page handed out is a
-	// 400.
+	// List the contacts a segment matches right now, evaluated live, ascending by id, a page at a time
+	// (ADR 0342). The total is the segment's member count. Membership is live, so a contact that joins or
+	// leaves while the pages are read can shift a page; the CSV export is the stable full read. A stored
+	// condition that no longer fits the contact schema is a 400.
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/contacts
-	SiteSegmentContactsList(ctx context.Context, params SiteSegmentContactsListParams) (*SiteSegmentContactList, error)
+	SiteSegmentContactsList(ctx context.Context, params SiteSegmentContactsListParams) (*SiteSegmentContactsListOK, error)
 	// SiteSegmentErasureJobsGet implements SiteSegmentErasureJobs_get operation.
 	//
 	// Read a Segment Erasure's progress.
