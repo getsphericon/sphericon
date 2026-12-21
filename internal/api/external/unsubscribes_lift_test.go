@@ -204,7 +204,7 @@ func aliceOptsOutBy(t *testing.T, env *testhelper.TestEnv, via string) {
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactAliceEmail,
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 	}
-	u := testhelper.Module[*unsubscriberecording.UseCase](env)
+	u := testhelper.Module[*unsubscriberecording.Link](env)
 	switch via {
 	case events.UnsubscribedByLink:
 		// test writes: the opt-out by the person's link is the fact the lift is refused over
@@ -396,7 +396,7 @@ func TestATakeoverLeavesABroadcastsUnsubscribeCountUnchanged(t *testing.T) {
 	require.NoError(t, err)
 
 	// test writes: the link followed from the Broadcast's message is the takeover under test
-	err = testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(t.Context(), env.DB.Scoped(fixtures.InitechID), linktarget.Unsubscribe{
+	err = testhelper.Module[*unsubscriberecording.Link](env).RecordLink(t.Context(), env.DB.Scoped(fixtures.InitechID), linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactBystanderEmail,
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactBystanderID, BroadcastID: fixtures.BroadcastInitechID,
 		OutboundMessageID: fixtures.OutboundMessageBystanderID,

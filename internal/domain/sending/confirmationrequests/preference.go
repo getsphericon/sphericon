@@ -8,7 +8,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -34,7 +36,7 @@ func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, target li
 	if err != nil {
 		return err
 	}
-	holder, err := optOuts.PreferenceContact(ctx, s, target)
+	holder, err := unsubscribes.NewPreferenceHolders().PreferenceContact(ctx, s, target)
 	if err != nil || holder == 0 {
 		return err
 	}
@@ -45,4 +47,16 @@ func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, target li
 		return nil
 	}
 	return err
+}
+
+var errPreferenceReturnUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
+
+// ReturnFromEverything confirms the current holder's email as they return to its mail.
+func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
+	switch target.Channel {
+	case channels.Email:
+		return m.confirmations.ReturnFromEverything(ctx, s, target.Destination, proof)
+	case channels.SMS, channels.Telegram:
+	}
+	return errPreferenceReturnUnavailable
 }

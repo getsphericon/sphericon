@@ -390,10 +390,6 @@ linters:
         linters:
           - revive
         text: '^argument-limit:'
-      - path: ^internal/usecase/unsubscriberecording/[^/]+\.go$ # Convert under #3483.
-        linters:
-          - revive
-        text: '^argument-limit:'
       - path: ^internal/usecase/userdeletion/[^/]+\.go$ # Convert under #3483.
         linters:
           - revive

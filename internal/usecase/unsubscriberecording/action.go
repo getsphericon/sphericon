@@ -29,7 +29,7 @@ type ActionOptOutInput struct {
 // one archived after the Rule was saved is still a source to leave. An opt-out that already
 // stands changes nothing, so a Firing run again records no second one. It is the caller's
 // ctx that says what caused it (events.CausedBy), so that the Event it records fires no Rule.
-func (u *UseCase) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOptOutInput) error {
+func (u *Hand) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOptOutInput) error {
 	destinations, err := u.consent.Destinations(ctx, s, in.ContactID, in.Channel)
 	if err != nil {
 		return err
@@ -51,7 +51,7 @@ func (u *UseCase) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOp
 }
 
 // optOutByAction records the opt-out of one Destination of the Channel as OptOutByAction says.
-func (u *UseCase) optOutByAction(ctx context.Context, s *ent.Scoped, ch channels.Channel, destination string, source sendingsource.Source) error {
+func (u *Hand) optOutByAction(ctx context.Context, s *ent.Scoped, ch channels.Channel, destination string, source sendingsource.Source) error {
 	hand := channelstop.HandStop{Destination: destination, Source: source, Via: events.UnsubscribedByAction}
 	switch ch {
 	case channels.Telegram:

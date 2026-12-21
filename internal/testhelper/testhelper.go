@@ -755,7 +755,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		add(tb, p, txDB, cfg, jobs.NewEvaluateRulesWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*rules.Module](injector)))
 		// The Actions of the Firings the evaluation makes, so a chain runs through a Rule too.
 		add(tb, p, txDB, cfg, jobs.NewRunRuleActionsWorker(do.MustInvoke[*ent.Unscoped](injector), do.MustInvoke[*rules.Module](injector),
-			do.MustInvoke[*automations.StepExecution](injector), do.MustInvoke[*unsubscriberecording.UseCase](injector)))
+			do.MustInvoke[*automations.StepExecution](injector), do.MustInvoke[*unsubscriberecording.Hand](injector)))
 		add(tb, p, txDB, cfg, eejobs.NewEntryEventWorker(edition.Audit))
 		return p
 	}

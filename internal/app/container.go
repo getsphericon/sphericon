@@ -575,7 +575,7 @@ var infraPackage = do.Package(
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
-			Unsubscribes:          do.MustInvoke[*unsubscriberecording.UseCase](i),
+			Unsubscribes:          do.MustInvoke[*unsubscriberecording.Hand](i),
 			Users:                 do.MustInvoke[*users.Module](i),
 			UnverifiedPrune:       do.MustInvoke[*unverifieduserprune.UseCase](i),
 			SecondFactor:          do.MustInvoke[*secondfactors.Module](i),
@@ -976,6 +976,9 @@ var contactsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*unsubscribes.Module, error) {
 		return do.MustInvoke[*consentBus](i).unsubscribes, nil
 	}),
+	do.Lazy(func(i do.Injector) (*unsubscribes.Returns, error) {
+		return unsubscribes.NewReturns(do.MustInvoke[*events.Bus](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*suppressions.Module, error) {
 		return suppressions.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1167,11 +1170,11 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*confirmationrequests.Module, error) {
 		return confirmationrequests.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*throttle.Attempts](i),
-			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*preferenceactions.Module, error) {
 		return preferenceactions.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*engagementtracking.Module](i),
-			do.MustInvoke[*preferencerequests.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
+			do.MustInvoke[*preferencerequests.Module](i), do.MustInvoke[*confirmationrequests.Module](i), do.MustInvoke[*unsubscribes.Returns](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*providercatalog.Module, error) {
 		catalog := providercatalog.New(do.MustInvoke[providerexec.Executor](i))
@@ -1303,7 +1306,7 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*automations.StepExecution, error) {
 		steps := automations.NewStepExecution(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i),
 			// A Record opt-out step records its Unsubscribe through the use case above the Automations (ADR 0277).
-			jobs.RuleOptOuter(do.MustInvoke[*unsubscriberecording.UseCase](i)), automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)),
+			jobs.RuleOptOuter(do.MustInvoke[*unsubscriberecording.Hand](i)), automations.FenceOn(do.MustInvoke[*ent.Unscoped](i)),
 			do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i))
 		return steps, nil
 	}),
@@ -1462,10 +1465,18 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*consentview.UseCase, error) {
 		return consentview.New(do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*topics.Module](i)), nil
 	}),
-	do.Lazy(func(i do.Injector) (*unsubscriberecording.UseCase, error) {
-		return unsubscriberecording.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*automations.Module](i),
-			do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i),
-			do.MustInvoke[*preferenceactions.Module](i), do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
+	do.Lazy(func(i do.Injector) (*unsubscriberecording.Hand, error) {
+		return unsubscriberecording.NewHand(do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*unsubscribes.Module](i),
+			do.MustInvoke[*unsubscribes.Returns](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i),
+			do.MustInvoke[*automations.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*unsubscriberecording.Link, error) {
+		return unsubscriberecording.NewLink(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i),
+			do.MustInvoke[*automations.Module](i), do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*unsubscriberecording.PreferencePage, error) {
+		return unsubscriberecording.NewPreferencePage(do.MustInvoke[*unsubscriberecording.Link](i), do.MustInvoke[*outboundmessages.Module](i),
+			do.MustInvoke[*automations.Module](i), do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[*preferenceactions.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*marketingarmingupgrade.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1658,7 +1669,8 @@ func staffSurface(i do.Injector) (http.Handler, error) {
 func linksSurface(i do.Injector) http.Handler {
 	return apitracking.New(apitracking.Deps{
 		Engagement:  do.MustInvoke[*engagement.Recorder](i),
-		Unsubscribe: do.MustInvoke[*unsubscriberecording.UseCase](i),
+		Unsubscribe: do.MustInvoke[*unsubscriberecording.Link](i),
+		Workspaces:  do.MustInvoke[*workspaces.Module](i),
 		Limiter:     do.MustInvoke[*ratelimit.Limiter](i),
 		AppURL:      do.MustInvoke[*config.Config](i).AppURL,
 	})
@@ -1699,7 +1711,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		TagDeletion:          do.MustInvoke[*tagdeletion.UseCase](i),
 		TeamMembers:          do.MustInvoke[*teammembers.UseCase](i),
 		CustomFieldRetyping:  do.MustInvoke[*customfieldretyping.UseCase](i),
-		Unsubscribe:          do.MustInvoke[*unsubscriberecording.UseCase](i),
+		Unsubscribe:          do.MustInvoke[*unsubscriberecording.Hand](i),
 		Suppressions:         do.MustInvoke[*suppressions.Module](i),
 		Confirmations:        do.MustInvoke[*confirmations.Module](i),
 		ConfirmationRequests: do.MustInvoke[*confirmationrequests.Module](i),
@@ -1753,6 +1765,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		FormSubmissions: do.MustInvoke[*onsiteforms.Submissions](i),
 
 		Shared:          do.MustInvoke[apisurface.Shared](i),
+		PreferencePage:  do.MustInvoke[*unsubscriberecording.PreferencePage](i),
 		Links:           do.MustInvoke[*users.Links](i),
 		SignupSurvey:    do.MustInvoke[*signupsurveyresponses.Module](i),
 		SignupItems:     do.MustInvoke[*signupitems.Module](i),

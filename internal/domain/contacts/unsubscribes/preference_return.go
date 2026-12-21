@@ -20,6 +20,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
+var errPreferenceHolderMissing = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
+
 // ErrPreferenceSourceUnavailable refuses a source the Preference page did not offer for return.
 var ErrPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
 
@@ -44,18 +46,22 @@ func (m *Module) LiftFromPreference(ctx context.Context, s *ent.Scoped, in Prefe
 		return ErrPreferenceSourceUnavailable
 	}
 	if in.ContactID == 0 {
-		return destinationproof.ErrPreferenceLinkInvalid
+		return errPreferenceHolderMissing
 	}
 	lifted, err := m.liftSource(ctx, s, liftSourceInput{Key: in.Key, At: consentorder.At(in.At)}, proof)
 	if err != nil || !lifted {
 		return err
 	}
-	if in.Key.Channel == channels.Email {
+	switch in.Key.Channel {
+	case channels.Email:
 		return m.PublishEmailReturn(ctx, s, EmailReturn{
 			ContactID: in.ContactID, Email: in.Key.Destination, Source: in.Key.Source, Via: events.ResubscribedViaPage, ObservedAt: in.At,
 		})
+	case channels.Telegram:
+		return m.publishTelegramPreferenceReturn(ctx, s, in)
+	case channels.SMS:
 	}
-	return m.publishTelegramPreferenceReturn(ctx, s, in)
+	return ErrPreferenceSourceUnavailable
 }
 
 func (m *Module) publishTelegramPreferenceReturn(ctx context.Context, s *ent.Scoped, in PreferenceReturn) error {
