@@ -205,7 +205,7 @@ func TestACoreOnlyInstanceIgnoresStaffHoldsButHonorsDeletionAndSuspension(t *tes
 }
 
 // The lease a claim is written with is the module's: its end is the claim's time plus the lease, a
-// retry meeting it live is told the send is in progress, and MarkFailed leaves it alone.
+// retry meeting it live is told the send is in progress, and so is MarkFailed, which leaves it alone.
 func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -229,7 +229,7 @@ func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
 	require.NotNil(t, during.LeaseEndsAt)
 	assert.WithinDuration(t, during.ClaimedAt.Add(time.Hour), *during.LeaseEndsAt, time.Second)
 	require.ErrorIs(t, retryErr, outboundmessages.ErrInProgress)
-	require.NoError(t, failErr)
+	require.ErrorIs(t, failErr, outboundmessages.ErrInProgress)
 }
 
 func TestReplayReportsSkippedAndFailedOutcomes(t *testing.T) {
