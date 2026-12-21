@@ -89,6 +89,16 @@ func TestBuildMIMEListUnsubscribe(t *testing.T) {
 	require.Contains(t, raw, "List-Unsubscribe-Post: List-Unsubscribe=One-Click")
 }
 
+// RFC 8058 one-click takes an https URI: an Instance served over http sends no one-click headers,
+// and its footer's unsubscribe link stays the way out.
+func TestBuildMIMENoListUnsubscribeOverHTTP(t *testing.T) {
+	raw := render(t, messaging.EmailMessage{
+		From: "sender@example.com", To: "rcpt@example.com", Subject: "s", HTML: "<p>hi</p>",
+		ListUnsubscribeURL: "http://localhost:3000/e/u/tok",
+	})
+	require.NotContains(t, raw, "List-Unsubscribe")
+}
+
 // Transactional/default sends carry no one-click header.
 func TestBuildMIMENoListUnsubscribeByDefault(t *testing.T) {
 	raw := render(t, messaging.EmailMessage{

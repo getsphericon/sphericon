@@ -1,8 +1,11 @@
 package messaging
 
 import (
+	"bufio"
 	"bytes"
+	"errors"
 	"fmt"
+	"net/textproto"
 	"slices"
 	"strings"
 
@@ -72,10 +75,13 @@ func BuildMIME(msg EmailMessage) (*mail.Msg, error) {
 
 	// RFC 8058 one-click unsubscribe (ADR 0012): the HTTPS URI plus the One-Click
 	// POST directive. Set only on marketing sends; BuildSignedMessage lists both
-	// headers in h= so they ride within the signature.
+	// headers in h= so they ride within the signature. One-click takes an https URI
+	// only: an Instance served over http sends neither header, and the footer's
+	// unsubscribe link stays the way out.
 	if msg.ListUnsubscribeURL != "" {
-		m.SetGenHeader(mail.HeaderListUnsubscribe, "<"+msg.ListUnsubscribeURL+">")
-		m.SetGenHeader(mail.HeaderListUnsubscribePost, "List-Unsubscribe=One-Click")
+		if err := m.SetListUnsubscribeOneClick(msg.ListUnsubscribeURL); err != nil && !errors.Is(err, mail.ErrNoHTTPSUnsubURL) {
+			return nil, fmt.Errorf("list-unsubscribe: %w", err)
+		}
 	}
 
 	return m, nil
@@ -137,8 +143,14 @@ func BuildSignedMessage(msg EmailMessage) (Wire, error) {
 		return Wire{}, fmt.Errorf("%w: %s", ErrUnverifiedSendingDomain, msg.From)
 	}
 
+	// The one-click headers are signed when the message carries them, which BuildMIME decided
+	// (an http Instance sends none); go-mail keeps them where its getters do not read.
+	head, err := textproto.NewReader(bufio.NewReader(bytes.NewReader(unsigned.Bytes()))).ReadMIMEHeader()
+	if err != nil {
+		return Wire{}, fmt.Errorf("messaging: read the built headers: %w", err)
+	}
 	headers := signedHeaders
-	if msg.ListUnsubscribeURL != "" {
+	if head.Get(string(mail.HeaderListUnsubscribe)) != "" {
 		headers = slices.Concat(signedHeaders, oneClickHeaders)
 	}
 	var signed bytes.Buffer
