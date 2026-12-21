@@ -53,6 +53,7 @@ import (
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
+	userdeletion "github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -865,6 +866,14 @@ func (c *InputsImpl) DateTriggerIn(source site.DateTriggerInput) datetrigger.Dat
 	datetriggerDate.LocalTime = string(source.LocalTime)
 	return datetriggerDate
 }
+func (c *InputsImpl) DeletionLinkProof(source *site.SiteDeletionLinkProofInput) userdeletion.ProveLinkInput {
+	var userdeletionProveLinkInput userdeletion.ProveLinkInput
+	if source != nil {
+		userdeletionProveLinkInput.Token = (*source).Token
+		userdeletionProveLinkInput.Code = stringIn((*source).Code)
+	}
+	return userdeletionProveLinkInput
+}
 func (c *InputsImpl) DomainJoinSet(source *site.SiteSetDomainJoinInput) workspaces.SetDomainJoinInput {
 	var workspacesSetDomainJoinInput workspaces.SetDomainJoinInput
 	if source != nil {
@@ -1477,6 +1486,14 @@ func (c *InputsImpl) PasskeyRename(source *site.SitePasskeyRenameInput) passkeys
 		passkeysRenameInput.Name = nameIn((*source).Name)
 	}
 	return passkeysRenameInput
+}
+func (c *InputsImpl) PasswordProof(source *site.SitePasswordProofInput) userdeletion.ProvePasswordInput {
+	var userdeletionProvePasswordInput userdeletion.ProvePasswordInput
+	if source != nil {
+		userdeletionProvePasswordInput.Password = (*source).CurrentPassword
+		userdeletionProvePasswordInput.Code = stringIn((*source).Code)
+	}
+	return userdeletionProvePasswordInput
 }
 func (c *InputsImpl) PathStepInputSum(source site.PathStepInputSum) site.AutomationStepInputSum {
 	var siteapiAutomationStepInputSum site.AutomationStepInputSum
