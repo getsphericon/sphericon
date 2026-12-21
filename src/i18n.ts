@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next'
 import * as z from 'zod'
 
 import en from '../locales/en/translation.json' with { type: 'json' }
+import { numberFormat } from './utils/intlFormats.ts'
 
 // Locale is a property of the instance (a SaaS deployment runs per country),
 // fixed at startup — there is no in-app language switcher and no browser
@@ -56,8 +57,12 @@ const formatter = i18n.services.formatter
 if (!formatter) {
   throw new Error('i18next has no formatter after init: the number format would not apply')
 }
-formatter.add('number', (value: number, lng: string | undefined, options: object) =>
-  new Intl.NumberFormat(regionalFormat ?? lng, options).format(value),
+// The built-in builds a new Intl.NumberFormat per call; this one reuses the memoised formatter
+// (`utils/intlFormats.ts`), keyed by the locale in force, so a change of Regional format is seen at once.
+formatter.add(
+  'number',
+  (value: number, lng: string | undefined, options: Intl.NumberFormatOptions) =>
+    numberFormat(regionalFormat ?? lng ?? i18n.language, options).format(value),
 )
 
 // setRegionalFormat tells the strings which Regional format their numbers follow, and re-renders

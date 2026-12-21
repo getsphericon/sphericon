@@ -1,5 +1,5 @@
 import { Button, Group, Modal, Stack, Text } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -67,11 +67,13 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
 
-  const { data: integrations } = useSuspenseQuery(
-    getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
-  )
   // A new email Broadcast starts with the Brand kit's footer, copied into it (ADR 0255).
-  const { data: kit } = useSuspenseQuery(getSiteBrandKitGetSuspenseQueryOptions(workspaceId))
+  const [{ data: integrations }, { data: kit }] = useSuspenseQueries({
+    queries: [
+      getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
+      getSiteBrandKitGetSuspenseQueryOptions(workspaceId),
+    ],
+  })
   const sendable = (channel: BroadcastChannel) =>
     integrations.some((i) => i.enabled && i.channel === channel)
 

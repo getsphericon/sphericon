@@ -1,6 +1,6 @@
 import { DataList, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -108,12 +108,12 @@ function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: 
 
 // The postal address as lines of text, in its country's layout, the country last.
 function AddressLines({ address }: { address: SitePostalAddress }) {
-  const { data: countries } = useSuspenseQuery(
-    getSitePostalAddressFormatsListCountriesSuspenseQueryOptions(),
-  )
-  const { data: format } = useSuspenseQuery(
-    getSitePostalAddressFormatsGetSuspenseQueryOptions(address.country),
-  )
+  const [{ data: countries }, { data: format }] = useSuspenseQueries({
+    queries: [
+      getSitePostalAddressFormatsListCountriesSuspenseQueryOptions(),
+      getSitePostalAddressFormatsGetSuspenseQueryOptions(address.country),
+    ],
+  })
   const lines = format.fields
     .map((name) => ({
       name,

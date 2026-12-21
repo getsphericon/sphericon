@@ -6,10 +6,12 @@ import {
 import type { CodeHighlightProps } from '@mantine/code-highlight'
 
 // Shiki highlights every CodeHighlight, the adapter Mantine recommends; until it has loaded, a block
-// shows its code as plain text. Its themes are Mantine's own, so it follows the color scheme.
+// shows its code as plain text. Its themes are Mantine's own, so it follows the color scheme. The
+// JavaScript regex engine replaces the default Oniguruma WASM one, so onig.wasm is not shipped: it
+// tokenised every sample of the app (bash, html, http, js and the seven SDK languages) identically.
 async function loadShiki() {
-  const { createHighlighter } = await import('shiki')
-  return createHighlighter({ langs: [], themes: [] })
+  const { createHighlighter, createJavaScriptRegexEngine } = await import('shiki')
+  return createHighlighter({ langs: [], themes: [], engine: createJavaScriptRegexEngine() })
 }
 
 // A language's grammar loads the first time a block in it is shown, not with the highlighter.

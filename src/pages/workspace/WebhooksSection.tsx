@@ -20,7 +20,7 @@ import {
   IconSend,
   IconTrash,
 } from '@tabler/icons-react'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -90,11 +90,12 @@ import { HistoryMenuItem } from './AuditLogSection.tsx'
 
 function useWebhookOptions(workspaceId: string) {
   const auditOffered = useAuditLogOffered(workspaceId)
-  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
+  const [{ data: workspace }, { data: recorded }] = useSuspenseQueries({
+    queries: [workspaceOptions(workspaceId), getSiteEventsActionsSuspenseQueryOptions(workspaceId)],
+  })
   const suppressionsOffered = can(workspace, 'suppressions:manage')
   const groups = useEventActionGroups()
-  const recorded = useSuspenseQuery(getSiteEventsActionsSuspenseQueryOptions(workspaceId))
-  const customerActions = recorded.data.actions.filter(
+  const customerActions = recorded.actions.filter(
     (action) => eventSelection(action).kind === 'customer',
   )
   return codeGroups(
