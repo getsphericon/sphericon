@@ -54,7 +54,7 @@ func TestPreferenceTelegramReturnNamesTheBotAndHolder(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, optOut.ContactID)
 	key := unsubscribes.Key{Channel: channels.Telegram, Destination: fixtures.UnsubscribeLacunaStoppedDestination, Source: sendingsource.Broadcasts()}
-	proof := env.PreferenceProof(t, scope, linktarget.Preference{WorkspaceID: scope.WorkspaceID(), Channel: key.Channel, Destination: key.Destination})
+	proof := env.PreferenceProof(t, scope, linktarget.Preference{WorkspaceID: scope.WorkspaceID(), Channel: key.Channel, Destination: key.Destination, IntegrationID: fixtures.IntegrationLacunaTelegramID})
 	in := unsubscribes.PreferenceReturn{
 		Key: key, Offered: []sendingsource.Source{key.Source}, ContactID: *optOut.ContactID,
 		At: env.FixturesNow(),
