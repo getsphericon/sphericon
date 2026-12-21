@@ -78,7 +78,7 @@ func TestATagStepAndAnExitOfOneContactNeverDeadlock(t *testing.T) {
 			e := newRealEnv(t)
 			ctx := t.Context()
 			runID, exit := enrolledForTheExit(t, e)
-			stepper := e.stepper(t, &fakeSender{})
+			stepper := e.stepper(t, acceptingSender())
 			first := e.env.StepIDAt(t, runID, 0)
 			// test writes: the tag step is one of the two writers raced against the exit Event: the test asserts neither waits on the other in a cycle and the Tag lands only if the step moved first
 			step := testhelper.Writer{Name: "step", Run: func() error { return stepper.Step(ctx, e.scoped, runID, first) }}

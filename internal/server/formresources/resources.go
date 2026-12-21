@@ -32,6 +32,11 @@ import (
 // goverter:extend formOptVisit
 // goverter:extend formOptCampaign
 // goverter:extend formOptTimestamp
+// goverter:extend submittedFilling
+// goverter:extend submittedEmail
+// goverter:extend submittedFirstName
+// goverter:extend submittedPermission
+// goverter:extend submittedDevice
 type Converter interface {
 	// goverter:useEmptyOnNil:slice
 	PublishedForms(source []onsiteforms.PublicForm) []formsapi.PublishedForm
@@ -60,6 +65,28 @@ type Converter interface {
 	Proof(source formsapi.FormProof) altcha.Payload
 	// goverter:map EntryCampaign.Value EntryCampaign
 	ResponseContext(source formsapi.FormResponseContext) onsiteforms.ResponseContext
+	// goverter:matchIgnoreCase
+	// goverter:map . Filling | submittedFilling
+	// goverter:map Context.Value Context
+	Submission(source formsapi.FormSubmitInput) onsiteforms.Submission
+}
+
+func submittedFilling(source formsapi.FormSubmitInput) onsiteforms.Filling {
+	return onsiteforms.Filling{ID: convert.Key(source.ID), Version: convert.Key(source.Version), FillingID: source.SubmissionId}
+}
+
+func submittedEmail(source formsapi.OptEmailAddress) string { return string(source.Or("")) }
+
+func submittedFirstName(source formsapi.OptString) *string { return source.Ptr() }
+
+func submittedPermission(source formsapi.OptBool) *bool { return source.Ptr() }
+
+// submittedDevice is the Device the visitor reports, unknown (the zero value) when it reports none.
+func submittedDevice(c Converter, source formsapi.OptSiteOnsiteFormDevice) onsiteformdef.FigureDevice {
+	if value, ok := source.Get(); ok {
+		return c.Device(value)
+	}
+	return ""
 }
 
 func formTimestamp(source time.Time) formsapi.Timestamp { return formsapi.Timestamp(source) }

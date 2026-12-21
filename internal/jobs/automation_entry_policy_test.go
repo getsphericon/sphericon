@@ -110,10 +110,10 @@ func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testin
 	runID := int64(fixtures.AutomationRunJobsWelcomeLeoID)
 	queueStep(t, env, runID)
 
-	fs := &fakeSender{}
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	fs := newMailbox()
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
-	assert.Empty(t, fs.sent, "ineligible destination receives no email")
+	assert.Empty(t, fs.sent(), "ineligible destination receives no email")
 	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	records := stepRecordsOf(t, env, runID)
 	require.NotEmpty(t, records)

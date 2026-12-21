@@ -19,15 +19,15 @@ import (
 )
 
 // recordingSenders resolves every Integration to fs and records which one each send went through.
-func recordingSenders(fs *fakeSender, through *[]int64) *SendersMock {
+func recordingSenders(fs *mailbox, through *[]int64) *SendersMock {
 	return &SendersMock{EmailSenderFunc: func(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 		*through = append(*through, integ.ID)
-		return fs, nil
+		return fs.sender, nil
 	}}
 }
 
-func subjectsOf(fs *fakeSender) []string {
-	return lo.Map(fs.sent, func(m messaging.EmailMessage, _ int) string { return m.Subject })
+func subjectsOf(fs *mailbox) []string {
+	return lo.Map(fs.sent(), func(m messaging.EmailMessage, _ int) string { return m.Subject })
 }
 
 // editGreeting rewrites the greeting Automation's Trigger and Steps, its email step through the
@@ -71,7 +71,7 @@ func TestAnEditWithoutThePublishScopeChangesNothingThatSends(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AutomationJobsGreetingVersionID, run.VersionID, "the Enrollment begins on the live version")
 
-	fs := &fakeSender{}
+	fs := newMailbox()
 	var through []int64
 	env.RunQueuedSteps(t, stepperOf(env, recordingSenders(fs, &through)))
 
@@ -102,7 +102,7 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence))
 	enrollmentOf(t, env, fixtures.AutomationJeGreetingDraftedID, fixtures.ContactBobID, "the published Trigger enrolls")
 
-	fs := &fakeSender{}
+	fs := newMailbox()
 	var through []int64
 	env.RunQueuedSteps(t, stepperOf(env, recordingSenders(fs, &through)))
 

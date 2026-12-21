@@ -18,7 +18,7 @@ func TestAutomationApplyTagIsAuditedUnderSystem(t *testing.T) {
 	env := testhelper.Setup(t)
 	queueStep(t, env, fixtures.AutomationRunJobsSystemTagAliceID)
 
-	stepped := env.RunNextStep(t, stepperOf(env, resolvingTo(&fakeSender{})))
+	stepped := env.RunNextStep(t, stepperOf(env, resolvingTo(acceptingSender())))
 	require.True(t, stepped)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)

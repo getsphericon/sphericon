@@ -19,12 +19,12 @@ import (
 func TestAutomationTagSteps(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	fs := &fakeSender{}
+	fs := newMailbox()
 
 	queueStep(t, env, 1100)
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs)))
+	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
 
-	assert.Empty(t, fs.sent)
+	assert.Empty(t, fs.sent())
 	names, err := env.Unscoped.Tag.Query().
 		Where(tag.HasContactsWith(contact.ID(fixtures.ContactAliceID))).
 		Order(ent.Asc(tag.FieldName)).

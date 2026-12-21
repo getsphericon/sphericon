@@ -213,7 +213,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 		outer = append(outer, SchemaGuard(schema))
 	}
 	files := NewUploads(siteSrv, cfg.BodyLimits)
-	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
+	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware(problem.WriteRateLimited), Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, surfaces.Links)), nil
 }
 
@@ -322,7 +322,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		}
 		mux.Handle(paths.Service+"/", problem.Middleware[serviceapi.Handler](srv))
 	}
-	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware, middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), noNUL(Uploads{})).Handler(mux), nil
+	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limiter.Middleware(problem.WriteRateLimited), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), noNUL(Uploads{})).Handler(mux), nil
 }
 
 // --- cross-cutting net/http middleware ---

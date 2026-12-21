@@ -35,8 +35,8 @@ func TestAnStaffHoldMidBroadcastPausesRecipientsAndResumesOnItsOwn(t *testing.T)
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	clock := testhelper.NewClock(time.Now())
-	fs := &fakeSender{}
-	mod := heldMod(env, clock, resolvingTo(fs))
+	fs := newMailbox()
+	mod := heldMod(env, clock, resolvingTo(fs.sender))
 
 	ids := []int64{
 		env.RecipientOf(ctx, fixtures.BroadcastDispatchACID, fixtures.ContactDispatchAliceID),
@@ -67,11 +67,11 @@ func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	clock := testhelper.NewClock(holdWindow(env))
-	fs := &fakeSender{}
+	fs := newMailbox()
 
 	enrolled := env.Unscoped.AutomationRun.GetX(ctx, standingOn(t, env, fixtures.AutomationHoldDemoEnrolledID, fixtures.ContactHoldDemoID))
 
-	held := stepperAt(env, heldMod(env, clock, resolvingTo(fs)), clock.Now)
+	held := stepperAt(env, heldMod(env, clock, resolvingTo(fs.sender)), clock.Now)
 	ran := env.RunNextStep(t, held)
 	require.True(t, ran)
 	run := env.Unscoped.AutomationRun.GetX(ctx, enrolled.ID)
@@ -81,7 +81,7 @@ func TestAnStaffHoldMakesAnAutomationStepWaitAndContinue(t *testing.T) {
 	firstStepJob := stepJob(t, env, enrolled.ID, 0)
 	queued := queuedSteps(t, env)
 	assert.Equal(t, []map[string]any{firstStepJob}, queued, "the same step is queued again")
-	assert.Empty(t, fs.sent)
+	assert.Empty(t, fs.sent())
 
 	clock.Set(env.FixturesNow()) // the fixture holds have lapsed
 	env.RunQueuedSteps(t, held)

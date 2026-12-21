@@ -47,29 +47,28 @@ func settled(ch <-chan struct{}) bool {
 	}
 }
 
-// blockingSender holds every send in flight until released, and tells when it is.
-type blockingSender struct {
-	fakeSender
-
+// sendGate is what a blocking sender tells and is told: started closes when the first send is in
+// flight, release lets it go on, and done closes once the send has been recorded.
+type sendGate struct {
 	started chan struct{}
-	gate    chan struct{}
 	release func()
 	done    chan struct{}
 }
 
-func newBlockingSender() *blockingSender {
-	gate := make(chan struct{})
-	return &blockingSender{
-		started: make(chan struct{}), gate: gate, release: sync.OnceFunc(func() { close(gate) }), done: make(chan struct{}),
+// newBlockingSender holds the send in flight until the gate's release, and records it in its mailbox.
+func newBlockingSender() (*mailbox, *sendGate) {
+	gateOpen := make(chan struct{})
+	gate := &sendGate{started: make(chan struct{}), release: sync.OnceFunc(func() { close(gateOpen) }), done: make(chan struct{})}
+	sender := newMailbox()
+	record := sender.sender.SendFunc
+	sender.sender.SendFunc = func(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
+		close(gate.started)
+		<-gateOpen
+		receipt, err := record(ctx, msg)
+		close(gate.done)
+		return receipt, err
 	}
-}
-
-func (b *blockingSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
-	close(b.started)
-	<-b.gate
-	receipt, err := b.fakeSender.Send(ctx, msg)
-	close(b.done)
-	return receipt, err
+	return sender, gate
 }
 
 // realEnv is the step executor of a committed env, so an exit and a step are two writers that
@@ -138,9 +137,9 @@ type exitResult struct {
 func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 	e := newRealEnv(t)
 	ctx := t.Context()
-	bs := newBlockingSender()
+	sender, bs := newBlockingSender()
 	t.Cleanup(bs.release) // a failed assertion must not leave the send blocked
-	stepper := e.stepper(t, bs)
+	stepper := e.stepper(t, sender.sender)
 	runID := int64(fixtures.AutomationRunFenceWelcomeAliceID)
 
 	first := e.env.StepIDAt(t, runID, 0)
@@ -168,12 +167,12 @@ func TestExitDuringAnEmailStepWaitsForTheSendAndNothingFollows(t *testing.T) {
 	assert.True(t, got.afterTheSend, "the exit returned only after the send had finished")
 	assert.True(t, got.ended)
 	assert.Equal(t, runstate.ProgressStateExited, e.env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
-	recipients := bs.recipients()
+	recipients := sender.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "exactly one mail for the step")
 
 	// test writes: the step executed again after the exit is the check: the test asserts it sends no second mail for an exited Enrollment
 	require.NoError(t, stepper.Step(ctx, e.scoped, runID, first))
-	recipients = bs.recipients()
+	recipients = sender.recipients()
 	assert.Equal(t, []string{fixtures.ContactAliceEmail}, recipients, "no later step sends")
 }
 

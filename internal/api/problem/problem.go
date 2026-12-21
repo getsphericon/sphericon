@@ -134,12 +134,11 @@ func decide(ctx context.Context, ex *exchange, err error) (int, *siteapi.Problem
 	// A rate limit rejection already set its headers on the shared writer and was counted and
 	// logged where it was decided (ratelimit.LimitedError); the body repeats the wait.
 	if _, ok := errors.AsType[*ratelimit.LimitedError](err); ok {
-		p := Body(http.StatusTooManyRequests, "rate limit exceeded, retry later")
+		var headers http.Header
 		if ex != nil {
-			if secs, err := strconv.Atoi(ex.w.Header().Get("Retry-After")); err == nil {
-				p.RetryAfter = siteapi.NewOptInt32(narrow.Int32(secs))
-			}
+			headers = ex.w.Header()
 		}
+		p := RateLimited(headers)
 		if ex != nil && timedRefusal && wait.Policy == ratelimit.PolicyVerificationAddress {
 			p.NextRequestAt = NextRequestAt(wait.At.Add(wait.Wait))
 		}
@@ -228,6 +227,22 @@ func Body(status int, detail string) *siteapi.ProblemDetails {
 		Title:  siteapi.NewOptString(http.StatusText(status)),
 		Detail: siteapi.NewOptString(detail),
 	}
+}
+
+// RateLimited is the 429 body of a request a rate limit refused: the Retry-After seconds on the
+// response's headers, which the limit set, are repeated as retryAfter, so a client that only sees the
+// body can show the wait.
+func RateLimited(headers http.Header) *siteapi.ProblemDetails {
+	p := Body(http.StatusTooManyRequests, "rate limit exceeded, retry later")
+	if secs, err := strconv.Atoi(headers.Get("Retry-After")); err == nil {
+		p.RetryAfter = siteapi.NewOptInt32(narrow.Int32(secs))
+	}
+	return p
+}
+
+// WriteRateLimited renders RateLimited on w, for the limiter's middleware (ratelimit.Answer).
+func WriteRateLimited(ctx context.Context, w http.ResponseWriter) {
+	Write(ctx, w, http.StatusTooManyRequests, RateLimited(w.Header()))
 }
 
 // ErrorHandler renders, as the contract's Problem, what an ogen server cannot hand to NewError (a

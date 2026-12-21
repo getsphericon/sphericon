@@ -83,8 +83,8 @@ func TestPreferenceMailReachesAContactWhoLeftEverythingAndSkipsSuppression(t *te
 // email does.
 func TestADeferredPreferenceLinkWaitsByTheRetryPolicy(t *testing.T) {
 	env := testhelper.Setup(t)
-	sender := &refusingSender{err: messaging.ErrQuotaExceeded}
-	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), time.Now)
+	sender := refusingMailbox(messaging.ErrQuotaExceeded)
+	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)), time.Now)
 
 	// test writes: delivering the link over the provider's spent quota is the operation under test: the job must wait by the retry policy
 	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), preferencerequests.SendArgs{

@@ -1,0 +1,69 @@
+package resources
+
+import (
+	"time"
+
+	collectapi "github.com/getsphericon/sphericon/gen/collect"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
+)
+
+// Inputs maps the collect request bodies onto the modules' inputs: the input direction of the
+// contract, so a handler only hands the module what the request says. The extends bind the
+// generated option types of this surface to the shared conversions of internal/kernel/convert.
+//
+// goverter:converter
+// goverter:annotate:unmapped
+// goverter:name InputsImpl
+// goverter:output:file ./inputs_gen.go
+// goverter:matchIgnoreCase
+// goverter:useZeroValueOnPointerInconsistency
+// goverter:extend clientEventIDIn
+// goverter:extend identityTokenIn
+// goverter:extend nilEmailPtrIn
+// goverter:extend nilPhonePtrIn
+// goverter:extend nilSubjectIDPtrIn
+// goverter:extend timestampPtrIn
+type Inputs interface {
+	// goverter:map Properties | propertiesIn
+	Event(source collectapi.CollectEventInput) visitors.CollectEventInput
+
+	// goverter:useEmptyOnNil:slice
+	Events(source []collectapi.CollectEventInput) []visitors.CollectEventInput
+
+	// goverter:map Traits | traitsIn
+	// goverter:map Context TimeZone | browserTimeZoneIn
+	// goverter:map Context Locale | browserLocaleIn
+	Identify(source *collectapi.CollectIdentifyInput) visitoridentification.Input
+
+	StartLink(source *collectapi.CollectTelegramStartLinkInput) visitoridentification.StartLinkInput
+
+	// goverter:ignore UserAgent
+	LinkIdentity(source *collectapi.CollectLinkIdentityInput) visitoridentification.LinkIdentityInput
+}
+
+func clientEventIDIn(o collectapi.OptNilClientEventId) string        { return string(o.Or("")) }
+func identityTokenIn(o collectapi.OptNilIdentityToken) string        { return string(o.Or("")) }
+func nilEmailPtrIn(o collectapi.OptNilEmailAddress) *string          { return (*string)(o.Ptr()) }
+func nilPhonePtrIn(o collectapi.OptNilIdentifyPhone) *string         { return (*string)(o.Ptr()) }
+func nilSubjectIDPtrIn(o collectapi.OptNilIdentifySubjectId) *string { return (*string)(o.Ptr()) }
+func timestampPtrIn(o collectapi.OptNilTimestamp) *time.Time {
+	return convert.PtrVia(o, func(t collectapi.Timestamp) time.Time { return time.Time(t) })
+}
+
+// propertiesIn keeps each number of an Event's properties as the text that was sent, which the
+// amount of an Order Event is checked by.
+func propertiesIn(o collectapi.OptNilJsonObject) map[string]any { return convert.NumberMap(o.Or(nil)) }
+
+func traitsIn(o collectapi.OptNilJsonObject) map[string]any { return convert.RawMap(o.Or(nil)) }
+
+// browserTimeZoneIn and browserLocaleIn are what the browser tells of the visitor, nil when the
+// call carries no context.
+func browserTimeZoneIn(o collectapi.OptNilCollectIdentifyContext) *string {
+	return (*string)(o.Or(collectapi.CollectIdentifyContext{}).TimeZone.Ptr())
+}
+
+func browserLocaleIn(o collectapi.OptNilCollectIdentifyContext) *string {
+	return (*string)(o.Or(collectapi.CollectIdentifyContext{}).Locale.Ptr())
+}

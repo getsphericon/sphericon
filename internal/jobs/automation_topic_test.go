@@ -28,11 +28,11 @@ import (
 // Automation skips it, read when it is sent. The scenario is BcTopic's Automation of the Topic, whose
 // Enrollments stand at its email: Liam's left nothing, Alice's left the Topic and Dan's the Automation.
 
-func sendEnrollment(t *testing.T, env *testhelper.TestEnv, runID int64) *fakeSender {
+func sendEnrollment(t *testing.T, env *testhelper.TestEnv, runID int64) *mailbox {
 	t.Helper()
 	queueStep(t, env, runID)
-	fs := &fakeSender{}
-	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs), messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	fs := newMailbox()
+	mod := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), resolvingTo(fs.sender), messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now), testhelper.Module[outboundmessages.Modules](env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
 	env.RunQueuedSteps(t, stepperAt(env, mod, passingClock()))
 	return fs
 }
@@ -42,13 +42,13 @@ func TestAnAutomationEmailUnderATopicIsSentUnderItAndStillNamesTheAutomation(t *
 
 	fs := sendEnrollment(t, env, fixtures.AutomationRunBcTopicLiamID)
 
-	require.NotEmpty(t, fs.sent)
+	require.NotEmpty(t, fs.sent())
 	for _, msg := range env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(fixtures.AutomationRunBcTopicLiamID)).AllX(t.Context()) {
 		assert.Equal(t, sendingsource.KindTopic, *msg.SendingSource)
 		assert.Equal(t, int64(fixtures.TopicBcTopicPromotionsID), *msg.TopicID)
 		assert.Equal(t, int64(fixtures.AutomationBcTopicID), *msg.AutomationID, "the message still names the Automation")
 	}
-	_, token, ok := strings.Cut(fs.sent[0].ListUnsubscribeURL, "/e/u/")
+	_, token, ok := strings.Cut(fs.sent()[0].ListUnsubscribeURL, "/e/u/")
 	require.True(t, ok)
 	link, err := messagetoken.New(env.Cipher, "secret", "https://app.test", time.Now).ReadUnsub(token)
 	require.NoError(t, err)
@@ -64,7 +64,7 @@ func TestAnOptOutOfTheTopicOrOfTheAutomationSkipsTheEmailOfAnAutomationUnderTheT
 
 			fs := sendEnrollment(t, env, runID)
 
-			assert.Empty(t, fs.sent)
+			assert.Empty(t, fs.sent())
 			for _, msg := range env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).AllX(t.Context()) {
 				assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 				assert.Equal(t, skipreason.UnsubscribedSource, *msg.SkippedReason)
@@ -97,7 +97,7 @@ func TestATopicOptOutCarriedToAChangedAddressSkipsTheEmailAndContinues(t *testin
 
 	fs := sendEnrollment(t, env, fixtures.AutomationRunBcTopicAliceID)
 
-	assert.Empty(t, fs.sent)
+	assert.Empty(t, fs.sent())
 	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunBcTopicAliceID)
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 }

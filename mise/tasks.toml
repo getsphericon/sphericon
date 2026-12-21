@@ -753,7 +753,8 @@ description = "Go interfaces -> test mocks (moq, *_gen_test.go next to the tests
 env = { GOEXPERIMENT = "nojsonv2" }
 run = [
   "go tool moq -out internal/jobs/mocks_gen_test.go -pkg jobs_test ./internal/domain/sending/outboundmessages Senders",
-  "go tool moq -out internal/infra/messaging/mocks_gen_test.go -pkg messaging_test ./internal/infra/messaging EmailSender",
+  "go tool moq -out internal/jobs/sender_mocks_gen_test.go -pkg jobs_test ./internal/infra/messaging DefaultFromSender",
+  "go tool moq -out internal/infra/messaging/mocks_gen_test.go -pkg messaging_test ./internal/infra/messaging EmailSender DefaultFromSender OutsideDeliveringSender",
 ]
 
 ["generate:fixtures"]

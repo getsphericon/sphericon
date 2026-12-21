@@ -41,8 +41,8 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 	newYork := zoneOf(t, "America/New_York")
 	env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 12, 0, 0, 0, newYork))
 	ctx := t.Context()
-	fs := &fakeSender{}
-	stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
+	fs := newMailbox()
+	stepper := stepperAt(env, newMod(env, resolvingTo(fs.sender)), clock.Now)
 	sunday := time.Date(2027, time.January, 17, 10, 0, 0, 0, newYork)
 
 	// test writes: the entry is the operation under test: the Wait until computes its due moment as the Enrollment reaches it.
@@ -56,7 +56,7 @@ func TestAWaitUntilADateAheadStandsOnItUntilItsMoment(t *testing.T) {
 	assert.Equal(t, waitStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment stands on the Wait until")
 	assert.WithinDuration(t, sunday, *waiting.ResumeAt, 0, "due 3 days before the trial ends, at 10:00 in New York")
 	assert.Nil(t, records[0].WentOn)
-	assert.Empty(t, fs.sent)
+	assert.Empty(t, fs.sent())
 
 	clock.Set(sunday)
 	env.RunQueuedSteps(t, stepper)
@@ -84,8 +84,8 @@ func TestAWaitUntilADateItCannotReachGoesOnAtOnceWithItsReason(t *testing.T) {
 			newYork := zoneOf(t, "America/New_York")
 			env, clock := waitUntilEnv(t, time.Date(2027, time.January, 15, 12, 0, 0, 0, newYork))
 			ctx := t.Context()
-			fs := &fakeSender{}
-			stepper := stepperAt(env, newMod(env, resolvingTo(fs)), clock.Now)
+			fs := newMailbox()
+			stepper := stepperAt(env, newMod(env, resolvingTo(fs.sender)), clock.Now)
 			// test writes: the entry is the operation under test: the Wait until computes its due moment, or the reason it has none, as the Enrollment reaches it.
 			runID := enrollOnItsTrigger(t, env, clock, fixtures.AutomationJeNewYorkWaitUntilDateID, tc.contact)
 

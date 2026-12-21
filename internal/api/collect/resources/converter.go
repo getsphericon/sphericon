@@ -2,8 +2,11 @@
 package resources
 
 import (
+	"time"
+
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
@@ -13,6 +16,7 @@ import (
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
 // goverter:extend optionalString
+// goverter:extend timestampOut
 type Converter interface {
 	// goverter:enum:transform value
 	ObservationDevice(source collectapi.OnsiteFormObservationDevice) onsiteformdef.FigureDevice
@@ -23,6 +27,10 @@ type Converter interface {
 	ObservationStep(source collectapi.OnsiteFormObservationStep) onsiteformdef.Step
 	// goverter:map EntryCampaign.Value EntryCampaign
 	ResponseContext(source collectapi.FormResponseContext) onsiteforms.ResponseContext
+
+	TelegramStartLink(source integrations.StartLink) *collectapi.CollectTelegramStartLink
 }
+
+func timestampOut(t time.Time) collectapi.Timestamp { return collectapi.Timestamp(t) }
 
 func optionalString(source collectapi.OptString) string { return source.Or("") }
