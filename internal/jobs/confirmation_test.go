@@ -79,6 +79,7 @@ func TestTheLastAttemptOfAConfirmationEmailWaitsOutALiveClaim(t *testing.T) {
 
 	assert.Positive(t, out.Wait, "the job waits out the lease")
 	assertSettlesOnceTheLeaseIsOut(t, env, clock, sender, messagekind.Confirmation, func() jobrun.Outcome {
+		// test writes: the attempt after the lease is out is the operation under test: it must settle the message
 		return requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
 	})
 }
