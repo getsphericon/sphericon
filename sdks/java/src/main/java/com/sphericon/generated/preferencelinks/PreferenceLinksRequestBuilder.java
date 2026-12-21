@@ -40,6 +40,7 @@ public class PreferenceLinksRequestBuilder extends BaseRequestBuilder {
      * Make a link to the Preference page of an email address, for the &quot;Email settings&quot; button of yourown product (ADR 0278). It is valid for 24 hours. The page it opens lists what the addressreceives and lets the person leave a Sending source at once, with the `via` `link` and nomessage credited. It never widens: a return to a source, or from everything, sends the freshlink to the address first, as from a message older than 7 days, and the person finishes there.After 24 hours the link opens the page for an invalid link, which says to ask for a new onewhere the person came from. The answer is the same whether or not a Contact holds the address,and nothing is recorded. The address is never in the URL, and the link carries it sealed. It isnot an MCP tool.
      * @param body Request body for a link to a person&apos;s Preference page: the address travels in the body, never in a URL
      * @return a {@link PreferenceLinkResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class PreferenceLinksRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for a link to a person&apos;s Preference page: the address travels in the body, never in a URL
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link PreferenceLinkResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class PreferenceLinksRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, PreferenceLinkResource::createFromDiscriminatorValue);
     }

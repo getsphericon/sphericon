@@ -54,6 +54,7 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
     /**
      * List the tags a contact has
      * @return a {@link ContactTagPage}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -64,12 +65,14 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * List the tags a contact has
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ContactTagPage}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public ContactTagPage get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, ContactTagPage::createFromDiscriminatorValue);
     }
@@ -77,6 +80,7 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * Apply a tag to a contact, creating the tag on first use. Idempotent.
      * @param body Request body for applying a tag to a contact
      * @return a {@link TagResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -88,6 +92,7 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for applying a tag to a contact
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TagResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -95,6 +100,7 @@ public class TagsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, TagResource::createFromDiscriminatorValue);
     }

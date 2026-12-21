@@ -39,6 +39,7 @@ class WithTokenItemRequestBuilder extends BaseRequestBuilder
     public function delete(?WithTokenItemRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toDeleteRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendNoContentAsync($requestInfo, $errorMappings);
@@ -53,6 +54,7 @@ class WithTokenItemRequestBuilder extends BaseRequestBuilder
     public function get(?WithTokenItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [ApiTokenInfo::class, 'createFromDiscriminatorValue'], $errorMappings);

@@ -56,6 +56,7 @@ public class WorkspaceRequestBuilder extends BaseRequestBuilder {
     /**
      * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read `consentStatementRequired` too: while true, marketing email is refused until aperson states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read-only: nooperation changes the Send cap, the postal address, confirmed opt-in or the Engagement trackingdefault.
      * @return a {@link WorkspaceResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -66,12 +67,14 @@ public class WorkspaceRequestBuilder extends BaseRequestBuilder {
      * Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Readthe postal address before arming marketing email: an empty one refuses it, and only a personcan set it. Read `consentStatementRequired` too: while true, marketing email is refused until aperson states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than whatremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to knowwhether a Contact needs a Confirmation before email reaches it. Read the Engagement trackingdefault to know whether a Destination with no consent recorded is tracked. Read-only: nooperation changes the Send cap, the postal address, confirmed opt-in or the Engagement trackingdefault.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WorkspaceResource}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public WorkspaceResource get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, WorkspaceResource::createFromDiscriminatorValue);
     }

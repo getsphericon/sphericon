@@ -3,10 +3,15 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
+using Sphericon.Generated.EmailBroadcasts.Item.Archive;
+using Sphericon.Generated.EmailBroadcasts.Item.Cancel;
 using Sphericon.Generated.EmailBroadcasts.Item.Report;
 using Sphericon.Generated.EmailBroadcasts.Item.Review;
+using Sphericon.Generated.EmailBroadcasts.Item.Schedule;
 using Sphericon.Generated.EmailBroadcasts.Item.Segment;
 using Sphericon.Generated.EmailBroadcasts.Item.TestSend;
+using Sphericon.Generated.EmailBroadcasts.Item.Unarchive;
+using Sphericon.Generated.EmailBroadcasts.Item.Unschedule;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -21,6 +26,16 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class WithBroadcastItemRequestBuilder : BaseRequestBuilder
     {
+        /// <summary>The archive property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Archive.ArchiveRequestBuilder Archive
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Archive.ArchiveRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The cancel property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Cancel.CancelRequestBuilder Cancel
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Cancel.CancelRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The report property</summary>
         public global::Sphericon.Generated.EmailBroadcasts.Item.Report.ReportRequestBuilder Report
         {
@@ -31,6 +46,11 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
         {
             get => new global::Sphericon.Generated.EmailBroadcasts.Item.Review.ReviewRequestBuilder(PathParameters, RequestAdapter);
         }
+        /// <summary>The schedule property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Schedule.ScheduleRequestBuilder Schedule
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Schedule.ScheduleRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The segment property</summary>
         public global::Sphericon.Generated.EmailBroadcasts.Item.Segment.SegmentRequestBuilder Segment
         {
@@ -40,6 +60,16 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
         public global::Sphericon.Generated.EmailBroadcasts.Item.TestSend.TestSendRequestBuilder TestSend
         {
             get => new global::Sphericon.Generated.EmailBroadcasts.Item.TestSend.TestSendRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The unarchive property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Unarchive.UnarchiveRequestBuilder Unarchive
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Unarchive.UnarchiveRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The unschedule property</summary>
+        public global::Sphericon.Generated.EmailBroadcasts.Item.Unschedule.UnscheduleRequestBuilder Unschedule
+        {
+            get => new global::Sphericon.Generated.EmailBroadcasts.Item.Unschedule.UnscheduleRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.EmailBroadcasts.Item.WithBroadcastItemRequestBuilder"/> and sets the default values.
@@ -63,6 +93,7 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
         /// <returns>A <see cref="global::Sphericon.Generated.Models.EmailBroadcastResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -76,6 +107,7 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
             var requestInfo = ToGetRequestInformation(requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EmailBroadcastResource>(requestInfo, global::Sphericon.Generated.Models.EmailBroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
@@ -87,6 +119,9 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
         /// <param name="body">Request body for updating a draft email broadcast</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 412 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 428 status code</exception>
+        /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 429 status code</exception>
         /// <exception cref="global::Sphericon.Generated.Models.ProblemDetails">When receiving a 4XX or 5XX status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -101,6 +136,9 @@ namespace Sphericon.Generated.EmailBroadcasts.Item
             var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
             var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
             {
+                { "412", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "428", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
+                { "429", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
                 { "XXX", global::Sphericon.Generated.Models.ProblemDetails.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EmailBroadcastResource>(requestInfo, global::Sphericon.Generated.Models.EmailBroadcastResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);

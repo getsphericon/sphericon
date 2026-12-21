@@ -41,6 +41,7 @@ class UnsubscribeLiftsRequestBuilder extends BaseRequestBuilder
     public function post(CreateUnsubscribeInput $body, ?UnsubscribeLiftsRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [LiftUnsubscribeResult::class, 'createFromDiscriminatorValue'], $errorMappings);

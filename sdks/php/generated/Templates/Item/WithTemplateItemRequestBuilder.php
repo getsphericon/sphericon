@@ -40,6 +40,7 @@ class WithTemplateItemRequestBuilder extends BaseRequestBuilder
     public function delete(?WithTemplateItemRequestBuilderDeleteRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toDeleteRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendNoContentAsync($requestInfo, $errorMappings);
@@ -54,6 +55,7 @@ class WithTemplateItemRequestBuilder extends BaseRequestBuilder
     public function get(?WithTemplateItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TemplateResource::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -69,6 +71,9 @@ class WithTemplateItemRequestBuilder extends BaseRequestBuilder
     public function patch(UpdateTemplateInput $body, ?WithTemplateItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '412' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '428' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TemplateResource::class, 'createFromDiscriminatorValue'], $errorMappings);

@@ -318,6 +318,20 @@ func encodeEmailBroadcastsCreateRequest(
 	return nil
 }
 
+func encodeEmailBroadcastsScheduleRequest(
+	req *ScheduleBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeEmailBroadcastsSetSegmentRequest(
 	req *SetBroadcastSegmentInput,
 	r *http.Request,
@@ -584,6 +598,20 @@ func encodeSMSBroadcastsCreateRequest(
 	return nil
 }
 
+func encodeSMSBroadcastsScheduleRequest(
+	req *ScheduleBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSMSBroadcastsSetSegmentRequest(
 	req *SetBroadcastSegmentInput,
 	r *http.Request,
@@ -726,6 +754,20 @@ func encodeTagsApplyRequest(
 
 func encodeTelegramBroadcastsCreateRequest(
 	req *CreateTelegramBroadcastInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTelegramBroadcastsScheduleRequest(
+	req *ScheduleBroadcastInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

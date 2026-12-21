@@ -49,6 +49,7 @@ public class EventImportRequestBuilder extends BaseRequestBuilder {
     /**
      * Read the saved configuration and progress of a historical Event stream.
      * @return a {@link EventImportSettings}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -59,12 +60,14 @@ public class EventImportRequestBuilder extends BaseRequestBuilder {
      * Read the saved configuration and progress of a historical Event stream.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link EventImportSettings}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public EventImportSettings get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, EventImportSettings::createFromDiscriminatorValue);
     }
@@ -72,6 +75,7 @@ public class EventImportRequestBuilder extends BaseRequestBuilder {
      * Save the configuration of a historical Event stream.
      * @param body A source-declared historical Event stream configuration.
      * @return a {@link EventImportSettings}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -83,6 +87,7 @@ public class EventImportRequestBuilder extends BaseRequestBuilder {
      * @param body A source-declared historical Event stream configuration.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link EventImportSettings}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -90,6 +95,7 @@ public class EventImportRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPatchRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, EventImportSettings::createFromDiscriminatorValue);
     }

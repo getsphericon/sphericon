@@ -38,6 +38,7 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
     /**
      * Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
      * @param body Request body for the Test send of an SMS broadcast
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void post(@jakarta.annotation.Nonnull final TestSendSmsBroadcastInput body) {
@@ -47,12 +48,14 @@ public class TestSendRequestBuilder extends BaseRequestBuilder {
      * Send the rendered text of an SMS broadcast with sample merge data to the phone number given, through the broadcast&apos;s Integration. Never sends to the audience, and leaves no message and no figure. Answers 204. Through an Agent connection without mcp:send, any phone number is refused with 400 (ADR 0132).
      * @param body Request body for the Test send of an SMS broadcast
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     public void post(@jakarta.annotation.Nonnull final TestSendSmsBroadcastInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }

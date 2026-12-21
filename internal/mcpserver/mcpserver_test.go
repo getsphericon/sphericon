@@ -76,10 +76,10 @@ var (
 	readTools = []string{
 		"attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_get", "broadcasts_get_segment", "broadcasts_list", "broadcasts_report", "broadcasts_review", "email_broadcasts_get", "sms_broadcasts_get", "telegram_broadcasts_get",
-		"connections_catalog", "connections_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "connections_list_store_order_events", "connections_list_topic_subscriptions", "connections_sender_options",
+		"connections_check", "connections_dependencies", "connections_get", "connections_create_customer_import_preview", "connections_get_customer_import", "connections_get_event_import", "connections_get_order_import", "connections_list", "connections_list_store_order_events", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
-		"integrations_get", "integrations_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
+		"integrations_get", "integrations_list", "providers_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
@@ -92,7 +92,7 @@ var (
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
+		"broadcasts_archive", "broadcasts_cancel", "broadcasts_unarchive", "email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "connections_retry_store_order_event", "connections_run_customer_import", "connections_run_event_import", "connections_run_order_import",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhooks_regenerate_secret",
@@ -109,7 +109,7 @@ var (
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
-	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
+	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "automations_publish", "rules_publish"}
 )
 
 func listedTools(t *testing.T, s *mcp.ClientSession) map[string]*mcp.Tool {
@@ -211,6 +211,25 @@ func TestMCPSendToolCallIsRefusedWithoutMCPSend(t *testing.T) {
 	res = call(t, s, "broadcasts_unschedule", map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID)})
 	require.False(t, res.IsError, res.Text)
 	b, err = env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
+	require.NoError(t, err)
+	assert.Equal(t, sendstate.Draft, b.SendState)
+}
+
+// Schedule and Unschedule at every Channel's address are send-class over MCP too (ADR 0344): the send
+// scope alone is refused by the MCP lock, and nothing changes.
+func TestMCPChannelScheduleToolsAreRefusedWithoutMCPSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeBroadcastsSend))
+	args := map[string]any{"broadcastId": testhelper.ID(fixtures.BroadcastDraftID), "schedule": map[string]any{"kind": "moment", "at": "2099-01-01T00:00:00Z"}, "ifMatch": testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
+
+	for _, channel := range []string{"email", "sms", "telegram"} {
+		for _, tool := range []string{"schedule", "unschedule"} {
+			res := call(t, s, channel+"_broadcasts_"+tool, args)
+			require.True(t, res.IsError, channel+tool)
+			assert.Contains(t, res.Text, "mcp:send")
+		}
+	}
+	b, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, sendstate.Draft, b.SendState)
 }

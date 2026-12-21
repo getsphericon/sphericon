@@ -40,6 +40,7 @@ public class PrivacyDataExportsRequestBuilder extends BaseRequestBuilder {
      * Export everything held about the contact that holds one email address (a Privacy request), as`POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that nopersonal data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
      * @param body The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
      * @return a {@link ContactExportDocument}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class PrivacyDataExportsRequestBuilder extends BaseRequestBuilder {
      * @param body The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ContactExportDocument}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class PrivacyDataExportsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, ContactExportDocument::createFromDiscriminatorValue);
     }

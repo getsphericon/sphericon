@@ -604,9 +604,61 @@ interface Broadcasts {
     | ApiProblem;
 }
 
+/** The operations of a Broadcast's lifecycle every Channel shares, at that Channel's own address (ADR 0344): each is the flat operation of `/broadcasts/{broadcastId}` with its scopes, effects and `If-Match` rule, and answers the Broadcast's summary. A Broadcast of another Channel is a 404 here, as one that does not exist. */
+interface ChannelBroadcastLifecycle<R extends {}> {
+  /** Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing. */
+  @action("archive")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  archive(...IdempotencyKeyHeader, ...ResourceParameters<R>):
+    | ETagged<BroadcastSummary>
+    | ApiProblem;
+
+  /** Bring an archived broadcast back to the list, in the send state it had */
+  @action("unarchive")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  unarchive(...IdempotencyKeyHeader, ...ResourceParameters<R>):
+    | ETagged<BroadcastSummary>
+    | ApiProblem;
+
+  /** Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks, the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
+  @action("schedule")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsSend])
+  @effect(Effect.send)
+  schedule(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<R>,
+    ...IfMatch,
+    @body body: ScheduleBroadcastInput,
+  ): ETagged<BroadcastSummary> | ApiProblem;
+
+  /** Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
+  @action("unschedule")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsSend])
+  @effect(Effect.send)
+  unschedule(...IdempotencyKeyHeader, ...ResourceParameters<R>):
+    | ETagged<BroadcastSummary>
+    | ApiProblem;
+
+  /** Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final. The answer carries `unsent`, the recipients left unsent. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send. */
+  @action("cancel")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  cancel(...IdempotencyKeyHeader, ...ResourceParameters<R>):
+    | ETagged<BroadcastSummary>
+    | ApiProblem;
+}
+
 /** An email broadcast's create, read and update, which sends on email from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
 @tag("Broadcasts")
-interface EmailBroadcasts {
+interface EmailBroadcasts
+  extends ChannelBroadcastLifecycle<EmailBroadcastResource> {
   /** Create a draft email broadcast */
   @createsResource(EmailBroadcastResource)
   @post
@@ -703,7 +755,8 @@ interface EmailBroadcasts {
 
 /** An SMS broadcast's create, read and update, which sends on SMS from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
 @tag("Broadcasts")
-interface SmsBroadcasts {
+interface SmsBroadcasts
+  extends ChannelBroadcastLifecycle<SmsBroadcastResource> {
   /** Create a draft SMS broadcast */
   @createsResource(SmsBroadcastResource)
   @post
@@ -800,7 +853,8 @@ interface SmsBroadcasts {
 
 /** A Telegram broadcast's create, read and update, which sends on Telegram from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
 @tag("Broadcasts")
-interface TelegramBroadcasts {
+interface TelegramBroadcasts
+  extends ChannelBroadcastLifecycle<TelegramBroadcastResource> {
   /** Create a draft Telegram broadcast */
   @createsResource(TelegramBroadcastResource)
   @post

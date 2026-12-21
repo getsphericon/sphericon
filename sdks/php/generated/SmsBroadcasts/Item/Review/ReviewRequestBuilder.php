@@ -39,6 +39,7 @@ class ReviewRequestBuilder extends BaseRequestBuilder
     public function get(?ReviewRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [BroadcastReview::class, 'createFromDiscriminatorValue'], $errorMappings);

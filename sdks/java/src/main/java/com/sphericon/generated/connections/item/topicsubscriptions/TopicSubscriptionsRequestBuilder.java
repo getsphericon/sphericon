@@ -51,6 +51,7 @@ public class TopicSubscriptionsRequestBuilder extends BaseRequestBuilder {
     /**
      * List the account&apos;s declared topics and their delivery status.
      * @return a {@link TopicSubscriptionList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -61,12 +62,14 @@ public class TopicSubscriptionsRequestBuilder extends BaseRequestBuilder {
      * List the account&apos;s declared topics and their delivery status.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TopicSubscriptionList}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
     public TopicSubscriptionList get(@jakarta.annotation.Nullable final java.util.function.Consumer<GetRequestConfiguration> requestConfiguration) {
         final RequestInformation requestInfo = toGetRequestInformation(requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, TopicSubscriptionList::createFromDiscriminatorValue);
     }

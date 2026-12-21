@@ -11,15 +11,34 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\TelegramBroadcastResource;
 use Sphericon\Generated\Models\UpdateTelegramBroadcastInput;
+use Sphericon\Generated\TelegramBroadcasts\Item\Archive\ArchiveRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Cancel\CancelRequestBuilder;
 use Sphericon\Generated\TelegramBroadcasts\Item\Report\ReportRequestBuilder;
 use Sphericon\Generated\TelegramBroadcasts\Item\Review\ReviewRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Schedule\ScheduleRequestBuilder;
 use Sphericon\Generated\TelegramBroadcasts\Item\Segment\SegmentRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Unarchive\UnarchiveRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Unschedule\UnscheduleRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /telegram-broadcasts/{broadcastId}
 */
 class WithBroadcastItemRequestBuilder extends BaseRequestBuilder 
 {
+    /**
+     * The archive property
+    */
+    public function archive(): ArchiveRequestBuilder {
+        return new ArchiveRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The cancel property
+    */
+    public function cancel(): CancelRequestBuilder {
+        return new CancelRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * The report property
     */
@@ -35,10 +54,31 @@ class WithBroadcastItemRequestBuilder extends BaseRequestBuilder
     }
     
     /**
+     * The schedule property
+    */
+    public function schedule(): ScheduleRequestBuilder {
+        return new ScheduleRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
      * The segment property
     */
     public function segment(): SegmentRequestBuilder {
         return new SegmentRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The unarchive property
+    */
+    public function unarchive(): UnarchiveRequestBuilder {
+        return new UnarchiveRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The unschedule property
+    */
+    public function unschedule(): UnscheduleRequestBuilder {
+        return new UnscheduleRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -64,6 +104,7 @@ class WithBroadcastItemRequestBuilder extends BaseRequestBuilder
     public function get(?WithBroadcastItemRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toGetRequestInformation($requestConfiguration);
         $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TelegramBroadcastResource::class, 'createFromDiscriminatorValue'], $errorMappings);
@@ -79,6 +120,9 @@ class WithBroadcastItemRequestBuilder extends BaseRequestBuilder
     public function patch(UpdateTelegramBroadcastInput $body, ?WithBroadcastItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '412' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '428' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [TelegramBroadcastResource::class, 'createFromDiscriminatorValue'], $errorMappings);

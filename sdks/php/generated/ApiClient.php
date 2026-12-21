@@ -42,7 +42,7 @@ use Sphericon\Generated\OrderEvents\OrderEventsRequestBuilder;
 use Sphericon\Generated\PreferenceLinks\PreferenceLinksRequestBuilder;
 use Sphericon\Generated\PrivacyDataExports\PrivacyDataExportsRequestBuilder;
 use Sphericon\Generated\PrivacyErasures\PrivacyErasuresRequestBuilder;
-use Sphericon\Generated\ProviderCatalog\ProviderCatalogRequestBuilder;
+use Sphericon\Generated\Providers\ProvidersRequestBuilder;
 use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
 use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
@@ -262,10 +262,10 @@ class ApiClient extends BaseRequestBuilder
     }
     
     /**
-     * The providerCatalog property
+     * The providers property
     */
-    public function providerCatalog(): ProviderCatalogRequestBuilder {
-        return new ProviderCatalogRequestBuilder($this->pathParameters, $this->requestAdapter);
+    public function providers(): ProvidersRequestBuilder {
+        return new ProvidersRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

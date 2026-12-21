@@ -40,6 +40,7 @@ public class HttpStepPreviewsRequestBuilder extends BaseRequestBuilder {
      * Render an HTTP step&apos;s body for a Contact and validate it, calling nothing
      * @param body Request body for rendering an HTTP step&apos;s body for a Contact
      * @return a {@link DryRunHttpStepResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -51,6 +52,7 @@ public class HttpStepPreviewsRequestBuilder extends BaseRequestBuilder {
      * @param body Request body for rendering an HTTP step&apos;s body for a Contact
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link DryRunHttpStepResult}
+     * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
     @jakarta.annotation.Nullable
@@ -58,6 +60,7 @@ public class HttpStepPreviewsRequestBuilder extends BaseRequestBuilder {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = toPostRequestInformation(body, requestConfiguration);
         final HashMap<String, ParsableFactory<? extends Parsable>> errorMapping = new HashMap<String, ParsableFactory<? extends Parsable>>();
+        errorMapping.put("429", ProblemDetails::createFromDiscriminatorValue);
         errorMapping.put("XXX", ProblemDetails::createFromDiscriminatorValue);
         return this.requestAdapter.send(requestInfo, errorMapping, DryRunHttpStepResult::createFromDiscriminatorValue);
     }

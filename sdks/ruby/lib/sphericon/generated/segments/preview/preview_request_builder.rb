@@ -26,6 +26,7 @@ module Sphericon
 
             request_info = to_post_request_information(body, request_configuration)
             error_mapping = {}
+            error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::PreviewSegmentResult.create_from_discriminator_value(pn) }, error_mapping)
           end

@@ -44,7 +44,7 @@ if TYPE_CHECKING:
     from .preference_links.preference_links_request_builder import PreferenceLinksRequestBuilder
     from .privacy_data_exports.privacy_data_exports_request_builder import PrivacyDataExportsRequestBuilder
     from .privacy_erasures.privacy_erasures_request_builder import PrivacyErasuresRequestBuilder
-    from .provider_catalog.provider_catalog_request_builder import ProviderCatalogRequestBuilder
+    from .providers.providers_request_builder import ProvidersRequestBuilder
     from .rules.rules_request_builder import RulesRequestBuilder
     from .segments.segments_request_builder import SegmentsRequestBuilder
     from .sending_domains.sending_domains_request_builder import SendingDomainsRequestBuilder
@@ -341,13 +341,13 @@ class ApiClient(BaseRequestBuilder):
         return PrivacyErasuresRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
-    def provider_catalog(self) -> ProviderCatalogRequestBuilder:
+    def providers(self) -> ProvidersRequestBuilder:
         """
-        The providerCatalog property
+        The providers property
         """
-        from .provider_catalog.provider_catalog_request_builder import ProviderCatalogRequestBuilder
+        from .providers.providers_request_builder import ProvidersRequestBuilder
 
-        return ProviderCatalogRequestBuilder(self.request_adapter, self.path_parameters)
+        return ProvidersRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def rules(self) -> RulesRequestBuilder:

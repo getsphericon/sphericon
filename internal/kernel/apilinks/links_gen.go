@@ -87,11 +87,6 @@ func ConfirmationsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/confirmations").Link()
 }
 
-// ConnectionsCatalog is the link of GET /api/provider-catalog (Connections_catalog).
-func ConnectionsCatalog() applink.Link {
-	return applink.NewEndpoint(paths.API + "/provider-catalog").Link()
-}
-
 // ConnectionsDependencies is the link of GET /api/connections/{connectionId}/dependencies (Connections_dependencies).
 func ConnectionsDependencies(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/dependencies").Link(connectionId)
@@ -235,6 +230,11 @@ func MeGet() applink.Link {
 // MessagesGet is the link of GET /api/messages/{messageId} (Messages_get).
 func MessagesGet(messageId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/messages/{messageId}").Link(messageId)
+}
+
+// ProvidersList is the link of GET /api/providers (Providers_list).
+func ProvidersList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/providers").Link()
 }
 
 // RuleFiringsList is the link of GET /api/rules/{ruleId}/firings (RuleFirings_list).
