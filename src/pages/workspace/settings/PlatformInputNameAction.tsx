@@ -1,5 +1,5 @@
 import { Button, Modal, Stack } from '@mantine/core'
-import { useState } from 'react'
+import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
 import { FormActions } from '../../../forms/FormActions.tsx'
@@ -29,11 +29,11 @@ export function PlatformInputNameAction({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const [opened, setOpened] = useState(false)
+  const [opened, { open, close: hide }] = useDisclosure(false)
   const label = t(($) => $.settings.eventSources.renameInput)
 
   function close() {
-    setOpened(false)
+    hide()
   }
 
   const form = useAppForm({
@@ -71,7 +71,7 @@ export function PlatformInputNameAction({
         variant="default"
         onClick={() => {
           form.reset({ name: source.inputName })
-          setOpened(true)
+          open()
         }}
       >
         {label}

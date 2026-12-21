@@ -10,9 +10,9 @@ import {
   Text,
   Title,
 } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { IconChevronDown, IconX } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
@@ -140,7 +140,7 @@ function ChecklistBlock({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const [picking, setPicking] = useState(false)
+  const [picking, { open: openPicking, close: closePicking }] = useDisclosure(false)
   const dismiss = useSiteSetupChecklistDismiss({
     mutation: {
       onError: (error) =>
@@ -207,7 +207,7 @@ function ChecklistBlock({
               )}
             </Stack>
             {canManage && (
-              <Button {...headerControl} onClick={() => setPicking(true)}>
+              <Button {...headerControl} onClick={openPicking}>
                 {checklist.senders.length > 0
                   ? t(($) => $.settings.sendingProviders.addSender)
                   : t(($) => $.setupChecklist.start)}
@@ -251,7 +251,7 @@ function ChecklistBlock({
         </Group>
       </Stack>
       {picking && canManage && (
-        <ProviderCatalogModal workspaceId={workspaceId} onClose={() => setPicking(false)} />
+        <ProviderCatalogModal workspaceId={workspaceId} onClose={closePicking} />
       )}
     </Paper>
   )

@@ -1,8 +1,8 @@
 import { ActionIcon, Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -93,7 +93,7 @@ export function InboundForm({
     getSiteIntegrationsGetSuspenseQueryOptions(path.workspaceId, path.integrationId),
   )
   const telegram = READS_UPDATES[data.channel]
-  const [editing, setEditing] = useState(false)
+  const [editing, { open: openEdit, close: closeEdit }] = useDisclosure(false)
   const gone = useIntegrationGone(onClose)
   const saveError = t(($) => $.settings.integrations.inbound.saveError)
   // Retiring the old secrets of a rotation and a new hook key act on the stored Integration.
@@ -217,7 +217,7 @@ export function InboundForm({
               variant="subtle"
               aria-label={t(($) => $.settings.integrations.inbound.change)}
               disabled={busy}
-              onClick={() => setEditing(true)}
+              onClick={openEdit}
             >
               <IconPencil size={16} />
             </ActionIcon>
@@ -232,15 +232,15 @@ export function InboundForm({
       {frame({ actions, body })}
       <Modal
         opened={editing}
-        onClose={() => setEditing(false)}
+        onClose={closeEdit}
         title={t(($) => $.settings.integrations.inbound.change)}
       >
         <AdapterForm
           path={path}
           data={data}
-          onCancel={() => setEditing(false)}
+          onCancel={closeEdit}
           onSaved={(sender) => {
-            setEditing(false)
+            closeEdit()
             onSaved(sender)
           }}
         />
