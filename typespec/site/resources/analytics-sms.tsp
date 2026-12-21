@@ -80,6 +80,7 @@ model SiteAnalyticsSmsReport {
 namespace SiteAnalytics {
   /** The SMS report: what the Workspace's texts did over the range */
   @get
+  // A report or list computed from stored data: a noun with no id, so there is nothing to `@key`.
   @route("/sms")
   @requiresPermissions(#[])
   op smsReport(

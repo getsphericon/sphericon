@@ -113,12 +113,12 @@ func TestSitePublicPreferencesOptOut(t *testing.T) {
 	}
 	require.False(t, optedOut())
 
-	res, err := anon.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	res, err := anon.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(t, err)
 	assert.False(t, res.Test, "a live link is no test")
 	assert.True(t, optedOut())
 
-	_, err = anon.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: "garbage"})
+	_, err = anon.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: "garbage"})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -158,7 +158,7 @@ func TestThePreferencePageOmitsAnAutomationMissingFromTheWorkspace(t *testing.T)
 		{Source: siteapi.SendingSource{Kind: siteapi.SendingSourceKindBroadcasts}, State: siteapi.SitePreferenceSourceStateReceiving},
 		{Source: siteapi.SendingSource{Kind: siteapi.SendingSourceKindEverything}, State: siteapi.SitePreferenceSourceStateReceiving},
 	}, page.Sources)
-	_, err = visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err = visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -173,7 +173,7 @@ func TestSitePublicPreferencesOptOutOfAnInertLinkRecordsNothing(t *testing.T) {
 	suppressions := env.Unscoped.Suppression.Query().IDsX(ctx)
 	alice := env.Unscoped.Contact.GetX(ctx, fixtures.ContactAliceID)
 
-	res, err := env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: tokenAfter(t, url, "/e/u/")})
+	res, err := env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: tokenAfter(t, url, "/e/u/")})
 	require.NoError(t, err)
 	assert.True(t, res.Test)
 
@@ -197,7 +197,7 @@ func TestAnOptOutOnTheUnsubscribePageIsRecordedAsLink(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	_, err = env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: tokenAfter(t, url, "/e/u/")})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: tokenAfter(t, url, "/e/u/")})
 	require.NoError(t, err)
 
 	read := siteChannelOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), siteapi.SiteContactConsentsGetParams{
@@ -251,7 +251,7 @@ func TestSitePublicConsentWriteFailureIsAnError(t *testing.T) {
 		Source:  sendingsource.Broadcasts(), Destination: poisoned, WorkspaceID: fixtures.AcmeID,
 	})
 	require.NoError(t, err)
-	_, err = anon.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
+	_, err = anon.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
 	require.Error(t, err, "a failed opt-out write must not answer 204")
 
 	confirmURL, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: poisoned, WorkspaceID: fixtures.AcmeID})
@@ -271,7 +271,7 @@ func TestSitePublicConsentOfAnErasedWorkspaceRecordsNothing(t *testing.T) {
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: address, WorkspaceID: fixtures.InErasedID,
 	})
 	require.NoError(t, err)
-	_, unsubErr := anon.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
+	_, unsubErr := anon.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
 	confirmURL, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.InErasedID})
 	require.NoError(t, err)
 	confirmErr := anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, confirmURL, "/e/confirm/")})
@@ -354,7 +354,7 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	}
 
 	// test writes: stops and the return apply in occurrence order even when observed out of order.
-	_, err := visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err := visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(t, err)
 	require.True(t, optedOut())
 
@@ -367,22 +367,22 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 		{WorkspaceID: msg.WorkspaceID, Channel: msg.Channel, Destination: msg.Destination, Source: target.Source},
 		{WorkspaceID: msg.WorkspaceID, Channel: msg.Channel, Destination: msg.Destination, Source: target.Source, OutboundMessageID: fixtures.OutboundMessageSkippedID},
 	} {
-		_, err = visitor.SitePublicPreferencesReturnToSource(ctx, input, siteapi.SitePublicPreferencesReturnToSourceParams{Token: preferenceToken(t, env, withoutProof)})
+		_, err = visitor.SitePublicPreferencesCreateReturn(ctx, input, siteapi.SitePublicPreferencesCreateReturnParams{Token: preferenceToken(t, env, withoutProof)})
 		refusal := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 		assert.Equal(t, "A fresh link is needed to make this change.", testhelper.SiteMessage(refusal))
 	}
 	assert.True(t, optedOut())
 
-	params := siteapi.SitePublicPreferencesReturnToSourceParams{Token: token}
+	params := siteapi.SitePublicPreferencesCreateReturnParams{Token: token}
 	clock.Advance(time.Second)
-	_, err = visitor.SitePublicPreferencesReturnToSource(ctx, input, params)
+	_, err = visitor.SitePublicPreferencesCreateReturn(ctx, input, params)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	page, err = visitor.SitePublicPreferencesRead(ctx, read)
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening)
 	assert.Equal(t, siteapi.NewOptSitePreferenceWideningReason(siteapi.SitePreferenceWideningReasonNoSender), page.WideningReason)
 	// test writes: request a fresh link when the Workspace lacks a sender.
-	_, freshLinkErr := visitor.SitePublicPreferencesRequestFreshLink(ctx, siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
+	_, freshLinkErr := visitor.SitePublicPreferencesCreateFreshLink(ctx, siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
 	require.NoError(t, freshLinkErr)
 	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
 	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
@@ -390,10 +390,10 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	require.True(t, optedOut())
 
 	clock.Set(deadline)
-	_, returnErr := visitor.SitePublicPreferencesReturnToSource(ctx, input, params)
+	_, returnErr := visitor.SitePublicPreferencesCreateReturn(ctx, input, params)
 	require.NoError(t, returnErr)
 	assert.False(t, optedOut())
-	_, returnErr2 := visitor.SitePublicPreferencesReturnToSource(ctx, input, params)
+	_, returnErr2 := visitor.SitePublicPreferencesCreateReturn(ctx, input, params)
 	require.NoError(t, returnErr2)
 	recorded := env.QueuedMessages(t, systemevent.EmailResubscribed)
 	changes := lo.Map(recorded, func(m testhelper.QueuedMessage, _ int) map[string]any {

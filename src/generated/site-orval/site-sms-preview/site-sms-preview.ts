@@ -16,7 +16,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteError,
   SitePreviewSmsInput,
   SitePreviewSmsResult
@@ -46,7 +45,7 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteSmsPreviewRenderUrl = (workspaceId: EntityId,) => {
+export const getSiteSmsPreviewCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -60,10 +59,10 @@ export const getSiteSmsPreviewRenderUrl = (workspaceId: EntityId,) => {
  * and sends nothing. A text that does not render is a 400 with its reason under `/text`, as a
  * save's. Every Member who may edit a message may preview it.
  */
-export const siteSmsPreviewRender = async (workspaceId: EntityId,
+export const siteSmsPreviewCreate = async (workspaceId: string,
     sitePreviewSmsInput: SitePreviewSmsInput, options?: RequestInit): Promise<SitePreviewSmsResult> => {
 
-  const res = await fetch(getSiteSmsPreviewRenderUrl(workspaceId),
+  const res = await fetch(getSiteSmsPreviewCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
@@ -93,13 +92,13 @@ export const siteSmsPreviewRender = async (workspaceId: EntityId,
 
 
 
-export const getSiteSmsPreviewRenderMutationKey = () => ['siteSmsPreviewRender'] as const;
+export const getSiteSmsPreviewCreateMutationKey = () => ['siteSmsPreviewCreate'] as const;
 
-export const getSiteSmsPreviewRenderMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSmsPreviewRender>>, TError,SiteSmsPreviewRenderMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteSmsPreviewRender>>, TError,SiteSmsPreviewRenderMutationVariables, TContext> => {
+export const getSiteSmsPreviewCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSmsPreviewCreate>>, TError,SiteSmsPreviewCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteSmsPreviewCreate>>, TError,SiteSmsPreviewCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteSmsPreviewRenderMutationKey();
+const mutationKey = getSiteSmsPreviewCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -109,10 +108,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSmsPreviewRender>>, SiteSmsPreviewRenderMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSmsPreviewCreate>>, SiteSmsPreviewCreateMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteSmsPreviewRender(workspaceId,data,fetchOptions)
+          return  siteSmsPreviewCreate(workspaceId,data,fetchOptions)
         }
 
 
@@ -122,10 +121,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteSmsPreviewRenderMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsPreviewRender>>>
-    export type SiteSmsPreviewRenderMutationBody = SitePreviewSmsInput
-    export type SiteSmsPreviewRenderMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsPreviewRenderMutationVariables = {workspaceId: EntityId;data: SitePreviewSmsInput}
+    export type SiteSmsPreviewCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsPreviewCreate>>>
+    export type SiteSmsPreviewCreateMutationBody = SitePreviewSmsInput
+    export type SiteSmsPreviewCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteSmsPreviewCreateMutationVariables = {workspaceId: string;data: SitePreviewSmsInput}
 
     /**
  * Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would
@@ -133,13 +132,13 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * and sends nothing. A text that does not render is a 400 with its reason under `/text`, as a
  * save's. Every Member who may edit a message may preview it.
  */
-export const useSiteSmsPreviewRender = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSmsPreviewRender>>, TError,SiteSmsPreviewRenderMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteSmsPreviewCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSmsPreviewCreate>>, TError,SiteSmsPreviewCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteSmsPreviewRender>>,
+        Awaited<ReturnType<typeof siteSmsPreviewCreate>>,
         TError,
-        SiteSmsPreviewRenderMutationVariables,
+        SiteSmsPreviewCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteSmsPreviewRenderMutationOptions(options), queryClient);
+      return useMutation(getSiteSmsPreviewCreateMutationOptions(options), queryClient);
     }

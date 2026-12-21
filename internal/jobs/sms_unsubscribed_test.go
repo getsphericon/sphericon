@@ -76,7 +76,7 @@ func TestAnSMSBroadcastsLinkNamesTheBroadcastAndCountsOnce(t *testing.T) {
 	token := env.UnsubscribeTokenOf(t, fixtures.OutboundLacunaSmsDeliveryBeaID)
 
 	// test writes: following the unsubscribe link is the operation under test: it must name the Broadcast on the opt-out and count it once
-	_, err := env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err := env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 
 	require.NoError(t, err)
 	unsubscribed := env.QueuedMessages(t, systemevent.SmsUnsubscribed)
@@ -107,7 +107,7 @@ func TestAnSMSLinkOfANumberNowAnotherContactsNamesNoAutomation(t *testing.T) {
 	token := env.UnsubscribeTokenOf(t, fixtures.OutboundLacunaSmsCartMovedID)
 
 	// test writes: following the link after the number moved to another Contact is the operation under test: it opts out that Contact but names no Automation
-	_, err := env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err := env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 
 	require.NoError(t, err)
 	unsubscribed := env.QueuedMessages(t, systemevent.SmsUnsubscribed)

@@ -15,12 +15,12 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-// StaffSignupSurveyGetParams is parameters of StaffSignupSurvey_get operation.
-type StaffSignupSurveyGetParams struct {
+// StaffSignUpSurveyGetParams is parameters of StaffSignUpSurvey_get operation.
+type StaffSignUpSurveyGetParams struct {
 	UserID EntityID
 }
 
-func unpackStaffSignupSurveyGetParams(packed middleware.Parameters) (params StaffSignupSurveyGetParams) {
+func unpackStaffSignUpSurveyGetParams(packed middleware.Parameters) (params StaffSignUpSurveyGetParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "userId",
@@ -31,7 +31,7 @@ func unpackStaffSignupSurveyGetParams(packed middleware.Parameters) (params Staf
 	return params
 }
 
-func decodeStaffSignupSurveyGetParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignupSurveyGetParams, _ error) {
+func decodeStaffSignUpSurveyGetParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignUpSurveyGetParams, _ error) {
 	// Decode path: userId.
 	if err := func() error {
 		param := args[0]
@@ -672,6 +672,219 @@ func unpackStaffWorkspacesGetParams(packed middleware.Parameters) (params StaffW
 }
 
 func decodeStaffWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffWorkspacesGetParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// StaffWorkspacesGetHoldParams is parameters of StaffWorkspaces_getHold operation.
+type StaffWorkspacesGetHoldParams struct {
+	WorkspaceID EntityID
+	HoldKey     string
+}
+
+func unpackStaffWorkspacesGetHoldParams(packed middleware.Parameters) (params StaffWorkspacesGetHoldParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "holdKey",
+			In:   "path",
+		}
+		params.HoldKey = packed[key].(string)
+	}
+	return params
+}
+
+func decodeStaffWorkspacesGetHoldParams(args [2]string, argsEscaped bool, r *http.Request) (params StaffWorkspacesGetHoldParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode path: holdKey.
+	if err := func() error {
+		param := args[1]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[1])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "holdKey",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.HoldKey = c
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "holdKey",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// StaffWorkspacesGetSendCapParams is parameters of StaffWorkspaces_getSendCap operation.
+type StaffWorkspacesGetSendCapParams struct {
+	WorkspaceID EntityID
+}
+
+func unpackStaffWorkspacesGetSendCapParams(packed middleware.Parameters) (params StaffWorkspacesGetSendCapParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeStaffWorkspacesGetSendCapParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffWorkspacesGetSendCapParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]

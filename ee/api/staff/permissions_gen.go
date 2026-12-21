@@ -11,13 +11,15 @@ import (
 // a Staff member must hold all of them. An operation with no entry is refused to everyone; an
 // entry with no permissions is open to any signed-in Staff member.
 var permissions = map[staffeeapi.OperationName][]staffpermission.Permission{
-	staffeeapi.StaffSignupSurveyCountsOperation:     {staffpermission.SignupSurveyRead},
-	staffeeapi.StaffSignupSurveyGetOperation:        {staffpermission.SignupSurveyRead},
+	staffeeapi.StaffSignUpSurveyCountsOperation:     {staffpermission.SignupSurveyRead},
+	staffeeapi.StaffSignUpSurveyGetOperation:        {staffpermission.SignupSurveyRead},
 	staffeeapi.StaffWorkspaceAuditListOperation:     {staffpermission.WorkspaceAuditLogRead},
 	staffeeapi.StaffWorkspacesClearHoldOperation:    {staffpermission.WorkspaceHoldsWrite},
 	staffeeapi.StaffWorkspacesClearSendCapOperation: {staffpermission.WorkspaceSendCapsWrite},
 	staffeeapi.StaffWorkspacesExemptOperation:       {staffpermission.WorkspaceAbuseWrite},
+	staffeeapi.StaffWorkspacesGetHoldOperation:      {staffpermission.WorkspacesRead},
 	staffeeapi.StaffWorkspacesGetOperation:          {staffpermission.WorkspacesRead},
+	staffeeapi.StaffWorkspacesGetSendCapOperation:   {staffpermission.WorkspacesRead},
 	staffeeapi.StaffWorkspacesListOperation:         {staffpermission.WorkspacesRead},
 	staffeeapi.StaffWorkspacesSetHoldOperation:      {staffpermission.WorkspaceHoldsWrite},
 	staffeeapi.StaffWorkspacesSetSendCapOperation:   {staffpermission.WorkspaceSendCapsWrite},

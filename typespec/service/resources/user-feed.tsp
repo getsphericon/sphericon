@@ -44,6 +44,7 @@ model ServiceUserFeedPage is FeedPage<
 >;
 
 @tag("Service Users")
+// A path the control plane calls on the internal listener, with no resource model to `@key`.  The routes of its operations extend it.
 @route("/users/changes")
 namespace ServiceUserFeed {
   /** The Users created or changed since an opaque cursor, each with their current consent

@@ -74621,6 +74621,20 @@ func (s *SiteContactImportPreview) SetNewCustomFields(val int32) {
 	s.NewCustomFields = val
 }
 
+type SiteContactImportsCreateReq struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SiteContactImportsCreateReq) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
 type SiteContactImportsReportOK struct {
 	Data io.Reader
 }
@@ -74659,20 +74673,6 @@ func (s *SiteContactImportsReportOKHeaders) SetContentDisposition(val string) {
 // SetResponse sets the value of Response.
 func (s *SiteContactImportsReportOKHeaders) SetResponse(val SiteContactImportsReportOK) {
 	s.Response = val
-}
-
-type SiteContactImportsUploadReq struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s SiteContactImportsUploadReq) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
 }
 
 // A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the
@@ -79750,6 +79750,20 @@ func (s *SiteImage) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
+type SiteImagesCreateReq struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SiteImagesCreateReq) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
 // Paginated response.
 type SiteImagesListOK struct {
 	// List of items.
@@ -79812,20 +79826,6 @@ func (s *SiteImagesListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteImagesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
-}
-
-type SiteImagesUploadReq struct {
-	Data io.Reader
-}
-
-// Read reads data from the Data reader.
-//
-// Kept to satisfy the io.Reader interface.
-func (s SiteImagesUploadReq) Read(p []byte) (n int, err error) {
-	if s.Data == nil {
-		return 0, io.EOF
-	}
-	return s.Data.Read(p)
 }
 
 // The Inbound adapter as the console writes it: what the read shows, its secrets blank (ADR 0206),
@@ -91253,6 +91253,9 @@ func (s *SiteSignUpInput) SetJoinLink(val OptString) {
 	s.JoinLink = val
 }
 
+// SiteSignUpSurveyAnswersCreateNoContent is response for SiteSignUpSurveyAnswersCreate operation.
+type SiteSignUpSurveyAnswersCreateNoContent struct{}
+
 // The "this was not me" link of the notice mailed when a Sign-in provider was linked to an account.
 // Ref: #/components/schemas/SiteSigninNotMeInput
 type SiteSigninNotMeInput struct {
@@ -91497,9 +91500,6 @@ func (s *SiteSignupItemList) GetItems() []SiteSignupItem {
 func (s *SiteSignupItemList) SetItems(val []SiteSignupItem) {
 	s.Items = val
 }
-
-// SiteSignupSurveyCreateNoContent is response for SiteSignupSurveyCreate operation.
-type SiteSignupSurveyCreateNoContent struct{}
 
 // The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize` and
 // `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each `…Other`
@@ -98522,8 +98522,8 @@ func (s *SiteWorkspaceUpdateResultWarnings) init() SiteWorkspaceUpdateResultWarn
 	return m
 }
 
-// SiteWorkspacesLeaveNoContent is response for SiteWorkspacesLeave operation.
-type SiteWorkspacesLeaveNoContent struct{}
+// SiteWorkspacesDeleteMembershipNoContent is response for SiteWorkspacesDeleteMembership operation.
+type SiteWorkspacesDeleteMembershipNoContent struct{}
 
 // Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127, ADR
 // 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the triggering

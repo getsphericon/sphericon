@@ -23,7 +23,7 @@ import java.util.Objects;
 public class CustomFieldsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.customFields.item collection
-     * @param customFieldId The id of the custom field
+     * @param customFieldId Unique identifier
      * @return a {@link WithCustomFieldItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull

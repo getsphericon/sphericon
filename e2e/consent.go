@@ -91,9 +91,9 @@ func (w *Workspace) UnsubscribeFromFooter(msg Message) {
 	require.NoError(w.t, err, "read the Preference page")
 	first, ok := page.FirstAction.Get()
 	require.True(w.t, ok, "the message's source is offered first")
-	_, err = visitor.SitePublicPreferencesOptOut(w.t.Context(), &siteapi.SitePreferenceOptOutInput{
+	_, err = visitor.SitePublicPreferencesCreateOptOut(w.t.Context(), &siteapi.SitePreferenceOptOutInput{
 		Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput(first)),
-	}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(w.t, err, "opt out of the first source")
 }
 
@@ -107,9 +107,9 @@ func (w *Workspace) ReturnToSourceFromFooter(msg Message) {
 	require.Equal(w.t, siteapi.SitePreferenceGrantDirect, page.Widening)
 	first, ok := page.FirstAction.Get()
 	require.True(w.t, ok, "the message's source is offered first")
-	_, err = visitor.SitePublicPreferencesReturnToSource(w.t.Context(), &siteapi.SitePreferenceReturnInput{
+	_, err = visitor.SitePublicPreferencesCreateReturn(w.t.Context(), &siteapi.SitePreferenceReturnInput{
 		Source: siteapi.SendingSourceInput(first),
-	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
 	require.NoError(w.t, err, "return to the first source")
 }
 
@@ -322,9 +322,9 @@ func (w *Workspace) leaveEverythingFromBroadcast(to string) (visitor *siteapi.Cl
 	original = w.Inbox.Wait(Match{To: to, Subject: subject})
 	token = w.linkedPageToken(original, "/e/u/", "/preferences")
 	visitor = w.anonymousSite()
-	_, err := visitor.SitePublicPreferencesOptOut(w.t.Context(), &siteapi.SitePreferenceOptOutInput{
+	_, err := visitor.SitePublicPreferencesCreateOptOut(w.t.Context(), &siteapi.SitePreferenceOptOutInput{
 		Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindEverything}),
-	}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(w.t, err, "opt out of everything from the Preference page")
 	return visitor, token, original
 }

@@ -44,7 +44,7 @@ func TestAnOlderLinkCanRequestAFreshLinkAndReturnToBroadcasts(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SitePreferenceGrantFreshLink, older.Widening)
 	// test writes: the recipient's request sends fresh proof and takes the same budget as a confirmation email
-	_, freshLinkErr := visitor.SitePublicPreferencesRequestFreshLink(t.Context(), siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
+	_, freshLinkErr := visitor.SitePublicPreferencesCreateFreshLink(t.Context(), siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
 	require.NoError(t, freshLinkErr)
 
 	fresh := w.Inbox.Wait(Match{To: to, Subject: preferenceSubject})
@@ -69,9 +69,9 @@ func TestAnOlderLinkCanRequestAFreshLinkAndReturnToBroadcasts(t *testing.T) {
 	}, "opening the link changes nothing")
 
 	// test writes: presenting fresh proof returns the recipient to Broadcasts
-	_, returnErr := visitor.SitePublicPreferencesReturnToSource(t.Context(), &siteapi.SitePreferenceReturnInput{
+	_, returnErr := visitor.SitePublicPreferencesCreateReturn(t.Context(), &siteapi.SitePreferenceReturnInput{
 		Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts},
-	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: freshToken})
+	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: freshToken})
 	require.NoError(t, returnErr)
 	call := hook.Wait()
 	var body struct {
@@ -109,9 +109,9 @@ func TestARecentPreferenceLinkConfirmsTheReturnFromEverything(t *testing.T) {
 	visitor, token, _ := w.leaveEverythingFromBroadcast(to)
 	w.requireEverythingWidening(visitor, token, siteapi.SitePreferenceWideningDirect)
 	// test writes: returning from everything requires fresh proof
-	_, err := visitor.SitePublicPreferencesReturnToSource(t.Context(), &siteapi.SitePreferenceReturnInput{
+	_, err := visitor.SitePublicPreferencesCreateReturn(t.Context(), &siteapi.SitePreferenceReturnInput{
 		Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindEverything},
-	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
 	require.NoError(t, err)
 
 	w.requireEverythingReturn(hook, to, "page")
@@ -146,12 +146,12 @@ func TestAnOlderPreferenceLinkRequestsConfirmationToReturnFromEverything(t *test
 	env.clockOffset.Store(0)
 	w.requireEverythingWidening(visitor, token, siteapi.SitePreferenceWideningConfirmationRequest)
 	// test writes: returning from everything requires fresh proof
-	_, err := visitor.SitePublicPreferencesReturnToSource(t.Context(), &siteapi.SitePreferenceReturnInput{
+	_, err := visitor.SitePublicPreferencesCreateReturn(t.Context(), &siteapi.SitePreferenceReturnInput{
 		Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindEverything},
-	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	// test writes: the recipient's request sends fresh proof and takes the same budget as a confirmation email
-	_, freshLinkErr2 := visitor.SitePublicPreferencesRequestFreshLink(t.Context(), siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
+	_, freshLinkErr2 := visitor.SitePublicPreferencesCreateFreshLink(t.Context(), siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
 	require.NoError(t, freshLinkErr2)
 	fresh := w.Inbox.Wait(Match{To: to, Subject: confirmSubject})
 	require.NotEmpty(t, fresh.Link("/e/u/"))
@@ -159,7 +159,7 @@ func TestAnOlderPreferenceLinkRequestsConfirmationToReturnFromEverything(t *test
 	requestConfirmation := func() {
 		t.Helper()
 		// test writes: the recipient's request sends a confirmation email while the shared budget allows
-		_, confirmationErr := visitor.SitePublicPreferencesRequestConfirmation(t.Context(), siteapi.SitePublicPreferencesRequestConfirmationParams{Token: token})
+		_, confirmationErr := visitor.SitePublicPreferencesCreateConfirmationRequest(t.Context(), siteapi.SitePublicPreferencesCreateConfirmationRequestParams{Token: token})
 		require.NoError(t, confirmationErr)
 	}
 	confirmationMatch := Match{To: to, Subject: confirmSubject, ExceptIDs: []string{fresh.ID}}
@@ -192,7 +192,7 @@ func TestAnOlderPreferenceLinkCannotRequestConfirmationWithoutASender(t *testing
 	require.True(t, ok)
 	assert.Equal(t, siteapi.SitePreferenceWideningReasonNoSender, reason)
 	// test writes: the recipient's request without a sender acknowledges the request and sends nothing
-	_, confirmationErr2 := visitor.SitePublicPreferencesRequestConfirmation(t.Context(), siteapi.SitePublicPreferencesRequestConfirmationParams{Token: token})
+	_, confirmationErr2 := visitor.SitePublicPreferencesCreateConfirmationRequest(t.Context(), siteapi.SitePublicPreferencesCreateConfirmationRequestParams{Token: token})
 	require.NoError(t, confirmationErr2)
 	w.Inbox.RequireNone(Match{To: to, ExceptIDs: []string{original.ID}})
 }

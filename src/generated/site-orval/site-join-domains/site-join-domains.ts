@@ -76,7 +76,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteDomainJoinGetUrl = (workspaceId: EntityId,) => {
+export const getSiteDomainJoinGetUrl = (workspaceId: string,) => {
 
 
 
@@ -87,7 +87,7 @@ export const getSiteDomainJoinGetUrl = (workspaceId: EntityId,) => {
 /**
  * Read the domain join switch (owner and admin only).
  */
-export const siteDomainJoinGet = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteDomainJoinResource> => {
+export const siteDomainJoinGet = async (workspaceId: string, options?: RequestInit): Promise<SiteDomainJoinResource> => {
 
   const res = await fetch(getSiteDomainJoinGetUrl(workspaceId),
   {
@@ -119,7 +119,7 @@ export const siteDomainJoinGet = async (workspaceId: EntityId, options?: Request
 
 
 
-export const getSiteDomainJoinGetQueryKey = (workspaceId: EntityId,) => {
+export const getSiteDomainJoinGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/domain-join`
     ] as const;
@@ -127,7 +127,7 @@ export const getSiteDomainJoinGetQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteDomainJoinGetQueryOptions = <TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteDomainJoinGetQueryOptions = <TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -151,7 +151,7 @@ export type SiteDomainJoinGetQueryError = globalThis.Error & { info?: SiteError;
 
 /** Read the domain join switch (owner and admin only). */
 export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteDomainJoinGet>>,
           TError,
@@ -162,7 +162,7 @@ export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomai
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
 /** Read the domain join switch (owner and admin only). */
 export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteDomainJoinGet>>,
           TError,
@@ -173,12 +173,12 @@ export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomai
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
 /** Read the domain join switch (owner and admin only). */
 export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
 /** Read the domain join switch (owner and admin only). */
 export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> } {
 
@@ -194,7 +194,7 @@ export function useSiteDomainJoinGet<TData = Awaited<ReturnType<typeof siteDomai
 
 
 
-export const getSiteDomainJoinGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteDomainJoinGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -218,22 +218,22 @@ export type SiteDomainJoinGetSuspenseQueryError = globalThis.Error & { info?: Si
 
 /** Read the domain join switch (owner and admin only). */
 export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
 /** Read the domain join switch (owner and admin only). */
 export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
 /** Read the domain join switch (owner and admin only). */
 export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> }
 /** Read the domain join switch (owner and admin only). */
 export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof siteDomainJoinGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDomainJoinGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDomainJoinGet>>, TError> } {
 
@@ -249,7 +249,7 @@ export function useSiteDomainJoinGetSuspense<TData = Awaited<ReturnType<typeof s
 
 
 
-export const getSiteDomainJoinSetUrl = (workspaceId: EntityId,) => {
+export const getSiteDomainJoinSetUrl = (workspaceId: string,) => {
 
 
 
@@ -261,7 +261,7 @@ export const getSiteDomainJoinSetUrl = (workspaceId: EntityId,) => {
  * Switch domain join on or off (owner and admin only). Switching it on adds nobody who is already
  * a User: only an address proven afterwards joins. Recorded as an Audit entry.
  */
-export const siteDomainJoinSet = async (workspaceId: EntityId,
+export const siteDomainJoinSet = async (workspaceId: string,
     siteSetDomainJoinInput: SiteSetDomainJoinInput, options?: RequestInit): Promise<SiteDomainJoinResource> => {
 
   const res = await fetch(getSiteDomainJoinSetUrl(workspaceId),
@@ -326,7 +326,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteDomainJoinSetMutationResult = NonNullable<Awaited<ReturnType<typeof siteDomainJoinSet>>>
     export type SiteDomainJoinSetMutationBody = SiteSetDomainJoinInput
     export type SiteDomainJoinSetMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteDomainJoinSetMutationVariables = {workspaceId: EntityId;data: SiteSetDomainJoinInput}
+    export type SiteDomainJoinSetMutationVariables = {workspaceId: string;data: SiteSetDomainJoinInput}
 
     /**
  * Switch domain join on or off (owner and admin only). Switching it on adds nobody who is already
@@ -342,7 +342,7 @@ export const useSiteDomainJoinSet = <TError = globalThis.Error & { info?: SiteEr
       > => {
       return useMutation(getSiteDomainJoinSetMutationOptions(options), queryClient);
     }
-    export const getSiteJoinDomainsListUrl = (workspaceId: EntityId,) => {
+    export const getSiteJoinDomainsListUrl = (workspaceId: string,) => {
 
 
 
@@ -353,7 +353,7 @@ export const useSiteDomainJoinSet = <TError = globalThis.Error & { info?: SiteEr
 /**
  * List the Workspace's Join domains (owner and admin only), pending and verified.
  */
-export const siteJoinDomainsList = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteJoinDomainResource[]> => {
+export const siteJoinDomainsList = async (workspaceId: string, options?: RequestInit): Promise<SiteJoinDomainResource[]> => {
 
   const res = await fetch(getSiteJoinDomainsListUrl(workspaceId),
   {
@@ -385,7 +385,7 @@ export const siteJoinDomainsList = async (workspaceId: EntityId, options?: Reque
 
 
 
-export const getSiteJoinDomainsListQueryKey = (workspaceId: EntityId,) => {
+export const getSiteJoinDomainsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/join-domains`
     ] as const;
@@ -393,7 +393,7 @@ export const getSiteJoinDomainsListQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteJoinDomainsListQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteJoinDomainsListQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -417,7 +417,7 @@ export type SiteJoinDomainsListQueryError = globalThis.Error & { info?: SiteErro
 
 /** List the Workspace's Join domains (owner and admin only), pending and verified. */
 export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteJoinDomainsList>>,
           TError,
@@ -428,7 +428,7 @@ export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoi
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
 /** List the Workspace's Join domains (owner and admin only), pending and verified. */
 export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteJoinDomainsList>>,
           TError,
@@ -439,12 +439,12 @@ export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoi
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
 /** List the Workspace's Join domains (owner and admin only), pending and verified. */
 export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
 /** List the Workspace's Join domains (owner and admin only), pending and verified. */
 export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> } {
 
@@ -460,7 +460,7 @@ export function useSiteJoinDomainsList<TData = Awaited<ReturnType<typeof siteJoi
 
 
 
-export const getSiteJoinDomainsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteJoinDomainsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -484,22 +484,22 @@ export type SiteJoinDomainsListSuspenseQueryError = globalThis.Error & { info?: 
 
 /** List the Workspace's Join domains (owner and admin only), pending and verified. */
 export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
 /** List the Workspace's Join domains (owner and admin only), pending and verified. */
 export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
 /** List the Workspace's Join domains (owner and admin only), pending and verified. */
 export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> }
 /** List the Workspace's Join domains (owner and admin only), pending and verified. */
 export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof siteJoinDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinDomainsList>>, TError> } {
 
@@ -515,7 +515,7 @@ export function useSiteJoinDomainsListSuspense<TData = Awaited<ReturnType<typeof
 
 
 
-export const getSiteJoinDomainsAddUrl = (workspaceId: EntityId,) => {
+export const getSiteJoinDomainsCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -528,10 +528,10 @@ export const getSiteJoinDomainsAddUrl = (workspaceId: EntityId,) => {
  * `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid
  * hostname is 400, a domain the Workspace already has is 409.
  */
-export const siteJoinDomainsAdd = async (workspaceId: EntityId,
+export const siteJoinDomainsCreate = async (workspaceId: string,
     siteAddJoinDomainInput: SiteAddJoinDomainInput, options?: RequestInit): Promise<SiteJoinDomainResource> => {
 
-  const res = await fetch(getSiteJoinDomainsAddUrl(workspaceId),
+  const res = await fetch(getSiteJoinDomainsCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
@@ -561,13 +561,13 @@ export const siteJoinDomainsAdd = async (workspaceId: EntityId,
 
 
 
-export const getSiteJoinDomainsAddMutationKey = () => ['siteJoinDomainsAdd'] as const;
+export const getSiteJoinDomainsCreateMutationKey = () => ['siteJoinDomainsCreate'] as const;
 
-export const getSiteJoinDomainsAddMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsAdd>>, TError,SiteJoinDomainsAddMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsAdd>>, TError,SiteJoinDomainsAddMutationVariables, TContext> => {
+export const getSiteJoinDomainsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsCreate>>, TError,SiteJoinDomainsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsCreate>>, TError,SiteJoinDomainsCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteJoinDomainsAddMutationKey();
+const mutationKey = getSiteJoinDomainsCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -577,10 +577,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteJoinDomainsAdd>>, SiteJoinDomainsAddMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteJoinDomainsCreate>>, SiteJoinDomainsCreateMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteJoinDomainsAdd(workspaceId,data,fetchOptions)
+          return  siteJoinDomainsCreate(workspaceId,data,fetchOptions)
         }
 
 
@@ -590,25 +590,25 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteJoinDomainsAddMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinDomainsAdd>>>
-    export type SiteJoinDomainsAddMutationBody = SiteAddJoinDomainInput
-    export type SiteJoinDomainsAddMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteJoinDomainsAddMutationVariables = {workspaceId: EntityId;data: SiteAddJoinDomainInput}
+    export type SiteJoinDomainsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinDomainsCreate>>>
+    export type SiteJoinDomainsCreateMutationBody = SiteAddJoinDomainInput
+    export type SiteJoinDomainsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteJoinDomainsCreateMutationVariables = {workspaceId: string;data: SiteAddJoinDomainInput}
 
     /**
  * Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at
  * `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid
  * hostname is 400, a domain the Workspace already has is 409.
  */
-export const useSiteJoinDomainsAdd = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsAdd>>, TError,SiteJoinDomainsAddMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteJoinDomainsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteJoinDomainsCreate>>, TError,SiteJoinDomainsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteJoinDomainsAdd>>,
+        Awaited<ReturnType<typeof siteJoinDomainsCreate>>,
         TError,
-        SiteJoinDomainsAddMutationVariables,
+        SiteJoinDomainsCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteJoinDomainsAddMutationOptions(options), queryClient);
+      return useMutation(getSiteJoinDomainsCreateMutationOptions(options), queryClient);
     }
     export const getSiteJoinDomainsRemoveUrl = (workspaceId: EntityId,
     joinDomainId: EntityId,) => {

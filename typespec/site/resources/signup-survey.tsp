@@ -38,9 +38,10 @@ model SiteSignupSurveyInput {
   heardFromOther?: string;
 }
 
+// A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/me/sign-up-survey-answers")
 @tag("Site User")
-namespace SiteSignupSurvey {
+namespace SiteSignUpSurveyAnswers {
   /** Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers
    * are stored and the User stops owing the survey in one transaction (204). 409 when the User
    * does not owe the survey: it was answered already, or the User was never asked (the

@@ -114,6 +114,9 @@ func TestAStaffMemberSetsChangesAndClearsTheDefaultSendCap(t *testing.T) {
 	set := setDefaultSendCap(t, c, 500)
 	assert.True(t, set.Changed)
 	assert.Equal(t, staffapi.NewNilMaxPerDay(500), set.DefaultSendCap.PerDay)
+	own, err := c.StaffInstanceGetDefaultSendCap(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, staffapi.NewNilMaxPerDay(500), own.PerDay, "the default has its own GET, which reads what the write set")
 
 	changed := setDefaultSendCap(t, c, 2000)
 	afterChange := instanceState(t, c)
@@ -125,6 +128,9 @@ func TestAStaffMemberSetsChangesAndClearsTheDefaultSendCap(t *testing.T) {
 	assert.True(t, cleared.Changed)
 	assert.True(t, cleared.DefaultSendCap.PerDay.IsNull())
 	assert.True(t, afterClear.DefaultSendCap.Value.PerDay.IsNull())
+	ownCleared, err := c.StaffInstanceGetDefaultSendCap(t.Context())
+	require.NoError(t, err)
+	assert.True(t, ownCleared.PerDay.IsNull(), "a cleared default reads as none")
 
 	endsWith(t, slices.Concat(fixtureLog, []string{
 		`instance.default_send_cap_change {"default_send_cap":{"to":500}}`,
@@ -194,8 +200,10 @@ func TestASelfHostedInstanceHasNoDefaultSendCap(t *testing.T) {
 
 			_, setErr := trySetDefaultSendCap(t, c, 500)
 			_, clearErr := tryClearDefaultSendCap(t, c)
+			_, getErr := c.StaffInstanceGetDefaultSendCap(t.Context())
 			state := instanceState(t, c)
 			logged := sendCapLog(t, c)
+			testhelper.StaffRefusal(t, getErr, http.StatusNotFound)
 			testhelper.StaffRefusal(t, setErr, http.StatusNotFound)
 			testhelper.StaffRefusal(t, clearErr, http.StatusNotFound)
 			assert.False(t, state.DefaultSendCap.IsSet())

@@ -19,7 +19,7 @@ import {
   SignupRole,
   SignupSource,
 } from '../../generated/site-orval/models.ts'
-import { useSiteSignupSurveyCreate } from '../../generated/site-orval/site-user/site-user.ts'
+import { useSiteSignUpSurveyAnswersCreate } from '../../generated/site-orval/site-user/site-user.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
@@ -105,7 +105,7 @@ export function SignupSurveyPage() {
     },
   ]
 
-  const submit = useSiteSignupSurveyCreate()
+  const submit = useSiteSignUpSurveyAnswersCreate()
 
   const form = useAppForm({
     defaultValues: blankSurvey,

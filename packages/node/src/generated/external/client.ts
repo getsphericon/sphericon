@@ -24,8 +24,6 @@ import type {
   AttentionList,
   AuditEntriesListParams,
   AuditEntryList,
-  AuthTokensCreateHeaders,
-  AuthTokensListParams,
   AutomationDraftReview,
   AutomationList,
   AutomationReport,
@@ -230,6 +228,8 @@ import type {
   TestSendEmailBroadcastResult,
   TestSendSmsBroadcastInput,
   TestWebhookInput,
+  TokensCreateHeaders,
+  TokensListParams,
   TopicList,
   TopicResource,
   TopicsArchiveHeaders,
@@ -740,7 +740,7 @@ export type enrollmentsListResponseError = (enrollmentsListResponseDefault) & {
 
 export type enrollmentsListResponse = (enrollmentsListResponseSuccess | enrollmentsListResponseError)
 
-export const getEnrollmentsListUrl = (automationId: EntityId,
+export const getEnrollmentsListUrl = (automationId: string,
     params?: EnrollmentsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -759,7 +759,7 @@ export const getEnrollmentsListUrl = (automationId: EntityId,
 /**
  * List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
  */
-export const enrollmentsList = async (automationId: EntityId,
+export const enrollmentsList = async (automationId: string,
     params?: EnrollmentsListParams, options?: RequestInit): Promise<enrollmentsListResponse> => {
 
   const res = await fetch(getEnrollmentsListUrl(automationId,params),
@@ -799,7 +799,7 @@ export type automationPathPreviewsPreviewResponseError = (automationPathPreviews
 
 export type automationPathPreviewsPreviewResponse = (automationPathPreviewsPreviewResponseSuccess | automationPathPreviewsPreviewResponseError)
 
-export const getAutomationPathPreviewsPreviewUrl = (automationId: EntityId,) => {
+export const getAutomationPathPreviewsPreviewUrl = (automationId: string,) => {
 
 
 
@@ -810,7 +810,7 @@ export const getAutomationPathPreviewsPreviewUrl = (automationId: EntityId,) => 
 /**
  * Preview one Contact's path through a draft or live Automation without running it.
  */
-export const automationPathPreviewsPreview = async (automationId: EntityId,
+export const automationPathPreviewsPreview = async (automationId: string,
     pathPreviewInput: PathPreviewInput, options?: RequestInit): Promise<automationPathPreviewsPreviewResponse> => {
 
   const res = await fetch(getAutomationPathPreviewsPreviewUrl(automationId),
@@ -1065,7 +1065,7 @@ export type skippedEntriesListResponseError = (skippedEntriesListResponseDefault
 
 export type skippedEntriesListResponse = (skippedEntriesListResponseSuccess | skippedEntriesListResponseError)
 
-export const getSkippedEntriesListUrl = (automationId: EntityId,
+export const getSkippedEntriesListUrl = (automationId: string,
     params?: SkippedEntriesListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1085,7 +1085,7 @@ export const getSkippedEntriesListUrl = (automationId: EntityId,
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason. Needs the automations:read scope.
  */
-export const skippedEntriesList = async (automationId: EntityId,
+export const skippedEntriesList = async (automationId: string,
     params?: SkippedEntriesListParams, options?: RequestInit): Promise<skippedEntriesListResponse> => {
 
   const res = await fetch(getSkippedEntriesListUrl(automationId,params),
@@ -2167,7 +2167,7 @@ export type confirmationsGetResponseError = (confirmationsGetResponseDefault) & 
 
 export type confirmationsGetResponse = (confirmationsGetResponseSuccess | confirmationsGetResponseError)
 
-export const getConfirmationsGetUrl = (confirmationId: EntityId,) => {
+export const getConfirmationsGetUrl = (confirmationId: string,) => {
 
 
 
@@ -2178,7 +2178,7 @@ export const getConfirmationsGetUrl = (confirmationId: EntityId,) => {
 /**
  * Read a Confirmation by its id, the one a create answered
  */
-export const confirmationsGet = async (confirmationId: EntityId, options?: RequestInit): Promise<confirmationsGetResponse> => {
+export const confirmationsGet = async (confirmationId: string, options?: RequestInit): Promise<confirmationsGetResponse> => {
 
   const res = await fetch(getConfirmationsGetUrl(confirmationId),
   {
@@ -2325,7 +2325,7 @@ export type connectionsGetResponseError = (connectionsGetResponseDefault) & {
 
 export type connectionsGetResponse = (connectionsGetResponseSuccess | connectionsGetResponseError)
 
-export const getConnectionsGetUrl = (connectionId: EntityId,) => {
+export const getConnectionsGetUrl = (connectionId: string,) => {
 
 
 
@@ -2336,7 +2336,7 @@ export const getConnectionsGetUrl = (connectionId: EntityId,) => {
 /**
  * Read a Connection's metadata.
  */
-export const connectionsGet = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsGetResponse> => {
+export const connectionsGet = async (connectionId: string, options?: RequestInit): Promise<connectionsGetResponse> => {
 
   const res = await fetch(getConnectionsGetUrl(connectionId),
   {
@@ -2375,7 +2375,7 @@ export type connectionsUpdateResponseError = (connectionsUpdateResponseDefault) 
 
 export type connectionsUpdateResponse = (connectionsUpdateResponseSuccess | connectionsUpdateResponseError)
 
-export const getConnectionsUpdateUrl = (connectionId: EntityId,) => {
+export const getConnectionsUpdateUrl = (connectionId: string,) => {
 
 
 
@@ -2386,7 +2386,7 @@ export const getConnectionsUpdateUrl = (connectionId: EntityId,) => {
 /**
  * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
  */
-export const connectionsUpdate = async (connectionId: EntityId,
+export const connectionsUpdate = async (connectionId: string,
     updateConnectionInput: UpdateConnectionInput, options?: RequestInit): Promise<connectionsUpdateResponse> => {
 
   const res = await fetch(getConnectionsUpdateUrl(connectionId),
@@ -2426,7 +2426,7 @@ export type connectionsDeleteResponseError = (connectionsDeleteResponseDefault) 
 
 export type connectionsDeleteResponse = (connectionsDeleteResponseSuccess | connectionsDeleteResponseError)
 
-export const getConnectionsDeleteUrl = (connectionId: EntityId,) => {
+export const getConnectionsDeleteUrl = (connectionId: string,) => {
 
 
 
@@ -2437,7 +2437,7 @@ export const getConnectionsDeleteUrl = (connectionId: EntityId,) => {
 /**
  * Remove an unused Connection and its authorization.
  */
-export const connectionsDelete = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsDeleteResponse> => {
+export const connectionsDelete = async (connectionId: string, options?: RequestInit): Promise<connectionsDeleteResponse> => {
 
   const res = await fetch(getConnectionsDeleteUrl(connectionId),
   {
@@ -2476,7 +2476,7 @@ export type connectionsDeleteAuthorizationResponseError = (connectionsDeleteAuth
 
 export type connectionsDeleteAuthorizationResponse = (connectionsDeleteAuthorizationResponseSuccess | connectionsDeleteAuthorizationResponseError)
 
-export const getConnectionsDeleteAuthorizationUrl = (connectionId: EntityId,) => {
+export const getConnectionsDeleteAuthorizationUrl = (connectionId: string,) => {
 
 
 
@@ -2487,7 +2487,7 @@ export const getConnectionsDeleteAuthorizationUrl = (connectionId: EntityId,) =>
 /**
  * Revoke the Provider authorization for a Connection after releasing its live subscription.
  */
-export const connectionsDeleteAuthorization = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsDeleteAuthorizationResponse> => {
+export const connectionsDeleteAuthorization = async (connectionId: string, options?: RequestInit): Promise<connectionsDeleteAuthorizationResponse> => {
 
   const res = await fetch(getConnectionsDeleteAuthorizationUrl(connectionId),
   {
@@ -2526,7 +2526,7 @@ export type connectionsCheckResponseError = (connectionsCheckResponseDefault) & 
 
 export type connectionsCheckResponse = (connectionsCheckResponseSuccess | connectionsCheckResponseError)
 
-export const getConnectionsCheckUrl = (connectionId: EntityId,) => {
+export const getConnectionsCheckUrl = (connectionId: string,) => {
 
 
 
@@ -2537,7 +2537,7 @@ export const getConnectionsCheckUrl = (connectionId: EntityId,) => {
 /**
  * Test saved account access without sending a message or changing settings.
  */
-export const connectionsCheck = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsCheckResponse> => {
+export const connectionsCheck = async (connectionId: string, options?: RequestInit): Promise<connectionsCheckResponse> => {
 
   const res = await fetch(getConnectionsCheckUrl(connectionId),
   {
@@ -2576,7 +2576,7 @@ export type connectionsGetCustomerImportResponseError = (connectionsGetCustomerI
 
 export type connectionsGetCustomerImportResponse = (connectionsGetCustomerImportResponseSuccess | connectionsGetCustomerImportResponseError)
 
-export const getConnectionsGetCustomerImportUrl = (connectionId: EntityId,) => {
+export const getConnectionsGetCustomerImportUrl = (connectionId: string,) => {
 
 
 
@@ -2587,7 +2587,7 @@ export const getConnectionsGetCustomerImportUrl = (connectionId: EntityId,) => {
 /**
  * Read the saved import mode and the fields selected for manual import.
  */
-export const connectionsGetCustomerImport = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsGetCustomerImportResponse> => {
+export const connectionsGetCustomerImport = async (connectionId: string, options?: RequestInit): Promise<connectionsGetCustomerImportResponse> => {
 
   const res = await fetch(getConnectionsGetCustomerImportUrl(connectionId),
   {
@@ -2626,7 +2626,7 @@ export type connectionsUpdateCustomerImportResponseError = (connectionsUpdateCus
 
 export type connectionsUpdateCustomerImportResponse = (connectionsUpdateCustomerImportResponseSuccess | connectionsUpdateCustomerImportResponseError)
 
-export const getConnectionsUpdateCustomerImportUrl = (connectionId: EntityId,) => {
+export const getConnectionsUpdateCustomerImportUrl = (connectionId: string,) => {
 
 
 
@@ -2637,7 +2637,7 @@ export const getConnectionsUpdateCustomerImportUrl = (connectionId: EntityId,) =
 /**
  * Save the import mode and the fields selected for manual import. The answer reads back what was saved.
  */
-export const connectionsUpdateCustomerImport = async (connectionId: EntityId,
+export const connectionsUpdateCustomerImport = async (connectionId: string,
     setCustomerImportInput: SetCustomerImportInput, options?: RequestInit): Promise<connectionsUpdateCustomerImportResponse> => {
 
   const res = await fetch(getConnectionsUpdateCustomerImportUrl(connectionId),
@@ -2677,7 +2677,7 @@ export type connectionsCreateCustomerImportPreviewResponseError = (connectionsCr
 
 export type connectionsCreateCustomerImportPreviewResponse = (connectionsCreateCustomerImportPreviewResponseSuccess | connectionsCreateCustomerImportPreviewResponseError)
 
-export const getConnectionsCreateCustomerImportPreviewUrl = (connectionId: EntityId,) => {
+export const getConnectionsCreateCustomerImportPreviewUrl = (connectionId: string,) => {
 
 
 
@@ -2688,7 +2688,7 @@ export const getConnectionsCreateCustomerImportPreviewUrl = (connectionId: Entit
 /**
  * Preview the fields in a page from the connected store.
  */
-export const connectionsCreateCustomerImportPreview = async (connectionId: EntityId,
+export const connectionsCreateCustomerImportPreview = async (connectionId: string,
     customerImportPageInput: CustomerImportPageInput, options?: RequestInit): Promise<connectionsCreateCustomerImportPreviewResponse> => {
 
   const res = await fetch(getConnectionsCreateCustomerImportPreviewUrl(connectionId),
@@ -2728,7 +2728,7 @@ export type connectionsRunCustomerImportResponseError = (connectionsRunCustomerI
 
 export type connectionsRunCustomerImportResponse = (connectionsRunCustomerImportResponseSuccess | connectionsRunCustomerImportResponseError)
 
-export const getConnectionsRunCustomerImportUrl = (connectionId: EntityId,) => {
+export const getConnectionsRunCustomerImportUrl = (connectionId: string,) => {
 
 
 
@@ -2739,7 +2739,7 @@ export const getConnectionsRunCustomerImportUrl = (connectionId: EntityId,) => {
 /**
  * Import one page of customers using the saved configuration.
  */
-export const connectionsRunCustomerImport = async (connectionId: EntityId,
+export const connectionsRunCustomerImport = async (connectionId: string,
     customerImportPageInput: CustomerImportPageInput,
     headers?: ConnectionsRunCustomerImportHeaders, options?: RequestInit): Promise<connectionsRunCustomerImportResponse> => {
 
@@ -2780,7 +2780,7 @@ export type connectionsDependenciesResponseError = (connectionsDependenciesRespo
 
 export type connectionsDependenciesResponse = (connectionsDependenciesResponseSuccess | connectionsDependenciesResponseError)
 
-export const getConnectionsDependenciesUrl = (connectionId: EntityId,) => {
+export const getConnectionsDependenciesUrl = (connectionId: string,) => {
 
 
 
@@ -2791,7 +2791,7 @@ export const getConnectionsDependenciesUrl = (connectionId: EntityId,) => {
 /**
  * List uses that must be moved or removed before deleting the Connection.
  */
-export const connectionsDependencies = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsDependenciesResponse> => {
+export const connectionsDependencies = async (connectionId: string, options?: RequestInit): Promise<connectionsDependenciesResponse> => {
 
   const res = await fetch(getConnectionsDependenciesUrl(connectionId),
   {
@@ -2830,7 +2830,7 @@ export type connectionsListStoreOrderEventsResponseError = (connectionsListStore
 
 export type connectionsListStoreOrderEventsResponse = (connectionsListStoreOrderEventsResponseSuccess | connectionsListStoreOrderEventsResponseError)
 
-export const getConnectionsListStoreOrderEventsUrl = (connectionId: EntityId,
+export const getConnectionsListStoreOrderEventsUrl = (connectionId: string,
     params?: ConnectionsListStoreOrderEventsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -2849,7 +2849,7 @@ export const getConnectionsListStoreOrderEventsUrl = (connectionId: EntityId,
 /**
  * Read a page of verified order deliveries for this Connection, newest first.
  */
-export const connectionsListStoreOrderEvents = async (connectionId: EntityId,
+export const connectionsListStoreOrderEvents = async (connectionId: string,
     params?: ConnectionsListStoreOrderEventsParams, options?: RequestInit): Promise<connectionsListStoreOrderEventsResponse> => {
 
   const res = await fetch(getConnectionsListStoreOrderEventsUrl(connectionId,params),
@@ -2889,7 +2889,7 @@ export type connectionsGetOrderImportResponseError = (connectionsGetOrderImportR
 
 export type connectionsGetOrderImportResponse = (connectionsGetOrderImportResponseSuccess | connectionsGetOrderImportResponseError)
 
-export const getConnectionsGetOrderImportUrl = (connectionId: EntityId,) => {
+export const getConnectionsGetOrderImportUrl = (connectionId: string,) => {
 
 
 
@@ -2900,7 +2900,7 @@ export const getConnectionsGetOrderImportUrl = (connectionId: EntityId,) => {
 /**
  * Read the saved progress of this store's historical order import.
  */
-export const connectionsGetOrderImport = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsGetOrderImportResponse> => {
+export const connectionsGetOrderImport = async (connectionId: string, options?: RequestInit): Promise<connectionsGetOrderImportResponse> => {
 
   const res = await fetch(getConnectionsGetOrderImportUrl(connectionId),
   {
@@ -2939,7 +2939,7 @@ export type connectionsRunOrderImportResponseError = (connectionsRunOrderImportR
 
 export type connectionsRunOrderImportResponse = (connectionsRunOrderImportResponseSuccess | connectionsRunOrderImportResponseError)
 
-export const getConnectionsRunOrderImportUrl = (connectionId: EntityId,) => {
+export const getConnectionsRunOrderImportUrl = (connectionId: string,) => {
 
 
 
@@ -2950,7 +2950,7 @@ export const getConnectionsRunOrderImportUrl = (connectionId: EntityId,) => {
 /**
  * Import the next page of historical orders, resuming at the saved checkpoint.
  */
-export const connectionsRunOrderImport = async (connectionId: EntityId,
+export const connectionsRunOrderImport = async (connectionId: string,
     headers?: ConnectionsRunOrderImportHeaders, options?: RequestInit): Promise<connectionsRunOrderImportResponse> => {
 
   const res = await fetch(getConnectionsRunOrderImportUrl(connectionId),
@@ -2990,7 +2990,7 @@ export type connectionsGetOrderSubscriptionResponseError = (connectionsGetOrderS
 
 export type connectionsGetOrderSubscriptionResponse = (connectionsGetOrderSubscriptionResponseSuccess | connectionsGetOrderSubscriptionResponseError)
 
-export const getConnectionsGetOrderSubscriptionUrl = (connectionId: EntityId,) => {
+export const getConnectionsGetOrderSubscriptionUrl = (connectionId: string,) => {
 
 
 
@@ -3001,7 +3001,7 @@ export const getConnectionsGetOrderSubscriptionUrl = (connectionId: EntityId,) =
 /**
  * Read where this Connection's paid order subscription stands.
  */
-export const connectionsGetOrderSubscription = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsGetOrderSubscriptionResponse> => {
+export const connectionsGetOrderSubscription = async (connectionId: string, options?: RequestInit): Promise<connectionsGetOrderSubscriptionResponse> => {
 
   const res = await fetch(getConnectionsGetOrderSubscriptionUrl(connectionId),
   {
@@ -3040,7 +3040,7 @@ export type connectionsPutOrderSubscriptionResponseError = (connectionsPutOrderS
 
 export type connectionsPutOrderSubscriptionResponse = (connectionsPutOrderSubscriptionResponseSuccess | connectionsPutOrderSubscriptionResponseError)
 
-export const getConnectionsPutOrderSubscriptionUrl = (connectionId: EntityId,) => {
+export const getConnectionsPutOrderSubscriptionUrl = (connectionId: string,) => {
 
 
 
@@ -3051,7 +3051,7 @@ export const getConnectionsPutOrderSubscriptionUrl = (connectionId: EntityId,) =
 /**
  * Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing.
  */
-export const connectionsPutOrderSubscription = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsPutOrderSubscriptionResponse> => {
+export const connectionsPutOrderSubscription = async (connectionId: string, options?: RequestInit): Promise<connectionsPutOrderSubscriptionResponse> => {
 
   const res = await fetch(getConnectionsPutOrderSubscriptionUrl(connectionId),
   {
@@ -3090,7 +3090,7 @@ export type connectionsDeleteOrderSubscriptionResponseError = (connectionsDelete
 
 export type connectionsDeleteOrderSubscriptionResponse = (connectionsDeleteOrderSubscriptionResponseSuccess | connectionsDeleteOrderSubscriptionResponseError)
 
-export const getConnectionsDeleteOrderSubscriptionUrl = (connectionId: EntityId,) => {
+export const getConnectionsDeleteOrderSubscriptionUrl = (connectionId: string,) => {
 
 
 
@@ -3101,7 +3101,7 @@ export const getConnectionsDeleteOrderSubscriptionUrl = (connectionId: EntityId,
 /**
  * Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing.
  */
-export const connectionsDeleteOrderSubscription = async (connectionId: EntityId, options?: RequestInit): Promise<connectionsDeleteOrderSubscriptionResponse> => {
+export const connectionsDeleteOrderSubscription = async (connectionId: string, options?: RequestInit): Promise<connectionsDeleteOrderSubscriptionResponse> => {
 
   const res = await fetch(getConnectionsDeleteOrderSubscriptionUrl(connectionId),
   {
@@ -3140,7 +3140,7 @@ export type connectionsPauseResponseError = (connectionsPauseResponseDefault) & 
 
 export type connectionsPauseResponse = (connectionsPauseResponseSuccess | connectionsPauseResponseError)
 
-export const getConnectionsPauseUrl = (connectionId: EntityId,) => {
+export const getConnectionsPauseUrl = (connectionId: string,) => {
 
 
 
@@ -3151,7 +3151,7 @@ export const getConnectionsPauseUrl = (connectionId: EntityId,) => {
 /**
  * Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
  */
-export const connectionsPause = async (connectionId: EntityId,
+export const connectionsPause = async (connectionId: string,
     headers?: ConnectionsPauseHeaders, options?: RequestInit): Promise<connectionsPauseResponse> => {
 
   const res = await fetch(getConnectionsPauseUrl(connectionId),
@@ -3191,7 +3191,7 @@ export type connectionsResumeResponseError = (connectionsResumeResponseDefault) 
 
 export type connectionsResumeResponse = (connectionsResumeResponseSuccess | connectionsResumeResponseError)
 
-export const getConnectionsResumeUrl = (connectionId: EntityId,) => {
+export const getConnectionsResumeUrl = (connectionId: string,) => {
 
 
 
@@ -3202,7 +3202,7 @@ export const getConnectionsResumeUrl = (connectionId: EntityId,) => {
 /**
  * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
  */
-export const connectionsResume = async (connectionId: EntityId,
+export const connectionsResume = async (connectionId: string,
     headers?: ConnectionsResumeHeaders, options?: RequestInit): Promise<connectionsResumeResponse> => {
 
   const res = await fetch(getConnectionsResumeUrl(connectionId),
@@ -3242,7 +3242,7 @@ export type connectionsSenderOptionsResponseError = (connectionsSenderOptionsRes
 
 export type connectionsSenderOptionsResponse = (connectionsSenderOptionsResponseSuccess | connectionsSenderOptionsResponseError)
 
-export const getConnectionsSenderOptionsUrl = (connectionId: EntityId,) => {
+export const getConnectionsSenderOptionsUrl = (connectionId: string,) => {
 
 
 
@@ -3253,7 +3253,7 @@ export const getConnectionsSenderOptionsUrl = (connectionId: EntityId,) => {
 /**
  * Read the sender choices authorized for this Connection and the selected use settings.
  */
-export const connectionsSenderOptions = async (connectionId: EntityId,
+export const connectionsSenderOptions = async (connectionId: string,
     connectionOptionsInput: ConnectionOptionsInput, options?: RequestInit): Promise<connectionsSenderOptionsResponse> => {
 
   const res = await fetch(getConnectionsSenderOptionsUrl(connectionId),
@@ -3608,7 +3608,7 @@ export type confirmationRequestsCreateResponseError = (confirmationRequestsCreat
 
 export type confirmationRequestsCreateResponse = (confirmationRequestsCreateResponseSuccess | confirmationRequestsCreateResponseError)
 
-export const getConfirmationRequestsCreateUrl = (contactId: EntityId,) => {
+export const getConfirmationRequestsCreateUrl = (contactId: string,) => {
 
 
 
@@ -3628,7 +3628,7 @@ export const getConfirmationRequestsCreateUrl = (contactId: EntityId,) => {
  * fourth is a 429 with `Retry-After`. It works whether or not the Workspace requires confirmed
  * opt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
  */
-export const confirmationRequestsCreate = async (contactId: EntityId,
+export const confirmationRequestsCreate = async (contactId: string,
     headers?: ConfirmationRequestsCreateHeaders, options?: RequestInit): Promise<confirmationRequestsCreateResponse> => {
 
   const res = await fetch(getConfirmationRequestsCreateUrl(contactId),
@@ -3668,7 +3668,7 @@ export type contactConsentsGetResponseError = (contactConsentsGetResponseDefault
 
 export type contactConsentsGetResponse = (contactConsentsGetResponseSuccess | contactConsentsGetResponseError)
 
-export const getContactConsentsGetUrl = (contactId: EntityId,) => {
+export const getContactConsentsGetUrl = (contactId: string,) => {
 
 
 
@@ -3689,7 +3689,7 @@ export const getContactConsentsGetUrl = (contactId: EntityId,) => {
  * a Channel the contact has no Destination on now but had one reads `none` with its history alone.
  * Read this before recording an opt-out, so as not to record one that already stands.
  */
-export const contactConsentsGet = async (contactId: EntityId, options?: RequestInit): Promise<contactConsentsGetResponse> => {
+export const contactConsentsGet = async (contactId: string, options?: RequestInit): Promise<contactConsentsGetResponse> => {
 
   const res = await fetch(getContactConsentsGetUrl(contactId),
   {
@@ -3728,7 +3728,7 @@ export type contactDataExportsCreateResponseError = (contactDataExportsCreateRes
 
 export type contactDataExportsCreateResponse = (contactDataExportsCreateResponseSuccess | contactDataExportsCreateResponseError)
 
-export const getContactDataExportsCreateUrl = (contactId: EntityId,) => {
+export const getContactDataExportsCreateUrl = (contactId: string,) => {
 
 
 
@@ -3743,7 +3743,7 @@ export const getContactDataExportsCreateUrl = (contactId: EntityId,) => {
  * message bodies are not included. The download is `application/json`, a
  * `ContactExportDocument`.
  */
-export const contactDataExportsCreate = async (contactId: EntityId, options?: RequestInit): Promise<contactDataExportsCreateResponse> => {
+export const contactDataExportsCreate = async (contactId: string, options?: RequestInit): Promise<contactDataExportsCreateResponse> => {
 
   const res = await fetch(getContactDataExportsCreateUrl(contactId),
   {
@@ -3782,7 +3782,7 @@ export type tagsListForContactResponseError = (tagsListForContactResponseDefault
 
 export type tagsListForContactResponse = (tagsListForContactResponseSuccess | tagsListForContactResponseError)
 
-export const getTagsListForContactUrl = (contactId: EntityId,
+export const getTagsListForContactUrl = (contactId: string,
     params?: TagsListForContactParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -3801,7 +3801,7 @@ export const getTagsListForContactUrl = (contactId: EntityId,
 /**
  * List the tags a contact has
  */
-export const tagsListForContact = async (contactId: EntityId,
+export const tagsListForContact = async (contactId: string,
     params?: TagsListForContactParams, options?: RequestInit): Promise<tagsListForContactResponse> => {
 
   const res = await fetch(getTagsListForContactUrl(contactId,params),
@@ -3841,7 +3841,7 @@ export type tagsApplyResponseError = (tagsApplyResponseDefault) & {
 
 export type tagsApplyResponse = (tagsApplyResponseSuccess | tagsApplyResponseError)
 
-export const getTagsApplyUrl = (contactId: EntityId,) => {
+export const getTagsApplyUrl = (contactId: string,) => {
 
 
 
@@ -3852,7 +3852,7 @@ export const getTagsApplyUrl = (contactId: EntityId,) => {
 /**
  * Apply a tag to a contact, creating the tag on first use. Idempotent.
  */
-export const tagsApply = async (contactId: EntityId,
+export const tagsApply = async (contactId: string,
     applyTagInput: ApplyTagInput,
     headers?: TagsApplyHeaders, options?: RequestInit): Promise<tagsApplyResponse> => {
 
@@ -3945,7 +3945,7 @@ export type telegramStartLinksIssueResponseError = (telegramStartLinksIssueRespo
 
 export type telegramStartLinksIssueResponse = (telegramStartLinksIssueResponseSuccess | telegramStartLinksIssueResponseError)
 
-export const getTelegramStartLinksIssueUrl = (contactId: EntityId,) => {
+export const getTelegramStartLinksIssueUrl = (contactId: string,) => {
 
 
 
@@ -3956,7 +3956,7 @@ export const getTelegramStartLinksIssueUrl = (contactId: EntityId,) => {
 /**
  * Issue a start link for a contact: `https://t.me/<bot>?start=<token>`. The chat that starts with it binds to the contact, once. Each call issues a new link.
  */
-export const telegramStartLinksIssue = async (contactId: EntityId,
+export const telegramStartLinksIssue = async (contactId: string,
     issueTelegramStartLinkInput: IssueTelegramStartLinkInput,
     headers?: TelegramStartLinksIssueHeaders, options?: RequestInit): Promise<telegramStartLinksIssueResponse> => {
 
@@ -4054,7 +4054,7 @@ export type customFieldsGetResponseError = (customFieldsGetResponseDefault) & {
 
 export type customFieldsGetResponse = (customFieldsGetResponseSuccess | customFieldsGetResponseError)
 
-export const getCustomFieldsGetUrl = (customFieldId: EntityId,) => {
+export const getCustomFieldsGetUrl = (customFieldId: string,) => {
 
 
 
@@ -4065,7 +4065,7 @@ export const getCustomFieldsGetUrl = (customFieldId: EntityId,) => {
 /**
  * Get a custom field by ID. The answer's `ETag` is its Revision
  */
-export const customFieldsGet = async (customFieldId: EntityId, options?: RequestInit): Promise<customFieldsGetResponse> => {
+export const customFieldsGet = async (customFieldId: string, options?: RequestInit): Promise<customFieldsGetResponse> => {
 
   const res = await fetch(getCustomFieldsGetUrl(customFieldId),
   {
@@ -4104,7 +4104,7 @@ export type customFieldsUpdateResponseError = (customFieldsUpdateResponseDefault
 
 export type customFieldsUpdateResponse = (customFieldsUpdateResponseSuccess | customFieldsUpdateResponseError)
 
-export const getCustomFieldsUpdateUrl = (customFieldId: EntityId,) => {
+export const getCustomFieldsUpdateUrl = (customFieldId: string,) => {
 
 
 
@@ -4115,7 +4115,7 @@ export const getCustomFieldsUpdateUrl = (customFieldId: EntityId,) => {
 /**
  * Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).
  */
-export const customFieldsUpdate = async (customFieldId: EntityId,
+export const customFieldsUpdate = async (customFieldId: string,
     updateCustomFieldInput: UpdateCustomFieldInput,
     headers: CustomFieldsUpdateHeaders, options?: RequestInit): Promise<customFieldsUpdateResponse> => {
 
@@ -4156,7 +4156,7 @@ export type customFieldsUnreadCountResponseError = (customFieldsUnreadCountRespo
 
 export type customFieldsUnreadCountResponse = (customFieldsUnreadCountResponseSuccess | customFieldsUnreadCountResponseError)
 
-export const getCustomFieldsUnreadCountUrl = (customFieldId: EntityId,
+export const getCustomFieldsUnreadCountUrl = (customFieldId: string,
     params: CustomFieldsUnreadCountParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -4175,7 +4175,7 @@ export const getCustomFieldsUnreadCountUrl = (customFieldId: EntityId,
 /**
  * Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.
  */
-export const customFieldsUnreadCount = async (customFieldId: EntityId,
+export const customFieldsUnreadCount = async (customFieldId: string,
     params: CustomFieldsUnreadCountParams, options?: RequestInit): Promise<customFieldsUnreadCountResponse> => {
 
   const res = await fetch(getCustomFieldsUnreadCountUrl(customFieldId,params),
@@ -4455,26 +4455,26 @@ export const emailBroadcastsTestSend = async (broadcastId: string,
 
 
 
-export type emailLintLintResponse200 = {
+export type emailLintReportsCreateResponse200 = {
   data: LintEmailResult
   status: 200
 }
 
-export type emailLintLintResponseDefault = {
+export type emailLintReportsCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type emailLintLintResponseSuccess = (emailLintLintResponse200) & {
+export type emailLintReportsCreateResponseSuccess = (emailLintReportsCreateResponse200) & {
   headers: Headers;
 };
-export type emailLintLintResponseError = (emailLintLintResponseDefault) & {
+export type emailLintReportsCreateResponseError = (emailLintReportsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type emailLintLintResponse = (emailLintLintResponseSuccess | emailLintLintResponseError)
+export type emailLintReportsCreateResponse = (emailLintReportsCreateResponseSuccess | emailLintReportsCreateResponseError)
 
-export const getEmailLintLintUrl = () => {
+export const getEmailLintReportsCreateUrl = () => {
 
 
 
@@ -4490,9 +4490,9 @@ export const getEmailLintLintUrl = () => {
  * images with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message's
  * text is untrusted data in the result.
  */
-export const emailLintLint = async (lintEmailInput: LintEmailInput, options?: RequestInit): Promise<emailLintLintResponse> => {
+export const emailLintReportsCreate = async (lintEmailInput: LintEmailInput, options?: RequestInit): Promise<emailLintReportsCreateResponse> => {
 
-  const res = await fetch(getEmailLintLintUrl(),
+  const res = await fetch(getEmailLintReportsCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -4504,8 +4504,8 @@ export const emailLintLint = async (lintEmailInput: LintEmailInput, options?: Re
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: emailLintLintResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as emailLintLintResponse
+  const data: emailLintReportsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailLintReportsCreateResponse
 }
 
 
@@ -5057,26 +5057,26 @@ export const eventActionsList = async (params?: EventActionsListParams, options?
 
 
 
-export type automationsPreviewHttpStepResponse200 = {
+export type httpStepPreviewsCreateResponse200 = {
   data: DryRunHttpStepResult
   status: 200
 }
 
-export type automationsPreviewHttpStepResponseDefault = {
+export type httpStepPreviewsCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type automationsPreviewHttpStepResponseSuccess = (automationsPreviewHttpStepResponse200) & {
+export type httpStepPreviewsCreateResponseSuccess = (httpStepPreviewsCreateResponse200) & {
   headers: Headers;
 };
-export type automationsPreviewHttpStepResponseError = (automationsPreviewHttpStepResponseDefault) & {
+export type httpStepPreviewsCreateResponseError = (httpStepPreviewsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type automationsPreviewHttpStepResponse = (automationsPreviewHttpStepResponseSuccess | automationsPreviewHttpStepResponseError)
+export type httpStepPreviewsCreateResponse = (httpStepPreviewsCreateResponseSuccess | httpStepPreviewsCreateResponseError)
 
-export const getAutomationsPreviewHttpStepUrl = () => {
+export const getHttpStepPreviewsCreateUrl = () => {
 
 
 
@@ -5087,9 +5087,9 @@ export const getAutomationsPreviewHttpStepUrl = () => {
 /**
  * Render an HTTP step's body for a Contact and validate it, calling nothing
  */
-export const automationsPreviewHttpStep = async (dryRunHttpStepInput: DryRunHttpStepInput, options?: RequestInit): Promise<automationsPreviewHttpStepResponse> => {
+export const httpStepPreviewsCreate = async (dryRunHttpStepInput: DryRunHttpStepInput, options?: RequestInit): Promise<httpStepPreviewsCreateResponse> => {
 
-  const res = await fetch(getAutomationsPreviewHttpStepUrl(),
+  const res = await fetch(getHttpStepPreviewsCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -5101,32 +5101,32 @@ export const automationsPreviewHttpStep = async (dryRunHttpStepInput: DryRunHttp
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: automationsPreviewHttpStepResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as automationsPreviewHttpStepResponse
+  const data: httpStepPreviewsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as httpStepPreviewsCreateResponse
 }
 
 
 
-export type authInitialTokensCreateResponse201 = {
+export type initialTokensCreateResponse201 = {
   data: CreateApiTokenResponse
   status: 201
 }
 
-export type authInitialTokensCreateResponseDefault = {
+export type initialTokensCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 201>
 }
 
-export type authInitialTokensCreateResponseSuccess = (authInitialTokensCreateResponse201) & {
+export type initialTokensCreateResponseSuccess = (initialTokensCreateResponse201) & {
   headers: Headers;
 };
-export type authInitialTokensCreateResponseError = (authInitialTokensCreateResponseDefault) & {
+export type initialTokensCreateResponseError = (initialTokensCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type authInitialTokensCreateResponse = (authInitialTokensCreateResponseSuccess | authInitialTokensCreateResponseError)
+export type initialTokensCreateResponse = (initialTokensCreateResponseSuccess | initialTokensCreateResponseError)
 
-export const getAuthInitialTokensCreateUrl = () => {
+export const getInitialTokensCreateUrl = () => {
 
 
 
@@ -5137,9 +5137,9 @@ export const getAuthInitialTokensCreateUrl = () => {
 /**
  * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
  */
-export const authInitialTokensCreate = async (createApiTokenInput: CreateApiTokenInput, options?: RequestInit): Promise<authInitialTokensCreateResponse> => {
+export const initialTokensCreate = async (createApiTokenInput: CreateApiTokenInput, options?: RequestInit): Promise<initialTokensCreateResponse> => {
 
-  const res = await fetch(getAuthInitialTokensCreateUrl(),
+  const res = await fetch(getInitialTokensCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -5151,8 +5151,8 @@ export const authInitialTokensCreate = async (createApiTokenInput: CreateApiToke
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authInitialTokensCreateResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authInitialTokensCreateResponse
+  const data: initialTokensCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as initialTokensCreateResponse
 }
 
 
@@ -5468,26 +5468,26 @@ export const integrationsRegenerateKey = async (integrationId: string,
 
 
 
-export type authMeGetResponse200 = {
+export type meGetResponse200 = {
   data: ApiTokenInfo
   status: 200
 }
 
-export type authMeGetResponseDefault = {
+export type meGetResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type authMeGetResponseSuccess = (authMeGetResponse200) & {
+export type meGetResponseSuccess = (meGetResponse200) & {
   headers: Headers;
 };
-export type authMeGetResponseError = (authMeGetResponseDefault) & {
+export type meGetResponseError = (meGetResponseDefault) & {
   headers: Headers;
 };
 
-export type authMeGetResponse = (authMeGetResponseSuccess | authMeGetResponseError)
+export type meGetResponse = (meGetResponseSuccess | meGetResponseError)
 
-export const getAuthMeGetUrl = () => {
+export const getMeGetUrl = () => {
 
 
 
@@ -5498,9 +5498,9 @@ export const getAuthMeGetUrl = () => {
 /**
  * Read the API token the call is made with: its name, scopes and when it was last used
  */
-export const authMeGet = async ( options?: RequestInit): Promise<authMeGetResponse> => {
+export const meGet = async ( options?: RequestInit): Promise<meGetResponse> => {
 
-  const res = await fetch(getAuthMeGetUrl(),
+  const res = await fetch(getMeGetUrl(),
   {
     ...options,
     method: 'GET',
@@ -5512,8 +5512,8 @@ export const authMeGet = async ( options?: RequestInit): Promise<authMeGetRespon
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authMeGetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authMeGetResponse
+  const data: meGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as meGetResponse
 }
 
 
@@ -6145,26 +6145,26 @@ export const rulesDeactivate = async (ruleId: string,
 
 
 
-export type rulesPreviewFiringResponse200 = {
+export type firingPreviewsCreateResponse200 = {
   data: RuleDryRunResource
   status: 200
 }
 
-export type rulesPreviewFiringResponseDefault = {
+export type firingPreviewsCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type rulesPreviewFiringResponseSuccess = (rulesPreviewFiringResponse200) & {
+export type firingPreviewsCreateResponseSuccess = (firingPreviewsCreateResponse200) & {
   headers: Headers;
 };
-export type rulesPreviewFiringResponseError = (rulesPreviewFiringResponseDefault) & {
+export type firingPreviewsCreateResponseError = (firingPreviewsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type rulesPreviewFiringResponse = (rulesPreviewFiringResponseSuccess | rulesPreviewFiringResponseError)
+export type firingPreviewsCreateResponse = (firingPreviewsCreateResponseSuccess | firingPreviewsCreateResponseError)
 
-export const getRulesPreviewFiringUrl = (ruleId: EntityId,) => {
+export const getFiringPreviewsCreateUrl = (ruleId: string,) => {
 
 
 
@@ -6175,10 +6175,10 @@ export const getRulesPreviewFiringUrl = (ruleId: EntityId,) => {
 /**
  * Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope.
  */
-export const rulesPreviewFiring = async (ruleId: EntityId,
-    dryRunRuleInput: DryRunRuleInput, options?: RequestInit): Promise<rulesPreviewFiringResponse> => {
+export const firingPreviewsCreate = async (ruleId: string,
+    dryRunRuleInput: DryRunRuleInput, options?: RequestInit): Promise<firingPreviewsCreateResponse> => {
 
-  const res = await fetch(getRulesPreviewFiringUrl(ruleId),
+  const res = await fetch(getFiringPreviewsCreateUrl(ruleId),
   {
     ...options,
     method: 'POST',
@@ -6190,8 +6190,8 @@ export const rulesPreviewFiring = async (ruleId: EntityId,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: rulesPreviewFiringResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as rulesPreviewFiringResponse
+  const data: firingPreviewsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as firingPreviewsCreateResponse
 }
 
 
@@ -6215,7 +6215,7 @@ export type ruleFiringsListResponseError = (ruleFiringsListResponseDefault) & {
 
 export type ruleFiringsListResponse = (ruleFiringsListResponseSuccess | ruleFiringsListResponseError)
 
-export const getRuleFiringsListUrl = (ruleId: EntityId,
+export const getRuleFiringsListUrl = (ruleId: string,
     params?: RuleFiringsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -6234,7 +6234,7 @@ export const getRuleFiringsListUrl = (ruleId: EntityId,
 /**
  * List a Rule's Firings, newest first. Needs the automations:read scope.
  */
-export const ruleFiringsList = async (ruleId: EntityId,
+export const ruleFiringsList = async (ruleId: string,
     params?: RuleFiringsListParams, options?: RequestInit): Promise<ruleFiringsListResponse> => {
 
   const res = await fetch(getRuleFiringsListUrl(ruleId,params),
@@ -6789,7 +6789,7 @@ export type segmentUsesListResponseError = (segmentUsesListResponseDefault) & {
 
 export type segmentUsesListResponse = (segmentUsesListResponseSuccess | segmentUsesListResponseError)
 
-export const getSegmentUsesListUrl = (segmentId: EntityId,) => {
+export const getSegmentUsesListUrl = (segmentId: string,) => {
 
 
 
@@ -6800,7 +6800,7 @@ export const getSegmentUsesListUrl = (segmentId: EntityId,) => {
 /**
  * List where a segment is used: the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs the segments:read scope.
  */
-export const segmentUsesList = async (segmentId: EntityId, options?: RequestInit): Promise<segmentUsesListResponse> => {
+export const segmentUsesList = async (segmentId: string, options?: RequestInit): Promise<segmentUsesListResponse> => {
 
   const res = await fetch(getSegmentUsesListUrl(segmentId),
   {
@@ -6839,7 +6839,7 @@ export type segmentVersionsListResponseError = (segmentVersionsListResponseDefau
 
 export type segmentVersionsListResponse = (segmentVersionsListResponseSuccess | segmentVersionsListResponseError)
 
-export const getSegmentVersionsListUrl = (segmentId: EntityId,
+export const getSegmentVersionsListUrl = (segmentId: string,
     params?: SegmentVersionsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -6858,7 +6858,7 @@ export const getSegmentVersionsListUrl = (segmentId: EntityId,
 /**
  * List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.
  */
-export const segmentVersionsList = async (segmentId: EntityId,
+export const segmentVersionsList = async (segmentId: string,
     params?: SegmentVersionsListParams, options?: RequestInit): Promise<segmentVersionsListResponse> => {
 
   const res = await fetch(getSegmentVersionsListUrl(segmentId,params),
@@ -7632,7 +7632,7 @@ export type suppressionsGetResponseError = (suppressionsGetResponseDefault) & {
 
 export type suppressionsGetResponse = (suppressionsGetResponseSuccess | suppressionsGetResponseError)
 
-export const getSuppressionsGetUrl = (suppressionId: EntityId,) => {
+export const getSuppressionsGetUrl = (suppressionId: string,) => {
 
 
 
@@ -7643,7 +7643,7 @@ export const getSuppressionsGetUrl = (suppressionId: EntityId,) => {
 /**
  * Read a Suppression that stands by its id, the one a create answered
  */
-export const suppressionsGet = async (suppressionId: EntityId, options?: RequestInit): Promise<suppressionsGetResponse> => {
+export const suppressionsGet = async (suppressionId: string, options?: RequestInit): Promise<suppressionsGetResponse> => {
 
   const res = await fetch(getSuppressionsGetUrl(suppressionId),
   {
@@ -7739,7 +7739,7 @@ export type tagsDeleteResponseError = (tagsDeleteResponseDefault) & {
 
 export type tagsDeleteResponse = (tagsDeleteResponseSuccess | tagsDeleteResponseError)
 
-export const getTagsDeleteUrl = (tagId: EntityId,) => {
+export const getTagsDeleteUrl = (tagId: string,) => {
 
 
 
@@ -7750,7 +7750,7 @@ export const getTagsDeleteUrl = (tagId: EntityId,) => {
 /**
  * Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users.
  */
-export const tagsDelete = async (tagId: EntityId, options?: RequestInit): Promise<tagsDeleteResponse> => {
+export const tagsDelete = async (tagId: string, options?: RequestInit): Promise<tagsDeleteResponse> => {
 
   const res = await fetch(getTagsDeleteUrl(tagId),
   {
@@ -8192,26 +8192,26 @@ export const templatesDelete = async (templateId: string, options?: RequestInit)
 
 
 
-export type authTokensCreateResponse201 = {
+export type tokensCreateResponse201 = {
   data: CreateApiTokenResponse
   status: 201
 }
 
-export type authTokensCreateResponseDefault = {
+export type tokensCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 201>
 }
 
-export type authTokensCreateResponseSuccess = (authTokensCreateResponse201) & {
+export type tokensCreateResponseSuccess = (tokensCreateResponse201) & {
   headers: Headers;
 };
-export type authTokensCreateResponseError = (authTokensCreateResponseDefault) & {
+export type tokensCreateResponseError = (tokensCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type authTokensCreateResponse = (authTokensCreateResponseSuccess | authTokensCreateResponseError)
+export type tokensCreateResponse = (tokensCreateResponseSuccess | tokensCreateResponseError)
 
-export const getAuthTokensCreateUrl = () => {
+export const getTokensCreateUrl = () => {
 
 
 
@@ -8222,10 +8222,10 @@ export const getAuthTokensCreateUrl = () => {
 /**
  * Create an API token for the Workspace; its secret is shown once, in this answer
  */
-export const authTokensCreate = async (createApiTokenInput: CreateApiTokenInput,
-    headers?: AuthTokensCreateHeaders, options?: RequestInit): Promise<authTokensCreateResponse> => {
+export const tokensCreate = async (createApiTokenInput: CreateApiTokenInput,
+    headers?: TokensCreateHeaders, options?: RequestInit): Promise<tokensCreateResponse> => {
 
-  const res = await fetch(getAuthTokensCreateUrl(),
+  const res = await fetch(getTokensCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -8237,32 +8237,32 @@ export const authTokensCreate = async (createApiTokenInput: CreateApiTokenInput,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authTokensCreateResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authTokensCreateResponse
+  const data: tokensCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tokensCreateResponse
 }
 
 
 
-export type authTokensListResponse200 = {
+export type tokensListResponse200 = {
   data: ApiTokenList
   status: 200
 }
 
-export type authTokensListResponseDefault = {
+export type tokensListResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type authTokensListResponseSuccess = (authTokensListResponse200) & {
+export type tokensListResponseSuccess = (tokensListResponse200) & {
   headers: Headers;
 };
-export type authTokensListResponseError = (authTokensListResponseDefault) & {
+export type tokensListResponseError = (tokensListResponseDefault) & {
   headers: Headers;
 };
 
-export type authTokensListResponse = (authTokensListResponseSuccess | authTokensListResponseError)
+export type tokensListResponse = (tokensListResponseSuccess | tokensListResponseError)
 
-export const getAuthTokensListUrl = (params?: AuthTokensListParams,) => {
+export const getTokensListUrl = (params?: TokensListParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -8280,9 +8280,9 @@ export const getAuthTokensListUrl = (params?: AuthTokensListParams,) => {
 /**
  * List the Workspace's API tokens, newest first, a page at a time
  */
-export const authTokensList = async (params?: AuthTokensListParams, options?: RequestInit): Promise<authTokensListResponse> => {
+export const tokensList = async (params?: TokensListParams, options?: RequestInit): Promise<tokensListResponse> => {
 
-  const res = await fetch(getAuthTokensListUrl(params),
+  const res = await fetch(getTokensListUrl(params),
   {
     ...options,
     method: 'GET',
@@ -8294,32 +8294,32 @@ export const authTokensList = async (params?: AuthTokensListParams, options?: Re
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authTokensListResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authTokensListResponse
+  const data: tokensListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tokensListResponse
 }
 
 
 
-export type authTokensGetResponse200 = {
+export type tokensGetResponse200 = {
   data: ApiTokenInfo
   status: 200
 }
 
-export type authTokensGetResponseDefault = {
+export type tokensGetResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type authTokensGetResponseSuccess = (authTokensGetResponse200) & {
+export type tokensGetResponseSuccess = (tokensGetResponse200) & {
   headers: Headers;
 };
-export type authTokensGetResponseError = (authTokensGetResponseDefault) & {
+export type tokensGetResponseError = (tokensGetResponseDefault) & {
   headers: Headers;
 };
 
-export type authTokensGetResponse = (authTokensGetResponseSuccess | authTokensGetResponseError)
+export type tokensGetResponse = (tokensGetResponseSuccess | tokensGetResponseError)
 
-export const getAuthTokensGetUrl = (tokenId: EntityId,) => {
+export const getTokensGetUrl = (tokenId: EntityId,) => {
 
 
 
@@ -8330,9 +8330,9 @@ export const getAuthTokensGetUrl = (tokenId: EntityId,) => {
 /**
  * Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
  */
-export const authTokensGet = async (tokenId: EntityId, options?: RequestInit): Promise<authTokensGetResponse> => {
+export const tokensGet = async (tokenId: EntityId, options?: RequestInit): Promise<tokensGetResponse> => {
 
-  const res = await fetch(getAuthTokensGetUrl(tokenId),
+  const res = await fetch(getTokensGetUrl(tokenId),
   {
     ...options,
     method: 'GET',
@@ -8344,32 +8344,32 @@ export const authTokensGet = async (tokenId: EntityId, options?: RequestInit): P
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authTokensGetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authTokensGetResponse
+  const data: tokensGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tokensGetResponse
 }
 
 
 
-export type authTokensDeleteResponse204 = {
+export type tokensDeleteResponse204 = {
   data: void
   status: 204
 }
 
-export type authTokensDeleteResponseDefault = {
+export type tokensDeleteResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type authTokensDeleteResponseSuccess = (authTokensDeleteResponse204) & {
+export type tokensDeleteResponseSuccess = (tokensDeleteResponse204) & {
   headers: Headers;
 };
-export type authTokensDeleteResponseError = (authTokensDeleteResponseDefault) & {
+export type tokensDeleteResponseError = (tokensDeleteResponseDefault) & {
   headers: Headers;
 };
 
-export type authTokensDeleteResponse = (authTokensDeleteResponseSuccess | authTokensDeleteResponseError)
+export type tokensDeleteResponse = (tokensDeleteResponseSuccess | tokensDeleteResponseError)
 
-export const getAuthTokensDeleteUrl = (tokenId: EntityId,) => {
+export const getTokensDeleteUrl = (tokenId: EntityId,) => {
 
 
 
@@ -8380,9 +8380,9 @@ export const getAuthTokensDeleteUrl = (tokenId: EntityId,) => {
 /**
  * Revoke and delete an API token of the Workspace by id
  */
-export const authTokensDelete = async (tokenId: EntityId, options?: RequestInit): Promise<authTokensDeleteResponse> => {
+export const tokensDelete = async (tokenId: EntityId, options?: RequestInit): Promise<tokensDeleteResponse> => {
 
-  const res = await fetch(getAuthTokensDeleteUrl(tokenId),
+  const res = await fetch(getTokensDeleteUrl(tokenId),
   {
     ...options,
     method: 'DELETE',
@@ -8394,8 +8394,8 @@ export const authTokensDelete = async (tokenId: EntityId, options?: RequestInit)
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authTokensDeleteResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as authTokensDeleteResponse
+  const data: tokensDeleteResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as tokensDeleteResponse
 }
 
 
@@ -9158,7 +9158,7 @@ export type unsubscribesGetResponseError = (unsubscribesGetResponseDefault) & {
 
 export type unsubscribesGetResponse = (unsubscribesGetResponseSuccess | unsubscribesGetResponseError)
 
-export const getUnsubscribesGetUrl = (unsubscribeId: EntityId,) => {
+export const getUnsubscribesGetUrl = (unsubscribeId: string,) => {
 
 
 
@@ -9169,7 +9169,7 @@ export const getUnsubscribesGetUrl = (unsubscribeId: EntityId,) => {
 /**
  * Read an Unsubscribe by its id, the one a create answered
  */
-export const unsubscribesGet = async (unsubscribeId: EntityId, options?: RequestInit): Promise<unsubscribesGetResponse> => {
+export const unsubscribesGet = async (unsubscribeId: string, options?: RequestInit): Promise<unsubscribesGetResponse> => {
 
   const res = await fetch(getUnsubscribesGetUrl(unsubscribeId),
   {

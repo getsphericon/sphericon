@@ -27,18 +27,18 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteImagesUploadResponseMock = (overrideResponse: Partial<Extract<SiteImage, object>> = {}): SiteImage => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), url: faker.string.alpha({length: {min: 10, max: 20}}), type: faker.helpers.arrayElement(Object.values(ImageType)), size: faker.number.int(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteImagesCreateResponseMock = (overrideResponse: Partial<Extract<SiteImage, object>> = {}): SiteImage => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), url: faker.string.alpha({length: {min: 10, max: 20}}), type: faker.helpers.arrayElement(Object.values(ImageType)), size: faker.number.int(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 export const getSiteImagesListResponseMock = (overrideResponse: Partial<Extract<SiteImagesList200, object>> = {}): SiteImagesList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), url: faker.string.alpha({length: {min: 10, max: 20}}), type: faker.helpers.arrayElement(Object.values(ImageType)), size: faker.number.int(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 
-export const getSiteImagesUploadMockHandler = (overrideResponse?: SiteImage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => Promise<SiteImage> | SiteImage), options?: RequestHandlerOptions) => {
+export const getSiteImagesCreateMockHandler = (overrideResponse?: SiteImage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => Promise<SiteImage> | SiteImage), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, Blob>('*/site/workspaces/:workspaceId/images', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteImagesUploadResponseMock(),
+    : getSiteImagesCreateResponseMock(),
       { status: 200
       })
   }, options)
@@ -56,6 +56,6 @@ export const getSiteImagesListMockHandler = (overrideResponse?: SiteImagesList20
   }, options)
 }
 export const getSiteImagesMock = () => [
-  getSiteImagesUploadMockHandler(),
+  getSiteImagesCreateMockHandler(),
   getSiteImagesListMockHandler()
 ]

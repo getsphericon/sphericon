@@ -25,7 +25,7 @@ import java.util.Objects;
 public class SuppressionsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.suppressions.item collection
-     * @param suppressionId The id of the suppression
+     * @param suppressionId Unique identifier
      * @return a {@link WithSuppressionItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull

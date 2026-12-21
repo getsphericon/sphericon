@@ -3,6 +3,7 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+// A singleton with no id to `@key` (the Instance, the schema, or the Workspace the token acts in), so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/brand-kit")
 @tag("Brand Kit")
 namespace BrandKit {

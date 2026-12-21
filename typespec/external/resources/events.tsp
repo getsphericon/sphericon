@@ -106,6 +106,7 @@ model EventActionResource {
   action: string;
 }
 
+// An ingestion path: the events a customer's system records, with no id of its own. The routes of its operations extend it.
 @route("/events")
 @tag("Events")
 namespace Events {

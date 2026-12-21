@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import type { SiteSignupSurveyInput } from '../../generated/site-orval/models.ts'
-import { getSiteSignupSurveyCreateUrl } from '../../generated/site-orval/site-user/site-user.ts'
+import { getSiteSignUpSurveyAnswersCreateUrl } from '../../generated/site-orval/site-user/site-user.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route } from '../../routes/sign-up_/survey.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -19,7 +19,7 @@ function captureSubmissions() {
   const bodies: unknown[] = []
   worker.use(
     http.post<PathParams, SiteSignupSurveyInput>(
-      getSiteSignupSurveyCreateUrl(),
+      getSiteSignUpSurveyAnswersCreateUrl(),
       async ({ request }) => {
         bodies.push(await request.json())
         return new HttpResponse(null, { status: 204 })
@@ -182,7 +182,7 @@ test('sends the optional answer with its other text', async () => {
 
 test('a 409 means the survey is not due: the page is left without an error', async () => {
   worker.use(
-    http.post<PathParams, SiteSignupSurveyInput>(getSiteSignupSurveyCreateUrl(), () =>
+    http.post<PathParams, SiteSignupSurveyInput>(getSiteSignUpSurveyAnswersCreateUrl(), () =>
       siteRefusal(409, { fields: {}, form: 'the sign-up survey is not due' }),
     ),
   )

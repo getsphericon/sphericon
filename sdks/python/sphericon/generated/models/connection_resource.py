@@ -28,7 +28,7 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
     can_delete: Optional[bool] = None
     # Whether Workspace managers may pause or resume it.
     can_set_pause: Optional[bool] = None
-    # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+    # The Connection ID.
     id: Optional[str] = None
     # Whether the Instance operator provisioned this Connection.
     managed: Optional[bool] = None

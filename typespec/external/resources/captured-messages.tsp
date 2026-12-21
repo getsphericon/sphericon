@@ -156,6 +156,7 @@ interface CapturedMessages {
 
   /** Delete every Captured message of the Workspace. Needs a person: hidden from MCP. */
   @delete
+  // A `DELETE` of a whole collection has no resource operation in TypeSpec, so `@autoRoute` cannot build it.
   @route("/captured-messages")
   @requiresScopes(#[ApiTokenScope.capturedMessagesWrite])
   @effect(Effect.remove)

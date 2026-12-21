@@ -1,6 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
 using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -13,8 +14,11 @@ enum ConsentChannel {
 
 /** A suppressed destination: no send surface delivers to it */
 @example(EXAMPLE_SUPPRESSION)
+@resource("suppressions")
+@segment("suppressions")
 model SuppressionResource {
   /** Unique identifier */
+  @key("suppressionId")
   id: EntityId;
 
   /** The Channel the suppression is on */
@@ -47,8 +51,11 @@ model CreateSuppressionInput {
 
 /** A per-sending-source opt-out of marketing */
 @example(EXAMPLE_UNSUBSCRIBE)
+@resource("unsubscribes")
+@segment("unsubscribes")
 model UnsubscribeResource {
   /** Unique identifier */
+  @key("unsubscribeId")
   id: EntityId;
 
   /** The Channel the opt-out is on */
@@ -95,8 +102,11 @@ model LiftUnsubscribeResult {
 
 /** A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one */
 @example(EXAMPLE_CONFIRMATION)
+@resource("confirmations")
+@segment("confirmations")
 model ConfirmationResource {
   /** Unique identifier */
+  @key("confirmationId")
   id: EntityId;
 
   /** The Channel the confirmation is on */
@@ -156,7 +166,6 @@ model CreateConfirmationInput {
 // collected (ADR 0016, 0077): there is deliberately no operation to resubscribe, to lift an opt-out
 // or to lift a suppression. Do not add one. The one exception is `UnsubscribeLifts.create` (ADR 0270): it
 // lifts an email opt-out an API token recorded, and it is no MCP tool.
-@route("/suppressions")
 @tag("Consent")
 namespace Suppressions {
   /**
@@ -169,26 +178,35 @@ namespace Suppressions {
   @post
   @requiresScopes(#[ApiTokenScope.suppressionsWrite])
   @effect(Effect.create)
-  op create(...IdempotencyKeyHeader, @body body: CreateSuppressionInput):
-    | Created<SuppressionResource>
-    | ApiProblem;
+  @createsResource(SuppressionResource)
+  @autoRoute
+  op create(
+    ...ResourceCollectionParameters<SuppressionResource>,
+    ...IdempotencyKeyHeader,
+    @body body: CreateSuppressionInput,
+  ): Created<SuppressionResource> | ApiProblem;
 
   /** List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<SuppressionList> | ApiProblem;
+  @listsResource(SuppressionResource)
+  @autoRoute
+  op list(
+    ...ResourceCollectionParameters<SuppressionResource>,
+    ...CursorQuery,
+  ): RateLimited<SuppressionList> | ApiProblem;
 
   /** Read a Suppression that stands by its id, the one a create answered */
   @get
-  @route("/{suppressionId}")
+  @autoRoute
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op get(
-    /** The id of the suppression */
-    @path suppressionId: EntityId,
-  ): RateLimited<SuppressionResource> | ApiProblem;
+  op get(...ResourceParameters<SuppressionResource>):
+    | RateLimited<SuppressionResource>
+    | ApiProblem;
 }
 
+// A calculation or a request on a noun with no id: there is nothing to `@key`. The routes of its operations extend it.
 @route("/unsubscribe-lifts")
 @tag("Consent")
 namespace UnsubscribeLifts {
@@ -212,7 +230,6 @@ namespace UnsubscribeLifts {
     | ApiProblem;
 }
 
-@route("/unsubscribes")
 @tag("Consent")
 namespace Unsubscribes {
   /**
@@ -227,24 +244,32 @@ namespace Unsubscribes {
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
-  op create(...IdempotencyKeyHeader, @body body: CreateUnsubscribeInput):
-    | Created<UnsubscribeResource>
-    | ApiProblem;
+  @createsResource(UnsubscribeResource)
+  @autoRoute
+  op create(
+    ...ResourceCollectionParameters<UnsubscribeResource>,
+    ...IdempotencyKeyHeader,
+    @body body: CreateUnsubscribeInput,
+  ): Created<UnsubscribeResource> | ApiProblem;
 
   /** List the Unsubscribes that stand, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<UnsubscribeList> | ApiProblem;
+  @listsResource(UnsubscribeResource)
+  @autoRoute
+  op list(
+    ...ResourceCollectionParameters<UnsubscribeResource>,
+    ...CursorQuery,
+  ): RateLimited<UnsubscribeList> | ApiProblem;
 
   /** Read an Unsubscribe by its id, the one a create answered */
   @get
-  @route("/{unsubscribeId}")
+  @autoRoute
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op get(
-    /** The id of the unsubscribe */
-    @path unsubscribeId: EntityId,
-  ): RateLimited<UnsubscribeResource> | ApiProblem;
+  op get(...ResourceParameters<UnsubscribeResource>):
+    | RateLimited<UnsubscribeResource>
+    | ApiProblem;
 }
 
 /** Request body for a link to a person's Preference page: the address travels in the body, never in a URL */
@@ -292,7 +317,6 @@ namespace PreferenceLinks {
     | ApiProblem;
 }
 
-@route("/confirmations")
 @tag("Consent")
 namespace Confirmations {
   /**
@@ -308,27 +332,34 @@ namespace Confirmations {
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
-  op create(...IdempotencyKeyHeader, @body body: CreateConfirmationInput):
-    | Created<ConfirmationResource>
-    | ApiProblem;
+  @createsResource(ConfirmationResource)
+  @autoRoute
+  op create(
+    ...ResourceCollectionParameters<ConfirmationResource>,
+    ...IdempotencyKeyHeader,
+    @body body: CreateConfirmationInput,
+  ): Created<ConfirmationResource> | ApiProblem;
 
   /** List the Confirmations, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<ConfirmationList> | ApiProblem;
+  @listsResource(ConfirmationResource)
+  @autoRoute
+  op list(
+    ...ResourceCollectionParameters<ConfirmationResource>,
+    ...CursorQuery,
+  ): RateLimited<ConfirmationList> | ApiProblem;
 
   /** Read a Confirmation by its id, the one a create answered */
   @get
-  @route("/{confirmationId}")
+  @autoRoute
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op get(
-    /** The id of the confirmation */
-    @path confirmationId: EntityId,
-  ): RateLimited<ConfirmationResource> | ApiProblem;
+  op get(...ResourceParameters<ConfirmationResource>):
+    | RateLimited<ConfirmationResource>
+    | ApiProblem;
 }
 
-@route("/contacts/{contactId}/confirmation-requests")
 @tag("Consent")
 namespace ConfirmationRequests {
   /**
@@ -346,12 +377,9 @@ namespace ConfirmationRequests {
   @post
   @requiresScopes(#[ApiTokenScope.confirmationsSend])
   @effect(Effect.send)
-  op create(
-    ...IdempotencyKeyHeader,
-
-    /** The id of the contact to send the confirmation email to */
-    @path contactId: EntityId,
-  ):
+  @action("confirmation-requests")
+  @autoRoute
+  op create(...ResourceParameters<ContactResource>, ...IdempotencyKeyHeader):
     | {
         ...ApiResponseHeaders;
         ...IdempotentReplayHeader;
@@ -361,7 +389,6 @@ namespace ConfirmationRequests {
     | ApiProblem;
 }
 
-@route("/contacts/{contactId}/consent")
 @tag("Consent")
 namespace ContactConsents {
   /**
@@ -379,10 +406,11 @@ namespace ContactConsents {
    */
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op get(
-    /** The id of the contact whose consent is read */
-    @path contactId: EntityId,
-  ): RateLimited<ContactConsent> | ApiProblem;
+  @action("consent")
+  @autoRoute
+  op get(...ResourceParameters<ContactResource>):
+    | RateLimited<ContactConsent>
+    | ApiProblem;
 }
 
 /** An Engagement tracking consent the customer collected for a Destination (ADR 0120), recorded as `imported`: a grant or a refusal, by the operation it is sent to */
@@ -467,6 +495,7 @@ namespace EngagementTrackingGrants {
   ): Created<RecordedEngagementTrackingConsent> | ApiProblem;
 }
 
+// The consent is a stored row addressed by its own id, with no resource model carrying a `@key`. The routes of its operations extend it.
 @route("/engagement-tracking-refusals")
 @tag("Consent")
 namespace EngagementTrackingRefusals {
@@ -489,6 +518,7 @@ namespace EngagementTrackingRefusals {
 @tag("Consent")
 namespace EngagementTracking {
   /** List the Engagement tracking consents that are recorded, a page at a time. The list has no address filter: an address is looked up with `POST /destination-lookups`. */
+  // The consent is a stored row addressed by its own id, with no resource model carrying a `@key`.
   @route("/engagement-tracking-consents")
   @list
   @get
@@ -498,6 +528,7 @@ namespace EngagementTracking {
     | ApiProblem;
 
   /** Read an Engagement tracking consent by its id, the one a create answered */
+  // The consent is a stored row addressed by its own id, with no resource model carrying a `@key`.
   @route("/engagement-tracking-consents/{engagementTrackingConsentId}")
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
@@ -547,6 +578,7 @@ model DestinationState {
   engagementTracking: EngagementTrackingConsent;
 }
 
+// A calculation or a request on a noun with no id: there is nothing to `@key`. The routes of its operations extend it.
 @route("/destination-lookups")
 @tag("Consent")
 namespace DestinationLookups {

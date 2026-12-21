@@ -36,7 +36,7 @@ func TestSiteAnonymousIsRejected(t *testing.T) {
 func TestExternalAnchorToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := env.ExternalAnchor(t).AuthTokensList(t.Context(), externalapi.AuthTokensListParams{})
+	_, err := env.ExternalAnchor(t).TokensList(t.Context(), externalapi.TokensListParams{})
 	require.NoError(t, err)
 }
 
@@ -44,10 +44,10 @@ func TestExternalScopedTokenEnforcesExactlyItsScopes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).TokensList(ctx, externalapi.TokensListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "contacts:read does not grant tokens:read")
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
+	_, err = env.ExternalScoped(t, apitokens.ScopeTokensRead).TokensList(ctx, externalapi.TokensListParams{})
 	require.NoError(t, err)
 }
 
@@ -55,10 +55,10 @@ func TestExternalWrongOrMissingCredentialIsRejected(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.ExternalAnonymous(t).AuthTokensList(ctx, externalapi.AuthTokensListParams{})
+	_, err := env.ExternalAnonymous(t).TokensList(ctx, externalapi.TokensListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 
-	_, err = env.ExternalWithToken(t, "omtk_nope_wrong").AuthTokensList(ctx, externalapi.AuthTokensListParams{})
+	_, err = env.ExternalWithToken(t, "omtk_nope_wrong").TokensList(ctx, externalapi.TokensListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 }
 

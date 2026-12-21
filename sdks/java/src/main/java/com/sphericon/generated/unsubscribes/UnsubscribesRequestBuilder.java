@@ -25,7 +25,7 @@ import java.util.Objects;
 public class UnsubscribesRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.unsubscribes.item collection
-     * @param unsubscribeId The id of the unsubscribe
+     * @param unsubscribeId Unique identifier
      * @return a {@link WithUnsubscribeItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull

@@ -1,4 +1,6 @@
 using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -21,7 +23,6 @@ model SitePreviewEmailResult {
   body: string;
 }
 
-@route("/workspaces/{workspaceId}/email-previews")
 @tag("Site Email Preview")
 namespace SiteEmailPreview {
   /**
@@ -32,7 +33,10 @@ namespace SiteEmailPreview {
    */
   @post
   @requiresPermissions(#[])
-  op render(@path workspaceId: EntityId, @body body: SitePreviewEmailInput):
-    | SitePreviewEmailResult
-    | SiteErrorResponse;
+  @action("email-previews")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SitePreviewEmailInput,
+  ): SitePreviewEmailResult | SiteErrorResponse;
 }

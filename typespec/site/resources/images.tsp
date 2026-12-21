@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -29,7 +31,6 @@ model SiteImage {
   createdAt: Timestamp;
 }
 
-@route("/workspaces/{workspaceId}/images")
 @tag("Site Images")
 namespace SiteImages {
   /**
@@ -42,8 +43,10 @@ namespace SiteImages {
    */
   @post
   @requiresPermissions(#[])
-  op upload(
-    @path workspaceId: EntityId,
+  @action("images")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
     @header contentType: "application/octet-stream",
     @body body: bytes,
   ): SiteImage | SiteErrorResponse;
@@ -52,7 +55,9 @@ namespace SiteImages {
    * message to reuse one by its address. Every Member who may edit a message may list it. */
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId, ...PageQuery):
+  @action("images")
+  @autoRoute
+  op list(...ResourceParameters<SiteWorkspaceResource>, ...PageQuery):
     | Page<SiteImage>
     | SiteErrorResponse;
 }

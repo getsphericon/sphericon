@@ -25,7 +25,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteError,
   SiteLiveEventsList200,
   SiteLiveEventsListParams
@@ -50,7 +49,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteLiveEventsListUrl = (workspaceId: EntityId,
+export const getSiteLiveEventsListUrl = (workspaceId: string,
     params?: SiteLiveEventsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -69,7 +68,7 @@ export const getSiteLiveEventsListUrl = (workspaceId: EntityId,
 /**
  * Tracking attempts received in the last 24 hours, newest first.
  */
-export const siteLiveEventsList = async (workspaceId: EntityId,
+export const siteLiveEventsList = async (workspaceId: string,
     params?: SiteLiveEventsListParams, options?: RequestInit): Promise<SiteLiveEventsList200> => {
 
   const res = await fetch(getSiteLiveEventsListUrl(workspaceId,params),
@@ -102,7 +101,7 @@ export const siteLiveEventsList = async (workspaceId: EntityId,
 
 
 
-export const getSiteLiveEventsListQueryKey = (workspaceId: EntityId,
+export const getSiteLiveEventsListQueryKey = (workspaceId: string,
     params?: SiteLiveEventsListParams,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/live-events`, ...(params ? [params] : [])
@@ -111,7 +110,7 @@ export const getSiteLiveEventsListQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteLiveEventsListQueryOptions = <TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+export const getSiteLiveEventsListQueryOptions = <TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -136,7 +135,7 @@ export type SiteLiveEventsListQueryError = globalThis.Error & { info?: SiteError
 
 /** Tracking attempts received in the last 24 hours, newest first. */
 export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params: undefined |  SiteLiveEventsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteLiveEventsList>>,
@@ -148,7 +147,7 @@ export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLive
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
 /** Tracking attempts received in the last 24 hours, newest first. */
 export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteLiveEventsList>>,
@@ -160,13 +159,13 @@ export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLive
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
 /** Tracking attempts received in the last 24 hours, newest first. */
 export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
 /** Tracking attempts received in the last 24 hours, newest first. */
 export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> } {
@@ -183,7 +182,7 @@ export function useSiteLiveEventsList<TData = Awaited<ReturnType<typeof siteLive
 
 
 
-export const getSiteLiveEventsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+export const getSiteLiveEventsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -208,25 +207,25 @@ export type SiteLiveEventsListSuspenseQueryError = globalThis.Error & { info?: S
 
 /** Tracking attempts received in the last 24 hours, newest first. */
 export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params: undefined |  SiteLiveEventsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
 /** Tracking attempts received in the last 24 hours, newest first. */
 export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
 /** Tracking attempts received in the last 24 hours, newest first. */
 export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> }
 /** Tracking attempts received in the last 24 hours, newest first. */
 export function useSiteLiveEventsListSuspense<TData = Awaited<ReturnType<typeof siteLiveEventsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteLiveEventsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteLiveEventsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteLiveEventsList>>, TError> } {

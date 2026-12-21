@@ -24,20 +24,20 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteSmsPreviewRenderResponseMock = (overrideResponse: Partial<Extract<SitePreviewSmsResult, object>> = {}): SitePreviewSmsResult => ({text: faker.string.alpha({length: {min: 10, max: 20}}), parts: faker.number.int(), ...overrideResponse})
+export const getSiteSmsPreviewCreateResponseMock = (overrideResponse: Partial<Extract<SitePreviewSmsResult, object>> = {}): SitePreviewSmsResult => ({text: faker.string.alpha({length: {min: 10, max: 20}}), parts: faker.number.int(), ...overrideResponse})
 
 
-export const getSiteSmsPreviewRenderMockHandler = (overrideResponse?: SitePreviewSmsResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewSmsInput>>[0]) => Promise<SitePreviewSmsResult> | SitePreviewSmsResult), options?: RequestHandlerOptions) => {
+export const getSiteSmsPreviewCreateMockHandler = (overrideResponse?: SitePreviewSmsResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewSmsInput>>[0]) => Promise<SitePreviewSmsResult> | SitePreviewSmsResult), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, SitePreviewSmsInput>('*/site/workspaces/:workspaceId/sms-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewSmsInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteSmsPreviewRenderResponseMock(),
+    : getSiteSmsPreviewCreateResponseMock(),
       { status: 200
       })
   }, options)
 }
 export const getSiteSmsPreviewMock = () => [
-  getSiteSmsPreviewRenderMockHandler()
+  getSiteSmsPreviewCreateMockHandler()
 ]

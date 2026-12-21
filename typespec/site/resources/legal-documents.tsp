@@ -57,6 +57,7 @@ namespace SiteLegalDocuments {
    * version's label. Public; empty when the Instance has none. */
   @useAuth(NoAuth)
   @get
+  // A public page read before sign-in: `{key}` is a Sign-up item's key, not a resource id with a `@key`.
   @route("/sign-up-items")
   op signUpItemsList():
     | {
@@ -69,6 +70,7 @@ namespace SiteLegalDocuments {
    * for an unknown or deleted item and for one with no published version. */
   @useAuth(NoAuth)
   @get
+  // A public page read before sign-in: `{key}` is a Sign-up item's key, not a resource id with a `@key`.
   @route("/legal-documents/{key}")
   op get(@path key: SignupItemKey): SiteLegalDocument | SiteErrorResponse;
 }

@@ -29,6 +29,7 @@ import type {
   StaffActivityDestination,
   StaffActivityDestinationInput,
   StaffActivityWorkspaceList,
+  StaffDefaultSendCap,
   StaffDefaultSendCapChange,
   StaffDefaultSendCapInput,
   StaffInstanceAuditEntryList,
@@ -52,6 +53,8 @@ export const getStaffInstanceListActivityWorkspacesResponseMock = (overrideRespo
 export const getStaffInstanceListAuditEntriesResponseMock = (overrideResponse: Partial<Extract<StaffInstanceAuditEntryList, object>> = {}): StaffInstanceAuditEntryList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), occurredAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {actor: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}} : {}), action: faker.helpers.arrayElement(Object.values(InstanceAuditAction)), diff: {
         [faker.string.alphanumeric(5)]: {}
       }})), nextCursor: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), ...overrideResponse})
+
+export const getStaffInstanceGetDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCap, object>> = {}): StaffDefaultSendCap => ({perDay: faker.helpers.arrayElement([faker.number.int({min: 1, max: 100000000}),null,]), ...overrideResponse})
 
 export const getStaffInstanceSetDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCapChange, object>> = {}): StaffDefaultSendCapChange => ({changed: faker.datatype.boolean(), defaultSendCap: {perDay: faker.helpers.arrayElement([faker.number.int({min: 1, max: 100000000}),null,])}, ...overrideResponse})
 
@@ -137,6 +140,18 @@ export const getStaffInstanceListAuditEntriesMockHandler = (overrideResponse?: S
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getStaffInstanceListAuditEntriesResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getStaffInstanceGetDefaultSendCapMockHandler = (overrideResponse?: StaffDefaultSendCap | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffDefaultSendCap> | StaffDefaultSendCap), options?: RequestHandlerOptions) => {
+  return http.get('*/staff/instance/default-send-cap', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getStaffInstanceGetDefaultSendCapResponseMock(),
       { status: 200
       })
   }, options)
@@ -276,6 +291,7 @@ export const getStaffmemberInstanceMock = () => [
   getStaffInstanceClearActivityDestinationMockHandler(),
   getStaffInstanceListActivityWorkspacesMockHandler(),
   getStaffInstanceListAuditEntriesMockHandler(),
+  getStaffInstanceGetDefaultSendCapMockHandler(),
   getStaffInstanceSetDefaultSendCapMockHandler(),
   getStaffInstanceClearDefaultSendCapMockHandler(),
   getStaffInstanceGetEmailFiguresMockHandler(),

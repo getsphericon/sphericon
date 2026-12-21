@@ -321,7 +321,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	token := unsubscribeLink.FindStringSubmatch(text)[1]
 
 	// test writes: following the link in the sent text is the operation under test: it must opt the chat out of broadcasts on Telegram only
-	_, err = env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(t, err)
 
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(benChat)).OnlyX(ctx)
@@ -334,9 +334,9 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	assert.Equal(t, 1, counted.Unsubscribed)
 
 	// test writes: returning to Broadcasts from the message must leave its recorded statistic intact.
-	_, err = env.SiteAnonymous(t).SitePublicPreferencesReturnToSource(ctx, &siteapi.SitePreferenceReturnInput{
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesCreateReturn(ctx, &siteapi.SitePreferenceReturnInput{
 		Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts},
-	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 	after := figuresOf(t, env, id)

@@ -463,8 +463,8 @@ type fileBody struct {
 // upload of a CSV import's file (ADR 0138) and of a picture to a Workspace's image library (ADR
 // 0078). Each has its own cap and a timeout that fits it (Timeouts).
 var fileBodies = map[siteapi.OperationName]fileBody{
-	siteapi.SiteContactImportsUploadOperation: {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
-	siteapi.SiteImagesUploadOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }, binary: true},
+	siteapi.SiteContactImportsCreateOperation: {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
+	siteapi.SiteImagesCreateOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }, binary: true},
 }
 
 // Uploads tells which operation of fileBodies a request is, through the site router, and what its

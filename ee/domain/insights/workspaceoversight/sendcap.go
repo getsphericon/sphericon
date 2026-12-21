@@ -14,6 +14,27 @@ func (m *Module) sentLast24h(ctx context.Context, w *ent.Workspace) (int, error)
 	return m.limits.SentLast24h(ctx, m.ent.Scoped(w.ID))
 }
 
+// GetSendCap is the Workspace's Send cap as it stands, with its sends over the last 24 hours:
+// Workspace.SendCap is nil when it has none. providerlimit.ErrNoSendCaps on an Instance without
+// Send caps; ErrWorkspaceNotFound for an unknown Workspace.
+func (m *Module) GetSendCap(ctx context.Context, workspaceID int64) (WorkspaceDetail, error) {
+	if err := m.licensed(); err != nil {
+		return WorkspaceDetail{}, err
+	}
+	if err := m.sendCaps.Check(); err != nil {
+		return WorkspaceDetail{}, err
+	}
+	w, err := m.workspace(ctx, workspaceID)
+	if err != nil {
+		return WorkspaceDetail{}, err
+	}
+	sent, err := m.sentLast24h(ctx, w)
+	if err != nil {
+		return WorkspaceDetail{}, err
+	}
+	return WorkspaceDetail{Workspace: w, SentLast24h: &sent}, nil
+}
+
 // SetSendCapInput is who sets a Workspace's Send cap, and the cap: PerDay messages per rolling 24
 // hours, or nil for none.
 type SetSendCapInput struct {

@@ -32,7 +32,7 @@ export const getSiteDomainJoinSetResponseMock = (overrideResponse: Partial<Extra
 
 export const getSiteJoinDomainsListResponseMock = (overrideResponse?: SiteJoinDomainResource[]): SiteJoinDomainResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), domain: faker.string.alpha({length: {min: 10, max: 20}}), verified: faker.datatype.boolean(), lastCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), verifiedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), record: {type: faker.helpers.arrayElement(['TXT'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}})}, createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
 
-export const getSiteJoinDomainsAddResponseMock = (overrideResponse: Partial<Extract<SiteJoinDomainResource, object>> = {}): SiteJoinDomainResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), domain: faker.string.alpha({length: {min: 10, max: 20}}), verified: faker.datatype.boolean(), lastCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), verifiedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), record: {type: faker.helpers.arrayElement(['TXT'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}})}, createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteJoinDomainsCreateResponseMock = (overrideResponse: Partial<Extract<SiteJoinDomainResource, object>> = {}): SiteJoinDomainResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), domain: faker.string.alpha({length: {min: 10, max: 20}}), verified: faker.datatype.boolean(), lastCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), verifiedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), record: {type: faker.helpers.arrayElement(['TXT'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}})}, createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 export const getSiteJoinDomainsVerifyResponseMock = (overrideResponse: Partial<Extract<SiteJoinDomainResource, object>> = {}): SiteJoinDomainResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), domain: faker.string.alpha({length: {min: 10, max: 20}}), verified: faker.datatype.boolean(), lastCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), verifiedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), record: {type: faker.helpers.arrayElement(['TXT'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}})}, createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
@@ -73,13 +73,13 @@ export const getSiteJoinDomainsListMockHandler = (overrideResponse?: SiteJoinDom
   }, options)
 }
 
-export const getSiteJoinDomainsAddMockHandler = (overrideResponse?: SiteJoinDomainResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteAddJoinDomainInput>>[0]) => Promise<SiteJoinDomainResource> | SiteJoinDomainResource), options?: RequestHandlerOptions) => {
+export const getSiteJoinDomainsCreateMockHandler = (overrideResponse?: SiteJoinDomainResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteAddJoinDomainInput>>[0]) => Promise<SiteJoinDomainResource> | SiteJoinDomainResource), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, SiteAddJoinDomainInput>('*/site/workspaces/:workspaceId/join-domains', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteAddJoinDomainInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteJoinDomainsAddResponseMock(),
+    : getSiteJoinDomainsCreateResponseMock(),
       { status: 201
       })
   }, options)
@@ -110,7 +110,7 @@ export const getSiteJoinDomainsMock = () => [
   getSiteDomainJoinGetMockHandler(),
   getSiteDomainJoinSetMockHandler(),
   getSiteJoinDomainsListMockHandler(),
-  getSiteJoinDomainsAddMockHandler(),
+  getSiteJoinDomainsCreateMockHandler(),
   getSiteJoinDomainsRemoveMockHandler(),
   getSiteJoinDomainsVerifyMockHandler()
 ]

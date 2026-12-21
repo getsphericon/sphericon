@@ -45,7 +45,7 @@ import {
 import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
 import { getSiteSetupChecklistGetUrl } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { getSiteWorkspacesStateConsentUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspacesCreateConsentStatementUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
@@ -642,10 +642,13 @@ test('shows every part of the setup together while DNS is pending, and each can 
           return HttpResponse.json(domains[0])
         },
       ),
-      http.post<{ workspaceId: string }>(getSiteWorkspacesStateConsentUrl(':workspaceId'), () => {
-        stated = true
-        return HttpResponse.json({ statedAt: TIMESTAMPS.createdAt, statedBy: null })
-      }),
+      http.post<{ workspaceId: string }>(
+        getSiteWorkspacesCreateConsentStatementUrl(':workspaceId'),
+        () => {
+          stated = true
+          return HttpResponse.json({ statedAt: TIMESTAMPS.createdAt, statedBy: null })
+        },
+      ),
     ],
     { workspaceFields: { consentStatementRequired: true } },
   )

@@ -19,7 +19,7 @@ namespace Sphericon.Generated.Unsubscribes
     public partial class UnsubscribesRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.unsubscribes.item collection</summary>
-        /// <param name="position">The id of the unsubscribe</param>
+        /// <param name="position">Unique identifier</param>
         /// <returns>A <see cref="global::Sphericon.Generated.Unsubscribes.Item.WithUnsubscribeItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.Unsubscribes.Item.WithUnsubscribeItemRequestBuilder this[string position]
         {

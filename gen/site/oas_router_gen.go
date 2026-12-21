@@ -88,7 +88,7 @@ var (
 	rn42AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn309AllowedHeaders = map[string]string{
+	rn313AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn314AllowedHeaders = map[string]string{
@@ -118,7 +118,7 @@ var (
 	rn28AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn71AllowedHeaders = map[string]string{
+	rn69AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn64AllowedHeaders = map[string]string{
@@ -142,7 +142,7 @@ var (
 	rn96AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn433AllowedHeaders = map[string]string{
+	rn436AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn134AllowedHeaders = map[string]string{
@@ -166,10 +166,10 @@ var (
 	rn140AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn161AllowedHeaders = map[string]string{
+	rn152AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn160AllowedHeaders = map[string]string{
+	rn161AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn164AllowedHeaders = map[string]string{
@@ -199,7 +199,7 @@ var (
 	rn387AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn435AllowedHeaders = map[string]string{
+	rn438AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn143AllowedHeaders = map[string]string{
@@ -223,7 +223,7 @@ var (
 	rn177AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn438AllowedHeaders = map[string]string{
+	rn441AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn190AllowedHeaders = map[string]string{
@@ -232,7 +232,7 @@ var (
 	rn187AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn73AllowedHeaders = map[string]string{
+	rn71AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn215AllowedHeaders = map[string]string{
@@ -259,7 +259,7 @@ var (
 	rn235AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn440AllowedHeaders = map[string]string{
+	rn443AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn243AllowedHeaders = map[string]string{
@@ -301,7 +301,7 @@ var (
 	rn131AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn442AllowedHeaders = map[string]string{
+	rn445AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn318AllowedHeaders = map[string]string{
@@ -310,13 +310,13 @@ var (
 	rn316AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn322AllowedHeaders = map[string]string{
+	rn320AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn323AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn443AllowedHeaders = map[string]string{
+	rn446AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn357AllowedHeaders = map[string]string{
@@ -337,7 +337,7 @@ var (
 	rn364AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn444AllowedHeaders = map[string]string{
+	rn447AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn367AllowedHeaders = map[string]string{
@@ -385,13 +385,13 @@ var (
 	rn402AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn446AllowedHeaders = map[string]string{
+	rn449AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn407AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn70AllowedHeaders = map[string]string{
+	rn72AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn422AllowedHeaders = map[string]string{
@@ -507,7 +507,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						// Leaf node.
 						switch r.Method {
 						case "POST":
-							s.handleSitePublicConfirmationsRenewRequest([1]string{
+							s.handleSitePublicConfirmationsCreateRenewalRequest([1]string{
 								args[0],
 							}, elemIsEscaped, w, r)
 						default:
@@ -1570,7 +1570,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "POST":
-									s.handleSiteSignupSurveyCreateRequest([0]string{}, elemIsEscaped, w, r)
+									s.handleSiteSignUpSurveyAnswersCreateRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "POST",
@@ -1929,7 +1929,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "POST":
-									s.handleSitePublicPreferencesRequestConfirmationRequest([1]string{
+									s.handleSitePublicPreferencesCreateConfirmationRequestRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
@@ -1968,7 +1968,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									// Leaf node.
 									switch r.Method {
 									case "POST":
-										s.handleSitePublicPreferencesGrantTrackingRequest([1]string{
+										s.handleSitePublicPreferencesCreateEngagementTrackingGrantRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
@@ -1995,7 +1995,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									// Leaf node.
 									switch r.Method {
 									case "POST":
-										s.handleSitePublicPreferencesRefuseTrackingRequest([1]string{
+										s.handleSitePublicPreferencesCreateEngagementTrackingRefusalRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
@@ -2024,7 +2024,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "POST":
-									s.handleSitePublicPreferencesRequestFreshLinkRequest([1]string{
+									s.handleSitePublicPreferencesCreateFreshLinkRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
@@ -2051,13 +2051,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "POST":
-									s.handleSitePublicPreferencesOptOutRequest([1]string{
+									s.handleSitePublicPreferencesCreateOptOutRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "POST",
-										allowedHeaders: rn309AllowedHeaders,
+										allowedHeaders: rn313AllowedHeaders,
 										acceptPost:     "application/json",
 										acceptPatch:    "",
 									})
@@ -2078,7 +2078,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "POST":
-									s.handleSitePublicPreferencesReturnToSourceRequest([1]string{
+									s.handleSitePublicPreferencesCreateReturnRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
@@ -2655,7 +2655,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "POST":
-											s.handleSiteWorkspacesMintAccountLinkTokenRequest([1]string{
+											s.handleSiteWorkspacesCreateAccountLinkTokenRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
@@ -3317,7 +3317,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,POST",
-													allowedHeaders: rn71AllowedHeaders,
+													allowedHeaders: rn69AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -4307,7 +4307,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn433AllowedHeaders,
+													allowedHeaders: rn436AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -4886,7 +4886,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "POST":
-												s.handleSiteWorkspacesStateConsentRequest([1]string{
+												s.handleSiteWorkspacesCreateConsentStatementRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
@@ -4936,13 +4936,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												if len(elem) == 0 {
 													switch r.Method {
 													case "POST":
-														s.handleSiteContactImportsUploadRequest([1]string{
+														s.handleSiteContactImportsCreateRequest([1]string{
 															args[0],
 														}, elemIsEscaped, w, r)
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn161AllowedHeaders,
+															allowedHeaders: rn152AllowedHeaders,
 															acceptPost:     "text/csv",
 															acceptPatch:    "",
 														})
@@ -5046,7 +5046,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																default:
 																	s.notAllowed(w, r, notAllowedParams{
 																		allowedMethods: "PUT",
-																		allowedHeaders: rn160AllowedHeaders,
+																		allowedHeaders: rn161AllowedHeaders,
 																		acceptPost:     "",
 																		acceptPatch:    "",
 																	})
@@ -5119,7 +5119,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																		// Leaf node.
 																		switch r.Method {
 																		case "POST":
-																			s.handleSiteContactImportsReportLinkRequest([2]string{
+																			s.handleSiteContactImportsCreateReportLinkRequest([2]string{
 																				args[0],
 																				args[1],
 																			}, elemIsEscaped, w, r)
@@ -5535,7 +5535,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																// Leaf node.
 																switch r.Method {
 																case "POST":
-																	s.handleSiteSMSConsentsConfirmRequest([2]string{
+																	s.handleSiteSMSConsentsCreateConfirmationRequest([2]string{
 																		args[0],
 																		args[1],
 																	}, elemIsEscaped, w, r)
@@ -5647,7 +5647,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																	// Leaf node.
 																	switch r.Method {
 																	case "POST":
-																		s.handleSiteTelegramIssueStartLinkRequest([2]string{
+																		s.handleSiteTelegramCreateStartLinkRequest([2]string{
 																			args[0],
 																			args[1],
 																		}, elemIsEscaped, w, r)
@@ -5722,7 +5722,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn435AllowedHeaders,
+														allowedHeaders: rn438AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -6137,7 +6137,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "POST":
-												s.handleSiteEmailPreviewRenderRequest([1]string{
+												s.handleSiteEmailPreviewCreateRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
@@ -6188,7 +6188,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn438AllowedHeaders,
+													allowedHeaders: rn441AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -6416,7 +6416,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 															// Leaf node.
 															switch r.Method {
 															case "POST":
-																s.handleSiteEventSourcesRotateKeyRequest([2]string{
+																s.handleSiteEventSourcesCreateKeyRotationRequest([2]string{
 																	args[0],
 																	args[1],
 																}, elemIsEscaped, w, r)
@@ -6453,7 +6453,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																	args[1],
 																}, elemIsEscaped, w, r)
 															case "POST":
-																s.handleSiteEventSourcesIssueKeyRequest([2]string{
+																s.handleSiteEventSourcesCreateKeyRequest([2]string{
 																	args[0],
 																	args[1],
 																}, elemIsEscaped, w, r)
@@ -6736,13 +6736,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									// Leaf node.
 									switch r.Method {
 									case "POST":
-										s.handleSiteAutomationsPreviewHTTPStepRequest([1]string{
+										s.handleSiteAutomationsCreateHTTPStepPreviewRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn73AllowedHeaders,
+											allowedHeaders: rn71AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -6834,7 +6834,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												args[0],
 											}, elemIsEscaped, w, r)
 										case "POST":
-											s.handleSiteImagesUploadRequest([1]string{
+											s.handleSiteImagesCreateRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
@@ -7201,7 +7201,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												args[0],
 											}, elemIsEscaped, w, r)
 										case "POST":
-											s.handleSiteJoinDomainsAddRequest([1]string{
+											s.handleSiteJoinDomainsCreateRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
@@ -7355,7 +7355,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn440AllowedHeaders,
+												allowedHeaders: rn443AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -7404,7 +7404,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									switch r.Method {
 									case "DELETE":
-										s.handleSiteWorkspacesLeaveRequest([1]string{
+										s.handleSiteWorkspacesDeleteMembershipRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
@@ -8494,7 +8494,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn442AllowedHeaders,
+												allowedHeaders: rn445AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8643,14 +8643,14 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														// Leaf node.
 														switch r.Method {
 														case "POST":
-															s.handleSiteRulesPreviewFiringRequest([2]string{
+															s.handleSiteRulesCreateFiringPreviewRequest([2]string{
 																args[0],
 																args[1],
 															}, elemIsEscaped, w, r)
 														default:
 															s.notAllowed(w, r, notAllowedParams{
 																allowedMethods: "POST",
-																allowedHeaders: rn322AllowedHeaders,
+																allowedHeaders: rn320AllowedHeaders,
 																acceptPost:     "application/json",
 																acceptPatch:    "",
 															})
@@ -8845,7 +8845,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,GET,PUT",
-													allowedHeaders: rn443AllowedHeaders,
+													allowedHeaders: rn446AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9156,7 +9156,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																// Leaf node.
 																switch r.Method {
 																case "POST":
-																	s.handleSiteSegmentErasuresStartRequest([2]string{
+																	s.handleSiteSegmentErasuresCreateRequest([2]string{
 																		args[0],
 																		args[1],
 																	}, elemIsEscaped, w, r)
@@ -9461,7 +9461,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn444AllowedHeaders,
+														allowedHeaders: rn447AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -9679,7 +9679,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "POST":
-												s.handleSiteSMSPreviewRenderRequest([1]string{
+												s.handleSiteSMSPreviewCreateRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
@@ -9950,7 +9950,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												// Leaf node.
 												switch r.Method {
 												case "POST":
-													s.handleSiteTelegramPreviewRenderRequest([1]string{
+													s.handleSiteTelegramPreviewCreateRequest([1]string{
 														args[0],
 													}, elemIsEscaped, w, r)
 												default:
@@ -10368,7 +10368,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn446AllowedHeaders,
+														allowedHeaders: rn449AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -10392,7 +10392,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 														args[0],
 													}, elemIsEscaped, w, r)
 												case "POST":
-													s.handleSiteTrackingDomainsSetRequest([1]string{
+													s.handleSiteTrackingDomainsCreateRequest([1]string{
 														args[0],
 													}, elemIsEscaped, w, r)
 												default:
@@ -10520,13 +10520,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									// Leaf node.
 									switch r.Method {
 									case "POST":
-										s.handleSiteAutomationsCheckUnknownPathRequest([1]string{
+										s.handleSiteAutomationsCreateUnknownPathCheckRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "POST",
-											allowedHeaders: rn70AllowedHeaders,
+											allowedHeaders: rn72AllowedHeaders,
 											acceptPost:     "application/json",
 											acceptPatch:    "",
 										})
@@ -10847,9 +10847,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						// Leaf node.
 						switch method {
 						case "POST":
-							r.name = SitePublicConfirmationsRenewOperation
+							r.name = SitePublicConfirmationsCreateRenewalOperation
 							r.summary = ""
-							r.operationID = "SitePublicConfirmations_renew"
+							r.operationID = "SitePublicConfirmations_createRenewal"
 							r.operationGroup = ""
 							r.pathPattern = "/confirmations/{token}/renewals"
 							r.args = args
@@ -11930,9 +11930,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "POST":
-									r.name = SiteSignupSurveyCreateOperation
+									r.name = SiteSignUpSurveyAnswersCreateOperation
 									r.summary = ""
-									r.operationID = "SiteSignupSurvey_create"
+									r.operationID = "SiteSignUpSurveyAnswers_create"
 									r.operationGroup = ""
 									r.pathPattern = "/me/sign-up-survey-answers"
 									r.args = args
@@ -12292,9 +12292,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "POST":
-									r.name = SitePublicPreferencesRequestConfirmationOperation
+									r.name = SitePublicPreferencesCreateConfirmationRequestOperation
 									r.summary = ""
-									r.operationID = "SitePublicPreferences_requestConfirmation"
+									r.operationID = "SitePublicPreferences_createConfirmationRequest"
 									r.operationGroup = ""
 									r.pathPattern = "/preferences/{token}/confirmation-requests"
 									r.args = args
@@ -12329,9 +12329,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "POST":
-										r.name = SitePublicPreferencesGrantTrackingOperation
+										r.name = SitePublicPreferencesCreateEngagementTrackingGrantOperation
 										r.summary = ""
-										r.operationID = "SitePublicPreferences_grantTracking"
+										r.operationID = "SitePublicPreferences_createEngagementTrackingGrant"
 										r.operationGroup = ""
 										r.pathPattern = "/preferences/{token}/engagement-tracking-grants"
 										r.args = args
@@ -12354,9 +12354,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "POST":
-										r.name = SitePublicPreferencesRefuseTrackingOperation
+										r.name = SitePublicPreferencesCreateEngagementTrackingRefusalOperation
 										r.summary = ""
-										r.operationID = "SitePublicPreferences_refuseTracking"
+										r.operationID = "SitePublicPreferences_createEngagementTrackingRefusal"
 										r.operationGroup = ""
 										r.pathPattern = "/preferences/{token}/engagement-tracking-refusals"
 										r.args = args
@@ -12381,9 +12381,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "POST":
-									r.name = SitePublicPreferencesRequestFreshLinkOperation
+									r.name = SitePublicPreferencesCreateFreshLinkOperation
 									r.summary = ""
-									r.operationID = "SitePublicPreferences_requestFreshLink"
+									r.operationID = "SitePublicPreferences_createFreshLink"
 									r.operationGroup = ""
 									r.pathPattern = "/preferences/{token}/fresh-links"
 									r.args = args
@@ -12406,9 +12406,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "POST":
-									r.name = SitePublicPreferencesOptOutOperation
+									r.name = SitePublicPreferencesCreateOptOutOperation
 									r.summary = ""
-									r.operationID = "SitePublicPreferences_optOut"
+									r.operationID = "SitePublicPreferences_createOptOut"
 									r.operationGroup = ""
 									r.pathPattern = "/preferences/{token}/opt-outs"
 									r.args = args
@@ -12431,9 +12431,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "POST":
-									r.name = SitePublicPreferencesReturnToSourceOperation
+									r.name = SitePublicPreferencesCreateReturnOperation
 									r.summary = ""
-									r.operationID = "SitePublicPreferences_returnToSource"
+									r.operationID = "SitePublicPreferences_createReturn"
 									r.operationGroup = ""
 									r.pathPattern = "/preferences/{token}/returns"
 									r.args = args
@@ -13022,9 +13022,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "POST":
-											r.name = SiteWorkspacesMintAccountLinkTokenOperation
+											r.name = SiteWorkspacesCreateAccountLinkTokenOperation
 											r.summary = ""
-											r.operationID = "SiteWorkspaces_mintAccountLinkToken"
+											r.operationID = "SiteWorkspaces_createAccountLinkToken"
 											r.operationGroup = ""
 											r.pathPattern = "/workspaces/{workspaceId}/account-link-tokens"
 											r.args = args
@@ -15144,9 +15144,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "POST":
-												r.name = SiteWorkspacesStateConsentOperation
+												r.name = SiteWorkspacesCreateConsentStatementOperation
 												r.summary = ""
-												r.operationID = "SiteWorkspaces_stateConsent"
+												r.operationID = "SiteWorkspaces_createConsentStatement"
 												r.operationGroup = ""
 												r.pathPattern = "/workspaces/{workspaceId}/consent-statements"
 												r.args = args
@@ -15192,9 +15192,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												if len(elem) == 0 {
 													switch method {
 													case "POST":
-														r.name = SiteContactImportsUploadOperation
+														r.name = SiteContactImportsCreateOperation
 														r.summary = ""
-														r.operationID = "SiteContactImports_upload"
+														r.operationID = "SiteContactImports_create"
 														r.operationGroup = ""
 														r.pathPattern = "/workspaces/{workspaceId}/contact-imports"
 														r.args = args
@@ -15361,9 +15361,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																		// Leaf node.
 																		switch method {
 																		case "POST":
-																			r.name = SiteContactImportsReportLinkOperation
+																			r.name = SiteContactImportsCreateReportLinkOperation
 																			r.summary = ""
-																			r.operationID = "SiteContactImports_reportLink"
+																			r.operationID = "SiteContactImports_createReportLink"
 																			r.operationGroup = ""
 																			r.pathPattern = "/workspaces/{workspaceId}/contact-imports/{importId}/report-links"
 																			r.args = args
@@ -15754,9 +15754,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																// Leaf node.
 																switch method {
 																case "POST":
-																	r.name = SiteSMSConsentsConfirmOperation
+																	r.name = SiteSMSConsentsCreateConfirmationOperation
 																	r.summary = ""
-																	r.operationID = "SiteSmsConsents_confirm"
+																	r.operationID = "SiteSmsConsents_createConfirmation"
 																	r.operationGroup = ""
 																	r.pathPattern = "/workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations"
 																	r.args = args
@@ -15860,9 +15860,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																	// Leaf node.
 																	switch method {
 																	case "POST":
-																		r.name = SiteTelegramIssueStartLinkOperation
+																		r.name = SiteTelegramCreateStartLinkOperation
 																		r.summary = ""
-																		r.operationID = "SiteTelegram_issueStartLink"
+																		r.operationID = "SiteTelegram_createStartLink"
 																		r.operationGroup = ""
 																		r.pathPattern = "/workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links"
 																		r.args = args
@@ -16333,9 +16333,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "POST":
-												r.name = SiteEmailPreviewRenderOperation
+												r.name = SiteEmailPreviewCreateOperation
 												r.summary = ""
-												r.operationID = "SiteEmailPreview_render"
+												r.operationID = "SiteEmailPreview_create"
 												r.operationGroup = ""
 												r.pathPattern = "/workspaces/{workspaceId}/email-previews"
 												r.args = args
@@ -16598,9 +16598,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 															// Leaf node.
 															switch method {
 															case "POST":
-																r.name = SiteEventSourcesRotateKeyOperation
+																r.name = SiteEventSourcesCreateKeyRotationOperation
 																r.summary = ""
-																r.operationID = "SiteEventSources_rotateKey"
+																r.operationID = "SiteEventSources_createKeyRotation"
 																r.operationGroup = ""
 																r.pathPattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations"
 																r.args = args
@@ -16640,9 +16640,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																r.count = 2
 																return r, true
 															case "POST":
-																r.name = SiteEventSourcesIssueKeyOperation
+																r.name = SiteEventSourcesCreateKeyOperation
 																r.summary = ""
-																r.operationID = "SiteEventSources_issueKey"
+																r.operationID = "SiteEventSources_createKey"
 																r.operationGroup = ""
 																r.pathPattern = "/workspaces/{workspaceId}/event-source-inputs/{inputId}/keys"
 																r.args = args
@@ -16902,9 +16902,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "POST":
-										r.name = SiteAutomationsPreviewHTTPStepOperation
+										r.name = SiteAutomationsCreateHTTPStepPreviewOperation
 										r.summary = ""
-										r.operationID = "SiteAutomations_previewHttpStep"
+										r.operationID = "SiteAutomations_createHttpStepPreview"
 										r.operationGroup = ""
 										r.pathPattern = "/workspaces/{workspaceId}/http-step-previews"
 										r.args = args
@@ -16999,9 +16999,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											r.count = 1
 											return r, true
 										case "POST":
-											r.name = SiteImagesUploadOperation
+											r.name = SiteImagesCreateOperation
 											r.summary = ""
-											r.operationID = "SiteImages_upload"
+											r.operationID = "SiteImages_create"
 											r.operationGroup = ""
 											r.pathPattern = "/workspaces/{workspaceId}/images"
 											r.args = args
@@ -17366,9 +17366,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											r.count = 1
 											return r, true
 										case "POST":
-											r.name = SiteJoinDomainsAddOperation
+											r.name = SiteJoinDomainsCreateOperation
 											r.summary = ""
-											r.operationID = "SiteJoinDomains_add"
+											r.operationID = "SiteJoinDomains_create"
 											r.operationGroup = ""
 											r.pathPattern = "/workspaces/{workspaceId}/join-domains"
 											r.args = args
@@ -17570,9 +17570,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									switch method {
 									case "DELETE":
-										r.name = SiteWorkspacesLeaveOperation
+										r.name = SiteWorkspacesDeleteMembershipOperation
 										r.summary = ""
-										r.operationID = "SiteWorkspaces_leave"
+										r.operationID = "SiteWorkspaces_deleteMembership"
 										r.operationGroup = ""
 										r.pathPattern = "/workspaces/{workspaceId}/membership"
 										r.args = args
@@ -18759,9 +18759,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														// Leaf node.
 														switch method {
 														case "POST":
-															r.name = SiteRulesPreviewFiringOperation
+															r.name = SiteRulesCreateFiringPreviewOperation
 															r.summary = ""
-															r.operationID = "SiteRules_previewFiring"
+															r.operationID = "SiteRules_createFiringPreview"
 															r.operationGroup = ""
 															r.pathPattern = "/workspaces/{workspaceId}/rules/{ruleId}/firing-previews"
 															r.args = args
@@ -19252,9 +19252,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																// Leaf node.
 																switch method {
 																case "POST":
-																	r.name = SiteSegmentErasuresStartOperation
+																	r.name = SiteSegmentErasuresCreateOperation
 																	r.summary = ""
-																	r.operationID = "SiteSegmentErasures_start"
+																	r.operationID = "SiteSegmentErasures_create"
 																	r.operationGroup = ""
 																	r.pathPattern = "/workspaces/{workspaceId}/segments/{segmentId}/erasures"
 																	r.args = args
@@ -19757,9 +19757,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "POST":
-												r.name = SiteSMSPreviewRenderOperation
+												r.name = SiteSMSPreviewCreateOperation
 												r.summary = ""
-												r.operationID = "SiteSmsPreview_render"
+												r.operationID = "SiteSmsPreview_create"
 												r.operationGroup = ""
 												r.pathPattern = "/workspaces/{workspaceId}/sms-previews"
 												r.args = args
@@ -20020,9 +20020,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												// Leaf node.
 												switch method {
 												case "POST":
-													r.name = SiteTelegramPreviewRenderOperation
+													r.name = SiteTelegramPreviewCreateOperation
 													r.summary = ""
-													r.operationID = "SiteTelegramPreview_render"
+													r.operationID = "SiteTelegramPreview_create"
 													r.operationGroup = ""
 													r.pathPattern = "/workspaces/{workspaceId}/telegram-previews"
 													r.args = args
@@ -20476,9 +20476,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													r.count = 1
 													return r, true
 												case "POST":
-													r.name = SiteTrackingDomainsSetOperation
+													r.name = SiteTrackingDomainsCreateOperation
 													r.summary = ""
-													r.operationID = "SiteTrackingDomains_set"
+													r.operationID = "SiteTrackingDomains_create"
 													r.operationGroup = ""
 													r.pathPattern = "/workspaces/{workspaceId}/tracking-domains"
 													r.args = args
@@ -20594,9 +20594,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									// Leaf node.
 									switch method {
 									case "POST":
-										r.name = SiteAutomationsCheckUnknownPathOperation
+										r.name = SiteAutomationsCreateUnknownPathCheckOperation
 										r.summary = ""
-										r.operationID = "SiteAutomations_checkUnknownPath"
+										r.operationID = "SiteAutomations_createUnknownPathCheck"
 										r.operationGroup = ""
 										r.pathPattern = "/workspaces/{workspaceId}/unknown-path-checks"
 										r.args = args

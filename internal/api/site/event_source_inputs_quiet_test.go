@@ -68,7 +68,7 @@ func TestNeedsAttentionTracksEveryEventSourceInputIndependently(t *testing.T) {
 		WorkspaceID: workspaceID, InputID: backend,
 	}))
 	assertQuietInputNames(t, env, map[siteapi.EntityID]string{})
-	_, err = owner.SiteEventSourcesIssueKey(ctx, siteapi.SiteEventSourcesIssueKeyParams{
+	_, err = owner.SiteEventSourcesCreateKey(ctx, siteapi.SiteEventSourcesCreateKeyParams{
 		WorkspaceID: workspaceID, InputID: backend,
 	})
 	require.NoError(t, err)

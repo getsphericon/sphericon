@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -42,7 +44,6 @@ model SmsConsent {
   optOut: SmsOptOut | null;
 }
 
-@route("/workspaces/{workspaceId}/contacts/{contactId}")
 @tag("Site SMS consent")
 namespace SiteSmsConsents {
   /**
@@ -50,17 +51,16 @@ namespace SiteSmsConsents {
    * with its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on
    * the number stays. It does not lift an opt-out. 400 when the contact has no phone.
    */
-  @route("/sms-confirmations")
+  @action("sms-confirmations")
+  @autoRoute
   @post
   @requiresPermissions(#[])
-  op confirm(
-    @path workspaceId: EntityId,
-    @path contactId: EntityId,
+  op createConfirmation(
+    ...ResourceParameters<SiteContactResource>,
     @body body: ConsentEvidence,
   ): SmsConsent | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/contacts/{contactId}/consent")
 @tag("Site Consent")
 namespace SiteContactConsents {
   /**
@@ -72,7 +72,9 @@ namespace SiteContactConsents {
    */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId, @path contactId: EntityId):
+  @action("consent")
+  @autoRoute
+  op get(...ResourceParameters<SiteContactResource>):
     | ContactConsent
     | SiteErrorResponse;
 }
@@ -88,7 +90,6 @@ model ContactOptOutInput {
 
 // Consent narrows from the contact's page and widens only by the evidence of consent (ADR 0077):
 // there is deliberately no operation that lifts an opt-out, which only the person does (ADR 0121).
-@route("/workspaces/{workspaceId}/contacts/{contactId}/opt-outs")
 @tag("Site Consent")
 namespace SiteContactOptOuts {
   /**
@@ -103,14 +104,14 @@ namespace SiteContactOptOuts {
    */
   @post
   @requiresPermissions(#[])
+  @action("opt-outs")
+  @autoRoute
   op create(
-    @path workspaceId: EntityId,
-    @path contactId: EntityId,
+    ...ResourceParameters<SiteContactResource>,
     @body body: ContactOptOutInput,
   ): NoContentResponse | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests")
 @tag("Site Consent")
 namespace SiteConfirmationRequests {
   /**
@@ -122,7 +123,9 @@ namespace SiteConfirmationRequests {
    */
   @post
   @requiresPermissions(#[])
-  op create(@path workspaceId: EntityId, @path contactId: EntityId):
+  @action("confirmation-requests")
+  @autoRoute
+  op create(...ResourceParameters<SiteContactResource>):
     | ConfirmationRequestResult
     | SiteErrorResponse;
 }

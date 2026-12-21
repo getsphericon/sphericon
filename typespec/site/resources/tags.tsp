@@ -1,6 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -16,39 +17,41 @@ model SiteTagResource {
   createdAt: Timestamp;
 }
 
-@route("/workspaces/{workspaceId}")
 @tag("Site Tags")
 namespace SiteTags {
   /** List the workspace's tags (feeds the segment builder) */
-  @route("/tags")
+  @action("tags")
+  @autoRoute
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId, ...PageQuery, ...SiteListSearch):
+  op list(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    ...PageQuery,
+    ...SiteListSearch,
+  ): Page<SiteTagResource> | SiteErrorResponse;
+
+  /** List the tags a contact has */
+  @action("tags")
+  @autoRoute
+  @get
+  @requiresPermissions(#[])
+  op listForContact(...ResourceParameters<SiteContactResource>, ...PageQuery):
     | Page<SiteTagResource>
     | SiteErrorResponse;
 
-  /** List the tags a contact has */
-  @route("/contacts/{contactId}/tags")
-  @get
-  @requiresPermissions(#[])
-  op listForContact(
-    @path workspaceId: EntityId,
-    @path contactId: EntityId,
-    ...PageQuery,
-  ): Page<SiteTagResource> | SiteErrorResponse;
-
   /** Apply a tag to a contact, creating the tag on first use. Idempotent. */
-  @route("/contacts/{contactId}/tags")
+  @action("tags")
+  @autoRoute
   @post
   @requiresPermissions(#[])
   op apply(
-    @path workspaceId: EntityId,
-    @path contactId: EntityId,
+    ...ResourceParameters<SiteContactResource>,
     @body body: ApplyTagInput,
   ): SiteTagResource | SiteErrorResponse;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it */
-  @route("/tags/{tagId}")
+  // The Tag has no resource model on this surface.
+  @route("/workspaces/{workspaceId}/tags/{tagId}")
   @delete
   @requiresPermissions(#[])
   op delete(@path workspaceId: EntityId, @path tagId: EntityId):
@@ -56,7 +59,8 @@ namespace SiteTags {
     | SiteErrorResponse;
 
   /** Remove a tag from a contact. Idempotent; the tag stays in the catalogue. */
-  @route("/contacts/{contactId}/tags/{tagId}")
+  // A Tag is a child of two owners, the catalogue and a Contact, which `@parentResource` cannot express.
+  @route("/workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}")
   @delete
   @requiresPermissions(#[])
   op remove(

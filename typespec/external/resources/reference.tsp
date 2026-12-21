@@ -4,6 +4,8 @@ using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.OpenAPI;
 
+using TypeSpec.Rest.Resource;
+
 namespace Sphericon;
 
 const ExampleCustomField: CustomFieldResource = #{
@@ -30,8 +32,11 @@ const ExampleCustomField: CustomFieldResource = #{
 
 /** Custom field definition: a typed, named Contact attribute (ADR 0006) */
 @example(ExampleCustomField)
+@resource("custom-fields")
+@segment("custom-fields")
 model CustomFieldResource {
   /** Unique identifier */
+  @key("customFieldId")
   id: EntityId;
 
   /** Machine key, how values are addressed in custom fields and segment conditions */
@@ -111,50 +116,52 @@ model CustomFieldList is CursorPage<CustomFieldResource>;
 })
 model SendingDomainRatesList is BoundedList<SendingDomainRatesResource>;
 
-@route("/custom-fields")
 @tag("Custom fields")
 namespace CustomFields {
   /** List the workspace's custom field definitions, newest first, a page at a time */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
-  op list(...CursorQuery): RateLimited<CustomFieldList> | ApiProblem;
+  @listsResource(CustomFieldResource)
+  @autoRoute
+  op list(
+    ...ResourceCollectionParameters<CustomFieldResource>,
+    ...CursorQuery,
+  ): RateLimited<CustomFieldList> | ApiProblem;
 
   /** Get a custom field by ID. The answer's `ETag` is its Revision */
-  @route("/{customFieldId}")
+  @autoRoute
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
-  op get(
-    /** The id of the custom field */
-    @path customFieldId: EntityId,
-  ): ETagged<CustomFieldResource> | ApiProblem;
+  op get(...ResourceParameters<CustomFieldResource>):
+    | ETagged<CustomFieldResource>
+    | ApiProblem;
 
   /** Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). */
-  @route("/{customFieldId}")
+  @autoRoute
   @patch
   @requiresScopes(#[ApiTokenScope.customFieldsWrite])
   @effect(Effect.change)
   op update(
-    /** The id of the custom field */
-    @path customFieldId: EntityId,
-
+    ...ResourceParameters<CustomFieldResource>,
     ...IfMatch,
     ...MergePatchBody<UpdateCustomFieldInput>,
   ): ETagged<CustomFieldResource> | ApiProblem;
 
   /** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
-  @route("/{customFieldId}/unread-count")
+  @action("unread-count")
+  @autoRoute
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
   op unreadCount(
-    /** The id of the custom field */
-    @path customFieldId: EntityId,
+    ...ResourceParameters<CustomFieldResource>,
 
     /** The candidate type */
     @query type: CustomFieldType,
   ): RateLimited<CustomFieldUnreadCount> | ApiProblem;
 }
 
+// A report or list computed from stored data: a noun with no id, so there is nothing to `@key`. The routes of its operations extend it.
 @route("/sending-domains/rates")
 @tag("Sending domains")
 namespace SendingDomainRates {

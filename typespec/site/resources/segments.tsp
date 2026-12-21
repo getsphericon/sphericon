@@ -109,7 +109,6 @@ interface SiteSegments
   ): SitePreviewSegmentResult | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/segments/{segmentId}/contacts")
 @tag("Site Segments")
 namespace SiteSegmentContacts {
   /**
@@ -120,9 +119,10 @@ namespace SiteSegmentContacts {
    */
   @get
   @requiresPermissions(#[])
+  @action("contacts")
+  @autoRoute
   op list(
-    @path workspaceId: EntityId,
-    @path segmentId: EntityId,
+    ...ResourceParameters<SiteSegmentResource>,
     ...CursorQuery,
 
     /** Contact name or email contains this text, ignoring case. */
@@ -165,18 +165,18 @@ model SiteStartSegmentErasureInput {
   confirmedCount: uint32;
 }
 
-@route("/workspaces/{workspaceId}/segments/{segmentId}/erasure-preview")
 @tag("Site Segments")
 namespace SiteSegmentErasurePreviews {
   /** Read the full count to confirm and the progress of the Segment's latest Erasure. */
   @get
   @requiresPermissions(#[Permission.contactsErase])
-  op get(@path workspaceId: EntityId, @path segmentId: EntityId):
+  @action("erasure-preview")
+  @autoRoute
+  op get(...ResourceParameters<SiteSegmentResource>):
     | SiteSegmentErasure
     | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/segments/{segmentId}/erasures")
 @tag("Site Segments")
 namespace SiteSegmentErasures {
   /**
@@ -185,13 +185,15 @@ namespace SiteSegmentErasures {
    */
   @post
   @requiresPermissions(#[Permission.contactsErase])
-  op start(
-    @path workspaceId: EntityId,
-    @path segmentId: EntityId,
+  @action("erasures")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteSegmentResource>,
     @body body: SiteStartSegmentErasureInput,
   ): SiteSegmentErasure | SiteErrorResponse;
 }
 
+// A Segment erasure is a job with its own id `{erasureId}` and no resource model. The routes of its operations extend it.
 @route("/workspaces/{workspaceId}/segment-erasures/{erasureId}")
 @tag("Site Segments")
 namespace SiteSegmentErasureJobs {
@@ -211,21 +213,21 @@ namespace SiteSegmentErasureJobs {
     | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/segments/{segmentId}/versions")
 @tag("Site Segments")
 namespace SiteSegmentVersions {
   /** List a segment's versions, newest first (ADR 0316) */
   @get
   @requiresPermissions(#[])
-  op list(
-    @path workspaceId: EntityId,
-    @path segmentId: EntityId,
-    ...PageQuery,
-  ): Page<SegmentVersionResource> | SiteErrorResponse;
+  @action("versions")
+  @autoRoute
+  op list(...ResourceParameters<SiteSegmentResource>, ...PageQuery):
+    | Page<SegmentVersionResource>
+    | SiteErrorResponse;
 
   /** Read one version of a segment by its number */
   @get
-  @route("/{number}")
+  // `{number}` is a version number of its Segment, not a resource id with a `@key`.
+  @route("/workspaces/{workspaceId}/segments/{segmentId}/versions/{number}")
   @requiresPermissions(#[])
   op get(
     @path workspaceId: EntityId,
@@ -236,13 +238,14 @@ namespace SiteSegmentVersions {
   ): SegmentVersionResource | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/segments/{segmentId}/uses")
 @tag("Site Segments")
 namespace SiteSegmentUses {
   /** List where a segment is used: its armed uses with the version each pinned (ADR 0316) */
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId, @path segmentId: EntityId):
+  @action("uses")
+  @autoRoute
+  op list(...ResourceParameters<SiteSegmentResource>):
     | SegmentUseList
     | SiteErrorResponse;
 }

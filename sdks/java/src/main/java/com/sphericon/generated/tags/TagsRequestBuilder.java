@@ -23,7 +23,7 @@ import java.util.Objects;
 public class TagsRequestBuilder extends BaseRequestBuilder {
     /**
      * Gets an item from the com.sphericon.generated.tags.item collection
-     * @param tagId The id of the tag
+     * @param tagId Unique identifier
      * @return a {@link WithTagItemRequestBuilder}
      */
     @jakarta.annotation.Nonnull

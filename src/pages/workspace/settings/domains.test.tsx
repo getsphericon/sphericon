@@ -11,7 +11,7 @@ import { getSiteSendingDomainsListMockHandler } from '../../../generated/site-or
 import { getSiteTrackingDomainsListMockHandler } from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.msw.ts'
 import {
   getSiteTrackingDomainsListUrl,
-  getSiteTrackingDomainsSetUrl,
+  getSiteTrackingDomainsCreateUrl,
   getSiteTrackingDomainsRemoveUrl,
 } from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
@@ -106,7 +106,7 @@ test('sets the first Tracking domain in its modal', async () => {
       HttpResponse.json(domains),
     ),
     http.post<{ workspaceId: string }, SetTrackingDomainInput>(
-      getSiteTrackingDomainsSetUrl(':workspaceId'),
+      getSiteTrackingDomainsCreateUrl(':workspaceId'),
       async ({ request }) => {
         bodies.push(await request.json())
         domains = [trackingDomain()]
@@ -138,7 +138,7 @@ test('shows a refused host on the field and keeps the modal open', async () => {
   serveTrackingDomains([])
   worker.use(
     http.post<{ workspaceId: string }, SetTrackingDomainInput>(
-      getSiteTrackingDomainsSetUrl(':workspaceId'),
+      getSiteTrackingDomainsCreateUrl(':workspaceId'),
       () => siteRefusal(400, { fields: { host: 'Use a host below your domain' } }),
     ),
   )
@@ -163,7 +163,7 @@ test('a blank host is refused on the field without asking the API', async () => 
   let asked = false
   worker.use(
     http.post<{ workspaceId: string }, SetTrackingDomainInput>(
-      getSiteTrackingDomainsSetUrl(':workspaceId'),
+      getSiteTrackingDomainsCreateUrl(':workspaceId'),
       () => {
         asked = true
         return siteRefusal(400, { fields: { host: 'not a valid host' } })

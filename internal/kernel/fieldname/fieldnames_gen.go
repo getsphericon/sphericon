@@ -386,7 +386,7 @@ const (
 	Share                                         = "share"
 	ShortLinkLength                               = "shortLinkLength"
 	ShowPopupDirectly                             = "showPopupDirectly"
-	SignupItemID                                  = "signupItemId"
+	SignUpItemID                                  = "signUpItemId"
 	SignupItems                                   = "signupItems"
 	SignupSurveyDue                               = "signupSurveyDue"
 	Sms                                           = "sms"

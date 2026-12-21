@@ -143,9 +143,9 @@ func TestLeavingATopicFromThePageCoversWhatIsUnderIt(t *testing.T) {
 	visitor := env.SiteAnonymous(t)
 
 	// test writes: the Preference page's opt-out is the operation under test, and the Topic is one the person never received from.
-	_, err := visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput{
+	_, err := visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput{
 		Kind: siteapi.SendingSourceKindTopic, TopicID: siteapi.NewOptEntityID(siteapi.EntityID(strconv.FormatInt(fixtures.TopicPromotionsID, 10))),
-	})}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	})}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(t, err)
 
 	page, err := visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
@@ -187,7 +187,7 @@ func TestThePageOffersTheLinksOwnTopicWhenItWasArchivedSinceAndNoOtherArchivedOn
 	assert.False(t, ok, "another archived Topic stays unlisted")
 
 	// test writes: the Preference page's opt-out is the operation under test, for the archived Topic of the link.
-	_, err = visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err = visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(t, err)
 	optedOut, err := env.Unscoped.Unsubscribe.Query().Where(unsubscribes.FromSource(sendingsource.Topic(fixtures.TopicPromotionsID))).Exist(ctx)
 	require.NoError(t, err)
@@ -202,7 +202,7 @@ func TestAnAutomationOfAnArchivedTopicTheWorkspaceLeftIsCovered(t *testing.T) {
 	topicToken := preferenceToken(t, env, channels.Email, alice.Email.String(), fixtures.AcmeID, sendingsource.Topic(fixtures.TopicPromotionsID))
 	visitor := env.SiteAnonymous(t)
 	// test writes: the Preference page's opt-out is the operation under test, for the Topic that was archived since.
-	_, err := visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: topicToken})
+	_, err := visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: topicToken})
 	require.NoError(t, err)
 
 	token := preferenceToken(t, env, channels.Email, alice.Email.String(), fixtures.AcmeID, sendingsource.Automation(idle))

@@ -12596,11 +12596,11 @@ export const SitePublicConfirmationsReadResponse = SiteConfirmationPage
  * says nothing about an address; `confirmed` when it holds a Confirmation already. 409
  * `confirmation_email_required` while the Workspace has no confirmation email set up.
  */
-export const SitePublicConfirmationsRenewParams = zod.object({
+export const SitePublicConfirmationsCreateRenewalParams = zod.object({
   "token": zod.string()
 })
 
-export const SitePublicConfirmationsRenewResponse = ConfirmationRequestResult
+export const SitePublicConfirmationsCreateRenewalResponse = ConfirmationRequestResult
 
 
 /**
@@ -13007,9 +13007,9 @@ export const SiteUserSessionsDeleteResponse = zod.void()
  * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
  * a refused request.
  */
-export const SiteSignupSurveyCreateBody = SiteSignupSurveyInput
+export const SiteSignUpSurveyAnswersCreateBody = SiteSignupSurveyInput
 
-export const SiteSignupSurveyCreateResponse = zod.void()
+export const SiteSignUpSurveyAnswersCreateResponse = zod.void()
 
 
 /**
@@ -13124,65 +13124,65 @@ export const SitePublicPreferencesReadResponse = SitePreferencePage
 /**
  * Request a confirmation email to return from everything using an older link.
  */
-export const SitePublicPreferencesRequestConfirmationParams = zod.object({
+export const SitePublicPreferencesCreateConfirmationRequestParams = zod.object({
   "token": zod.string()
 })
 
-export const SitePublicPreferencesRequestConfirmationResponse = SitePreferenceResult
+export const SitePublicPreferencesCreateConfirmationRequestResponse = SitePreferenceResult
 
 
 /**
  * Grant Engagement tracking for the Destination with fresh proof.
  */
-export const SitePublicPreferencesGrantTrackingParams = zod.object({
+export const SitePublicPreferencesCreateEngagementTrackingGrantParams = zod.object({
   "token": zod.string()
 })
 
-export const SitePublicPreferencesGrantTrackingResponse = SitePreferenceResult
+export const SitePublicPreferencesCreateEngagementTrackingGrantResponse = SitePreferenceResult
 
 
 /**
  * Refuse Engagement tracking for the Destination from a link of any age.
  */
-export const SitePublicPreferencesRefuseTrackingParams = zod.object({
+export const SitePublicPreferencesCreateEngagementTrackingRefusalParams = zod.object({
   "token": zod.string()
 })
 
-export const SitePublicPreferencesRefuseTrackingResponse = SitePreferenceResult
+export const SitePublicPreferencesCreateEngagementTrackingRefusalResponse = SitePreferenceResult
 
 
 /**
  * Request a fresh Preference page link. The response is the same whether a message is sent.
  */
-export const SitePublicPreferencesRequestFreshLinkParams = zod.object({
+export const SitePublicPreferencesCreateFreshLinkParams = zod.object({
   "token": zod.string()
 })
 
-export const SitePublicPreferencesRequestFreshLinkResponse = SitePreferenceResult
+export const SitePublicPreferencesCreateFreshLinkResponse = SitePreferenceResult
 
 
 /**
  * Opt out of one listed source. An SMS opt-out stops the entire Channel.
  */
-export const SitePublicPreferencesOptOutParams = zod.object({
+export const SitePublicPreferencesCreateOptOutParams = zod.object({
   "token": zod.string()
 })
 
-export const SitePublicPreferencesOptOutBody = SitePreferenceOptOutInput
+export const SitePublicPreferencesCreateOptOutBody = SitePreferenceOptOutInput
 
-export const SitePublicPreferencesOptOutResponse = SitePreferenceResult
+export const SitePublicPreferencesCreateOptOutResponse = SitePreferenceResult
 
 
 /**
  * Return to a source on email or Telegram, or from everything on email, using fresh proof.
  */
-export const SitePublicPreferencesReturnToSourceParams = zod.object({
+export const SitePublicPreferencesCreateReturnParams = zod.object({
   "token": zod.string()
 })
 
-export const SitePublicPreferencesReturnToSourceBody = SitePreferenceReturnInput
+export const SitePublicPreferencesCreateReturnBody = SitePreferenceReturnInput
 
-export const SitePublicPreferencesReturnToSourceResponse = SitePreferenceResult
+export const SitePublicPreferencesCreateReturnResponse = SitePreferenceResult
 
 
 /**
@@ -13391,7 +13391,7 @@ export const SiteWorkspacesCreateResponse = SiteWorkspaceResource
  * Owner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
  */
 export const SiteWorkspacesDeleteParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesDeleteResponse = SiteDeletedWorkspaceResource
@@ -13402,7 +13402,7 @@ export const SiteWorkspacesDeleteResponse = SiteDeletedWorkspaceResource
  * edit, with its revision (ADR 0119).
  */
 export const SiteWorkspacesGetParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetResponse = SiteWorkspaceResource
@@ -13416,7 +13416,7 @@ export const SiteWorkspacesGetResponse = SiteWorkspaceResource
  * history at once.
  */
 export const SiteWorkspacesUpdateParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesUpdateBody = SiteUpdateWorkspaceInput
@@ -13428,11 +13428,11 @@ export const SiteWorkspacesUpdateResponse = SiteWorkspaceUpdateResult
  * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
  * the installation has no Account link configured.
  */
-export const SiteWorkspacesMintAccountLinkTokenParams = zod.object({
-  "workspaceId": EntityId
+export const SiteWorkspacesCreateAccountLinkTokenParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteWorkspacesMintAccountLinkTokenResponse = SiteAccountLinkResource
+export const SiteWorkspacesCreateAccountLinkTokenResponse = SiteAccountLinkResource
 
 
 /**
@@ -13652,7 +13652,7 @@ export const SiteAnalyticsTelegramReportResponse = SiteAnalyticsTelegramReport
  * What needs attention in the Workspace. Open to every member.
  */
 export const SiteAttentionGetParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteAttentionGetResponse = SiteAttentionList
@@ -13662,7 +13662,7 @@ export const SiteAttentionGetResponse = SiteAttentionList
  * List the workspace's Audit log, newest first (Enterprise; owner and admin only)
  */
 export const SiteAuditListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const siteAuditListQueryLimitDefault = 25;
@@ -13889,8 +13889,8 @@ export const SiteAutomationsDeactivateResponse = SiteAutomationResource
  * List an Automation's Enrollments, newest first
  */
 export const SiteEnrollmentsListParams = zod.object({
-  "workspaceId": EntityId,
-  "automationId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "automationId": EntityId.describe('Unique identifier')
 })
 
 export const siteEnrollmentsListQueryPageDefault = 1;
@@ -13923,8 +13923,8 @@ export const SiteEnrollmentsListResponse = zod.object({
  * Preview one Contact's path through a draft or live Automation without running it.
  */
 export const SiteAutomationPathPreviewsPreviewParams = zod.object({
-  "workspaceId": EntityId,
-  "automationId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "automationId": EntityId.describe('Unique identifier')
 })
 
 export const SiteAutomationPathPreviewsPreviewBody = PathPreviewInput
@@ -13964,8 +13964,8 @@ export const SiteAutomationsPublishResponse = SiteAutomationResource
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export const SiteAutomationReportsGetParams = zod.object({
-  "workspaceId": EntityId,
-  "automationId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "automationId": EntityId.describe('Unique identifier')
 })
 
 export const siteAutomationReportsGetQueryPeriodDefault = '30d';
@@ -14008,8 +14008,8 @@ export const SiteAutomationsReviewResponse = SiteAutomationDraftReview
  * with its reason
  */
 export const SiteSkippedEntriesListParams = zod.object({
-  "workspaceId": EntityId,
-  "automationId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "automationId": EntityId.describe('Unique identifier')
 })
 
 export const siteSkippedEntriesListQueryPageDefault = 1;
@@ -14051,7 +14051,7 @@ export const SiteAutomationsUnarchiveResponse = SiteAutomationResource
  * Read the Brand kit. Every member may read it.
  */
 export const SiteBrandKitGetParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteBrandKitGetResponse = BrandKitResource
@@ -14064,7 +14064,7 @@ export const SiteBrandKitGetResponse = BrandKitResource
  * entry.
  */
 export const SiteBrandKitSaveParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteBrandKitSaveBody = SiteSaveBrandKitInput
@@ -14181,8 +14181,8 @@ export const SiteBroadcastsContinueResponse = SiteBroadcastSummary
  * broadcast's stats counts each clicked message once.
  */
 export const SiteBroadcastLinksListParams = zod.object({
-  "workspaceId": EntityId,
-  "broadcastId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
 })
 
 export const SiteBroadcastLinksListResponse = SiteBroadcastLinkClicksList
@@ -14309,7 +14309,7 @@ export const SiteCapturedMessagesDeleteResponse = zod.void()
  * confirmation email.
  */
 export const SiteWorkspacesGetConfirmedOptInParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetConfirmedOptInResponse = SiteConfirmedOptInResource
@@ -14328,7 +14328,7 @@ export const SiteWorkspacesGetConfirmedOptInResponse = SiteConfirmedOptInResourc
  * entry carrying the number of Confirmations it recorded.
  */
 export const SiteWorkspacesSetConfirmedOptInParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesSetConfirmedOptInBody = SiteSetConfirmedOptInInput
@@ -14603,11 +14603,11 @@ export const SiteConnectionsSenderOptionsResponse = ConnectionOptionsPage
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
  */
-export const SiteWorkspacesStateConsentParams = zod.object({
-  "workspaceId": EntityId
+export const SiteWorkspacesCreateConsentStatementParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteWorkspacesStateConsentResponse = SiteConsentStatement
+export const SiteWorkspacesCreateConsentStatementResponse = SiteConsentStatement
 
 
 /**
@@ -14616,11 +14616,11 @@ export const SiteWorkspacesStateConsentResponse = SiteConsentStatement
  * is not UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200
  * columns or cannot be read as CSV. The answer proposes a mapping from the header.
  */
-export const SiteContactImportsUploadParams = zod.object({
-  "workspaceId": EntityId
+export const SiteContactImportsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteContactImportsUploadResponse = SiteContactImport
+export const SiteContactImportsCreateResponse = SiteContactImport
 
 
 /**
@@ -14677,12 +14677,12 @@ export const SiteContactImportsPreviewResponse = SiteContactImportPreview
 /**
  * A link to the refused rows' report, good once, for this session, for a minute
  */
-export const SiteContactImportsReportLinkParams = zod.object({
+export const SiteContactImportsCreateReportLinkParams = zod.object({
   "workspaceId": EntityId,
   "importId": EntityId
 })
 
-export const SiteContactImportsReportLinkResponse = DownloadLink
+export const SiteContactImportsCreateReportLinkResponse = DownloadLink
 
 
 /**
@@ -14805,8 +14805,8 @@ export const SiteContactsDeleteResponse = zod.void()
  * List the Telegram chats a contact is reached through
  */
 export const SiteTelegramListBindingsParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteTelegramListBindingsResponseItem = SiteBindingResource
@@ -14821,8 +14821,8 @@ export const SiteTelegramListBindingsResponse = zod.array(SiteTelegramListBindin
  * hours.
  */
 export const SiteConfirmationRequestsCreateParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteConfirmationRequestsCreateResponse = ConfirmationRequestResult
@@ -14836,8 +14836,8 @@ export const SiteConfirmationRequestsCreateResponse = ConfirmationRequestResult
  * contact gives them
  */
 export const SiteContactConsentsGetParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteContactConsentsGetResponse = ContactConsent
@@ -14847,8 +14847,8 @@ export const SiteContactConsentsGetResponse = ContactConsent
  * Export everything held about one contact as a streamed JSON download. Owners and admins only.
  */
 export const SiteContactDataExportsCreateParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId.describe('The id of the contact')
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteContactDataExportsCreateResponse = ContactExportDocument
@@ -14860,8 +14860,8 @@ export const SiteContactDataExportsCreateResponse = ContactExportDocument
  * `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
  */
 export const SiteEngagementTrackingGrantsCreateParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteEngagementTrackingGrantsCreateBody = SiteRecordEngagementTrackingInput
@@ -14875,8 +14875,8 @@ export const SiteEngagementTrackingGrantsCreateResponse = EngagementTrackingObse
  * `<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.
  */
 export const SiteEngagementTrackingRefusalsCreateParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteEngagementTrackingRefusalsCreateBody = SiteRecordEngagementTrackingInput
@@ -14895,8 +14895,8 @@ export const SiteEngagementTrackingRefusalsCreateResponse = EngagementTrackingOb
  * consent is read after it.
  */
 export const SiteContactOptOutsCreateParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteContactOptOutsCreateBody = ContactOptOutInput
@@ -14909,22 +14909,22 @@ export const SiteContactOptOutsCreateResponse = zod.void()
  * with its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on
  * the number stays. It does not lift an opt-out. 400 when the contact has no phone.
  */
-export const SiteSmsConsentsConfirmParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+export const SiteSmsConsentsCreateConfirmationParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
-export const SiteSmsConsentsConfirmBody = ConsentEvidence
+export const SiteSmsConsentsCreateConfirmationBody = ConsentEvidence
 
-export const SiteSmsConsentsConfirmResponse = SmsConsent
+export const SiteSmsConsentsCreateConfirmationResponse = SmsConsent
 
 
 /**
  * List the tags a contact has
  */
 export const SiteTagsListForContactParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const siteTagsListForContactQueryPageDefault = 1;
@@ -14954,8 +14954,8 @@ export const SiteTagsListForContactResponse = zod.object({
  * Apply a tag to a contact, creating the tag on first use. Idempotent.
  */
 export const SiteTagsApplyParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteTagsApplyBody = ApplyTagInput
@@ -14978,22 +14978,22 @@ export const SiteTagsRemoveResponse = zod.void()
 /**
  * Issue a Telegram start link for a contact. Each call issues a new link.
  */
-export const SiteTelegramIssueStartLinkParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId
+export const SiteTelegramCreateStartLinkParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
-export const SiteTelegramIssueStartLinkBody = IssueTelegramStartLinkInput
+export const SiteTelegramCreateStartLinkBody = IssueTelegramStartLinkInput
 
-export const SiteTelegramIssueStartLinkResponse = TelegramStartLinkResource
+export const SiteTelegramCreateStartLinkResponse = TelegramStartLinkResource
 
 
 /**
  * The last 30 report days of one Contact's events, by occurrence and action.
  */
 export const SiteContactTimelinesGetParams = zod.object({
-  "workspaceId": EntityId,
-  "contactId": EntityId.describe('The id of the contact')
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
 })
 
 export const SiteContactTimelinesGetQueryParams = zod.object({
@@ -15008,7 +15008,7 @@ export const SiteContactTimelinesGetResponse = SiteContactTimeline
  * period began. Open to every member.
  */
 export const SiteWorkspacesGetControlGroupParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetControlGroupResponse = SiteControlGroupResource
@@ -15023,7 +15023,7 @@ export const SiteWorkspacesGetControlGroupResponse = SiteControlGroupResource
  * entry; one that changes nothing records none.
  */
 export const SiteWorkspacesUpdateControlGroupParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesUpdateControlGroupBody = SiteUpdateControlGroupInput
@@ -15051,7 +15051,7 @@ export const SiteWorkspacesGetControlGroupReportResponse = ControlGroupReport
  * and admins only.
  */
 export const SiteContactCsvExportsCreateParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteContactCsvExportsCreateQueryParams = zod.object({
@@ -15141,7 +15141,7 @@ export const SiteCustomFieldsUnreadCountResponse = CustomFieldUnreadCount
  * Read the summaries of configured services in the Workspace.
  */
 export const SiteDataSourcesListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteDataSourcesListResponseItem = SiteDataSourceSummary
@@ -15152,7 +15152,7 @@ export const SiteDataSourcesListResponse = zod.array(SiteDataSourcesListResponse
  * Read the domain join switch (owner and admin only).
  */
 export const SiteDomainJoinGetParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteDomainJoinGetResponse = SiteDomainJoinResource
@@ -15163,7 +15163,7 @@ export const SiteDomainJoinGetResponse = SiteDomainJoinResource
  * a User: only an address proven afterwards joins. Recorded as an Audit entry.
  */
 export const SiteDomainJoinSetParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteDomainJoinSetBody = SiteSetDomainJoinInput
@@ -15232,13 +15232,13 @@ export const SiteEmailBroadcastsTestSendResponse = TestSendEmailBroadcastResult
  * renders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
  * Every Member who may edit a message may preview it.
  */
-export const SiteEmailPreviewRenderParams = zod.object({
-  "workspaceId": EntityId
+export const SiteEmailPreviewCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteEmailPreviewRenderBody = SitePreviewEmailInput
+export const SiteEmailPreviewCreateBody = SitePreviewEmailInput
 
-export const SiteEmailPreviewRenderResponse = SitePreviewEmailResult
+export const SiteEmailPreviewCreateResponse = SitePreviewEmailResult
 
 
 /**
@@ -15246,7 +15246,7 @@ export const SiteEmailPreviewRenderResponse = SitePreviewEmailResult
  * tracking consent recorded is tracked. Open to every member.
  */
 export const SiteWorkspacesGetEngagementTrackingDefaultParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetEngagementTrackingDefaultResponse = SiteEngagementTrackingDefaultResource
@@ -15259,7 +15259,7 @@ export const SiteWorkspacesGetEngagementTrackingDefaultResponse = SiteEngagement
  * from then on. Setting the value it has changes nothing. A change is recorded as an Audit entry.
  */
 export const SiteWorkspacesSetEngagementTrackingDefaultParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesSetEngagementTrackingDefaultBody = SiteSetEngagementTrackingDefaultInput
@@ -15327,12 +15327,12 @@ export const SiteEventSourcesEnableResponse = zod.void()
 /**
  * Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap.
  */
-export const SiteEventSourcesRotateKeyParams = zod.object({
+export const SiteEventSourcesCreateKeyRotationParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "inputId": EntityId.describe('Stable identifier of the input')
 })
 
-export const SiteEventSourcesRotateKeyResponse = SiteEventSourceKeyResponse
+export const SiteEventSourcesCreateKeyRotationResponse = SiteEventSourceKeyResponse
 
 
 /**
@@ -15350,12 +15350,12 @@ export const SiteEventSourcesListKeysResponse = zod.array(SiteEventSourcesListKe
 /**
  * Issue an input's Key after loss of access. Refuses to replace a valid Key.
  */
-export const SiteEventSourcesIssueKeyParams = zod.object({
+export const SiteEventSourcesCreateKeyParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "inputId": EntityId.describe('Stable identifier of the input')
 })
 
-export const SiteEventSourcesIssueKeyResponse = SiteEventSourceKeyResponse
+export const SiteEventSourcesCreateKeyResponse = SiteEventSourceKeyResponse
 
 
 /**
@@ -15396,7 +15396,7 @@ export const SiteEventSourcesUnarchiveResponse = zod.void()
  * List the Workspace's Event source inputs and safe Key metadata.
  */
 export const SiteEventSourcesListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteEventSourcesListResponseItem = SiteEventSourceResource
@@ -15479,20 +15479,20 @@ export const SiteEventsPropertyKeysResponse = SiteEventPropertyKeysResult
 /**
  * Render an HTTP step's body for a Contact and validate it, calling nothing
  */
-export const SiteAutomationsPreviewHttpStepParams = zod.object({
-  "workspaceId": EntityId
+export const SiteAutomationsCreateHttpStepPreviewParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteAutomationsPreviewHttpStepBody = DryRunHttpStepInput
+export const SiteAutomationsCreateHttpStepPreviewBody = DryRunHttpStepInput
 
-export const SiteAutomationsPreviewHttpStepResponse = DryRunHttpStepResult
+export const SiteAutomationsCreateHttpStepPreviewResponse = DryRunHttpStepResult
 
 
 /**
  * The workspace's identity secret. Owners and admins only
  */
 export const SiteIdentitySecretGetParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteIdentitySecretGetResponse = SiteIdentitySecretResource
@@ -15517,11 +15517,11 @@ export const SiteIdentitySecretRegenerateResponse = SiteIdentitySecretResource
  * answer is 409 with code `image_storage_not_configured` when the Instance has no storage for
  * uploads. Every Member who may edit a message may upload.
  */
-export const SiteImagesUploadParams = zod.object({
-  "workspaceId": EntityId
+export const SiteImagesCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteImagesUploadResponse = SiteImage
+export const SiteImagesCreateResponse = SiteImage
 
 
 /**
@@ -15529,7 +15529,7 @@ export const SiteImagesUploadResponse = SiteImage
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export const SiteImagesListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const siteImagesListQueryPageDefault = 1;
@@ -15724,7 +15724,7 @@ export const SiteInvitationsResendResponse = SiteIssuedInvitation
  * List the Workspace's Join domains (owner and admin only), pending and verified.
  */
 export const SiteJoinDomainsListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteJoinDomainsListResponseItem = SiteJoinDomainResource
@@ -15736,13 +15736,13 @@ export const SiteJoinDomainsListResponse = zod.array(SiteJoinDomainsListResponse
  * `_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid
  * hostname is 400, a domain the Workspace already has is 409.
  */
-export const SiteJoinDomainsAddParams = zod.object({
-  "workspaceId": EntityId
+export const SiteJoinDomainsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteJoinDomainsAddBody = SiteAddJoinDomainInput
+export const SiteJoinDomainsCreateBody = SiteAddJoinDomainInput
 
-export const SiteJoinDomainsAddResponse = SiteJoinDomainResource
+export const SiteJoinDomainsCreateResponse = SiteJoinDomainResource
 
 
 /**
@@ -15774,7 +15774,7 @@ export const SiteJoinDomainsVerifyResponse = SiteJoinDomainResource
  * Read the Join link (Owner and Admin only).
  */
 export const SiteJoinLinkGetParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteJoinLinkGetResponse = SiteJoinLinkResource
@@ -15785,7 +15785,7 @@ export const SiteJoinLinkGetResponse = SiteJoinLinkResource
  * `join_link.create`.
  */
 export const SiteJoinLinkCreateParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteJoinLinkCreateBody = SiteCreateJoinLinkInput
@@ -15798,7 +15798,7 @@ export const SiteJoinLinkCreateResponse = SiteJoinLinkResource
  * `join_link.revoke`.
  */
 export const SiteJoinLinkRevokeParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteJoinLinkRevokeResponse = zod.void()
@@ -15808,7 +15808,7 @@ export const SiteJoinLinkRevokeResponse = zod.void()
  * Read the Link identity token settings (ADR 0160). Open to every member.
  */
 export const SiteWorkspacesGetLinkIdentityParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetLinkIdentityResponse = SiteLinkIdentityResource
@@ -15820,7 +15820,7 @@ export const SiteWorkspacesGetLinkIdentityResponse = SiteLinkIdentityResource
  * does. Turning it on with no host is refused with 400. A change is recorded as an Audit entry.
  */
 export const SiteWorkspacesSetLinkIdentityParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesSetLinkIdentityBody = SiteSetLinkIdentityInput
@@ -15832,7 +15832,7 @@ export const SiteWorkspacesSetLinkIdentityResponse = SiteLinkIdentityResource
  * Tracking attempts received in the last 24 hours, newest first.
  */
 export const SiteLiveEventsListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const siteLiveEventsListQueryPageDefault = 1;
@@ -15870,11 +15870,11 @@ export const SiteLiveEventsListResponse = zod.object({
  * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
  * entry with the caller as actor.
  */
-export const SiteWorkspacesLeaveParams = zod.object({
-  "workspaceId": EntityId
+export const SiteWorkspacesDeleteMembershipParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteWorkspacesLeaveResponse = zod.void()
+export const SiteWorkspacesDeleteMembershipResponse = zod.void()
 
 
 /**
@@ -16097,7 +16097,7 @@ export const SiteOnsiteFormsPublishResponse = SiteOnsiteFormResource
 
 
 export const SiteOnsiteFormReportsGetParams = zod.object({
-  "workspaceId": EntityId,
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "onsiteFormId": EntityId
 })
 
@@ -16177,7 +16177,7 @@ export const SiteConnectionsRetryStoreOrderEventResponse = zod.void()
  * vocabulary's order: the mint form offers these and no other.
  */
 export const SitePersonalTokensGrantableScopesParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SitePersonalTokensGrantableScopesResponseItem = PersonalScope
@@ -16227,7 +16227,7 @@ export const SitePersonalTokensDeleteResponse = zod.void()
  * streamed JSON download, as the export of a contact by id does. Owners and admins only.
  */
 export const SitePrivacyDataExportsCreateParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SitePrivacyDataExportsCreateBody = SitePrivacyRequestInput
@@ -16243,7 +16243,7 @@ export const SitePrivacyDataExportsCreateResponse = ContactExportDocument
  * admin only.
  */
 export const SitePrivacyErasuresCreateParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SitePrivacyErasuresCreateBody = SitePrivacyRequestInput
@@ -16258,7 +16258,7 @@ export const SitePrivacyErasuresCreateResponse = zod.void()
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
  */
 export const SitePrivacyLookupsCreateParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SitePrivacyLookupsCreateBody = SitePrivacyLookupInput
@@ -16297,7 +16297,7 @@ export const SiteConnectionsLogoResponse = zod.unknown()
  * Attribution window. Open to every member.
  */
 export const SiteWorkspacesGetRevenueSettingsParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetRevenueSettingsResponse = SiteRevenueSettingsResource
@@ -16309,7 +16309,7 @@ export const SiteWorkspacesGetRevenueSettingsResponse = SiteRevenueSettingsResou
  * outside its bounds. Every change is recorded as an Audit entry naming who changed what.
  */
 export const SiteWorkspacesUpdateRevenueSettingsParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesUpdateRevenueSettingsBody = SiteUpdateRevenueSettingsInput
@@ -16412,22 +16412,22 @@ export const SiteRulesDeactivateResponse = SiteRuleResource
 /**
  * Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing.
  */
-export const SiteRulesPreviewFiringParams = zod.object({
-  "workspaceId": EntityId,
-  "ruleId": EntityId
+export const SiteRulesCreateFiringPreviewParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "ruleId": EntityId.describe('Unique identifier')
 })
 
-export const SiteRulesPreviewFiringBody = DryRunRuleInput
+export const SiteRulesCreateFiringPreviewBody = DryRunRuleInput
 
-export const SiteRulesPreviewFiringResponse = RuleDryRunResource
+export const SiteRulesCreateFiringPreviewResponse = RuleDryRunResource
 
 
 /**
  * List a Rule's Firings, newest first
  */
 export const SiteRuleFiringsListParams = zod.object({
-  "workspaceId": EntityId,
-  "ruleId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "ruleId": EntityId.describe('Unique identifier')
 })
 
 export const siteRuleFiringsListQueryPageDefault = 1;
@@ -16498,7 +16498,7 @@ export const SiteRulesReviewResponse = SiteRuleDraftReview
  * email locked it. Open to every member.
  */
 export const SiteWorkspacesGetSecondFactorRequirementParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetSecondFactorRequirementResponse = SiteSecondFactorRequirementResource
@@ -16510,7 +16510,7 @@ export const SiteWorkspacesGetSecondFactorRequirementResponse = SiteSecondFactor
  * the original start, so no one's grace restarts. A change is recorded as an Audit entry.
  */
 export const SiteWorkspacesRequireSecondFactorParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesRequireSecondFactorBody = SiteRequireSecondFactorInput
@@ -16525,7 +16525,7 @@ export const SiteWorkspacesRequireSecondFactorResponse = SiteSecondFactorRequire
  * locked the requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
  */
 export const SiteWorkspacesLiftSecondFactorRequirementParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesLiftSecondFactorRequirementResponse = SiteSecondFactorRequirementResource
@@ -16651,8 +16651,8 @@ export const SiteSegmentsArchiveResponse = SiteSegmentResource
  * no page handed out is a 400.
  */
 export const SiteSegmentContactsListParams = zod.object({
-  "workspaceId": EntityId,
-  "segmentId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier')
 })
 
 export const siteSegmentContactsListQueryLimitDefault = 25;
@@ -16674,8 +16674,8 @@ export const SiteSegmentContactsListResponse = SiteSegmentContactList
  * Read the full count to confirm and the progress of the Segment's latest Erasure.
  */
 export const SiteSegmentErasurePreviewsGetParams = zod.object({
-  "workspaceId": EntityId,
-  "segmentId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier')
 })
 
 export const SiteSegmentErasurePreviewsGetResponse = SiteSegmentErasure
@@ -16685,14 +16685,14 @@ export const SiteSegmentErasurePreviewsGetResponse = SiteSegmentErasure
  * Start an Erasure when the confirmed count is current and positive. A response without a job
  * means nothing started. A different count requires confirmation again.
  */
-export const SiteSegmentErasuresStartParams = zod.object({
-  "workspaceId": EntityId,
-  "segmentId": EntityId
+export const SiteSegmentErasuresCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier')
 })
 
-export const SiteSegmentErasuresStartBody = SiteStartSegmentErasureInput
+export const SiteSegmentErasuresCreateBody = SiteStartSegmentErasureInput
 
-export const SiteSegmentErasuresStartResponse = SiteSegmentErasure
+export const SiteSegmentErasuresCreateResponse = SiteSegmentErasure
 
 
 /**
@@ -16710,8 +16710,8 @@ export const SiteSegmentsUnarchiveResponse = SiteSegmentResource
  * List where a segment is used: its armed uses with the version each pinned (ADR 0316)
  */
 export const SiteSegmentUsesListParams = zod.object({
-  "workspaceId": EntityId,
-  "segmentId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier')
 })
 
 export const SiteSegmentUsesListResponse = SegmentUseList
@@ -16721,8 +16721,8 @@ export const SiteSegmentUsesListResponse = SegmentUseList
  * List a segment's versions, newest first (ADR 0316)
  */
 export const SiteSegmentVersionsListParams = zod.object({
-  "workspaceId": EntityId,
-  "segmentId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "segmentId": EntityId.describe('Unique identifier')
 })
 
 export const siteSegmentVersionsListQueryPageDefault = 1;
@@ -16859,7 +16859,7 @@ export const SiteSendingDomainsVerifyResponse = SendingDomainResource
  * windows. Open to every member.
  */
 export const SiteWorkspacesGetSendingRulesParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetSendingRulesResponse = SiteSendingRulesResource
@@ -16874,7 +16874,7 @@ export const SiteWorkspacesGetSendingRulesResponse = SiteSendingRulesResource
  * nothing records none.
  */
 export const SiteWorkspacesReplaceSendingRulesParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesReplaceSendingRulesBody = SiteReplaceSendingRulesInput
@@ -16890,7 +16890,7 @@ export const SiteWorkspacesReplaceSendingRulesResponse = SiteSendingRulesResourc
  * a 400.
  */
 export const SiteSendingWindowForecastsCreateParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteSendingWindowForecastsCreateBody = SiteSendingWindowForecastInput
@@ -16902,7 +16902,7 @@ export const SiteSendingWindowForecastsCreateResponse = SiteSendingWindowForecas
  * The Workspace's Setup checklist for the calling Member
  */
 export const SiteSetupChecklistGetParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteSetupChecklistGetResponse = SiteSetupProgress
@@ -16975,13 +16975,13 @@ export const SiteSmsBroadcastsTestSendResponse = zod.void()
  * and sends nothing. A text that does not render is a 400 with its reason under `/text`, as a
  * save's. Every Member who may edit a message may preview it.
  */
-export const SiteSmsPreviewRenderParams = zod.object({
-  "workspaceId": EntityId
+export const SiteSmsPreviewCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteSmsPreviewRenderBody = SitePreviewSmsInput
+export const SiteSmsPreviewCreateBody = SitePreviewSmsInput
 
-export const SiteSmsPreviewRenderResponse = SitePreviewSmsResult
+export const SiteSmsPreviewCreateResponse = SitePreviewSmsResult
 
 
 /**
@@ -17045,7 +17045,7 @@ export const SiteSuppressionsDeleteResponse = zod.void()
  * List the workspace's tags (feeds the segment builder)
  */
 export const SiteTagsListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const siteTagsListQueryPageDefault = 1;
@@ -17125,13 +17125,13 @@ export const SiteTelegramBroadcastsUpdateResponse = SiteTelegramBroadcastResourc
  * nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
  * Member who may edit a message may preview it.
  */
-export const SiteTelegramPreviewRenderParams = zod.object({
-  "workspaceId": EntityId
+export const SiteTelegramPreviewCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteTelegramPreviewRenderBody = SitePreviewTelegramInput
+export const SiteTelegramPreviewCreateBody = SitePreviewTelegramInput
 
-export const SiteTelegramPreviewRenderResponse = SitePreviewTelegramResult
+export const SiteTelegramPreviewCreateResponse = SitePreviewTelegramResult
 
 
 /**
@@ -17264,7 +17264,7 @@ export const SiteTokensDeleteResponse = zod.void()
  * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
  */
 export const SiteTopicChoicesListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const siteTopicChoicesListQueryPageDefault = 1;
@@ -17387,7 +17387,7 @@ export const SiteTopicsUnarchiveResponse = zod.void()
  * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
  */
 export const SiteWorkspacesGetTrackerConsentParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesGetTrackerConsentResponse = SiteTrackerConsentResource
@@ -17397,7 +17397,7 @@ export const SiteWorkspacesGetTrackerConsentResponse = SiteTrackerConsentResourc
  * Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
  */
 export const SiteWorkspacesSetTrackerConsentParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteWorkspacesSetTrackerConsentBody = SiteSetTrackerConsentInput
@@ -17409,7 +17409,7 @@ export const SiteWorkspacesSetTrackerConsentResponse = SiteTrackerConsentResourc
  * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
  */
 export const SiteTrackingDomainsListParams = zod.object({
-  "workspaceId": EntityId
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
 export const SiteTrackingDomainsListResponseItem = TrackingDomainResource
@@ -17419,13 +17419,13 @@ export const SiteTrackingDomainsListResponse = zod.array(SiteTrackingDomainsList
 /**
  * Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
  */
-export const SiteTrackingDomainsSetParams = zod.object({
-  "workspaceId": EntityId
+export const SiteTrackingDomainsCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteTrackingDomainsSetBody = SetTrackingDomainInput
+export const SiteTrackingDomainsCreateBody = SetTrackingDomainInput
 
-export const SiteTrackingDomainsSetResponse = TrackingDomainResource
+export const SiteTrackingDomainsCreateResponse = TrackingDomainResource
 
 
 /**
@@ -17486,13 +17486,13 @@ export const SiteTransactionalEmailsListResponse = zod.object({
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export const SiteAutomationsCheckUnknownPathParams = zod.object({
-  "workspaceId": EntityId
+export const SiteAutomationsCreateUnknownPathCheckParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteAutomationsCheckUnknownPathBody = BranchUnknownPathInput
+export const SiteAutomationsCreateUnknownPathCheckBody = BranchUnknownPathInput
 
-export const SiteAutomationsCheckUnknownPathResponse = BranchUnknownPathResult
+export const SiteAutomationsCreateUnknownPathCheckResponse = BranchUnknownPathResult
 
 
 /**

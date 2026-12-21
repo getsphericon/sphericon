@@ -29,7 +29,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   RevisionInput,
   SiteBroadcastLinkClicksList,
   SiteBroadcastReview,
@@ -775,8 +774,8 @@ export const useSiteBroadcastsContinue = <TError = globalThis.Error & { info?: S
       > => {
       return useMutation(getSiteBroadcastsContinueMutationOptions(options), queryClient);
     }
-    export const getSiteBroadcastLinksListUrl = (workspaceId: EntityId,
-    broadcastId: EntityId,) => {
+    export const getSiteBroadcastLinksListUrl = (workspaceId: string,
+    broadcastId: string,) => {
 
 
 
@@ -789,8 +788,8 @@ export const useSiteBroadcastsContinue = <TError = globalThis.Error & { info?: S
  * come from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the
  * broadcast's stats counts each clicked message once.
  */
-export const siteBroadcastLinksList = async (workspaceId: EntityId,
-    broadcastId: EntityId, options?: RequestInit): Promise<SiteBroadcastLinkClicksList> => {
+export const siteBroadcastLinksList = async (workspaceId: string,
+    broadcastId: string, options?: RequestInit): Promise<SiteBroadcastLinkClicksList> => {
 
   const res = await fetch(getSiteBroadcastLinksListUrl(workspaceId,broadcastId),
   {
@@ -822,8 +821,8 @@ export const siteBroadcastLinksList = async (workspaceId: EntityId,
 
 
 
-export const getSiteBroadcastLinksListQueryKey = (workspaceId: EntityId,
-    broadcastId: EntityId,) => {
+export const getSiteBroadcastLinksListQueryKey = (workspaceId: string,
+    broadcastId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/broadcasts/${broadcastId}/links`
     ] as const;
@@ -831,8 +830,8 @@ export const getSiteBroadcastLinksListQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteBroadcastLinksListQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    broadcastId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteBroadcastLinksListQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -860,8 +859,8 @@ export type SiteBroadcastLinksListQueryError = globalThis.Error & { info?: SiteE
  * broadcast's stats counts each clicked message once.
  */
 export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    broadcastId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>> & Pick<
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteBroadcastLinksList>>,
           TError,
@@ -876,8 +875,8 @@ export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof site
  * broadcast's stats counts each clicked message once.
  */
 export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    broadcastId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>> & Pick<
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteBroadcastLinksList>>,
           TError,
@@ -892,8 +891,8 @@ export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof site
  * broadcast's stats counts each clicked message once.
  */
 export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    broadcastId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> }
 /**
@@ -902,8 +901,8 @@ export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof site
  * broadcast's stats counts each clicked message once.
  */
 export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    broadcastId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> } {
 
@@ -919,8 +918,8 @@ export function useSiteBroadcastLinksList<TData = Awaited<ReturnType<typeof site
 
 
 
-export const getSiteBroadcastLinksListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    broadcastId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteBroadcastLinksListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -948,8 +947,8 @@ export type SiteBroadcastLinksListSuspenseQueryError = globalThis.Error & { info
  * broadcast's stats counts each clicked message once.
  */
 export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    broadcastId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    broadcastId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> }
 /**
@@ -958,8 +957,8 @@ export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typ
  * broadcast's stats counts each clicked message once.
  */
 export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    broadcastId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> }
 /**
@@ -968,8 +967,8 @@ export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typ
  * broadcast's stats counts each clicked message once.
  */
 export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    broadcastId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> }
 /**
@@ -978,8 +977,8 @@ export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typ
  * broadcast's stats counts each clicked message once.
  */
 export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    broadcastId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    broadcastId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBroadcastLinksList>>, TError> } {
 
@@ -1985,7 +1984,7 @@ export const useSiteEmailBroadcastsTestSend = <TError = globalThis.Error & { inf
       > => {
       return useMutation(getSiteEmailBroadcastsTestSendMutationOptions(options), queryClient);
     }
-    export const getSiteSendingWindowForecastsCreateUrl = (workspaceId: EntityId,) => {
+    export const getSiteSendingWindowForecastsCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -2000,7 +1999,7 @@ export const useSiteEmailBroadcastsTestSend = <TError = globalThis.Error & { inf
  * their own time zone, and when the last of them is reached. A condition that does not compile is
  * a 400.
  */
-export const siteSendingWindowForecastsCreate = async (workspaceId: EntityId,
+export const siteSendingWindowForecastsCreate = async (workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: RequestInit): Promise<SiteSendingWindowForecast> => {
 
   const res = await fetch(getSiteSendingWindowForecastsCreateUrl(workspaceId),
@@ -2033,7 +2032,7 @@ export const siteSendingWindowForecastsCreate = async (workspaceId: EntityId,
 
 
 
-export const getSiteSendingWindowForecastsCreateQueryKey = (workspaceId: EntityId,
+export const getSiteSendingWindowForecastsCreateQueryKey = (workspaceId: string,
     siteSendingWindowForecastInput?: SiteSendingWindowForecastInput,) => {
     const queryKey = [
     'POST', `/site/workspaces/${workspaceId}/sending-window-forecasts`, siteSendingWindowForecastInput
@@ -2042,7 +2041,7 @@ export const getSiteSendingWindowForecastsCreateQueryKey = (workspaceId: EntityI
     }
 
 
-export const getSiteSendingWindowForecastsCreateQueryOptions = <TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+export const getSiteSendingWindowForecastsCreateQueryOptions = <TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -2073,7 +2072,7 @@ export type SiteSendingWindowForecastsCreateQueryError = globalThis.Error & { in
  * a 400.
  */
 export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>,
@@ -2091,7 +2090,7 @@ export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<t
  * a 400.
  */
 export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>,
@@ -2109,7 +2108,7 @@ export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<t
  * a 400.
  */
 export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
@@ -2121,7 +2120,7 @@ export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<t
  * a 400.
  */
 export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> } {
@@ -2138,7 +2137,7 @@ export function useSiteSendingWindowForecastsCreate<TData = Awaited<ReturnType<t
 
 
 
-export const getSiteSendingWindowForecastsCreateSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+export const getSiteSendingWindowForecastsCreateSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -2169,7 +2168,7 @@ export type SiteSendingWindowForecastsCreateSuspenseQueryError = globalThis.Erro
  * a 400.
  */
 export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
@@ -2181,7 +2180,7 @@ export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<Retu
  * a 400.
  */
 export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
@@ -2193,7 +2192,7 @@ export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<Retu
  * a 400.
  */
 export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
@@ -2205,7 +2204,7 @@ export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<Retu
  * a 400.
  */
 export function useSiteSendingWindowForecastsCreateSuspense<TData = Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     siteSendingWindowForecastInput: SiteSendingWindowForecastInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> } {

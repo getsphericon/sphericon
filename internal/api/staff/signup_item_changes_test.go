@@ -25,14 +25,14 @@ import (
 func reorder(t *testing.T, c *staffapi.Client, ids ...staffapi.EntityID) (*staffapi.StaffSignupItemList, error) {
 	t.Helper()
 	// test writes: the reorder is the operation under test: every caller asserts the order it sets or its refusal
-	return c.StaffSignupItemOrderingReplace(t.Context(), &staffapi.StaffSignupItemOrder{Ids: ids})
+	return c.StaffSignUpItemOrderReplace(t.Context(), &staffapi.StaffSignupItemOrder{Ids: ids})
 }
 
 // deleteItem deletes the item and returns the answer.
 func deleteItem(t *testing.T, c *staffapi.Client, id staffapi.EntityID) error {
 	t.Helper()
 	// test writes: the sign-up item delete is the operation under test: every caller asserts what it removes or its refusal
-	return c.StaffSignupItemsDelete(t.Context(), staffapi.StaffSignupItemsDeleteParams{SignupItemID: id})
+	return c.StaffSignUpItemsDelete(t.Context(), staffapi.StaffSignUpItemsDeleteParams{SignUpItemID: id})
 }
 
 // deleted deletes the item, which must succeed.
@@ -45,7 +45,7 @@ func deleted(t *testing.T, c *staffapi.Client, id staffapi.EntityID) {
 // listedKeys is the keys of the items the console lists, in their order.
 func listedKeys(t *testing.T, c *staffapi.Client) []staffapi.SignupItemKey {
 	t.Helper()
-	list, err := c.StaffSignupItemsList(t.Context())
+	list, err := c.StaffSignUpItemsList(t.Context())
 	require.NoError(t, err)
 	return lo.Map(list.Items, func(it staffapi.StaffSignupItemResource, _ int) staffapi.SignupItemKey { return it.Key })
 }
@@ -54,7 +54,7 @@ func listedKeys(t *testing.T, c *staffapi.Client) []staffapi.SignupItemKey {
 func tryUpdate(t *testing.T, c *staffapi.Client, id staffapi.EntityID, u staffapi.StaffSignupItemUpdate) (*staffapi.StaffSignupItemResource, error) {
 	t.Helper()
 	// test writes: the sign-up item update is the operation under test: every caller asserts what it changes or its refusal
-	return c.StaffSignupItemsUpdate(t.Context(), &u, staffapi.StaffSignupItemsUpdateParams{SignupItemID: id})
+	return c.StaffSignUpItemsUpdate(t.Context(), &u, staffapi.StaffSignUpItemsUpdateParams{SignUpItemID: id})
 }
 
 // update is tryUpdate for a change that is expected to be taken.
@@ -68,7 +68,7 @@ func update(t *testing.T, c *staffapi.Client, id staffapi.EntityID, u staffapi.S
 // getItem is the item as the console shows it.
 func getItem(t *testing.T, c *staffapi.Client, id staffapi.EntityID) *staffapi.StaffSignupItemResource {
 	t.Helper()
-	item, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemID: id})
+	item, err := c.StaffSignUpItemsGet(t.Context(), staffapi.StaffSignUpItemsGetParams{SignUpItemID: id})
 	require.NoError(t, err)
 	return item
 }
@@ -76,7 +76,7 @@ func getItem(t *testing.T, c *staffapi.Client, id staffapi.EntityID) *staffapi.S
 // versions is the item's published versions as the console lists them.
 func versions(t *testing.T, c *staffapi.Client, id staffapi.EntityID) []staffapi.StaffLegalDocumentVersion {
 	t.Helper()
-	list, err := c.StaffSignupItemsListVersions(t.Context(), staffapi.StaffSignupItemsListVersionsParams{SignupItemID: id})
+	list, err := c.StaffSignUpItemsListVersions(t.Context(), staffapi.StaffSignUpItemsListVersionsParams{SignUpItemID: id})
 	require.NoError(t, err)
 	return list.Items
 }
@@ -244,8 +244,8 @@ func TestADeletedItemCannotBeChanged(t *testing.T) {
 
 	_, retitled := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID), staffapi.StaffSignupItemUpdate{Title: staffapi.NewOptSignupItemTitle("Terms of use")})
 	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
-	_, drafted := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: "# Terms"}, staffapi.StaffSignupItemsSaveDraftParams{SignupItemID: testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID)})
-	_, published := c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: "2026-11"}, staffapi.StaffSignupItemsPublishParams{SignupItemID: testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID)})
+	_, drafted := c.StaffSignUpItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: "# Terms"}, staffapi.StaffSignUpItemsSaveDraftParams{SignUpItemID: testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID)})
+	_, published := c.StaffSignUpItemsCreateVersion(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: "2026-11"}, staffapi.StaffSignUpItemsCreateVersionParams{SignUpItemID: testhelper.EID[staffapi.EntityID](fixtures.RetiredOffersID)})
 
 	testhelper.StaffRefusal(t, retitled, http.StatusNotFound)
 	testhelper.StaffRefusal(t, marked, http.StatusNotFound)
@@ -274,7 +274,7 @@ func TestTheVersionsOfAnUnknownItemAreNotFound(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	_, err := c.StaffSignupItemsListVersions(t.Context(), staffapi.StaffSignupItemsListVersionsParams{SignupItemID: testhelper.EID[staffapi.EntityID](999999)})
+	_, err := c.StaffSignUpItemsListVersions(t.Context(), staffapi.StaffSignUpItemsListVersionsParams{SignUpItemID: testhelper.EID[staffapi.EntityID](999999)})
 
 	testhelper.StaffRefusal(t, err, http.StatusNotFound)
 }

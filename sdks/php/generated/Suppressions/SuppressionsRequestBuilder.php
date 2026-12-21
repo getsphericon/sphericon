@@ -21,7 +21,7 @@ class SuppressionsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.suppressions.item collection
-     * @param string $suppressionId The id of the suppression
+     * @param string $suppressionId Unique identifier
      * @return WithSuppressionItemRequestBuilder
     */
     public function bySuppressionId(string $suppressionId): WithSuppressionItemRequestBuilder {

@@ -1,6 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -22,24 +23,24 @@ model SiteBindingResource {
   boundAt: Timestamp;
 }
 
-@route("/workspaces/{workspaceId}")
 @tag("Site Telegram")
 namespace SiteTelegram {
   /** List the Telegram chats a contact is reached through */
-  @route("/contacts/{contactId}/bindings")
+  @action("bindings")
+  @autoRoute
   @get
   @requiresPermissions(#[])
-  op listBindings(@path workspaceId: EntityId, @path contactId: EntityId):
+  op listBindings(...ResourceParameters<SiteContactResource>):
     | SiteBindingResource[]
     | SiteErrorResponse;
 
   /** Issue a Telegram start link for a contact. Each call issues a new link. */
-  @route("/contacts/{contactId}/telegram-start-links")
+  @action("telegram-start-links")
+  @autoRoute
   @post
   @requiresPermissions(#[])
-  op issueStartLink(
-    @path workspaceId: EntityId,
-    @path contactId: EntityId,
+  op createStartLink(
+    ...ResourceParameters<SiteContactResource>,
     @body body: IssueTelegramStartLinkInput,
   ): TelegramStartLinkResource | SiteErrorResponse;
 }

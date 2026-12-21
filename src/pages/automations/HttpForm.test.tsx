@@ -2,8 +2,8 @@ import { http } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import type { DryRunHttpStepInput } from '../../generated/site-orval/models.ts'
-import { getSiteAutomationsPreviewHttpStepMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
-import { getSiteAutomationsPreviewHttpStepUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteAutomationsCreateHttpStepPreviewMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
+import { getSiteAutomationsCreateHttpStepPreviewUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import { AUTOMATION_EDIT } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -121,7 +121,7 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
   worker.use(
     contacts,
     http.post<{ workspaceId: string }, DryRunHttpStepInput>(
-      getSiteAutomationsPreviewHttpStepUrl(':workspaceId'),
+      getSiteAutomationsCreateHttpStepPreviewUrl(':workspaceId'),
       recording(asked, { body: '{"email":"alice@example.com"}' }),
     ),
   )
@@ -156,7 +156,7 @@ test('a contact without an email is offered by its id, and a dry run says why it
       totalItems: 1,
       totalPages: 1,
     }),
-    getSiteAutomationsPreviewHttpStepMockHandler({
+    getSiteAutomationsCreateHttpStepPreviewMockHandler({
       errorKind: 'invalid_body',
       detail: 'the body is not valid JSON',
     }),
@@ -175,7 +175,7 @@ test('a contact without an email is offered by its id, and a dry run says why it
 
   worker.use(
     http.post<{ workspaceId: string }, DryRunHttpStepInput>(
-      getSiteAutomationsPreviewHttpStepUrl(':workspaceId'),
+      getSiteAutomationsCreateHttpStepPreviewUrl(':workspaceId'),
       () => siteRefusal(500, { fields: {}, form: 'renderer down' }),
     ),
   )
@@ -191,7 +191,7 @@ test('a dry run with no contact chosen says one is needed, and a refusal of it s
   const asked: unknown[] = []
   worker.use(
     http.post<{ workspaceId: string }, DryRunHttpStepInput>(
-      getSiteAutomationsPreviewHttpStepUrl(':workspaceId'),
+      getSiteAutomationsCreateHttpStepPreviewUrl(':workspaceId'),
       async ({ request }) => {
         asked.push(await request.json())
         return siteRefusal(400, { fields: { contactId: 'the contact is no longer stored' } })

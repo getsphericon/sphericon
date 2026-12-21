@@ -37,9 +37,9 @@ import {
   getSiteEventsListUrl,
 } from '../../generated/site-orval/site-events/site-events.ts'
 import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
-import { getSiteSmsConsentsConfirmUrl } from '../../generated/site-orval/site-sms-consent/site-sms-consent.ts'
+import { getSiteSmsConsentsCreateConfirmationUrl } from '../../generated/site-orval/site-sms-consent/site-sms-consent.ts'
 import { getSiteTelegramListBindingsMockHandler } from '../../generated/site-orval/site-telegram/site-telegram.msw.ts'
-import { getSiteTelegramIssueStartLinkUrl } from '../../generated/site-orval/site-telegram/site-telegram.ts'
+import { getSiteTelegramCreateStartLinkUrl } from '../../generated/site-orval/site-telegram/site-telegram.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/channels.tsx'
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/events.tsx'
@@ -587,7 +587,7 @@ test('lists the Telegram chats of the contact and copies a start link', async ()
       },
     ]),
     http.post<{ workspaceId: string; contactId: string }, IssueTelegramStartLinkInput>(
-      getSiteTelegramIssueStartLinkUrl(':workspaceId', ':contactId'),
+      getSiteTelegramCreateStartLinkUrl(':workspaceId', ':contactId'),
       recording(bodies, { url: 'https://t.me/acme_bot?start=tok', expiresAt: NOW }),
     ),
   )
@@ -699,7 +699,7 @@ test('records SMS consent with its evidence and an SMS opt-out of everything', a
     NO_EVENTS,
     texterConsent({ state: 'needs_confirmation' }),
     http.post<{ workspaceId: string; contactId: string }, ConsentEvidence>(
-      getSiteSmsConsentsConfirmUrl(':workspaceId', ':contactId'),
+      getSiteSmsConsentsCreateConfirmationUrl(':workspaceId', ':contactId'),
       recording(consents, { phone: '+14155550810' }),
     ),
     http.post<{ workspaceId: string; contactId: string }, ContactOptOutInput>(

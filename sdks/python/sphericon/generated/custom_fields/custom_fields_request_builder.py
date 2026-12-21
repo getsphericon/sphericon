@@ -34,7 +34,7 @@ class CustomFieldsRequestBuilder(BaseRequestBuilder):
     def by_custom_field_id(self,custom_field_id: str) -> WithCustomFieldItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.customFields.item collection
-        param custom_field_id: The id of the custom field
+        param custom_field_id: Unique identifier
         Returns: WithCustomFieldItemRequestBuilder
         """
         if custom_field_id is None:

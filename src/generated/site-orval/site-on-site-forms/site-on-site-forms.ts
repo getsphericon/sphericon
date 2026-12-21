@@ -29,7 +29,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   OnsiteFormReport,
   RevisionInput,
   SiteError,
@@ -1003,8 +1002,8 @@ export const useSiteOnsiteFormsPublish = <TError = globalThis.Error & { info?: S
       > => {
       return useMutation(getSiteOnsiteFormsPublishMutationOptions(options), queryClient);
     }
-    export const getSiteOnsiteFormReportsGetUrl = (workspaceId: EntityId,
-    onsiteFormId: EntityId,) => {
+    export const getSiteOnsiteFormReportsGetUrl = (workspaceId: string,
+    onsiteFormId: string,) => {
 
 
 
@@ -1012,8 +1011,8 @@ export const useSiteOnsiteFormsPublish = <TError = globalThis.Error & { info?: S
   return `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/report`
 }
 
-export const siteOnsiteFormReportsGet = async (workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: RequestInit): Promise<OnsiteFormReport> => {
+export const siteOnsiteFormReportsGet = async (workspaceId: string,
+    onsiteFormId: string, options?: RequestInit): Promise<OnsiteFormReport> => {
 
   const res = await fetch(getSiteOnsiteFormReportsGetUrl(workspaceId,onsiteFormId),
   {
@@ -1045,8 +1044,8 @@ export const siteOnsiteFormReportsGet = async (workspaceId: EntityId,
 
 
 
-export const getSiteOnsiteFormReportsGetQueryKey = (workspaceId: EntityId,
-    onsiteFormId: EntityId,) => {
+export const getSiteOnsiteFormReportsGetQueryKey = (workspaceId: string,
+    onsiteFormId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/onsite-forms/${onsiteFormId}/report`
     ] as const;
@@ -1054,8 +1053,8 @@ export const getSiteOnsiteFormReportsGetQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteOnsiteFormReportsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteOnsiteFormReportsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1078,8 +1077,8 @@ export type SiteOnsiteFormReportsGetQueryError = globalThis.Error & { info?: Sit
 
 
 export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    onsiteFormId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>> & Pick<
+ workspaceId: string,
+    onsiteFormId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>,
           TError,
@@ -1089,8 +1088,8 @@ export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof si
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
 export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>> & Pick<
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>,
           TError,
@@ -1100,13 +1099,13 @@ export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof si
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
 export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
 export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> } {
 
@@ -1122,8 +1121,8 @@ export function useSiteOnsiteFormReportsGet<TData = Awaited<ReturnType<typeof si
 
 
 
-export const getSiteOnsiteFormReportsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteOnsiteFormReportsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1146,23 +1145,23 @@ export type SiteOnsiteFormReportsGetSuspenseQueryError = globalThis.Error & { in
 
 
 export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    onsiteFormId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    onsiteFormId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
 export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
 export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> }
 export function useSiteOnsiteFormReportsGetSuspense<TData = Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    onsiteFormId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    onsiteFormId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteOnsiteFormReportsGet>>, TError> } {
 

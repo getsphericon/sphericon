@@ -82,7 +82,7 @@ func TestAnOrdinaryConfirmationQueuesItsAutomationAndItsWebhook(t *testing.T) {
 	expired := env.ExpiredConfirmToken(t, linktarget.Confirmation{
 		Destination: fixtures.ContactSqConfirmerLeftEmail, WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerLeftID,
 	})
-	_, err := anon.SitePublicConfirmationsRenew(ctx, siteapi.SitePublicConfirmationsRenewParams{Token: expired})
+	_, err := anon.SitePublicConfirmationsCreateRenewal(ctx, siteapi.SitePublicConfirmationsCreateRenewalParams{Token: expired})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
 	token := confirmLinkToken.FindStringSubmatch(env.CustomerMail.Messages()[0].HTML)[1]

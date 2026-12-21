@@ -1408,9 +1408,9 @@ export const getSiteEnrollmentsGetResponseMock = (overrideResponse: Partial<Extr
         [faker.string.alphanumeric(5)]: {}
       }} : {}), ...(faker.datatype.boolean() ? {recipientIds: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")))} : {}), ...(faker.datatype.boolean() ? {notification: faker.string.alpha({length: {min: 10, max: 20}})} : {})})), ...(faker.datatype.boolean() ? {endedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
-export const getSiteAutomationsPreviewHttpStepResponseMock = (overrideResponse: Partial<Extract<DryRunHttpStepResult, object>> = {}): DryRunHttpStepResult => ({...(faker.datatype.boolean() ? {body: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {errorKind: faker.helpers.arrayElement(Object.values(AutomationHttpErrorKind))} : {}), ...(faker.datatype.boolean() ? {detail: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteAutomationsCreateHttpStepPreviewResponseMock = (overrideResponse: Partial<Extract<DryRunHttpStepResult, object>> = {}): DryRunHttpStepResult => ({...(faker.datatype.boolean() ? {body: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {errorKind: faker.helpers.arrayElement(Object.values(AutomationHttpErrorKind))} : {}), ...(faker.datatype.boolean() ? {detail: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
-export const getSiteAutomationsCheckUnknownPathResponseMock = (overrideResponse: Partial<Extract<BranchUnknownPathResult, object>> = {}): BranchUnknownPathResult => ({needed: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteAutomationsCreateUnknownPathCheckResponseMock = (overrideResponse: Partial<Extract<BranchUnknownPathResult, object>> = {}): BranchUnknownPathResult => ({needed: faker.datatype.boolean(), ...overrideResponse})
 
 
 export const getSiteAutomationsListMockHandler = (overrideResponse?: SiteAutomationsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAutomationsList200> | SiteAutomationsList200), options?: RequestHandlerOptions) => {
@@ -1617,25 +1617,25 @@ export const getSiteEnrollmentsGetMockHandler = (overrideResponse?: EnrollmentRe
   }, options)
 }
 
-export const getSiteAutomationsPreviewHttpStepMockHandler = (overrideResponse?: DryRunHttpStepResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, DryRunHttpStepInput>>[0]) => Promise<DryRunHttpStepResult> | DryRunHttpStepResult), options?: RequestHandlerOptions) => {
+export const getSiteAutomationsCreateHttpStepPreviewMockHandler = (overrideResponse?: DryRunHttpStepResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, DryRunHttpStepInput>>[0]) => Promise<DryRunHttpStepResult> | DryRunHttpStepResult), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, DryRunHttpStepInput>('*/site/workspaces/:workspaceId/http-step-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, DryRunHttpStepInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteAutomationsPreviewHttpStepResponseMock(),
+    : getSiteAutomationsCreateHttpStepPreviewResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getSiteAutomationsCheckUnknownPathMockHandler = (overrideResponse?: BranchUnknownPathResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, BranchUnknownPathInput>>[0]) => Promise<BranchUnknownPathResult> | BranchUnknownPathResult), options?: RequestHandlerOptions) => {
+export const getSiteAutomationsCreateUnknownPathCheckMockHandler = (overrideResponse?: BranchUnknownPathResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, BranchUnknownPathInput>>[0]) => Promise<BranchUnknownPathResult> | BranchUnknownPathResult), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, BranchUnknownPathInput>('*/site/workspaces/:workspaceId/unknown-path-checks', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, BranchUnknownPathInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteAutomationsCheckUnknownPathResponseMock(),
+    : getSiteAutomationsCreateUnknownPathCheckResponseMock(),
       { status: 200
       })
   }, options)
@@ -1658,6 +1658,6 @@ export const getSiteAutomationsMock = () => [
   getSiteSkippedEntriesListMockHandler(),
   getSiteAutomationsUnarchiveMockHandler(),
   getSiteEnrollmentsGetMockHandler(),
-  getSiteAutomationsPreviewHttpStepMockHandler(),
-  getSiteAutomationsCheckUnknownPathMockHandler()
+  getSiteAutomationsCreateHttpStepPreviewMockHandler(),
+  getSiteAutomationsCreateUnknownPathCheckMockHandler()
 ]

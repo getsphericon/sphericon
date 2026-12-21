@@ -16,7 +16,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteError,
   SitePreviewTelegramInput,
   SitePreviewTelegramResult
@@ -46,7 +45,7 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteTelegramPreviewRenderUrl = (workspaceId: EntityId,) => {
+export const getSiteTelegramPreviewCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -60,10 +59,10 @@ export const getSiteTelegramPreviewRenderUrl = (workspaceId: EntityId,) => {
  * nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
  * Member who may edit a message may preview it.
  */
-export const siteTelegramPreviewRender = async (workspaceId: EntityId,
+export const siteTelegramPreviewCreate = async (workspaceId: string,
     sitePreviewTelegramInput: SitePreviewTelegramInput, options?: RequestInit): Promise<SitePreviewTelegramResult> => {
 
-  const res = await fetch(getSiteTelegramPreviewRenderUrl(workspaceId),
+  const res = await fetch(getSiteTelegramPreviewCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
@@ -93,13 +92,13 @@ export const siteTelegramPreviewRender = async (workspaceId: EntityId,
 
 
 
-export const getSiteTelegramPreviewRenderMutationKey = () => ['siteTelegramPreviewRender'] as const;
+export const getSiteTelegramPreviewCreateMutationKey = () => ['siteTelegramPreviewCreate'] as const;
 
-export const getSiteTelegramPreviewRenderMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramPreviewRender>>, TError,SiteTelegramPreviewRenderMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteTelegramPreviewRender>>, TError,SiteTelegramPreviewRenderMutationVariables, TContext> => {
+export const getSiteTelegramPreviewCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramPreviewCreate>>, TError,SiteTelegramPreviewCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteTelegramPreviewCreate>>, TError,SiteTelegramPreviewCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteTelegramPreviewRenderMutationKey();
+const mutationKey = getSiteTelegramPreviewCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -109,10 +108,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTelegramPreviewRender>>, SiteTelegramPreviewRenderMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTelegramPreviewCreate>>, SiteTelegramPreviewCreateMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteTelegramPreviewRender(workspaceId,data,fetchOptions)
+          return  siteTelegramPreviewCreate(workspaceId,data,fetchOptions)
         }
 
 
@@ -122,10 +121,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteTelegramPreviewRenderMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramPreviewRender>>>
-    export type SiteTelegramPreviewRenderMutationBody = SitePreviewTelegramInput
-    export type SiteTelegramPreviewRenderMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTelegramPreviewRenderMutationVariables = {workspaceId: EntityId;data: SitePreviewTelegramInput}
+    export type SiteTelegramPreviewCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramPreviewCreate>>>
+    export type SiteTelegramPreviewCreateMutationBody = SitePreviewTelegramInput
+    export type SiteTelegramPreviewCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteTelegramPreviewCreateMutationVariables = {workspaceId: string;data: SitePreviewTelegramInput}
 
     /**
  * Render a Telegram message's text that is not saved, for its editor's Preview: the text a send
@@ -133,13 +132,13 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
  * Member who may edit a message may preview it.
  */
-export const useSiteTelegramPreviewRender = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramPreviewRender>>, TError,SiteTelegramPreviewRenderMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteTelegramPreviewCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramPreviewCreate>>, TError,SiteTelegramPreviewCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteTelegramPreviewRender>>,
+        Awaited<ReturnType<typeof siteTelegramPreviewCreate>>,
         TError,
-        SiteTelegramPreviewRenderMutationVariables,
+        SiteTelegramPreviewCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteTelegramPreviewRenderMutationOptions(options), queryClient);
+      return useMutation(getSiteTelegramPreviewCreateMutationOptions(options), queryClient);
     }

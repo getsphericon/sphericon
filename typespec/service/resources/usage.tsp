@@ -58,6 +58,7 @@ model UsagePeriodQuery {
 }
 
 @tag("Service Usage")
+// A path the control plane calls on the internal listener, with no resource model to `@key`.  The routes of its operations extend it.
 @route("/usage")
 namespace ServiceUsage {
   /** The figures of every Workspace for a Usage period, by Workspace id: Live usage for
@@ -70,6 +71,7 @@ namespace ServiceUsage {
 }
 
 @tag("Service Usage")
+// A path the control plane calls on the internal listener, with no resource model to `@key`.  The routes of its operations extend it.
 @route("/workspaces/{workspaceId}/usage")
 namespace ServiceWorkspaceUsage {
   /** The figures of one Workspace for a Usage period: Live usage (not final, with the

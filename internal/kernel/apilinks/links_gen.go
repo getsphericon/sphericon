@@ -17,21 +17,6 @@ func AuditEntriesList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/audit-entries").Link()
 }
 
-// AuthMeGet is the link of GET /api/me (Auth_meGet).
-func AuthMeGet() applink.Link {
-	return applink.NewEndpoint(paths.API + "/me").Link()
-}
-
-// AuthTokensGet is the link of GET /api/tokens/{tokenId} (Auth_tokensGet).
-func AuthTokensGet(tokenId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/tokens/{tokenId}").Link(tokenId)
-}
-
-// AuthTokensList is the link of GET /api/tokens (Auth_tokensList).
-func AuthTokensList() applink.Link {
-	return applink.NewEndpoint(paths.API + "/tokens").Link()
-}
-
 // AutomationsGet is the link of GET /api/automations/{automationId} (Automations_get).
 func AutomationsGet(automationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/automations/{automationId}").Link(automationId)
@@ -222,6 +207,11 @@ func IntegrationsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/integrations").Link()
 }
 
+// MeGet is the link of GET /api/me (Me_get).
+func MeGet() applink.Link {
+	return applink.NewEndpoint(paths.API + "/me").Link()
+}
+
 // MessagesGet is the link of GET /api/messages/{messageId} (Messages_get).
 func MessagesGet(messageId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/messages/{messageId}").Link(messageId)
@@ -330,6 +320,16 @@ func TemplatesGet(templateId string) applink.Link {
 // TemplatesList is the link of GET /api/templates (Templates_list).
 func TemplatesList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/templates").Link()
+}
+
+// TokensGet is the link of GET /api/tokens/{tokenId} (Tokens_get).
+func TokensGet(tokenId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/tokens/{tokenId}").Link(tokenId)
+}
+
+// TokensList is the link of GET /api/tokens (Tokens_list).
+func TokensList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/tokens").Link()
 }
 
 // TopicsGet is the link of GET /api/topics/{topicId} (Topics_get).

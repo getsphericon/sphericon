@@ -55,7 +55,7 @@ type IdentityProof struct {
 	ProviderLoginAt time.Time
 	PasskeyCheckAt  time.Time
 	// ProofAt is when the session last held a fresh proof by the password with a code or by a
-	// mailed deletion link (ADR 0176): it counts for User deletion only (FreshForDeletionAt).
+	// mailed deletion link (ADR 0176): it counts for User deletion only (freshForDeletionAt).
 	ProofAt time.Time
 }
 
@@ -74,17 +74,17 @@ func (p IdentityProof) FreshAt(now time.Time) bool {
 	return recentAt(p.ProviderLoginAt, now) || recentAt(p.PasskeyCheckAt, now)
 }
 
-// FreshForDeletionAt is whether the session holds, at now, the fresh proof User deletion asks
+// freshForDeletionAt is whether the session holds, at now, the fresh proof User deletion asks
 // (ADR 0176, ADR 0330): a Sign-in provider login, a Passkey check, or a proof by the password
 // with a code or by the mailed deletion link, any of the last identityProofTTL.
-func (p IdentityProof) FreshForDeletionAt(now time.Time) bool {
+func (p IdentityProof) freshForDeletionAt(now time.Time) bool {
 	return p.FreshAt(now) || recentAt(p.ProofAt, now)
 }
 
 // RequireFreshForDeletion refuses with ErrIdentityProofRequired unless the session holds, at now,
-// the fresh proof User deletion asks (FreshForDeletionAt).
+// the fresh proof User deletion asks (freshForDeletionAt).
 func (p IdentityProof) RequireFreshForDeletion(now time.Time) error {
-	if !p.FreshForDeletionAt(now) {
+	if !p.freshForDeletionAt(now) {
 		return ErrIdentityProofRequired
 	}
 	return nil

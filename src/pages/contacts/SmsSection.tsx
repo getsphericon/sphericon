@@ -14,7 +14,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { ConsentEvidence as zConsentEvidence } from '../../generated/site-orval/forms.ts'
 import type { ConsentEvidence } from '../../generated/site-orval/models.ts'
 import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
-import { useSiteSmsConsentsConfirm } from '../../generated/site-orval/site-sms-consent/site-sms-consent.ts'
+import { useSiteSmsConsentsCreateConfirmation } from '../../generated/site-orval/site-sms-consent/site-sms-consent.ts'
 import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -127,7 +127,7 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
         refusedBy(formApi, save(value)),
     },
   })
-  const confirm = useSiteSmsConsentsConfirm({
+  const confirm = useSiteSmsConsentsCreateConfirmation({
     mutation: {
       onSuccess: () => {
         actionFeedback.success(t(($) => $.contacts.smsConsentRecorded))

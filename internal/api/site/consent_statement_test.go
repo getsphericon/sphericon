@@ -21,7 +21,7 @@ import (
 func stateConsent(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteConsentStatement, error) {
 	t.Helper()
 	// test writes: the Consent statement is the operation under test: every caller asserts what it records, its refusal or its Audit entry
-	return c.SiteWorkspacesStateConsent(t.Context(), siteapi.SiteWorkspacesStateConsentParams{WorkspaceID: testhelper.EID[siteapi.EntityID](id)})
+	return c.SiteWorkspacesCreateConsentStatement(t.Context(), siteapi.SiteWorkspacesCreateConsentStatementParams{WorkspaceID: testhelper.EID[siteapi.EntityID](id)})
 }
 
 // An Owner states that the list consented (ADR 0268): the Workspace shows who and when, it stops

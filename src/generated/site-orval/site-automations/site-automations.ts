@@ -1333,8 +1333,8 @@ export const useSiteAutomationsDeactivate = <TError = globalThis.Error & { info?
       > => {
       return useMutation(getSiteAutomationsDeactivateMutationOptions(options), queryClient);
     }
-    export const getSiteEnrollmentsListUrl = (workspaceId: EntityId,
-    automationId: EntityId,
+    export const getSiteEnrollmentsListUrl = (workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1353,8 +1353,8 @@ export const useSiteAutomationsDeactivate = <TError = globalThis.Error & { info?
 /**
  * List an Automation's Enrollments, newest first
  */
-export const siteEnrollmentsList = async (workspaceId: EntityId,
-    automationId: EntityId,
+export const siteEnrollmentsList = async (workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: RequestInit): Promise<SiteEnrollmentsList200> => {
 
   const res = await fetch(getSiteEnrollmentsListUrl(workspaceId,automationId,params),
@@ -1387,8 +1387,8 @@ export const siteEnrollmentsList = async (workspaceId: EntityId,
 
 
 
-export const getSiteEnrollmentsListQueryKey = (workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteEnrollmentsListQueryKey = (workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/automations/${automationId}/enrollments`, ...(params ? [params] : [])
@@ -1397,8 +1397,8 @@ export const getSiteEnrollmentsListQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteEnrollmentsListQueryOptions = <TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteEnrollmentsListQueryOptions = <TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -1423,8 +1423,8 @@ export type SiteEnrollmentsListQueryError = globalThis.Error & { info?: SiteErro
 
 /** List an Automation's Enrollments, newest first */
 export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params: undefined |  SiteEnrollmentsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteEnrollmentsList>>,
@@ -1436,8 +1436,8 @@ export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnr
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
 /** List an Automation's Enrollments, newest first */
 export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteEnrollmentsList>>,
@@ -1449,15 +1449,15 @@ export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnr
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
 /** List an Automation's Enrollments, newest first */
 export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
 /** List an Automation's Enrollments, newest first */
 export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> } {
@@ -1474,8 +1474,8 @@ export function useSiteEnrollmentsList<TData = Awaited<ReturnType<typeof siteEnr
 
 
 
-export const getSiteEnrollmentsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteEnrollmentsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -1500,29 +1500,29 @@ export type SiteEnrollmentsListSuspenseQueryError = globalThis.Error & { info?: 
 
 /** List an Automation's Enrollments, newest first */
 export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params: undefined |  SiteEnrollmentsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
 /** List an Automation's Enrollments, newest first */
 export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
 /** List an Automation's Enrollments, newest first */
 export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> }
 /** List an Automation's Enrollments, newest first */
 export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof siteEnrollmentsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteEnrollmentsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEnrollmentsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEnrollmentsList>>, TError> } {
@@ -1539,8 +1539,8 @@ export function useSiteEnrollmentsListSuspense<TData = Awaited<ReturnType<typeof
 
 
 
-export const getSiteAutomationPathPreviewsPreviewUrl = (workspaceId: EntityId,
-    automationId: EntityId,) => {
+export const getSiteAutomationPathPreviewsPreviewUrl = (workspaceId: string,
+    automationId: string,) => {
 
 
 
@@ -1551,8 +1551,8 @@ export const getSiteAutomationPathPreviewsPreviewUrl = (workspaceId: EntityId,
 /**
  * Preview one Contact's path through a draft or live Automation without running it.
  */
-export const siteAutomationPathPreviewsPreview = async (workspaceId: EntityId,
-    automationId: EntityId,
+export const siteAutomationPathPreviewsPreview = async (workspaceId: string,
+    automationId: string,
     pathPreviewInput: PathPreviewInput, options?: RequestInit): Promise<PathPreviewResult> => {
 
   const res = await fetch(getSiteAutomationPathPreviewsPreviewUrl(workspaceId,automationId),
@@ -1617,7 +1617,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteAutomationPathPreviewsPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationPathPreviewsPreview>>>
     export type SiteAutomationPathPreviewsPreviewMutationBody = PathPreviewInput
     export type SiteAutomationPathPreviewsPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationPathPreviewsPreviewMutationVariables = {workspaceId: EntityId;automationId: EntityId;data: PathPreviewInput}
+    export type SiteAutomationPathPreviewsPreviewMutationVariables = {workspaceId: string;automationId: string;data: PathPreviewInput}
 
     /** Preview one Contact's path through a draft or live Automation without running it. */
 export const useSiteAutomationPathPreviewsPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -1745,8 +1745,8 @@ export const useSiteAutomationsPublish = <TError = globalThis.Error & { info?: S
       > => {
       return useMutation(getSiteAutomationsPublishMutationOptions(options), queryClient);
     }
-    export const getSiteAutomationReportsGetUrl = (workspaceId: EntityId,
-    automationId: EntityId,
+    export const getSiteAutomationReportsGetUrl = (workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1769,8 +1769,8 @@ export const useSiteAutomationsPublish = <TError = globalThis.Error & { info?: S
  * (`message.clicked`).
  * The results are read from its enrollments for the chosen period and the one before it.
  */
-export const siteAutomationReportsGet = async (workspaceId: EntityId,
-    automationId: EntityId,
+export const siteAutomationReportsGet = async (workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: RequestInit): Promise<AutomationReport> => {
 
   const res = await fetch(getSiteAutomationReportsGetUrl(workspaceId,automationId,params),
@@ -1803,8 +1803,8 @@ export const siteAutomationReportsGet = async (workspaceId: EntityId,
 
 
 
-export const getSiteAutomationReportsGetQueryKey = (workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteAutomationReportsGetQueryKey = (workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/automations/${automationId}/report`, ...(params ? [params] : [])
@@ -1813,8 +1813,8 @@ export const getSiteAutomationReportsGetQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteAutomationReportsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteAutomationReportsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -1845,8 +1845,8 @@ export type SiteAutomationReportsGetQueryError = globalThis.Error & { info?: Sit
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params: undefined |  SiteAutomationReportsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteAutomationReportsGet>>,
@@ -1864,8 +1864,8 @@ export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof si
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteAutomationReportsGet>>,
@@ -1883,8 +1883,8 @@ export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof si
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError> }
@@ -1896,8 +1896,8 @@ export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof si
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError> } {
@@ -1914,8 +1914,8 @@ export function useSiteAutomationReportsGet<TData = Awaited<ReturnType<typeof si
 
 
 
-export const getSiteAutomationReportsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteAutomationReportsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -1946,8 +1946,8 @@ export type SiteAutomationReportsGetSuspenseQueryError = globalThis.Error & { in
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params: undefined |  SiteAutomationReportsGetParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError> }
@@ -1959,8 +1959,8 @@ export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<t
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError> }
@@ -1972,8 +1972,8 @@ export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<t
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError> }
@@ -1985,8 +1985,8 @@ export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<t
  * The results are read from its enrollments for the chosen period and the one before it.
  */
 export function useSiteAutomationReportsGetSuspense<TData = Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteAutomationReportsGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationReportsGet>>, TError> } {
@@ -2322,8 +2322,8 @@ export function useSiteAutomationsReviewSuspense<TData = Awaited<ReturnType<type
 
 
 
-export const getSiteSkippedEntriesListUrl = (workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteSkippedEntriesListUrl = (workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -2343,8 +2343,8 @@ export const getSiteSkippedEntriesListUrl = (workspaceId: EntityId,
  * List an automation's skipped entries, newest first: the entries its entry checks refused, each
  * with its reason
  */
-export const siteSkippedEntriesList = async (workspaceId: EntityId,
-    automationId: EntityId,
+export const siteSkippedEntriesList = async (workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: RequestInit): Promise<SiteSkippedEntriesList200> => {
 
   const res = await fetch(getSiteSkippedEntriesListUrl(workspaceId,automationId,params),
@@ -2377,8 +2377,8 @@ export const siteSkippedEntriesList = async (workspaceId: EntityId,
 
 
 
-export const getSiteSkippedEntriesListQueryKey = (workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteSkippedEntriesListQueryKey = (workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/automations/${automationId}/skipped-entries`, ...(params ? [params] : [])
@@ -2387,8 +2387,8 @@ export const getSiteSkippedEntriesListQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteSkippedEntriesListQueryOptions = <TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteSkippedEntriesListQueryOptions = <TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -2416,8 +2416,8 @@ export type SiteSkippedEntriesListQueryError = globalThis.Error & { info?: SiteE
  * with its reason
  */
 export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params: undefined |  SiteSkippedEntriesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteSkippedEntriesList>>,
@@ -2432,8 +2432,8 @@ export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof site
  * with its reason
  */
 export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteSkippedEntriesList>>,
@@ -2448,8 +2448,8 @@ export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof site
  * with its reason
  */
 export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError> }
@@ -2458,8 +2458,8 @@ export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof site
  * with its reason
  */
 export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError> } {
@@ -2476,8 +2476,8 @@ export function useSiteSkippedEntriesList<TData = Awaited<ReturnType<typeof site
 
 
 
-export const getSiteSkippedEntriesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    automationId: EntityId,
+export const getSiteSkippedEntriesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -2505,8 +2505,8 @@ export type SiteSkippedEntriesListSuspenseQueryError = globalThis.Error & { info
  * with its reason
  */
 export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params: undefined |  SiteSkippedEntriesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError> }
@@ -2515,8 +2515,8 @@ export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typ
  * with its reason
  */
 export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError> }
@@ -2525,8 +2525,8 @@ export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typ
  * with its reason
  */
 export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError> }
@@ -2535,8 +2535,8 @@ export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typ
  * with its reason
  */
 export function useSiteSkippedEntriesListSuspense<TData = Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    automationId: EntityId,
+ workspaceId: string,
+    automationId: string,
     params?: SiteSkippedEntriesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSkippedEntriesList>>, TError> } {
@@ -2829,7 +2829,7 @@ export function useSiteEnrollmentsGetSuspense<TData = Awaited<ReturnType<typeof 
 
 
 
-export const getSiteAutomationsPreviewHttpStepUrl = (workspaceId: EntityId,) => {
+export const getSiteAutomationsCreateHttpStepPreviewUrl = (workspaceId: string,) => {
 
 
 
@@ -2840,10 +2840,10 @@ export const getSiteAutomationsPreviewHttpStepUrl = (workspaceId: EntityId,) => 
 /**
  * Render an HTTP step's body for a Contact and validate it, calling nothing
  */
-export const siteAutomationsPreviewHttpStep = async (workspaceId: EntityId,
+export const siteAutomationsCreateHttpStepPreview = async (workspaceId: string,
     dryRunHttpStepInput: DryRunHttpStepInput, options?: RequestInit): Promise<DryRunHttpStepResult> => {
 
-  const res = await fetch(getSiteAutomationsPreviewHttpStepUrl(workspaceId),
+  const res = await fetch(getSiteAutomationsCreateHttpStepPreviewUrl(workspaceId),
   {
     ...options,
     method: 'POST',
@@ -2873,13 +2873,13 @@ export const siteAutomationsPreviewHttpStep = async (workspaceId: EntityId,
 
 
 
-export const getSiteAutomationsPreviewHttpStepMutationKey = () => ['siteAutomationsPreviewHttpStep'] as const;
+export const getSiteAutomationsCreateHttpStepPreviewMutationKey = () => ['siteAutomationsCreateHttpStepPreview'] as const;
 
-export const getSiteAutomationsPreviewHttpStepMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAutomationsPreviewHttpStep>>, TError,SiteAutomationsPreviewHttpStepMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteAutomationsPreviewHttpStep>>, TError,SiteAutomationsPreviewHttpStepMutationVariables, TContext> => {
+export const getSiteAutomationsCreateHttpStepPreviewMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAutomationsCreateHttpStepPreview>>, TError,SiteAutomationsCreateHttpStepPreviewMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteAutomationsCreateHttpStepPreview>>, TError,SiteAutomationsCreateHttpStepPreviewMutationVariables, TContext> => {
 
-const mutationKey = getSiteAutomationsPreviewHttpStepMutationKey();
+const mutationKey = getSiteAutomationsCreateHttpStepPreviewMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2889,10 +2889,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteAutomationsPreviewHttpStep>>, SiteAutomationsPreviewHttpStepMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteAutomationsCreateHttpStepPreview>>, SiteAutomationsCreateHttpStepPreviewMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteAutomationsPreviewHttpStep(workspaceId,data,fetchOptions)
+          return  siteAutomationsCreateHttpStepPreview(workspaceId,data,fetchOptions)
         }
 
 
@@ -2902,23 +2902,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteAutomationsPreviewHttpStepMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsPreviewHttpStep>>>
-    export type SiteAutomationsPreviewHttpStepMutationBody = DryRunHttpStepInput
-    export type SiteAutomationsPreviewHttpStepMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteAutomationsPreviewHttpStepMutationVariables = {workspaceId: EntityId;data: DryRunHttpStepInput}
+    export type SiteAutomationsCreateHttpStepPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCreateHttpStepPreview>>>
+    export type SiteAutomationsCreateHttpStepPreviewMutationBody = DryRunHttpStepInput
+    export type SiteAutomationsCreateHttpStepPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteAutomationsCreateHttpStepPreviewMutationVariables = {workspaceId: string;data: DryRunHttpStepInput}
 
     /** Render an HTTP step's body for a Contact and validate it, calling nothing */
-export const useSiteAutomationsPreviewHttpStep = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAutomationsPreviewHttpStep>>, TError,SiteAutomationsPreviewHttpStepMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteAutomationsCreateHttpStepPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAutomationsCreateHttpStepPreview>>, TError,SiteAutomationsCreateHttpStepPreviewMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteAutomationsPreviewHttpStep>>,
+        Awaited<ReturnType<typeof siteAutomationsCreateHttpStepPreview>>,
         TError,
-        SiteAutomationsPreviewHttpStepMutationVariables,
+        SiteAutomationsCreateHttpStepPreviewMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteAutomationsPreviewHttpStepMutationOptions(options), queryClient);
+      return useMutation(getSiteAutomationsCreateHttpStepPreviewMutationOptions(options), queryClient);
     }
-    export const getSiteAutomationsCheckUnknownPathUrl = (workspaceId: EntityId,) => {
+    export const getSiteAutomationsCreateUnknownPathCheckUrl = (workspaceId: string,) => {
 
 
 
@@ -2930,10 +2930,10 @@ export const useSiteAutomationsPreviewHttpStep = <TError = globalThis.Error & { 
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export const siteAutomationsCheckUnknownPath = async (workspaceId: EntityId,
+export const siteAutomationsCreateUnknownPathCheck = async (workspaceId: string,
     branchUnknownPathInput: BranchUnknownPathInput, options?: RequestInit): Promise<BranchUnknownPathResult> => {
 
-  const res = await fetch(getSiteAutomationsCheckUnknownPathUrl(workspaceId),
+  const res = await fetch(getSiteAutomationsCreateUnknownPathCheckUrl(workspaceId),
   {
     ...options,
     method: 'POST',
@@ -2963,90 +2963,90 @@ export const siteAutomationsCheckUnknownPath = async (workspaceId: EntityId,
 
 
 
-export const getSiteAutomationsCheckUnknownPathQueryKey = (workspaceId: EntityId,
+export const getSiteAutomationsCreateUnknownPathCheckQueryKey = (workspaceId: string,
     branchUnknownPathInput?: BranchUnknownPathInput,) => {
     const queryKey = [
     'POST', `/site/workspaces/${workspaceId}/unknown-path-checks`, branchUnknownPathInput
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
 
-export const getSiteAutomationsCheckUnknownPathQueryOptions = <TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteAutomationsCreateUnknownPathCheckQueryOptions = <TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSiteAutomationsCheckUnknownPathQueryKey(workspaceId,branchUnknownPathInput);
+  const queryKey =  queryOptions?.queryKey ?? getSiteAutomationsCreateUnknownPathCheckQueryKey(workspaceId,branchUnknownPathInput);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>> = ({ signal }) => siteAutomationsCheckUnknownPath(workspaceId,branchUnknownPathInput, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>> = ({ signal }) => siteAutomationsCreateUnknownPathCheck(workspaceId,branchUnknownPathInput, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
 }
 
-export type SiteAutomationsCheckUnknownPathQueryResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>>
-export type SiteAutomationsCheckUnknownPathQueryError = globalThis.Error & { info?: SiteError; status?: number }
+export type SiteAutomationsCreateUnknownPathCheckQueryResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>>
+export type SiteAutomationsCreateUnknownPathCheckQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export function useSiteAutomationsCheckUnknownPath<TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>> & Pick<
+export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>,
+          Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>,
           TError,
-          Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>
+          Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export function useSiteAutomationsCheckUnknownPath<TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>> & Pick<
+export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>,
+          Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>,
           TError,
-          Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>
+          Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export function useSiteAutomationsCheckUnknownPath<TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export function useSiteAutomationsCheckUnknownPath<TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteAutomationsCreateUnknownPathCheck<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> } {
 
-  const queryOptions = getSiteAutomationsCheckUnknownPathQueryOptions(workspaceId,branchUnknownPathInput,options)
+  const queryOptions = getSiteAutomationsCreateUnknownPathCheckQueryOptions(workspaceId,branchUnknownPathInput,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3056,69 +3056,69 @@ export function useSiteAutomationsCheckUnknownPath<TData = Awaited<ReturnType<ty
 
 
 
-export const getSiteAutomationsCheckUnknownPathSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteAutomationsCreateUnknownPathCheckSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSiteAutomationsCheckUnknownPathQueryKey(workspaceId,branchUnknownPathInput);
+  const queryKey =  queryOptions?.queryKey ?? getSiteAutomationsCreateUnknownPathCheckQueryKey(workspaceId,branchUnknownPathInput);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>> = ({ signal }) => siteAutomationsCheckUnknownPath(workspaceId,branchUnknownPathInput, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>> = ({ signal }) => siteAutomationsCreateUnknownPathCheck(workspaceId,branchUnknownPathInput, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
-export type SiteAutomationsCheckUnknownPathSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>>
-export type SiteAutomationsCheckUnknownPathSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+export type SiteAutomationsCreateUnknownPathCheckSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>>
+export type SiteAutomationsCreateUnknownPathCheckSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export function useSiteAutomationsCheckUnknownPathSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export function useSiteAutomationsCheckUnknownPathSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export function useSiteAutomationsCheckUnknownPathSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
 /**
  * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
  * asks it of the version being edited
  */
-export function useSiteAutomationsCheckUnknownPathSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteAutomationsCreateUnknownPathCheckSuspense<TData = Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    branchUnknownPathInput: BranchUnknownPathInput, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> } {
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> } {
 
-  const queryOptions = getSiteAutomationsCheckUnknownPathSuspenseQueryOptions(workspaceId,branchUnknownPathInput,options)
+  const queryOptions = getSiteAutomationsCreateUnknownPathCheckSuspenseQueryOptions(workspaceId,branchUnknownPathInput,options)
 
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCheckUnknownPath>>, TError> };
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

@@ -25,7 +25,7 @@ import {
   getSiteWorkspacesGetUrl,
   getSiteWorkspacesUpdateUrl,
   getSiteWorkspacesDeleteUrl,
-  getSiteWorkspacesLeaveUrl,
+  getSiteWorkspacesDeleteMembershipUrl,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { answerOf } from '../../../test/answers.ts'
@@ -360,10 +360,13 @@ test('leaves the workspace after confirmation', async () => {
   let left = false
   worker.use(
     ...workspaceHandlers({ ...workspace, role: 'member', permissions: [] }),
-    http.delete<{ workspaceId: string }>(getSiteWorkspacesLeaveUrl(':workspaceId'), () => {
-      left = true
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ workspaceId: string }>(
+      getSiteWorkspacesDeleteMembershipUrl(':workspaceId'),
+      () => {
+        left = true
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen, router } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
 
@@ -380,7 +383,7 @@ test('leaves the workspace after confirmation', async () => {
 test('keeps the workspace and says why when the only owner tries to leave', async () => {
   worker.use(
     ...workspaceHandlers(workspace),
-    http.delete<{ workspaceId: string }>(getSiteWorkspacesLeaveUrl(':workspaceId'), () =>
+    http.delete<{ workspaceId: string }>(getSiteWorkspacesDeleteMembershipUrl(':workspaceId'), () =>
       siteRefusal(400, {
         fields: {},
         form: 'you are the only owner: make another member an owner or delete the workspace first',

@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react'
 
 import type {
   BranchConditionInput,
-  BranchUnknownPathResult as SiteAutomationsCheckUnknownPathResponse,
+  BranchUnknownPathResult as SiteAutomationsCreateUnknownPathCheckResponse,
 } from '../../generated/site-orval/models.ts'
-import { getSiteAutomationsCheckUnknownPathQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteAutomationsCreateUnknownPathCheckQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { allSteps, branchConditionOf } from './definition.ts'
 import type { BranchStep, Flow } from './definition.ts'
 
@@ -41,11 +41,11 @@ export function useUnknownPaths({
   const asked = branches.map((branch) => conditionsOf(branch))
   const answers = useQueries({
     queries: asked.map((conditions) => ({
-      ...getSiteAutomationsCheckUnknownPathQueryOptions(workspaceId, {
+      ...getSiteAutomationsCreateUnknownPathCheckQueryOptions(workspaceId, {
         conditions: conditions ?? [],
       }),
       enabled: conditions !== null,
-      select: (data: SiteAutomationsCheckUnknownPathResponse) => data.needed,
+      select: (data: SiteAutomationsCreateUnknownPathCheckResponse) => data.needed,
       staleTime: Number.POSITIVE_INFINITY,
     })),
   })

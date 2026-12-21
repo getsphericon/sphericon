@@ -199,16 +199,16 @@ func replaceText(node map[string]any, old, replacement string) bool {
 	return false
 }
 
-// Lint is the codes of what email_lint found in the draft.
+// Lint is the codes of what email_lint_reports_create found in the draft.
 type Lint struct {
 	Errors   []string
 	Warnings []string
 }
 
-// Lint runs email_lint over the draft.
+// Lint runs email_lint_reports_create over the draft.
 func (a *Agent) Lint(d Draft) Lint {
 	a.w.t.Helper()
-	out := a.mustCall("email_lint", map[string]any{"subject": d.Subject, "style": d.Style, "doc": d.Doc})
+	out := a.mustCall("email_lint_reports_create", map[string]any{"subject": d.Subject, "style": d.Style, "doc": d.Doc})
 	return Lint{Errors: codesOf(a.w.t, out["errors"]), Warnings: codesOf(a.w.t, out["warnings"])}
 }
 

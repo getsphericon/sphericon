@@ -18,8 +18,8 @@ func (h *Handlers) SiteTelegramListBindings(ctx context.Context, params siteapi.
 	return mapper.BindingsToResources(chats), nil
 }
 
-// SiteTelegramIssueStartLink issues the Contact's start link on the named bot or the default one.
-func (h *Handlers) SiteTelegramIssueStartLink(ctx context.Context, req *siteapi.IssueTelegramStartLinkInput, params siteapi.SiteTelegramIssueStartLinkParams) (*siteapi.TelegramStartLinkResource, error) {
+// SiteTelegramCreateStartLink issues the Contact's start link on the named bot or the default one.
+func (h *Handlers) SiteTelegramCreateStartLink(ctx context.Context, req *siteapi.IssueTelegramStartLinkInput, params siteapi.SiteTelegramCreateStartLinkParams) (*siteapi.TelegramStartLinkResource, error) {
 	link, err := h.Integrations.IssueStartLink(ctx, workspaceScope(ctx), resources.EntityKey(params.ContactID), convert.KeyPtr[siteapi.EntityID](req.IntegrationID))
 	if err != nil {
 		return nil, err

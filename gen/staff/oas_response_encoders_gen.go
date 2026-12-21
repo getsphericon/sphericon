@@ -140,6 +140,27 @@ func encodeStaffInstanceGetActivityDestinationResponse(response *StaffActivityDe
 	return nil
 }
 
+func encodeStaffInstanceGetDefaultSendCapResponse(response *StaffDefaultSendCap, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeStaffInstanceGetEmailFiguresResponse(response *StaffInstanceEmailFigures, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
@@ -745,7 +766,7 @@ func encodeStaffSessionTotpConfirmationCreateResponse(response *StaffSessionTotp
 	return nil
 }
 
-func encodeStaffSignupItemOrderingReplaceResponse(response *StaffSignupItemList, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpItemOrderReplaceResponse(response *StaffSignupItemList, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -766,7 +787,7 @@ func encodeStaffSignupItemOrderingReplaceResponse(response *StaffSignupItemList,
 	return nil
 }
 
-func encodeStaffSignupItemsCreateResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpItemsCreateResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -787,13 +808,34 @@ func encodeStaffSignupItemsCreateResponse(response *StaffSignupItemResource, w h
 	return nil
 }
 
-func encodeStaffSignupItemsDeleteResponse(response *StaffSignupItemsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpItemsCreateVersionResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(201)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeStaffSignUpItemsDeleteResponse(response *StaffSignUpItemsDeleteNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
 }
 
-func encodeStaffSignupItemsGetResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpItemsGetResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -814,7 +856,7 @@ func encodeStaffSignupItemsGetResponse(response *StaffSignupItemResource, w http
 	return nil
 }
 
-func encodeStaffSignupItemsListResponse(response *StaffSignupItemList, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpItemsListResponse(response *StaffSignupItemList, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -835,7 +877,7 @@ func encodeStaffSignupItemsListResponse(response *StaffSignupItemList, w http.Re
 	return nil
 }
 
-func encodeStaffSignupItemsListVersionsResponse(response *StaffLegalDocumentVersionList, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpItemsListVersionsResponse(response *StaffLegalDocumentVersionList, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -856,28 +898,7 @@ func encodeStaffSignupItemsListVersionsResponse(response *StaffLegalDocumentVers
 	return nil
 }
 
-func encodeStaffSignupItemsPublishResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
-	if err := func() error {
-		if err := response.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "validate")
-	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(201)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
-
-	return nil
-}
-
-func encodeStaffSignupItemsSaveDraftResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpItemsSaveDraftResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -898,7 +919,7 @@ func encodeStaffSignupItemsSaveDraftResponse(response *StaffSignupItemResource, 
 	return nil
 }
 
-func encodeStaffSignupItemsUpdateResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpItemsUpdateResponse(response *StaffSignupItemResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

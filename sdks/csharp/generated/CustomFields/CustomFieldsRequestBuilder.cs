@@ -19,7 +19,7 @@ namespace Sphericon.Generated.CustomFields
     public partial class CustomFieldsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.customFields.item collection</summary>
-        /// <param name="position">The id of the custom field</param>
+        /// <param name="position">Unique identifier</param>
         /// <returns>A <see cref="global::Sphericon.Generated.CustomFields.Item.WithCustomFieldItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.CustomFields.Item.WithCustomFieldItemRequestBuilder this[string position]
         {

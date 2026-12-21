@@ -10,10 +10,10 @@ import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  SiteAutomationsPreviewHttpStepBody as zSiteAutomationsPreviewHttpStepBody,
+  SiteAutomationsCreateHttpStepPreviewBody as zSiteAutomationsPreviewHttpStepBody,
   siteContactsListQueryPageSizeMax,
 } from '../../generated/site-orval/forms.ts'
-import { useSiteAutomationsPreviewHttpStep } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { useSiteAutomationsCreateHttpStepPreview } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -51,7 +51,7 @@ export function HttpDryRun({ body }: { body: string }) {
       pageSize: siteContactsListQueryPageSizeMax,
     }),
   )
-  const dryRun = useSiteAutomationsPreviewHttpStep({
+  const dryRun = useSiteAutomationsCreateHttpStepPreview({
     mutation: {
       meta: { invalidates: false },
       onError: (error) =>

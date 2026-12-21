@@ -70,7 +70,7 @@ func TestAQueuedConfirmationRenewalDoesNotFollowTheContactToANewAddress(t *testi
 	require.NoError(t, err, "the first email carries a confirmation link")
 
 	clock.Advance(8 * 24 * time.Hour)
-	renewed, err := env.SiteAnonymous(t).SitePublicConfirmationsRenew(ctx, siteapi.SitePublicConfirmationsRenewParams{Token: token})
+	renewed, err := env.SiteAnonymous(t).SitePublicConfirmationsCreateRenewal(ctx, siteapi.SitePublicConfirmationsCreateRenewalParams{Token: token})
 	require.NoError(t, err)
 	require.Equal(t, siteapi.ConfirmationRequestOutcomeSent, renewed.Outcome)
 
@@ -101,7 +101,7 @@ func TestTheRenewalOfAnExpiredLinkReachesAnAddressThatLeftEverything(t *testing.
 	assert.Equal(t, fixtures.SqConfirmerName, page.WorkspaceName)
 	assert.Equal(t, "#0a7d5a", page.Brand.AccentColor, "SqConfirmer's Brand kit")
 
-	renewed, err := anon.SitePublicConfirmationsRenew(ctx, siteapi.SitePublicConfirmationsRenewParams{Token: expired})
+	renewed, err := anon.SitePublicConfirmationsCreateRenewal(ctx, siteapi.SitePublicConfirmationsCreateRenewalParams{Token: expired})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConfirmationRequestOutcomeSent, renewed.Outcome)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
@@ -143,7 +143,7 @@ func TestTheRenewalSaysNothingAboutTheAddress(t *testing.T) {
 
 			token := env.ExpiredConfirmToken(t, target)
 
-			renewed, err := env.SiteAnonymous(t).SitePublicConfirmationsRenew(t.Context(), siteapi.SitePublicConfirmationsRenewParams{Token: token})
+			renewed, err := env.SiteAnonymous(t).SitePublicConfirmationsCreateRenewal(t.Context(), siteapi.SitePublicConfirmationsCreateRenewalParams{Token: token})
 			require.NoError(t, err)
 			after := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
 			assert.Equal(t, siteapi.ConfirmationRequestOutcomeSent, renewed.Outcome)

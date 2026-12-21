@@ -33,7 +33,8 @@ func tokenActor(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Scope
 // another target (the first sender an account is saved with) are checked by the caller.
 func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope, targetID externalapi.EntityID, targetName string, wantActions, sensitiveFields, secrets []string) {
 	t.Helper()
-	got := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
+	queued := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	got := lo.Filter(queued, func(e *events.AuditEntry, _ int) bool {
 		return e.TargetID == string(targetID)
 	})
 	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
@@ -85,7 +86,8 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 
 	// The account the Integration sends through is saved with its first sender (#3410): one more
 	// Integration, created by the token, that the entries below are not about.
-	others := lo.FilterMap(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) (string, bool) {
+	queued := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	others := lo.FilterMap(queued, func(e *events.AuditEntry, _ int) (string, bool) {
 		return e.Action, e.TargetID != string(created.ID)
 	})
 	require.Equal(t, []string{"integration.create"}, others)

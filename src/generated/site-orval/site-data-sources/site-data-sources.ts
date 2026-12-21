@@ -25,7 +25,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteDataSourceSummary,
   SiteError
 } from '../models.ts';
@@ -49,7 +48,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteDataSourcesListUrl = (workspaceId: EntityId,) => {
+export const getSiteDataSourcesListUrl = (workspaceId: string,) => {
 
 
 
@@ -60,7 +59,7 @@ export const getSiteDataSourcesListUrl = (workspaceId: EntityId,) => {
 /**
  * Read the summaries of configured services in the Workspace.
  */
-export const siteDataSourcesList = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteDataSourceSummary[]> => {
+export const siteDataSourcesList = async (workspaceId: string, options?: RequestInit): Promise<SiteDataSourceSummary[]> => {
 
   const res = await fetch(getSiteDataSourcesListUrl(workspaceId),
   {
@@ -92,7 +91,7 @@ export const siteDataSourcesList = async (workspaceId: EntityId, options?: Reque
 
 
 
-export const getSiteDataSourcesListQueryKey = (workspaceId: EntityId,) => {
+export const getSiteDataSourcesListQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/data-sources`
     ] as const;
@@ -100,7 +99,7 @@ export const getSiteDataSourcesListQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteDataSourcesListQueryOptions = <TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteDataSourcesListQueryOptions = <TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -124,7 +123,7 @@ export type SiteDataSourcesListQueryError = globalThis.Error & { info?: SiteErro
 
 /** Read the summaries of configured services in the Workspace. */
 export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteDataSourcesList>>,
           TError,
@@ -135,7 +134,7 @@ export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDat
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /** Read the summaries of configured services in the Workspace. */
 export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteDataSourcesList>>,
           TError,
@@ -146,12 +145,12 @@ export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDat
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /** Read the summaries of configured services in the Workspace. */
 export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /** Read the summaries of configured services in the Workspace. */
 export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> } {
 
@@ -167,7 +166,7 @@ export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDat
 
 
 
-export const getSiteDataSourcesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteDataSourcesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -191,22 +190,22 @@ export type SiteDataSourcesListSuspenseQueryError = globalThis.Error & { info?: 
 
 /** Read the summaries of configured services in the Workspace. */
 export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /** Read the summaries of configured services in the Workspace. */
 export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /** Read the summaries of configured services in the Workspace. */
 export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /** Read the summaries of configured services in the Workspace. */
 export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof siteDataSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteDataSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> } {
 

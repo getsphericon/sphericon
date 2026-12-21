@@ -5,6 +5,7 @@ using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
+// A report or list computed from stored data: a noun with no id, so there is nothing to `@key`. The routes of its operations extend it.
 @route("/audit-entries")
 @tag("Audit")
 namespace AuditEntries {

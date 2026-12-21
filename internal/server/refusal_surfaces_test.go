@@ -99,7 +99,7 @@ func TestARefusedInputAnswers400OnBothSurfaces(t *testing.T) {
 		siteapi.SiteTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	// test writes: the API create of a token with a blank name is refused with 400 "name must not be empty" under /name
-	_, err = extClient.AuthTokensCreate(t.Context(), &externalapi.CreateAPITokenInput{Name: "   ", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeContactsRead}}, externalapi.AuthTokensCreateParams{})
+	_, err = extClient.TokensCreate(t.Context(), &externalapi.CreateAPITokenInput{Name: "   ", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeContactsRead}}, externalapi.TokensCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	siteWant := `{"fields":{"name":"name must not be empty"}}`

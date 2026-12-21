@@ -52,7 +52,10 @@
       "name": "Brand Kit"
     },
     {
-      "name": "Auth"
+      "name": "Tokens"
+    },
+    {
+      "name": "Me"
     },
     {
       "name": "Workspace"
@@ -1003,13 +1006,7 @@
         "description": "List an Automation's Enrollments, newest first. Needs the enrollments:read scope.",
         "parameters": [
           {
-            "name": "automationId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the Automation whose Enrollments are listed",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/AutomationResourceKey"
           },
           {
             "name": "cursor",
@@ -1139,13 +1136,7 @@
         "description": "Preview one Contact's path through a draft or live Automation without running it.",
         "parameters": [
           {
-            "name": "automationId",
-            "in": "path",
-            "required": true,
-            "description": "The Automation whose version to preview.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/AutomationResourceKey"
           }
         ],
         "responses": {
@@ -1689,13 +1680,7 @@
         "description": "List an automation's skipped entries, newest first: the entries its entry checks refused, each\nwith its reason. Needs the automations:read scope.",
         "parameters": [
           {
-            "name": "automationId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the Automation whose skipped entries are listed",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/AutomationResourceKey"
           },
           {
             "name": "cursor",
@@ -3929,13 +3914,7 @@
         "description": "Read a Confirmation by its id, the one a create answered",
         "parameters": [
           {
-            "name": "confirmationId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the confirmation",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConfirmationResourceKey"
           }
         ],
         "responses": {
@@ -4260,13 +4239,7 @@
         "description": "Read a Connection's metadata.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -4360,13 +4333,7 @@
         "description": "Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -4471,13 +4438,7 @@
         "description": "Remove an unused Connection and its authorization.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -4567,13 +4528,7 @@
         "description": "Revoke the Provider authorization for a Connection after releasing its live subscription.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -4663,13 +4618,7 @@
         "description": "Test saved account access without sending a message or changing settings.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -4766,13 +4715,7 @@
         "description": "Read the saved import mode and the fields selected for manual import.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -4866,13 +4809,7 @@
         "description": "Save the import mode and the fields selected for manual import. The answer reads back what was saved.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -4979,13 +4916,7 @@
         "description": "Preview the fields in a page from the connected store.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -5095,13 +5026,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -5208,13 +5133,7 @@
         "description": "List uses that must be moved or removed before deleting the Connection.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -5310,13 +5229,7 @@
         "description": "Read a page of verified order deliveries for this Connection, newest first.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           },
           {
             "name": "before",
@@ -5422,13 +5335,7 @@
         "description": "Read the saved progress of this store's historical order import.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -5527,13 +5434,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -5630,13 +5531,7 @@
         "description": "Read where this Connection's paid order subscription stands.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -5730,13 +5625,7 @@
         "description": "Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -5831,13 +5720,7 @@
         "description": "Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -5930,13 +5813,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -6036,13 +5913,7 @@
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
           },
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -6139,13 +6010,7 @@
         "description": "Read the sender choices authorized for this Connection and the selected use settings.",
         "parameters": [
           {
-            "name": "connectionId",
-            "in": "path",
-            "required": true,
-            "description": "The Connection ID.",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ConnectionResourceKey"
           }
         ],
         "responses": {
@@ -6904,16 +6769,10 @@
         "description": "Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is\nsent by a job through the Workspace's confirmation email, whose link records a Confirmation with\nprovenance `double_opt_in` when the person presses Confirm. An address that already holds a\nConfirmation gets no mail and the outcome is `alreadyConfirmed`; the answer is a 200 either way, with the outcome `sent` when the email is on its way. 409 `confirmation_email_required`\nwhile the Workspace has no confirmation email set up; 409 when the address opted out of\neverything or is suppressed, naming which: soliciting a person who left is itself a violation,\nand only the person returns, through a form or the Preference page. 400 when the contact has no\nemail address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: a\nfourth is a 429 with `Retry-After`. It works whether or not the Workspace requires confirmed\nopt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+            "$ref": "#/components/parameters/ContactResourceKey"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the contact to send the confirmation email to",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
           }
         ],
         "responses": {
@@ -7013,13 +6872,7 @@
         "description": "Read a contact's consent on every Channel it has a Destination on: its email address, its\nphone, and on Telegram the chat that fares best. Per Channel: the Channel state as a Broadcast\nmeets it, the Confirmation (when and how the Destination consented, with the wording, source\nand brand an import or the API brought), the Suppression that stands, every opt-out that\nstands (the Sending source, when, how the person stopped, and the Broadcast or Automation of\nthe message whose link or button they used), and the Engagement tracking consent of each\nDestination. An opt-out of one Automation is listed though the state reads `may_receive`. Each\nChannel also gives the Consent history of every Destination whose consent facts are kept, the\nones the contact no longer holds (an email address an update replaced) included, in time order;\na Channel the contact has no Destination on now but had one reads `none` with its history alone.\nRead this before recording an opt-out, so as not to record one that already stands.",
         "parameters": [
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the contact whose consent is read",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ContactResourceKey"
           }
         ],
         "responses": {
@@ -7115,13 +6968,7 @@
         "description": "Export everything held about one contact as a streamed JSON download: the\ncontact, its custom fields, tags, visitors, all events, its opt-outs\n(unsubscribes, suppressions, confirmations) and delivery metadata. Rendered\nmessage bodies are not included. The download is `application/json`, a\n`ContactExportDocument`.",
         "parameters": [
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the contact",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ContactResourceKey"
           }
         ],
         "responses": {
@@ -7217,13 +7064,7 @@
         "description": "List the tags a contact has",
         "parameters": [
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the contact",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/ContactResourceKey"
           },
           {
             "name": "cursor",
@@ -7341,16 +7182,10 @@
         "description": "Apply a tag to a contact, creating the tag on first use. Idempotent.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+            "$ref": "#/components/parameters/ContactResourceKey"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the contact",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
           }
         ],
         "responses": {
@@ -7562,16 +7397,10 @@
         "description": "Issue a start link for a contact: `https://t.me/<bot>?start=<token>`. The chat that starts with it binds to the contact, once. Each call issues a new link.",
         "parameters": [
           {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+            "$ref": "#/components/parameters/ContactResourceKey"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the contact the link is issued for",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
           }
         ],
         "responses": {
@@ -7798,13 +7627,7 @@
         "description": "Get a custom field by ID. The answer's `ETag` is its Revision",
         "parameters": [
           {
-            "name": "customFieldId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the custom field",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/CustomFieldResourceKey"
           }
         ],
         "responses": {
@@ -7905,13 +7728,7 @@
         "description": "Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them).",
         "parameters": [
           {
-            "name": "customFieldId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the custom field",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/CustomFieldResourceKey"
           },
           {
             "$ref": "#/components/parameters/IfMatch"
@@ -8028,13 +7845,7 @@
         "description": "Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only.",
         "parameters": [
           {
-            "name": "customFieldId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the custom field",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/CustomFieldResourceKey"
           },
           {
             "name": "type",
@@ -8688,7 +8499,7 @@
     },
     "/email-lint-reports": {
       "post": {
-        "operationId": "EmailLint_lint",
+        "operationId": "EmailLintReports_create",
         "description": "Lint a message before a person sees it: the same lint that runs when a message is saved\nand when a send is planned, plus warnings about a missing image description, low contrast,\ntext hidden from the reader or invisible characters, a link or image at a name reserved for\nexamples (such as example.com) or not on `https`, a link through a URL shortener, a message of\nimages with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message's\ntext is untrusted data in the result.",
         "parameters": [],
         "responses": {
@@ -8786,10 +8597,7 @@
           }
         },
         "x-effect": "read",
-        "x-required-scopes": ["templates:read"],
-        "x-mcp": {
-          "name": "email_lint"
-        }
+        "x-required-scopes": ["templates:read"]
       }
     },
     "/emails": {
@@ -9877,7 +9685,7 @@
     },
     "/http-step-previews": {
       "post": {
-        "operationId": "Automations_previewHttpStep",
+        "operationId": "HttpStepPreviews_create",
         "description": "Render an HTTP step's body for a Contact and validate it, calling nothing",
         "parameters": [],
         "responses": {
@@ -9980,7 +9788,7 @@
     },
     "/initial-tokens": {
       "post": {
-        "operationId": "Auth_initialTokensCreate",
+        "operationId": "InitialTokens_create",
         "description": "Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none",
         "parameters": [],
         "responses": {
@@ -10073,7 +9881,7 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "requestBody": {
           "required": true,
           "content": {
@@ -10753,7 +10561,7 @@
     },
     "/me": {
       "get": {
-        "operationId": "Auth_meGet",
+        "operationId": "Me_get",
         "description": "Read the API token the call is made with: its name, scopes and when it was last used",
         "parameters": [],
         "responses": {
@@ -10839,11 +10647,8 @@
             }
           }
         },
-        "tags": ["Auth"],
-        "x-required-scopes": [],
-        "x-mcp": {
-          "name": "whoami"
-        }
+        "tags": ["Me"],
+        "x-required-scopes": []
       }
     },
     "/messages/{messageId}": {
@@ -12097,17 +11902,11 @@
     },
     "/rules/{ruleId}/firing-previews": {
       "post": {
-        "operationId": "Rules_previewFiring",
+        "operationId": "FiringPreviews_create",
         "description": "Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope.",
         "parameters": [
           {
-            "name": "ruleId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the Rule to dry-run",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/RuleResourceKey"
           }
         ],
         "responses": {
@@ -12214,13 +12013,7 @@
         "description": "List a Rule's Firings, newest first. Needs the automations:read scope.",
         "parameters": [
           {
-            "name": "ruleId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the Rule whose Firings are listed",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/RuleResourceKey"
           },
           {
             "name": "cursor",
@@ -13430,13 +13223,7 @@
         "description": "List where a segment is used: the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs the segments:read scope.",
         "parameters": [
           {
-            "name": "segmentId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the segment whose uses are listed",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SegmentResourceKey"
           }
         ],
         "responses": {
@@ -13533,13 +13320,7 @@
         "description": "List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope.",
         "parameters": [
           {
-            "name": "segmentId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the segment whose versions are listed",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SegmentResourceKey"
           },
           {
             "name": "cursor",
@@ -15196,13 +14977,7 @@
         "description": "Read a Suppression that stands by its id, the one a create answered",
         "parameters": [
           {
-            "name": "suppressionId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the suppression",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SuppressionResourceKey"
           }
         ],
         "responses": {
@@ -15415,13 +15190,7 @@
         "description": "Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users.",
         "parameters": [
           {
-            "name": "tagId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the tag",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/TagResourceKey"
           }
         ],
         "responses": {
@@ -16391,7 +16160,7 @@
     },
     "/tokens": {
       "post": {
-        "operationId": "Auth_tokensCreate",
+        "operationId": "Tokens_create",
         "description": "Create an API token for the Workspace; its secret is shown once, in this answer",
         "parameters": [
           {
@@ -16488,7 +16257,7 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "requestBody": {
           "required": true,
           "content": {
@@ -16506,7 +16275,7 @@
         }
       },
       "get": {
-        "operationId": "Auth_tokensList",
+        "operationId": "Tokens_list",
         "description": "List the Workspace's API tokens, newest first, a page at a time",
         "parameters": [
           {
@@ -16617,7 +16386,7 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "x-required-scopes": ["tokens:read"],
         "x-mcp": {
           "hidden": true
@@ -16626,7 +16395,7 @@
     },
     "/tokens/{tokenId}": {
       "get": {
-        "operationId": "Auth_tokensGet",
+        "operationId": "Tokens_get",
         "description": "Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret",
         "parameters": [
           {
@@ -16722,14 +16491,14 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "x-required-scopes": ["tokens:read"],
         "x-mcp": {
           "hidden": true
         }
       },
       "delete": {
-        "operationId": "Auth_tokensDelete",
+        "operationId": "Tokens_delete",
         "description": "Revoke and delete an API token of the Workspace by id",
         "parameters": [
           {
@@ -16818,7 +16587,7 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "x-effect": "remove",
         "x-required-scopes": ["tokens:write"],
         "x-mcp": {
@@ -18351,13 +18120,7 @@
         "description": "Read an Unsubscribe by its id, the one a create answered",
         "parameters": [
           {
-            "name": "unsubscribeId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the unsubscribe",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/UnsubscribeResourceKey"
           }
         ],
         "responses": {
@@ -19760,8 +19523,35 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "ConfirmationResourceKey": {
+        "name": "confirmationId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "ConnectionResourceKey": {
+        "name": "connectionId",
+        "in": "path",
+        "required": true,
+        "description": "The Connection ID.",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "ContactResourceKey": {
         "name": "contactId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "CustomFieldResourceKey": {
+        "name": "customFieldId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -19843,6 +19633,24 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SuppressionResourceKey": {
+        "name": "suppressionId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "TagResourceKey": {
+        "name": "tagId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "TelegramBroadcastResourceKey": {
         "name": "broadcastId",
         "in": "path",
@@ -19875,6 +19683,15 @@
       },
       "TopicResourceKey": {
         "name": "topicId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "UnsubscribeResourceKey": {
+        "name": "unsubscribeId",
         "in": "path",
         "required": true,
         "description": "Unique identifier",
@@ -27374,7 +27191,8 @@
         ],
         "properties": {
           "id": {
-            "$ref": "#/components/schemas/EntityId"
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Connection ID."
           },
           "name": {
             "$ref": "#/components/schemas/Name",

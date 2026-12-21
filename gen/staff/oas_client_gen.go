@@ -134,6 +134,13 @@ type Invoker interface {
 	//
 	// GET /instance/activity-destination
 	StaffInstanceGetActivityDestination(ctx context.Context, options ...RequestOption) (*StaffActivityDestination, error)
+	// StaffInstanceGetDefaultSendCap invokes StaffInstance_getDefaultSendCap operation.
+	//
+	// The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no Send cap.
+	// Not found on an Instance that has no Send caps.
+	//
+	// GET /instance/default-send-cap
+	StaffInstanceGetDefaultSendCap(ctx context.Context, options ...RequestOption) (*StaffDefaultSendCap, error)
 	// StaffInstanceGetEmailFigures invokes StaffInstance_getEmailFigures operation.
 	//
 	// How many email messages of the last 30 days a provider accepted and how many ended Unconfirmed:
@@ -356,70 +363,70 @@ type Invoker interface {
 	//
 	// POST /session/totp-confirmations
 	StaffSessionTotpConfirmationCreate(ctx context.Context, request *StaffReconfirmTOTPInput, options ...RequestOption) (*StaffSessionTotpConfirmationCreateNoContent, error)
-	// StaffSignupItemOrderingReplace invokes StaffSignupItemOrdering_replace operation.
+	// StaffSignUpItemOrderReplace invokes StaffSignUpItemOrder_replace operation.
 	//
 	// Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
 	// the id of every item that is not deleted, exactly once, is refused (400).
 	//
 	// PUT /sign-up-item-order
-	StaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder, options ...RequestOption) (*StaffSignupItemList, error)
-	// StaffSignupItemsCreate invokes StaffSignupItems_create operation.
+	StaffSignUpItemOrderReplace(ctx context.Context, request *StaffSignupItemOrder, options ...RequestOption) (*StaffSignupItemList, error)
+	// StaffSignUpItemsCreate invokes StaffSignUpItems_create operation.
 	//
 	// Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 	// taken key and a second mailings consent are refused (409).
 	//
 	// POST /sign-up-items
-	StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput, options ...RequestOption) (*StaffSignupItemResource, error)
-	// StaffSignupItemsDelete invokes StaffSignupItems_delete operation.
+	StaffSignUpItemsCreate(ctx context.Context, request *StaffSignupItemInput, options ...RequestOption) (*StaffSignupItemResource, error)
+	// StaffSignUpItemsCreateVersion invokes StaffSignUpItems_createVersion operation.
+	//
+	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
+	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
+	// blank is refused (400), a label the item already has (409); a deleted item is not found.
+	//
+	// POST /sign-up-items/{signUpItemId}/versions
+	StaffSignUpItemsCreateVersion(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams, options ...RequestOption) (*StaffSignupItemResource, error)
+	// StaffSignUpItemsDelete invokes StaffSignUpItems_delete operation.
 	//
 	// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
 	// never restored; its published versions and Users' answers stay. Deleting a deleted item changes
 	// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 	// unmarked.
 	//
-	// DELETE /sign-up-items/{signupItemId}
-	StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams, options ...RequestOption) error
-	// StaffSignupItemsGet invokes StaffSignupItems_get operation.
+	// DELETE /sign-up-items/{signUpItemId}
+	StaffSignUpItemsDelete(ctx context.Context, params StaffSignUpItemsDeleteParams, options ...RequestOption) error
+	// StaffSignUpItemsGet invokes StaffSignUpItems_get operation.
 	//
 	// One Sign-up item, a deleted one too.
 	//
-	// GET /sign-up-items/{signupItemId}
-	StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams, options ...RequestOption) (*StaffSignupItemResource, error)
-	// StaffSignupItemsList invokes StaffSignupItems_list operation.
+	// GET /sign-up-items/{signUpItemId}
+	StaffSignUpItemsGet(ctx context.Context, params StaffSignUpItemsGetParams, options ...RequestOption) (*StaffSignupItemResource, error)
+	// StaffSignUpItemsList invokes StaffSignUpItems_list operation.
 	//
 	// The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 	//
 	// GET /sign-up-items
-	StaffSignupItemsList(ctx context.Context, options ...RequestOption) (*StaffSignupItemList, error)
-	// StaffSignupItemsListVersions invokes StaffSignupItems_listVersions operation.
+	StaffSignUpItemsList(ctx context.Context, options ...RequestOption) (*StaffSignupItemList, error)
+	// StaffSignUpItemsListVersions invokes StaffSignUpItems_listVersions operation.
 	//
 	// Every published version of the item's Legal document with who published it and when, the latest
 	// first.
 	//
-	// GET /sign-up-items/{signupItemId}/versions
-	StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams, options ...RequestOption) (*StaffLegalDocumentVersionList, error)
-	// StaffSignupItemsPublish invokes StaffSignupItems_publish operation.
-	//
-	// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-	// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-	// blank is refused (400), a label the item already has (409); a deleted item is not found.
-	//
-	// POST /sign-up-items/{signupItemId}/versions
-	StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams, options ...RequestOption) (*StaffSignupItemResource, error)
-	// StaffSignupItemsSaveDraft invokes StaffSignupItems_saveDraft operation.
+	// GET /sign-up-items/{signUpItemId}/versions
+	StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, options ...RequestOption) (*StaffLegalDocumentVersionList, error)
+	// StaffSignUpItemsSaveDraft invokes StaffSignUpItems_saveDraft operation.
 	//
 	// Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 	// until it is published. A deleted item is not found.
 	//
-	// PUT /sign-up-items/{signupItemId}/draft
-	StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams, options ...RequestOption) (*StaffSignupItemResource, error)
-	// StaffSignupItemsUpdate invokes StaffSignupItems_update operation.
+	// PUT /sign-up-items/{signUpItemId}/draft
+	StaffSignUpItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignUpItemsSaveDraftParams, options ...RequestOption) (*StaffSignupItemResource, error)
+	// StaffSignUpItemsUpdate invokes StaffSignUpItems_update operation.
 	//
 	// Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 	// consent are refused (400), a second mailings consent (409); a deleted item is not found.
 	//
-	// PATCH /sign-up-items/{signupItemId}
-	StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams, options ...RequestOption) (*StaffSignupItemResource, error)
+	// PATCH /sign-up-items/{signUpItemId}
+	StaffSignUpItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignUpItemsUpdateParams, options ...RequestOption) (*StaffSignupItemResource, error)
 }
 
 // Client implements OAS client.
@@ -1345,6 +1352,146 @@ func (c *Client) sendStaffInstanceGetActivityDestination(ctx context.Context, re
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffInstanceGetActivityDestinationResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffInstanceGetDefaultSendCap invokes StaffInstance_getDefaultSendCap operation.
+//
+// The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no Send cap.
+// Not found on an Instance that has no Send caps.
+//
+// GET /instance/default-send-cap
+func (c *Client) StaffInstanceGetDefaultSendCap(ctx context.Context, options ...RequestOption) (*StaffDefaultSendCap, error) {
+	res, err := c.sendStaffInstanceGetDefaultSendCap(ctx, options...)
+	return res, err
+}
+
+func (c *Client) sendStaffInstanceGetDefaultSendCap(ctx context.Context, requestOptions ...RequestOption) (res *StaffDefaultSendCap, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffInstance_getDefaultSendCap"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/instance/default-send-cap"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffInstanceGetDefaultSendCapOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/instance/default-send-cap"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffInstanceGetDefaultSendCapOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffInstanceGetDefaultSendCapResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -6859,20 +7006,20 @@ func (c *Client) sendStaffSessionTotpConfirmationCreate(ctx context.Context, req
 	return result, nil
 }
 
-// StaffSignupItemOrderingReplace invokes StaffSignupItemOrdering_replace operation.
+// StaffSignUpItemOrderReplace invokes StaffSignUpItemOrder_replace operation.
 //
 // Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
 // the id of every item that is not deleted, exactly once, is refused (400).
 //
 // PUT /sign-up-item-order
-func (c *Client) StaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder, options ...RequestOption) (*StaffSignupItemList, error) {
-	res, err := c.sendStaffSignupItemOrderingReplace(ctx, request, options...)
+func (c *Client) StaffSignUpItemOrderReplace(ctx context.Context, request *StaffSignupItemOrder, options ...RequestOption) (*StaffSignupItemList, error) {
+	res, err := c.sendStaffSignUpItemOrderReplace(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request *StaffSignupItemOrder, requestOptions ...RequestOption) (res *StaffSignupItemList, err error) {
+func (c *Client) sendStaffSignUpItemOrderReplace(ctx context.Context, request *StaffSignupItemOrder, requestOptions ...RequestOption) (res *StaffSignupItemList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItemOrdering_replace"),
+		otelogen.OperationID("StaffSignUpItemOrder_replace"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
 		semconv.URLTemplateKey.String("/sign-up-item-order"),
 	}
@@ -6890,7 +7037,7 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemOrderingReplaceOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemOrderReplaceOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -6926,7 +7073,7 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeStaffSignupItemOrderingReplaceRequest(request, r); err != nil {
+	if err := encodeStaffSignUpItemOrderReplaceRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -6935,7 +7082,7 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemOrderingReplaceOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemOrderReplaceOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -6994,7 +7141,7 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemOrderingReplaceResponse(resp)
+	result, err := decodeStaffSignUpItemOrderReplaceResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7002,20 +7149,20 @@ func (c *Client) sendStaffSignupItemOrderingReplace(ctx context.Context, request
 	return result, nil
 }
 
-// StaffSignupItemsCreate invokes StaffSignupItems_create operation.
+// StaffSignUpItemsCreate invokes StaffSignUpItems_create operation.
 //
 // Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 // taken key and a second mailings consent are refused (409).
 //
 // POST /sign-up-items
-func (c *Client) StaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput, options ...RequestOption) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsCreate(ctx, request, options...)
+func (c *Client) StaffSignUpItemsCreate(ctx context.Context, request *StaffSignupItemInput, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignUpItemsCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffSignupItemInput, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignUpItemsCreate(ctx context.Context, request *StaffSignupItemInput, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_create"),
+		otelogen.OperationID("StaffSignUpItems_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/sign-up-items"),
 	}
@@ -7033,7 +7180,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsCreateOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -7069,7 +7216,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeStaffSignupItemsCreateRequest(request, r); err != nil {
+	if err := encodeStaffSignUpItemsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -7078,7 +7225,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsCreateOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -7137,7 +7284,7 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsCreateResponse(resp)
+	result, err := decodeStaffSignUpItemsCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7145,24 +7292,23 @@ func (c *Client) sendStaffSignupItemsCreate(ctx context.Context, request *StaffS
 	return result, nil
 }
 
-// StaffSignupItemsDelete invokes StaffSignupItems_delete operation.
+// StaffSignUpItemsCreateVersion invokes StaffSignUpItems_createVersion operation.
 //
-// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
-// never restored; its published versions and Users' answers stay. Deleting a deleted item changes
-// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
-// unmarked.
+// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
+// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
+// blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
-// DELETE /sign-up-items/{signupItemId}
-func (c *Client) StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams, options ...RequestOption) error {
-	_, err := c.sendStaffSignupItemsDelete(ctx, params, options...)
-	return err
+// POST /sign-up-items/{signUpItemId}/versions
+func (c *Client) StaffSignUpItemsCreateVersion(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignUpItemsCreateVersion(ctx, request, params, options...)
+	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams, requestOptions ...RequestOption) (res *StaffSignupItemsDeleteNoContent, err error) {
+func (c *Client) sendStaffSignUpItemsCreateVersion(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_delete"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}"),
+		otelogen.OperationID("StaffSignUpItems_createVersion"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signUpItemId}/versions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7178,7 +7324,174 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsDeleteOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsCreateVersionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/sign-up-items/"
+	{
+		// Encode "signUpItemId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "signUpItemId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.SignUpItemID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/versions"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeStaffSignUpItemsCreateVersionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsCreateVersionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffSignUpItemsCreateVersionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffSignUpItemsDelete invokes StaffSignUpItems_delete operation.
+//
+// Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
+// never restored; its published versions and Users' answers stay. Deleting a deleted item changes
+// nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
+// unmarked.
+//
+// DELETE /sign-up-items/{signUpItemId}
+func (c *Client) StaffSignUpItemsDelete(ctx context.Context, params StaffSignUpItemsDeleteParams, options ...RequestOption) error {
+	_, err := c.sendStaffSignUpItemsDelete(ctx, params, options...)
+	return err
+}
+
+func (c *Client) sendStaffSignUpItemsDelete(ctx context.Context, params StaffSignUpItemsDeleteParams, requestOptions ...RequestOption) (res *StaffSignUpItemsDeleteNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffSignUpItems_delete"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signUpItemId}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsDeleteOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -7208,14 +7521,14 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 	var pathParts [2]string
 	pathParts[0] = "/sign-up-items/"
 	{
-		// Encode "signupItemId" parameter.
+		// Encode "signUpItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "signupItemId",
+			Param:   "signUpItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemID); true {
+			if unwrapped := string(params.SignUpItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -7241,7 +7554,7 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsDeleteOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsDeleteOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -7300,7 +7613,7 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsDeleteResponse(resp)
+	result, err := decodeStaffSignUpItemsDeleteResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7308,21 +7621,21 @@ func (c *Client) sendStaffSignupItemsDelete(ctx context.Context, params StaffSig
 	return result, nil
 }
 
-// StaffSignupItemsGet invokes StaffSignupItems_get operation.
+// StaffSignUpItemsGet invokes StaffSignUpItems_get operation.
 //
 // One Sign-up item, a deleted one too.
 //
-// GET /sign-up-items/{signupItemId}
-func (c *Client) StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams, options ...RequestOption) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsGet(ctx, params, options...)
+// GET /sign-up-items/{signUpItemId}
+func (c *Client) StaffSignUpItemsGet(ctx context.Context, params StaffSignUpItemsGetParams, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignUpItemsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignUpItemsGet(ctx context.Context, params StaffSignUpItemsGetParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_get"),
+		otelogen.OperationID("StaffSignUpItems_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signUpItemId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7338,7 +7651,7 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsGetOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsGetOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -7368,14 +7681,14 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 	var pathParts [2]string
 	pathParts[0] = "/sign-up-items/"
 	{
-		// Encode "signupItemId" parameter.
+		// Encode "signUpItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "signupItemId",
+			Param:   "signUpItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemID); true {
+			if unwrapped := string(params.SignUpItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -7401,7 +7714,7 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsGetOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsGetOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -7460,7 +7773,7 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsGetResponse(resp)
+	result, err := decodeStaffSignUpItemsGetResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7468,19 +7781,19 @@ func (c *Client) sendStaffSignupItemsGet(ctx context.Context, params StaffSignup
 	return result, nil
 }
 
-// StaffSignupItemsList invokes StaffSignupItems_list operation.
+// StaffSignUpItemsList invokes StaffSignUpItems_list operation.
 //
 // The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 //
 // GET /sign-up-items
-func (c *Client) StaffSignupItemsList(ctx context.Context, options ...RequestOption) (*StaffSignupItemList, error) {
-	res, err := c.sendStaffSignupItemsList(ctx, options...)
+func (c *Client) StaffSignUpItemsList(ctx context.Context, options ...RequestOption) (*StaffSignupItemList, error) {
+	res, err := c.sendStaffSignUpItemsList(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsList(ctx context.Context, requestOptions ...RequestOption) (res *StaffSignupItemList, err error) {
+func (c *Client) sendStaffSignUpItemsList(ctx context.Context, requestOptions ...RequestOption) (res *StaffSignupItemList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_list"),
+		otelogen.OperationID("StaffSignUpItems_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.URLTemplateKey.String("/sign-up-items"),
 	}
@@ -7498,7 +7811,7 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context, requestOptions ..
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsListOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsListOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -7540,7 +7853,7 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context, requestOptions ..
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsListOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsListOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -7599,7 +7912,7 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context, requestOptions ..
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsListResponse(resp)
+	result, err := decodeStaffSignUpItemsListResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7607,22 +7920,22 @@ func (c *Client) sendStaffSignupItemsList(ctx context.Context, requestOptions ..
 	return result, nil
 }
 
-// StaffSignupItemsListVersions invokes StaffSignupItems_listVersions operation.
+// StaffSignUpItemsListVersions invokes StaffSignUpItems_listVersions operation.
 //
 // Every published version of the item's Legal document with who published it and when, the latest
 // first.
 //
-// GET /sign-up-items/{signupItemId}/versions
-func (c *Client) StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams, options ...RequestOption) (*StaffLegalDocumentVersionList, error) {
-	res, err := c.sendStaffSignupItemsListVersions(ctx, params, options...)
+// GET /sign-up-items/{signUpItemId}/versions
+func (c *Client) StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, options ...RequestOption) (*StaffLegalDocumentVersionList, error) {
+	res, err := c.sendStaffSignUpItemsListVersions(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams, requestOptions ...RequestOption) (res *StaffLegalDocumentVersionList, err error) {
+func (c *Client) sendStaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams, requestOptions ...RequestOption) (res *StaffLegalDocumentVersionList, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_listVersions"),
+		otelogen.OperationID("StaffSignUpItems_listVersions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}/versions"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signUpItemId}/versions"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7638,7 +7951,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsListVersionsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsListVersionsOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -7668,14 +7981,14 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 	var pathParts [3]string
 	pathParts[0] = "/sign-up-items/"
 	{
-		// Encode "signupItemId" parameter.
+		// Encode "signUpItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "signupItemId",
+			Param:   "signUpItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemID); true {
+			if unwrapped := string(params.SignUpItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -7702,7 +8015,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsListVersionsOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsListVersionsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -7761,7 +8074,7 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsListVersionsResponse(resp)
+	result, err := decodeStaffSignUpItemsListVersionsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -7769,188 +8082,22 @@ func (c *Client) sendStaffSignupItemsListVersions(ctx context.Context, params St
 	return result, nil
 }
 
-// StaffSignupItemsPublish invokes StaffSignupItems_publish operation.
-//
-// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-// blank is refused (400), a label the item already has (409); a deleted item is not found.
-//
-// POST /sign-up-items/{signupItemId}/versions
-func (c *Client) StaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams, options ...RequestOption) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsPublish(ctx, request, params, options...)
-	return res, err
-}
-
-func (c *Client) sendStaffSignupItemsPublish(ctx context.Context, request *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_publish"),
-		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}/versions"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsPublishOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/sign-up-items/"
-	{
-		// Encode "signupItemId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "signupItemId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.SignupItemID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/versions"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "POST", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeStaffSignupItemsPublishRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsPublishOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsPublishResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// StaffSignupItemsSaveDraft invokes StaffSignupItems_saveDraft operation.
+// StaffSignUpItemsSaveDraft invokes StaffSignUpItems_saveDraft operation.
 //
 // Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 // until it is published. A deleted item is not found.
 //
-// PUT /sign-up-items/{signupItemId}/draft
-func (c *Client) StaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams, options ...RequestOption) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsSaveDraft(ctx, request, params, options...)
+// PUT /sign-up-items/{signUpItemId}/draft
+func (c *Client) StaffSignUpItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignUpItemsSaveDraftParams, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignUpItemsSaveDraft(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignUpItemsSaveDraft(ctx context.Context, request *StaffLegalDocumentDraftInput, params StaffSignUpItemsSaveDraftParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_saveDraft"),
+		otelogen.OperationID("StaffSignUpItems_saveDraft"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}/draft"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signUpItemId}/draft"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -7966,7 +8113,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsSaveDraftOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsSaveDraftOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -7996,14 +8143,14 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	var pathParts [3]string
 	pathParts[0] = "/sign-up-items/"
 	{
-		// Encode "signupItemId" parameter.
+		// Encode "signUpItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "signupItemId",
+			Param:   "signUpItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemID); true {
+			if unwrapped := string(params.SignUpItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8024,7 +8171,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeStaffSignupItemsSaveDraftRequest(request, r); err != nil {
+	if err := encodeStaffSignUpItemsSaveDraftRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -8033,7 +8180,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsSaveDraftOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsSaveDraftOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -8092,7 +8239,7 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsSaveDraftResponse(resp)
+	result, err := decodeStaffSignUpItemsSaveDraftResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -8100,22 +8247,22 @@ func (c *Client) sendStaffSignupItemsSaveDraft(ctx context.Context, request *Sta
 	return result, nil
 }
 
-// StaffSignupItemsUpdate invokes StaffSignupItems_update operation.
+// StaffSignUpItemsUpdate invokes StaffSignUpItems_update operation.
 //
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
-// PATCH /sign-up-items/{signupItemId}
-func (c *Client) StaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams, options ...RequestOption) (*StaffSignupItemResource, error) {
-	res, err := c.sendStaffSignupItemsUpdate(ctx, request, params, options...)
+// PATCH /sign-up-items/{signUpItemId}
+func (c *Client) StaffSignUpItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignUpItemsUpdateParams, options ...RequestOption) (*StaffSignupItemResource, error) {
+	res, err := c.sendStaffSignUpItemsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
+func (c *Client) sendStaffSignUpItemsUpdate(ctx context.Context, request *StaffSignupItemUpdate, params StaffSignUpItemsUpdateParams, requestOptions ...RequestOption) (res *StaffSignupItemResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_update"),
+		otelogen.OperationID("StaffSignUpItems_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.URLTemplateKey.String("/sign-up-items/{signupItemId}"),
+		semconv.URLTemplateKey.String("/sign-up-items/{signUpItemId}"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -8131,7 +8278,7 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupItemsUpdateOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpItemsUpdateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -8161,14 +8308,14 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 	var pathParts [2]string
 	pathParts[0] = "/sign-up-items/"
 	{
-		// Encode "signupItemId" parameter.
+		// Encode "signUpItemId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "signupItemId",
+			Param:   "signUpItemId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.SignupItemID); true {
+			if unwrapped := string(params.SignUpItemID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -8188,7 +8335,7 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeStaffSignupItemsUpdateRequest(request, r); err != nil {
+	if err := encodeStaffSignUpItemsUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -8197,7 +8344,7 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupItemsUpdateOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpItemsUpdateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -8256,7 +8403,7 @@ func (c *Client) sendStaffSignupItemsUpdate(ctx context.Context, request *StaffS
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupItemsUpdateResponse(resp)
+	result, err := decodeStaffSignUpItemsUpdateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

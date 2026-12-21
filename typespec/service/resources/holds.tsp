@@ -53,6 +53,7 @@ model HoldList {
 }
 
 @tag("Service Holds")
+// A path the control plane calls on the internal listener, with no resource model to `@key`.  The routes of its operations extend it.
 @route("/workspaces/{workspaceId}/holds")
 namespace ServiceHolds {
   /** The Service holds of a Workspace that are active now; a lapsed one is not listed */

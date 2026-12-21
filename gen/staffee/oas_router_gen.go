@@ -84,7 +84,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				if len(elem) == 0 {
 					switch r.Method {
 					case "GET":
-						s.handleStaffSignupSurveyCountsRequest([0]string{}, elemIsEscaped, w, r)
+						s.handleStaffSignUpSurveyCountsRequest([0]string{}, elemIsEscaped, w, r)
 					default:
 						s.notAllowed(w, r, notAllowedParams{
 							allowedMethods: "GET",
@@ -118,7 +118,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						// Leaf node.
 						switch r.Method {
 						case "GET":
-							s.handleStaffSignupSurveyGetRequest([1]string{
+							s.handleStaffSignUpSurveyGetRequest([1]string{
 								args[0],
 							}, elemIsEscaped, w, r)
 						default:
@@ -285,6 +285,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										args[0],
 										args[1],
 									}, elemIsEscaped, w, r)
+								case "GET":
+									s.handleStaffWorkspacesGetHoldRequest([2]string{
+										args[0],
+										args[1],
+									}, elemIsEscaped, w, r)
 								case "PUT":
 									s.handleStaffWorkspacesSetHoldRequest([2]string{
 										args[0],
@@ -292,7 +297,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "DELETE,PUT",
+										allowedMethods: "DELETE,GET,PUT",
 										allowedHeaders: rn10AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
@@ -329,13 +334,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										s.handleStaffWorkspacesClearSendCapRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
+									case "GET":
+										s.handleStaffWorkspacesGetSendCapRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
 									case "PUT":
 										s.handleStaffWorkspacesSetSendCapRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
 										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "DELETE,PUT",
+											allowedMethods: "DELETE,GET,PUT",
 											allowedHeaders: rn11AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
@@ -559,9 +568,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 				if len(elem) == 0 {
 					switch method {
 					case "GET":
-						r.name = StaffSignupSurveyCountsOperation
+						r.name = StaffSignUpSurveyCountsOperation
 						r.summary = ""
-						r.operationID = "StaffSignupSurvey_counts"
+						r.operationID = "StaffSignUpSurvey_counts"
 						r.operationGroup = ""
 						r.pathPattern = "/sign-up-survey"
 						r.args = args
@@ -593,9 +602,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						// Leaf node.
 						switch method {
 						case "GET":
-							r.name = StaffSignupSurveyGetOperation
+							r.name = StaffSignUpSurveyGetOperation
 							r.summary = ""
-							r.operationID = "StaffSignupSurvey_get"
+							r.operationID = "StaffSignUpSurvey_get"
 							r.operationGroup = ""
 							r.pathPattern = "/sign-up-survey/users/{userId}"
 							r.args = args
@@ -756,6 +765,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.args = args
 									r.count = 2
 									return r, true
+								case "GET":
+									r.name = StaffWorkspacesGetHoldOperation
+									r.summary = ""
+									r.operationID = "StaffWorkspaces_getHold"
+									r.operationGroup = ""
+									r.pathPattern = "/workspaces/{workspaceId}/holds/{holdKey}"
+									r.args = args
+									r.count = 2
+									return r, true
 								case "PUT":
 									r.name = StaffWorkspacesSetHoldOperation
 									r.summary = ""
@@ -797,6 +815,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.name = StaffWorkspacesClearSendCapOperation
 										r.summary = ""
 										r.operationID = "StaffWorkspaces_clearSendCap"
+										r.operationGroup = ""
+										r.pathPattern = "/workspaces/{workspaceId}/send-cap"
+										r.args = args
+										r.count = 1
+										return r, true
+									case "GET":
+										r.name = StaffWorkspacesGetSendCapOperation
+										r.summary = ""
+										r.operationID = "StaffWorkspaces_getSendCap"
 										r.operationGroup = ""
 										r.pathPattern = "/workspaces/{workspaceId}/send-cap"
 										r.args = args

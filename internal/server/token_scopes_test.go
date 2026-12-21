@@ -41,7 +41,7 @@ func TestATokenWithoutEveryScopeOfItsOperationAnswers403NamingThem(t *testing.T)
 	bare := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead), extCapture(&got))
 
 	// test writes: the call is the request the token scope refuses
-	_, err := bare.AutomationsPreviewHTTPStep(t.Context(), &externalapi.DryRunHTTPStepInput{
+	_, err := bare.HTTPStepPreviewsCreate(t.Context(), &externalapi.DryRunHTTPStepInput{
 		Body: `{}`, ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactAliceID),
 	})
 

@@ -44,11 +44,11 @@ func TestSiteEmailPreviewRendersTheContentInItsStyleWithSampleData(t *testing.T)
 			c := env.SiteActor(t, tc.email)
 			before := listTemplates(ctx, t, c, tc.workspaceID)
 
-			preview, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
+			preview, err := c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
 				PreviewText: siteapi.NewOptPreviewText("Our spring sale starts today"),
 				Style:       tc.style,
 				Doc:         testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
-			}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: tc.workspaceID})
+			}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: tc.workspaceID})
 			require.NoError(t, err)
 
 			after := listTemplates(ctx, t, c, tc.workspaceID)
@@ -71,18 +71,18 @@ func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
 	teal := springStyle
 	teal.AccentColor = "teal"
 
-	_, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
+	_, err := c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t,
 			`[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(refused.Fields), "doc[0].props.level")
 	assert.Contains(t, map[string]string(refused.Fields), "doc[1].props.url")
 
-	_, err = c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
+	_, err = c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
 		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal)),
 		Doc:   testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	styleRefused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(styleRefused.Fields), "style.accentColor")
 	after := listTemplates(ctx, t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
@@ -94,9 +94,9 @@ func TestSiteEmailPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
 
-	_, err := outsider.SiteEmailPreviewRender(t.Context(), &siteapi.SitePreviewEmailInput{
+	_, err := outsider.SiteEmailPreviewCreate(t.Context(), &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -112,9 +112,9 @@ func TestSiteEmailPreviewShowsTheFooterAndTheTokensASendRenders(t *testing.T) {
 	eventsBefore := env.Unscoped.Event.Query().IDsX(ctx)
 	templatesBefore := listTemplates(ctx, t, c, workspaceID)
 
-	preview, err := c.SiteEmailPreviewRender(ctx, &siteapi.SitePreviewEmailInput{
+	preview, err := c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, `[{"type":"button","props":{"text":"Shop","url":"https://shop.example/sale"}}]`),
-	}, siteapi.SiteEmailPreviewRenderParams{WorkspaceID: workspaceID})
+	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: workspaceID})
 
 	require.NoError(t, err)
 	assert.Contains(t, preview.Body, "nsubscribe", "the footer's unsubscribe line")

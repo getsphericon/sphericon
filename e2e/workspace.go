@@ -156,7 +156,7 @@ func testPostalAddress() siteapi.PostalAddressInput {
 // agreed to receive its marketing (ADR 0268): only a person states it, so the step goes through the SPA's API.
 func (w *Workspace) StateConsent() {
 	w.t.Helper()
-	_, err := w.site.SiteWorkspacesStateConsent(w.t.Context(), siteapi.SiteWorkspacesStateConsentParams{WorkspaceID: w.workspaceID})
+	_, err := w.site.SiteWorkspacesCreateConsentStatement(w.t.Context(), siteapi.SiteWorkspacesCreateConsentStatementParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "state the consent")
 }
 

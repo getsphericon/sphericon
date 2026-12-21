@@ -137,23 +137,22 @@ const segmentExample: SegmentResource = #{
 @example(#{ items: #[], nextCursor: null })
 model SegmentVersionList is CursorPage<SegmentVersionResource>;
 
-@route("/segments/{segmentId}/versions")
 @tag("Segments")
 namespace SegmentVersions {
   /** List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.segmentsRead])
-  op list(
-    /** The id of the segment whose versions are listed */
-    @path segmentId: EntityId,
-
-    ...CursorQuery,
-  ): RateLimited<SegmentVersionList> | ApiProblem;
+  @action("versions")
+  @autoRoute
+  op list(...ResourceParameters<SegmentResource>, ...CursorQuery):
+    | RateLimited<SegmentVersionList>
+    | ApiProblem;
 
   /** Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope. */
   @get
-  @route("/{number}")
+  // `{number}` is a version number of its Segment, not a resource id with a `@key`.
+  @route("/segments/{segmentId}/versions/{number}")
   @requiresScopes(#[ApiTokenScope.segmentsRead])
   op get(
     /** The id of the segment the version belongs to */
@@ -164,15 +163,15 @@ namespace SegmentVersions {
   ): RateLimited<SegmentVersionResource> | ApiProblem;
 }
 
-@route("/segments/{segmentId}/uses")
 @tag("Segments")
 namespace SegmentUses {
   /** List where a segment is used: the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs the segments:read scope. */
   @get
   @requiresScopes(#[ApiTokenScope.segmentsRead])
   @effect(Effect.read)
-  op list(
-    /** The id of the segment whose uses are listed */
-    @path segmentId: EntityId,
-  ): RateLimited<SegmentUseList> | ApiProblem;
+  @action("uses")
+  @autoRoute
+  op list(...ResourceParameters<SegmentResource>):
+    | RateLimited<SegmentUseList>
+    | ApiProblem;
 }

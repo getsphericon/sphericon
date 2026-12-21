@@ -22,7 +22,7 @@ func TestExternalEmailLintReadsAFromOnAnInternationalizedDomain(t *testing.T) {
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SqIdnID, apitokens.ScopeTemplatesRead))
 	domain := env.Unscoped.SendingDomain.GetX(t.Context(), fixtures.SendingDomainSqIdnID).Domain
 
-	res, err := c.EmailLintLint(t.Context(), &externalapi.LintEmailInput{
+	res, err := c.EmailLintReportsCreate(t.Context(), &externalapi.LintEmailInput{
 		Subject: externalapi.NewOptString("Hello"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[{"type":"paragraph","content":[{"type":"text","text":"{{ unsubscribe_url }} {{ postal_address }}","styles":{}}]}]`),
 		FromEmail: externalapi.NewOptEmailAddress("NoReply@bücher.de"),
 	})
@@ -38,7 +38,7 @@ func TestExternalEmailLintRefusesAFromThatIsNoAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
 
-	_, err := c.EmailLintLint(t.Context(), &externalapi.LintEmailInput{
+	_, err := c.EmailLintReportsCreate(t.Context(), &externalapi.LintEmailInput{
 		Subject: externalapi.NewOptString("Hello"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, `[]`),
 		FromEmail: externalapi.NewOptEmailAddress("not an address"),
 	})

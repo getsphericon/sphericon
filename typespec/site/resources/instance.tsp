@@ -11,6 +11,7 @@ model SiteInstanceRelease {
   latestRelease?: string;
 }
 
+// A singleton with no id to `@key` (the Instance, the schema, or the Workspace the token acts in), so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/instance")
 @tag("Site Instance")
 namespace SiteInstance {

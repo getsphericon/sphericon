@@ -143,7 +143,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		},
 		"POST /tokens": func(t *testing.T) created {
 			t.Helper()
-			res, err := c.AuthTokensCreate(ctx, &externalapi.CreateAPITokenInput{Name: "located"}, externalapi.AuthTokensCreateParams{})
+			res, err := c.TokensCreate(ctx, &externalapi.CreateAPITokenInput{Name: "located"}, externalapi.TokensCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.TokenInfo.ID}
 		},
@@ -196,7 +196,7 @@ func TestExternalBootstrapAnswersALocationTheNewTokenReads(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
 	in := &externalapi.CreateAPITokenInput{Name: "first", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeTokensRead}}
 
-	res, err := env.ExternalWithBootstrapToken(t, "bootstrap-secret").AuthInitialTokensCreate(t.Context(), in)
+	res, err := env.ExternalWithBootstrapToken(t, "bootstrap-secret").InitialTokensCreate(t.Context(), in)
 	require.NoError(t, err)
 	status, id := readAt(t, env, res.Response.Token, res.Location)
 
@@ -209,12 +209,12 @@ func TestExternalAuthTokensGetReadsATokenOfTheWorkspaceOnly(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeTokensRead)
 
-	read, err := c.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{TokenID: entityIDString(fixtures.AnchorTokenID)})
+	read, err := c.TokensGet(t.Context(), externalapi.TokensGetParams{TokenID: entityIDString(fixtures.AnchorTokenID)})
 	require.NoError(t, err)
 	assert.Equal(t, entityIDString(fixtures.AnchorTokenID), read.ID)
 
 	foreign := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeTokensRead))
-	_, err = foreign.AuthTokensGet(t.Context(), externalapi.AuthTokensGetParams{TokenID: entityIDString(fixtures.AnchorTokenID)})
+	_, err = foreign.TokensGet(t.Context(), externalapi.TokensGetParams{TokenID: entityIDString(fixtures.AnchorTokenID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 

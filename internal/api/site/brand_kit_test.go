@@ -440,9 +440,9 @@ func TestSiteBrandKitLogoIsAnUploadedPicture(t *testing.T) {
 	env := testhelper.Setup(t)
 	art := uploader(t, env, fixtures.VandelayOwnerArtEmail)
 	ctx := t.Context()
-	logo, err := art.SiteImagesUpload(ctx,
-		siteapi.SiteImagesUploadReq{Data: bytes.NewReader(pngFile(t, 2, 2))},
-		siteapi.SiteImagesUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
+	logo, err := art.SiteImagesCreate(ctx,
+		siteapi.SiteImagesCreateReq{Data: bytes.NewReader(pngFile(t, 2, 2))},
+		siteapi.SiteImagesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
 	require.NoError(t, err)
 
 	in := brandKitInput()

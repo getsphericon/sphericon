@@ -29,6 +29,8 @@ import {
 import type {
   HoldInput,
   StaffAuditEntryList,
+  StaffHold,
+  StaffSendCap,
   StaffSendCapInput,
   StaffSuspendInput,
   StaffWorkspaceChange,
@@ -47,9 +49,13 @@ export const getStaffWorkspaceAuditListResponseMock = (overrideResponse: Partial
 
 export const getStaffWorkspacesExemptResponseMock = (overrideResponse: Partial<Extract<StaffWorkspaceChange, object>> = {}): StaffWorkspaceChange => ({changed: faker.datatype.boolean(), ...overrideResponse})
 
+export const getStaffWorkspacesGetHoldResponseMock = (overrideResponse: Partial<Extract<StaffHold, object>> = {}): StaffHold => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.string.alpha({length: {min: 10, max: 20}}), reasonCode: faker.string.alpha({length: {min: 10, max: 20}}), message: faker.string.alpha({length: {min: 10, max: 20}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', setBy: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {setByCurrentStaff: faker.datatype.boolean()} : {}), actionUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), ...overrideResponse})
+
 export const getStaffWorkspacesSetHoldResponseMock = (overrideResponse: Partial<Extract<StaffWorkspaceChange, object>> = {}): StaffWorkspaceChange => ({changed: faker.datatype.boolean(), ...overrideResponse})
 
 export const getStaffWorkspacesClearHoldResponseMock = (overrideResponse: Partial<Extract<StaffWorkspaceChange, object>> = {}): StaffWorkspaceChange => ({changed: faker.datatype.boolean(), ...overrideResponse})
+
+export const getStaffWorkspacesGetSendCapResponseMock = (overrideResponse: Partial<Extract<StaffSendCap, object>> = {}): StaffSendCap => ({perDay: faker.helpers.arrayElement([faker.number.int({min: 1, max: 100000000}),null,]), sentLast24h: faker.number.int(), ...overrideResponse})
 
 export const getStaffWorkspacesSetSendCapResponseMock = (overrideResponse: Partial<Extract<StaffWorkspaceChange, object>> = {}): StaffWorkspaceChange => ({changed: faker.datatype.boolean(), ...overrideResponse})
 
@@ -110,6 +116,18 @@ export const getStaffWorkspacesExemptMockHandler = (overrideResponse?: StaffWork
   }, options)
 }
 
+export const getStaffWorkspacesGetHoldMockHandler = (overrideResponse?: StaffHold | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; holdKey: string }>>[0]) => Promise<StaffHold> | StaffHold), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; holdKey: string }>('*/staff/workspaces/:workspaceId/holds/:holdKey', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; holdKey: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getStaffWorkspacesGetHoldResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getStaffWorkspacesSetHoldMockHandler = (overrideResponse?: StaffWorkspaceChange | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; holdKey: string }, HoldInput>>[0]) => Promise<StaffWorkspaceChange> | StaffWorkspaceChange), options?: RequestHandlerOptions) => {
   return http.put<{ workspaceId: string; holdKey: string }, HoldInput>('*/staff/workspaces/:workspaceId/holds/:holdKey', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; holdKey: string }, HoldInput>>[0]) => {
 
@@ -129,6 +147,18 @@ export const getStaffWorkspacesClearHoldMockHandler = (overrideResponse?: StaffW
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getStaffWorkspacesClearHoldResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getStaffWorkspacesGetSendCapMockHandler = (overrideResponse?: StaffSendCap | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<StaffSendCap> | StaffSendCap), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/staff/workspaces/:workspaceId/send-cap', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getStaffWorkspacesGetSendCapResponseMock(),
       { status: 200
       })
   }, options)
@@ -198,8 +228,10 @@ export const getStaffmemberWorkspacesMock = () => [
   getStaffWorkspacesGetMockHandler(),
   getStaffWorkspaceAuditListMockHandler(),
   getStaffWorkspacesExemptMockHandler(),
+  getStaffWorkspacesGetHoldMockHandler(),
   getStaffWorkspacesSetHoldMockHandler(),
   getStaffWorkspacesClearHoldMockHandler(),
+  getStaffWorkspacesGetSendCapMockHandler(),
   getStaffWorkspacesSetSendCapMockHandler(),
   getStaffWorkspacesClearSendCapMockHandler(),
   getStaffWorkspacesSuspendMockHandler(),

@@ -7843,6 +7843,7 @@ export interface ConnectionStanding {
  * A named authorization to use a Provider account in this Workspace.
  */
 export interface ConnectionResource {
+  /** The Connection ID. */
   id: EntityId;
   name: Name;
   /** The stable Provider identifier. */
@@ -17122,7 +17123,7 @@ export type TemplatesUpdateHeaders = {
   'If-Match': IfMatchParameter;
 };
 
-export type AuthTokensCreateHeaders = {
+export type TokensCreateHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -17131,7 +17132,7 @@ export type AuthTokensCreateHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
-export type AuthTokensListParams = {
+export type TokensListParams = {
   /** The `nextCursor` of the page before, opaque; absent for the first page */
   cursor?: string;
   /**

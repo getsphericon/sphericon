@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import type { SiteContactImport } from '../../generated/site-orval/models.ts'
 import { getSiteContactImportsGetMockHandler } from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
-import { getSiteContactImportsReportLinkUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteContactImportsCreateReportLinkUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
@@ -38,7 +38,7 @@ async function renderImport(imp: SiteContactImport) {
 test('an ended import shows its counts, and a report link refused says why', async () => {
   worker.use(
     http.post<{ workspaceId: string; importId: string }>(
-      getSiteContactImportsReportLinkUrl(':workspaceId', ':importId'),
+      getSiteContactImportsCreateReportLinkUrl(':workspaceId', ':importId'),
       () => siteRefusal(404, { fields: {}, form: 'The report is gone.' }),
     ),
   )

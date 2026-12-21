@@ -29,6 +29,7 @@ model StaffAuditEntryResource is AuditEntryOf<StaffAuditActor>;
 model StaffAuditEntryList is CursorPage<StaffAuditEntryResource>;
 
 @tag("StaffMember Workspaces")
+// The Staff Enterprise surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).  The routes of its operations extend it.
 @route("/workspaces/{workspaceId}/audit-entries")
 namespace StaffWorkspaceAudit {
   /** One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing is then recorded. */

@@ -439,7 +439,7 @@ export const useSiteEventSourcesEnable = <TError = globalThis.Error & { info?: S
       > => {
       return useMutation(getSiteEventSourcesEnableMutationOptions(options), queryClient);
     }
-    export const getSiteEventSourcesRotateKeyUrl = (workspaceId: string,
+    export const getSiteEventSourcesCreateKeyRotationUrl = (workspaceId: string,
     inputId: string,) => {
 
 
@@ -451,10 +451,10 @@ export const useSiteEventSourcesEnable = <TError = globalThis.Error & { info?: S
 /**
  * Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap.
  */
-export const siteEventSourcesRotateKey = async (workspaceId: string,
+export const siteEventSourcesCreateKeyRotation = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<SiteEventSourceKeyResponse> => {
 
-  const res = await fetch(getSiteEventSourcesRotateKeyUrl(workspaceId,inputId),
+  const res = await fetch(getSiteEventSourcesCreateKeyRotationUrl(workspaceId,inputId),
   {
     ...options,
     method: 'POST'
@@ -484,13 +484,13 @@ export const siteEventSourcesRotateKey = async (workspaceId: string,
 
 
 
-export const getSiteEventSourcesRotateKeyMutationKey = () => ['siteEventSourcesRotateKey'] as const;
+export const getSiteEventSourcesCreateKeyRotationMutationKey = () => ['siteEventSourcesCreateKeyRotation'] as const;
 
-export const getSiteEventSourcesRotateKeyMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesRotateKey>>, TError,SiteEventSourcesRotateKeyMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesRotateKey>>, TError,SiteEventSourcesRotateKeyMutationVariables, TContext> => {
+export const getSiteEventSourcesCreateKeyRotationMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesCreateKeyRotation>>, TError,SiteEventSourcesCreateKeyRotationMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesCreateKeyRotation>>, TError,SiteEventSourcesCreateKeyRotationMutationVariables, TContext> => {
 
-const mutationKey = getSiteEventSourcesRotateKeyMutationKey();
+const mutationKey = getSiteEventSourcesCreateKeyRotationMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -500,10 +500,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteEventSourcesRotateKey>>, SiteEventSourcesRotateKeyMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteEventSourcesCreateKeyRotation>>, SiteEventSourcesCreateKeyRotationMutationVariables> = (props) => {
           const {workspaceId,inputId} = props ?? {};
 
-          return  siteEventSourcesRotateKey(workspaceId,inputId,fetchOptions)
+          return  siteEventSourcesCreateKeyRotation(workspaceId,inputId,fetchOptions)
         }
 
 
@@ -513,21 +513,21 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteEventSourcesRotateKeyMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesRotateKey>>>
+    export type SiteEventSourcesCreateKeyRotationMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesCreateKeyRotation>>>
 
-    export type SiteEventSourcesRotateKeyMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesRotateKeyMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesCreateKeyRotationMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteEventSourcesCreateKeyRotationMutationVariables = {workspaceId: string;inputId: string}
 
     /** Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap. */
-export const useSiteEventSourcesRotateKey = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesRotateKey>>, TError,SiteEventSourcesRotateKeyMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteEventSourcesCreateKeyRotation = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesCreateKeyRotation>>, TError,SiteEventSourcesCreateKeyRotationMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteEventSourcesRotateKey>>,
+        Awaited<ReturnType<typeof siteEventSourcesCreateKeyRotation>>,
         TError,
-        SiteEventSourcesRotateKeyMutationVariables,
+        SiteEventSourcesCreateKeyRotationMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteEventSourcesRotateKeyMutationOptions(options), queryClient);
+      return useMutation(getSiteEventSourcesCreateKeyRotationMutationOptions(options), queryClient);
     }
     export const getSiteEventSourcesListKeysUrl = (workspaceId: string,
     inputId: string,) => {
@@ -715,7 +715,7 @@ export function useSiteEventSourcesListKeysSuspense<TData = Awaited<ReturnType<t
 
 
 
-export const getSiteEventSourcesIssueKeyUrl = (workspaceId: string,
+export const getSiteEventSourcesCreateKeyUrl = (workspaceId: string,
     inputId: string,) => {
 
 
@@ -727,10 +727,10 @@ export const getSiteEventSourcesIssueKeyUrl = (workspaceId: string,
 /**
  * Issue an input's Key after loss of access. Refuses to replace a valid Key.
  */
-export const siteEventSourcesIssueKey = async (workspaceId: string,
+export const siteEventSourcesCreateKey = async (workspaceId: string,
     inputId: string, options?: RequestInit): Promise<SiteEventSourceKeyResponse> => {
 
-  const res = await fetch(getSiteEventSourcesIssueKeyUrl(workspaceId,inputId),
+  const res = await fetch(getSiteEventSourcesCreateKeyUrl(workspaceId,inputId),
   {
     ...options,
     method: 'POST'
@@ -760,13 +760,13 @@ export const siteEventSourcesIssueKey = async (workspaceId: string,
 
 
 
-export const getSiteEventSourcesIssueKeyMutationKey = () => ['siteEventSourcesIssueKey'] as const;
+export const getSiteEventSourcesCreateKeyMutationKey = () => ['siteEventSourcesCreateKey'] as const;
 
-export const getSiteEventSourcesIssueKeyMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesIssueKey>>, TError,SiteEventSourcesIssueKeyMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesIssueKey>>, TError,SiteEventSourcesIssueKeyMutationVariables, TContext> => {
+export const getSiteEventSourcesCreateKeyMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesCreateKey>>, TError,SiteEventSourcesCreateKeyMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesCreateKey>>, TError,SiteEventSourcesCreateKeyMutationVariables, TContext> => {
 
-const mutationKey = getSiteEventSourcesIssueKeyMutationKey();
+const mutationKey = getSiteEventSourcesCreateKeyMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -776,10 +776,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteEventSourcesIssueKey>>, SiteEventSourcesIssueKeyMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteEventSourcesCreateKey>>, SiteEventSourcesCreateKeyMutationVariables> = (props) => {
           const {workspaceId,inputId} = props ?? {};
 
-          return  siteEventSourcesIssueKey(workspaceId,inputId,fetchOptions)
+          return  siteEventSourcesCreateKey(workspaceId,inputId,fetchOptions)
         }
 
 
@@ -789,21 +789,21 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteEventSourcesIssueKeyMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesIssueKey>>>
+    export type SiteEventSourcesCreateKeyMutationResult = NonNullable<Awaited<ReturnType<typeof siteEventSourcesCreateKey>>>
 
-    export type SiteEventSourcesIssueKeyMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEventSourcesIssueKeyMutationVariables = {workspaceId: string;inputId: string}
+    export type SiteEventSourcesCreateKeyMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteEventSourcesCreateKeyMutationVariables = {workspaceId: string;inputId: string}
 
     /** Issue an input's Key after loss of access. Refuses to replace a valid Key. */
-export const useSiteEventSourcesIssueKey = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesIssueKey>>, TError,SiteEventSourcesIssueKeyMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteEventSourcesCreateKey = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteEventSourcesCreateKey>>, TError,SiteEventSourcesCreateKeyMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteEventSourcesIssueKey>>,
+        Awaited<ReturnType<typeof siteEventSourcesCreateKey>>,
         TError,
-        SiteEventSourcesIssueKeyMutationVariables,
+        SiteEventSourcesCreateKeyMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteEventSourcesIssueKeyMutationOptions(options), queryClient);
+      return useMutation(getSiteEventSourcesCreateKeyMutationOptions(options), queryClient);
     }
     export const getSiteEventSourcesRevokeKeysUrl = (workspaceId: string,
     inputId: string,) => {
@@ -1077,7 +1077,7 @@ export const useSiteEventSourcesUnarchive = <TError = globalThis.Error & { info?
       > => {
       return useMutation(getSiteEventSourcesUnarchiveMutationOptions(options), queryClient);
     }
-    export const getSiteEventSourcesListUrl = (workspaceId: EntityId,) => {
+    export const getSiteEventSourcesListUrl = (workspaceId: string,) => {
 
 
 
@@ -1088,7 +1088,7 @@ export const useSiteEventSourcesUnarchive = <TError = globalThis.Error & { info?
 /**
  * List the Workspace's Event source inputs and safe Key metadata.
  */
-export const siteEventSourcesList = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteEventSourceResource[]> => {
+export const siteEventSourcesList = async (workspaceId: string, options?: RequestInit): Promise<SiteEventSourceResource[]> => {
 
   const res = await fetch(getSiteEventSourcesListUrl(workspaceId),
   {
@@ -1120,7 +1120,7 @@ export const siteEventSourcesList = async (workspaceId: EntityId, options?: Requ
 
 
 
-export const getSiteEventSourcesListQueryKey = (workspaceId: EntityId,) => {
+export const getSiteEventSourcesListQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/event-sources`
     ] as const;
@@ -1128,7 +1128,7 @@ export const getSiteEventSourcesListQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteEventSourcesListQueryOptions = <TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteEventSourcesListQueryOptions = <TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1152,7 +1152,7 @@ export type SiteEventSourcesListQueryError = globalThis.Error & { info?: SiteErr
 
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteEventSourcesList>>,
           TError,
@@ -1163,7 +1163,7 @@ export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEv
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteEventSourcesList>>,
           TError,
@@ -1174,12 +1174,12 @@ export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEv
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> } {
 
@@ -1195,7 +1195,7 @@ export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEv
 
 
 
-export const getSiteEventSourcesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteEventSourcesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1219,22 +1219,22 @@ export type SiteEventSourcesListSuspenseQueryError = globalThis.Error & { info?:
 
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> } {
 

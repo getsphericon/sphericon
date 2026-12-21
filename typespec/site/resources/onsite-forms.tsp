@@ -181,12 +181,13 @@ model OnsiteFormReport {
   daily: OnsiteFormReportDay[];
 }
 
-@route("/workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/report")
 @tag("Site On-site forms")
 namespace SiteOnsiteFormReports {
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId, @path onsiteFormId: EntityId):
+  @action("report")
+  @autoRoute
+  op get(...ResourceParameters<SiteOnsiteFormResource>):
     | OnsiteFormReport
     | SiteErrorResponse;
 }

@@ -192,7 +192,7 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	})
 
 	// test writes: the recipient following the unsubscribe link is the operation under test: the test asserts it opts the chat out of the Automation on Telegram only
-	_, err = visitor.SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err = visitor.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 
 	require.NoError(t, err)
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ("555011")).OnlyX(ctx)
@@ -211,7 +211,7 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	assert.Empty(t, emailEvents, "and no email event")
 
 	// test writes: following the same unsubscribe link a second time is the operation under test: the test asserts it records no second event
-	_, err = env.SiteAnonymous(t).SitePublicPreferencesOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesOptOutParams{Token: token})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 
 	require.NoError(t, err)
 	recorded = env.QueuedMessages(t, systemevent.TelegramUnsubscribed)
@@ -222,9 +222,9 @@ func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testin
 	runBefore := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunJtTelegramJobsUnsubscribeLinkBobID)
 
 	// test writes: a return on the same recent link lifts the Telegram opt-out and records the source's return.
-	_, err = visitor.SitePublicPreferencesReturnToSource(ctx, &siteapi.SitePreferenceReturnInput{
+	_, err = visitor.SitePublicPreferencesCreateReturn(ctx, &siteapi.SitePreferenceReturnInput{
 		Source: siteapi.SendingSourceInput(source),
-	}, siteapi.SitePublicPreferencesReturnToSourceParams{Token: token})
+	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
 	require.NoError(t, err)
 	standing := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ID(optOut.ID)).ExistX(ctx)
 	assert.False(t, standing)

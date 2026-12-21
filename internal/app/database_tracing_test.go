@@ -28,11 +28,11 @@ func TestRequestTracesItsTokenLookupWithoutArguments(t *testing.T) {
 	a := newApp(t)
 	client := externalClient(t, a)
 
-	_, err := client.AuthMeGet(t.Context())
+	_, err := client.MeGet(t.Context())
 	require.NoError(t, err)
 
 	ended := spans.Ended()
-	query := requireQuerySpan(t, ended, externalapi.AuthMeGetOperation, `FROM "api_tokens"`)
+	query := requireQuerySpan(t, ended, externalapi.MeGetOperation, `FROM "api_tokens"`)
 	attrs := attribute.NewSet(query.Attributes()...)
 	_, hasArguments := attrs.Value("pgx.query.parameters")
 	assert.False(t, hasArguments)

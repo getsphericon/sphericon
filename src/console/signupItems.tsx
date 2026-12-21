@@ -26,9 +26,9 @@ import type {
   StaffSignupItemResource,
 } from '../generated/staff-orval/models.ts'
 import {
-  getStaffSignupItemsListSuspenseQueryOptions,
-  useStaffSignupItemsCreate,
-  useStaffSignupItemOrderingReplace,
+  getStaffSignUpItemsListSuspenseQueryOptions,
+  useStaffSignUpItemsCreate,
+  useStaffSignUpItemOrderReplace,
 } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items.$itemId.tsx'
@@ -69,7 +69,7 @@ function AddItemForm({ onClose }: { onClose: () => void }) {
       },
     },
   })
-  const mutation = useStaffSignupItemsCreate({
+  const mutation = useStaffSignUpItemsCreate({
     mutation: {
       onSuccess: async (created) => {
         if (canRead) {
@@ -207,9 +207,9 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const listOptions = getStaffSignupItemsListSuspenseQueryOptions()
+  const listOptions = getStaffSignUpItemsListSuspenseQueryOptions()
   const itemsQuery = useSuspenseQuery(listOptions)
-  const reorder = useStaffSignupItemOrderingReplace({
+  const reorder = useStaffSignUpItemOrderReplace({
     mutation: {
       onError: (error) =>
         actionFeedback.error(

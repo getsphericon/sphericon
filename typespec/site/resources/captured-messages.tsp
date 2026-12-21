@@ -109,6 +109,7 @@ namespace SiteCapturedMessages {
     | SiteErrorResponse;
 
   /** Delete every Captured message of the workspace. Every member may delete. */
+  // A `DELETE` of a whole collection has no resource operation in TypeSpec, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/captured-messages")
   @delete
   @requiresPermissions(#[])

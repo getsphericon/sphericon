@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -137,11 +139,14 @@ model SiteAttentionList {
   items: SiteAttentionItem[];
 }
 
-@route("/workspaces/{workspaceId}/attention")
 @tag("Site Attention")
 namespace SiteAttention {
   /** What needs attention in the Workspace. Open to every member. */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId): SiteAttentionList | SiteErrorResponse;
+  @action("attention")
+  @autoRoute
+  op get(...ResourceParameters<SiteWorkspaceResource>):
+    | SiteAttentionList
+    | SiteErrorResponse;
 }

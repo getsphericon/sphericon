@@ -29,7 +29,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   PersonalScope,
   SiteCreatePersonalTokenInput,
   SiteCreatePersonalTokenResponse,
@@ -76,7 +75,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSitePersonalTokensGrantableScopesUrl = (workspaceId: EntityId,) => {
+export const getSitePersonalTokensGrantableScopesUrl = (workspaceId: string,) => {
 
 
 
@@ -88,7 +87,7 @@ export const getSitePersonalTokensGrantableScopesUrl = (workspaceId: EntityId,) 
  * The scopes the caller's Role may grant to a Personal token in the Workspace, in the
  * vocabulary's order: the mint form offers these and no other.
  */
-export const sitePersonalTokensGrantableScopes = async (workspaceId: EntityId, options?: RequestInit): Promise<PersonalScope[]> => {
+export const sitePersonalTokensGrantableScopes = async (workspaceId: string, options?: RequestInit): Promise<PersonalScope[]> => {
 
   const res = await fetch(getSitePersonalTokensGrantableScopesUrl(workspaceId),
   {
@@ -120,7 +119,7 @@ export const sitePersonalTokensGrantableScopes = async (workspaceId: EntityId, o
 
 
 
-export const getSitePersonalTokensGrantableScopesQueryKey = (workspaceId: EntityId,) => {
+export const getSitePersonalTokensGrantableScopesQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/personal-token-scopes`
     ] as const;
@@ -128,7 +127,7 @@ export const getSitePersonalTokensGrantableScopesQueryKey = (workspaceId: Entity
     }
 
 
-export const getSitePersonalTokensGrantableScopesQueryOptions = <TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+export const getSitePersonalTokensGrantableScopesQueryOptions = <TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -155,7 +154,7 @@ export type SitePersonalTokensGrantableScopesQueryError = globalThis.Error & { i
  * vocabulary's order: the mint form offers these and no other.
  */
 export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>,
           TError,
@@ -169,7 +168,7 @@ export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<
  * vocabulary's order: the mint form offers these and no other.
  */
 export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>,
           TError,
@@ -183,7 +182,7 @@ export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<
  * vocabulary's order: the mint form offers these and no other.
  */
 export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> }
 /**
@@ -191,7 +190,7 @@ export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<
  * vocabulary's order: the mint form offers these and no other.
  */
 export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> } {
 
@@ -207,7 +206,7 @@ export function useSitePersonalTokensGrantableScopes<TData = Awaited<ReturnType<
 
 
 
-export const getSitePersonalTokensGrantableScopesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+export const getSitePersonalTokensGrantableScopesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -234,7 +233,7 @@ export type SitePersonalTokensGrantableScopesSuspenseQueryError = globalThis.Err
  * vocabulary's order: the mint form offers these and no other.
  */
 export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> }
 /**
@@ -242,7 +241,7 @@ export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<Ret
  * vocabulary's order: the mint form offers these and no other.
  */
 export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> }
 /**
@@ -250,7 +249,7 @@ export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<Ret
  * vocabulary's order: the mint form offers these and no other.
  */
 export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> }
 /**
@@ -258,7 +257,7 @@ export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<Ret
  * vocabulary's order: the mint form offers these and no other.
  */
 export function useSitePersonalTokensGrantableScopesSuspense<TData = Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> } {
 

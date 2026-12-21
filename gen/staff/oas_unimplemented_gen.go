@@ -80,6 +80,16 @@ func (UnimplementedHandler) StaffInstanceGetActivityDestination(ctx context.Cont
 	return r, ht.ErrNotImplemented
 }
 
+// StaffInstanceGetDefaultSendCap implements StaffInstance_getDefaultSendCap operation.
+//
+// The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no Send cap.
+// Not found on an Instance that has no Send caps.
+//
+// GET /instance/default-send-cap
+func (UnimplementedHandler) StaffInstanceGetDefaultSendCap(ctx context.Context) (r *StaffDefaultSendCap, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // StaffInstanceGetEmailFigures implements StaffInstance_getEmailFigures operation.
 //
 // How many email messages of the last 30 days a provider accepted and how many ended Unconfirmed:
@@ -413,94 +423,94 @@ func (UnimplementedHandler) StaffSessionTotpConfirmationCreate(ctx context.Conte
 	return r, ht.ErrNotImplemented
 }
 
-// StaffSignupItemOrderingReplace implements StaffSignupItemOrdering_replace operation.
+// StaffSignUpItemOrderReplace implements StaffSignUpItemOrder_replace operation.
 //
 // Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
 // the id of every item that is not deleted, exactly once, is refused (400).
 //
 // PUT /sign-up-item-order
-func (UnimplementedHandler) StaffSignupItemOrderingReplace(ctx context.Context, req *StaffSignupItemOrder) (r *StaffSignupItemList, _ error) {
+func (UnimplementedHandler) StaffSignUpItemOrderReplace(ctx context.Context, req *StaffSignupItemOrder) (r *StaffSignupItemList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffSignupItemsCreate implements StaffSignupItems_create operation.
+// StaffSignUpItemsCreate implements StaffSignUpItems_create operation.
 //
 // Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 // taken key and a second mailings consent are refused (409).
 //
 // POST /sign-up-items
-func (UnimplementedHandler) StaffSignupItemsCreate(ctx context.Context, req *StaffSignupItemInput) (r *StaffSignupItemResource, _ error) {
+func (UnimplementedHandler) StaffSignUpItemsCreate(ctx context.Context, req *StaffSignupItemInput) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffSignupItemsDelete implements StaffSignupItems_delete operation.
+// StaffSignUpItemsCreateVersion implements StaffSignUpItems_createVersion operation.
+//
+// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
+// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
+// blank is refused (400), a label the item already has (409); a deleted item is not found.
+//
+// POST /sign-up-items/{signUpItemId}/versions
+func (UnimplementedHandler) StaffSignUpItemsCreateVersion(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignUpItemsCreateVersionParams) (r *StaffSignupItemResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffSignUpItemsDelete implements StaffSignUpItems_delete operation.
 //
 // Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
 // never restored; its published versions and Users' answers stay. Deleting a deleted item changes
 // nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
-// DELETE /sign-up-items/{signupItemId}
-func (UnimplementedHandler) StaffSignupItemsDelete(ctx context.Context, params StaffSignupItemsDeleteParams) error {
+// DELETE /sign-up-items/{signUpItemId}
+func (UnimplementedHandler) StaffSignUpItemsDelete(ctx context.Context, params StaffSignUpItemsDeleteParams) error {
 	return ht.ErrNotImplemented
 }
 
-// StaffSignupItemsGet implements StaffSignupItems_get operation.
+// StaffSignUpItemsGet implements StaffSignUpItems_get operation.
 //
 // One Sign-up item, a deleted one too.
 //
-// GET /sign-up-items/{signupItemId}
-func (UnimplementedHandler) StaffSignupItemsGet(ctx context.Context, params StaffSignupItemsGetParams) (r *StaffSignupItemResource, _ error) {
+// GET /sign-up-items/{signUpItemId}
+func (UnimplementedHandler) StaffSignUpItemsGet(ctx context.Context, params StaffSignUpItemsGetParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffSignupItemsList implements StaffSignupItems_list operation.
+// StaffSignUpItemsList implements StaffSignUpItems_list operation.
 //
 // The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 //
 // GET /sign-up-items
-func (UnimplementedHandler) StaffSignupItemsList(ctx context.Context) (r *StaffSignupItemList, _ error) {
+func (UnimplementedHandler) StaffSignUpItemsList(ctx context.Context) (r *StaffSignupItemList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffSignupItemsListVersions implements StaffSignupItems_listVersions operation.
+// StaffSignUpItemsListVersions implements StaffSignUpItems_listVersions operation.
 //
 // Every published version of the item's Legal document with who published it and when, the latest
 // first.
 //
-// GET /sign-up-items/{signupItemId}/versions
-func (UnimplementedHandler) StaffSignupItemsListVersions(ctx context.Context, params StaffSignupItemsListVersionsParams) (r *StaffLegalDocumentVersionList, _ error) {
+// GET /sign-up-items/{signUpItemId}/versions
+func (UnimplementedHandler) StaffSignUpItemsListVersions(ctx context.Context, params StaffSignUpItemsListVersionsParams) (r *StaffLegalDocumentVersionList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffSignupItemsPublish implements StaffSignupItems_publish operation.
-//
-// Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
-// before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
-// blank is refused (400), a label the item already has (409); a deleted item is not found.
-//
-// POST /sign-up-items/{signupItemId}/versions
-func (UnimplementedHandler) StaffSignupItemsPublish(ctx context.Context, req *StaffLegalDocumentPublishInput, params StaffSignupItemsPublishParams) (r *StaffSignupItemResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StaffSignupItemsSaveDraft implements StaffSignupItems_saveDraft operation.
+// StaffSignUpItemsSaveDraft implements StaffSignUpItems_saveDraft operation.
 //
 // Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 // until it is published. A deleted item is not found.
 //
-// PUT /sign-up-items/{signupItemId}/draft
-func (UnimplementedHandler) StaffSignupItemsSaveDraft(ctx context.Context, req *StaffLegalDocumentDraftInput, params StaffSignupItemsSaveDraftParams) (r *StaffSignupItemResource, _ error) {
+// PUT /sign-up-items/{signUpItemId}/draft
+func (UnimplementedHandler) StaffSignUpItemsSaveDraft(ctx context.Context, req *StaffLegalDocumentDraftInput, params StaffSignUpItemsSaveDraftParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffSignupItemsUpdate implements StaffSignupItems_update operation.
+// StaffSignUpItemsUpdate implements StaffSignUpItems_update operation.
 //
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
-// PATCH /sign-up-items/{signupItemId}
-func (UnimplementedHandler) StaffSignupItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignupItemsUpdateParams) (r *StaffSignupItemResource, _ error) {
+// PATCH /sign-up-items/{signUpItemId}
+func (UnimplementedHandler) StaffSignUpItemsUpdate(ctx context.Context, req *StaffSignupItemUpdate, params StaffSignUpItemsUpdateParams) (r *StaffSignupItemResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

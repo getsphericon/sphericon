@@ -13,21 +13,21 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
-// StaffSignupSurveyCounts implements StaffSignupSurvey_counts operation.
+// StaffSignUpSurveyCounts implements StaffSignUpSurvey_counts operation.
 //
 // The Sign-up survey answers, counted per question. Read only.
 //
 // GET /sign-up-survey
-func (UnimplementedHandler) StaffSignupSurveyCounts(ctx context.Context) (r *StaffSignupSurveyCounts, _ error) {
+func (UnimplementedHandler) StaffSignUpSurveyCounts(ctx context.Context) (r *StaffSignupSurveyCounts, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// StaffSignupSurveyGet implements StaffSignupSurvey_get operation.
+// StaffSignUpSurveyGet implements StaffSignUpSurvey_get operation.
 //
 // One User's answers. 404 when the User is unknown or has not answered the survey.
 //
 // GET /sign-up-survey/users/{userId}
-func (UnimplementedHandler) StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (r *StaffSignupSurveyResponseResource, _ error) {
+func (UnimplementedHandler) StaffSignUpSurveyGet(ctx context.Context, params StaffSignUpSurveyGetParams) (r *StaffSignupSurveyResponseResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -77,6 +77,26 @@ func (UnimplementedHandler) StaffWorkspacesExempt(ctx context.Context, params St
 //
 // GET /workspaces/{workspaceId}
 func (UnimplementedHandler) StaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams) (r *StaffWorkspaceDetailResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffWorkspacesGetHold implements StaffWorkspaces_getHold operation.
+//
+// Read the hold the signed-in Staff member set under this key; not found when there is none (or it
+// lapsed).
+//
+// GET /workspaces/{workspaceId}/holds/{holdKey}
+func (UnimplementedHandler) StaffWorkspacesGetHold(ctx context.Context, params StaffWorkspacesGetHoldParams) (r *StaffHold, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// StaffWorkspacesGetSendCap implements StaffWorkspaces_getSendCap operation.
+//
+// Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null when
+// it has none. Not found on an Instance that has no Send caps.
+//
+// GET /workspaces/{workspaceId}/send-cap
+func (UnimplementedHandler) StaffWorkspacesGetSendCap(ctx context.Context, params StaffWorkspacesGetSendCapParams) (r *StaffSendCap, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

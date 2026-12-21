@@ -9,6 +9,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // HoldInput is what a setter states about a hold.
@@ -60,6 +62,29 @@ func (m *Module) ClearHold(ctx context.Context, workspaceID int64, in ClearHoldI
 		return HoldChange{}, err
 	}
 	return m.holds.Clear(ctx, s, holds.ClearInput{Key: in.Key})
+}
+
+// ErrHoldNotFound is a key under which the Staff member holds nothing active.
+var ErrHoldNotFound = validation.NotFound("staff: hold not found", i18n.ErrorsHoldNotFound)
+
+// GetStaffHold is the active hold the Staff member by set under key on the Workspace.
+// ErrHoldNotFound when there is none or it lapsed; ErrWorkspaceNotFound for an unknown Workspace.
+func (m *Module) GetStaffHold(ctx context.Context, workspaceID int64, by *ent.StaffMember, key string) (*ent.Hold, error) {
+	s, err := m.staffHoldScope(ctx, workspaceID, by.ID)
+	if err != nil {
+		return nil, err
+	}
+	rows, err := m.holdsOf(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(rows, func(row *ent.Hold) bool {
+		return row.Key == key && row.StaffMemberID != nil && *row.StaffMemberID == by.ID
+	})
+	if i < 0 {
+		return nil, ErrHoldNotFound
+	}
+	return rows[i], nil
 }
 
 // SetStaffHoldInput is a hold a Staff member sets or renews under their own key.

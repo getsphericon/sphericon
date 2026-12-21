@@ -46,6 +46,7 @@ model PostalAddressFormat {
 }
 
 @tag("Site Postal Address Formats")
+// Reference data keyed by a country code, not a resource id with a `@key`. The routes of its operations extend it.
 @route("/postal-address-formats")
 namespace SitePostalAddressFormats {
   /** The countries available for a Postal address. */

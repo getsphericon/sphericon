@@ -318,7 +318,7 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 			ext: func(c *externalapi.Client) error {
 				// test writes: the API delete of an unknown token is refused with "token not found"
-				return c.AuthTokensDelete(t.Context(), externalapi.AuthTokensDeleteParams{TokenID: testhelper.EID[externalapi.EntityID](missing)})
+				return c.TokensDelete(t.Context(), externalapi.TokensDeleteParams{TokenID: testhelper.EID[externalapi.EntityID](missing)})
 			},
 		},
 		{

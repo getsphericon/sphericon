@@ -71,13 +71,13 @@ export const getSiteWorkspacesUpdateResponseMock = (overrideResponse: Partial<Ex
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       }, ...overrideResponse})
 
-export const getSiteWorkspacesMintAccountLinkTokenResponseMock = (overrideResponse: Partial<Extract<SiteAccountLinkResource, object>> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteWorkspacesCreateAccountLinkTokenResponseMock = (overrideResponse: Partial<Extract<SiteAccountLinkResource, object>> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 export const getSiteWorkspacesGetConfirmedOptInResponseMock = (overrideResponse: Partial<Extract<SiteConfirmedOptInResource, object>> = {}): SiteConfirmedOptInResource => ({enabled: faker.datatype.boolean(), consentStatementRequiredWithoutConfirmedOptIn: faker.datatype.boolean(), confirmationEmail: {fromEmail: faker.string.alpha({length: {min: 10, max: 20}}), fromName: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), intro: faker.string.alpha({length: {min: 10, max: 20}}), defaults: {fromName: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), intro: faker.string.alpha({length: {min: 10, max: 20}})}}, revision: faker.number.int({min: 1}), ...overrideResponse})
 
 export const getSiteWorkspacesSetConfirmedOptInResponseMock = (overrideResponse: Partial<Extract<SiteConfirmedOptInResource, object>> = {}): SiteConfirmedOptInResource => ({enabled: faker.datatype.boolean(), consentStatementRequiredWithoutConfirmedOptIn: faker.datatype.boolean(), confirmationEmail: {fromEmail: faker.string.alpha({length: {min: 10, max: 20}}), fromName: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), intro: faker.string.alpha({length: {min: 10, max: 20}}), defaults: {fromName: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), intro: faker.string.alpha({length: {min: 10, max: 20}})}}, revision: faker.number.int({min: 1}), ...overrideResponse})
 
-export const getSiteWorkspacesStateConsentResponseMock = (overrideResponse: Partial<Extract<SiteConsentStatement, object>> = {}): SiteConsentStatement => ({statedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', statedBy: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"),null,]), ...overrideResponse})
+export const getSiteWorkspacesCreateConsentStatementResponseMock = (overrideResponse: Partial<Extract<SiteConsentStatement, object>> = {}): SiteConsentStatement => ({statedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', statedBy: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"),null,]), ...overrideResponse})
 
 export const getSiteWorkspacesGetControlGroupResponseMock = (overrideResponse: Partial<Extract<SiteControlGroupResource, object>> = {}): SiteControlGroupResource => ({enabled: faker.datatype.boolean(), share: faker.number.int({min: 1, max: 20}), startedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revision: faker.number.int({min: 1}), ...overrideResponse})
 
@@ -196,13 +196,13 @@ export const getSiteWorkspacesUpdateMockHandler = (overrideResponse?: SiteWorksp
   }, options)
 }
 
-export const getSiteWorkspacesMintAccountLinkTokenMockHandler = (overrideResponse?: SiteAccountLinkResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAccountLinkResource> | SiteAccountLinkResource), options?: RequestHandlerOptions) => {
+export const getSiteWorkspacesCreateAccountLinkTokenMockHandler = (overrideResponse?: SiteAccountLinkResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAccountLinkResource> | SiteAccountLinkResource), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }>('*/site/workspaces/:workspaceId/account-link-tokens', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteWorkspacesMintAccountLinkTokenResponseMock(),
+    : getSiteWorkspacesCreateAccountLinkTokenResponseMock(),
       { status: 200
       })
   }, options)
@@ -232,13 +232,13 @@ export const getSiteWorkspacesSetConfirmedOptInMockHandler = (overrideResponse?:
   }, options)
 }
 
-export const getSiteWorkspacesStateConsentMockHandler = (overrideResponse?: SiteConsentStatement | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteConsentStatement> | SiteConsentStatement), options?: RequestHandlerOptions) => {
+export const getSiteWorkspacesCreateConsentStatementMockHandler = (overrideResponse?: SiteConsentStatement | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteConsentStatement> | SiteConsentStatement), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }>('*/site/workspaces/:workspaceId/consent-statements', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteWorkspacesStateConsentResponseMock(),
+    : getSiteWorkspacesCreateConsentStatementResponseMock(),
       { status: 200
       })
   }, options)
@@ -328,7 +328,7 @@ export const getSiteWorkspacesSetLinkIdentityMockHandler = (overrideResponse?: S
   }, options)
 }
 
-export const getSiteWorkspacesLeaveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+export const getSiteWorkspacesDeleteMembershipMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
   return http.delete<{ workspaceId: string }>('*/site/workspaces/:workspaceId/membership', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
@@ -453,10 +453,10 @@ export const getSiteWorkspacesMock = () => [
   getSiteWorkspacesDeleteMockHandler(),
   getSiteWorkspacesGetMockHandler(),
   getSiteWorkspacesUpdateMockHandler(),
-  getSiteWorkspacesMintAccountLinkTokenMockHandler(),
+  getSiteWorkspacesCreateAccountLinkTokenMockHandler(),
   getSiteWorkspacesGetConfirmedOptInMockHandler(),
   getSiteWorkspacesSetConfirmedOptInMockHandler(),
-  getSiteWorkspacesStateConsentMockHandler(),
+  getSiteWorkspacesCreateConsentStatementMockHandler(),
   getSiteWorkspacesGetControlGroupMockHandler(),
   getSiteWorkspacesUpdateControlGroupMockHandler(),
   getSiteWorkspacesGetControlGroupReportMockHandler(),
@@ -464,7 +464,7 @@ export const getSiteWorkspacesMock = () => [
   getSiteWorkspacesSetEngagementTrackingDefaultMockHandler(),
   getSiteWorkspacesGetLinkIdentityMockHandler(),
   getSiteWorkspacesSetLinkIdentityMockHandler(),
-  getSiteWorkspacesLeaveMockHandler(),
+  getSiteWorkspacesDeleteMembershipMockHandler(),
   getSiteWorkspacesGetRevenueSettingsMockHandler(),
   getSiteWorkspacesUpdateRevenueSettingsMockHandler(),
   getSiteWorkspacesGetSecondFactorRequirementMockHandler(),

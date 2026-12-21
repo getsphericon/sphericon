@@ -9,8 +9,8 @@ import type {
   SitePreviewEmailInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
-import { getSiteEmailPreviewRenderUrl } from '../../generated/site-orval/site-email-preview/site-email-preview.ts'
-import { getSiteImagesUploadUrl } from '../../generated/site-orval/site-images/site-images.ts'
+import { getSiteEmailPreviewCreateUrl } from '../../generated/site-orval/site-email-preview/site-email-preview.ts'
+import { getSiteImagesCreateUrl } from '../../generated/site-orval/site-images/site-images.ts'
 import { getSiteTemplatesGetMockHandler } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
 import {
   getSiteTemplatesUpdateUrl,
@@ -197,7 +197,7 @@ test.each(['first_name', 'telegram_start_url'])(
 test('a pasted picture is uploaded to the image library and saved at its address', async () => {
   const uploads: unknown[] = []
   worker.use(
-    http.post<{ workspaceId: string }, Blob>(getSiteImagesUploadUrl(':workspaceId'), () => {
+    http.post<{ workspaceId: string }, Blob>(getSiteImagesCreateUrl(':workspaceId'), () => {
       uploads.push('upload')
       return HttpResponse.json(UPLOADED_IMAGE)
     }),
@@ -404,7 +404,7 @@ test('the Preview shows the server render of the unsaved message, footer include
   const previews: unknown[] = []
   worker.use(
     http.post<{ workspaceId: string }, SitePreviewEmailInput>(
-      getSiteEmailPreviewRenderUrl(':workspaceId'),
+      getSiteEmailPreviewCreateUrl(':workspaceId'),
       recording(previews, { body: RENDERED }),
     ),
   )
@@ -452,7 +452,7 @@ test('the Preview shows the server render of the unsaved message, footer include
 test('a refused Preview shows the reasons the server gave', async () => {
   worker.use(
     http.post<{ workspaceId: string }, SitePreviewEmailInput>(
-      getSiteEmailPreviewRenderUrl(':workspaceId'),
+      getSiteEmailPreviewCreateUrl(':workspaceId'),
       () =>
         siteRefusal(400, {
           fields: {

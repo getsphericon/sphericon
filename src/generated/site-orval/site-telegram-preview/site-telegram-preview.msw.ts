@@ -24,20 +24,20 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteTelegramPreviewRenderResponseMock = (overrideResponse: Partial<Extract<SitePreviewTelegramResult, object>> = {}): SitePreviewTelegramResult => ({text: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteTelegramPreviewCreateResponseMock = (overrideResponse: Partial<Extract<SitePreviewTelegramResult, object>> = {}): SitePreviewTelegramResult => ({text: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 
-export const getSiteTelegramPreviewRenderMockHandler = (overrideResponse?: SitePreviewTelegramResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewTelegramInput>>[0]) => Promise<SitePreviewTelegramResult> | SitePreviewTelegramResult), options?: RequestHandlerOptions) => {
+export const getSiteTelegramPreviewCreateMockHandler = (overrideResponse?: SitePreviewTelegramResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewTelegramInput>>[0]) => Promise<SitePreviewTelegramResult> | SitePreviewTelegramResult), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, SitePreviewTelegramInput>('*/site/workspaces/:workspaceId/telegram-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewTelegramInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteTelegramPreviewRenderResponseMock(),
+    : getSiteTelegramPreviewCreateResponseMock(),
       { status: 200
       })
   }, options)
 }
 export const getSiteTelegramPreviewMock = () => [
-  getSiteTelegramPreviewRenderMockHandler()
+  getSiteTelegramPreviewCreateMockHandler()
 ]

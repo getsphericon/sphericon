@@ -9,6 +9,7 @@ namespace Sphericon;
 @segment("connections")
 @example(exampleConnection)
 model ConnectionResource {
+  /** The Connection ID. */
   @key("connectionId")
   id: EntityId;
 

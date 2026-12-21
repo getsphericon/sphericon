@@ -10,7 +10,7 @@ module Sphericon
       # Builds and executes requests for operations under #suppressions
       class SuppressionsRequestBuilder < MicrosoftKiotaAbstractions::BaseRequestBuilder
         # Gets an item from the Sphericon::Generated.suppressions.item collection
-        # @param suppression_id The id of the suppression
+        # @param suppression_id Unique identifier
         # @return a with_suppression_item_request_builder
         def by_suppression_id(suppression_id)
           raise StandardError, "suppression_id cannot be null" if suppression_id.nil?

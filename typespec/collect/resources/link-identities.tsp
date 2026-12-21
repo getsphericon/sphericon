@@ -16,6 +16,7 @@ model CollectLinkIdentityInput {
   token: string;
 }
 
+// An ingestion path: the tracker and the Telegram bot post to a fixed URL, with no resource id.  The routes of its operations extend it.
 @route("/link-identities")
 @tag("Collect")
 namespace CollectLinkIdentities {

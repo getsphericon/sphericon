@@ -10,11 +10,11 @@ import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   siteEventsListQueryPageSizeMax,
-  SiteRulesPreviewFiringBody as zSiteRulesPreviewFiringBody,
+  SiteRulesCreateFiringPreviewBody as zSiteRulesPreviewFiringBody,
 } from '../../generated/site-orval/forms.ts'
 import { RuleDryRunOutcome } from '../../generated/site-orval/models.ts'
 import { getSiteEventsListQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
-import { useSiteRulesPreviewFiring } from '../../generated/site-orval/site-rules/site-rules.ts'
+import { useSiteRulesCreateFiringPreview } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -62,7 +62,7 @@ export function RuleDryRun({
       pageSize: siteEventsListQueryPageSizeMax,
     }),
   )
-  const dryRun = useSiteRulesPreviewFiring({
+  const dryRun = useSiteRulesCreateFiringPreview({
     mutation: {
       meta: { invalidates: false },
       onError: (error) =>

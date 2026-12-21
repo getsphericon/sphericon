@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
-import { useSiteWorkspacesLeave } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { useSiteWorkspacesDeleteMembership } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../../routes/index.tsx'
@@ -17,7 +17,7 @@ export function LeaveWorkspaceSection({ workspace }: { workspace: SiteWorkspaceR
   const navigate = useNavigate()
   const confirmLeave = useConfirmation()
 
-  const leaveMutation = useSiteWorkspacesLeave({
+  const leaveMutation = useSiteWorkspacesDeleteMembership({
     mutation: {
       onSuccess: async () => {
         actionFeedback.success(t(($) => $.settings.danger.left))

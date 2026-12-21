@@ -36,7 +36,7 @@ class UnsubscribesRequestBuilder(BaseRequestBuilder):
     def by_unsubscribe_id(self,unsubscribe_id: str) -> WithUnsubscribeItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.unsubscribes.item collection
-        param unsubscribe_id: The id of the unsubscribe
+        param unsubscribe_id: Unique identifier
         Returns: WithUnsubscribeItemRequestBuilder
         """
         if unsubscribe_id is None:

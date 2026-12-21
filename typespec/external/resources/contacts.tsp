@@ -272,6 +272,7 @@ model UpsertContactsResult {
   results: ContactBatchItemResult[];
 }
 
+// A batch ingestion of Contacts to a fixed noun, with no id of its own. The routes of its operations extend it.
 @route("/contacts/batch")
 @tag("Contacts")
 namespace ContactsBatch {
@@ -307,7 +308,6 @@ model ContactExportAttachment {
   ...ApiResponseHeaders;
 }
 
-@route("/contacts/{contactId}/data-exports")
 @tag("Contacts")
 namespace ContactDataExports {
   /**
@@ -320,12 +320,14 @@ namespace ContactDataExports {
   @post
   @requiresScopes(#[ApiTokenScope.contactsExport])
   @effect(Effect.read)
-  op create(
-    /** The id of the contact */
-    @path contactId: EntityId,
-  ): ContactExportAttachment | ApiProblem;
+  @action("data-exports")
+  @autoRoute
+  op create(...ResourceParameters<ContactResource>):
+    | ContactExportAttachment
+    | ApiProblem;
 }
 
+// A request about a person on a noun with no resource model, or a visitor addressed by `{visitorId}` with none. The routes of its operations extend it.
 @route("/privacy-data-exports")
 @tag("Contacts")
 namespace PrivacyDataExports {
@@ -346,6 +348,7 @@ namespace PrivacyDataExports {
     | ApiProblem;
 }
 
+// A request about a person on a noun with no resource model, or a visitor addressed by `{visitorId}` with none. The routes of its operations extend it.
 @route("/privacy-erasures")
 @tag("Contacts")
 namespace PrivacyErasures {
@@ -362,6 +365,7 @@ namespace PrivacyErasures {
     | ApiProblem;
 }
 
+// A request about a person on a noun with no resource model, or a visitor addressed by `{visitorId}` with none. The routes of its operations extend it.
 @route("/visitors/{visitorId}")
 @tag("Contacts")
 namespace Visitors {

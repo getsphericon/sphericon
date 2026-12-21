@@ -25,7 +25,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteAttentionList,
   SiteError
 } from '../models.ts';
@@ -49,7 +48,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteAttentionGetUrl = (workspaceId: EntityId,) => {
+export const getSiteAttentionGetUrl = (workspaceId: string,) => {
 
 
 
@@ -60,7 +59,7 @@ export const getSiteAttentionGetUrl = (workspaceId: EntityId,) => {
 /**
  * What needs attention in the Workspace. Open to every member.
  */
-export const siteAttentionGet = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteAttentionList> => {
+export const siteAttentionGet = async (workspaceId: string, options?: RequestInit): Promise<SiteAttentionList> => {
 
   const res = await fetch(getSiteAttentionGetUrl(workspaceId),
   {
@@ -92,7 +91,7 @@ export const siteAttentionGet = async (workspaceId: EntityId, options?: RequestI
 
 
 
-export const getSiteAttentionGetQueryKey = (workspaceId: EntityId,) => {
+export const getSiteAttentionGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/attention`
     ] as const;
@@ -100,7 +99,7 @@ export const getSiteAttentionGetQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteAttentionGetQueryOptions = <TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteAttentionGetQueryOptions = <TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -124,7 +123,7 @@ export type SiteAttentionGetQueryError = globalThis.Error & { info?: SiteError; 
 
 /** What needs attention in the Workspace. Open to every member. */
 export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteAttentionGet>>,
           TError,
@@ -135,7 +134,7 @@ export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttent
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
 /** What needs attention in the Workspace. Open to every member. */
 export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteAttentionGet>>,
           TError,
@@ -146,12 +145,12 @@ export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttent
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
 /** What needs attention in the Workspace. Open to every member. */
 export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
 /** What needs attention in the Workspace. Open to every member. */
 export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> } {
 
@@ -167,7 +166,7 @@ export function useSiteAttentionGet<TData = Awaited<ReturnType<typeof siteAttent
 
 
 
-export const getSiteAttentionGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteAttentionGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -191,22 +190,22 @@ export type SiteAttentionGetSuspenseQueryError = globalThis.Error & { info?: Sit
 
 /** What needs attention in the Workspace. Open to every member. */
 export function useSiteAttentionGetSuspense<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
 /** What needs attention in the Workspace. Open to every member. */
 export function useSiteAttentionGetSuspense<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
 /** What needs attention in the Workspace. Open to every member. */
 export function useSiteAttentionGetSuspense<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> }
 /** What needs attention in the Workspace. Open to every member. */
 export function useSiteAttentionGetSuspense<TData = Awaited<ReturnType<typeof siteAttentionGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAttentionGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAttentionGet>>, TError> } {
 

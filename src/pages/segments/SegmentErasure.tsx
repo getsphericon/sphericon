@@ -11,7 +11,7 @@ import {
   getSiteSegmentErasurePreviewsGetQueryOptions,
   getSiteSegmentContactsListInfiniteQueryKey,
   useSiteSegmentErasureJobsStop,
-  useSiteSegmentErasuresStart,
+  useSiteSegmentErasuresCreate,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -140,7 +140,7 @@ function ErasureConfirmation({
 }) {
   const { t } = useTranslation()
   const [confirmation, setConfirmation] = useState(count)
-  const start = useSiteSegmentErasuresStart({
+  const start = useSiteSegmentErasuresCreate({
     mutation: {
       onSuccess: (result) => {
         if (result.job) {

@@ -19,7 +19,7 @@ class CustomFieldsRequestBuilder extends BaseRequestBuilder
 {
     /**
      * Gets an item from the Sphericon/Generated.customFields.item collection
-     * @param string $customFieldId The id of the custom field
+     * @param string $customFieldId Unique identifier
      * @return WithCustomFieldItemRequestBuilder
     */
     public function byCustomFieldId(string $customFieldId): WithCustomFieldItemRequestBuilder {

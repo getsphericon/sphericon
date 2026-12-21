@@ -21,10 +21,10 @@ import {
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
 import {
   getSiteRulesGetMockHandler,
-  getSiteRulesPreviewFiringMockHandler,
+  getSiteRulesCreateFiringPreviewMockHandler,
 } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
 import {
-  getSiteRulesPreviewFiringUrl,
+  getSiteRulesCreateFiringPreviewUrl,
   getSiteRulesUpdateUrl,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
@@ -95,7 +95,7 @@ function serve(rule: SiteRuleResource, events: SiteEventResource[] = []) {
 
 test('a dry run that would not fire says why and lists no actions', async () => {
   serve(STORED, [SIGNED_UP])
-  worker.use(getSiteRulesPreviewFiringMockHandler({ outcome: 'not_triggered', actions: [] }))
+  worker.use(getSiteRulesCreateFiringPreviewMockHandler({ outcome: 'not_triggered', actions: [] }))
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await screen.getByRole('button', { name: 'Try on an event' }).click()
@@ -114,7 +114,7 @@ test('a failed dry run shows the problem', async () => {
   serve(STORED, [SIGNED_UP])
   worker.use(
     http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>(
-      getSiteRulesPreviewFiringUrl(':workspaceId', ':ruleId'),
+      getSiteRulesCreateFiringPreviewUrl(':workspaceId', ':ruleId'),
       () => siteRefusal(404, { fields: {}, form: 'event not found' }),
     ),
   )

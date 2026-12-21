@@ -4,7 +4,7 @@ import { page as browserPage, userEvent } from 'vitest/browser'
 
 import type { SiteContactCsvExportInput } from '../../generated/site-orval/models.ts'
 import {
-  getSiteContactImportsUploadUrl,
+  getSiteContactImportsCreateUrl,
   getSiteContactImportsGetUrl,
 } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
@@ -48,7 +48,7 @@ test('uploads a CSV and shows its result in a dialog over the filtered list', as
   const imp = contactImport({ progressState: 'done' })
   worker.use(
     getSiteContactsListMockHandler(page([])),
-    http.post<{ workspaceId: string }, Blob>(getSiteContactImportsUploadUrl(':workspaceId'), () =>
+    http.post<{ workspaceId: string }, Blob>(getSiteContactImportsCreateUrl(':workspaceId'), () =>
       HttpResponse.json(imp),
     ),
     http.get<{ workspaceId: string; importId: string }>(

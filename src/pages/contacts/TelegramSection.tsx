@@ -11,7 +11,7 @@ import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orva
 import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import {
   getSiteTelegramListBindingsQueryOptions,
-  useSiteTelegramIssueStartLink,
+  useSiteTelegramCreateStartLink,
 } from '../../generated/site-orval/site-telegram/site-telegram.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -45,7 +45,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
   const telegram = channelConsent(consent.data, 'telegram')
   const history = telegram?.history ?? []
 
-  const issue = useSiteTelegramIssueStartLink({
+  const issue = useSiteTelegramCreateStartLink({
     mutation: {
       meta: { invalidates: false },
       onSuccess: (link) => {

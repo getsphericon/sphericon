@@ -87,6 +87,15 @@ func (h *Handlers) StaffWorkspacesGet(ctx context.Context, params staffeeapi.Sta
 	return &res, nil
 }
 
+// StaffWorkspacesGetSendCap is a Workspace's Send cap and its sends over the last 24 hours.
+func (h *Handlers) StaffWorkspacesGetSendCap(ctx context.Context, params staffeeapi.StaffWorkspacesGetSendCapParams) (*staffeeapi.StaffSendCap, error) {
+	d, err := h.module.GetSendCap(ctx, resources.StaffeeEntityKey(params.WorkspaceID))
+	if err != nil {
+		return nil, err
+	}
+	return new(staffMapper.SendCapToResource(d)), nil
+}
+
 // StaffWorkspacesSetSendCap sets a Workspace's Send cap as the signed-in Staff member.
 func (h *Handlers) StaffWorkspacesSetSendCap(ctx context.Context, req *staffeeapi.StaffSendCapInput, params staffeeapi.StaffWorkspacesSetSendCapParams) (*staffeeapi.StaffWorkspaceChange, error) {
 	return h.setSendCap(ctx, params.WorkspaceID, staffInputs.SendCapSet(req))

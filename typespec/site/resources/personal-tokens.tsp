@@ -115,9 +115,10 @@ namespace SitePersonalTokens {
   /** The scopes the caller's Role may grant to a Personal token in the Workspace, in the
    * vocabulary's order: the mint form offers these and no other. */
   @get
-  @route("/workspaces/{workspaceId}/personal-token-scopes")
+  @action("personal-token-scopes")
+  @autoRoute
   @requiresPermissions(#[])
-  op grantableScopes(@path workspaceId: EntityId):
+  op grantableScopes(...ResourceParameters<SiteWorkspaceResource>):
     | {
         @statusCode statusCode: 200;
         @body body: PersonalScope[];

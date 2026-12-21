@@ -12,7 +12,7 @@ import type {
   RevisionInput,
 } from '../../generated/site-orval/models.ts'
 import {
-  getSiteAutomationsCheckUnknownPathMockHandler,
+  getSiteAutomationsCreateUnknownPathCheckMockHandler,
   getSiteEnrollmentsListMockHandler,
   getSiteAutomationsGetMockHandler,
   getSiteAutomationsReviewMockHandler,
@@ -562,7 +562,7 @@ const TREE: AutomationStep[] = [
 test('a version holding forks and an End opens editable', async () => {
   const { screen } = await renderEditor(
     stored(TREE),
-    getSiteAutomationsCheckUnknownPathMockHandler({ needed: true }),
+    getSiteAutomationsCreateUnknownPathCheckMockHandler({ needed: true }),
   )
   await expect.element(nodeButton(screen, 'Branch')).toBeInTheDocument()
   await expect.element(nodeButton(screen, 'Split')).toBeInTheDocument()

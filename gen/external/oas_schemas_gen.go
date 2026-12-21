@@ -3993,9 +3993,6 @@ func (s *AuditTarget) SetName(val NilString) {
 	s.Name = val
 }
 
-// AuthTokensDeleteNoContent is response for AuthTokensDelete operation.
-type AuthTokensDeleteNoContent struct{}
-
 // Who wrote a change to an authored object (ADR 0132).
 // Ref: #/components/schemas/Author
 type Author struct {
@@ -16887,6 +16884,7 @@ func (s *ConnectionPermissionCheck) SetAvailability(val ConnectionCheckState) {
 // A named authorization to use a Provider account in this Workspace.
 // Ref: #/components/schemas/ConnectionResource
 type ConnectionResource struct {
+	// The Connection ID.
 	ID   EntityID `json:"id"`
 	Name Name     `json:"name"`
 	// The stable Provider identifier.
@@ -65368,6 +65366,9 @@ func (s *TextTestKind) UnmarshalText(data []byte) error {
 type TimeZoneName string
 
 type Timestamp time.Time
+
+// TokensDeleteNoContent is response for TokensDelete operation.
+type TokensDeleteNoContent struct{}
 
 // A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts
 // no total: follow `nextCursor` until it is null.

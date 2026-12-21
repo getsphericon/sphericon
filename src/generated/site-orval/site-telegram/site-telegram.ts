@@ -29,7 +29,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   IssueTelegramStartLinkInput,
   SiteBindingResource,
   SiteError,
@@ -75,8 +74,8 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteTelegramListBindingsUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+export const getSiteTelegramListBindingsUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -87,8 +86,8 @@ export const getSiteTelegramListBindingsUrl = (workspaceId: EntityId,
 /**
  * List the Telegram chats a contact is reached through
  */
-export const siteTelegramListBindings = async (workspaceId: EntityId,
-    contactId: EntityId, options?: RequestInit): Promise<SiteBindingResource[]> => {
+export const siteTelegramListBindings = async (workspaceId: string,
+    contactId: string, options?: RequestInit): Promise<SiteBindingResource[]> => {
 
   const res = await fetch(getSiteTelegramListBindingsUrl(workspaceId,contactId),
   {
@@ -120,8 +119,8 @@ export const siteTelegramListBindings = async (workspaceId: EntityId,
 
 
 
-export const getSiteTelegramListBindingsQueryKey = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+export const getSiteTelegramListBindingsQueryKey = (workspaceId: string,
+    contactId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/contacts/${contactId}/bindings`
     ] as const;
@@ -129,8 +128,8 @@ export const getSiteTelegramListBindingsQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteTelegramListBindingsQueryOptions = <TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteTelegramListBindingsQueryOptions = <TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -154,8 +153,8 @@ export type SiteTelegramListBindingsQueryError = globalThis.Error & { info?: Sit
 
 /** List the Telegram chats a contact is reached through */
 export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>> & Pick<
+ workspaceId: string,
+    contactId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteTelegramListBindings>>,
           TError,
@@ -166,8 +165,8 @@ export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof si
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
 /** List the Telegram chats a contact is reached through */
 export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>> & Pick<
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteTelegramListBindings>>,
           TError,
@@ -178,14 +177,14 @@ export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof si
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
 /** List the Telegram chats a contact is reached through */
 export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
 /** List the Telegram chats a contact is reached through */
 export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> } {
 
@@ -201,8 +200,8 @@ export function useSiteTelegramListBindings<TData = Awaited<ReturnType<typeof si
 
 
 
-export const getSiteTelegramListBindingsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteTelegramListBindingsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -226,26 +225,26 @@ export type SiteTelegramListBindingsSuspenseQueryError = globalThis.Error & { in
 
 /** List the Telegram chats a contact is reached through */
 export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
 /** List the Telegram chats a contact is reached through */
 export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
 /** List the Telegram chats a contact is reached through */
 export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> }
 /** List the Telegram chats a contact is reached through */
 export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<typeof siteTelegramListBindings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTelegramListBindings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTelegramListBindings>>, TError> } {
 
@@ -261,8 +260,8 @@ export function useSiteTelegramListBindingsSuspense<TData = Awaited<ReturnType<t
 
 
 
-export const getSiteTelegramIssueStartLinkUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+export const getSiteTelegramCreateStartLinkUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -273,11 +272,11 @@ export const getSiteTelegramIssueStartLinkUrl = (workspaceId: EntityId,
 /**
  * Issue a Telegram start link for a contact. Each call issues a new link.
  */
-export const siteTelegramIssueStartLink = async (workspaceId: EntityId,
-    contactId: EntityId,
+export const siteTelegramCreateStartLink = async (workspaceId: string,
+    contactId: string,
     issueTelegramStartLinkInput: IssueTelegramStartLinkInput, options?: RequestInit): Promise<TelegramStartLinkResource> => {
 
-  const res = await fetch(getSiteTelegramIssueStartLinkUrl(workspaceId,contactId),
+  const res = await fetch(getSiteTelegramCreateStartLinkUrl(workspaceId,contactId),
   {
     ...options,
     method: 'POST',
@@ -307,13 +306,13 @@ export const siteTelegramIssueStartLink = async (workspaceId: EntityId,
 
 
 
-export const getSiteTelegramIssueStartLinkMutationKey = () => ['siteTelegramIssueStartLink'] as const;
+export const getSiteTelegramCreateStartLinkMutationKey = () => ['siteTelegramCreateStartLink'] as const;
 
-export const getSiteTelegramIssueStartLinkMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>, TError,SiteTelegramIssueStartLinkMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>, TError,SiteTelegramIssueStartLinkMutationVariables, TContext> => {
+export const getSiteTelegramCreateStartLinkMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>, TError,SiteTelegramCreateStartLinkMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>, TError,SiteTelegramCreateStartLinkMutationVariables, TContext> => {
 
-const mutationKey = getSiteTelegramIssueStartLinkMutationKey();
+const mutationKey = getSiteTelegramCreateStartLinkMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -323,10 +322,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>, SiteTelegramIssueStartLinkMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>, SiteTelegramCreateStartLinkMutationVariables> = (props) => {
           const {workspaceId,contactId,data} = props ?? {};
 
-          return  siteTelegramIssueStartLink(workspaceId,contactId,data,fetchOptions)
+          return  siteTelegramCreateStartLink(workspaceId,contactId,data,fetchOptions)
         }
 
 
@@ -336,19 +335,19 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteTelegramIssueStartLinkMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>>
-    export type SiteTelegramIssueStartLinkMutationBody = IssueTelegramStartLinkInput
-    export type SiteTelegramIssueStartLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTelegramIssueStartLinkMutationVariables = {workspaceId: EntityId;contactId: EntityId;data: IssueTelegramStartLinkInput}
+    export type SiteTelegramCreateStartLinkMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>>
+    export type SiteTelegramCreateStartLinkMutationBody = IssueTelegramStartLinkInput
+    export type SiteTelegramCreateStartLinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteTelegramCreateStartLinkMutationVariables = {workspaceId: string;contactId: string;data: IssueTelegramStartLinkInput}
 
     /** Issue a Telegram start link for a contact. Each call issues a new link. */
-export const useSiteTelegramIssueStartLink = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramIssueStartLink>>, TError,SiteTelegramIssueStartLinkMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteTelegramCreateStartLink = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTelegramCreateStartLink>>, TError,SiteTelegramCreateStartLinkMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteTelegramIssueStartLink>>,
+        Awaited<ReturnType<typeof siteTelegramCreateStartLink>>,
         TError,
-        SiteTelegramIssueStartLinkMutationVariables,
+        SiteTelegramCreateStartLinkMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteTelegramIssueStartLinkMutationOptions(options), queryClient);
+      return useMutation(getSiteTelegramCreateStartLinkMutationOptions(options), queryClient);
     }

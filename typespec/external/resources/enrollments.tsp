@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -12,12 +14,11 @@ namespace Enrollments {
   /** List an Automation's Enrollments, newest first. Needs the enrollments:read scope. */
   @list
   @get
-  @route("/automations/{automationId}/enrollments")
+  @action("enrollments")
+  @autoRoute
   @requiresScopes(#[ApiTokenScope.enrollmentsRead])
   op list(
-    /** The id of the Automation whose Enrollments are listed */
-    @path automationId: EntityId,
-
+    ...ResourceParameters<AutomationResource>,
     ...CursorQuery,
 
     /** Only Enrollments in this progress state */
@@ -26,6 +27,7 @@ namespace Enrollments {
 
   /** Get one Enrollment. Needs the enrollments:read scope. */
   @get
+  // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
   @route("/enrollments/{enrollmentId}")
   @requiresScopes(#[ApiTokenScope.enrollmentsRead])
   op get(
@@ -35,6 +37,7 @@ namespace Enrollments {
 
   /** Read an Enrollment's recorded path. Needs the automations:read scope. */
   @get
+  // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
   @route("/enrollments/{enrollmentId}/timeline")
   @requiresScopes(#[ApiTokenScope.automationsRead])
   op timeline(
@@ -47,7 +50,6 @@ namespace Enrollments {
 @example(#{ items: #[skippedEntryExample], nextCursor: null })
 model SkippedEntryList is CursorPage<SkippedEntryResource>;
 
-@route("/automations/{automationId}/skipped-entries")
 @tag("Automations")
 namespace SkippedEntries {
   /** List an automation's skipped entries, newest first: the entries its entry checks refused, each
@@ -55,10 +57,10 @@ namespace SkippedEntries {
   @list
   @get
   @requiresScopes(#[ApiTokenScope.automationsRead])
+  @action("skipped-entries")
+  @autoRoute
   op list(
-    /** The id of the Automation whose skipped entries are listed */
-    @path automationId: EntityId,
-
+    ...ResourceParameters<AutomationResource>,
     ...CursorQuery,
 
     /** Only the skipped entries of this contact */

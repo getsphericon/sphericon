@@ -11,6 +11,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
+// StaffInstanceGetDefaultSendCap is the Send cap new Workspaces start with, as it stands (ADR 0067);
+// not found on an Instance that has no Send caps.
+func (h *Handlers) StaffInstanceGetDefaultSendCap(ctx context.Context) (*staffapi.StaffDefaultSendCap, error) {
+	d, err := h.instance.GetDefaultSendCap(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.DefaultSendCapToResource(d)), nil
+}
+
 // StaffInstanceSetDefaultSendCap sets the Send cap of new Workspaces as the signed-in Staff member
 // (ADR 0067); not found on an Instance that has no Send caps.
 func (h *Handlers) StaffInstanceSetDefaultSendCap(ctx context.Context, req *staffapi.StaffDefaultSendCapInput) (*staffapi.StaffDefaultSendCapChange, error) {

@@ -1,6 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -12,8 +13,11 @@ const ExampleTag: TagResource = #{
 };
 
 @example(ExampleTag)
+@resource("tags")
+@segment("tags")
 model TagResource {
   /** Unique identifier */
+  @key("tagId")
   id: EntityId;
 
   /** The label; unique per workspace */
@@ -31,49 +35,48 @@ model TagList is CursorPage<TagResource>;
 @tag("Tags")
 namespace Tags {
   /** List the workspace's tags */
-  @route("/tags")
+  @listsResource(TagResource)
+  @autoRoute
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op list(...CursorQuery): RateLimited<TagList> | ApiProblem;
+  op list(...ResourceCollectionParameters<TagResource>, ...CursorQuery):
+    | RateLimited<TagList>
+    | ApiProblem;
 
   /** List the tags a contact has */
-  @route("/contacts/{contactId}/tags")
+  @action("tags")
+  @autoRoute
   @list
   @get
   @requiresScopes(#[ApiTokenScope.contactsRead])
-  op listForContact(
-    /** The id of the contact */
-    @path contactId: EntityId,
-
-    ...CursorQuery,
-  ): RateLimited<TagList> | ApiProblem;
+  op listForContact(...ResourceParameters<ContactResource>, ...CursorQuery):
+    | RateLimited<TagList>
+    | ApiProblem;
 
   /** Apply a tag to a contact, creating the tag on first use. Idempotent. */
-  @route("/contacts/{contactId}/tags")
+  @action("tags")
+  @autoRoute
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.create)
   op apply(
+    ...ResourceParameters<ContactResource>,
     ...IdempotencyKeyHeader,
-
-    /** The id of the contact */
-    @path contactId: EntityId,
-
     @body body: ApplyTagInput,
   ): RateLimited<TagResource> | ApiProblem;
 
   /** Delete a tag from the catalogue, unless a segment rule or an automation step names it. The 409 names the users. */
-  @route("/tags/{tagId}")
+  @autoRoute
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.remove)
-  op delete(
-    /** The id of the tag */
-    @path tagId: EntityId,
-  ): NoContentRateLimited | ApiProblem;
+  op delete(...ResourceParameters<TagResource>):
+    | NoContentRateLimited
+    | ApiProblem;
 
   /** Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag stays in the catalogue. A tag the Workspace does not hold is 404. */
+  // A Tag is a child of two owners, the catalogue and a Contact, which `@parentResource` cannot express.
   @route("/contacts/{contactId}/tags/{tagId}")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsWrite])

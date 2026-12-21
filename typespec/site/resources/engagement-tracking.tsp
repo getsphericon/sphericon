@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -16,7 +18,6 @@ model SiteRecordEngagementTrackingInput {
 // A member records a refusal of tracking or a grant; a grant over a standing `denied` is refused,
 // since only the person lifts a refusal (ADR 0121). There is deliberately no operation that lifts
 // a `denied`: do not add one.
-@route("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-grants")
 @tag("Site engagement tracking")
 namespace SiteEngagementTrackingGrants {
   /**
@@ -26,14 +27,14 @@ namespace SiteEngagementTrackingGrants {
    */
   @post
   @requiresPermissions(#[])
+  @action("engagement-tracking-grants")
+  @autoRoute
   op create(
-    @path workspaceId: EntityId,
-    @path contactId: EntityId,
+    ...ResourceParameters<SiteContactResource>,
     @body body: SiteRecordEngagementTrackingInput,
   ): EngagementTrackingObservationResult | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/contacts/{contactId}/engagement-tracking-refusals")
 @tag("Site engagement tracking")
 namespace SiteEngagementTrackingRefusals {
   /**
@@ -43,9 +44,10 @@ namespace SiteEngagementTrackingRefusals {
    */
   @post
   @requiresPermissions(#[])
+  @action("engagement-tracking-refusals")
+  @autoRoute
   op create(
-    @path workspaceId: EntityId,
-    @path contactId: EntityId,
+    ...ResourceParameters<SiteContactResource>,
     @body body: SiteRecordEngagementTrackingInput,
   ): EngagementTrackingObservationResult | SiteErrorResponse;
 }

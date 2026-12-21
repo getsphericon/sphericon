@@ -8,7 +8,7 @@ import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SitePreviewSmsInput as zSitePreviewSmsInput } from '../../generated/site-orval/forms.ts'
 import type { SitePreviewSmsInput } from '../../generated/site-orval/models.ts'
-import { getSiteSmsPreviewRenderUrl } from '../../generated/site-orval/site-sms-preview/site-sms-preview.ts'
+import { getSiteSmsPreviewCreateUrl } from '../../generated/site-orval/site-sms-preview/site-sms-preview.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -139,7 +139,7 @@ test('the Preview shows the text as the server renders the unsaved one, with its
   const previews: unknown[] = []
   worker.use(
     http.post<{ workspaceId: string }, SitePreviewSmsInput>(
-      getSiteSmsPreviewRenderUrl(':workspaceId'),
+      getSiteSmsPreviewCreateUrl(':workspaceId'),
       recording(previews, { text: 'Hi ALEX in Berlin & co', parts: 2 }),
     ),
   )
@@ -163,7 +163,7 @@ test('the Preview shows the text as the server renders the unsaved one, with its
 test('a text the server cannot render is refused with its reason in the Preview', async () => {
   worker.use(
     http.post<{ workspaceId: string }, SitePreviewSmsInput>(
-      getSiteSmsPreviewRenderUrl(':workspaceId'),
+      getSiteSmsPreviewCreateUrl(':workspaceId'),
       () =>
         siteRefusal(400, {
           fields: { text: 'The tag "if" has no condition.' },

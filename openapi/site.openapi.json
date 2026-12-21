@@ -290,7 +290,7 @@
     },
     "/confirmations/{token}/renewals": {
       "post": {
-        "operationId": "SitePublicConfirmations_renew",
+        "operationId": "SitePublicConfirmations_createRenewal",
         "description": "Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person\nmakes, which only a Suppression of the address stops. The answer is the same whether or not a\nmail goes out (an address over its limit, suppressed, or no longer the contact's), so the page\nsays nothing about an address; `confirmed` when it holds a Confirmation already. 409\n`confirmation_email_required` while the Workspace has no confirmation email set up.",
         "parameters": [
           {
@@ -2574,7 +2574,7 @@
     },
     "/me/sign-up-survey-answers": {
       "post": {
-        "operationId": "SiteSignupSurvey_create",
+        "operationId": "SiteSignUpSurveyAnswers_create",
         "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 400 for a missing required\nanswer, a value outside the lists or an `…Other` text over its length. Nothing is stored for\na refused request.",
         "parameters": [],
         "responses": {
@@ -3293,7 +3293,7 @@
     },
     "/preferences/{token}/confirmation-requests": {
       "post": {
-        "operationId": "SitePublicPreferences_requestConfirmation",
+        "operationId": "SitePublicPreferences_createConfirmationRequest",
         "description": "Request a confirmation email to return from everything using an older link.",
         "parameters": [
           {
@@ -3355,7 +3355,7 @@
     },
     "/preferences/{token}/engagement-tracking-grants": {
       "post": {
-        "operationId": "SitePublicPreferences_grantTracking",
+        "operationId": "SitePublicPreferences_createEngagementTrackingGrant",
         "description": "Grant Engagement tracking for the Destination with fresh proof.",
         "parameters": [
           {
@@ -3417,7 +3417,7 @@
     },
     "/preferences/{token}/engagement-tracking-refusals": {
       "post": {
-        "operationId": "SitePublicPreferences_refuseTracking",
+        "operationId": "SitePublicPreferences_createEngagementTrackingRefusal",
         "description": "Refuse Engagement tracking for the Destination from a link of any age.",
         "parameters": [
           {
@@ -3479,7 +3479,7 @@
     },
     "/preferences/{token}/fresh-links": {
       "post": {
-        "operationId": "SitePublicPreferences_requestFreshLink",
+        "operationId": "SitePublicPreferences_createFreshLink",
         "description": "Request a fresh Preference page link. The response is the same whether a message is sent.",
         "parameters": [
           {
@@ -3541,7 +3541,7 @@
     },
     "/preferences/{token}/opt-outs": {
       "post": {
-        "operationId": "SitePublicPreferences_optOut",
+        "operationId": "SitePublicPreferences_createOptOut",
         "description": "Opt out of one listed source. An SMS opt-out stops the entire Channel.",
         "parameters": [
           {
@@ -3613,7 +3613,7 @@
     },
     "/preferences/{token}/returns": {
       "post": {
-        "operationId": "SitePublicPreferences_returnToSource",
+        "operationId": "SitePublicPreferences_createReturn",
         "description": "Return to a source on email or Telegram, or from everything on email, using fresh proof.",
         "parameters": [
           {
@@ -4772,12 +4772,7 @@
         "description": "Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on\nits paths and leaves every Member's list; an Owner restores it within 30 days. The name an\nOwner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -4831,12 +4826,7 @@
         "description": "Read one Workspace the caller is a member of, as the list shows it: what its settings pages\nedit, with its revision (ADR 0119).",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -4890,12 +4880,7 @@
         "description": "Rename a workspace, change its postal address or its time zone (Owner and Admin only; the\ntime zone, the zone of every Report day, ADR 0057, takes the Permission `workspace:timezone`,\nwhich they hold too). The id never changes. A name the zone database does not know is\nrefused with 400. A change of the zone is recorded as an Audit entry and applies to all\nhistory at once.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -4957,16 +4942,11 @@
     },
     "/workspaces/{workspaceId}/account-link-tokens": {
       "post": {
-        "operationId": "SiteWorkspaces_mintAccountLinkToken",
+        "operationId": "SiteWorkspaces_createAccountLinkToken",
         "description": "Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when\nthe installation has no Account link configured.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -5995,12 +5975,7 @@
         "description": "What needs attention in the Workspace. Open to every member.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -6056,12 +6031,7 @@
         "description": "List the workspace's Audit log, newest first (Enterprise; owner and admin only)",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           },
           {
             "$ref": "#/components/parameters/AuditFilter.from"
@@ -7068,20 +7038,10 @@
         "description": "List an Automation's Enrollments, newest first",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
           },
           {
-            "name": "automationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
           },
           {
             "$ref": "#/components/parameters/PageQuery.page"
@@ -7204,20 +7164,10 @@
         "description": "Preview one Contact's path through a draft or live Automation without running it.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
           },
           {
-            "name": "automationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
           }
         ],
         "responses": {
@@ -7352,20 +7302,10 @@
         "description": "The opens and clicks of an automation's messages, with a count per clicked link, and its\nresults over a period. The engagement figures are the automation's whole history: opens come\nfrom the `email.opened` Events and clicks from the click Events of every Channel\n(`message.clicked`).\nThe results are read from its enrollments for the chosen period and the one before it.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
           },
           {
-            "name": "automationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
           },
           {
             "name": "period",
@@ -7561,20 +7501,10 @@
         "description": "List an automation's skipped entries, newest first: the entries its entry checks refused, each\nwith its reason",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
           },
           {
-            "name": "automationId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
           },
           {
             "$ref": "#/components/parameters/PageQuery.page"
@@ -7736,12 +7666,7 @@
         "description": "Read the Brand kit. Every member may read it.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -7795,12 +7720,7 @@
         "description": "Save the Brand kit (owner and admin only). The first save also creates the starter\nTemplates (a welcome, a receipt, a digest and a one-button message) in its brand; a later\nsave creates none and changes no message already written. A change is recorded as an Audit\nentry.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -8284,20 +8204,10 @@
         "description": "The links of a broadcast that were clicked, with a count each, most clicked first. The counts\ncome from the broadcast's `message.clicked` Events, so a contact's repeat clicks count each time; the unique click figure in the\nbroadcast's stats counts each clicked message once.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
           },
           {
-            "name": "broadcastId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteBroadcastSummaryKey.broadcastId"
           }
         ],
         "responses": {
@@ -8866,12 +8776,7 @@
         "description": "Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the\nconfirmation email.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -8925,12 +8830,7 @@
         "description": "Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up\nthe confirmation email, its From an address on a verified Sending domain of the Workspace\n(400 otherwise), its name, the subject and the introductory paragraph. Only a person turns it\non or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for\nevery email address of a Contact that is mailable now (no Suppression, no opt-out of\neverything, no Confirmation yet), each with its `email.confirmed` Event recorded as\nhistory that starts no Automation and reaches no webhook, before the policy turns on. It is\nrefused with 409 `confirmation_email_required` while the confirmation email is not set up.\nTurning it on while it is on, or off while it is off, changes nothing. A change is one Audit\nentry carrying the number of Confirmations it recorded.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -10335,16 +10235,11 @@
     },
     "/workspaces/{workspaceId}/consent-statements": {
       "post": {
-        "operationId": "SiteWorkspaces_stateConsent",
+        "operationId": "SiteWorkspaces_createConsentStatement",
         "description": "State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,\nADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by\nwhich User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a\n`saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is\nrefused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the\nfirst record and answers it. The first statement is recorded as an Audit entry. It records no\nConfirmation and changes no Contact.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -10396,16 +10291,11 @@
     },
     "/workspaces/{workspaceId}/contact-imports": {
       "post": {
-        "operationId": "SiteContactImports_upload",
+        "operationId": "SiteContactImports_create",
         "description": "Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its\ncells separated by commas, semicolons or tabs, a header row first. It is refused whole when it\nis not UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200\ncolumns or cannot be read as CSV. The answer proposes a mapping from the header.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -10753,7 +10643,7 @@
     },
     "/workspaces/{workspaceId}/contact-imports/{importId}/report-links": {
       "post": {
-        "operationId": "SiteContactImports_reportLink",
+        "operationId": "SiteContactImports_createReportLink",
         "description": "A link to the refused rows' report, good once, for this session, for a minute",
         "parameters": [
           {
@@ -11334,20 +11224,10 @@
         "description": "List the Telegram chats a contact is reached through",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -11406,20 +11286,10 @@
         "description": "Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation\nrequest of a contact does: the outcome `alreadyConfirmed` when the address already\nholds a Confirmation (a 200 like `sent`), 409 `confirmation_email_required` while the confirmation email is not set\nup, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24\nhours.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -11475,20 +11345,10 @@
         "description": "Read the contact's consent on every Channel it has a Destination on: the Channel state, the\nConfirmation with its evidence, the Suppression, every standing opt-out with its Sending\nsource, when, how and the message it answered, the Engagement tracking consent, and the\nConsent history of each Destination, past ones included, as the API's consent read of a\ncontact gives them",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -11544,21 +11404,10 @@
         "description": "Export everything held about one contact as a streamed JSON download. Owners and admins only.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the contact",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -11622,20 +11471,10 @@
         "description": "Record a grant of tracking the person made to you (by phone, by reply) for one of the\ncontact's Destinations, as `manual`, now. It is refused with a conflict over a standing\n`denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -11701,20 +11540,10 @@
         "description": "Record a refusal of tracking the person made to you (by phone, by reply) for one of the\ncontact's Destinations, as `manual`, now. It always applies and is kept in the immutable\n`<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -11780,20 +11609,10 @@
         "description": "Record an opt-out the contact made by another route (a call, a reply) of its Destination on a\nChannel, by hand (`manual`), as the API's unsubscribe does: on `email` its address, on `sms` its\nphone, and on `telegram` the Telegram user of each of its chats. An email opt-out blocks the\ncovered email sends and can end an Enrollment when it matches a configured exit event.\nIdempotent. Only the person can undo it. 400 when the contact\nhas no Destination on the Channel, for a source the Channel does not take, and for an Automation\nthat is archived, sends no email or is not the Workspace's. Answers no body: the contact's\nconsent is read after it.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -11848,24 +11667,14 @@
     },
     "/workspaces/{workspaceId}/contacts/{contactId}/sms-confirmations": {
       "post": {
-        "operationId": "SiteSmsConsents_confirm",
+        "operationId": "SiteSmsConsents_createConfirmation",
         "description": "Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation\nwith its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on\nthe number stays. It does not lift an opt-out. 400 when the contact has no phone.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -11931,20 +11740,10 @@
         "description": "List the tags a contact has",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           },
           {
             "$ref": "#/components/parameters/PageQuery.page"
@@ -12035,20 +11834,10 @@
         "description": "Apply a tag to a contact, creating the tag on first use. Idempotent.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -12180,24 +11969,14 @@
     },
     "/workspaces/{workspaceId}/contacts/{contactId}/telegram-start-links": {
       "post": {
-        "operationId": "SiteTelegram_issueStartLink",
+        "operationId": "SiteTelegram_createStartLink",
         "description": "Issue a Telegram start link for a contact. Each call issues a new link.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           }
         ],
         "responses": {
@@ -12263,21 +12042,10 @@
         "description": "The last 30 report days of one Contact's events, by occurrence and action.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
           },
           {
-            "name": "contactId",
-            "in": "path",
-            "required": true,
-            "description": "The id of the contact",
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
           },
           {
             "name": "includeMachine",
@@ -12342,12 +12110,7 @@
         "description": "Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its\nperiod began. Open to every member.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -12401,12 +12164,7 @@
         "description": "Turn the Control group on or off, change its share or reset it (Owner and Admin only,\nPermission `revenue:configure`). Turning it on, a new share and a reset start a new period with a\nnew group; turning it off ends the period. The console advises a period of at least 30 days.\n400 for a share outside 1 to 20, or for a reset or a share in the change that turns the group off;\n409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit\nentry; one that changes nothing records none.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -12533,12 +12291,7 @@
         "description": "Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen.\nThe answer is a one-time link the browser follows to download the file, which is written as it\nis read: no file is kept. The query takes the Contacts list's filter, which narrows the\ncontacts, the segment's when one is named. An unknown segment is a 404, no column a 400. Owners\nand admins only.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           },
           {
             "$ref": "#/components/parameters/SiteContactsListFilter.search"
@@ -12985,12 +12738,7 @@
         "description": "Read the summaries of configured services in the Workspace.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -13049,12 +12797,7 @@
         "description": "Read the domain join switch (owner and admin only).",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -13108,12 +12851,7 @@
         "description": "Switch domain join on or off (owner and admin only). Switching it on adds nobody who is already\na User: only an address proven afterwards joins. Recorded as an Audit entry.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -13436,16 +13174,11 @@
     },
     "/workspaces/{workspaceId}/email-previews": {
       "post": {
-        "operationId": "SiteEmailPreview_render",
+        "operationId": "SiteEmailPreview_create",
         "description": "Render a message's content on email that is not saved, for its editor's Preview: the body a\nsave of the same document, style and preview text would store, shown as a marketing send\nrenders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.\nEvery Member who may edit a message may preview it.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -13511,12 +13244,7 @@
         "description": "Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement\ntracking consent recorded is tracked. Open to every member.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -13570,12 +13298,7 @@
         "description": "Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no\nEngagement tracking consent recorded is tracked. Only a person changes it, here: neither `/api`\nnor MCP does. It decides every message rendered from then on and every open or click recorded\nfrom then on. Setting the value it has changes nothing. A change is recorded as an Audit entry.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -13931,7 +13654,7 @@
     },
     "/workspaces/{workspaceId}/event-source-inputs/{inputId}/key-rotations": {
       "post": {
-        "operationId": "SiteEventSources_rotateKey",
+        "operationId": "SiteEventSources_createKeyRotation",
         "description": "Issue a new Key and allow the previous Key to authenticate for 24 hours. Refuses rotation during overlap.",
         "parameters": [
           {
@@ -14050,7 +13773,7 @@
         "x-required-permissions": []
       },
       "post": {
-        "operationId": "SiteEventSources_issueKey",
+        "operationId": "SiteEventSources_createKey",
         "description": "Issue an input's Key after loss of access. Refuses to replace a valid Key.",
         "parameters": [
           {
@@ -14270,12 +13993,7 @@
         "description": "List the Workspace's Event source inputs and safe Key metadata.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -14674,16 +14392,11 @@
     },
     "/workspaces/{workspaceId}/http-step-previews": {
       "post": {
-        "operationId": "SiteAutomations_previewHttpStep",
+        "operationId": "SiteAutomations_createHttpStepPreview",
         "description": "Render an HTTP step's body for a Contact and validate it, calling nothing",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -14749,12 +14462,7 @@
         "description": "The workspace's identity secret. Owners and admins only",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -14867,16 +14575,11 @@
     },
     "/workspaces/{workspaceId}/images": {
       "post": {
-        "operationId": "SiteImages_upload",
+        "operationId": "SiteImages_create",
         "description": "Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they\nare. Its type is read from the bytes, whatever the request or the file name says: a PNG, a JPEG\nor a GIF (an animated one included); anything else, an SVG or a WebP among them, is refused\n(400). A file larger than the Instance's image limit is refused before it is stored (413). The\nanswer is 409 with code `image_storage_not_configured` when the Instance has no storage for\nuploads. Every Member who may edit a message may upload.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -14940,12 +14643,7 @@
         "description": "List the Workspace's image library, newest first: the pictures its Members uploaded, for a\nmessage to reuse one by its address. Every Member who may edit a message may list it.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           },
           {
             "$ref": "#/components/parameters/PageQuery.page"
@@ -15884,12 +15582,7 @@
         "description": "List the Workspace's Join domains (owner and admin only), pending and verified.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -15942,16 +15635,11 @@
         "x-required-permissions": ["join_domains:manage"]
       },
       "post": {
-        "operationId": "SiteJoinDomains_add",
+        "operationId": "SiteJoinDomains_create",
         "description": "Add a Join domain (owner and admin only). It starts pending, with the TXT record to publish at\n`_sphericon-join.<domain>`. Another Workspace's claim never blocks it. An invalid\nhostname is 400, a domain the Workspace already has is 409.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -16148,12 +15836,7 @@
         "description": "Read the Join link (Owner and Admin only).",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -16207,12 +15890,7 @@
         "description": "Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as\n`join_link.create`.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -16276,12 +15954,7 @@
         "description": "Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as\n`join_link.revoke`.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -16330,12 +16003,7 @@
         "description": "Read the Link identity token settings (ADR 0160). Open to every member.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -16389,12 +16057,7 @@
         "description": "Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the\nhostnames of the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP\ndoes. Turning it on with no host is refused with 400. A change is recorded as an Audit entry.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -16460,12 +16123,7 @@
         "description": "Tracking attempts received in the last 24 hours, newest first.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           },
           {
             "$ref": "#/components/parameters/PageQuery.page"
@@ -16609,16 +16267,11 @@
     },
     "/workspaces/{workspaceId}/membership": {
       "delete": {
-        "operationId": "SiteWorkspaces_leave",
+        "operationId": "SiteWorkspaces_deleteMembership",
         "description": "Leave a Workspace (any Role): the caller's own Membership is removed at once, with no\nOwner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another\nMember must become Owner, or the Workspace be deleted, first. Recorded as an Audit\nentry with the caller as actor.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -17701,20 +17354,10 @@
         "operationId": "SiteOnsiteFormReports_get",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.workspaceId"
           },
           {
-            "name": "onsiteFormId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
           }
         ],
         "responses": {
@@ -18143,12 +17786,7 @@
         "description": "The scopes the caller's Role may grant to a Personal token in the Workspace, in the\nvocabulary's order: the mint form offers these and no other.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -18382,12 +18020,7 @@
         "description": "Export everything held about the contact that holds one email address (a Privacy request) as a\nstreamed JSON download, as the export of a contact by id does. Owners and admins only.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -18461,12 +18094,7 @@
         "description": "Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as\ndeleting a contact: personal data is removed, delivery records to the address\nare anonymized (also when no contact holds it) and opt-outs survive. Answers\n404 when neither a contact nor delivery records hold the address. Owner or\nadmin only.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -18525,12 +18153,7 @@
         "description": "Look up what the Workspace holds for one email address or phone number (a Privacy request):\ncounts, and the opt-outs, Suppressions and tracking refusals that still stand for it. An address\nnothing holds answers with zeros and empty lists, not 404. The address travels in the body, so\nthat no personal data is in a URL. It reads and stores nothing. Owner or admin only.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -18768,12 +18391,7 @@
         "description": "Read the Workspace's revenue settings: the Reporting currency (null until set) and the\nAttribution window. Open to every member.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -18827,12 +18445,7 @@
         "description": "Change the Reporting currency and the Attribution window (Owner and Admin only, Permission\n`revenue:configure`, ADR 0061). 400 for a currency code that is not in ISO 4217 or a window\noutside its bounds. Every change is recorded as an Audit entry naming who changed what.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -19298,24 +18911,14 @@
     },
     "/workspaces/{workspaceId}/rules/{ruleId}/firing-previews": {
       "post": {
-        "operationId": "SiteRules_previewFiring",
+        "operationId": "SiteRules_createFiringPreview",
         "description": "Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
           },
           {
-            "name": "ruleId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
           }
         ],
         "responses": {
@@ -19381,20 +18984,10 @@
         "description": "List a Rule's Firings, newest first",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteRuleResourceKey.workspaceId"
           },
           {
-            "name": "ruleId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteRuleResourceKey.ruleId"
           },
           {
             "$ref": "#/components/parameters/PageQuery.page"
@@ -19694,12 +19287,7 @@
         "description": "Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing\nemail locked it. Open to every member.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -19753,12 +19341,7 @@
         "description": "Switch the Two-factor requirement on (owner and admin only): every User with a\nMembership must then have a Second factor. Switching it on while it is already on keeps\nthe original start, so no one's grace restarts. A change is recorded as an Audit entry.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -19822,12 +19405,7 @@
         "description": "Switch the Two-factor requirement off (owner and admin only). It is the one operation a\nUser withheld by the requirement may still perform in the Workspace, so an Owner or Admin\nwithout a Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email\nlocked the requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -20436,20 +20014,10 @@
         "description": "List the contacts a segment matches right now, evaluated live, ascending by id, read by a\ncursor on the contact id: a contact that joins while the pages are read neither shifts a page\nnor comes twice. A stored condition that no longer fits the contact schema is a 400; a cursor\nno page handed out is a 400.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
           },
           {
-            "name": "segmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
           },
           {
             "name": "cursor",
@@ -20539,20 +20107,10 @@
         "description": "Read the full count to confirm and the progress of the Segment's latest Erasure.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
           },
           {
-            "name": "segmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
           }
         ],
         "responses": {
@@ -20604,24 +20162,14 @@
     },
     "/workspaces/{workspaceId}/segments/{segmentId}/erasures": {
       "post": {
-        "operationId": "SiteSegmentErasures_start",
+        "operationId": "SiteSegmentErasures_create",
         "description": "Start an Erasure when the confirmed count is current and positive. A response without a job\nmeans nothing started. A different count requires confirmation again.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
           },
           {
-            "name": "segmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
           }
         ],
         "responses": {
@@ -20746,20 +20294,10 @@
         "description": "List where a segment is used: its armed uses with the version each pinned (ADR 0316)",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
           },
           {
-            "name": "segmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
           }
         ],
         "responses": {
@@ -20815,20 +20353,10 @@
         "description": "List a segment's versions, newest first (ADR 0316)",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.workspaceId"
           },
           {
-            "name": "segmentId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteSegmentResourceKey.segmentId"
           },
           {
             "$ref": "#/components/parameters/PageQuery.page"
@@ -21421,12 +20949,7 @@
         "description": "Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending\nwindows. Open to every member.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -21480,12 +21003,7 @@
         "description": "Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and\nits Sending windows. Only a person changes them, here: neither `/api` nor MCP does. 400 for a\nwindow that never opens in a week or closes on a day no later than it opens, a window on a\nChannel that has none, a country on a Channel other than a phone's, a cap with a maximum and no\nperiod or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes\nnothing records none.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -21551,12 +21069,7 @@
         "description": "The share of a broadcast's audience its Sending window would hold if it were sent at\n`scheduledAt` (ADR 0134): how many of the recipients the segment preview counts for the Channel\nand Integration would wait for their window, judged in every zone their number may be in and\ntheir own time zone, and when the last of them is reached. A condition that does not compile is\na 400.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -21622,12 +21135,7 @@
         "description": "The Workspace's Setup checklist for the calling Member",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -21987,16 +21495,11 @@
     },
     "/workspaces/{workspaceId}/sms-previews": {
       "post": {
-        "operationId": "SiteSmsPreview_render",
+        "operationId": "SiteSmsPreview_create",
         "description": "Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would\ngo out as to a sample Contact, from the same render, and the parts it takes. It writes nothing\nand sends nothing. A text that does not render is a 400 with its reason under `/text`, as a\nsave's. Every Member who may edit a message may preview it.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -22277,12 +21780,7 @@
         "description": "List the workspace's tags (feeds the segment builder)",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           },
           {
             "$ref": "#/components/parameters/PageQuery.page"
@@ -22628,16 +22126,11 @@
     },
     "/workspaces/{workspaceId}/telegram-previews": {
       "post": {
-        "operationId": "SiteTelegramPreview_render",
+        "operationId": "SiteTelegramPreview_create",
         "description": "Render a Telegram message's text that is not saved, for its editor's Preview: the text a send\nof it would go out as to a sample Contact, from the same render. It writes nothing and sends\nnothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every\nMember who may edit a message may preview it.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -23284,12 +22777,7 @@
         "description": "Search kept Topics, including archived Topics when recording or filtering historical opt-outs.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           },
           {
             "$ref": "#/components/parameters/SiteTopicPageQuery.page"
@@ -23804,12 +23292,7 @@
         "description": "Read whether the browser tracker requires consent (ADR 0296). Open to every member.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -23863,12 +23346,7 @@
         "description": "Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -23934,12 +23412,7 @@
         "description": "List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -23992,16 +23465,11 @@
         "x-required-permissions": []
       },
       "post": {
-        "operationId": "SiteTrackingDomains_set",
+        "operationId": "SiteTrackingDomains_create",
         "description": "Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 400; 404 when the Instance offers no Tracking domains.",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -24309,16 +23777,11 @@
     },
     "/workspaces/{workspaceId}/unknown-path-checks": {
       "post": {
-        "operationId": "SiteAutomations_checkUnknownPath",
+        "operationId": "SiteAutomations_createUnknownPathCheck",
         "description": "Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor\nasks it of the version being edited",
         "parameters": [
           {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
           }
         ],
         "responses": {
@@ -26004,6 +25467,15 @@
         }
       },
       "SiteWebhookEndpointResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteWorkspaceResourceKey": {
         "name": "workspaceId",
         "in": "path",
         "required": true,

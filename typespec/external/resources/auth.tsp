@@ -60,58 +60,70 @@ model BootstrapTokenAuth is ApiKeyAuth<
   "X-Bootstrap-Token"
 >;
 
-@tag("Auth")
-namespace Auth {
+@tag("Tokens")
+namespace Tokens {
   /** Create an API token for the Workspace; its secret is shown once, in this answer */
   @post
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
   @effect(Effect.create)
-  op tokensCreate(...IdempotencyKeyHeader, @body body: CreateApiTokenInput):
+  op create(...IdempotencyKeyHeader, @body body: CreateApiTokenInput):
     | Created<CreateApiTokenResponse>
     | ApiProblem;
 
   /** List the Workspace's API tokens, newest first, a page at a time */
   @list
   @get
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens")
   @requiresScopes(#[ApiTokenScope.tokensRead])
-  op tokensList(...CursorQuery): RateLimited<ApiTokenList> | ApiProblem;
+  op list(...CursorQuery): RateLimited<ApiTokenList> | ApiProblem;
 
   /** Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret */
   @get
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens/{tokenId}")
   @requiresScopes(#[ApiTokenScope.tokensRead])
-  op tokensGet(
+  op get(
     /** The id of the API token */
     @path tokenId: EntityId,
   ): RateLimited<ApiTokenInfo> | ApiProblem;
 
   /** Revoke and delete an API token of the Workspace by id */
   @delete
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/tokens/{tokenId}")
   @requiresScopes(#[ApiTokenScope.tokensWrite])
   @effect(Effect.remove)
-  op tokensDelete(
+  op delete(
     /** The id of the API token */
     @path tokenId: EntityId,
   ): NoContentRateLimited | ApiProblem;
+}
 
+@tag("Me")
+namespace Me {
   /** Read the API token the call is made with: its name, scopes and when it was last used */
   @get
+  // The token the call is made with: a singleton with no id to `@key`.
   @route("/me")
   @requiresScopes(#[])
-  op meGet(): RateLimited<ApiTokenInfo> | ApiProblem;
+  op get(): RateLimited<ApiTokenInfo> | ApiProblem;
+}
 
+@tag("Tokens")
+namespace InitialTokens {
   // It takes no Idempotency-Key, on purpose: a key is kept per API token and this call has none yet,
   // since it is the call that makes the Workspace's first one (ADR 0222).
   /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none */
   @post
+  // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.
   @route("/initial-tokens")
   @useAuth(BootstrapTokenAuth)
   @requiresScopes(#[])
   @effect(Effect.create)
-  op initialTokensCreate(@body body: CreateApiTokenInput):
+  op create(@body body: CreateApiTokenInput):
     | Created<CreateApiTokenResponse>
     | ApiProblem;
 }

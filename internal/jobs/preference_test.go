@@ -170,7 +170,7 @@ func TestTelegramPreferenceFollowsTheOriginalBotThenTheOldestBinding(t *testing.
 func requestTelegramPreference(t *testing.T, env *testhelper.TestEnv, token string) {
 	t.Helper()
 	// test writes: enqueue and deliver the fresh link the recipient asked for.
-	res, err := env.SiteAnonymous(t).SitePublicPreferencesRequestFreshLink(t.Context(), siteapi.SitePublicPreferencesRequestFreshLinkParams{Token: token})
+	res, err := env.SiteAnonymous(t).SitePublicPreferencesCreateFreshLink(t.Context(), siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
 	require.NoError(t, err)
 	require.False(t, res.Test)
 	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})

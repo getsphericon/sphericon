@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -42,13 +44,16 @@ model SiteSaveBrandKitInput {
   footer: EmailBlock[];
 }
 
-@route("/workspaces/{workspaceId}/brand-kit")
 @tag("Site Brand Kit")
 namespace SiteBrandKit {
   /** Read the Brand kit. Every member may read it. */
   @get
   @requiresPermissions(#[])
-  op get(@path workspaceId: EntityId): BrandKitResource | SiteErrorResponse;
+  @action("brand-kit")
+  @autoRoute
+  op get(...ResourceParameters<SiteWorkspaceResource>):
+    | BrandKitResource
+    | SiteErrorResponse;
 
   /** Save the Brand kit (owner and admin only). The first save also creates the starter
    * Templates (a welcome, a receipt, a digest and a one-button message) in its brand; a later
@@ -56,15 +61,19 @@ namespace SiteBrandKit {
    * entry. */
   @put
   @requiresPermissions(#[Permission.brandKitManage])
-  op save(@path workspaceId: EntityId, @body body: SiteSaveBrandKitInput):
-    | BrandKitResource
-    | SiteErrorResponse;
+  @action("brand-kit")
+  @autoRoute
+  op save(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteSaveBrandKitInput,
+  ): BrandKitResource | SiteErrorResponse;
 
   /** Create the starter Templates again from the saved Brand kit (owner and admin only). It adds
    * new Templates and never touches one that exists or a message already written. Answers 400
    * until the Brand kit has been saved. */
   @post
-  @route("/starter-templates")
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
+  @route("/workspaces/{workspaceId}/brand-kit/starter-templates")
   @requiresPermissions(#[Permission.brandKitManage])
   op recreateStarterTemplates(@path workspaceId: EntityId):
     | {

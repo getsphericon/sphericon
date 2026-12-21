@@ -23,7 +23,7 @@ import {
   getSiteEventSourcesAddInputUrl,
   getSiteEventSourcesDisableUrl,
   getSiteEventSourcesRevokeKeysUrl,
-  getSiteEventSourcesIssueKeyUrl,
+  getSiteEventSourcesCreateKeyUrl,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { getSitePersonalTokensListMockHandler } from '../../../generated/site-orval/site-personal-tokens/site-personal-tokens.msw.ts'
 import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site-tokens/site-tokens.msw.ts'
@@ -573,7 +573,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
       },
     ),
     http.post<{ workspaceId: string; inputId: string }>(
-      getSiteEventSourcesIssueKeyUrl(':workspaceId', ':inputId'),
+      getSiteEventSourcesCreateKeyUrl(':workspaceId', ':inputId'),
       () => {
         listed = { ...listed, keyPrefix: 'klmnopqrst34', keyIssuedAt: '2026-01-03T00:00:00Z' }
         attention = [quiet]

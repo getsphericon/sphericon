@@ -147,14 +147,16 @@ namespace SiteEventSources {
   // created under its platform, the one parent an input does not yet have an id under (ADR 0330).
   /** List the Workspace's Event source inputs and safe Key metadata. */
   @get
-  @route("/workspaces/{workspaceId}/event-sources")
+  @action("event-sources")
+  @autoRoute
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId):
+  op list(...ResourceParameters<SiteWorkspaceResource>):
     | SiteEventSourceResource[]
     | SiteErrorResponse;
 
   /** Create a named input with its first Key, creating the platform source when needed. */
   @post
+  // `{platform}` names a fixed platform, not a resource id with a `@key`.
   @route("/workspaces/{workspaceId}/event-sources/{platform}/inputs")
   @requiresPermissions(#[Permission.eventSourcesManage])
   op addInput(
@@ -195,7 +197,7 @@ namespace SiteEventSources {
   @post
   @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op issueKey(...ResourceCollectionParameters<SiteEventSourceKeyResource>):
+  op createKey(...ResourceCollectionParameters<SiteEventSourceKeyResource>):
     | {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;
@@ -207,7 +209,9 @@ namespace SiteEventSources {
   @post
   @autoRoute
   @requiresPermissions(#[Permission.eventSourcesManage])
-  op rotateKey(...ResourceCollectionParameters<SiteEventSourceKeyRotation>):
+  op createKeyRotation(
+    ...ResourceCollectionParameters<SiteEventSourceKeyRotation>,
+  ):
     | {
         @statusCode statusCode: 201;
         @body body: SiteEventSourceKeyResponse;

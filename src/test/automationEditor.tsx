@@ -12,7 +12,7 @@ import type {
 } from '../generated/site-orval/models.ts'
 import {
   getSiteAutomationReportsGetMockHandler,
-  getSiteAutomationsCheckUnknownPathMockHandler,
+  getSiteAutomationsCreateUnknownPathCheckMockHandler,
   getSiteEnrollmentsListMockHandler,
   getSiteAutomationsReviewMockHandler,
 } from '../generated/site-orval/site-automations/site-automations.msw.ts'
@@ -87,7 +87,7 @@ export function draftAutomation(
 function emptyReads() {
   return [
     getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
-    getSiteAutomationsCheckUnknownPathMockHandler({ needed: false }),
+    getSiteAutomationsCreateUnknownPathCheckMockHandler({ needed: false }),
     getSiteEventsActionsMockHandler(eventActions()),
     getSiteEventsPropertyKeysMockHandler({ keys: [] }),
     getSiteCustomFieldsListMockHandler(pageOf([])),

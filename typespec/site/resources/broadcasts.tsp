@@ -547,7 +547,6 @@ model SiteBroadcastLinkClicksList {
   items: LinkClicks[];
 }
 
-@route("/workspaces/{workspaceId}/broadcasts/{broadcastId}/links")
 @tag("Site Broadcasts")
 namespace SiteBroadcastLinks {
   /**
@@ -557,14 +556,15 @@ namespace SiteBroadcastLinks {
    */
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId, @path broadcastId: EntityId):
+  @action("links")
+  @autoRoute
+  op list(...ResourceParameters<SiteBroadcastSummary>):
     | SiteBroadcastLinkClicksList
     | SiteErrorResponse;
 }
 
 // A calculation that stores nothing is `POST` on the noun it computes and answers 200 (ADR 0330).
 // It is routed by hand: the forecast has no id, so it is no resource with a `@key` for `@autoRoute`.
-@route("/workspaces/{workspaceId}/sending-window-forecasts")
 @tag("Site Broadcasts")
 interface SiteSendingWindowForecasts {
   /**
@@ -576,8 +576,10 @@ interface SiteSendingWindowForecasts {
    */
   @post
   @requiresPermissions(#[])
+  @action("sending-window-forecasts")
+  @autoRoute
   create(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteSendingWindowForecastInput,
   ): SiteSendingWindowForecast | SiteErrorResponse;
 }

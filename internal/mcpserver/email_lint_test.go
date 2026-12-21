@@ -23,7 +23,7 @@ type lintResult struct {
 func lint(t *testing.T, env *testhelper.TestEnv, args map[string]any, scopes ...apitokens.Scope) lintResult {
 	t.Helper()
 	s := env.MCPClient(t, env.ScopedBearer(t, scopes...))
-	res := call(t, s, "email_lint", args)
+	res := call(t, s, "email_lint_reports_create", args)
 	require.False(t, res.IsError, res.Text)
 	var got lintResult
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
@@ -88,7 +88,7 @@ func TestMCPEmailLintReportsWhatCannotRenderAsAnError(t *testing.T) {
 	}
 
 	heading := lint(t, env, map[string]any{"doc": badHeading}, "templates:read")
-	refused := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead)), "email_lint",
+	refused := call(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeTemplatesRead)), "email_lint_reports_create",
 		map[string]any{"doc": paragraphDoc("ok"), "style": badStyle})
 	subject := lint(t, env, map[string]any{"subject": "{% if %}", "doc": paragraphDoc("ok")}, "templates:read")
 	preview := lint(t, env, map[string]any{"previewText": "{% if %}", "doc": paragraphDoc("ok")}, "templates:read")
@@ -122,7 +122,7 @@ func TestMCPEmailLintWarnsOfNoStyleOutsideTheBrandKit(t *testing.T) {
 func TestMCPEmailLintNeedsTheTemplatesReadScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead))
-	res := call(t, s, "email_lint", map[string]any{"doc": paragraphDoc("x")})
+	res := call(t, s, "email_lint_reports_create", map[string]any{"doc": paragraphDoc("x")})
 	assert.True(t, res.IsError)
 }
 
@@ -185,14 +185,14 @@ func TestMCPEmailLintWarnsOnAButtonLeftAtAnExampleAddress(t *testing.T) {
 func lintAsInitech(t *testing.T, env *testhelper.TestEnv, doc []any) lintResult {
 	t.Helper()
 	client := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeTemplatesRead))
-	res := call(t, client, "email_lint", map[string]any{"subject": "Your order", "doc": doc})
+	res := call(t, client, "email_lint_reports_create", map[string]any{"subject": "Your order", "doc": doc})
 	require.False(t, res.IsError, res.Text)
 	var got lintResult
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &got))
 	return got
 }
 
-// email_lint is the lint of a save (ADR 0040, ADR 0218): a subject, preview text and document draw
+// email_lint_reports_create is the lint of a save (ADR 0040, ADR 0218): a subject, preview text and document draw
 // the same warnings from it as from the Template a person saves with them, each in the Workspace's
 // Brand kit's style.
 func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {

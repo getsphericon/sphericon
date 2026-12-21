@@ -36,9 +36,9 @@ func (h *Handlers) SitePublicConfirmationsRead(ctx context.Context, params sitea
 	return new(mapper.ConfirmationPageToResource(page)), nil
 }
 
-// SitePublicConfirmationsRenew is the "send a new link" of a confirmation page (ADR 0013): a
+// SitePublicConfirmationsCreateRenewal is the "send a new link" of a confirmation page (ADR 0013): a
 // Confirmation request the person makes, which says nothing about the address.
-func (h *Handlers) SitePublicConfirmationsRenew(ctx context.Context, params siteapi.SitePublicConfirmationsRenewParams) (*siteapi.ConfirmationRequestResult, error) {
+func (h *Handlers) SitePublicConfirmationsCreateRenewal(ctx context.Context, params siteapi.SitePublicConfirmationsCreateRenewalParams) (*siteapi.ConfirmationRequestResult, error) {
 	target, _, err := h.Tracker.DecodeConfirmLink(params.Token)
 	if err != nil {
 		return nil, err

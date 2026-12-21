@@ -34,8 +34,8 @@ func (w *Workspace) AddVerifiedJoinDomain() string {
 	w.t.Helper()
 	ctx := w.t.Context()
 	domain := "join-" + uniq() + "." + ownersDomain
-	res, err := w.site.SiteJoinDomainsAdd(ctx, &siteapi.SiteAddJoinDomainInput{Domain: domain},
-		siteapi.SiteJoinDomainsAddParams{WorkspaceID: w.workspaceID})
+	res, err := w.site.SiteJoinDomainsCreate(ctx, &siteapi.SiteAddJoinDomainInput{Domain: domain},
+		siteapi.SiteJoinDomainsCreateParams{WorkspaceID: w.workspaceID})
 	added := ok[siteapi.SiteJoinDomainResource](w.t, "add join domain", res, err)
 	require.NoError(w.t, w.env.dns.PublishTXT(added.Record.Host, added.Record.Value))
 	require.NoError(w.t, w.env.dns.PublishMX(domain))

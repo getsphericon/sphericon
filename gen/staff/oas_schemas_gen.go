@@ -4102,6 +4102,9 @@ func (s *StaffSessionTotpConfirmationCreateNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
+// StaffSignUpItemsDeleteNoContent is response for StaffSignUpItemsDelete operation.
+type StaffSignUpItemsDeleteNoContent struct{}
+
 // Add a Sign-up item. It goes after the existing ones.
 // Ref: #/components/schemas/StaffSignupItemInput
 type StaffSignupItemInput struct {
@@ -4343,9 +4346,6 @@ func (s *StaffSignupItemUpdate) SetTitle(val OptSignupItemTitle) {
 func (s *StaffSignupItemUpdate) SetMailingsConsent(val OptBool) {
 	s.MailingsConsent = val
 }
-
-// StaffSignupItemsDeleteNoContent is response for StaffSignupItemsDelete operation.
-type StaffSignupItemsDeleteNoContent struct{}
 
 type Timestamp time.Time
 

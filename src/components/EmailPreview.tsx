@@ -4,7 +4,7 @@ import { IconEye } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import type { SitePreviewEmailInput } from '../generated/site-orval/models.ts'
-import { useSiteEmailPreviewRender } from '../generated/site-orval/site-email-preview/site-email-preview.ts'
+import { useSiteEmailPreviewCreate } from '../generated/site-orval/site-email-preview/site-email-preview.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { getSiteFieldErrors } from '../utils/apiErrors.ts'
@@ -25,7 +25,7 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
   const [opened, { open, close }] = useDisclosure(false)
   // A refused render shows its reasons in the modal, each as the server words it for a person; the
   // paths it lists them under are for a client, not for the person. Any other failure is the toast.
-  const render = useSiteEmailPreviewRender({
+  const render = useSiteEmailPreviewCreate({
     mutation: {
       meta: { invalidates: false },
       onError: (error) => {

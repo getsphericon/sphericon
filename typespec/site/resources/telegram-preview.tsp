@@ -1,4 +1,6 @@
 using TypeSpec.Http;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -15,7 +17,6 @@ model SitePreviewTelegramResult {
   text: string;
 }
 
-@route("/workspaces/{workspaceId}/telegram-previews")
 @tag("Site Telegram Preview")
 namespace SiteTelegramPreview {
   /**
@@ -26,7 +27,10 @@ namespace SiteTelegramPreview {
    */
   @post
   @requiresPermissions(#[])
-  op render(@path workspaceId: EntityId, @body body: SitePreviewTelegramInput):
-    | SitePreviewTelegramResult
-    | SiteErrorResponse;
+  @action("telegram-previews")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SitePreviewTelegramInput,
+  ): SitePreviewTelegramResult | SiteErrorResponse;
 }

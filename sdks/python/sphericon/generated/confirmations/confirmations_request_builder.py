@@ -36,7 +36,7 @@ class ConfirmationsRequestBuilder(BaseRequestBuilder):
     def by_confirmation_id(self,confirmation_id: str) -> WithConfirmationItemRequestBuilder:
         """
         Gets an item from the sphericon.generated.confirmations.item collection
-        param confirmation_id: The id of the confirmation
+        param confirmation_id: Unique identifier
         Returns: WithConfirmationItemRequestBuilder
         """
         if confirmation_id is None:

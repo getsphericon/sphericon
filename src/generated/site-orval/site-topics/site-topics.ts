@@ -29,7 +29,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteCreateTopicInput,
   SiteCreatedTopic,
   SiteError,
@@ -80,7 +79,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteTopicChoicesListUrl = (workspaceId: EntityId,
+export const getSiteTopicChoicesListUrl = (workspaceId: string,
     params?: SiteTopicChoicesListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -107,7 +106,7 @@ export const getSiteTopicChoicesListUrl = (workspaceId: EntityId,
 /**
  * Search kept Topics, including archived Topics when recording or filtering historical opt-outs.
  */
-export const siteTopicChoicesList = async (workspaceId: EntityId,
+export const siteTopicChoicesList = async (workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: RequestInit): Promise<SiteTopicChoicesList200> => {
 
   const res = await fetch(getSiteTopicChoicesListUrl(workspaceId,params),
@@ -140,7 +139,7 @@ export const siteTopicChoicesList = async (workspaceId: EntityId,
 
 
 
-export const getSiteTopicChoicesListQueryKey = (workspaceId: EntityId,
+export const getSiteTopicChoicesListQueryKey = (workspaceId: string,
     params?: SiteTopicChoicesListParams,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/topic-options`, ...(params ? [params] : [])
@@ -149,7 +148,7 @@ export const getSiteTopicChoicesListQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteTopicChoicesListQueryOptions = <TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+export const getSiteTopicChoicesListQueryOptions = <TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -174,7 +173,7 @@ export type SiteTopicChoicesListQueryError = globalThis.Error & { info?: SiteErr
 
 /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
 export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params: undefined |  SiteTopicChoicesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteTopicChoicesList>>,
@@ -186,7 +185,7 @@ export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTo
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
 /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
 export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteTopicChoicesList>>,
@@ -198,13 +197,13 @@ export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTo
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
 /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
 export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
 /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
 export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> } {
@@ -221,7 +220,7 @@ export function useSiteTopicChoicesList<TData = Awaited<ReturnType<typeof siteTo
 
 
 
-export const getSiteTopicChoicesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+export const getSiteTopicChoicesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -246,25 +245,25 @@ export type SiteTopicChoicesListSuspenseQueryError = globalThis.Error & { info?:
 
 /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
 export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params: undefined |  SiteTopicChoicesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
 /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
 export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
 /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
 export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> }
 /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
 export function useSiteTopicChoicesListSuspense<TData = Awaited<ReturnType<typeof siteTopicChoicesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteTopicChoicesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTopicChoicesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTopicChoicesList>>, TError> } {

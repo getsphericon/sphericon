@@ -1341,7 +1341,7 @@ export const useSiteUserSessionsDelete = <TError = globalThis.Error & { info?: S
       > => {
       return useMutation(getSiteUserSessionsDeleteMutationOptions(options), queryClient);
     }
-    export const getSiteSignupSurveyCreateUrl = () => {
+    export const getSiteSignUpSurveyAnswersCreateUrl = () => {
 
 
 
@@ -1357,9 +1357,9 @@ export const useSiteUserSessionsDelete = <TError = globalThis.Error & { info?: S
  * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
  * a refused request.
  */
-export const siteSignupSurveyCreate = async (siteSignupSurveyInput: SiteSignupSurveyInput, options?: RequestInit): Promise<void> => {
+export const siteSignUpSurveyAnswersCreate = async (siteSignupSurveyInput: SiteSignupSurveyInput, options?: RequestInit): Promise<void> => {
 
-  const res = await fetch(getSiteSignupSurveyCreateUrl(),
+  const res = await fetch(getSiteSignUpSurveyAnswersCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -1389,13 +1389,13 @@ export const siteSignupSurveyCreate = async (siteSignupSurveyInput: SiteSignupSu
 
 
 
-export const getSiteSignupSurveyCreateMutationKey = () => ['siteSignupSurveyCreate'] as const;
+export const getSiteSignUpSurveyAnswersCreateMutationKey = () => ['siteSignUpSurveyAnswersCreate'] as const;
 
-export const getSiteSignupSurveyCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSignupSurveyCreate>>, TError,SiteSignupSurveyCreateMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteSignupSurveyCreate>>, TError,SiteSignupSurveyCreateMutationVariables, TContext> => {
+export const getSiteSignUpSurveyAnswersCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSignUpSurveyAnswersCreate>>, TError,SiteSignUpSurveyAnswersCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteSignUpSurveyAnswersCreate>>, TError,SiteSignUpSurveyAnswersCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteSignupSurveyCreateMutationKey();
+const mutationKey = getSiteSignUpSurveyAnswersCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1405,10 +1405,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSignupSurveyCreate>>, SiteSignupSurveyCreateMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteSignUpSurveyAnswersCreate>>, SiteSignUpSurveyAnswersCreateMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  siteSignupSurveyCreate(data,fetchOptions)
+          return  siteSignUpSurveyAnswersCreate(data,fetchOptions)
         }
 
 
@@ -1418,10 +1418,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteSignupSurveyCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSignupSurveyCreate>>>
-    export type SiteSignupSurveyCreateMutationBody = SiteSignupSurveyInput
-    export type SiteSignupSurveyCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSignupSurveyCreateMutationVariables = {data: SiteSignupSurveyInput}
+    export type SiteSignUpSurveyAnswersCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSignUpSurveyAnswersCreate>>>
+    export type SiteSignUpSurveyAnswersCreateMutationBody = SiteSignupSurveyInput
+    export type SiteSignUpSurveyAnswersCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteSignUpSurveyAnswersCreateMutationVariables = {data: SiteSignupSurveyInput}
 
     /**
  * Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers
@@ -1431,13 +1431,13 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
  * a refused request.
  */
-export const useSiteSignupSurveyCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSignupSurveyCreate>>, TError,SiteSignupSurveyCreateMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteSignUpSurveyAnswersCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSignUpSurveyAnswersCreate>>, TError,SiteSignUpSurveyAnswersCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteSignupSurveyCreate>>,
+        Awaited<ReturnType<typeof siteSignUpSurveyAnswersCreate>>,
         TError,
-        SiteSignupSurveyCreateMutationVariables,
+        SiteSignUpSurveyAnswersCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteSignupSurveyCreateMutationOptions(options), queryClient);
+      return useMutation(getSiteSignUpSurveyAnswersCreateMutationOptions(options), queryClient);
     }

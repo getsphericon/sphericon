@@ -7,6 +7,7 @@ namespace Sphericon;
 @example(#{ items: #[ExampleTrackingDomain] })
 model TrackingDomainList is BoundedList<TrackingDomainResource>;
 
+// The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.  The routes of its operations extend it.
 @route("/tracking-domains")
 @tag("Tracking domains")
 namespace TrackingDomains {

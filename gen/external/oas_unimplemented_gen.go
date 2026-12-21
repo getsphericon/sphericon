@@ -31,63 +31,6 @@ func (UnimplementedHandler) AuditEntriesList(ctx context.Context, params AuditEn
 	return r, ht.ErrNotImplemented
 }
 
-// AuthInitialTokensCreate implements Auth_initialTokensCreate operation.
-//
-// Create the first API token of a Workspace from its one-time bootstrap token, without any other
-// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
-// none.
-//
-// POST /initial-tokens
-func (UnimplementedHandler) AuthInitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (r *CreateAPITokenResponseHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AuthMeGet implements Auth_meGet operation.
-//
-// Read the API token the call is made with: its name, scopes and when it was last used.
-//
-// GET /me
-func (UnimplementedHandler) AuthMeGet(ctx context.Context) (r *APITokenInfo, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AuthTokensCreate implements Auth_tokensCreate operation.
-//
-// Create an API token for the Workspace; its secret is shown once, in this answer.
-//
-// POST /tokens
-func (UnimplementedHandler) AuthTokensCreate(ctx context.Context, req *CreateAPITokenInput, params AuthTokensCreateParams) (r *CreateAPITokenResponseHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AuthTokensDelete implements Auth_tokensDelete operation.
-//
-// Revoke and delete an API token of the Workspace by id.
-//
-// DELETE /tokens/{tokenId}
-func (UnimplementedHandler) AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error {
-	return ht.ErrNotImplemented
-}
-
-// AuthTokensGet implements Auth_tokensGet operation.
-//
-// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
-// its secret.
-//
-// GET /tokens/{tokenId}
-func (UnimplementedHandler) AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (r *APITokenInfo, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AuthTokensList implements Auth_tokensList operation.
-//
-// List the Workspace's API tokens, newest first, a page at a time.
-//
-// GET /tokens
-func (UnimplementedHandler) AuthTokensList(ctx context.Context, params AuthTokensListParams) (r *APITokenList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
 // AutomationPathPreviewsPreview implements AutomationPathPreviews_preview operation.
 //
 // Preview one Contact's path through a draft or live Automation without running it.
@@ -144,15 +87,6 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 //
 // GET /automations
 func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// AutomationsPreviewHTTPStep implements Automations_previewHttpStep operation.
-//
-// Render an HTTP step's body for a Contact and validate it, calling nothing.
-//
-// POST /http-step-previews
-func (UnimplementedHandler) AutomationsPreviewHTTPStep(ctx context.Context, req *DryRunHTTPStepInput) (r *DryRunHTTPStepResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -883,7 +817,7 @@ func (UnimplementedHandler) EmailBroadcastsUpdate(ctx context.Context, req *Upda
 	return r, ht.ErrNotImplemented
 }
 
-// EmailLintLint implements EmailLint_lint operation.
+// EmailLintReportsCreate implements EmailLintReports_create operation.
 //
 // Lint a message before a person sees it: the same lint that runs when a message is saved and when a
 // send is planned, plus warnings about a missing image description, low contrast, text hidden from the
@@ -893,7 +827,7 @@ func (UnimplementedHandler) EmailBroadcastsUpdate(ctx context.Context, req *Upda
 // result.
 //
 // POST /email-lint-reports
-func (UnimplementedHandler) EmailLintLint(ctx context.Context, req *LintEmailInput) (r *LintEmailResult, _ error) {
+func (UnimplementedHandler) EmailLintReportsCreate(ctx context.Context, req *LintEmailInput) (r *LintEmailResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1024,6 +958,36 @@ func (UnimplementedHandler) EventsCreate(ctx context.Context, req *RecordEventsI
 	return r, ht.ErrNotImplemented
 }
 
+// FiringPreviewsCreate implements FiringPreviews_create operation.
+//
+// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+// nothing. Needs the automations:read scope.
+//
+// POST /rules/{ruleId}/firing-previews
+func (UnimplementedHandler) FiringPreviewsCreate(ctx context.Context, req *DryRunRuleInput, params FiringPreviewsCreateParams) (r *RuleDryRunResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// HTTPStepPreviewsCreate implements HttpStepPreviews_create operation.
+//
+// Render an HTTP step's body for a Contact and validate it, calling nothing.
+//
+// POST /http-step-previews
+func (UnimplementedHandler) HTTPStepPreviewsCreate(ctx context.Context, req *DryRunHTTPStepInput) (r *DryRunHTTPStepResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// InitialTokensCreate implements InitialTokens_create operation.
+//
+// Create the first API token of a Workspace from its one-time bootstrap token, without any other
+// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+// none.
+//
+// POST /initial-tokens
+func (UnimplementedHandler) InitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (r *CreateAPITokenResponseHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // IntegrationsCreate implements Integrations_create operation.
 //
 // Create an integration.
@@ -1080,6 +1044,15 @@ func (UnimplementedHandler) IntegrationsRegenerateKey(ctx context.Context, param
 //
 // PATCH /integrations/{integrationId}
 func (UnimplementedHandler) IntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params IntegrationsUpdateParams) (r *IntegrationsGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// MeGet implements Me_get operation.
+//
+// Read the API token the call is made with: its name, scopes and when it was last used.
+//
+// GET /me
+func (UnimplementedHandler) MeGet(ctx context.Context) (r *APITokenInfo, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1181,16 +1154,6 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 //
 // GET /rules
 func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RuleList, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// RulesPreviewFiring implements Rules_previewFiring operation.
-//
-// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-// nothing. Needs the automations:read scope.
-//
-// POST /rules/{ruleId}/firing-previews
-func (UnimplementedHandler) RulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params RulesPreviewFiringParams) (r *RuleDryRunResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1616,6 +1579,43 @@ func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesL
 //
 // PATCH /templates/{templateId}
 func (UnimplementedHandler) TemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params TemplatesUpdateParams) (r *TemplatesGetOKHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TokensCreate implements Tokens_create operation.
+//
+// Create an API token for the Workspace; its secret is shown once, in this answer.
+//
+// POST /tokens
+func (UnimplementedHandler) TokensCreate(ctx context.Context, req *CreateAPITokenInput, params TokensCreateParams) (r *CreateAPITokenResponseHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TokensDelete implements Tokens_delete operation.
+//
+// Revoke and delete an API token of the Workspace by id.
+//
+// DELETE /tokens/{tokenId}
+func (UnimplementedHandler) TokensDelete(ctx context.Context, params TokensDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// TokensGet implements Tokens_get operation.
+//
+// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
+// its secret.
+//
+// GET /tokens/{tokenId}
+func (UnimplementedHandler) TokensGet(ctx context.Context, params TokensGetParams) (r *APITokenInfo, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TokensList implements Tokens_list operation.
+//
+// List the Workspace's API tokens, newest first, a page at a time.
+//
+// GET /tokens
+func (UnimplementedHandler) TokensList(ctx context.Context, params TokensListParams) (r *APITokenList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

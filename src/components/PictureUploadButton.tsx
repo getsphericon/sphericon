@@ -2,7 +2,7 @@ import { Button, FileButton } from '@mantine/core'
 import { IconUpload } from '@tabler/icons-react'
 import { useRef } from 'react'
 
-import { useSiteImagesUpload } from '../generated/site-orval/site-images/site-images.ts'
+import { useSiteImagesCreate } from '../generated/site-orval/site-images/site-images.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { PICTURE_FILES } from '../utils/pictures.ts'
 
@@ -23,7 +23,7 @@ export function PictureUploadButton({ workspaceId, label, errorTitle, onUploaded
 
   // The picker forgets the file once it is sent, so the same file can be picked again.
   const resetRef = useRef<() => void>(null)
-  const upload = useSiteImagesUpload({
+  const upload = useSiteImagesCreate({
     mutation: {
       onSuccess: (image) => onUploaded(image.url),
       onError: (error) => actionFeedback.error(error, errorTitle),

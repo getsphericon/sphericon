@@ -74,7 +74,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteTrackingDomainsListUrl = (workspaceId: EntityId,) => {
+export const getSiteTrackingDomainsListUrl = (workspaceId: string,) => {
 
 
 
@@ -85,7 +85,7 @@ export const getSiteTrackingDomainsListUrl = (workspaceId: EntityId,) => {
 /**
  * List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none.
  */
-export const siteTrackingDomainsList = async (workspaceId: EntityId, options?: RequestInit): Promise<TrackingDomainResource[]> => {
+export const siteTrackingDomainsList = async (workspaceId: string, options?: RequestInit): Promise<TrackingDomainResource[]> => {
 
   const res = await fetch(getSiteTrackingDomainsListUrl(workspaceId),
   {
@@ -117,7 +117,7 @@ export const siteTrackingDomainsList = async (workspaceId: EntityId, options?: R
 
 
 
-export const getSiteTrackingDomainsListQueryKey = (workspaceId: EntityId,) => {
+export const getSiteTrackingDomainsListQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/tracking-domains`
     ] as const;
@@ -125,7 +125,7 @@ export const getSiteTrackingDomainsListQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteTrackingDomainsListQueryOptions = <TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteTrackingDomainsListQueryOptions = <TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -149,7 +149,7 @@ export type SiteTrackingDomainsListQueryError = globalThis.Error & { info?: Site
 
 /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
 export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteTrackingDomainsList>>,
           TError,
@@ -160,7 +160,7 @@ export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof sit
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
 /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
 export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteTrackingDomainsList>>,
           TError,
@@ -171,12 +171,12 @@ export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof sit
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
 /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
 export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
 /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
 export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> } {
 
@@ -192,7 +192,7 @@ export function useSiteTrackingDomainsList<TData = Awaited<ReturnType<typeof sit
 
 
 
-export const getSiteTrackingDomainsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteTrackingDomainsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -216,22 +216,22 @@ export type SiteTrackingDomainsListSuspenseQueryError = globalThis.Error & { inf
 
 /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
 export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
 /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
 export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
 /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
 export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> }
 /** List the Workspace's Tracking domains: the current one, the replacement, then the retired ones. Empty while the Instance offers none. */
 export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteTrackingDomainsList>>, TError> } {
 
@@ -247,7 +247,7 @@ export function useSiteTrackingDomainsListSuspense<TData = Awaited<ReturnType<ty
 
 
 
-export const getSiteTrackingDomainsSetUrl = (workspaceId: EntityId,) => {
+export const getSiteTrackingDomainsCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -258,10 +258,10 @@ export const getSiteTrackingDomainsSetUrl = (workspaceId: EntityId,) => {
 /**
  * Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 400; 404 when the Instance offers no Tracking domains.
  */
-export const siteTrackingDomainsSet = async (workspaceId: EntityId,
+export const siteTrackingDomainsCreate = async (workspaceId: string,
     setTrackingDomainInput: SetTrackingDomainInput, options?: RequestInit): Promise<TrackingDomainResource> => {
 
-  const res = await fetch(getSiteTrackingDomainsSetUrl(workspaceId),
+  const res = await fetch(getSiteTrackingDomainsCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
@@ -291,13 +291,13 @@ export const siteTrackingDomainsSet = async (workspaceId: EntityId,
 
 
 
-export const getSiteTrackingDomainsSetMutationKey = () => ['siteTrackingDomainsSet'] as const;
+export const getSiteTrackingDomainsCreateMutationKey = () => ['siteTrackingDomainsCreate'] as const;
 
-export const getSiteTrackingDomainsSetMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTrackingDomainsSet>>, TError,SiteTrackingDomainsSetMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteTrackingDomainsSet>>, TError,SiteTrackingDomainsSetMutationVariables, TContext> => {
+export const getSiteTrackingDomainsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTrackingDomainsCreate>>, TError,SiteTrackingDomainsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteTrackingDomainsCreate>>, TError,SiteTrackingDomainsCreateMutationVariables, TContext> => {
 
-const mutationKey = getSiteTrackingDomainsSetMutationKey();
+const mutationKey = getSiteTrackingDomainsCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -307,10 +307,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTrackingDomainsSet>>, SiteTrackingDomainsSetMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteTrackingDomainsCreate>>, SiteTrackingDomainsCreateMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteTrackingDomainsSet(workspaceId,data,fetchOptions)
+          return  siteTrackingDomainsCreate(workspaceId,data,fetchOptions)
         }
 
 
@@ -320,21 +320,21 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteTrackingDomainsSetMutationResult = NonNullable<Awaited<ReturnType<typeof siteTrackingDomainsSet>>>
-    export type SiteTrackingDomainsSetMutationBody = SetTrackingDomainInput
-    export type SiteTrackingDomainsSetMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTrackingDomainsSetMutationVariables = {workspaceId: EntityId;data: SetTrackingDomainInput}
+    export type SiteTrackingDomainsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTrackingDomainsCreate>>>
+    export type SiteTrackingDomainsCreateMutationBody = SetTrackingDomainInput
+    export type SiteTrackingDomainsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteTrackingDomainsCreateMutationVariables = {workspaceId: string;data: SetTrackingDomainInput}
 
     /** Set the Workspace's Tracking domain (owner and admin only). With none it becomes the current one. While the current one serves it becomes the replacement (discarding a pending one) and takes over once it serves. When the current one does not serve, the new one replaces it at once. A host the Workspace already uses is returned as it is; a retired one is brought back. An invalid host or one of the Instance's own is 400; 404 when the Instance offers no Tracking domains. */
-export const useSiteTrackingDomainsSet = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTrackingDomainsSet>>, TError,SiteTrackingDomainsSetMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteTrackingDomainsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTrackingDomainsCreate>>, TError,SiteTrackingDomainsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteTrackingDomainsSet>>,
+        Awaited<ReturnType<typeof siteTrackingDomainsCreate>>,
         TError,
-        SiteTrackingDomainsSetMutationVariables,
+        SiteTrackingDomainsCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteTrackingDomainsSetMutationOptions(options), queryClient);
+      return useMutation(getSiteTrackingDomainsCreateMutationOptions(options), queryClient);
     }
     export const getSiteTrackingDomainsRemoveUrl = (workspaceId: EntityId,
     trackingDomainId: EntityId,) => {

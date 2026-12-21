@@ -52,8 +52,8 @@ func importIntoGlobex(t *testing.T, env *testhelper.TestEnv, file string) *sitea
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	// test writes: the import of an export into Globex is the operation under test: the caller asserts the Contacts the roundtrip brings back as they were
-	imp, err := owner.SiteContactImportsUpload(ctx, siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
+	imp, err := owner.SiteContactImportsCreate(ctx, siteapi.SiteContactImportsCreateReq{Data: strings.NewReader(file)},
+		siteapi.SiteContactImportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
 	in := withConsentEvidence(mappingInput(t, imp), "Sign me up for the newsletter", "Globex")
 	// test writes: the import of an export into Globex is the operation under test: the caller asserts the Contacts the roundtrip brings back as they were
@@ -89,8 +89,8 @@ func withConsentEvidence(in *siteapi.ContactImportMappingInput, wording, brand s
 func TestAnExportsConsentIsProposedWithoutTheEvidenceItLacks(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	imp, err := owner.SiteContactImportsUpload(t.Context(), siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(acmeExport(t, env))},
-		siteapi.SiteContactImportsUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
+	imp, err := owner.SiteContactImportsCreate(t.Context(), siteapi.SiteContactImportsCreateReq{Data: strings.NewReader(acmeExport(t, env))},
+		siteapi.SiteContactImportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
 	at := lo.IndexOf(imp.Header, "email.confirmation")
 	require.GreaterOrEqual(t, at, 0)
@@ -195,8 +195,8 @@ func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 	file := acmeExport(t, env)
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 
-	imp, err := owner.SiteContactImportsUpload(t.Context(), siteapi.SiteContactImportsUploadReq{Data: strings.NewReader(file)},
-		siteapi.SiteContactImportsUploadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
+	imp, err := owner.SiteContactImportsCreate(t.Context(), siteapi.SiteContactImportsCreateReq{Data: strings.NewReader(file)},
+		siteapi.SiteContactImportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
 	kinds := proposedKinds(t, imp)
 

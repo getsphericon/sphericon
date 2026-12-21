@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { useSiteImagesUpload } from '../generated/site-orval/site-images/site-images.ts'
+import { useSiteImagesCreate } from '../generated/site-orval/site-images/site-images.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import type { UploadImage } from '../utils/pictures.ts'
 import { workspaceOptions } from '../utils/workspace.ts'
@@ -20,7 +20,7 @@ export function useUploadImage(): { upload: UploadImage | null; ready: boolean }
   const { workspaceId } = workspaceRoute.useParams()
   const workspace = useQuery(workspaceOptions(workspaceId))
   const meta = useUploadMeta()
-  const mutation = useSiteImagesUpload({
+  const mutation = useSiteImagesCreate({
     mutation: {
       meta,
       onError: (error) =>

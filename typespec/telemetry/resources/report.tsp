@@ -109,6 +109,7 @@ model TelemetryReport {
   sendingChannels: TelemetrySendingChannel[];
 }
 
+// The fixed path of the telemetry intake an Instance reports to. The routes of its operations extend it.
 @route("/v1/reports")
 @tag("Telemetry")
 namespace TelemetryReports {

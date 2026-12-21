@@ -272,6 +272,22 @@ func (m *Module) State(ctx context.Context) (State, error) {
 	return s, nil
 }
 
+// GetDefaultSendCap is the Send cap of new Workspaces as it stands (ADR 0067), PerDay nil when none
+// is set; suspension.ErrNoSendCaps on an Instance that has no Send caps.
+func (m *Module) GetDefaultSendCap(ctx context.Context) (DefaultSendCap, error) {
+	if m.defaultSendCap == nil {
+		return DefaultSendCap{}, suspension.ErrNoSendCaps
+	}
+	setting, err := m.defaultSendCap.Get(ctx)
+	if err != nil {
+		return DefaultSendCap{}, err
+	}
+	if !setting.SendCaps {
+		return DefaultSendCap{}, suspension.ErrNoSendCaps
+	}
+	return DefaultSendCap{PerDay: setting.PerDay}, nil
+}
+
 // diffDefaultSendCap is the Diff key of a change of the default Send cap in the Instance audit log.
 const diffDefaultSendCap = "default_send_cap"
 

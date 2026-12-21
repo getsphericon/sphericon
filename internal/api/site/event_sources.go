@@ -37,7 +37,7 @@ func (h *Handlers) SiteEventSourcesRetireKey(ctx context.Context, params siteapi
 	return h.EventSources.RetireKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID), resources.EntityKey(params.KeyID))
 }
 
-func (h *Handlers) SiteEventSourcesIssueKey(ctx context.Context, params siteapi.SiteEventSourcesIssueKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
+func (h *Handlers) SiteEventSourcesCreateKey(ctx context.Context, params siteapi.SiteEventSourcesCreateKeyParams) (*siteapi.SiteEventSourceKeyResponse, error) {
 	issued, err := h.EventSources.ReissueKey(ctx, workspaceScope(ctx), resources.EntityKey(params.InputID))
 	if err != nil {
 		return nil, err

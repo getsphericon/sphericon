@@ -19,8 +19,8 @@ func (h *Handlers) SiteJoinDomainsList(ctx context.Context, _ siteapi.SiteJoinDo
 	return mapper.JoinDomainsToResources(rows), nil
 }
 
-// SiteJoinDomainsAdd adds a pending Join domain. Permission join_domains:manage.
-func (h *Handlers) SiteJoinDomainsAdd(ctx context.Context, req *siteapi.SiteAddJoinDomainInput, _ siteapi.SiteJoinDomainsAddParams) (*siteapi.SiteJoinDomainResource, error) {
+// SiteJoinDomainsCreate adds a pending Join domain. Permission join_domains:manage.
+func (h *Handlers) SiteJoinDomainsCreate(ctx context.Context, req *siteapi.SiteAddJoinDomainInput, _ siteapi.SiteJoinDomainsCreateParams) (*siteapi.SiteJoinDomainResource, error) {
 	s := workspaceScope(ctx)
 
 	d, err := h.JoinDomains.Add(ctx, s, req.Domain)

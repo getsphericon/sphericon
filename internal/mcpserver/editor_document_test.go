@@ -73,7 +73,7 @@ func TestMCPEmailSchemaDescribesTheDocumentAnAgentMayWrite(t *testing.T) {
 	assert.Contains(t, string(rules), "Brand kit (brand_get)", "the Brand kit rule is the application's")
 	require.NoError(t, emailblocksrender.Check(example, brandkits.Defaults().Style()), "the example passes the check")
 
-	linted := call(t, s, "email_lint", map[string]any{"subject": "Welcome", "doc": schema["example"]})
+	linted := call(t, s, "email_lint_reports_create", map[string]any{"subject": "Welcome", "doc": schema["example"]})
 	require.False(t, linted.IsError, linted.Text)
 	var report lintResult
 	require.NoError(t, json.Unmarshal([]byte(linted.Text), &report))
@@ -106,7 +106,7 @@ func TestMCPAgentCopiesAStarterTemplateAndEditsItsDocument(t *testing.T) {
 	replaced := replaceText(map[string]any{"content": doc}, "Welcome", "Hello there")
 	require.True(t, replaced, "the starter has a heading to edit")
 
-	lintRes := call(t, s, "email_lint", map[string]any{"subject": subject, "style": got["style"], "doc": doc})
+	lintRes := call(t, s, "email_lint_reports_create", map[string]any{"subject": subject, "style": got["style"], "doc": doc})
 	require.False(t, lintRes.IsError, lintRes.Text)
 	var lintOut lintResult
 	require.NoError(t, json.Unmarshal([]byte(lintRes.Text), &lintOut))

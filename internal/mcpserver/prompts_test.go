@@ -89,7 +89,7 @@ func TestMCPPromptsOnlyReferenceAuthoringTools(t *testing.T) {
 	}
 }
 
-// whoami names the token, not the Workspace: every prompt starts by reading the Workspace and
+// me_get names the token, not the Workspace: every prompt starts by reading the Workspace and
 // saying its name back to the human, so the agent never reports a Workspace it guessed.
 func TestMCPPromptsStartByNamingTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -102,7 +102,7 @@ func TestMCPPromptsStartByNamingTheWorkspace(t *testing.T) {
 		require.NotNilf(t, step, "%s has no step 1", name)
 		assert.Containsf(t, step[1], "`workspace_get()`", "%s reads the Workspace in step 1", name)
 		assert.Containsf(t, step[1], "Workspace's name", "%s says the Workspace's name back in step 1", name)
-		assert.NotContainsf(t, step[1], "whoami", "%s no longer confirms the Workspace with whoami", name)
+		assert.NotContainsf(t, step[1], "me_get", "%s no longer confirms the Workspace with me_get", name)
 	}
 }
 
@@ -116,7 +116,7 @@ func TestMCPPromptsThatWriteMailNameTheEditorTools(t *testing.T) {
 
 	for _, name := range []string{"welcome", "win-back"} {
 		body := promptText(t, s, name)
-		for _, tool := range []string{"brand_get", "email_schema", "email_lint", "templates_get"} {
+		for _, tool := range []string{"brand_get", "email_schema", "email_lint_reports_create", "templates_get"} {
 			assert.Containsf(t, body, "`"+tool+"()`", "%s names %s", name, tool)
 		}
 		assert.Containsf(t, body, "editor's document", "%s says the document is the format", name)

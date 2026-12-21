@@ -827,6 +827,13 @@ export const StaffInstanceListAuditEntriesResponse = StaffInstanceAuditEntryList
 
 
 /**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export const StaffInstanceGetDefaultSendCapResponse = StaffDefaultSendCap
+
+
+/**
  * Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created
  * from now on starts with it; existing Workspaces keep theirs. Recorded in the Instance audit
  * log. Idempotent. Not found on an Instance that has no Send caps.
@@ -1112,34 +1119,34 @@ export const StaffSessionTotpConfirmationCreateResponse = zod.void()
  * Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
  * is not the id of every item that is not deleted, exactly once, is refused (400).
  */
-export const StaffSignupItemOrderingReplaceBody = StaffSignupItemOrder
+export const StaffSignUpItemOrderReplaceBody = StaffSignupItemOrder
 
-export const StaffSignupItemOrderingReplaceResponse = StaffSignupItemList
+export const StaffSignUpItemOrderReplaceResponse = StaffSignupItemList
 
 
 /**
  * The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form
  */
-export const StaffSignupItemsListResponse = StaffSignupItemList
+export const StaffSignUpItemsListResponse = StaffSignupItemList
 
 
 /**
  * Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;
  * a taken key and a second mailings consent are refused (409).
  */
-export const StaffSignupItemsCreateBody = StaffSignupItemInput
+export const StaffSignUpItemsCreateBody = StaffSignupItemInput
 
-export const StaffSignupItemsCreateResponse = StaffSignupItemResource
+export const StaffSignUpItemsCreateResponse = StaffSignupItemResource
 
 
 /**
  * One Sign-up item, a deleted one too
  */
-export const StaffSignupItemsGetParams = zod.object({
-  "signupItemId": EntityId
+export const StaffSignUpItemsGetParams = zod.object({
+  "signUpItemId": EntityId
 })
 
-export const StaffSignupItemsGetResponse = StaffSignupItemResource
+export const StaffSignUpItemsGetResponse = StaffSignupItemResource
 
 
 /**
@@ -1147,13 +1154,13 @@ export const StaffSignupItemsGetResponse = StaffSignupItemResource
  * optional consent are refused (400), a second mailings consent (409); a deleted item is not
  * found.
  */
-export const StaffSignupItemsUpdateParams = zod.object({
-  "signupItemId": EntityId
+export const StaffSignUpItemsUpdateParams = zod.object({
+  "signUpItemId": EntityId
 })
 
-export const StaffSignupItemsUpdateBody = StaffSignupItemUpdate
+export const StaffSignUpItemsUpdateBody = StaffSignupItemUpdate
 
-export const StaffSignupItemsUpdateResponse = StaffSignupItemResource
+export const StaffSignUpItemsUpdateResponse = StaffSignupItemResource
 
 
 /**
@@ -1162,35 +1169,35 @@ export const StaffSignupItemsUpdateResponse = StaffSignupItemResource
  * changes nothing. The item that stands for consent to the operator's mailings is refused (400)
  * until it is unmarked.
  */
-export const StaffSignupItemsDeleteParams = zod.object({
-  "signupItemId": EntityId
+export const StaffSignUpItemsDeleteParams = zod.object({
+  "signUpItemId": EntityId
 })
 
-export const StaffSignupItemsDeleteResponse = zod.void()
+export const StaffSignUpItemsDeleteResponse = zod.void()
 
 
 /**
  * Save the draft of the item's Legal document. It is edited freely and changes nothing a
  * visitor sees until it is published. A deleted item is not found.
  */
-export const StaffSignupItemsSaveDraftParams = zod.object({
-  "signupItemId": EntityId
+export const StaffSignUpItemsSaveDraftParams = zod.object({
+  "signUpItemId": EntityId
 })
 
-export const StaffSignupItemsSaveDraftBody = StaffLegalDocumentDraftInput
+export const StaffSignUpItemsSaveDraftBody = StaffLegalDocumentDraftInput
 
-export const StaffSignupItemsSaveDraftResponse = StaffSignupItemResource
+export const StaffSignUpItemsSaveDraftResponse = StaffSignupItemResource
 
 
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export const StaffSignupItemsListVersionsParams = zod.object({
-  "signupItemId": EntityId
+export const StaffSignUpItemsListVersionsParams = zod.object({
+  "signUpItemId": EntityId
 })
 
-export const StaffSignupItemsListVersionsResponse = StaffLegalDocumentVersionList
+export const StaffSignUpItemsListVersionsResponse = StaffLegalDocumentVersionList
 
 
 /**
@@ -1198,10 +1205,10 @@ export const StaffSignupItemsListVersionsResponse = StaffLegalDocumentVersionLis
  * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
  * already has (409); a deleted item is not found.
  */
-export const StaffSignupItemsPublishParams = zod.object({
-  "signupItemId": EntityId
+export const StaffSignUpItemsCreateVersionParams = zod.object({
+  "signUpItemId": EntityId
 })
 
-export const StaffSignupItemsPublishBody = StaffLegalDocumentPublishInput
+export const StaffSignUpItemsCreateVersionBody = StaffLegalDocumentPublishInput
 
-export const StaffSignupItemsPublishResponse = StaffSignupItemResource
+export const StaffSignUpItemsCreateVersionResponse = StaffSignupItemResource

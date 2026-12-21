@@ -607,17 +607,17 @@ export type VersionNumberOutput = zod.output<typeof VersionNumber>;
 /**
  * The Sign-up survey answers, counted per question. Read only.
  */
-export const StaffSignupSurveyCountsResponse = StaffSignupSurveyCounts
+export const StaffSignUpSurveyCountsResponse = StaffSignupSurveyCounts
 
 
 /**
  * One User's answers. 404 when the User is unknown or has not answered the survey.
  */
-export const StaffSignupSurveyGetParams = zod.object({
+export const StaffSignUpSurveyGetParams = zod.object({
   "userId": EntityId
 })
 
-export const StaffSignupSurveyGetResponse = StaffSignupSurveyResponseResource
+export const StaffSignUpSurveyGetResponse = StaffSignupSurveyResponseResource
 
 
 /**
@@ -693,6 +693,18 @@ export const StaffWorkspacesExemptResponse = StaffWorkspaceChange
 
 
 /**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export const StaffWorkspacesGetHoldParams = zod.object({
+  "workspaceId": EntityId,
+  "holdKey": zod.string()
+})
+
+export const StaffWorkspacesGetHoldResponse = StaffHold
+
+
+/**
  * Set or renew a hold under a Workspace key owned by the signed-in Staff member.
  */
 export const StaffWorkspacesSetHoldParams = zod.object({
@@ -714,6 +726,17 @@ export const StaffWorkspacesClearHoldParams = zod.object({
 })
 
 export const StaffWorkspacesClearHoldResponse = StaffWorkspaceChange
+
+
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export const StaffWorkspacesGetSendCapParams = zod.object({
+  "workspaceId": EntityId
+})
+
+export const StaffWorkspacesGetSendCapResponse = StaffSendCap
 
 
 /**

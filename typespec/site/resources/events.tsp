@@ -222,13 +222,14 @@ enum SiteTrackingOutcome {
 }
 
 @tag("Live Events")
-@route("/workspaces/{workspaceId}/live-events")
 namespace SiteLiveEvents {
   /** Tracking attempts received in the last 24 hours, newest first. */
   @get
   @requiresPermissions(#[])
+  @action("live-events")
+  @autoRoute
   op list(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     ...PageQuery,
     @query source?: string,
 
@@ -242,18 +243,15 @@ namespace SiteLiveEvents {
   ): Page<SiteTrackingAttempt> | SiteErrorResponse;
 }
 
-@route("/workspaces/{workspaceId}/contacts/{contactId}/timeline")
 @tag("Site Events")
 namespace SiteContactTimelines {
   /** The last 30 report days of one Contact's events, by occurrence and action. */
   @get
   @requiresPermissions(#[])
+  @action("timeline")
+  @autoRoute
   op get(
-    @path workspaceId: EntityId,
-
-    /** The id of the contact */
-    @path contactId: EntityId,
-
+    ...ResourceParameters<SiteContactResource>,
     @query includeMachine?: boolean,
   ): SiteContactTimeline | SiteErrorResponse;
 }

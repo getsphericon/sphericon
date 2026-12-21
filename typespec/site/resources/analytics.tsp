@@ -516,6 +516,7 @@ model SiteRecentActivity {
 namespace SiteAnalytics {
   /** Latest human activity by Contact, ordered by occurrence, on the Workspace's calendar day. */
   @get
+  // A report or list computed from stored data: a noun with no id, so there is nothing to `@key`.
   @route("/recent-activity")
   @requiresPermissions(#[])
   op recentActivity(@path workspaceId: EntityId, @query day?: string):

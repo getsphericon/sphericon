@@ -2,6 +2,8 @@ import "../transport/audit-log.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -38,25 +40,30 @@ model SiteAuditRetentionInput {
   retentionDays: RetentionDays | null;
 }
 
-@route("/workspaces/{workspaceId}/audit-entries")
 @tag("Site Audit")
 namespace SiteAudit {
   /** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
   @get
   @requiresPermissions(#[Permission.auditRead])
-  op list(@path workspaceId: EntityId, ...AuditFilter, ...CursorQuery):
-    | AuditEntryList
-    | SiteErrorResponse;
+  @action("audit-entries")
+  @autoRoute
+  op list(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    ...AuditFilter,
+    ...CursorQuery,
+  ): AuditEntryList | SiteErrorResponse;
 
   /** The actors, actions and target types that occur in the Audit log, for its filter (Enterprise; owner and admin only) */
   @get
-  @route("/facets")
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
+  @route("/workspaces/{workspaceId}/audit-entries/facets")
   @requiresPermissions(#[Permission.auditRead])
   op facets(@path workspaceId: EntityId): SiteAuditFacets | SiteErrorResponse;
 
   /** Export the Audit log as CSV, newest first, narrowed by the same filter as the list (Enterprise; owner and admin only) */
   @get
-  @route("/export")
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
+  @route("/workspaces/{workspaceId}/audit-entries/export")
   @requiresPermissions(#[Permission.auditRead])
   op export(@path workspaceId: EntityId, ...AuditFilter):
     | {
@@ -68,7 +75,8 @@ namespace SiteAudit {
 
   /** Read the Audit log retention window (Enterprise; owner and admin only) */
   @get
-  @route("/retention")
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
+  @route("/workspaces/{workspaceId}/audit-entries/retention")
   @requiresPermissions(#[Permission.auditConfigure])
   op getRetention(@path workspaceId: EntityId):
     | SiteAuditRetention
@@ -76,7 +84,8 @@ namespace SiteAudit {
 
   /** Set or clear the Audit log retention window; recorded as an Audit entry (Enterprise; owner and admin only) */
   @put
-  @route("/retention")
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
+  @route("/workspaces/{workspaceId}/audit-entries/retention")
   @requiresPermissions(#[Permission.auditConfigure])
   op setRetention(
     @path workspaceId: EntityId,

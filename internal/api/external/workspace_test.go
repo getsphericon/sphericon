@@ -17,7 +17,7 @@ import (
 )
 
 // workspaceOf reads the Workspace a token of Acme acts in. Any token reads it: the Workspace
-// a token acts in is no scope's secret, as whoami is not.
+// a token acts in is no scope's secret, as me_get is not.
 func workspaceOf(t *testing.T, env *testhelper.TestEnv) *externalapi.WorkspaceResource {
 	t.Helper()
 	return workspaceOfID(t, env, fixtures.AcmeID)

@@ -223,6 +223,7 @@ model StaffInstanceTelemetryInput {
   enabled: boolean;
 }
 
+// A singleton of the Instance: it has no id to `@key`, so `@autoRoute` cannot build it. The routes of its operations extend it.
 @route("/instance")
 @tag("StaffMember Instance")
 namespace StaffInstance {
@@ -297,6 +298,13 @@ namespace StaffInstance {
   op setSignUp(@body body: StaffInstanceSignUpInput):
     | StaffInstanceSignUp
     | Problem;
+
+  /** The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+   * Send cap. Not found on an Instance that has no Send caps. */
+  @get
+  @route("/default-send-cap")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
+  op getDefaultSendCap(): StaffDefaultSendCap | Problem;
 
   /** Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created
    * from now on starts with it; existing Workspaces keep theirs. Recorded in the Instance audit

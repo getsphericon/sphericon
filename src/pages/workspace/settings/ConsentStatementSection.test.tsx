@@ -4,7 +4,7 @@ import { expect, test } from 'vitest'
 import { ConsentStatementSection } from '../../../components/workspace-settings/ConsentStatementSection.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { getSiteWorkspacesStateConsentUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspacesCreateConsentStatementUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -24,7 +24,7 @@ test('an admin states it after a confirmation that says what is affirmed', async
   worker.use(
     getSiteWorkspacesListMockHandler([workspace()]),
     http.post<{ workspaceId: string }>(
-      getSiteWorkspacesStateConsentUrl(':workspaceId'),
+      getSiteWorkspacesCreateConsentStatementUrl(':workspaceId'),
       ({ params }) => {
         sent.push(params.workspaceId)
         return HttpResponse.json({ statedAt: '2026-03-01T00:00:00Z', statedBy: null })

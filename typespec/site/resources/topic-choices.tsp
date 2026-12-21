@@ -1,5 +1,7 @@
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
+using TypeSpec.Rest;
+using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
@@ -15,14 +17,15 @@ model SiteTopicChoice {
 scalar SiteExcludedTopicId extends string;
 
 // A computed list for selectors projects labels without the related senders in the Topic table.
-@route("/workspaces/{workspaceId}/topic-options")
 @tag("Site Topics")
 namespace SiteTopicChoices {
   /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
   @get
   @requiresPermissions(#[])
+  @action("topic-options")
+  @autoRoute
   op list(
-    @path workspaceId: EntityId,
+    ...ResourceParameters<SiteWorkspaceResource>,
     ...SiteTopicPageQuery,
     @query search?: string,
     @query includeArchived?: boolean,

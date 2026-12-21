@@ -30,35 +30,35 @@ import type {
 } from '../models.ts';
 
 
-export const getStaffSignupSurveyCountsResponseMock = (overrideResponse: Partial<Extract<StaffSignupSurveyCounts, object>> = {}): StaffSignupSurveyCounts => ({responses: faker.number.int(), role: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({choice: faker.helpers.arrayElement(Object.values(SignupRole)), count: faker.number.int()})), roleOtherTexts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({text: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), companySize: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({choice: faker.helpers.arrayElement(Object.values(SignupCompanySize)), count: faker.number.int()})), companySizeOtherTexts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({text: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), mainGoal: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({choice: faker.helpers.arrayElement(Object.values(SignupGoal)), count: faker.number.int()})), mainGoalOtherTexts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({text: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), heardFrom: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({choice: faker.helpers.arrayElement(Object.values(SignupSource)), count: faker.number.int()})), heardFromOtherTexts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({text: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), ...overrideResponse})
+export const getStaffSignUpSurveyCountsResponseMock = (overrideResponse: Partial<Extract<StaffSignupSurveyCounts, object>> = {}): StaffSignupSurveyCounts => ({responses: faker.number.int(), role: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({choice: faker.helpers.arrayElement(Object.values(SignupRole)), count: faker.number.int()})), roleOtherTexts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({text: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), companySize: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({choice: faker.helpers.arrayElement(Object.values(SignupCompanySize)), count: faker.number.int()})), companySizeOtherTexts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({text: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), mainGoal: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({choice: faker.helpers.arrayElement(Object.values(SignupGoal)), count: faker.number.int()})), mainGoalOtherTexts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({text: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), heardFrom: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({choice: faker.helpers.arrayElement(Object.values(SignupSource)), count: faker.number.int()})), heardFromOtherTexts: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({text: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int()})), ...overrideResponse})
 
-export const getStaffSignupSurveyGetResponseMock = (overrideResponse: Partial<Extract<StaffSignupSurveyResponseResource, object>> = {}): StaffSignupSurveyResponseResource => ({userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), role: faker.helpers.arrayElement(Object.values(SignupRole)), roleOtherText: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), companySize: faker.helpers.arrayElement(Object.values(SignupCompanySize)), companySizeOtherText: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), mainGoal: faker.helpers.arrayElement(Object.values(SignupGoal)), mainGoalOtherText: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), heardFrom: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SignupSource)),null,]), heardFromOtherText: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), answeredAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getStaffSignUpSurveyGetResponseMock = (overrideResponse: Partial<Extract<StaffSignupSurveyResponseResource, object>> = {}): StaffSignupSurveyResponseResource => ({userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), role: faker.helpers.arrayElement(Object.values(SignupRole)), roleOtherText: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), companySize: faker.helpers.arrayElement(Object.values(SignupCompanySize)), companySizeOtherText: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), mainGoal: faker.helpers.arrayElement(Object.values(SignupGoal)), mainGoalOtherText: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), heardFrom: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SignupSource)),null,]), heardFromOtherText: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), answeredAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 
-export const getStaffSignupSurveyCountsMockHandler = (overrideResponse?: StaffSignupSurveyCounts | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffSignupSurveyCounts> | StaffSignupSurveyCounts), options?: RequestHandlerOptions) => {
+export const getStaffSignUpSurveyCountsMockHandler = (overrideResponse?: StaffSignupSurveyCounts | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffSignupSurveyCounts> | StaffSignupSurveyCounts), options?: RequestHandlerOptions) => {
   return http.get('*/staff/sign-up-survey', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupSurveyCountsResponseMock(),
+    : getStaffSignUpSurveyCountsResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getStaffSignupSurveyGetMockHandler = (overrideResponse?: StaffSignupSurveyResponseResource | ((info: Parameters<HttpResponseResolver<{ userId: string }>>[0]) => Promise<StaffSignupSurveyResponseResource> | StaffSignupSurveyResponseResource), options?: RequestHandlerOptions) => {
+export const getStaffSignUpSurveyGetMockHandler = (overrideResponse?: StaffSignupSurveyResponseResource | ((info: Parameters<HttpResponseResolver<{ userId: string }>>[0]) => Promise<StaffSignupSurveyResponseResource> | StaffSignupSurveyResponseResource), options?: RequestHandlerOptions) => {
   return http.get<{ userId: string }>('*/staff/sign-up-survey/users/:userId', async (info: Parameters<HttpResponseResolver<{ userId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupSurveyGetResponseMock(),
+    : getStaffSignUpSurveyGetResponseMock(),
       { status: 200
       })
   }, options)
 }
 export const getStaffmemberSignUpSurveyMock = () => [
-  getStaffSignupSurveyCountsMockHandler(),
-  getStaffSignupSurveyGetMockHandler()
+  getStaffSignUpSurveyCountsMockHandler(),
+  getStaffSignUpSurveyGetMockHandler()
 ]

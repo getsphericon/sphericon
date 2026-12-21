@@ -19,9 +19,9 @@ func TestSiteTelegramPreviewRendersTheTextForASampleContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	preview, err := c.SiteTelegramPreviewRender(t.Context(), &siteapi.SitePreviewTelegramInput{
+	preview, err := c.SiteTelegramPreviewCreate(t.Context(), &siteapi.SitePreviewTelegramInput{
 		Text: `<b>Hi {{ first_name | upcase }}</b>{% if country == "Germany" %} in Berlin{% else %} abroad{% endif %}{{ nope }}! {{ "a<b" }}`,
-	}, siteapi.SiteTelegramPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	}, siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, `<b>Hi ALEX</b> in Berlin! a&lt;b`, preview.Text)
@@ -32,8 +32,8 @@ func TestSiteTelegramPreviewRefusesATextThatDoesNotRender(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	_, err := c.SiteTelegramPreviewRender(t.Context(), &siteapi.SitePreviewTelegramInput{Text: `Hi {% if %}`},
-		siteapi.SiteTelegramPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := c.SiteTelegramPreviewCreate(t.Context(), &siteapi.SitePreviewTelegramInput{Text: `Hi {% if %}`},
+		siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(refused.Fields), "text")
@@ -44,8 +44,8 @@ func TestSiteTelegramPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
 
-	_, err := outsider.SiteTelegramPreviewRender(t.Context(), &siteapi.SitePreviewTelegramInput{Text: "Hello"},
-		siteapi.SiteTelegramPreviewRenderParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := outsider.SiteTelegramPreviewCreate(t.Context(), &siteapi.SitePreviewTelegramInput{Text: "Hello"},
+		siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

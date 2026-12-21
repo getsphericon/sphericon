@@ -71,6 +71,7 @@ model SiteOAuthDecisionResult {
   redirectUrl: string;
 }
 
+// An OAuth endpoint whose path the OAuth flow fixes (an authorization and a denial a browser follows).  The routes of its operations extend it.
 @route("/oauth/authorization")
 @tag("Site OAuth")
 namespace SiteOAuth {
@@ -97,6 +98,7 @@ namespace SiteOAuth {
     | SiteErrorResponse;
 }
 
+// An OAuth endpoint whose path the OAuth flow fixes (an authorization and a denial a browser follows).  The routes of its operations extend it.
 @route("/oauth/denials")
 @tag("Site OAuth")
 namespace SiteOAuthDenials {

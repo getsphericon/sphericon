@@ -5124,6 +5124,15 @@ func (c *ConverterImpl) OrderSubscriptionStateToResource(source ordersubscriptio
 	}
 	return siteapiOrderSubscriptionState
 }
+func (c *ConverterImpl) OrderSubscriptionToResource(source *ent.Connection) *site.OrderSubscription {
+	var pSiteapiOrderSubscription *site.OrderSubscription
+	if source != nil {
+		var siteapiOrderSubscription site.OrderSubscription
+		siteapiOrderSubscription.State = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
+		pSiteapiOrderSubscription = &siteapiOrderSubscription
+	}
+	return pSiteapiOrderSubscription
+}
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) site.ContactExportOutboundMessage {
 	var siteapiContactExportOutboundMessage site.ContactExportOutboundMessage
 	if source != nil {

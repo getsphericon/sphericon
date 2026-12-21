@@ -48,6 +48,11 @@ func (h *harness) clearSendCap(t *testing.T, c *staffeeapi.Client, id int64) *st
 	return res
 }
 
+func (h *harness) getSendCap(t *testing.T, c *staffeeapi.Client, id int64) (*staffeeapi.StaffSendCap, error) {
+	t.Helper()
+	return c.StaffWorkspacesGetSendCap(t.Context(), staffeeapi.StaffWorkspacesGetSendCapParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](id)})
+}
+
 func (h *harness) workspaceDetail(t *testing.T, c *staffeeapi.Client, id int64) *staffeeapi.StaffWorkspaceDetailResource {
 	t.Helper()
 	w, err := c.StaffWorkspacesGet(t.Context(), staffeeapi.StaffWorkspacesGetParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](id)})
@@ -81,6 +86,9 @@ func TestAStaffMemberSetsChangesAndClearsAWorkspacesSendCap(t *testing.T) {
 	assert.True(t, set.Changed)
 	afterSet := h.workspaceDetail(t, c, fixtures.AcmeID)
 	assert.Equal(t, staffeeapi.NewNilMaxPerDay(500), afterSet.SendCap.Value.PerDay)
+	own, err := h.getSendCap(t, c, fixtures.AcmeID)
+	require.NoError(t, err)
+	assert.Equal(t, afterSet.SendCap.Value, *own, "the Send cap has its own GET, which reads what the detail shows")
 
 	changed := h.setSendCap(t, c, fixtures.AcmeID, 2000)
 	afterChange := h.workspaceDetail(t, c, fixtures.AcmeID)
@@ -91,6 +99,9 @@ func TestAStaffMemberSetsChangesAndClearsAWorkspacesSendCap(t *testing.T) {
 	afterClear := h.workspaceDetail(t, c, fixtures.AcmeID)
 	assert.True(t, cleared.Changed)
 	assert.True(t, afterClear.SendCap.Value.PerDay.IsNull())
+	ownCleared, err := h.getSendCap(t, c, fixtures.AcmeID)
+	require.NoError(t, err)
+	assert.True(t, ownCleared.PerDay.IsNull(), "a cleared Send cap reads as none")
 
 	entries, diffs := sendCapChanges(t, h.env)
 	assert.Equal(t, []string{
@@ -164,8 +175,10 @@ func TestASelfHostedInstanceHasNoSendCapInTheConsole(t *testing.T) {
 
 	_, setErr := h.trySetSendCap(t, c, fixtures.PiedPiperID, 1000)
 	_, clearErr := h.tryClearSendCap(t, c, fixtures.PiedPiperID)
+	_, getErr := h.getSendCap(t, c, fixtures.PiedPiperID)
 	detail := h.workspaceDetail(t, c, fixtures.PiedPiperID)
 	entries, _ := sendCapChanges(t, h.env)
+	testhelper.StaffeeRefusal(t, getErr, http.StatusNotFound)
 	testhelper.StaffeeRefusal(t, setErr, http.StatusNotFound)
 	testhelper.StaffeeRefusal(t, clearErr, http.StatusNotFound)
 	assert.False(t, detail.SendCap.IsSet(), "even a stored value is not shown")

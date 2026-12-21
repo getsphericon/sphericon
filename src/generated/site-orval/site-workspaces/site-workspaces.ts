@@ -663,7 +663,7 @@ export const useSiteWorkspacesCreate = <TError = globalThis.Error & { info?: Sit
       > => {
       return useMutation(getSiteWorkspacesCreateMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesDeleteUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesDeleteUrl = (workspaceId: string,) => {
 
 
 
@@ -676,7 +676,7 @@ export const useSiteWorkspacesCreate = <TError = globalThis.Error & { info?: Sit
  * its paths and leaves every Member's list; an Owner restores it within 30 days. The name an
  * Owner types to confirm is the console's dialog alone (ADR 0330). Recorded as an Audit entry.
  */
-export const siteWorkspacesDelete = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteDeletedWorkspaceResource> => {
+export const siteWorkspacesDelete = async (workspaceId: string, options?: RequestInit): Promise<SiteDeletedWorkspaceResource> => {
 
   const res = await fetch(getSiteWorkspacesDeleteUrl(workspaceId),
   {
@@ -740,7 +740,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesDelete>>>
 
     export type SiteWorkspacesDeleteMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesDeleteMutationVariables = {workspaceId: EntityId}
+    export type SiteWorkspacesDeleteMutationVariables = {workspaceId: string}
 
     /**
  * Delete a Workspace (Owner only). The Workspace is frozen at once and hidden: it answers 404 on
@@ -757,7 +757,7 @@ export const useSiteWorkspacesDelete = <TError = globalThis.Error & { info?: Sit
       > => {
       return useMutation(getSiteWorkspacesDeleteMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesGetUrl = (workspaceId: string,) => {
 
 
 
@@ -769,7 +769,7 @@ export const useSiteWorkspacesDelete = <TError = globalThis.Error & { info?: Sit
  * Read one Workspace the caller is a member of, as the list shows it: what its settings pages
  * edit, with its revision (ADR 0119).
  */
-export const siteWorkspacesGet = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteWorkspaceResource> => {
+export const siteWorkspacesGet = async (workspaceId: string, options?: RequestInit): Promise<SiteWorkspaceResource> => {
 
   const res = await fetch(getSiteWorkspacesGetUrl(workspaceId),
   {
@@ -801,7 +801,7 @@ export const siteWorkspacesGet = async (workspaceId: EntityId, options?: Request
 
 
 
-export const getSiteWorkspacesGetQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}`
     ] as const;
@@ -809,7 +809,7 @@ export const getSiteWorkspacesGetQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteWorkspacesGetQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -836,7 +836,7 @@ export type SiteWorkspacesGetQueryError = globalThis.Error & { info?: SiteError;
  * edit, with its revision (ADR 0119).
  */
 export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGet>>,
           TError,
@@ -850,7 +850,7 @@ export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorks
  * edit, with its revision (ADR 0119).
  */
 export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGet>>,
           TError,
@@ -864,7 +864,7 @@ export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorks
  * edit, with its revision (ADR 0119).
  */
 export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> }
 /**
@@ -872,7 +872,7 @@ export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorks
  * edit, with its revision (ADR 0119).
  */
 export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> } {
 
@@ -888,7 +888,7 @@ export function useSiteWorkspacesGet<TData = Awaited<ReturnType<typeof siteWorks
 
 
 
-export const getSiteWorkspacesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -915,7 +915,7 @@ export type SiteWorkspacesGetSuspenseQueryError = globalThis.Error & { info?: Si
  * edit, with its revision (ADR 0119).
  */
 export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> }
 /**
@@ -923,7 +923,7 @@ export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof s
  * edit, with its revision (ADR 0119).
  */
 export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> }
 /**
@@ -931,7 +931,7 @@ export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof s
  * edit, with its revision (ADR 0119).
  */
 export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> }
 /**
@@ -939,7 +939,7 @@ export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof s
  * edit, with its revision (ADR 0119).
  */
 export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> } {
 
@@ -955,7 +955,7 @@ export function useSiteWorkspacesGetSuspense<TData = Awaited<ReturnType<typeof s
 
 
 
-export const getSiteWorkspacesUpdateUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesUpdateUrl = (workspaceId: string,) => {
 
 
 
@@ -970,7 +970,7 @@ export const getSiteWorkspacesUpdateUrl = (workspaceId: EntityId,) => {
  * refused with 400. A change of the zone is recorded as an Audit entry and applies to all
  * history at once.
  */
-export const siteWorkspacesUpdate = async (workspaceId: EntityId,
+export const siteWorkspacesUpdate = async (workspaceId: string,
     siteUpdateWorkspaceInput: SiteUpdateWorkspaceInput, options?: RequestInit): Promise<SiteWorkspaceUpdateResult> => {
 
   const res = await fetch(getSiteWorkspacesUpdateUrl(workspaceId),
@@ -1035,7 +1035,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesUpdate>>>
     export type SiteWorkspacesUpdateMutationBody = SiteUpdateWorkspaceInput
     export type SiteWorkspacesUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesUpdateMutationVariables = {workspaceId: EntityId;data: SiteUpdateWorkspaceInput}
+    export type SiteWorkspacesUpdateMutationVariables = {workspaceId: string;data: SiteUpdateWorkspaceInput}
 
     /**
  * Rename a workspace, change its postal address or its time zone (Owner and Admin only; the
@@ -1054,7 +1054,7 @@ export const useSiteWorkspacesUpdate = <TError = globalThis.Error & { info?: Sit
       > => {
       return useMutation(getSiteWorkspacesUpdateMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesMintAccountLinkTokenUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesCreateAccountLinkTokenUrl = (workspaceId: string,) => {
 
 
 
@@ -1066,9 +1066,9 @@ export const useSiteWorkspacesUpdate = <TError = globalThis.Error & { info?: Sit
  * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
  * the installation has no Account link configured.
  */
-export const siteWorkspacesMintAccountLinkToken = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteAccountLinkResource> => {
+export const siteWorkspacesCreateAccountLinkToken = async (workspaceId: string, options?: RequestInit): Promise<SiteAccountLinkResource> => {
 
-  const res = await fetch(getSiteWorkspacesMintAccountLinkTokenUrl(workspaceId),
+  const res = await fetch(getSiteWorkspacesCreateAccountLinkTokenUrl(workspaceId),
   {
     ...options,
     method: 'POST'
@@ -1098,13 +1098,13 @@ export const siteWorkspacesMintAccountLinkToken = async (workspaceId: EntityId, 
 
 
 
-export const getSiteWorkspacesMintAccountLinkTokenMutationKey = () => ['siteWorkspacesMintAccountLinkToken'] as const;
+export const getSiteWorkspacesCreateAccountLinkTokenMutationKey = () => ['siteWorkspacesCreateAccountLinkToken'] as const;
 
-export const getSiteWorkspacesMintAccountLinkTokenMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>, TError,SiteWorkspacesMintAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>, TError,SiteWorkspacesMintAccountLinkTokenMutationVariables, TContext> => {
+export const getSiteWorkspacesCreateAccountLinkTokenMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext> => {
 
-const mutationKey = getSiteWorkspacesMintAccountLinkTokenMutationKey();
+const mutationKey = getSiteWorkspacesCreateAccountLinkTokenMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1114,10 +1114,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>, SiteWorkspacesMintAccountLinkTokenMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, SiteWorkspacesCreateAccountLinkTokenMutationVariables> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  siteWorkspacesMintAccountLinkToken(workspaceId,fetchOptions)
+          return  siteWorkspacesCreateAccountLinkToken(workspaceId,fetchOptions)
         }
 
 
@@ -1127,26 +1127,26 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWorkspacesMintAccountLinkTokenMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>>
+    export type SiteWorkspacesCreateAccountLinkTokenMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>>
 
-    export type SiteWorkspacesMintAccountLinkTokenMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesMintAccountLinkTokenMutationVariables = {workspaceId: EntityId}
+    export type SiteWorkspacesCreateAccountLinkTokenMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesCreateAccountLinkTokenMutationVariables = {workspaceId: string}
 
     /**
  * Mint an Account link token (Owner only): it is calculated and stored nowhere. Answers 404 when
  * the installation has no Account link configured.
  */
-export const useSiteWorkspacesMintAccountLinkToken = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>, TError,SiteWorkspacesMintAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteWorkspacesCreateAccountLinkToken = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>, TError,SiteWorkspacesCreateAccountLinkTokenMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWorkspacesMintAccountLinkToken>>,
+        Awaited<ReturnType<typeof siteWorkspacesCreateAccountLinkToken>>,
         TError,
-        SiteWorkspacesMintAccountLinkTokenMutationVariables,
+        SiteWorkspacesCreateAccountLinkTokenMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWorkspacesMintAccountLinkTokenMutationOptions(options), queryClient);
+      return useMutation(getSiteWorkspacesCreateAccountLinkTokenMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetConfirmedOptInUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesGetConfirmedOptInUrl = (workspaceId: string,) => {
 
 
 
@@ -1158,7 +1158,7 @@ export const useSiteWorkspacesMintAccountLinkToken = <TError = globalThis.Error 
  * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
  * confirmation email.
  */
-export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteConfirmedOptInResource> => {
+export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: string, options?: RequestInit): Promise<SiteConfirmedOptInResource> => {
 
   const res = await fetch(getSiteWorkspacesGetConfirmedOptInUrl(workspaceId),
   {
@@ -1190,7 +1190,7 @@ export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: EntityId, opt
 
 
 
-export const getSiteWorkspacesGetConfirmedOptInQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetConfirmedOptInQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/confirmed-opt-in`
     ] as const;
@@ -1198,7 +1198,7 @@ export const getSiteWorkspacesGetConfirmedOptInQueryKey = (workspaceId: EntityId
     }
 
 
-export const getSiteWorkspacesGetConfirmedOptInQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetConfirmedOptInQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1225,7 +1225,7 @@ export type SiteWorkspacesGetConfirmedOptInQueryError = globalThis.Error & { inf
  * confirmation email.
  */
 export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>,
           TError,
@@ -1239,7 +1239,7 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
  * confirmation email.
  */
 export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>,
           TError,
@@ -1253,7 +1253,7 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
  * confirmation email.
  */
 export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
 /**
@@ -1261,7 +1261,7 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
  * confirmation email.
  */
 export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } {
 
@@ -1277,7 +1277,7 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
 
 
 
-export const getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1304,7 +1304,7 @@ export type SiteWorkspacesGetConfirmedOptInSuspenseQueryError = globalThis.Error
  * confirmation email.
  */
 export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
 /**
@@ -1312,7 +1312,7 @@ export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<Retur
  * confirmation email.
  */
 export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
 /**
@@ -1320,7 +1320,7 @@ export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<Retur
  * confirmation email.
  */
 export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
 /**
@@ -1328,7 +1328,7 @@ export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<Retur
  * confirmation email.
  */
 export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } {
 
@@ -1344,7 +1344,7 @@ export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<Retur
 
 
 
-export const getSiteWorkspacesSetConfirmedOptInUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesSetConfirmedOptInUrl = (workspaceId: string,) => {
 
 
 
@@ -1364,7 +1364,7 @@ export const getSiteWorkspacesSetConfirmedOptInUrl = (workspaceId: EntityId,) =>
  * Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit
  * entry carrying the number of Confirmations it recorded.
  */
-export const siteWorkspacesSetConfirmedOptIn = async (workspaceId: EntityId,
+export const siteWorkspacesSetConfirmedOptIn = async (workspaceId: string,
     siteSetConfirmedOptInInput: SiteSetConfirmedOptInInput, options?: RequestInit): Promise<SiteConfirmedOptInResource> => {
 
   const res = await fetch(getSiteWorkspacesSetConfirmedOptInUrl(workspaceId),
@@ -1429,7 +1429,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesSetConfirmedOptInMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetConfirmedOptIn>>>
     export type SiteWorkspacesSetConfirmedOptInMutationBody = SiteSetConfirmedOptInInput
     export type SiteWorkspacesSetConfirmedOptInMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetConfirmedOptInMutationVariables = {workspaceId: EntityId;data: SiteSetConfirmedOptInInput}
+    export type SiteWorkspacesSetConfirmedOptInMutationVariables = {workspaceId: string;data: SiteSetConfirmedOptInInput}
 
     /**
  * Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
@@ -1453,7 +1453,7 @@ export const useSiteWorkspacesSetConfirmedOptIn = <TError = globalThis.Error & {
       > => {
       return useMutation(getSiteWorkspacesSetConfirmedOptInMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesStateConsentUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesCreateConsentStatementUrl = (workspaceId: string,) => {
 
 
 
@@ -1470,9 +1470,9 @@ export const useSiteWorkspacesSetConfirmedOptIn = <TError = globalThis.Error & {
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
  */
-export const siteWorkspacesStateConsent = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteConsentStatement> => {
+export const siteWorkspacesCreateConsentStatement = async (workspaceId: string, options?: RequestInit): Promise<SiteConsentStatement> => {
 
-  const res = await fetch(getSiteWorkspacesStateConsentUrl(workspaceId),
+  const res = await fetch(getSiteWorkspacesCreateConsentStatementUrl(workspaceId),
   {
     ...options,
     method: 'POST'
@@ -1502,13 +1502,13 @@ export const siteWorkspacesStateConsent = async (workspaceId: EntityId, options?
 
 
 
-export const getSiteWorkspacesStateConsentMutationKey = () => ['siteWorkspacesStateConsent'] as const;
+export const getSiteWorkspacesCreateConsentStatementMutationKey = () => ['siteWorkspacesCreateConsentStatement'] as const;
 
-export const getSiteWorkspacesStateConsentMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>, TError,SiteWorkspacesStateConsentMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>, TError,SiteWorkspacesStateConsentMutationVariables, TContext> => {
+export const getSiteWorkspacesCreateConsentStatementMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>, TError,SiteWorkspacesCreateConsentStatementMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>, TError,SiteWorkspacesCreateConsentStatementMutationVariables, TContext> => {
 
-const mutationKey = getSiteWorkspacesStateConsentMutationKey();
+const mutationKey = getSiteWorkspacesCreateConsentStatementMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1518,10 +1518,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>, SiteWorkspacesStateConsentMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>, SiteWorkspacesCreateConsentStatementMutationVariables> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  siteWorkspacesStateConsent(workspaceId,fetchOptions)
+          return  siteWorkspacesCreateConsentStatement(workspaceId,fetchOptions)
         }
 
 
@@ -1531,10 +1531,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWorkspacesStateConsentMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>>
+    export type SiteWorkspacesCreateConsentStatementMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>>
 
-    export type SiteWorkspacesStateConsentMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesStateConsentMutationVariables = {workspaceId: EntityId}
+    export type SiteWorkspacesCreateConsentStatementMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesCreateConsentStatementMutationVariables = {workspaceId: string}
 
     /**
  * State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
@@ -1545,17 +1545,17 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
  */
-export const useSiteWorkspacesStateConsent = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesStateConsent>>, TError,SiteWorkspacesStateConsentMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteWorkspacesCreateConsentStatement = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>, TError,SiteWorkspacesCreateConsentStatementMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWorkspacesStateConsent>>,
+        Awaited<ReturnType<typeof siteWorkspacesCreateConsentStatement>>,
         TError,
-        SiteWorkspacesStateConsentMutationVariables,
+        SiteWorkspacesCreateConsentStatementMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWorkspacesStateConsentMutationOptions(options), queryClient);
+      return useMutation(getSiteWorkspacesCreateConsentStatementMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetControlGroupUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesGetControlGroupUrl = (workspaceId: string,) => {
 
 
 
@@ -1567,7 +1567,7 @@ export const useSiteWorkspacesStateConsent = <TError = globalThis.Error & { info
  * Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its
  * period began. Open to every member.
  */
-export const siteWorkspacesGetControlGroup = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteControlGroupResource> => {
+export const siteWorkspacesGetControlGroup = async (workspaceId: string, options?: RequestInit): Promise<SiteControlGroupResource> => {
 
   const res = await fetch(getSiteWorkspacesGetControlGroupUrl(workspaceId),
   {
@@ -1599,7 +1599,7 @@ export const siteWorkspacesGetControlGroup = async (workspaceId: EntityId, optio
 
 
 
-export const getSiteWorkspacesGetControlGroupQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetControlGroupQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/control-group`
     ] as const;
@@ -1607,7 +1607,7 @@ export const getSiteWorkspacesGetControlGroupQueryKey = (workspaceId: EntityId,)
     }
 
 
-export const getSiteWorkspacesGetControlGroupQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetControlGroupQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1634,7 +1634,7 @@ export type SiteWorkspacesGetControlGroupQueryError = globalThis.Error & { info?
  * period began. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>,
           TError,
@@ -1648,7 +1648,7 @@ export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<type
  * period began. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>,
           TError,
@@ -1662,7 +1662,7 @@ export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<type
  * period began. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> }
 /**
@@ -1670,7 +1670,7 @@ export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<type
  * period began. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> } {
 
@@ -1686,7 +1686,7 @@ export function useSiteWorkspacesGetControlGroup<TData = Awaited<ReturnType<type
 
 
 
-export const getSiteWorkspacesGetControlGroupSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetControlGroupSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1713,7 +1713,7 @@ export type SiteWorkspacesGetControlGroupSuspenseQueryError = globalThis.Error &
  * period began. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> }
 /**
@@ -1721,7 +1721,7 @@ export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnT
  * period began. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> }
 /**
@@ -1729,7 +1729,7 @@ export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnT
  * period began. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> }
 /**
@@ -1737,7 +1737,7 @@ export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnT
  * period began. Open to every member.
  */
 export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> } {
 
@@ -1753,7 +1753,7 @@ export function useSiteWorkspacesGetControlGroupSuspense<TData = Awaited<ReturnT
 
 
 
-export const getSiteWorkspacesUpdateControlGroupUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesUpdateControlGroupUrl = (workspaceId: string,) => {
 
 
 
@@ -1769,7 +1769,7 @@ export const getSiteWorkspacesUpdateControlGroupUrl = (workspaceId: EntityId,) =
  * 409 for a reset or a share of a group that is off and stays off. A change is recorded as an Audit
  * entry; one that changes nothing records none.
  */
-export const siteWorkspacesUpdateControlGroup = async (workspaceId: EntityId,
+export const siteWorkspacesUpdateControlGroup = async (workspaceId: string,
     siteUpdateControlGroupInput: SiteUpdateControlGroupInput, options?: RequestInit): Promise<SiteControlGroupResource> => {
 
   const res = await fetch(getSiteWorkspacesUpdateControlGroupUrl(workspaceId),
@@ -1834,7 +1834,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesUpdateControlGroupMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesUpdateControlGroup>>>
     export type SiteWorkspacesUpdateControlGroupMutationBody = SiteUpdateControlGroupInput
     export type SiteWorkspacesUpdateControlGroupMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesUpdateControlGroupMutationVariables = {workspaceId: EntityId;data: SiteUpdateControlGroupInput}
+    export type SiteWorkspacesUpdateControlGroupMutationVariables = {workspaceId: string;data: SiteUpdateControlGroupInput}
 
     /**
  * Turn the Control group on or off, change its share or reset it (Owner and Admin only,
@@ -2061,7 +2061,7 @@ export function useSiteWorkspacesGetControlGroupReportSuspense<TData = Awaited<R
 
 
 
-export const getSiteWorkspacesGetEngagementTrackingDefaultUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetEngagementTrackingDefaultUrl = (workspaceId: string,) => {
 
 
 
@@ -2073,7 +2073,7 @@ export const getSiteWorkspacesGetEngagementTrackingDefaultUrl = (workspaceId: En
  * Read the Engagement tracking default (ADR 0120): whether a Destination with no Engagement
  * tracking consent recorded is tracked. Open to every member.
  */
-export const siteWorkspacesGetEngagementTrackingDefault = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteEngagementTrackingDefaultResource> => {
+export const siteWorkspacesGetEngagementTrackingDefault = async (workspaceId: string, options?: RequestInit): Promise<SiteEngagementTrackingDefaultResource> => {
 
   const res = await fetch(getSiteWorkspacesGetEngagementTrackingDefaultUrl(workspaceId),
   {
@@ -2105,7 +2105,7 @@ export const siteWorkspacesGetEngagementTrackingDefault = async (workspaceId: En
 
 
 
-export const getSiteWorkspacesGetEngagementTrackingDefaultQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetEngagementTrackingDefaultQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/engagement-tracking-default`
     ] as const;
@@ -2113,7 +2113,7 @@ export const getSiteWorkspacesGetEngagementTrackingDefaultQueryKey = (workspaceI
     }
 
 
-export const getSiteWorkspacesGetEngagementTrackingDefaultQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetEngagementTrackingDefaultQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -2140,7 +2140,7 @@ export type SiteWorkspacesGetEngagementTrackingDefaultQueryError = globalThis.Er
  * tracking consent recorded is tracked. Open to every member.
  */
 export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>,
           TError,
@@ -2154,7 +2154,7 @@ export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<Re
  * tracking consent recorded is tracked. Open to every member.
  */
 export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>,
           TError,
@@ -2168,7 +2168,7 @@ export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<Re
  * tracking consent recorded is tracked. Open to every member.
  */
 export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> }
 /**
@@ -2176,7 +2176,7 @@ export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<Re
  * tracking consent recorded is tracked. Open to every member.
  */
 export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> } {
 
@@ -2192,7 +2192,7 @@ export function useSiteWorkspacesGetEngagementTrackingDefault<TData = Awaited<Re
 
 
 
-export const getSiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -2219,7 +2219,7 @@ export type SiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryError = globa
  * tracking consent recorded is tracked. Open to every member.
  */
 export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> }
 /**
@@ -2227,7 +2227,7 @@ export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Aw
  * tracking consent recorded is tracked. Open to every member.
  */
 export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> }
 /**
@@ -2235,7 +2235,7 @@ export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Aw
  * tracking consent recorded is tracked. Open to every member.
  */
 export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> }
 /**
@@ -2243,7 +2243,7 @@ export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Aw
  * tracking consent recorded is tracked. Open to every member.
  */
 export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> } {
 
@@ -2259,7 +2259,7 @@ export function useSiteWorkspacesGetEngagementTrackingDefaultSuspense<TData = Aw
 
 
 
-export const getSiteWorkspacesSetEngagementTrackingDefaultUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesSetEngagementTrackingDefaultUrl = (workspaceId: string,) => {
 
 
 
@@ -2273,7 +2273,7 @@ export const getSiteWorkspacesSetEngagementTrackingDefaultUrl = (workspaceId: En
  * nor MCP does. It decides every message rendered from then on and every open or click recorded
  * from then on. Setting the value it has changes nothing. A change is recorded as an Audit entry.
  */
-export const siteWorkspacesSetEngagementTrackingDefault = async (workspaceId: EntityId,
+export const siteWorkspacesSetEngagementTrackingDefault = async (workspaceId: string,
     siteSetEngagementTrackingDefaultInput: SiteSetEngagementTrackingDefaultInput, options?: RequestInit): Promise<SiteEngagementTrackingDefaultResource> => {
 
   const res = await fetch(getSiteWorkspacesSetEngagementTrackingDefaultUrl(workspaceId),
@@ -2338,7 +2338,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesSetEngagementTrackingDefaultMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetEngagementTrackingDefault>>>
     export type SiteWorkspacesSetEngagementTrackingDefaultMutationBody = SiteSetEngagementTrackingDefaultInput
     export type SiteWorkspacesSetEngagementTrackingDefaultMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetEngagementTrackingDefaultMutationVariables = {workspaceId: EntityId;data: SiteSetEngagementTrackingDefaultInput}
+    export type SiteWorkspacesSetEngagementTrackingDefaultMutationVariables = {workspaceId: string;data: SiteSetEngagementTrackingDefaultInput}
 
     /**
  * Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
@@ -2356,7 +2356,7 @@ export const useSiteWorkspacesSetEngagementTrackingDefault = <TError = globalThi
       > => {
       return useMutation(getSiteWorkspacesSetEngagementTrackingDefaultMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetLinkIdentityUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesGetLinkIdentityUrl = (workspaceId: string,) => {
 
 
 
@@ -2367,7 +2367,7 @@ export const useSiteWorkspacesSetEngagementTrackingDefault = <TError = globalThi
 /**
  * Read the Link identity token settings (ADR 0160). Open to every member.
  */
-export const siteWorkspacesGetLinkIdentity = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteLinkIdentityResource> => {
+export const siteWorkspacesGetLinkIdentity = async (workspaceId: string, options?: RequestInit): Promise<SiteLinkIdentityResource> => {
 
   const res = await fetch(getSiteWorkspacesGetLinkIdentityUrl(workspaceId),
   {
@@ -2399,7 +2399,7 @@ export const siteWorkspacesGetLinkIdentity = async (workspaceId: EntityId, optio
 
 
 
-export const getSiteWorkspacesGetLinkIdentityQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetLinkIdentityQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/link-identity`
     ] as const;
@@ -2407,7 +2407,7 @@ export const getSiteWorkspacesGetLinkIdentityQueryKey = (workspaceId: EntityId,)
     }
 
 
-export const getSiteWorkspacesGetLinkIdentityQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetLinkIdentityQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -2431,7 +2431,7 @@ export type SiteWorkspacesGetLinkIdentityQueryError = globalThis.Error & { info?
 
 /** Read the Link identity token settings (ADR 0160). Open to every member. */
 export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>,
           TError,
@@ -2442,7 +2442,7 @@ export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<type
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
 /** Read the Link identity token settings (ADR 0160). Open to every member. */
 export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>,
           TError,
@@ -2453,12 +2453,12 @@ export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<type
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
 /** Read the Link identity token settings (ADR 0160). Open to every member. */
 export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
 /** Read the Link identity token settings (ADR 0160). Open to every member. */
 export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> } {
 
@@ -2474,7 +2474,7 @@ export function useSiteWorkspacesGetLinkIdentity<TData = Awaited<ReturnType<type
 
 
 
-export const getSiteWorkspacesGetLinkIdentitySuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetLinkIdentitySuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -2498,22 +2498,22 @@ export type SiteWorkspacesGetLinkIdentitySuspenseQueryError = globalThis.Error &
 
 /** Read the Link identity token settings (ADR 0160). Open to every member. */
 export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
 /** Read the Link identity token settings (ADR 0160). Open to every member. */
 export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
 /** Read the Link identity token settings (ADR 0160). Open to every member. */
 export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> }
 /** Read the Link identity token settings (ADR 0160). Open to every member. */
 export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> } {
 
@@ -2529,7 +2529,7 @@ export function useSiteWorkspacesGetLinkIdentitySuspense<TData = Awaited<ReturnT
 
 
 
-export const getSiteWorkspacesSetLinkIdentityUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesSetLinkIdentityUrl = (workspaceId: string,) => {
 
 
 
@@ -2542,7 +2542,7 @@ export const getSiteWorkspacesSetLinkIdentityUrl = (workspaceId: EntityId,) => {
  * hostnames of the Workspace's sites. Only a person changes them, here: neither `/api` nor MCP
  * does. Turning it on with no host is refused with 400. A change is recorded as an Audit entry.
  */
-export const siteWorkspacesSetLinkIdentity = async (workspaceId: EntityId,
+export const siteWorkspacesSetLinkIdentity = async (workspaceId: string,
     siteSetLinkIdentityInput: SiteSetLinkIdentityInput, options?: RequestInit): Promise<SiteLinkIdentityResource> => {
 
   const res = await fetch(getSiteWorkspacesSetLinkIdentityUrl(workspaceId),
@@ -2607,7 +2607,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesSetLinkIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetLinkIdentity>>>
     export type SiteWorkspacesSetLinkIdentityMutationBody = SiteSetLinkIdentityInput
     export type SiteWorkspacesSetLinkIdentityMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetLinkIdentityMutationVariables = {workspaceId: EntityId;data: SiteSetLinkIdentityInput}
+    export type SiteWorkspacesSetLinkIdentityMutationVariables = {workspaceId: string;data: SiteSetLinkIdentityInput}
 
     /**
  * Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the
@@ -2624,7 +2624,7 @@ export const useSiteWorkspacesSetLinkIdentity = <TError = globalThis.Error & { i
       > => {
       return useMutation(getSiteWorkspacesSetLinkIdentityMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesLeaveUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesDeleteMembershipUrl = (workspaceId: string,) => {
 
 
 
@@ -2638,9 +2638,9 @@ export const useSiteWorkspacesSetLinkIdentity = <TError = globalThis.Error & { i
  * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
  * entry with the caller as actor.
  */
-export const siteWorkspacesLeave = async (workspaceId: EntityId, options?: RequestInit): Promise<void> => {
+export const siteWorkspacesDeleteMembership = async (workspaceId: string, options?: RequestInit): Promise<void> => {
 
-  const res = await fetch(getSiteWorkspacesLeaveUrl(workspaceId),
+  const res = await fetch(getSiteWorkspacesDeleteMembershipUrl(workspaceId),
   {
     ...options,
     method: 'DELETE'
@@ -2670,13 +2670,13 @@ export const siteWorkspacesLeave = async (workspaceId: EntityId, options?: Reque
 
 
 
-export const getSiteWorkspacesLeaveMutationKey = () => ['siteWorkspacesLeave'] as const;
+export const getSiteWorkspacesDeleteMembershipMutationKey = () => ['siteWorkspacesDeleteMembership'] as const;
 
-export const getSiteWorkspacesLeaveMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesLeave>>, TError,SiteWorkspacesLeaveMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesLeave>>, TError,SiteWorkspacesLeaveMutationVariables, TContext> => {
+export const getSiteWorkspacesDeleteMembershipMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>, TError,SiteWorkspacesDeleteMembershipMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>, TError,SiteWorkspacesDeleteMembershipMutationVariables, TContext> => {
 
-const mutationKey = getSiteWorkspacesLeaveMutationKey();
+const mutationKey = getSiteWorkspacesDeleteMembershipMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2686,10 +2686,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesLeave>>, SiteWorkspacesLeaveMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>, SiteWorkspacesDeleteMembershipMutationVariables> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  siteWorkspacesLeave(workspaceId,fetchOptions)
+          return  siteWorkspacesDeleteMembership(workspaceId,fetchOptions)
         }
 
 
@@ -2699,10 +2699,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWorkspacesLeaveMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesLeave>>>
+    export type SiteWorkspacesDeleteMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>>
 
-    export type SiteWorkspacesLeaveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesLeaveMutationVariables = {workspaceId: EntityId}
+    export type SiteWorkspacesDeleteMembershipMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesDeleteMembershipMutationVariables = {workspaceId: string}
 
     /**
  * Leave a Workspace (any Role): the caller's own Membership is removed at once, with no
@@ -2710,17 +2710,17 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
  * entry with the caller as actor.
  */
-export const useSiteWorkspacesLeave = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesLeave>>, TError,SiteWorkspacesLeaveMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteWorkspacesDeleteMembership = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>, TError,SiteWorkspacesDeleteMembershipMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWorkspacesLeave>>,
+        Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>,
         TError,
-        SiteWorkspacesLeaveMutationVariables,
+        SiteWorkspacesDeleteMembershipMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWorkspacesLeaveMutationOptions(options), queryClient);
+      return useMutation(getSiteWorkspacesDeleteMembershipMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetRevenueSettingsUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesGetRevenueSettingsUrl = (workspaceId: string,) => {
 
 
 
@@ -2732,7 +2732,7 @@ export const useSiteWorkspacesLeave = <TError = globalThis.Error & { info?: Site
  * Read the Workspace's revenue settings: the Reporting currency (null until set) and the
  * Attribution window. Open to every member.
  */
-export const siteWorkspacesGetRevenueSettings = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteRevenueSettingsResource> => {
+export const siteWorkspacesGetRevenueSettings = async (workspaceId: string, options?: RequestInit): Promise<SiteRevenueSettingsResource> => {
 
   const res = await fetch(getSiteWorkspacesGetRevenueSettingsUrl(workspaceId),
   {
@@ -2764,7 +2764,7 @@ export const siteWorkspacesGetRevenueSettings = async (workspaceId: EntityId, op
 
 
 
-export const getSiteWorkspacesGetRevenueSettingsQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetRevenueSettingsQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/revenue-settings`
     ] as const;
@@ -2772,7 +2772,7 @@ export const getSiteWorkspacesGetRevenueSettingsQueryKey = (workspaceId: EntityI
     }
 
 
-export const getSiteWorkspacesGetRevenueSettingsQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetRevenueSettingsQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -2799,7 +2799,7 @@ export type SiteWorkspacesGetRevenueSettingsQueryError = globalThis.Error & { in
  * Attribution window. Open to every member.
  */
 export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>,
           TError,
@@ -2813,7 +2813,7 @@ export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<t
  * Attribution window. Open to every member.
  */
 export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>,
           TError,
@@ -2827,7 +2827,7 @@ export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<t
  * Attribution window. Open to every member.
  */
 export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> }
 /**
@@ -2835,7 +2835,7 @@ export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<t
  * Attribution window. Open to every member.
  */
 export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> } {
 
@@ -2851,7 +2851,7 @@ export function useSiteWorkspacesGetRevenueSettings<TData = Awaited<ReturnType<t
 
 
 
-export const getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetRevenueSettingsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -2878,7 +2878,7 @@ export type SiteWorkspacesGetRevenueSettingsSuspenseQueryError = globalThis.Erro
  * Attribution window. Open to every member.
  */
 export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> }
 /**
@@ -2886,7 +2886,7 @@ export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<Retu
  * Attribution window. Open to every member.
  */
 export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> }
 /**
@@ -2894,7 +2894,7 @@ export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<Retu
  * Attribution window. Open to every member.
  */
 export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> }
 /**
@@ -2902,7 +2902,7 @@ export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<Retu
  * Attribution window. Open to every member.
  */
 export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> } {
 
@@ -2918,7 +2918,7 @@ export function useSiteWorkspacesGetRevenueSettingsSuspense<TData = Awaited<Retu
 
 
 
-export const getSiteWorkspacesUpdateRevenueSettingsUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesUpdateRevenueSettingsUrl = (workspaceId: string,) => {
 
 
 
@@ -2931,7 +2931,7 @@ export const getSiteWorkspacesUpdateRevenueSettingsUrl = (workspaceId: EntityId,
  * `revenue:configure`, ADR 0061). 400 for a currency code that is not in ISO 4217 or a window
  * outside its bounds. Every change is recorded as an Audit entry naming who changed what.
  */
-export const siteWorkspacesUpdateRevenueSettings = async (workspaceId: EntityId,
+export const siteWorkspacesUpdateRevenueSettings = async (workspaceId: string,
     siteUpdateRevenueSettingsInput: SiteUpdateRevenueSettingsInput, options?: RequestInit): Promise<SiteRevenueSettingsResource> => {
 
   const res = await fetch(getSiteWorkspacesUpdateRevenueSettingsUrl(workspaceId),
@@ -2996,7 +2996,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesUpdateRevenueSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesUpdateRevenueSettings>>>
     export type SiteWorkspacesUpdateRevenueSettingsMutationBody = SiteUpdateRevenueSettingsInput
     export type SiteWorkspacesUpdateRevenueSettingsMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesUpdateRevenueSettingsMutationVariables = {workspaceId: EntityId;data: SiteUpdateRevenueSettingsInput}
+    export type SiteWorkspacesUpdateRevenueSettingsMutationVariables = {workspaceId: string;data: SiteUpdateRevenueSettingsInput}
 
     /**
  * Change the Reporting currency and the Attribution window (Owner and Admin only, Permission
@@ -3013,7 +3013,7 @@ export const useSiteWorkspacesUpdateRevenueSettings = <TError = globalThis.Error
       > => {
       return useMutation(getSiteWorkspacesUpdateRevenueSettingsMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetSecondFactorRequirementUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesGetSecondFactorRequirementUrl = (workspaceId: string,) => {
 
 
 
@@ -3025,7 +3025,7 @@ export const useSiteWorkspacesUpdateRevenueSettings = <TError = globalThis.Error
  * Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
  * email locked it. Open to every member.
  */
-export const siteWorkspacesGetSecondFactorRequirement = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteSecondFactorRequirementResource> => {
+export const siteWorkspacesGetSecondFactorRequirement = async (workspaceId: string, options?: RequestInit): Promise<SiteSecondFactorRequirementResource> => {
 
   const res = await fetch(getSiteWorkspacesGetSecondFactorRequirementUrl(workspaceId),
   {
@@ -3057,7 +3057,7 @@ export const siteWorkspacesGetSecondFactorRequirement = async (workspaceId: Enti
 
 
 
-export const getSiteWorkspacesGetSecondFactorRequirementQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetSecondFactorRequirementQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/second-factor-requirement`
     ] as const;
@@ -3065,7 +3065,7 @@ export const getSiteWorkspacesGetSecondFactorRequirementQueryKey = (workspaceId:
     }
 
 
-export const getSiteWorkspacesGetSecondFactorRequirementQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetSecondFactorRequirementQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -3092,7 +3092,7 @@ export type SiteWorkspacesGetSecondFactorRequirementQueryError = globalThis.Erro
  * email locked it. Open to every member.
  */
 export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>,
           TError,
@@ -3106,7 +3106,7 @@ export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<Retu
  * email locked it. Open to every member.
  */
 export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>,
           TError,
@@ -3120,7 +3120,7 @@ export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<Retu
  * email locked it. Open to every member.
  */
 export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> }
 /**
@@ -3128,7 +3128,7 @@ export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<Retu
  * email locked it. Open to every member.
  */
 export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> } {
 
@@ -3144,7 +3144,7 @@ export function useSiteWorkspacesGetSecondFactorRequirement<TData = Awaited<Retu
 
 
 
-export const getSiteWorkspacesGetSecondFactorRequirementSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetSecondFactorRequirementSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -3171,7 +3171,7 @@ export type SiteWorkspacesGetSecondFactorRequirementSuspenseQueryError = globalT
  * email locked it. Open to every member.
  */
 export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> }
 /**
@@ -3179,7 +3179,7 @@ export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awai
  * email locked it. Open to every member.
  */
 export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> }
 /**
@@ -3187,7 +3187,7 @@ export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awai
  * email locked it. Open to every member.
  */
 export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> }
 /**
@@ -3195,7 +3195,7 @@ export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awai
  * email locked it. Open to every member.
  */
 export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> } {
 
@@ -3211,7 +3211,7 @@ export function useSiteWorkspacesGetSecondFactorRequirementSuspense<TData = Awai
 
 
 
-export const getSiteWorkspacesRequireSecondFactorUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesRequireSecondFactorUrl = (workspaceId: string,) => {
 
 
 
@@ -3224,7 +3224,7 @@ export const getSiteWorkspacesRequireSecondFactorUrl = (workspaceId: EntityId,) 
  * Membership must then have a Second factor. Switching it on while it is already on keeps
  * the original start, so no one's grace restarts. A change is recorded as an Audit entry.
  */
-export const siteWorkspacesRequireSecondFactor = async (workspaceId: EntityId,
+export const siteWorkspacesRequireSecondFactor = async (workspaceId: string,
     siteRequireSecondFactorInput: SiteRequireSecondFactorInput, options?: RequestInit): Promise<SiteSecondFactorRequirementResource> => {
 
   const res = await fetch(getSiteWorkspacesRequireSecondFactorUrl(workspaceId),
@@ -3289,7 +3289,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesRequireSecondFactorMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesRequireSecondFactor>>>
     export type SiteWorkspacesRequireSecondFactorMutationBody = SiteRequireSecondFactorInput
     export type SiteWorkspacesRequireSecondFactorMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesRequireSecondFactorMutationVariables = {workspaceId: EntityId;data: SiteRequireSecondFactorInput}
+    export type SiteWorkspacesRequireSecondFactorMutationVariables = {workspaceId: string;data: SiteRequireSecondFactorInput}
 
     /**
  * Switch the Two-factor requirement on (owner and admin only): every User with a
@@ -3306,7 +3306,7 @@ export const useSiteWorkspacesRequireSecondFactor = <TError = globalThis.Error &
       > => {
       return useMutation(getSiteWorkspacesRequireSecondFactorMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesLiftSecondFactorRequirementUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesLiftSecondFactorRequirementUrl = (workspaceId: string,) => {
 
 
 
@@ -3320,7 +3320,7 @@ export const useSiteWorkspacesRequireSecondFactor = <TError = globalThis.Error &
  * without a Second factor can lift a voluntary requirement (ADR 0020). If arming marketing email
  * locked the requirement, this operation answers 409 (ADR 0281). A change is recorded as an Audit entry.
  */
-export const siteWorkspacesLiftSecondFactorRequirement = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteSecondFactorRequirementResource> => {
+export const siteWorkspacesLiftSecondFactorRequirement = async (workspaceId: string, options?: RequestInit): Promise<SiteSecondFactorRequirementResource> => {
 
   const res = await fetch(getSiteWorkspacesLiftSecondFactorRequirementUrl(workspaceId),
   {
@@ -3384,7 +3384,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesLiftSecondFactorRequirementMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesLiftSecondFactorRequirement>>>
 
     export type SiteWorkspacesLiftSecondFactorRequirementMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesLiftSecondFactorRequirementMutationVariables = {workspaceId: EntityId}
+    export type SiteWorkspacesLiftSecondFactorRequirementMutationVariables = {workspaceId: string}
 
     /**
  * Switch the Two-factor requirement off (owner and admin only). It is the one operation a
@@ -3402,7 +3402,7 @@ export const useSiteWorkspacesLiftSecondFactorRequirement = <TError = globalThis
       > => {
       return useMutation(getSiteWorkspacesLiftSecondFactorRequirementMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetSendingRulesUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesGetSendingRulesUrl = (workspaceId: string,) => {
 
 
 
@@ -3414,7 +3414,7 @@ export const useSiteWorkspacesLiftSecondFactorRequirement = <TError = globalThis
  * Read the Workspace's sending rules (ADR 0134, ADR 0137): its Frequency caps and its Sending
  * windows. Open to every member.
  */
-export const siteWorkspacesGetSendingRules = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteSendingRulesResource> => {
+export const siteWorkspacesGetSendingRules = async (workspaceId: string, options?: RequestInit): Promise<SiteSendingRulesResource> => {
 
   const res = await fetch(getSiteWorkspacesGetSendingRulesUrl(workspaceId),
   {
@@ -3446,7 +3446,7 @@ export const siteWorkspacesGetSendingRules = async (workspaceId: EntityId, optio
 
 
 
-export const getSiteWorkspacesGetSendingRulesQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetSendingRulesQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/sending-rules`
     ] as const;
@@ -3454,7 +3454,7 @@ export const getSiteWorkspacesGetSendingRulesQueryKey = (workspaceId: EntityId,)
     }
 
 
-export const getSiteWorkspacesGetSendingRulesQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetSendingRulesQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -3481,7 +3481,7 @@ export type SiteWorkspacesGetSendingRulesQueryError = globalThis.Error & { info?
  * windows. Open to every member.
  */
 export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>,
           TError,
@@ -3495,7 +3495,7 @@ export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<type
  * windows. Open to every member.
  */
 export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>,
           TError,
@@ -3509,7 +3509,7 @@ export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<type
  * windows. Open to every member.
  */
 export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> }
 /**
@@ -3517,7 +3517,7 @@ export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<type
  * windows. Open to every member.
  */
 export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> } {
 
@@ -3533,7 +3533,7 @@ export function useSiteWorkspacesGetSendingRules<TData = Awaited<ReturnType<type
 
 
 
-export const getSiteWorkspacesGetSendingRulesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetSendingRulesSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -3560,7 +3560,7 @@ export type SiteWorkspacesGetSendingRulesSuspenseQueryError = globalThis.Error &
  * windows. Open to every member.
  */
 export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> }
 /**
@@ -3568,7 +3568,7 @@ export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnT
  * windows. Open to every member.
  */
 export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> }
 /**
@@ -3576,7 +3576,7 @@ export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnT
  * windows. Open to every member.
  */
 export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> }
 /**
@@ -3584,7 +3584,7 @@ export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnT
  * windows. Open to every member.
  */
 export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> } {
 
@@ -3600,7 +3600,7 @@ export function useSiteWorkspacesGetSendingRulesSuspense<TData = Awaited<ReturnT
 
 
 
-export const getSiteWorkspacesReplaceSendingRulesUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesReplaceSendingRulesUrl = (workspaceId: string,) => {
 
 
 
@@ -3616,7 +3616,7 @@ export const getSiteWorkspacesReplaceSendingRulesUrl = (workspaceId: EntityId,) 
  * period or the reverse, or two caps or windows for one Channel and country. A change is recorded as an Audit entry; a replacement that changes
  * nothing records none.
  */
-export const siteWorkspacesReplaceSendingRules = async (workspaceId: EntityId,
+export const siteWorkspacesReplaceSendingRules = async (workspaceId: string,
     siteReplaceSendingRulesInput: SiteReplaceSendingRulesInput, options?: RequestInit): Promise<SiteSendingRulesResource> => {
 
   const res = await fetch(getSiteWorkspacesReplaceSendingRulesUrl(workspaceId),
@@ -3681,7 +3681,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesReplaceSendingRulesMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesReplaceSendingRules>>>
     export type SiteWorkspacesReplaceSendingRulesMutationBody = SiteReplaceSendingRulesInput
     export type SiteWorkspacesReplaceSendingRulesMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesReplaceSendingRulesMutationVariables = {workspaceId: EntityId;data: SiteReplaceSendingRulesInput}
+    export type SiteWorkspacesReplaceSendingRulesMutationVariables = {workspaceId: string;data: SiteReplaceSendingRulesInput}
 
     /**
  * Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and
@@ -3701,7 +3701,7 @@ export const useSiteWorkspacesReplaceSendingRules = <TError = globalThis.Error &
       > => {
       return useMutation(getSiteWorkspacesReplaceSendingRulesMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetTrackerConsentUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesGetTrackerConsentUrl = (workspaceId: string,) => {
 
 
 
@@ -3712,7 +3712,7 @@ export const useSiteWorkspacesReplaceSendingRules = <TError = globalThis.Error &
 /**
  * Read whether the browser tracker requires consent (ADR 0296). Open to every member.
  */
-export const siteWorkspacesGetTrackerConsent = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteTrackerConsentResource> => {
+export const siteWorkspacesGetTrackerConsent = async (workspaceId: string, options?: RequestInit): Promise<SiteTrackerConsentResource> => {
 
   const res = await fetch(getSiteWorkspacesGetTrackerConsentUrl(workspaceId),
   {
@@ -3744,7 +3744,7 @@ export const siteWorkspacesGetTrackerConsent = async (workspaceId: EntityId, opt
 
 
 
-export const getSiteWorkspacesGetTrackerConsentQueryKey = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesGetTrackerConsentQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/tracker-consent`
     ] as const;
@@ -3752,7 +3752,7 @@ export const getSiteWorkspacesGetTrackerConsentQueryKey = (workspaceId: EntityId
     }
 
 
-export const getSiteWorkspacesGetTrackerConsentQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetTrackerConsentQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -3776,7 +3776,7 @@ export type SiteWorkspacesGetTrackerConsentQueryError = globalThis.Error & { inf
 
 /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
 export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>,
           TError,
@@ -3787,7 +3787,7 @@ export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<ty
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
 /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
 export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>,
           TError,
@@ -3798,12 +3798,12 @@ export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<ty
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
 /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
 export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
 /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
 export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> } {
 
@@ -3819,7 +3819,7 @@ export function useSiteWorkspacesGetTrackerConsent<TData = Awaited<ReturnType<ty
 
 
 
-export const getSiteWorkspacesGetTrackerConsentSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetTrackerConsentSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -3843,22 +3843,22 @@ export type SiteWorkspacesGetTrackerConsentSuspenseQueryError = globalThis.Error
 
 /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
 export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
 /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
 export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
 /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
 export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> }
 /** Read whether the browser tracker requires consent (ADR 0296). Open to every member. */
 export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> } {
 
@@ -3874,7 +3874,7 @@ export function useSiteWorkspacesGetTrackerConsentSuspense<TData = Awaited<Retur
 
 
 
-export const getSiteWorkspacesSetTrackerConsentUrl = (workspaceId: EntityId,) => {
+export const getSiteWorkspacesSetTrackerConsentUrl = (workspaceId: string,) => {
 
 
 
@@ -3885,7 +3885,7 @@ export const getSiteWorkspacesSetTrackerConsentUrl = (workspaceId: EntityId,) =>
 /**
  * Set whether the browser tracker requires consent (Owner and Admin, ADR 0296).
  */
-export const siteWorkspacesSetTrackerConsent = async (workspaceId: EntityId,
+export const siteWorkspacesSetTrackerConsent = async (workspaceId: string,
     siteSetTrackerConsentInput: SiteSetTrackerConsentInput, options?: RequestInit): Promise<SiteTrackerConsentResource> => {
 
   const res = await fetch(getSiteWorkspacesSetTrackerConsentUrl(workspaceId),
@@ -3950,7 +3950,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteWorkspacesSetTrackerConsentMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetTrackerConsent>>>
     export type SiteWorkspacesSetTrackerConsentMutationBody = SiteSetTrackerConsentInput
     export type SiteWorkspacesSetTrackerConsentMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetTrackerConsentMutationVariables = {workspaceId: EntityId;data: SiteSetTrackerConsentInput}
+    export type SiteWorkspacesSetTrackerConsentMutationVariables = {workspaceId: string;data: SiteSetTrackerConsentInput}
 
     /** Set whether the browser tracker requires consent (Owner and Admin, ADR 0296). */
 export const useSiteWorkspacesSetTrackerConsent = <TError = globalThis.Error & { info?: SiteError; status?: number },

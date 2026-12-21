@@ -10,34 +10,6 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
-func encodeAuthInitialTokensCreateRequest(
-	req *CreateAPITokenInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeAuthTokensCreateRequest(
-	req *CreateAPITokenInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeAutomationPathPreviewsPreviewRequest(
 	req *PathPreviewInput,
 	r *http.Request,
@@ -54,20 +26,6 @@ func encodeAutomationPathPreviewsPreviewRequest(
 
 func encodeAutomationsCreateRequest(
 	req *CreateAutomationInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeAutomationsPreviewHTTPStepRequest(
-	req *DryRunHTTPStepInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -332,7 +290,7 @@ func encodeEmailBroadcastsUpdateRequest(
 	return nil
 }
 
-func encodeEmailLintLintRequest(
+func encodeEmailLintReportsCreateRequest(
 	req *LintEmailInput,
 	r *http.Request,
 ) error {
@@ -390,6 +348,48 @@ func encodeEngagementTrackingRefusalsCreateRequest(
 
 func encodeEventsCreateRequest(
 	req *RecordEventsInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeFiringPreviewsCreateRequest(
+	req *DryRunRuleInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeHTTPStepPreviewsCreateRequest(
+	req *DryRunHTTPStepInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeInitialTokensCreateRequest(
+	req *CreateAPITokenInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -474,20 +474,6 @@ func encodePrivacyErasuresCreateRequest(
 
 func encodeRulesCreateRequest(
 	req *CreateRuleInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeRulesPreviewFiringRequest(
-	req *DryRunRuleInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -715,6 +701,20 @@ func encodeTemplatesUpdateRequest(
 	r *http.Request,
 ) error {
 	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTokensCreateRequest(
+	req *CreateAPITokenInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)

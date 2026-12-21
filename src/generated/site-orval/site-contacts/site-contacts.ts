@@ -765,8 +765,8 @@ export type siteContactDataExportsCreateResponseError = (siteContactDataExportsC
   headers: Headers;
 };
 
-export const getSiteContactDataExportsCreateUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+export const getSiteContactDataExportsCreateUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -777,8 +777,8 @@ export const getSiteContactDataExportsCreateUrl = (workspaceId: EntityId,
 /**
  * Export everything held about one contact as a streamed JSON download. Owners and admins only.
  */
-export const siteContactDataExportsCreate = async (workspaceId: EntityId,
-    contactId: EntityId, options?: RequestInit): Promise<siteContactDataExportsCreateResponseSuccess> => {
+export const siteContactDataExportsCreate = async (workspaceId: string,
+    contactId: string, options?: RequestInit): Promise<siteContactDataExportsCreateResponseSuccess> => {
 
   const res = await fetch(getSiteContactDataExportsCreateUrl(workspaceId,contactId),
   {
@@ -842,7 +842,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactDataExportsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactDataExportsCreate>>>
 
     export type SiteContactDataExportsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactDataExportsCreateMutationVariables = {workspaceId: EntityId;contactId: EntityId}
+    export type SiteContactDataExportsCreateMutationVariables = {workspaceId: string;contactId: string}
 
     /** Export everything held about one contact as a streamed JSON download. Owners and admins only. */
 export const useSiteContactDataExportsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -855,7 +855,7 @@ export const useSiteContactDataExportsCreate = <TError = globalThis.Error & { in
       > => {
       return useMutation(getSiteContactDataExportsCreateMutationOptions(options), queryClient);
     }
-    export const getSiteContactCsvExportsCreateUrl = (workspaceId: EntityId,
+    export const getSiteContactCsvExportsCreateUrl = (workspaceId: string,
     params?: SiteContactCsvExportsCreateParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -886,7 +886,7 @@ export const useSiteContactDataExportsCreate = <TError = globalThis.Error & { in
  * contacts, the segment's when one is named. An unknown segment is a 404, no column a 400. Owners
  * and admins only.
  */
-export const siteContactCsvExportsCreate = async (workspaceId: EntityId,
+export const siteContactCsvExportsCreate = async (workspaceId: string,
     siteContactCsvExportInput: SiteContactCsvExportInput,
     params?: SiteContactCsvExportsCreateParams, options?: RequestInit): Promise<SiteContactCsvExportLink> => {
 
@@ -952,7 +952,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactCsvExportsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactCsvExportsCreate>>>
     export type SiteContactCsvExportsCreateMutationBody = SiteContactCsvExportInput
     export type SiteContactCsvExportsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactCsvExportsCreateMutationVariables = {workspaceId: EntityId;data: SiteContactCsvExportInput;params?: SiteContactCsvExportsCreateParams}
+    export type SiteContactCsvExportsCreateMutationVariables = {workspaceId: string;data: SiteContactCsvExportInput;params?: SiteContactCsvExportsCreateParams}
 
     /**
  * Ask for the CSV export of a segment's contacts, or of all of them, with the columns chosen.
@@ -1208,7 +1208,7 @@ export type sitePrivacyDataExportsCreateResponseError = (sitePrivacyDataExportsC
   headers: Headers;
 };
 
-export const getSitePrivacyDataExportsCreateUrl = (workspaceId: EntityId,) => {
+export const getSitePrivacyDataExportsCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -1220,7 +1220,7 @@ export const getSitePrivacyDataExportsCreateUrl = (workspaceId: EntityId,) => {
  * Export everything held about the contact that holds one email address (a Privacy request) as a
  * streamed JSON download, as the export of a contact by id does. Owners and admins only.
  */
-export const sitePrivacyDataExportsCreate = async (workspaceId: EntityId,
+export const sitePrivacyDataExportsCreate = async (workspaceId: string,
     sitePrivacyRequestInput: SitePrivacyRequestInput, options?: RequestInit): Promise<sitePrivacyDataExportsCreateResponseSuccess> => {
 
   const res = await fetch(getSitePrivacyDataExportsCreateUrl(workspaceId),
@@ -1285,7 +1285,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SitePrivacyDataExportsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyDataExportsCreate>>>
     export type SitePrivacyDataExportsCreateMutationBody = SitePrivacyRequestInput
     export type SitePrivacyDataExportsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePrivacyDataExportsCreateMutationVariables = {workspaceId: EntityId;data: SitePrivacyRequestInput}
+    export type SitePrivacyDataExportsCreateMutationVariables = {workspaceId: string;data: SitePrivacyRequestInput}
 
     /**
  * Export everything held about the contact that holds one email address (a Privacy request) as a
@@ -1301,7 +1301,7 @@ export const useSitePrivacyDataExportsCreate = <TError = globalThis.Error & { in
       > => {
       return useMutation(getSitePrivacyDataExportsCreateMutationOptions(options), queryClient);
     }
-    export const getSitePrivacyErasuresCreateUrl = (workspaceId: EntityId,) => {
+    export const getSitePrivacyErasuresCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -1316,7 +1316,7 @@ export const useSitePrivacyDataExportsCreate = <TError = globalThis.Error & { in
  * 404 when neither a contact nor delivery records hold the address. Owner or
  * admin only.
  */
-export const sitePrivacyErasuresCreate = async (workspaceId: EntityId,
+export const sitePrivacyErasuresCreate = async (workspaceId: string,
     sitePrivacyRequestInput: SitePrivacyRequestInput, options?: RequestInit): Promise<void> => {
 
   const res = await fetch(getSitePrivacyErasuresCreateUrl(workspaceId),
@@ -1381,7 +1381,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SitePrivacyErasuresCreateMutationResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyErasuresCreate>>>
     export type SitePrivacyErasuresCreateMutationBody = SitePrivacyRequestInput
     export type SitePrivacyErasuresCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePrivacyErasuresCreateMutationVariables = {workspaceId: EntityId;data: SitePrivacyRequestInput}
+    export type SitePrivacyErasuresCreateMutationVariables = {workspaceId: string;data: SitePrivacyRequestInput}
 
     /**
  * Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as
@@ -1400,7 +1400,7 @@ export const useSitePrivacyErasuresCreate = <TError = globalThis.Error & { info?
       > => {
       return useMutation(getSitePrivacyErasuresCreateMutationOptions(options), queryClient);
     }
-    export const getSitePrivacyLookupsCreateUrl = (workspaceId: EntityId,) => {
+    export const getSitePrivacyLookupsCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -1414,7 +1414,7 @@ export const useSitePrivacyErasuresCreate = <TError = globalThis.Error & { info?
  * nothing holds answers with zeros and empty lists, not 404. The address travels in the body, so
  * that no personal data is in a URL. It reads and stores nothing. Owner or admin only.
  */
-export const sitePrivacyLookupsCreate = async (workspaceId: EntityId,
+export const sitePrivacyLookupsCreate = async (workspaceId: string,
     sitePrivacyLookupInput: SitePrivacyLookupInput, options?: RequestInit): Promise<SiteContactHoldings> => {
 
   const res = await fetch(getSitePrivacyLookupsCreateUrl(workspaceId),
@@ -1479,7 +1479,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SitePrivacyLookupsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>>
     export type SitePrivacyLookupsCreateMutationBody = SitePrivacyLookupInput
     export type SitePrivacyLookupsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SitePrivacyLookupsCreateMutationVariables = {workspaceId: EntityId;data: SitePrivacyLookupInput}
+    export type SitePrivacyLookupsCreateMutationVariables = {workspaceId: string;data: SitePrivacyLookupInput}
 
     /**
  * Look up what the Workspace holds for one email address or phone number (a Privacy request):

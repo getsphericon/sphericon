@@ -56,6 +56,7 @@ model SiteAnalyticsTelegramReport {
 namespace SiteAnalytics {
   /** The Telegram report: what the Workspace's Telegram messages did over the range */
   @get
+  // A report or list computed from stored data: a noun with no id, so there is nothing to `@key`.
   @route("/telegram")
   @requiresPermissions(#[])
   op telegramReport(

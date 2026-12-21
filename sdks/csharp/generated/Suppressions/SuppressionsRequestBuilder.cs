@@ -19,7 +19,7 @@ namespace Sphericon.Generated.Suppressions
     public partial class SuppressionsRequestBuilder : BaseRequestBuilder
     {
         /// <summary>Gets an item from the Sphericon.Generated.suppressions.item collection</summary>
-        /// <param name="position">The id of the suppression</param>
+        /// <param name="position">Unique identifier</param>
         /// <returns>A <see cref="global::Sphericon.Generated.Suppressions.Item.WithSuppressionItemRequestBuilder"/></returns>
         public global::Sphericon.Generated.Suppressions.Item.WithSuppressionItemRequestBuilder this[string position]
         {

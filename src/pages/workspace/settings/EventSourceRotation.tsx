@@ -10,7 +10,7 @@ import type {
   SiteEventSourceResource,
 } from '../../../generated/site-orval/models.ts'
 import {
-  useSiteEventSourcesRotateKey,
+  useSiteEventSourcesCreateKeyRotation,
   useSiteEventSourcesRetireKey,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
@@ -31,7 +31,7 @@ export function EventSourceRotationActions({
 
   const { t } = useTranslation()
   const confirm = useConfirmation()
-  const rotate = useSiteEventSourcesRotateKey({
+  const rotate = useSiteEventSourcesCreateKeyRotation({
     mutation: {
       onSuccess: onKeyChange,
       onError: (error) =>

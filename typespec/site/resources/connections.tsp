@@ -175,6 +175,7 @@ namespace SiteConnections {
   ): ConnectionOptionsPage | SiteErrorResponse;
 
   /** Read the sender choices the given access would offer, before any account is saved: nothing is stored. */
+  // A catalogue computed from what the Instance supports: no id to `@key`.
   @route("/workspaces/{workspaceId}/connection-previews/sender-options")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -298,6 +299,7 @@ model SiteProviderCatalogEntry {
 
 namespace SiteConnections {
   /** Fetch an installed adapter's catalog logo. */
+  // A noun two levels under its owner: `@action` names one segment, so `@autoRoute` cannot build it.
   @route("/workspaces/{workspaceId}/provider-catalog/logos/{hash}")
   @get
   @requiresPermissions(#[])
@@ -321,6 +323,7 @@ namespace SiteConnections {
     | SiteErrorResponse;
 
   /** Discover the effective Provider implementations on this Instance. */
+  // A catalogue computed from what the Instance supports: no id to `@key`.
   @route("/workspaces/{workspaceId}/provider-catalog")
   @get
   @requiresPermissions(#[])
@@ -351,6 +354,7 @@ model SiteCompleteConnectionOAuthInput {
 
 namespace SiteConnections {
   /** Start authorizing a Provider account: answers where to send the browser. */
+  // A step of a Provider's OAuth flow: an attempt is not a stored resource.
   @route("/workspaces/{workspaceId}/oauth-attempts")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -360,6 +364,7 @@ namespace SiteConnections {
   ): SiteConnectionOAuthRedirect | SiteErrorResponse;
 
   /** Finish an attempt with the query the Provider's redirect carried, and save the Connection. */
+  // A step of a Provider's OAuth flow: an attempt is not a stored resource.
   @route("/workspaces/{workspaceId}/oauth-attempt-completions")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -463,6 +468,7 @@ namespace SiteConnections {
   ): StoreOrderEventHistory | SiteErrorResponse;
 
   /** Requeue a store order delivery that exhausted its processing retries. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
+  // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/retry")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -472,6 +478,7 @@ namespace SiteConnections {
   ): NoContentResponse | SiteErrorResponse;
 
   /** Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its own like a retry. */
+  // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/discard")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -481,6 +488,7 @@ namespace SiteConnections {
   ): NoContentResponse | SiteErrorResponse;
 
   /** Acknowledge a Conflict, keeping the fact already accepted. */
+  // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.
   @route("/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
@@ -546,10 +554,11 @@ model SiteStoreActivity {
 @tag("Site Data sources")
 namespace SiteDataSources {
   /** Read the summaries of configured services in the Workspace. */
-  @route("/workspaces/{workspaceId}/data-sources")
+  @action("data-sources")
+  @autoRoute
   @get
   @requiresPermissions(#[])
-  op list(@path workspaceId: EntityId):
+  op list(...ResourceParameters<SiteWorkspaceResource>):
     | {
         @statusCode statusCode: 200;
         @body body: SiteDataSourceSummary[];

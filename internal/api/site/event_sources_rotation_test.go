@@ -22,10 +22,10 @@ func TestRotatingAnEventSourceKeyKeepsBothWorkingUntilTheDeadline(t *testing.T) 
 	clock.Set(env.FixturesNow().UTC().Truncate(time.Second))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	first := issueKey(t, owner, "segment")
-	params := siteapi.SiteEventSourcesRotateKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
+	params := siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
 
 	clock.Advance(time.Hour)
-	replacement, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
+	replacement, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	require.NoError(t, err)
 	previous := replacement.Resource.PreviousKey
 	require.True(t, previous.Set)
@@ -33,7 +33,7 @@ func TestRotatingAnEventSourceKeyKeepsBothWorkingUntilTheDeadline(t *testing.T) 
 	assert.True(t, time.Time(first.Resource.KeyIssuedAt.Value).Equal(time.Time(previous.Value.IssuedAt)))
 	assert.True(t, clock.Now().Add(24*time.Hour).Equal(time.Time(previous.Value.ExpiresAt)))
 	assert.True(t, replacement.Resource.KeyExpiresAt.Null)
-	_, err = owner.SiteEventSourcesRotateKey(t.Context(), params)
+	_, err = owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 
 	clock.Advance(24*time.Hour - time.Millisecond)
@@ -62,7 +62,7 @@ func TestRotatingAnEventSourceKeyKeepsBothWorkingUntilTheDeadline(t *testing.T) 
 	postRotationMessage(t, env, replacement.Key, http.StatusOK)
 	read = segmentSource(t, owner)
 	assert.False(t, read.PreviousKey.Set)
-	_, err = owner.SiteEventSourcesRotateKey(t.Context(), params)
+	_, err = owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	require.NoError(t, err)
 }
 
@@ -80,11 +80,11 @@ func TestRetiringAndRevokingEventSourceKeys(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 	first := issueKey(t, owner, "segment")
-	params := siteapi.SiteEventSourcesRotateKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
+	params := siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
 
-	_, err := member.SiteEventSourcesRotateKey(t.Context(), params)
+	_, err := member.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	second, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
+	second, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	require.NoError(t, err)
 	keys, err := owner.SiteEventSourcesListKeys(t.Context(), siteapi.SiteEventSourcesListKeysParams{WorkspaceID: acme(), InputID: first.Resource.InputID})
 	require.NoError(t, err)
@@ -102,7 +102,7 @@ func TestRetiringAndRevokingEventSourceKeys(t *testing.T) {
 	testhelper.SiteRefusal(t, owner.SiteEventSourcesRetireKey(t.Context(), retirement), http.StatusNotFound)
 	postRotationMessage(t, env, first.Key, http.StatusUnauthorized)
 	postRotationMessage(t, env, second.Key, http.StatusOK)
-	third, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
+	third, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	require.NoError(t, err)
 
 	revokeKey(t, owner, first.Resource.InputID)
@@ -114,9 +114,9 @@ func TestChangingTrustDuringKeyRotation(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	first := issueKey(t, owner, "segment")
-	params := siteapi.SiteEventSourcesRotateKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
+	params := siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
 
-	second, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
+	second, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	require.NoError(t, err)
 	raised, err := declareServerOnly(t, owner, first.Resource.InputID, true)
 	require.NoError(t, err)
@@ -125,7 +125,7 @@ func TestChangingTrustDuringKeyRotation(t *testing.T) {
 	postRotationMessage(t, env, second.Key, http.StatusUnauthorized)
 	postRotationMessage(t, env, raised.Key.Value, http.StatusOK)
 
-	rotated, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
+	rotated, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	require.NoError(t, err)
 	lowered, err := declareServerOnly(t, owner, first.Resource.InputID, false)
 	require.NoError(t, err)
@@ -140,17 +140,17 @@ func TestOnlyOneCompetingEventSourceKeyRotationWins(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	first := issueKey(t, owner, "segment")
-	params := siteapi.SiteEventSourcesRotateKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
+	params := siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
 	var replacement *siteapi.SiteEventSourceKeyResponse
 
 	outcomes := env.QueueBehindWorkspaceLock(t, env.DB.Scoped(fixtures.AcmeID),
 		testhelper.Writer{Name: "first", Run: func() error {
 			var err error
-			replacement, err = owner.SiteEventSourcesRotateKey(t.Context(), params)
+			replacement, err = owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 			return err
 		}},
 		testhelper.Writer{Name: "second", Run: func() error {
-			_, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
+			_, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 			return err
 		}},
 	)
@@ -165,8 +165,8 @@ func TestEventSourceDisableDoesNotExtendRotation(t *testing.T) {
 	clock.Set(env.FixturesNow().UTC().Truncate(time.Second))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	first := issueKey(t, owner, "segment")
-	params := siteapi.SiteEventSourcesRotateKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
-	next, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
+	params := siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
+	next, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	require.NoError(t, err)
 
 	err = owner.SiteEventSourcesDisable(t.Context(), siteapi.SiteEventSourcesDisableParams(params))
@@ -186,8 +186,8 @@ func TestEventSourceArchiveRevokesBothKeysDuringRotation(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	first := issueKey(t, owner, "segment")
-	params := siteapi.SiteEventSourcesRotateKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
-	next, err := owner.SiteEventSourcesRotateKey(t.Context(), params)
+	params := siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
+	next, err := owner.SiteEventSourcesCreateKeyRotation(t.Context(), params)
 	require.NoError(t, err)
 
 	err = owner.SiteEventSourcesArchive(t.Context(), siteapi.SiteEventSourcesArchiveParams(params))

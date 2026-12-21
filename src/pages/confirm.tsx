@@ -10,7 +10,7 @@ import type { SitePublicBrand } from '../generated/site-orval/models.ts'
 import {
   getSitePublicConfirmationsReadSuspenseQueryOptions,
   useSitePublicConfirmationsPerform,
-  useSitePublicConfirmationsRenew,
+  useSitePublicConfirmationsCreateRenewal,
 } from '../generated/site-orval/site-consent/site-consent.ts'
 import { Route as confirmRoute } from '../routes/confirm.tsx'
 import { hasErrorStatus, isInvalidReferenceError, isRateLimitedError } from '../utils/apiErrors.ts'
@@ -120,7 +120,7 @@ function ExpiredLink({
   workspaceName: string
 }) {
   const { t } = useTranslation()
-  const renew = useSitePublicConfirmationsRenew()
+  const renew = useSitePublicConfirmationsCreateRenewal()
 
   if (renew.isSuccess) {
     return (

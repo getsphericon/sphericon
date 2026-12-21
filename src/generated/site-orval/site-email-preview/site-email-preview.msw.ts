@@ -24,20 +24,20 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteEmailPreviewRenderResponseMock = (overrideResponse: Partial<Extract<SitePreviewEmailResult, object>> = {}): SitePreviewEmailResult => ({body: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteEmailPreviewCreateResponseMock = (overrideResponse: Partial<Extract<SitePreviewEmailResult, object>> = {}): SitePreviewEmailResult => ({body: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 
-export const getSiteEmailPreviewRenderMockHandler = (overrideResponse?: SitePreviewEmailResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewEmailInput>>[0]) => Promise<SitePreviewEmailResult> | SitePreviewEmailResult), options?: RequestHandlerOptions) => {
+export const getSiteEmailPreviewCreateMockHandler = (overrideResponse?: SitePreviewEmailResult | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewEmailInput>>[0]) => Promise<SitePreviewEmailResult> | SitePreviewEmailResult), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, SitePreviewEmailInput>('*/site/workspaces/:workspaceId/email-previews', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePreviewEmailInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteEmailPreviewRenderResponseMock(),
+    : getSiteEmailPreviewCreateResponseMock(),
       { status: 200
       })
   }, options)
 }
 export const getSiteEmailPreviewMock = () => [
-  getSiteEmailPreviewRenderMockHandler()
+  getSiteEmailPreviewCreateMockHandler()
 ]

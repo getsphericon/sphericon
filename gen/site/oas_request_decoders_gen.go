@@ -1143,85 +1143,6 @@ func (s *Server) decodeSiteAutomationPathPreviewsPreviewRequest(r *http.Request)
 	}
 }
 
-func (s *Server) decodeSiteAutomationsCheckUnknownPathRequest(r *http.Request) (
-	req *BranchUnknownPathInput,
-	rawBody []byte,
-	close func() error,
-	rerr error,
-) {
-	var closers []func() error
-	close = func() error {
-		var merr error
-		// Close in reverse order, to match defer behavior.
-		for i := len(closers) - 1; i >= 0; i-- {
-			c := closers[i]
-			merr = errors.Join(merr, c())
-		}
-		return merr
-	}
-	defer func() {
-		if rerr != nil {
-			rerr = errors.Join(rerr, close())
-		}
-	}()
-	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil {
-		return req, rawBody, close, errors.Wrap(err, "parse media type")
-	}
-	switch {
-	case ct == "application/json":
-		if r.ContentLength == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-		buf, err := io.ReadAll(r.Body)
-		defer func() {
-			_ = r.Body.Close()
-		}()
-		if err != nil {
-			return req, rawBody, close, err
-		}
-
-		// Reset the body to allow for downstream reading.
-		r.Body = io.NopCloser(bytes.NewBuffer(buf))
-
-		if len(buf) == 0 {
-			return req, rawBody, close, validate.ErrBodyRequired
-		}
-
-		rawBody = append(rawBody, buf...)
-		d := jx.DecodeBytes(buf)
-
-		var request BranchUnknownPathInput
-		if err := func() error {
-			if err := request.Decode(d); err != nil {
-				return err
-			}
-			if err := d.Skip(); err != io.EOF {
-				return errors.New("unexpected trailing data")
-			}
-			return nil
-		}(); err != nil {
-			err = &ogenerrors.DecodeBodyError{
-				ContentType: ct,
-				Body:        buf,
-				Err:         err,
-			}
-			return req, rawBody, close, err
-		}
-		if err := func() error {
-			if err := request.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return req, rawBody, close, errors.Wrap(err, "validate")
-		}
-		return &request, rawBody, close, nil
-	default:
-		return req, rawBody, close, validate.InvalidContentType(ct)
-	}
-}
-
 func (s *Server) decodeSiteAutomationsCreateRequest(r *http.Request) (
 	req *CreateAutomationInput,
 	rawBody []byte,
@@ -1301,7 +1222,7 @@ func (s *Server) decodeSiteAutomationsCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteAutomationsPreviewHTTPStepRequest(r *http.Request) (
+func (s *Server) decodeSiteAutomationsCreateHTTPStepPreviewRequest(r *http.Request) (
 	req *DryRunHTTPStepInput,
 	rawBody []byte,
 	close func() error,
@@ -1350,6 +1271,85 @@ func (s *Server) decodeSiteAutomationsPreviewHTTPStepRequest(r *http.Request) (
 		d := jx.DecodeBytes(buf)
 
 		var request DryRunHTTPStepInput
+		if err := func() error {
+			if err := request.Decode(d); err != nil {
+				return err
+			}
+			if err := d.Skip(); err != io.EOF {
+				return errors.New("unexpected trailing data")
+			}
+			return nil
+		}(); err != nil {
+			err = &ogenerrors.DecodeBodyError{
+				ContentType: ct,
+				Body:        buf,
+				Err:         err,
+			}
+			return req, rawBody, close, err
+		}
+		if err := func() error {
+			if err := request.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return req, rawBody, close, errors.Wrap(err, "validate")
+		}
+		return &request, rawBody, close, nil
+	default:
+		return req, rawBody, close, validate.InvalidContentType(ct)
+	}
+}
+
+func (s *Server) decodeSiteAutomationsCreateUnknownPathCheckRequest(r *http.Request) (
+	req *BranchUnknownPathInput,
+	rawBody []byte,
+	close func() error,
+	rerr error,
+) {
+	var closers []func() error
+	close = func() error {
+		var merr error
+		// Close in reverse order, to match defer behavior.
+		for i := len(closers) - 1; i >= 0; i-- {
+			c := closers[i]
+			merr = errors.Join(merr, c())
+		}
+		return merr
+	}
+	defer func() {
+		if rerr != nil {
+			rerr = errors.Join(rerr, close())
+		}
+	}()
+	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil {
+		return req, rawBody, close, errors.Wrap(err, "parse media type")
+	}
+	switch {
+	case ct == "application/json":
+		if r.ContentLength == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+		buf, err := io.ReadAll(r.Body)
+		defer func() {
+			_ = r.Body.Close()
+		}()
+		if err != nil {
+			return req, rawBody, close, err
+		}
+
+		// Reset the body to allow for downstream reading.
+		r.Body = io.NopCloser(bytes.NewBuffer(buf))
+
+		if len(buf) == 0 {
+			return req, rawBody, close, validate.ErrBodyRequired
+		}
+
+		rawBody = append(rawBody, buf...)
+		d := jx.DecodeBytes(buf)
+
+		var request BranchUnknownPathInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err
@@ -2620,6 +2620,41 @@ func (s *Server) decodeSiteContactCsvExportsCreateRequest(r *http.Request) (
 	}
 }
 
+func (s *Server) decodeSiteContactImportsCreateRequest(r *http.Request) (
+	req SiteContactImportsCreateReq,
+	rawBody []byte,
+	close func() error,
+	rerr error,
+) {
+	var closers []func() error
+	close = func() error {
+		var merr error
+		// Close in reverse order, to match defer behavior.
+		for i := len(closers) - 1; i >= 0; i-- {
+			c := closers[i]
+			merr = errors.Join(merr, c())
+		}
+		return merr
+	}
+	defer func() {
+		if rerr != nil {
+			rerr = errors.Join(rerr, close())
+		}
+	}()
+	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if err != nil {
+		return req, rawBody, close, errors.Wrap(err, "parse media type")
+	}
+	switch {
+	case ct == "text/csv":
+		reader := r.Body
+		request := SiteContactImportsCreateReq{Data: reader}
+		return request, rawBody, close, nil
+	default:
+		return req, rawBody, close, validate.InvalidContentType(ct)
+	}
+}
+
 func (s *Server) decodeSiteContactImportsSaveMappingRequest(r *http.Request) (
 	req *ContactImportMappingInput,
 	rawBody []byte,
@@ -2694,41 +2729,6 @@ func (s *Server) decodeSiteContactImportsSaveMappingRequest(r *http.Request) (
 			return req, rawBody, close, errors.Wrap(err, "validate")
 		}
 		return &request, rawBody, close, nil
-	default:
-		return req, rawBody, close, validate.InvalidContentType(ct)
-	}
-}
-
-func (s *Server) decodeSiteContactImportsUploadRequest(r *http.Request) (
-	req SiteContactImportsUploadReq,
-	rawBody []byte,
-	close func() error,
-	rerr error,
-) {
-	var closers []func() error
-	close = func() error {
-		var merr error
-		// Close in reverse order, to match defer behavior.
-		for i := len(closers) - 1; i >= 0; i-- {
-			c := closers[i]
-			merr = errors.Join(merr, c())
-		}
-		return merr
-	}
-	defer func() {
-		if rerr != nil {
-			rerr = errors.Join(rerr, close())
-		}
-	}()
-	ct, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
-	if err != nil {
-		return req, rawBody, close, errors.Wrap(err, "parse media type")
-	}
-	switch {
-	case ct == "text/csv":
-		reader := r.Body
-		request := SiteContactImportsUploadReq{Data: reader}
-		return request, rawBody, close, nil
 	default:
 		return req, rawBody, close, validate.InvalidContentType(ct)
 	}
@@ -3358,7 +3358,7 @@ func (s *Server) decodeSiteEmailBroadcastsUpdateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteEmailPreviewRenderRequest(r *http.Request) (
+func (s *Server) decodeSiteEmailPreviewCreateRequest(r *http.Request) (
 	req *SitePreviewEmailInput,
 	rawBody []byte,
 	close func() error,
@@ -3824,8 +3824,8 @@ func (s *Server) decodeSiteIdentitiesLinksCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteImagesUploadRequest(r *http.Request) (
-	req SiteImagesUploadReq,
+func (s *Server) decodeSiteImagesCreateRequest(r *http.Request) (
+	req SiteImagesCreateReq,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -3852,7 +3852,7 @@ func (s *Server) decodeSiteImagesUploadRequest(r *http.Request) (
 	switch {
 	case ct == "application/octet-stream":
 		reader := r.Body
-		request := SiteImagesUploadReq{Data: reader}
+		request := SiteImagesCreateReq{Data: reader}
 		return request, rawBody, close, nil
 	default:
 		return req, rawBody, close, validate.InvalidContentType(ct)
@@ -4254,7 +4254,7 @@ func (s *Server) decodeSiteInvitationsCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteJoinDomainsAddRequest(r *http.Request) (
+func (s *Server) decodeSiteJoinDomainsCreateRequest(r *http.Request) (
 	req *SiteAddJoinDomainInput,
 	rawBody []byte,
 	close func() error,
@@ -5881,7 +5881,7 @@ func (s *Server) decodeSitePublicInvitationsAcceptRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSitePublicPreferencesOptOutRequest(r *http.Request) (
+func (s *Server) decodeSitePublicPreferencesCreateOptOutRequest(r *http.Request) (
 	req *SitePreferenceOptOutInput,
 	rawBody []byte,
 	close func() error,
@@ -5960,7 +5960,7 @@ func (s *Server) decodeSitePublicPreferencesOptOutRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSitePublicPreferencesReturnToSourceRequest(r *http.Request) (
+func (s *Server) decodeSitePublicPreferencesCreateReturnRequest(r *http.Request) (
 	req *SitePreferenceReturnInput,
 	rawBody []byte,
 	close func() error,
@@ -6118,7 +6118,7 @@ func (s *Server) decodeSiteRulesCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteRulesPreviewFiringRequest(r *http.Request) (
+func (s *Server) decodeSiteRulesCreateFiringPreviewRequest(r *http.Request) (
 	req *DryRunRuleInput,
 	rawBody []byte,
 	close func() error,
@@ -6584,7 +6584,7 @@ func (s *Server) decodeSiteSMSBroadcastsUpdateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteSMSConsentsConfirmRequest(r *http.Request) (
+func (s *Server) decodeSiteSMSConsentsCreateConfirmationRequest(r *http.Request) (
 	req *ConsentEvidence,
 	rawBody []byte,
 	close func() error,
@@ -6663,7 +6663,7 @@ func (s *Server) decodeSiteSMSConsentsConfirmRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteSMSPreviewRenderRequest(r *http.Request) (
+func (s *Server) decodeSiteSMSPreviewCreateRequest(r *http.Request) (
 	req *SitePreviewSMSInput,
 	rawBody []byte,
 	close func() error,
@@ -7034,7 +7034,7 @@ func (s *Server) decodeSiteSecondFactorStartEnrollmentRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteSegmentErasuresStartRequest(r *http.Request) (
+func (s *Server) decodeSiteSegmentErasuresCreateRequest(r *http.Request) (
 	req *SiteStartSegmentErasureInput,
 	rawBody []byte,
 	close func() error,
@@ -7579,7 +7579,7 @@ func (s *Server) decodeSiteSendingWindowForecastsCreateRequest(r *http.Request) 
 	}
 }
 
-func (s *Server) decodeSiteSignupSurveyCreateRequest(r *http.Request) (
+func (s *Server) decodeSiteSignUpSurveyAnswersCreateRequest(r *http.Request) (
 	req *SiteSignupSurveyInput,
 	rawBody []byte,
 	close func() error,
@@ -7974,7 +7974,7 @@ func (s *Server) decodeSiteTelegramBroadcastsUpdateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteTelegramIssueStartLinkRequest(r *http.Request) (
+func (s *Server) decodeSiteTelegramCreateStartLinkRequest(r *http.Request) (
 	req *IssueTelegramStartLinkInput,
 	rawBody []byte,
 	close func() error,
@@ -8053,7 +8053,7 @@ func (s *Server) decodeSiteTelegramIssueStartLinkRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteTelegramPreviewRenderRequest(r *http.Request) (
+func (s *Server) decodeSiteTelegramPreviewCreateRequest(r *http.Request) (
 	req *SitePreviewTelegramInput,
 	rawBody []byte,
 	close func() error,
@@ -8598,7 +8598,7 @@ func (s *Server) decodeSiteTopicsUpdateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeSiteTrackingDomainsSetRequest(r *http.Request) (
+func (s *Server) decodeSiteTrackingDomainsCreateRequest(r *http.Request) (
 	req *SetTrackingDomainInput,
 	rawBody []byte,
 	close func() error,

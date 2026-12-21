@@ -92,18 +92,6 @@ interface Rules
     | RateLimited<RuleDraftReview>
     | ApiProblem;
 
-  /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope. */
-  @route("/rules/{ruleId}/firing-previews")
-  @post
-  @requiresScopes(#[ApiTokenScope.automationsRead])
-  @effect(Effect.read)
-  previewFiring(
-    /** The id of the Rule to dry-run */
-    @path ruleId: EntityId,
-
-    @body body: DryRunRuleInput,
-  ): RateLimited<RuleDryRunResource> | ApiProblem;
-
   /** Deactivate a Rule: it stops firing. Needs the automations:write scope. */
   @action("deactivate")
   @autoRoute
@@ -118,19 +106,30 @@ interface Rules
 @example(#{ items: #[ruleFiringExample], nextCursor: null })
 model RuleFiringList is CursorPage<RuleFiringResource>;
 
-@route("/rules/{ruleId}/firings")
+@tag("Rules")
+namespace FiringPreviews {
+  /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope. */
+  @post
+  @requiresScopes(#[ApiTokenScope.automationsRead])
+  @effect(Effect.read)
+  @action("firing-previews")
+  @autoRoute
+  op create(...ResourceParameters<RuleResource>, @body body: DryRunRuleInput):
+    | RateLimited<RuleDryRunResource>
+    | ApiProblem;
+}
+
 @tag("Rules")
 namespace RuleFirings {
   /** List a Rule's Firings, newest first. Needs the automations:read scope. */
   @list
   @get
   @requiresScopes(#[ApiTokenScope.automationsRead])
-  op list(
-    /** The id of the Rule whose Firings are listed */
-    @path ruleId: EntityId,
-
-    ...CursorQuery,
-  ): RateLimited<RuleFiringList> | ApiProblem;
+  @action("firings")
+  @autoRoute
+  op list(...ResourceParameters<RuleResource>, ...CursorQuery):
+    | RateLimited<RuleFiringList>
+    | ApiProblem;
 }
 
 /** A Rule as the API shows it */

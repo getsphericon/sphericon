@@ -290,7 +290,7 @@ func TestTheTimeoutTakesNoEventWhoseConditionWasUnknownWhenItWasHandled(t *testi
 
 	visitor := w.env.SiteAnonymous(t)
 	// test writes: the person lifts the refusal on the page before the timeout.
-	_, err = visitor.SitePublicPreferencesGrantTracking(ctx, siteapi.SitePublicPreferencesGrantTrackingParams{Token: token})
+	_, err = visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: token})
 	require.NoError(t, err)
 	page, err := visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
 	require.NoError(t, err)

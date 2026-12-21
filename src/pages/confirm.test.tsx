@@ -5,7 +5,7 @@ import type { SiteConfirmationPage } from '../generated/site-orval/models.ts'
 import {
   getSitePublicConfirmationsReadUrl,
   getSitePublicConfirmationsPerformUrl,
-  getSitePublicConfirmationsRenewUrl,
+  getSitePublicConfirmationsCreateRenewalUrl,
 } from '../generated/site-orval/site-consent/site-consent.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { hex } from '../test/payloads.ts'
@@ -109,7 +109,7 @@ test('an expired link asks for a new one instead of confirming', async () => {
     http.get<{ token: string }>(getSitePublicConfirmationsReadUrl(':token'), () =>
       HttpResponse.json(page(true)),
     ),
-    http.post<{ token: string }>(getSitePublicConfirmationsRenewUrl(':token'), () => {
+    http.post<{ token: string }>(getSitePublicConfirmationsCreateRenewalUrl(':token'), () => {
       calls.push('renewed')
       return HttpResponse.json({ outcome: 'sent' })
     }),

@@ -7,6 +7,7 @@ namespace Sphericon;
 // links themselves (GET /e/u/{token}, GET /e/confirm/{token}) stay outside this
 // contract: they only redirect to the SPA pages that call these operations.
 
+// Links a browser follows from a mail, each carrying its token, which keep their paths (ADR 0036, ADR 0330); the routes of its operations extend it.
 @route("/confirmations")
 @tag("Site Consent")
 namespace SitePublicConfirmations {
@@ -38,7 +39,7 @@ namespace SitePublicConfirmations {
   @post
   @route("/{token}/renewals")
   @rateLimited("human")
-  op renew(@path token: string):
+  op createRenewal(@path token: string):
     | {
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
@@ -191,6 +192,7 @@ model SitePreferenceResult {
   test: boolean;
 }
 
+// Links a browser follows from a mail, each carrying its token, which keep their paths (ADR 0036, ADR 0330); the routes of its operations extend it.
 @route("/preferences")
 @tag("Site Consent")
 namespace SitePublicPreferences {
@@ -206,7 +208,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/opt-outs")
   @rateLimited("human")
-  op optOut(@path token: string, @body input: SitePreferenceOptOutInput):
+  op createOptOut(@path token: string, @body input: SitePreferenceOptOutInput):
     | SitePreferenceResult
     | SiteErrorResponse;
 
@@ -215,16 +217,15 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/returns")
   @rateLimited("human")
-  op returnToSource(
-    @path token: string,
-    @body input: SitePreferenceReturnInput,
-  ): SitePreferenceResult | SiteErrorResponse;
+  op createReturn(@path token: string, @body input: SitePreferenceReturnInput):
+    | SitePreferenceResult
+    | SiteErrorResponse;
   /** Request a confirmation email to return from everything using an older link. */
   @useAuth(NoAuth)
   @post
   @route("/{token}/confirmation-requests")
   @rateLimited("human")
-  op requestConfirmation(@path token: string):
+  op createConfirmationRequest(@path token: string):
     | {
         @statusCode statusCode: 202;
         @body body: SitePreferenceResult;
@@ -236,7 +237,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/fresh-links")
   @rateLimited("human")
-  op requestFreshLink(@path token: string):
+  op createFreshLink(@path token: string):
     | {
         @statusCode statusCode: 202;
         @body body: SitePreferenceResult;
@@ -248,7 +249,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/engagement-tracking-refusals")
   @rateLimited("human")
-  op refuseTracking(@path token: string):
+  op createEngagementTrackingRefusal(@path token: string):
     | SitePreferenceResult
     | SiteErrorResponse;
 
@@ -257,7 +258,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/engagement-tracking-grants")
   @rateLimited("human")
-  op grantTracking(@path token: string):
+  op createEngagementTrackingGrant(@path token: string):
     | SitePreferenceResult
     | SiteErrorResponse;
 }
