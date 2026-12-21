@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3463]
 ---
 
 # A Business event is about one person and creates a Contact as a claim
