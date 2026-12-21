@@ -8,8 +8,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -39,5 +41,21 @@ func (env *TestEnv) ConfirmationProof(t *testing.T, target linktarget.Confirmati
 	require.True(t, ok, "%q is not a confirmation link", link)
 	_, proof, err := env.Tracker.VerifyConfirmation(token)
 	require.NoError(t, err)
+	return proof
+}
+
+// PreferenceProof follows a fresh link so a direct module test can prove possession of its Destination.
+func (env *TestEnv) PreferenceProof(t *testing.T, s *ent.Scoped, target linktarget.Preference) destinationproof.Proof {
+	t.Helper()
+	cfg := Module[*config.Config](env)
+	link, err := env.Tracker.PreferenceURL(target)
+	require.NoError(t, err)
+	token, ok := strings.CutPrefix(link, paths.UnsubscribeEndpoint.Link("").On(cfg.AppURL))
+	require.True(t, ok, "%q is not a Preference link", link)
+	read, err := env.Tracker.ReadPreference(token)
+	require.NoError(t, err)
+	proof, err := Module[*outboundmessages.Module](env).PreferenceProof(t.Context(), s, read, target.Destination)
+	require.NoError(t, err)
+	require.True(t, proof.Matches(s.WorkspaceID(), target.Channel, target.Destination))
 	return proof
 }

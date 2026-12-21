@@ -16,11 +16,11 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
 
 // preferenceLinkOf asks for the link to the Preference page of email and answers it with its token.
@@ -101,7 +101,7 @@ func TestAReturnFromThePreferenceLinkSendsTheFreshLink(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	scope := env.DB.Scoped(fixtures.SqConfirmerID)
-	made, err := testhelper.Module[*unsubscriberecording.UseCase](env).NarrowingPreferenceLink(ctx, scope, fixtures.ContactSqConfirmerAliceEmail)
+	made, err := testhelper.Module[*outboundmessages.Module](env).NarrowingLink(ctx, scope, fixtures.ContactSqConfirmerAliceEmail)
 	require.NoError(t, err)
 	u, err := url.Parse(made.URL)
 	require.NoError(t, err)
