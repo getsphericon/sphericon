@@ -35,6 +35,7 @@ import { Route as secondFactorRoute } from '../../routes/sign-in_/second-factor.
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
 import { isEmailVerificationRequiredError } from '../../utils/apiErrors.ts'
+import { isDeclined } from '../../utils/webauthn.ts'
 
 // Where a Passkey login started: the person pressed the button, or the page offered the Passkeys
 // in the email field's autofill list (the conditional UI) until `signal` says the offer is over.
@@ -56,16 +57,6 @@ async function loginWithPasskey(attempt: PasskeyAttempt) {
   })
   const finished = await siteAuthSessionPasskeyCreate({ credential: { ...credential } })
   return finished
-}
-
-// The person dismissed the browser's prompt, or a newer ceremony replaced this one: not a failure
-// worth a notification.
-function isDeclined(error: unknown) {
-  const names = new Set(['NotAllowedError', 'AbortError'])
-  return (
-    error instanceof Error &&
-    (names.has(error.name) || (error.cause instanceof Error && names.has(error.cause.name)))
-  )
 }
 
 export function LoginPage() {
