@@ -40,6 +40,7 @@ import (
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	siteresources "github.com/getsphericon/sphericon/internal/api/site/resources"
 	apisources "github.com/getsphericon/sphericon/internal/api/sources"
+	apistaff "github.com/getsphericon/sphericon/internal/api/staff"
 	apisurface "github.com/getsphericon/sphericon/internal/api/surface"
 	"github.com/getsphericon/sphericon/internal/api/tlsask"
 	apitracking "github.com/getsphericon/sphericon/internal/api/tracking"
@@ -542,7 +543,7 @@ var infraPackage = do.Package(
 		return &queueDepthGauge{gauges{unregister}}, nil
 	}),
 	do.Lazy(func(i do.Injector) (*instanceGauges, error) {
-		release, err := telemetry.ObserveReleaseAvailable(do.MustInvoke[*instancestates.Module](i).LatestRelease)
+		release, err := telemetry.ObserveReleaseAvailable(do.MustInvoke[*instancestates.Releases](i).LatestRelease)
 		if err != nil {
 			return nil, err
 		}
@@ -610,7 +611,7 @@ var infraPackage = do.Package(
 			Clock:                 do.MustInvoke[Clock](i),
 			Retention:             jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention, CapturedMessages: cfg.TestInboxRetention},
 			Webhooks:              edition.Webhooks,
-		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Module](i)), eejobs.Extension(eejobs.Deps{
+		}, jobs.InstanceExtension(do.MustInvoke[*instancestates.Releases](i), do.MustInvoke[*instancestates.Telemetry](i)), eejobs.Extension(eejobs.Deps{
 			Retention: do.MustInvoke[*auditlogretention.UseCase](i),
 			Detector:  do.MustInvoke[*abusedetector.Detector](i),
 			Audit:     edition.Audit,
@@ -799,20 +800,42 @@ var identityPackage = do.Package(
 			httptelemetry.New(httptelemetry.WithTimeout(botcheck.TurnstileTimeout)))
 		return botcheck.New(verifier, cfg.Turnstile.SiteKey), nil
 	}),
-	do.Lazy(func(i do.Injector) (*signup.Module, error) {
-		return signup.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*users.Links](i),
-			do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*suspension.DefaultSendCap](i),
-			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i),
+	do.Lazy(func(i do.Injector) (*signup.Enrollment, error) {
+		return signup.NewEnrollment(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i),
+			do.MustInvoke[*memberships.Module](i), do.MustInvoke[*suspension.DefaultSendCap](i),
+			do.MustInvoke[*signupswitch.Module](i), do.MustInvoke[*signupsurveyresponses.Module](i).Enabled), nil
+	}),
+	do.Lazy(func(i do.Injector) (*signup.Registration, error) {
+		return signup.NewRegistration(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i),
+			do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*signup.Enrollment](i),
 			signup.SignUpConfig{
 				Budget:              do.MustInvoke[*throttle.Attempts](i),
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
-				SurveyDue:           do.MustInvoke[*signupsurveyresponses.Module](i).Enabled,
 				Mail:                do.MustInvoke[addresscheck.Resolver](i),
 				SystemSender:        do.MustInvoke[SystemSender](i).EmailSender != nil,
-				Switch:              do.MustInvoke[*signupswitch.Module](i),
 				BotCheck:            do.MustInvoke[*botcheck.Guard](i),
 				JoinLinks:           do.MustInvoke[*joinlinks.Module](i),
 			},
+		), nil
+	}),
+	do.Lazy(func(i do.Injector) (*signup.FirstProof, error) {
+		return signup.NewFirstProof(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i),
+			do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*secondfactors.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*signup.Verification, error) {
+		return signup.NewVerification(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*users.Links](i),
+			do.MustInvoke[*signup.Enrollment](i), do.MustInvoke[*signup.FirstProof](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*signup.OwnerCreation, error) {
+		return signup.NewOwnerCreation(do.MustInvoke[*users.Module](i), do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*signup.Enrollment](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*signup.PendingSignup, error) {
+		return signup.NewPendingSignup(do.MustInvoke[*users.Module](i), do.MustInvoke[*users.Links](i),
+			do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*signup.Enrollment](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*signup.ProviderSignIn, error) {
+		return signup.NewProviderSignIn(do.MustInvoke[*users.Module](i), do.MustInvoke[*signup.Enrollment](i),
+			do.MustInvoke[*signup.FirstProof](i), do.MustInvoke[*secondfactors.Module](i),
 			signup.SignInConfig{
 				Providers:   do.MustInvoke[*signinprovider.Providers](i),
 				Invitations: do.MustInvoke[*invitations.Module](i),
@@ -1358,21 +1381,35 @@ var instancePackage = do.Package(
 	// The Instance state (ADR 0032), set by a Staff member in the console (ADR 0063), over the raw
 	// client, with its Release check (a daily job, the line at start and the banner of an owner)
 	// and its Telemetry report (previewed in the Staff console and sent by a periodic job).
-	do.Lazy(func(i do.Injector) (*instancestates.Module, error) {
+	do.Lazy(func(i do.Injector) (instancestates.Environment, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		lic := do.MustInvoke[*licensekey.License](i)
 		lapsedAt, _ := lic.LapsedAt()
-		version := string(do.MustInvoke[Version](i))
-		source, err := releasehost.NewGitHub(cfg.GitHubAPIURL)
+		return instancestates.EnvironmentOf(cfg, string(do.MustInvoke[Version](i)), lapsedAt, licenseFeatures(lic)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*instancestates.Settings, error) {
+		return instancestates.NewSettings(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i), do.MustInvoke[Clock](i),
+			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*signupswitch.Module](i), do.MustInvoke[*instanceauditentries.Log](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*instancestates.Releases, error) {
+		source, err := releasehost.NewGitHub(do.MustInvoke[*config.Config](i).GitHubAPIURL)
 		if err != nil {
 			return nil, err
 		}
+		return instancestates.NewReleases(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i),
+			do.MustInvoke[Clock](i), source, slog.Default()), nil
+	}),
+	do.Lazy(func(i do.Injector) (*instancestates.Telemetry, error) {
 		receiver, err := instancestates.NewTelemetryReceiver(config.TelemetryReceiverURL, httptelemetry.New())
 		if err != nil {
 			return nil, err
 		}
-		return instancestates.New(do.MustInvoke[*ent.Unscoped](i), instancestates.EnvironmentOf(cfg, version, lapsedAt, licenseFeatures(lic)), do.MustInvoke[Clock](i),
-			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*signupswitch.Module](i), do.MustInvoke[*instanceauditentries.Log](i), source, instancestates.HostOf(version, lic.Active()), receiver, slog.Default()), nil
+		host := instancestates.HostOf(string(do.MustInvoke[Version](i)), do.MustInvoke[*licensekey.License](i).Active())
+		return instancestates.NewTelemetry(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i),
+			do.MustInvoke[Clock](i), host, receiver, slog.Default()), nil
+	}),
+	do.Lazy(func(i do.Injector) (*instancestates.Activity, error) {
+		return instancestates.NewActivity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i), do.MustInvoke[*instanceauditentries.Log](i)), nil
 	}),
 )
 
@@ -1386,7 +1423,7 @@ var usecasePackage = do.Package(
 	}),
 	// The Instance activity (ADR 0231): the one consumer that records the facts of adoption.
 	do.Lazy(func(i do.Injector) (*instanceactivity.UseCase, error) {
-		return instanceactivity.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*instancestates.Module](i),
+		return instanceactivity.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*instancestates.Activity](i),
 			do.MustInvoke[*eventrecording.Module](i)), nil
 	}),
 	// The withdrawals of tracking (ADR 0120): a refusal's reach-back and the withdrawal by the
@@ -1535,7 +1572,7 @@ var usecasePackage = do.Package(
 		return workspaceview.New(do.MustInvoke[*events.Bus](i), workspaceview.Modules{
 			Users: do.MustInvoke[*users.Module](i), Workspaces: do.MustInvoke[*workspaces.Module](i), Memberships: do.MustInvoke[*memberships.Module](i),
 			DefaultSendCap: do.MustInvoke[*suspension.DefaultSendCap](i),
-			Instance:       do.MustInvoke[*instancestates.Module](i),
+			Instance:       do.MustInvoke[*instancestates.Activity](i),
 			SecondFactors:  do.MustInvoke[*secondfactors.Module](i), Holds: do.MustInvoke[*holds.Holds](i),
 			Outbound: do.MustInvoke[*outboundmessages.Module](i), TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
 			RemovalCheck: do.MustInvoke[*removalcheck.Module](i), Confirmations: do.MustInvoke[*confirmations.Module](i),
@@ -1694,8 +1731,10 @@ func mcpSurface(i do.Injector) (http.Handler, error) {
 // which server.New mounts as a 404. The job queue's UI is built only where a Staff member can sign
 // in to reach it.
 func staffSurface(i do.Injector) (http.Handler, error) {
-	return server.NewStaffAPI(do.MustInvoke[*staffmembers.Module](i), do.MustInvoke[*signupitems.Module](i), do.MustInvoke[*instancestates.Module](i),
-		jobqueue.New(do.MustInvoke[*river.Client[*sql.Tx]](i)),
+	members := do.MustInvoke[*staffmembers.Module](i)
+	core := apistaff.NewSurface(members, do.MustInvoke[*signupitems.Module](i), do.MustInvoke[*instancestates.Settings](i),
+		do.MustInvoke[*instancestates.Telemetry](i), do.MustInvoke[*instancestates.Activity](i), jobqueue.New(do.MustInvoke[*river.Client[*sql.Tx]](i)))
+	return server.NewStaffAPI(core, members.Sessions(),
 		do.MustInvoke[*ee.Edition](i).StaffSections(), func() (http.Handler, error) { return do.Invoke[*JobsUI](i) })
 }
 
@@ -1805,7 +1844,8 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		SignupSurvey:    do.MustInvoke[*signupsurveyresponses.Module](i),
 		SignupItems:     do.MustInvoke[*signupitems.Module](i),
 		ConsentRecords:  do.MustInvoke[*consentrecords.Module](i),
-		Instance:        do.MustInvoke[*instancestates.Module](i),
+		Releases:        do.MustInvoke[*instancestates.Releases](i),
+		SignUpSwitch:    do.MustInvoke[*signupswitch.Module](i),
 		AccountLink:     accountLink,
 		SetupChecklist:  do.MustInvoke[*setupchecklist.Module](i),
 		SupportEmail:    cfg.SupportEmail,
@@ -1834,7 +1874,10 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		SecondFactor:    do.MustInvoke[*secondfactors.Module](i),
 		Admission:       do.MustInvoke[*admission.Module](i),
 		UserLogin:       do.MustInvoke[*userlogin.Module](i),
-		SignUp:          do.MustInvoke[*signup.Module](i),
+		SignUp:          do.MustInvoke[*signup.Registration](i),
+		Verification:    do.MustInvoke[*signup.Verification](i),
+		ProviderSignIn:  do.MustInvoke[*signup.ProviderSignIn](i),
+		PendingSignup:   do.MustInvoke[*signup.PendingSignup](i),
 		UserDeletion:    do.MustInvoke[*userdeletion.UseCase](i),
 		Passkeys:        do.MustInvoke[*passkeys.Module](i),
 		Analytics:       do.MustInvoke[*analyticsreport.UseCase](i),

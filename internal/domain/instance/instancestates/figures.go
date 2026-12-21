@@ -59,10 +59,10 @@ type figures struct {
 // readFigures reads the figures of the whole Instance as of now: "recent" figures start at the
 // start of the window, now less reportWindow. It creates the Instance state row on the first
 // start, like Ensure. The Telemetry report and the Staff console's email figures both read it.
-func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error) {
+func (m *Telemetry) readFigures(ctx context.Context, now time.Time) (figures, error) {
 	since := now.Add(-reportWindow)
 	client := m.ent
-	row, err := m.Ensure(ctx)
+	row, err := ensureRow(ctx, m.ent)
 	if err != nil {
 		return figures{}, err
 	}
@@ -101,7 +101,7 @@ func (m *Module) readFigures(ctx context.Context, now time.Time) (figures, error
 // countEmail counts the email messages matching rule whose sent_at is in the window from since to
 // until. sent_at is stamped when a message ends, Unconfirmed included, so one window column serves
 // both counts (the rule of the Usage's emails_sent, ADR 0248).
-func (m *Module) countEmail(ctx context.Context, rule predicate.OutboundMessage, since, until time.Time) (int, error) {
+func (m *Telemetry) countEmail(ctx context.Context, rule predicate.OutboundMessage, since, until time.Time) (int, error) {
 	return m.ent.OutboundMessage.Query().Where(
 		outboundmessage.ChannelEQ(channels.Email), rule, outboundmessage.SentAtGTE(since), outboundmessage.SentAtLTE(until),
 	).Count(ctx)
@@ -117,7 +117,7 @@ type EmailFigures struct {
 
 // EmailFigures reads the exact email counts of the Telemetry report's window, ending now: the
 // figures the report is built from, so the console and the report never disagree.
-func (m *Module) EmailFigures(ctx context.Context) (EmailFigures, error) {
+func (m *Telemetry) EmailFigures(ctx context.Context) (EmailFigures, error) {
 	f, err := m.readFigures(ctx, m.now())
 	if err != nil {
 		return EmailFigures{}, err

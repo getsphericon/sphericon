@@ -369,7 +369,7 @@ func (a *App) startJobs(ctx context.Context) error {
 // Instance state row and its random Instance id (ADR 0032). The arming policy is restored from
 // Workspace history (ADR 0281) before any announcement of a newer release.
 func (a *App) prepareInstance(ctx context.Context) error {
-	inst, err := do.Invoke[*instancestates.Module](a.injector)
+	inst, err := do.Invoke[*instancestates.Settings](a.injector)
 	if err != nil {
 		return err
 	}
@@ -383,7 +383,11 @@ func (a *App) prepareInstance(ctx context.Context) error {
 	if err := upgrade.Apply(ctx); err != nil {
 		return err
 	}
-	return inst.AnnounceRelease(ctx)
+	releases, err := do.Invoke[*instancestates.Releases](a.injector)
+	if err != nil {
+		return err
+	}
+	return releases.AnnounceRelease(ctx)
 }
 
 // Done delivers, once, how the public server ended. A failure to serve arrives as an
@@ -501,8 +505,8 @@ func (a *App) SecondFactors() (*secondfactors.Module, error) {
 }
 
 // SignUp is the Sign-up module from the DI container, which creates an Owner from a shell.
-func (a *App) SignUp() (*signup.Module, error) {
-	return do.Invoke[*signup.Module](a.injector)
+func (a *App) SignUp() (*signup.OwnerCreation, error) {
+	return do.Invoke[*signup.OwnerCreation](a.injector)
 }
 
 // StaffMembers is the platform Staff members module from the DI container.

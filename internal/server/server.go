@@ -42,12 +42,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/siteerror"
 	apistaff "github.com/getsphericon/sphericon/internal/api/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
-	"github.com/getsphericon/sphericon/internal/infra/jobqueue"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
@@ -278,10 +275,9 @@ type StaffSections interface {
 // jobs builds the job queue's UI (River UI) under paths.StaffJobs, guarded by the Staff session
 // and permissions. It is called only when there is a Staff surface to reach it. Nil leaves that path to
 // the contract's server (a 404).
-func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *instancestates.Module, queue *jobqueue.Queue, sections StaffSections,
+func NewStaffAPI(core *apistaff.Surface, sessions *staffmembers.Sessions, sections StaffSections,
 	jobs func() (http.Handler, error),
 ) (http.Handler, error) {
-	core := apistaff.NewSurface(members, items, inst, queue)
 	if core == nil {
 		return nil, nil
 	}
@@ -306,7 +302,7 @@ func NewStaffAPI(members *staffmembers.Module, items *signupitems.Module, inst *
 		return nil, err
 	}
 	mux := http.NewServeMux()
-	jobsHandler := staffJobsHandler(members.Sessions(), ui)
+	jobsHandler := staffJobsHandler(sessions, ui)
 	mux.Handle(paths.StaffJobs, jobsHandler)
 	mux.Handle(paths.StaffJobsRoot, jobsHandler)
 	mux.Handle("/", api)

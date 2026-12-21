@@ -22,7 +22,7 @@ import (
 // of the login and sign up pages (empty when none is configured), and whether sign-up is open
 // (ADR 0237), asked at every request so that a Staff member's closing shows at once.
 func (h *Handlers) SiteAuthSignInProvidersList(ctx context.Context) (*siteapi.SiteSigninProviders, error) {
-	signUpOpen, err := h.Instance.SignUpOpen(ctx)
+	signUpOpen, err := h.SignUpSwitch.Open(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ func (h *Handlers) SiteAuthSignInProviderAuthorizationGet(_ context.Context, par
 // answers with a redirect: to the page the flow began from with the session cookie, or to
 // the login page with the Reason, which the SPA renders. A callback that is not for a flow
 // this browser began (no cookie, another state) is refused before the provider is asked
-// anything. The sign-in itself is the Sign-up module's (signup.Module.SignInWithProvider); what it
+// anything. The sign-in itself is the Sign-up module's (signup.ProviderSignIn.SignInWithProvider); what it
 // did becomes the cookie or the redirect here.
 func (h *Handlers) SiteAuthSignInProviderCallback(ctx context.Context, params siteapi.SiteAuthSignInProviderCallbackParams) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
 	if !h.Signin.Has(params.Provider) {
@@ -77,7 +77,7 @@ func (h *Handlers) SiteAuthSignInProviderCallback(ctx context.Context, params si
 	in := inputs.SigninCallback(params)
 	in.Flow = flow
 	in.Session = h.sessionHolder(session)
-	res, err := h.SignUp.SignInWithProvider(ctx, in)
+	res, err := h.ProviderSignIn.SignInWithProvider(ctx, in)
 	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok {
 		return h.signinRefused(flow, refused.Reason), nil
 	}

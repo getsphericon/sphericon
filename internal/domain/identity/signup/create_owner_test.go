@@ -18,7 +18,7 @@ func TestCreateOwnerRefusesAMalformedEmail(t *testing.T) {
 	acc := testhelper.Module[*users.Module](env)
 
 	// test writes: the refused CreateOwner is the operation under test
-	_, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "not-an-email", "Ada")
+	_, err := testhelper.Module[*signup.OwnerCreation](env).CreateOwner(t.Context(), "not-an-email", "Ada")
 
 	require.ErrorIs(t, err, validation.ErrEmailInvalid)
 	taken, err := acc.EmailTaken(t.Context(), "not-an-email")
@@ -31,7 +31,7 @@ func TestCreateOwnerMakesTheUserAndReturnsItsOneTimePassword(t *testing.T) {
 	acc := testhelper.Module[*users.Module](env)
 
 	// test writes: CreateOwner is the operation under test: it makes the User and returns its one-time password
-	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
+	password, err := testhelper.Module[*signup.OwnerCreation](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
 
 	require.NoError(t, err)
 	assert.NotEmpty(t, password)
@@ -44,7 +44,7 @@ func TestCreateOwnerOfATakenEmailIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: the refused CreateOwner is the operation under test
-	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), fixtures.OwnerJohnEmail, "John")
+	password, err := testhelper.Module[*signup.OwnerCreation](env).CreateOwner(t.Context(), fixtures.OwnerJohnEmail, "John")
 
 	require.ErrorIs(t, err, users.ErrEmailTaken)
 	assert.Empty(t, password)
@@ -55,7 +55,7 @@ func TestCreateOwnerRefusesANameEmptyToTheEye(t *testing.T) {
 	acc := testhelper.Module[*users.Module](env)
 
 	// test writes: the refused CreateOwner is the operation under test
-	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "ada@example.com", "   ")
+	password, err := testhelper.Module[*signup.OwnerCreation](env).CreateOwner(t.Context(), "ada@example.com", "   ")
 
 	require.ErrorIs(t, err, validation.ErrUserNameRequired)
 	assert.Empty(t, password)

@@ -2,6 +2,7 @@ package instancestates
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -42,7 +43,7 @@ func reportDue(row *ent.InstanceState, now time.Time) bool {
 
 // TelemetryReport is the Telemetry report as the Instance would send it now, whether or not
 // sending is on: the same builder the daily send uses, which a Staff member sees as a preview.
-func (m *Module) TelemetryReport(ctx context.Context) (telemetryapi.TelemetryReport, error) {
+func (m *Telemetry) TelemetryReport(ctx context.Context) (telemetryapi.TelemetryReport, error) {
 	return m.buildReport(ctx, m.now())
 }
 
@@ -52,11 +53,11 @@ func (m *Module) TelemetryReport(ctx context.Context) (telemetryapi.TelemetryRep
 // the console (ADR 0063: an Instance without a Staff member sends nothing) and a report is due.
 // A failed send is logged at debug level and left for the next cycle; only a failure to read or
 // store the state is an error.
-func (m *Module) SendTelemetryReport(ctx context.Context) error {
+func (m *Telemetry) SendTelemetryReport(ctx context.Context) error {
 	if m.receiver == nil || m.env.Dev || !buildinfo.IsRelease(m.host.AppVersion) {
 		return nil
 	}
-	row, err := m.Ensure(ctx)
+	row, err := ensureRow(ctx, m.ent)
 	if err != nil {
 		return err
 	}
@@ -78,4 +79,33 @@ func (m *Module) SendTelemetryReport(ctx context.Context) error {
 		return nil
 	}
 	return m.markReportSent(ctx, now)
+}
+
+// Telemetry builds the Instance's Telemetry report and sends it when due.
+type Telemetry struct {
+	ent      *ent.Unscoped
+	env      Environment
+	now      func() time.Time
+	host     TelemetryHost
+	receiver *telemetryapi.Client
+	log      *slog.Logger
+}
+
+// NewTelemetry builds the preview and sender. A nil receiver allows previews without sending.
+func NewTelemetry(unscoped *ent.Unscoped, env Environment, now func() time.Time, host TelemetryHost, receiver *telemetryapi.Client, log *slog.Logger) *Telemetry {
+	if now == nil {
+		panic("instancestates: the module needs the Instance clock")
+	}
+	if log == nil {
+		panic("instancestates: the module needs a logger")
+	}
+	return &Telemetry{ent: unscoped, env: env, now: now, host: host, receiver: receiver, log: log}
+}
+
+// markReportSent stores when the last Telemetry report went out.
+func (m *Telemetry) markReportSent(ctx context.Context, at time.Time) error {
+	if _, err := ensureRow(ctx, m.ent); err != nil {
+		return err
+	}
+	return m.ent.InstanceState.UpdateOneID(stateID).SetLastReportSentAt(at).Exec(ctx)
 }
