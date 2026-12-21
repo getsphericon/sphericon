@@ -16,7 +16,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteError,
   SitePreviewTelegramInput,
   SitePreviewTelegramResult
@@ -46,7 +45,7 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteTelegramPreviewRenderUrl = (workspaceId: EntityId,) => {
+export const getSiteTelegramPreviewRenderUrl = (workspaceId: string,) => {
 
 
 
@@ -60,7 +59,7 @@ export const getSiteTelegramPreviewRenderUrl = (workspaceId: EntityId,) => {
  * nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
  * Member who may edit a message may preview it.
  */
-export const siteTelegramPreviewRender = async (workspaceId: EntityId,
+export const siteTelegramPreviewRender = async (workspaceId: string,
     sitePreviewTelegramInput: SitePreviewTelegramInput, options?: RequestInit): Promise<SitePreviewTelegramResult> => {
 
   const res = await fetch(getSiteTelegramPreviewRenderUrl(workspaceId),
@@ -125,7 +124,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTelegramPreviewRenderMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramPreviewRender>>>
     export type SiteTelegramPreviewRenderMutationBody = SitePreviewTelegramInput
     export type SiteTelegramPreviewRenderMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteTelegramPreviewRenderMutationVariables = {workspaceId: EntityId;data: SitePreviewTelegramInput}
+    export type SiteTelegramPreviewRenderMutationVariables = {workspaceId: string;data: SitePreviewTelegramInput}
 
     /**
  * Render a Telegram message's text that is not saved, for its editor's Preview: the text a send

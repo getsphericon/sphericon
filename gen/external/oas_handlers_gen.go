@@ -6783,13 +6783,13 @@ func (s *Server) handleConfirmationRequestsCreateRequest(args [1]string, argsEsc
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "Idempotency-Key",
-					In:   "header",
-				}: params.IdempotencyKey,
-				{
 					Name: "contactId",
 					In:   "path",
 				}: params.ContactID,
+				{
+					Name: "Idempotency-Key",
+					In:   "header",
+				}: params.IdempotencyKey,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -29156,13 +29156,13 @@ func (s *Server) handleTagsApplyRequest(args [1]string, argsEscaped bool, w http
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "Idempotency-Key",
-					In:   "header",
-				}: params.IdempotencyKey,
-				{
 					Name: "contactId",
 					In:   "path",
 				}: params.ContactID,
+				{
+					Name: "Idempotency-Key",
+					In:   "header",
+				}: params.IdempotencyKey,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -30873,13 +30873,13 @@ func (s *Server) handleTelegramStartLinksIssueRequest(args [1]string, argsEscape
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "Idempotency-Key",
-					In:   "header",
-				}: params.IdempotencyKey,
-				{
 					Name: "contactId",
 					In:   "path",
 				}: params.ContactID,
+				{
+					Name: "Idempotency-Key",
+					In:   "header",
+				}: params.IdempotencyKey,
 			},
 			ParamsStruct: params,
 			Raw:          r,

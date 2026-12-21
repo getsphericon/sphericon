@@ -31,7 +31,7 @@ type AuditEntriesListParams struct {
 
 // AutomationPathPreviewsPreviewParams is parameters of AutomationPathPreviews_preview operation.
 type AutomationPathPreviewsPreviewParams struct {
-	// The Automation whose version to preview.
+	// Unique identifier.
 	AutomationID EntityID
 }
 
@@ -254,10 +254,10 @@ type CapturedMessagesListParams struct {
 
 // ConfirmationRequestsCreateParams is parameters of ConfirmationRequests_create operation.
 type ConfirmationRequestsCreateParams struct {
+	// Unique identifier.
+	ContactID EntityID
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// The id of the contact to send the confirmation email to.
-	ContactID EntityID
 }
 
 // ConfirmationsCreateParams is parameters of Confirmations_create operation.
@@ -428,13 +428,13 @@ type ConnectionsUpdateCustomerImportParams struct {
 
 // ContactConsentsGetParams is parameters of ContactConsents_get operation.
 type ContactConsentsGetParams struct {
-	// The id of the contact whose consent is read.
+	// Unique identifier.
 	ContactID EntityID
 }
 
 // ContactDataExportsCreateParams is parameters of ContactDataExports_create operation.
 type ContactDataExportsCreateParams struct {
-	// The id of the contact.
+	// Unique identifier.
 	ContactID EntityID
 }
 
@@ -582,7 +582,7 @@ type EnrollmentsGetParams struct {
 
 // EnrollmentsListParams is parameters of Enrollments_list operation.
 type EnrollmentsListParams struct {
-	// The id of the Automation whose Enrollments are listed.
+	// Unique identifier.
 	AutomationID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
@@ -614,7 +614,7 @@ type EventsCreateParams struct {
 
 // FiringPreviewsCreateParams is parameters of FiringPreviews_create operation.
 type FiringPreviewsCreateParams struct {
-	// The id of the Rule to dry-run.
+	// Unique identifier.
 	RuleID EntityID
 }
 
@@ -682,7 +682,7 @@ type PrivacyErasuresCreateParams struct {
 
 // RuleFiringsListParams is parameters of RuleFirings_list operation.
 type RuleFiringsListParams struct {
-	// The id of the Rule whose Firings are listed.
+	// Unique identifier.
 	RuleID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
@@ -796,7 +796,7 @@ type SMSBroadcastsUpdateParams struct {
 
 // SegmentUsesListParams is parameters of SegmentUses_list operation.
 type SegmentUsesListParams struct {
-	// The id of the segment whose uses are listed.
+	// Unique identifier.
 	SegmentID EntityID
 }
 
@@ -810,7 +810,7 @@ type SegmentVersionsGetParams struct {
 
 // SegmentVersionsListParams is parameters of SegmentVersions_list operation.
 type SegmentVersionsListParams struct {
-	// The id of the segment whose versions are listed.
+	// Unique identifier.
 	SegmentID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
@@ -914,7 +914,7 @@ type SendingDomainsVerifyParams struct {
 
 // SkippedEntriesListParams is parameters of SkippedEntries_list operation.
 type SkippedEntriesListParams struct {
-	// The id of the Automation whose skipped entries are listed.
+	// Unique identifier.
 	AutomationID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
@@ -946,10 +946,10 @@ type SuppressionsListParams struct {
 
 // TagsApplyParams is parameters of Tags_apply operation.
 type TagsApplyParams struct {
+	// Unique identifier.
+	ContactID EntityID
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// The id of the contact.
-	ContactID EntityID
 }
 
 // TagsDeleteParams is parameters of Tags_delete operation.
@@ -968,7 +968,7 @@ type TagsListParams struct {
 
 // TagsListForContactParams is parameters of Tags_listForContact operation.
 type TagsListForContactParams struct {
-	// The id of the contact.
+	// Unique identifier.
 	ContactID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
@@ -1008,10 +1008,10 @@ type TelegramBroadcastsUpdateParams struct {
 
 // TelegramStartLinksIssueParams is parameters of TelegramStartLinks_issue operation.
 type TelegramStartLinksIssueParams struct {
+	// Unique identifier.
+	ContactID EntityID
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
-	// The id of the contact the link is issued for.
-	ContactID EntityID
 }
 
 // TemplatesCreateParams is parameters of Templates_create operation.

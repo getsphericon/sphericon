@@ -2067,6 +2067,8 @@ func decodeSiteAnalyticsTelegramReportParams(args [1]string, argsEscaped bool, r
 
 // SiteAttentionGetParams is parameters of SiteAttention_get operation.
 type SiteAttentionGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -2901,6 +2903,8 @@ func decodeSiteAuditGetRetentionParams(args [1]string, argsEscaped bool, r *http
 
 // SiteAuditListParams is parameters of SiteAudit_list operation.
 type SiteAuditListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 	// Only entries at or after this time.
 	From OptTimestamp `json:",omitempty,omitzero"`
@@ -5162,7 +5166,10 @@ func decodeSiteAutomationEnrollmentTargetsListParams(args [1]string, argsEscaped
 
 // SiteAutomationPathPreviewsPreviewParams is parameters of SiteAutomationPathPreviews_preview operation.
 type SiteAutomationPathPreviewsPreviewParams struct {
-	WorkspaceID  EntityID
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
 	AutomationID EntityID
 }
 
@@ -5310,7 +5317,10 @@ func decodeSiteAutomationPathPreviewsPreviewParams(args [2]string, argsEscaped b
 
 // SiteAutomationReportsGetParams is parameters of SiteAutomationReports_get operation.
 type SiteAutomationReportsGetParams struct {
-	WorkspaceID  EntityID
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
 	AutomationID EntityID
 	// The period the results are read over (defaults to 30d).
 	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
@@ -5735,6 +5745,8 @@ func decodeSiteAutomationsArchiveParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteAutomationsCheckUnknownPathParams is parameters of SiteAutomations_checkUnknownPath operation.
 type SiteAutomationsCheckUnknownPathParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -6813,6 +6825,8 @@ func decodeSiteAutomationsListParams(args [1]string, argsEscaped bool, r *http.R
 
 // SiteAutomationsPreviewHTTPStepParams is parameters of SiteAutomations_previewHttpStep operation.
 type SiteAutomationsPreviewHTTPStepParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -7648,6 +7662,8 @@ func decodeSiteAutomationsUpdateParams(args [2]string, argsEscaped bool, r *http
 
 // SiteBrandKitGetParams is parameters of SiteBrandKit_get operation.
 type SiteBrandKitGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -7808,6 +7824,8 @@ func decodeSiteBrandKitRecreateStarterTemplatesParams(args [1]string, argsEscape
 
 // SiteBrandKitSaveParams is parameters of SiteBrandKit_save operation.
 type SiteBrandKitSaveParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -7888,7 +7906,10 @@ func decodeSiteBrandKitSaveParams(args [1]string, argsEscaped bool, r *http.Requ
 
 // SiteBroadcastLinksListParams is parameters of SiteBroadcastLinks_list operation.
 type SiteBroadcastLinksListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
+	// Unique identifier.
 	BroadcastID EntityID
 }
 
@@ -10502,8 +10523,11 @@ func decodeSiteCapturedMessagesListParams(args [1]string, argsEscaped bool, r *h
 
 // SiteConfirmationRequestsCreateParams is parameters of SiteConfirmationRequests_create operation.
 type SiteConfirmationRequestsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteConfirmationRequestsCreateParams(packed middleware.Parameters) (params SiteConfirmationRequestsCreateParams) {
@@ -14685,8 +14709,11 @@ func decodeSiteConnectionsUpdateCustomerImportParams(args [2]string, argsEscaped
 
 // SiteContactConsentsGetParams is parameters of SiteContactConsents_get operation.
 type SiteContactConsentsGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteContactConsentsGetParams(packed middleware.Parameters) (params SiteContactConsentsGetParams) {
@@ -14833,6 +14860,8 @@ func decodeSiteContactConsentsGetParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteContactCsvExportsCreateParams is parameters of SiteContactCsvExports_create operation.
 type SiteContactCsvExportsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 	// Keeps the contacts whose email address, first name or last name contains this text, ignoring case.
 	Search OptString `json:",omitempty,omitzero"`
@@ -15556,8 +15585,10 @@ func decodeSiteContactCsvExportsDownloadParams(args [2]string, argsEscaped bool,
 
 // SiteContactDataExportsCreateParams is parameters of SiteContactDataExports_create operation.
 type SiteContactDataExportsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	// The id of the contact.
+	// Unique identifier.
 	ContactID EntityID
 	// Auto-generated parameter for the Accept header.
 	Accept ht.AcceptHeader
@@ -16827,6 +16858,8 @@ func decodeSiteContactImportsSaveMappingParams(args [2]string, argsEscaped bool,
 
 // SiteContactImportsUploadParams is parameters of SiteContactImports_upload operation.
 type SiteContactImportsUploadParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -16907,8 +16940,11 @@ func decodeSiteContactImportsUploadParams(args [1]string, argsEscaped bool, r *h
 
 // SiteContactOptOutsCreateParams is parameters of SiteContactOptOuts_create operation.
 type SiteContactOptOutsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteContactOptOutsCreateParams(packed middleware.Parameters) (params SiteContactOptOutsCreateParams) {
@@ -17055,8 +17091,10 @@ func decodeSiteContactOptOutsCreateParams(args [2]string, argsEscaped bool, r *h
 
 // SiteContactTimelinesGetParams is parameters of SiteContactTimelines_get operation.
 type SiteContactTimelinesGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	// The id of the contact.
+	// Unique identifier.
 	ContactID      EntityID
 	IncludeMachine OptBool `json:",omitempty,omitzero"`
 }
@@ -19135,6 +19173,8 @@ func decodeSiteCustomFieldsUpdateParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteDataSourcesListParams is parameters of SiteDataSources_list operation.
 type SiteDataSourcesListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -19215,6 +19255,8 @@ func decodeSiteDataSourcesListParams(args [1]string, argsEscaped bool, r *http.R
 
 // SiteDomainJoinGetParams is parameters of SiteDomainJoin_get operation.
 type SiteDomainJoinGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -19295,6 +19337,8 @@ func decodeSiteDomainJoinGetParams(args [1]string, argsEscaped bool, r *http.Req
 
 // SiteDomainJoinSetParams is parameters of SiteDomainJoin_set operation.
 type SiteDomainJoinSetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -19910,6 +19954,8 @@ func decodeSiteEmailBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *
 
 // SiteEmailPreviewRenderParams is parameters of SiteEmailPreview_render operation.
 type SiteEmailPreviewRenderParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -19990,8 +20036,11 @@ func decodeSiteEmailPreviewRenderParams(args [1]string, argsEscaped bool, r *htt
 
 // SiteEngagementTrackingGrantsCreateParams is parameters of SiteEngagementTrackingGrants_create operation.
 type SiteEngagementTrackingGrantsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteEngagementTrackingGrantsCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingGrantsCreateParams) {
@@ -20138,8 +20187,11 @@ func decodeSiteEngagementTrackingGrantsCreateParams(args [2]string, argsEscaped 
 
 // SiteEngagementTrackingRefusalsCreateParams is parameters of SiteEngagementTrackingRefusals_create operation.
 type SiteEngagementTrackingRefusalsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteEngagementTrackingRefusalsCreateParams(packed middleware.Parameters) (params SiteEngagementTrackingRefusalsCreateParams) {
@@ -20434,7 +20486,10 @@ func decodeSiteEnrollmentsGetParams(args [2]string, argsEscaped bool, r *http.Re
 
 // SiteEnrollmentsListParams is parameters of SiteEnrollments_list operation.
 type SiteEnrollmentsListParams struct {
-	WorkspaceID  EntityID
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
 	AutomationID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
@@ -21655,6 +21710,8 @@ func decodeSiteEventSourcesIssueKeyParams(args [2]string, argsEscaped bool, r *h
 
 // SiteEventSourcesListParams is parameters of SiteEventSources_list operation.
 type SiteEventSourcesListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -23573,6 +23630,8 @@ func decodeSiteIdentitiesUnlinkParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteIdentitySecretGetParams is parameters of SiteIdentitySecret_get operation.
 type SiteIdentitySecretGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -23733,6 +23792,8 @@ func decodeSiteIdentitySecretRegenerateParams(args [1]string, argsEscaped bool, 
 
 // SiteImagesListParams is parameters of SiteImages_list operation.
 type SiteImagesListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
@@ -23978,6 +24039,8 @@ func decodeSiteImagesListParams(args [1]string, argsEscaped bool, r *http.Reques
 
 // SiteImagesUploadParams is parameters of SiteImages_upload operation.
 type SiteImagesUploadParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -25896,6 +25959,8 @@ func decodeSiteInvitationsResendParams(args [2]string, argsEscaped bool, r *http
 
 // SiteJoinDomainsAddParams is parameters of SiteJoinDomains_add operation.
 type SiteJoinDomainsAddParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -25976,6 +26041,8 @@ func decodeSiteJoinDomainsAddParams(args [1]string, argsEscaped bool, r *http.Re
 
 // SiteJoinDomainsListParams is parameters of SiteJoinDomains_list operation.
 type SiteJoinDomainsListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -26352,6 +26419,8 @@ func decodeSiteJoinDomainsVerifyParams(args [2]string, argsEscaped bool, r *http
 
 // SiteJoinLinkCreateParams is parameters of SiteJoinLink_create operation.
 type SiteJoinLinkCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -26432,6 +26501,8 @@ func decodeSiteJoinLinkCreateParams(args [1]string, argsEscaped bool, r *http.Re
 
 // SiteJoinLinkGetParams is parameters of SiteJoinLink_get operation.
 type SiteJoinLinkGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -26512,6 +26583,8 @@ func decodeSiteJoinLinkGetParams(args [1]string, argsEscaped bool, r *http.Reque
 
 // SiteJoinLinkRevokeParams is parameters of SiteJoinLink_revoke operation.
 type SiteJoinLinkRevokeParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -26672,6 +26745,8 @@ func decodeSiteLegalDocumentsGetParams(args [1]string, argsEscaped bool, r *http
 
 // SiteLiveEventsListParams is parameters of SiteLiveEvents_list operation.
 type SiteLiveEventsListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
@@ -28265,6 +28340,8 @@ func decodeSiteOAuthDescribeParams(args [0]string, argsEscaped bool, r *http.Req
 
 // SiteOnsiteFormReportsGetParams is parameters of SiteOnsiteFormReports_get operation.
 type SiteOnsiteFormReportsGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID  EntityID
 	OnsiteFormID EntityID
 }
@@ -30875,6 +30952,8 @@ func decodeSitePersonalTokensDeleteParams(args [2]string, argsEscaped bool, r *h
 
 // SitePersonalTokensGrantableScopesParams is parameters of SitePersonalTokens_grantableScopes operation.
 type SitePersonalTokensGrantableScopesParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -31117,6 +31196,8 @@ func decodeSitePostalAddressFormatsGetParams(args [1]string, argsEscaped bool, r
 
 // SitePrivacyDataExportsCreateParams is parameters of SitePrivacyDataExports_create operation.
 type SitePrivacyDataExportsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 	// Auto-generated parameter for the Accept header.
 	Accept ht.AcceptHeader
@@ -31230,6 +31311,8 @@ func decodeSitePrivacyDataExportsCreateParams(args [1]string, argsEscaped bool, 
 
 // SitePrivacyErasuresCreateParams is parameters of SitePrivacyErasures_create operation.
 type SitePrivacyErasuresCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -31310,6 +31393,8 @@ func decodeSitePrivacyErasuresCreateParams(args [1]string, argsEscaped bool, r *
 
 // SitePrivacyLookupsCreateParams is parameters of SitePrivacyLookups_create operation.
 type SitePrivacyLookupsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -32300,8 +32385,11 @@ func decodeSitePublicPreferencesReturnToSourceParams(args [1]string, argsEscaped
 
 // SiteRuleFiringsListParams is parameters of SiteRuleFirings_list operation.
 type SiteRuleFiringsListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	RuleID      EntityID
+	// Unique identifier.
+	RuleID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -33762,8 +33850,11 @@ func decodeSiteRulesListParams(args [1]string, argsEscaped bool, r *http.Request
 
 // SiteRulesPreviewFiringParams is parameters of SiteRules_previewFiring operation.
 type SiteRulesPreviewFiringParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	RuleID      EntityID
+	// Unique identifier.
+	RuleID EntityID
 }
 
 func unpackSiteRulesPreviewFiringParams(packed middleware.Parameters) (params SiteRulesPreviewFiringParams) {
@@ -35049,8 +35140,11 @@ func decodeSiteSMSBroadcastsUpdateParams(args [2]string, argsEscaped bool, r *ht
 
 // SiteSMSConsentsConfirmParams is parameters of SiteSmsConsents_confirm operation.
 type SiteSMSConsentsConfirmParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteSMSConsentsConfirmParams(packed middleware.Parameters) (params SiteSMSConsentsConfirmParams) {
@@ -35197,6 +35291,8 @@ func decodeSiteSMSConsentsConfirmParams(args [2]string, argsEscaped bool, r *htt
 
 // SiteSMSPreviewRenderParams is parameters of SiteSmsPreview_render operation.
 type SiteSMSPreviewRenderParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -35277,8 +35373,11 @@ func decodeSiteSMSPreviewRenderParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteSegmentContactsListParams is parameters of SiteSegmentContacts_list operation.
 type SiteSegmentContactsListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	SegmentID   EntityID
+	// Unique identifier.
+	SegmentID EntityID
 	// The `nextCursor` of the page before, opaque; absent for the first page.
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
@@ -35908,8 +36007,11 @@ func decodeSiteSegmentErasureJobsStopParams(args [2]string, argsEscaped bool, r 
 
 // SiteSegmentErasurePreviewsGetParams is parameters of SiteSegmentErasurePreviews_get operation.
 type SiteSegmentErasurePreviewsGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	SegmentID   EntityID
+	// Unique identifier.
+	SegmentID EntityID
 }
 
 func unpackSiteSegmentErasurePreviewsGetParams(packed middleware.Parameters) (params SiteSegmentErasurePreviewsGetParams) {
@@ -36056,8 +36158,11 @@ func decodeSiteSegmentErasurePreviewsGetParams(args [2]string, argsEscaped bool,
 
 // SiteSegmentErasuresStartParams is parameters of SiteSegmentErasures_start operation.
 type SiteSegmentErasuresStartParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	SegmentID   EntityID
+	// Unique identifier.
+	SegmentID EntityID
 }
 
 func unpackSiteSegmentErasuresStartParams(packed middleware.Parameters) (params SiteSegmentErasuresStartParams) {
@@ -36204,8 +36309,11 @@ func decodeSiteSegmentErasuresStartParams(args [2]string, argsEscaped bool, r *h
 
 // SiteSegmentUsesListParams is parameters of SiteSegmentUses_list operation.
 type SiteSegmentUsesListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	SegmentID   EntityID
+	// Unique identifier.
+	SegmentID EntityID
 }
 
 func unpackSiteSegmentUsesListParams(packed middleware.Parameters) (params SiteSegmentUsesListParams) {
@@ -36561,8 +36669,11 @@ func decodeSiteSegmentVersionsGetParams(args [3]string, argsEscaped bool, r *htt
 
 // SiteSegmentVersionsListParams is parameters of SiteSegmentVersions_list operation.
 type SiteSegmentVersionsListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	SegmentID   EntityID
+	// Unique identifier.
+	SegmentID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -39082,6 +39193,8 @@ func decodeSiteSendingDomainsVerifyParams(args [2]string, argsEscaped bool, r *h
 
 // SiteSendingWindowForecastsCreateParams is parameters of SiteSendingWindowForecasts_create operation.
 type SiteSendingWindowForecastsCreateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -39242,6 +39355,8 @@ func decodeSiteSetupChecklistDismissParams(args [1]string, argsEscaped bool, r *
 
 // SiteSetupChecklistGetParams is parameters of SiteSetupChecklist_get operation.
 type SiteSetupChecklistGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -39322,7 +39437,10 @@ func decodeSiteSetupChecklistGetParams(args [1]string, argsEscaped bool, r *http
 
 // SiteSkippedEntriesListParams is parameters of SiteSkippedEntries_list operation.
 type SiteSkippedEntriesListParams struct {
-	WorkspaceID  EntityID
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+	// Unique identifier.
 	AutomationID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
@@ -40293,8 +40411,11 @@ func decodeSiteSuppressionsListParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteTagsApplyParams is parameters of SiteTags_apply operation.
 type SiteTagsApplyParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteTagsApplyParams(packed middleware.Parameters) (params SiteTagsApplyParams) {
@@ -40589,6 +40710,8 @@ func decodeSiteTagsDeleteParams(args [2]string, argsEscaped bool, r *http.Reques
 
 // SiteTagsListParams is parameters of SiteTags_list operation.
 type SiteTagsListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
@@ -40886,8 +41009,11 @@ func decodeSiteTagsListParams(args [1]string, argsEscaped bool, r *http.Request)
 
 // SiteTagsListForContactParams is parameters of SiteTags_listForContact operation.
 type SiteTagsListForContactParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
 	// Page size.
@@ -41799,8 +41925,11 @@ func decodeSiteTelegramBroadcastsUpdateParams(args [2]string, argsEscaped bool, 
 
 // SiteTelegramIssueStartLinkParams is parameters of SiteTelegram_issueStartLink operation.
 type SiteTelegramIssueStartLinkParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteTelegramIssueStartLinkParams(packed middleware.Parameters) (params SiteTelegramIssueStartLinkParams) {
@@ -41947,8 +42076,11 @@ func decodeSiteTelegramIssueStartLinkParams(args [2]string, argsEscaped bool, r 
 
 // SiteTelegramListBindingsParams is parameters of SiteTelegram_listBindings operation.
 type SiteTelegramListBindingsParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
-	ContactID   EntityID
+	// Unique identifier.
+	ContactID EntityID
 }
 
 func unpackSiteTelegramListBindingsParams(packed middleware.Parameters) (params SiteTelegramListBindingsParams) {
@@ -42095,6 +42227,8 @@ func decodeSiteTelegramListBindingsParams(args [2]string, argsEscaped bool, r *h
 
 // SiteTelegramPreviewRenderParams is parameters of SiteTelegramPreview_render operation.
 type SiteTelegramPreviewRenderParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -43552,6 +43686,8 @@ func decodeSiteTokensUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 
 // SiteTopicChoicesListParams is parameters of SiteTopicChoices_list operation.
 type SiteTopicChoicesListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 	// Page number (1-based).
 	Page OptInt32 `json:",omitempty,omitzero"`
@@ -45019,6 +45155,8 @@ func decodeSiteTopicsUpdateParams(args [2]string, argsEscaped bool, r *http.Requ
 
 // SiteTrackingDomainsListParams is parameters of SiteTrackingDomains_list operation.
 type SiteTrackingDomainsListParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -45247,6 +45385,8 @@ func decodeSiteTrackingDomainsRemoveParams(args [2]string, argsEscaped bool, r *
 
 // SiteTrackingDomainsSetParams is parameters of SiteTrackingDomains_set operation.
 type SiteTrackingDomainsSetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47067,6 +47207,8 @@ func decodeSiteWorkspaceDeletionsRestoreParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesDeleteParams is parameters of SiteWorkspaces_delete operation.
 type SiteWorkspacesDeleteParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47147,6 +47289,8 @@ func decodeSiteWorkspacesDeleteParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteWorkspacesDeleteMembershipParams is parameters of SiteWorkspaces_deleteMembership operation.
 type SiteWorkspacesDeleteMembershipParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47227,6 +47371,8 @@ func decodeSiteWorkspacesDeleteMembershipParams(args [1]string, argsEscaped bool
 
 // SiteWorkspacesGetParams is parameters of SiteWorkspaces_get operation.
 type SiteWorkspacesGetParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47307,6 +47453,8 @@ func decodeSiteWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Req
 
 // SiteWorkspacesGetConfirmedOptInParams is parameters of SiteWorkspaces_getConfirmedOptIn operation.
 type SiteWorkspacesGetConfirmedOptInParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47387,6 +47535,8 @@ func decodeSiteWorkspacesGetConfirmedOptInParams(args [1]string, argsEscaped boo
 
 // SiteWorkspacesGetControlGroupParams is parameters of SiteWorkspaces_getControlGroup operation.
 type SiteWorkspacesGetControlGroupParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47547,6 +47697,8 @@ func decodeSiteWorkspacesGetControlGroupReportParams(args [1]string, argsEscaped
 
 // SiteWorkspacesGetEngagementTrackingDefaultParams is parameters of SiteWorkspaces_getEngagementTrackingDefault operation.
 type SiteWorkspacesGetEngagementTrackingDefaultParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47627,6 +47779,8 @@ func decodeSiteWorkspacesGetEngagementTrackingDefaultParams(args [1]string, args
 
 // SiteWorkspacesGetLinkIdentityParams is parameters of SiteWorkspaces_getLinkIdentity operation.
 type SiteWorkspacesGetLinkIdentityParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47707,6 +47861,8 @@ func decodeSiteWorkspacesGetLinkIdentityParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesGetRevenueSettingsParams is parameters of SiteWorkspaces_getRevenueSettings operation.
 type SiteWorkspacesGetRevenueSettingsParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47787,6 +47943,8 @@ func decodeSiteWorkspacesGetRevenueSettingsParams(args [1]string, argsEscaped bo
 
 // SiteWorkspacesGetSecondFactorRequirementParams is parameters of SiteWorkspaces_getSecondFactorRequirement operation.
 type SiteWorkspacesGetSecondFactorRequirementParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47867,6 +48025,8 @@ func decodeSiteWorkspacesGetSecondFactorRequirementParams(args [1]string, argsEs
 
 // SiteWorkspacesGetSendingRulesParams is parameters of SiteWorkspaces_getSendingRules operation.
 type SiteWorkspacesGetSendingRulesParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -47947,6 +48107,8 @@ func decodeSiteWorkspacesGetSendingRulesParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesGetTrackerConsentParams is parameters of SiteWorkspaces_getTrackerConsent operation.
 type SiteWorkspacesGetTrackerConsentParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48027,6 +48189,8 @@ func decodeSiteWorkspacesGetTrackerConsentParams(args [1]string, argsEscaped boo
 
 // SiteWorkspacesLiftSecondFactorRequirementParams is parameters of SiteWorkspaces_liftSecondFactorRequirement operation.
 type SiteWorkspacesLiftSecondFactorRequirementParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48107,6 +48271,8 @@ func decodeSiteWorkspacesLiftSecondFactorRequirementParams(args [1]string, argsE
 
 // SiteWorkspacesMintAccountLinkTokenParams is parameters of SiteWorkspaces_mintAccountLinkToken operation.
 type SiteWorkspacesMintAccountLinkTokenParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48187,6 +48353,8 @@ func decodeSiteWorkspacesMintAccountLinkTokenParams(args [1]string, argsEscaped 
 
 // SiteWorkspacesReplaceSendingRulesParams is parameters of SiteWorkspaces_replaceSendingRules operation.
 type SiteWorkspacesReplaceSendingRulesParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48267,6 +48435,8 @@ func decodeSiteWorkspacesReplaceSendingRulesParams(args [1]string, argsEscaped b
 
 // SiteWorkspacesRequireSecondFactorParams is parameters of SiteWorkspaces_requireSecondFactor operation.
 type SiteWorkspacesRequireSecondFactorParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48347,6 +48517,8 @@ func decodeSiteWorkspacesRequireSecondFactorParams(args [1]string, argsEscaped b
 
 // SiteWorkspacesSetConfirmedOptInParams is parameters of SiteWorkspaces_setConfirmedOptIn operation.
 type SiteWorkspacesSetConfirmedOptInParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48427,6 +48599,8 @@ func decodeSiteWorkspacesSetConfirmedOptInParams(args [1]string, argsEscaped boo
 
 // SiteWorkspacesSetEngagementTrackingDefaultParams is parameters of SiteWorkspaces_setEngagementTrackingDefault operation.
 type SiteWorkspacesSetEngagementTrackingDefaultParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48507,6 +48681,8 @@ func decodeSiteWorkspacesSetEngagementTrackingDefaultParams(args [1]string, args
 
 // SiteWorkspacesSetLinkIdentityParams is parameters of SiteWorkspaces_setLinkIdentity operation.
 type SiteWorkspacesSetLinkIdentityParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48587,6 +48763,8 @@ func decodeSiteWorkspacesSetLinkIdentityParams(args [1]string, argsEscaped bool,
 
 // SiteWorkspacesSetTrackerConsentParams is parameters of SiteWorkspaces_setTrackerConsent operation.
 type SiteWorkspacesSetTrackerConsentParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48667,6 +48845,8 @@ func decodeSiteWorkspacesSetTrackerConsentParams(args [1]string, argsEscaped boo
 
 // SiteWorkspacesStateConsentParams is parameters of SiteWorkspaces_stateConsent operation.
 type SiteWorkspacesStateConsentParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48747,6 +48927,8 @@ func decodeSiteWorkspacesStateConsentParams(args [1]string, argsEscaped bool, r 
 
 // SiteWorkspacesUpdateParams is parameters of SiteWorkspaces_update operation.
 type SiteWorkspacesUpdateParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48827,6 +49009,8 @@ func decodeSiteWorkspacesUpdateParams(args [1]string, argsEscaped bool, r *http.
 
 // SiteWorkspacesUpdateControlGroupParams is parameters of SiteWorkspaces_updateControlGroup operation.
 type SiteWorkspacesUpdateControlGroupParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
@@ -48907,6 +49091,8 @@ func decodeSiteWorkspacesUpdateControlGroupParams(args [1]string, argsEscaped bo
 
 // SiteWorkspacesUpdateRevenueSettingsParams is parameters of SiteWorkspaces_updateRevenueSettings operation.
 type SiteWorkspacesUpdateRevenueSettingsParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
 	WorkspaceID EntityID
 }
 

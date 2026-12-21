@@ -16,7 +16,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteError,
   SitePreviewEmailInput,
   SitePreviewEmailResult
@@ -46,7 +45,7 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteEmailPreviewRenderUrl = (workspaceId: EntityId,) => {
+export const getSiteEmailPreviewRenderUrl = (workspaceId: string,) => {
 
 
 
@@ -60,7 +59,7 @@ export const getSiteEmailPreviewRenderUrl = (workspaceId: EntityId,) => {
  * renders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
  * Every Member who may edit a message may preview it.
  */
-export const siteEmailPreviewRender = async (workspaceId: EntityId,
+export const siteEmailPreviewRender = async (workspaceId: string,
     sitePreviewEmailInput: SitePreviewEmailInput, options?: RequestInit): Promise<SitePreviewEmailResult> => {
 
   const res = await fetch(getSiteEmailPreviewRenderUrl(workspaceId),
@@ -125,7 +124,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEmailPreviewRenderMutationResult = NonNullable<Awaited<ReturnType<typeof siteEmailPreviewRender>>>
     export type SiteEmailPreviewRenderMutationBody = SitePreviewEmailInput
     export type SiteEmailPreviewRenderMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEmailPreviewRenderMutationVariables = {workspaceId: EntityId;data: SitePreviewEmailInput}
+    export type SiteEmailPreviewRenderMutationVariables = {workspaceId: string;data: SitePreviewEmailInput}
 
     /**
  * Render a message's content on email that is not saved, for its editor's Preview: the body a

@@ -16,7 +16,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteError,
   SitePreviewSmsInput,
   SitePreviewSmsResult
@@ -46,7 +45,7 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteSmsPreviewRenderUrl = (workspaceId: EntityId,) => {
+export const getSiteSmsPreviewRenderUrl = (workspaceId: string,) => {
 
 
 
@@ -60,7 +59,7 @@ export const getSiteSmsPreviewRenderUrl = (workspaceId: EntityId,) => {
  * and sends nothing. A text that does not render is a 400 with its reason under `/text`, as a
  * save's. Every Member who may edit a message may preview it.
  */
-export const siteSmsPreviewRender = async (workspaceId: EntityId,
+export const siteSmsPreviewRender = async (workspaceId: string,
     sitePreviewSmsInput: SitePreviewSmsInput, options?: RequestInit): Promise<SitePreviewSmsResult> => {
 
   const res = await fetch(getSiteSmsPreviewRenderUrl(workspaceId),
@@ -125,7 +124,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSmsPreviewRenderMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsPreviewRender>>>
     export type SiteSmsPreviewRenderMutationBody = SitePreviewSmsInput
     export type SiteSmsPreviewRenderMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsPreviewRenderMutationVariables = {workspaceId: EntityId;data: SitePreviewSmsInput}
+    export type SiteSmsPreviewRenderMutationVariables = {workspaceId: string;data: SitePreviewSmsInput}
 
     /**
  * Render an SMS's text that is not saved, for its editor's Preview: the text a send of it would

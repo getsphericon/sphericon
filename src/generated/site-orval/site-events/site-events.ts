@@ -25,7 +25,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteContactTimeline,
   SiteContactTimelinesGetParams,
   SiteError,
@@ -55,8 +54,8 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteContactTimelinesGetUrl = (workspaceId: EntityId,
-    contactId: EntityId,
+export const getSiteContactTimelinesGetUrl = (workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -75,8 +74,8 @@ export const getSiteContactTimelinesGetUrl = (workspaceId: EntityId,
 /**
  * The last 30 report days of one Contact's events, by occurrence and action.
  */
-export const siteContactTimelinesGet = async (workspaceId: EntityId,
-    contactId: EntityId,
+export const siteContactTimelinesGet = async (workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: RequestInit): Promise<SiteContactTimeline> => {
 
   const res = await fetch(getSiteContactTimelinesGetUrl(workspaceId,contactId,params),
@@ -109,8 +108,8 @@ export const siteContactTimelinesGet = async (workspaceId: EntityId,
 
 
 
-export const getSiteContactTimelinesGetQueryKey = (workspaceId: EntityId,
-    contactId: EntityId,
+export const getSiteContactTimelinesGetQueryKey = (workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/contacts/${contactId}/timeline`, ...(params ? [params] : [])
@@ -119,8 +118,8 @@ export const getSiteContactTimelinesGetQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteContactTimelinesGetQueryOptions = <TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    contactId: EntityId,
+export const getSiteContactTimelinesGetQueryOptions = <TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -145,8 +144,8 @@ export type SiteContactTimelinesGetQueryError = globalThis.Error & { info?: Site
 
 /** The last 30 report days of one Contact's events, by occurrence and action. */
 export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId,
+ workspaceId: string,
+    contactId: string,
     params: undefined |  SiteContactTimelinesGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteContactTimelinesGet>>,
@@ -158,8 +157,8 @@ export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof sit
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
 /** The last 30 report days of one Contact's events, by occurrence and action. */
 export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId,
+ workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteContactTimelinesGet>>,
@@ -171,15 +170,15 @@ export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof sit
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
 /** The last 30 report days of one Contact's events, by occurrence and action. */
 export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId,
+ workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
 /** The last 30 report days of one Contact's events, by occurrence and action. */
 export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId,
+ workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> } {
@@ -196,8 +195,8 @@ export function useSiteContactTimelinesGet<TData = Awaited<ReturnType<typeof sit
 
 
 
-export const getSiteContactTimelinesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    contactId: EntityId,
+export const getSiteContactTimelinesGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -222,29 +221,29 @@ export type SiteContactTimelinesGetSuspenseQueryError = globalThis.Error & { inf
 
 /** The last 30 report days of one Contact's events, by occurrence and action. */
 export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId,
+ workspaceId: string,
+    contactId: string,
     params: undefined |  SiteContactTimelinesGetParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
 /** The last 30 report days of one Contact's events, by occurrence and action. */
 export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId,
+ workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
 /** The last 30 report days of one Contact's events, by occurrence and action. */
 export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId,
+ workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> }
 /** The last 30 report days of one Contact's events, by occurrence and action. */
 export function useSiteContactTimelinesGetSuspense<TData = Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId,
+ workspaceId: string,
+    contactId: string,
     params?: SiteContactTimelinesGetParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactTimelinesGet>>, TError> } {

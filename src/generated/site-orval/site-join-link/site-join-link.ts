@@ -29,7 +29,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteCreateJoinLinkInput,
   SiteError,
   SiteJoinLinkLookupResult,
@@ -370,7 +369,7 @@ export const useSitePublicJoinLinksAccept = <TError = globalThis.Error & { info?
       > => {
       return useMutation(getSitePublicJoinLinksAcceptMutationOptions(options), queryClient);
     }
-    export const getSiteJoinLinkGetUrl = (workspaceId: EntityId,) => {
+    export const getSiteJoinLinkGetUrl = (workspaceId: string,) => {
 
 
 
@@ -381,7 +380,7 @@ export const useSitePublicJoinLinksAccept = <TError = globalThis.Error & { info?
 /**
  * Read the Join link (Owner and Admin only).
  */
-export const siteJoinLinkGet = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteJoinLinkResource> => {
+export const siteJoinLinkGet = async (workspaceId: string, options?: RequestInit): Promise<SiteJoinLinkResource> => {
 
   const res = await fetch(getSiteJoinLinkGetUrl(workspaceId),
   {
@@ -413,7 +412,7 @@ export const siteJoinLinkGet = async (workspaceId: EntityId, options?: RequestIn
 
 
 
-export const getSiteJoinLinkGetQueryKey = (workspaceId: EntityId,) => {
+export const getSiteJoinLinkGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/join-link`
     ] as const;
@@ -421,7 +420,7 @@ export const getSiteJoinLinkGetQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteJoinLinkGetQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteJoinLinkGetQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -445,7 +444,7 @@ export type SiteJoinLinkGetQueryError = globalThis.Error & { info?: SiteError; s
 
 /** Read the Join link (Owner and Admin only). */
 export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteJoinLinkGet>>,
           TError,
@@ -456,7 +455,7 @@ export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLin
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
 /** Read the Join link (Owner and Admin only). */
 export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteJoinLinkGet>>,
           TError,
@@ -467,12 +466,12 @@ export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLin
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
 /** Read the Join link (Owner and Admin only). */
 export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
 /** Read the Join link (Owner and Admin only). */
 export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> } {
 
@@ -488,7 +487,7 @@ export function useSiteJoinLinkGet<TData = Awaited<ReturnType<typeof siteJoinLin
 
 
 
-export const getSiteJoinLinkGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteJoinLinkGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -512,22 +511,22 @@ export type SiteJoinLinkGetSuspenseQueryError = globalThis.Error & { info?: Site
 
 /** Read the Join link (Owner and Admin only). */
 export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
 /** Read the Join link (Owner and Admin only). */
 export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
 /** Read the Join link (Owner and Admin only). */
 export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> }
 /** Read the Join link (Owner and Admin only). */
 export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof siteJoinLinkGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteJoinLinkGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteJoinLinkGet>>, TError> } {
 
@@ -543,7 +542,7 @@ export function useSiteJoinLinkGetSuspense<TData = Awaited<ReturnType<typeof sit
 
 
 
-export const getSiteJoinLinkCreateUrl = (workspaceId: EntityId,) => {
+export const getSiteJoinLinkCreateUrl = (workspaceId: string,) => {
 
 
 
@@ -555,7 +554,7 @@ export const getSiteJoinLinkCreateUrl = (workspaceId: EntityId,) => {
  * Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
  * `join_link.create`.
  */
-export const siteJoinLinkCreate = async (workspaceId: EntityId,
+export const siteJoinLinkCreate = async (workspaceId: string,
     siteCreateJoinLinkInput: SiteCreateJoinLinkInput, options?: RequestInit): Promise<SiteJoinLinkResource> => {
 
   const res = await fetch(getSiteJoinLinkCreateUrl(workspaceId),
@@ -620,7 +619,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteJoinLinkCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinLinkCreate>>>
     export type SiteJoinLinkCreateMutationBody = SiteCreateJoinLinkInput
     export type SiteJoinLinkCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteJoinLinkCreateMutationVariables = {workspaceId: EntityId;data: SiteCreateJoinLinkInput}
+    export type SiteJoinLinkCreateMutationVariables = {workspaceId: string;data: SiteCreateJoinLinkInput}
 
     /**
  * Make the Join link, or replace the one the workspace has: the old one ends at once. Recorded as
@@ -636,7 +635,7 @@ export const useSiteJoinLinkCreate = <TError = globalThis.Error & { info?: SiteE
       > => {
       return useMutation(getSiteJoinLinkCreateMutationOptions(options), queryClient);
     }
-    export const getSiteJoinLinkRevokeUrl = (workspaceId: EntityId,) => {
+    export const getSiteJoinLinkRevokeUrl = (workspaceId: string,) => {
 
 
 
@@ -648,7 +647,7 @@ export const useSiteJoinLinkCreate = <TError = globalThis.Error & { info?: SiteE
  * Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as
  * `join_link.revoke`.
  */
-export const siteJoinLinkRevoke = async (workspaceId: EntityId, options?: RequestInit): Promise<void> => {
+export const siteJoinLinkRevoke = async (workspaceId: string, options?: RequestInit): Promise<void> => {
 
   const res = await fetch(getSiteJoinLinkRevokeUrl(workspaceId),
   {
@@ -712,7 +711,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteJoinLinkRevokeMutationResult = NonNullable<Awaited<ReturnType<typeof siteJoinLinkRevoke>>>
 
     export type SiteJoinLinkRevokeMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteJoinLinkRevokeMutationVariables = {workspaceId: EntityId}
+    export type SiteJoinLinkRevokeMutationVariables = {workspaceId: string}
 
     /**
  * Revoke the Join link: nobody joins by it any more. 404 when there is none. Recorded as

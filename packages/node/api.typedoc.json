@@ -19194,6 +19194,14 @@
 					"variant": "declaration",
 					"kind": 1024,
 					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "The Connection ID."
+							}
+						]
+					},
 					"type": {
 						"type": "intrinsic",
 						"name": "string"
@@ -94228,478 +94236,6 @@
 			}
 		},
 		{
-			"id": 2065,
-			"name": "authInitialTokensCreateResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2059,
-						"name": "authInitialTokensCreateResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 2062,
-						"name": "authInitialTokensCreateResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 2051,
-			"name": "authInitialTokensCreateResponse201",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2053,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7961,
-						"name": "CreateApiTokenResponse",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2054,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 201
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2053,
-						2054
-					]
-				}
-			]
-		},
-		{
-			"id": 2055,
-			"name": "authInitialTokensCreateResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2057,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7508,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2058,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 201
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2057,
-						2058
-					]
-				}
-			]
-		},
-		{
-			"id": 2062,
-			"name": "authInitialTokensCreateResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2055,
-						"name": "authInitialTokensCreateResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2063,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2064,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2064
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 2059,
-			"name": "authInitialTokensCreateResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2051,
-						"name": "authInitialTokensCreateResponse201",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2060,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2061,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2061
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 2221,
-			"name": "authMeGetResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2215,
-						"name": "authMeGetResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 2218,
-						"name": "authMeGetResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 2207,
-			"name": "authMeGetResponse200",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2209,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 4113,
-						"name": "ApiTokenInfo",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2210,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 200
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2209,
-						2210
-					]
-				}
-			]
-		},
-		{
-			"id": 2211,
-			"name": "authMeGetResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2213,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7508,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2214,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 200
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2213,
-						2214
-					]
-				}
-			]
-		},
-		{
-			"id": 2218,
-			"name": "authMeGetResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2211,
-						"name": "authMeGetResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2219,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2220,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2220
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 2215,
-			"name": "authMeGetResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2207,
-						"name": "authMeGetResponse200",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2216,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2217,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2217
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
 			"id": 4680,
 			"name": "AuthorKind",
 			"variant": "declaration",
@@ -94737,1100 +94273,6 @@
 						"package": "@sphericon/node"
 					}
 				}
-			}
-		},
-		{
-			"id": 11308,
-			"name": "AuthTokensCreateHeaders",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 11310,
-					"name": "Idempotency-Key",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {
-						"isOptional": true
-					},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "A client-chosen unique value, such as a UUID. A longer or an empty key is refused with "
-							},
-							{
-								"kind": "code",
-								"text": "`400`"
-							}
-						],
-						"blockTags": [
-							{
-								"tag": "@minLength",
-								"content": [
-									{
-										"kind": "text",
-										"text": "1"
-									}
-								]
-							},
-							{
-								"tag": "@maxLength",
-								"content": [
-									{
-										"kind": "text",
-										"text": "255"
-									}
-								]
-							}
-						]
-					},
-					"type": {
-						"type": "reference",
-						"target": 11006,
-						"name": "IdempotencyKeyHeaderParameter",
-						"package": "@sphericon/node"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						11310
-					]
-				}
-			]
-		},
-		{
-			"id": 3386,
-			"name": "authTokensCreateResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3380,
-						"name": "authTokensCreateResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 3383,
-						"name": "authTokensCreateResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 3372,
-			"name": "authTokensCreateResponse201",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 3374,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7961,
-						"name": "CreateApiTokenResponse",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 3375,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 201
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						3374,
-						3375
-					]
-				}
-			]
-		},
-		{
-			"id": 3376,
-			"name": "authTokensCreateResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 3378,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7508,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 3379,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 201
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						3378,
-						3379
-					]
-				}
-			]
-		},
-		{
-			"id": 3383,
-			"name": "authTokensCreateResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3376,
-						"name": "authTokensCreateResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 3384,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 3385,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										3385
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 3380,
-			"name": "authTokensCreateResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3372,
-						"name": "authTokensCreateResponse201",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 3381,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 3382,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										3382
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 3452,
-			"name": "authTokensDeleteResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3446,
-						"name": "authTokensDeleteResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 3449,
-						"name": "authTokensDeleteResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 3438,
-			"name": "authTokensDeleteResponse204",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 3440,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "intrinsic",
-						"name": "void"
-					}
-				},
-				{
-					"id": 3441,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 204
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						3440,
-						3441
-					]
-				}
-			]
-		},
-		{
-			"id": 3442,
-			"name": "authTokensDeleteResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 3444,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7508,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 3445,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 204
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						3444,
-						3445
-					]
-				}
-			]
-		},
-		{
-			"id": 3449,
-			"name": "authTokensDeleteResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3442,
-						"name": "authTokensDeleteResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 3450,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 3451,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										3451
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 3446,
-			"name": "authTokensDeleteResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3438,
-						"name": "authTokensDeleteResponse204",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 3447,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 3448,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										3448
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 3430,
-			"name": "authTokensGetResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3424,
-						"name": "authTokensGetResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 3427,
-						"name": "authTokensGetResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 3416,
-			"name": "authTokensGetResponse200",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 3418,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 4113,
-						"name": "ApiTokenInfo",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 3419,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 200
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						3418,
-						3419
-					]
-				}
-			]
-		},
-		{
-			"id": 3420,
-			"name": "authTokensGetResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 3422,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7508,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 3423,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 200
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						3422,
-						3423
-					]
-				}
-			]
-		},
-		{
-			"id": 3427,
-			"name": "authTokensGetResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3420,
-						"name": "authTokensGetResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 3428,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 3429,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										3429
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 3424,
-			"name": "authTokensGetResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3416,
-						"name": "authTokensGetResponse200",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 3425,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 3426,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										3426
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 11311,
-			"name": "AuthTokensListParams",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 11313,
-					"name": "cursor",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {
-						"isOptional": true
-					},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "The "
-							},
-							{
-								"kind": "code",
-								"text": "`nextCursor`"
-							},
-							{
-								"kind": "text",
-								"text": " of the page before, opaque; absent for the first page"
-							}
-						]
-					},
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				},
-				{
-					"id": 11314,
-					"name": "limit",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {
-						"isOptional": true
-					},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Most items on the page: 25 when absent, at most 100; a larger limit is refused"
-							}
-						],
-						"blockTags": [
-							{
-								"tag": "@minimum",
-								"content": [
-									{
-										"kind": "text",
-										"text": "1"
-									}
-								]
-							},
-							{
-								"tag": "@maximum",
-								"content": [
-									{
-										"kind": "text",
-										"text": "100"
-									}
-								]
-							}
-						]
-					},
-					"type": {
-						"type": "intrinsic",
-						"name": "number"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						11313,
-						11314
-					]
-				}
-			]
-		},
-		{
-			"id": 3408,
-			"name": "authTokensListResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3402,
-						"name": "authTokensListResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 3405,
-						"name": "authTokensListResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 3394,
-			"name": "authTokensListResponse200",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 3396,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 4123,
-						"name": "ApiTokenList",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 3397,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 200
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						3396,
-						3397
-					]
-				}
-			]
-		},
-		{
-			"id": 3398,
-			"name": "authTokensListResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 3400,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7508,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 3401,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 200
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						3400,
-						3401
-					]
-				}
-			]
-		},
-		{
-			"id": 3405,
-			"name": "authTokensListResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3398,
-						"name": "authTokensListResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 3406,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 3407,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										3407
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 3402,
-			"name": "authTokensListResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 3394,
-						"name": "authTokensListResponse200",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 3403,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 3404,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										3404
-									]
-								}
-							]
-						}
-					}
-				]
 			}
 		},
 		{
@@ -98480,242 +96922,6 @@
 						"package": "@sphericon/node"
 					}
 				}
-			}
-		},
-		{
-			"id": 2044,
-			"name": "automationsPreviewHttpStepResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2038,
-						"name": "automationsPreviewHttpStepResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 2041,
-						"name": "automationsPreviewHttpStepResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 2030,
-			"name": "automationsPreviewHttpStepResponse200",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2032,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 8472,
-						"name": "DryRunHttpStepResult",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2033,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 200
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2032,
-						2033
-					]
-				}
-			]
-		},
-		{
-			"id": 2034,
-			"name": "automationsPreviewHttpStepResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2036,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7508,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2037,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 200
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2036,
-						2037
-					]
-				}
-			]
-		},
-		{
-			"id": 2041,
-			"name": "automationsPreviewHttpStepResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2034,
-						"name": "automationsPreviewHttpStepResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2042,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2043,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2043
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 2038,
-			"name": "automationsPreviewHttpStepResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2030,
-						"name": "automationsPreviewHttpStepResponse200",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2039,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2040,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2040
-									]
-								}
-							]
-						}
-					}
-				]
 			}
 		},
 		{
@@ -123151,7 +121357,7 @@
 		},
 		{
 			"id": 1805,
-			"name": "emailLintLintResponse",
+			"name": "emailLintReportsCreateResponse",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -123161,13 +121367,13 @@
 					{
 						"type": "reference",
 						"target": 1799,
-						"name": "emailLintLintResponseSuccess",
+						"name": "emailLintReportsCreateResponseSuccess",
 						"package": "@sphericon/node"
 					},
 					{
 						"type": "reference",
 						"target": 1802,
-						"name": "emailLintLintResponseError",
+						"name": "emailLintReportsCreateResponseError",
 						"package": "@sphericon/node"
 					}
 				]
@@ -123175,7 +121381,7 @@
 		},
 		{
 			"id": 1791,
-			"name": "emailLintLintResponse200",
+			"name": "emailLintReportsCreateResponse200",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -123217,7 +121423,7 @@
 		},
 		{
 			"id": 1795,
-			"name": "emailLintLintResponseDefault",
+			"name": "emailLintReportsCreateResponseDefault",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -123277,7 +121483,7 @@
 		},
 		{
 			"id": 1802,
-			"name": "emailLintLintResponseError",
+			"name": "emailLintReportsCreateResponseError",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -123287,7 +121493,7 @@
 					{
 						"type": "reference",
 						"target": 1795,
-						"name": "emailLintLintResponseDefault",
+						"name": "emailLintReportsCreateResponseDefault",
 						"package": "@sphericon/node"
 					},
 					{
@@ -123332,7 +121538,7 @@
 		},
 		{
 			"id": 1799,
-			"name": "emailLintLintResponseSuccess",
+			"name": "emailLintReportsCreateResponseSuccess",
 			"variant": "declaration",
 			"kind": 2097152,
 			"flags": {},
@@ -123342,7 +121548,7 @@
 					{
 						"type": "reference",
 						"target": 1791,
-						"name": "emailLintLintResponse200",
+						"name": "emailLintReportsCreateResponse200",
 						"package": "@sphericon/node"
 					},
 					{
@@ -128846,6 +127052,242 @@
 			}
 		},
 		{
+			"id": 2506,
+			"name": "firingPreviewsCreateResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2500,
+						"name": "firingPreviewsCreateResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 2503,
+						"name": "firingPreviewsCreateResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 2492,
+			"name": "firingPreviewsCreateResponse200",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2494,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 10027,
+						"name": "RuleDryRunResource",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2495,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 200
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2494,
+						2495
+					]
+				}
+			]
+		},
+		{
+			"id": 2496,
+			"name": "firingPreviewsCreateResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2498,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7508,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2499,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 200
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2498,
+						2499
+					]
+				}
+			]
+		},
+		{
+			"id": 2503,
+			"name": "firingPreviewsCreateResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2496,
+						"name": "firingPreviewsCreateResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2504,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2505,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2505
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 2500,
+			"name": "firingPreviewsCreateResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2492,
+						"name": "firingPreviewsCreateResponse200",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2501,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2502,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2502
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
 			"id": 7999,
 			"name": "FirstSenderConfigInput",
 			"variant": "declaration",
@@ -129848,6 +128290,242 @@
 			}
 		},
 		{
+			"id": 2044,
+			"name": "httpStepPreviewsCreateResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2038,
+						"name": "httpStepPreviewsCreateResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 2041,
+						"name": "httpStepPreviewsCreateResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 2030,
+			"name": "httpStepPreviewsCreateResponse200",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2032,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 8472,
+						"name": "DryRunHttpStepResult",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2033,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 200
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2032,
+						2033
+					]
+				}
+			]
+		},
+		{
+			"id": 2034,
+			"name": "httpStepPreviewsCreateResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2036,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7508,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2037,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 200
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2036,
+						2037
+					]
+				}
+			]
+		},
+		{
+			"id": 2041,
+			"name": "httpStepPreviewsCreateResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2034,
+						"name": "httpStepPreviewsCreateResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2042,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2043,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2043
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 2038,
+			"name": "httpStepPreviewsCreateResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2030,
+						"name": "httpStepPreviewsCreateResponse200",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2039,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2040,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2040
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
 			"id": 5522,
 			"name": "HttpStepType",
 			"variant": "declaration",
@@ -129990,6 +128668,242 @@
 			"type": {
 				"type": "intrinsic",
 				"name": "string"
+			}
+		},
+		{
+			"id": 2065,
+			"name": "initialTokensCreateResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2059,
+						"name": "initialTokensCreateResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 2062,
+						"name": "initialTokensCreateResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 2051,
+			"name": "initialTokensCreateResponse201",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2053,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7961,
+						"name": "CreateApiTokenResponse",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2054,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 201
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2053,
+						2054
+					]
+				}
+			]
+		},
+		{
+			"id": 2055,
+			"name": "initialTokensCreateResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2057,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7508,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2058,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 201
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2057,
+						2058
+					]
+				}
+			]
+		},
+		{
+			"id": 2062,
+			"name": "initialTokensCreateResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2055,
+						"name": "initialTokensCreateResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2063,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2064,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2064
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 2059,
+			"name": "initialTokensCreateResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2051,
+						"name": "initialTokensCreateResponse201",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2060,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2061,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2061
+									]
+								}
+							]
+						}
+					}
+				]
 			}
 		},
 		{
@@ -132679,6 +131593,242 @@
 			"type": {
 				"type": "intrinsic",
 				"name": "number"
+			}
+		},
+		{
+			"id": 2221,
+			"name": "meGetResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2215,
+						"name": "meGetResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 2218,
+						"name": "meGetResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 2207,
+			"name": "meGetResponse200",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2209,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 4113,
+						"name": "ApiTokenInfo",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2210,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 200
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2209,
+						2210
+					]
+				}
+			]
+		},
+		{
+			"id": 2211,
+			"name": "meGetResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 2213,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7508,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 2214,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 200
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						2213,
+						2214
+					]
+				}
+			]
+		},
+		{
+			"id": 2218,
+			"name": "meGetResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2211,
+						"name": "meGetResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2219,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2220,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2220
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 2215,
+			"name": "meGetResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 2207,
+						"name": "meGetResponse200",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 2216,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 2217,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										2217
+									]
+								}
+							]
+						}
+					}
+				]
 			}
 		},
 		{
@@ -139949,242 +139099,6 @@
 									"title": "Properties",
 									"children": [
 										2367
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 2506,
-			"name": "rulesPreviewFiringResponse",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "union",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2500,
-						"name": "rulesPreviewFiringResponseSuccess",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reference",
-						"target": 2503,
-						"name": "rulesPreviewFiringResponseError",
-						"package": "@sphericon/node"
-					}
-				]
-			}
-		},
-		{
-			"id": 2492,
-			"name": "rulesPreviewFiringResponse200",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2494,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 10027,
-						"name": "RuleDryRunResource",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2495,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "literal",
-						"value": 200
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2494,
-						2495
-					]
-				}
-			]
-		},
-		{
-			"id": 2496,
-			"name": "rulesPreviewFiringResponseDefault",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"children": [
-				{
-					"id": 2498,
-					"name": "data",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": 7508,
-						"name": "ProblemDetails",
-						"package": "@sphericon/node"
-					}
-				},
-				{
-					"id": 2499,
-					"name": "status",
-					"variant": "declaration",
-					"kind": 1024,
-					"flags": {},
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Exclude"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 6,
-								"name": "HTTPStatusCodes",
-								"package": "@sphericon/node"
-							},
-							{
-								"type": "literal",
-								"value": 200
-							}
-						],
-						"name": "Exclude",
-						"package": "typescript"
-					}
-				}
-			],
-			"groups": [
-				{
-					"title": "Properties",
-					"children": [
-						2498,
-						2499
-					]
-				}
-			]
-		},
-		{
-			"id": 2503,
-			"name": "rulesPreviewFiringResponseError",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2496,
-						"name": "rulesPreviewFiringResponseDefault",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2504,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2505,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2505
-									]
-								}
-							]
-						}
-					}
-				]
-			}
-		},
-		{
-			"id": 2500,
-			"name": "rulesPreviewFiringResponseSuccess",
-			"variant": "declaration",
-			"kind": 2097152,
-			"flags": {},
-			"type": {
-				"type": "intersection",
-				"types": [
-					{
-						"type": "reference",
-						"target": 2492,
-						"name": "rulesPreviewFiringResponse200",
-						"package": "@sphericon/node"
-					},
-					{
-						"type": "reflection",
-						"declaration": {
-							"id": 2501,
-							"name": "__type",
-							"variant": "declaration",
-							"kind": 65536,
-							"flags": {},
-							"children": [
-								{
-									"id": 2502,
-									"name": "headers",
-									"variant": "declaration",
-									"kind": 1024,
-									"flags": {},
-									"type": {
-										"type": "reference",
-										"target": {
-											"packageName": "typescript",
-											"packagePath": "lib/lib.dom.d.ts",
-											"qualifiedName": "Headers"
-										},
-										"name": "Headers",
-										"package": "typescript"
-									}
-								}
-							],
-							"groups": [
-								{
-									"title": "Properties",
-									"children": [
-										2502
 									]
 								}
 							]
@@ -157469,6 +156383,1100 @@
 						"package": "@sphericon/node"
 					}
 				}
+			}
+		},
+		{
+			"id": 11308,
+			"name": "TokensCreateHeaders",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 11310,
+					"name": "Idempotency-Key",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {
+						"isOptional": true
+					},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "A client-chosen unique value, such as a UUID. A longer or an empty key is refused with "
+							},
+							{
+								"kind": "code",
+								"text": "`400`"
+							}
+						],
+						"blockTags": [
+							{
+								"tag": "@minLength",
+								"content": [
+									{
+										"kind": "text",
+										"text": "1"
+									}
+								]
+							},
+							{
+								"tag": "@maxLength",
+								"content": [
+									{
+										"kind": "text",
+										"text": "255"
+									}
+								]
+							}
+						]
+					},
+					"type": {
+						"type": "reference",
+						"target": 11006,
+						"name": "IdempotencyKeyHeaderParameter",
+						"package": "@sphericon/node"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						11310
+					]
+				}
+			]
+		},
+		{
+			"id": 3386,
+			"name": "tokensCreateResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3380,
+						"name": "tokensCreateResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 3383,
+						"name": "tokensCreateResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 3372,
+			"name": "tokensCreateResponse201",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 3374,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7961,
+						"name": "CreateApiTokenResponse",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 3375,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 201
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						3374,
+						3375
+					]
+				}
+			]
+		},
+		{
+			"id": 3376,
+			"name": "tokensCreateResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 3378,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7508,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 3379,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 201
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						3378,
+						3379
+					]
+				}
+			]
+		},
+		{
+			"id": 3383,
+			"name": "tokensCreateResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3376,
+						"name": "tokensCreateResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 3384,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 3385,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										3385
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 3380,
+			"name": "tokensCreateResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3372,
+						"name": "tokensCreateResponse201",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 3381,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 3382,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										3382
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 3452,
+			"name": "tokensDeleteResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3446,
+						"name": "tokensDeleteResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 3449,
+						"name": "tokensDeleteResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 3438,
+			"name": "tokensDeleteResponse204",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 3440,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "intrinsic",
+						"name": "void"
+					}
+				},
+				{
+					"id": 3441,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 204
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						3440,
+						3441
+					]
+				}
+			]
+		},
+		{
+			"id": 3442,
+			"name": "tokensDeleteResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 3444,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7508,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 3445,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 204
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						3444,
+						3445
+					]
+				}
+			]
+		},
+		{
+			"id": 3449,
+			"name": "tokensDeleteResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3442,
+						"name": "tokensDeleteResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 3450,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 3451,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										3451
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 3446,
+			"name": "tokensDeleteResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3438,
+						"name": "tokensDeleteResponse204",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 3447,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 3448,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										3448
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 3430,
+			"name": "tokensGetResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3424,
+						"name": "tokensGetResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 3427,
+						"name": "tokensGetResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 3416,
+			"name": "tokensGetResponse200",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 3418,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 4113,
+						"name": "ApiTokenInfo",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 3419,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 200
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						3418,
+						3419
+					]
+				}
+			]
+		},
+		{
+			"id": 3420,
+			"name": "tokensGetResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 3422,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7508,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 3423,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 200
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						3422,
+						3423
+					]
+				}
+			]
+		},
+		{
+			"id": 3427,
+			"name": "tokensGetResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3420,
+						"name": "tokensGetResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 3428,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 3429,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										3429
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 3424,
+			"name": "tokensGetResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3416,
+						"name": "tokensGetResponse200",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 3425,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 3426,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										3426
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 11311,
+			"name": "TokensListParams",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 11313,
+					"name": "cursor",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {
+						"isOptional": true
+					},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "The "
+							},
+							{
+								"kind": "code",
+								"text": "`nextCursor`"
+							},
+							{
+								"kind": "text",
+								"text": " of the page before, opaque; absent for the first page"
+							}
+						]
+					},
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				},
+				{
+					"id": 11314,
+					"name": "limit",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {
+						"isOptional": true
+					},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Most items on the page: 25 when absent, at most 100; a larger limit is refused"
+							}
+						],
+						"blockTags": [
+							{
+								"tag": "@minimum",
+								"content": [
+									{
+										"kind": "text",
+										"text": "1"
+									}
+								]
+							},
+							{
+								"tag": "@maximum",
+								"content": [
+									{
+										"kind": "text",
+										"text": "100"
+									}
+								]
+							}
+						]
+					},
+					"type": {
+						"type": "intrinsic",
+						"name": "number"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						11313,
+						11314
+					]
+				}
+			]
+		},
+		{
+			"id": 3408,
+			"name": "tokensListResponse",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "union",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3402,
+						"name": "tokensListResponseSuccess",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reference",
+						"target": 3405,
+						"name": "tokensListResponseError",
+						"package": "@sphericon/node"
+					}
+				]
+			}
+		},
+		{
+			"id": 3394,
+			"name": "tokensListResponse200",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 3396,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 4123,
+						"name": "ApiTokenList",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 3397,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "literal",
+						"value": 200
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						3396,
+						3397
+					]
+				}
+			]
+		},
+		{
+			"id": 3398,
+			"name": "tokensListResponseDefault",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"children": [
+				{
+					"id": 3400,
+					"name": "data",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": 7508,
+						"name": "ProblemDetails",
+						"package": "@sphericon/node"
+					}
+				},
+				{
+					"id": 3401,
+					"name": "status",
+					"variant": "declaration",
+					"kind": 1024,
+					"flags": {},
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Exclude"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 6,
+								"name": "HTTPStatusCodes",
+								"package": "@sphericon/node"
+							},
+							{
+								"type": "literal",
+								"value": 200
+							}
+						],
+						"name": "Exclude",
+						"package": "typescript"
+					}
+				}
+			],
+			"groups": [
+				{
+					"title": "Properties",
+					"children": [
+						3400,
+						3401
+					]
+				}
+			]
+		},
+		{
+			"id": 3405,
+			"name": "tokensListResponseError",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3398,
+						"name": "tokensListResponseDefault",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 3406,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 3407,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										3407
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": 3402,
+			"name": "tokensListResponseSuccess",
+			"variant": "declaration",
+			"kind": 2097152,
+			"flags": {},
+			"type": {
+				"type": "intersection",
+				"types": [
+					{
+						"type": "reference",
+						"target": 3394,
+						"name": "tokensListResponse200",
+						"package": "@sphericon/node"
+					},
+					{
+						"type": "reflection",
+						"declaration": {
+							"id": 3403,
+							"name": "__type",
+							"variant": "declaration",
+							"kind": 65536,
+							"flags": {},
+							"children": [
+								{
+									"id": 3404,
+									"name": "headers",
+									"variant": "declaration",
+									"kind": 1024,
+									"flags": {},
+									"type": {
+										"type": "reference",
+										"target": {
+											"packageName": "typescript",
+											"packagePath": "lib/lib.dom.d.ts",
+											"qualifiedName": "Headers"
+										},
+										"name": "Headers",
+										"package": "typescript"
+									}
+								}
+							],
+							"groups": [
+								{
+									"title": "Properties",
+									"children": [
+										3404
+									]
+								}
+							]
+						}
+					}
+				]
 			}
 		},
 		{
@@ -201312,470 +201320,6 @@
 			]
 		},
 		{
-			"id": 2068,
-			"name": "authInitialTokensCreate",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2069,
-					"name": "authInitialTokensCreate",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no "
-							},
-							{
-								"kind": "code",
-								"text": "`Idempotency-Key`"
-							},
-							{
-								"kind": "text",
-								"text": ": keys are kept per API token, and this call is made with none"
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 2070,
-							"name": "createApiTokenInput",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "reference",
-								"target": 7957,
-								"name": "CreateApiTokenInput",
-								"package": "@sphericon/node"
-							}
-						},
-						{
-							"id": 2071,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 2065,
-								"name": "authInitialTokensCreateResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
-			"id": 2224,
-			"name": "authMeGet",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2225,
-					"name": "authMeGet",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Read the API token the call is made with: its name, scopes and when it was last used"
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 2226,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 2221,
-								"name": "authMeGetResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
-			"id": 3389,
-			"name": "authTokensCreate",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 3390,
-					"name": "authTokensCreate",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Create an API token for the Workspace; its secret is shown once, in this answer"
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 3391,
-							"name": "createApiTokenInput",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "reference",
-								"target": 7957,
-								"name": "CreateApiTokenInput",
-								"package": "@sphericon/node"
-							}
-						},
-						{
-							"id": 3392,
-							"name": "headers",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": 11308,
-								"name": "AuthTokensCreateHeaders",
-								"package": "@sphericon/node"
-							}
-						},
-						{
-							"id": 3393,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 3386,
-								"name": "authTokensCreateResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
-			"id": 3456,
-			"name": "authTokensDelete",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 3457,
-					"name": "authTokensDelete",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Revoke and delete an API token of the Workspace by id"
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 3458,
-							"name": "tokenId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
-							}
-						},
-						{
-							"id": 3459,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 3452,
-								"name": "authTokensDeleteResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
-			"id": 3434,
-			"name": "authTokensGet",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 3435,
-					"name": "authTokensGet",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret"
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 3436,
-							"name": "tokenId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
-							}
-						},
-						{
-							"id": 3437,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 3430,
-								"name": "authTokensGetResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
-			"id": 3412,
-			"name": "authTokensList",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 3413,
-					"name": "authTokensList",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "List the Workspace's API tokens, newest first, a page at a time"
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 3414,
-							"name": "params",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": 11311,
-								"name": "AuthTokensListParams",
-								"package": "@sphericon/node"
-							}
-						},
-						{
-							"id": 3415,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 3408,
-								"name": "authTokensListResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
 			"id": 227,
 			"name": "automationPathPreviewsPreview",
 			"variant": "declaration",
@@ -202306,82 +201850,6 @@
 								"type": "reference",
 								"target": 63,
 								"name": "automationsListResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
-			"id": 2047,
-			"name": "automationsPreviewHttpStep",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2048,
-					"name": "automationsPreviewHttpStep",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Render an HTTP step's body for a Contact and validate it, calling nothing"
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 2049,
-							"name": "dryRunHttpStepInput",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "reference",
-								"target": 8469,
-								"name": "DryRunHttpStepInput",
-								"package": "@sphericon/node"
-							}
-						},
-						{
-							"id": 2050,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 2044,
-								"name": "automationsPreviewHttpStepResponse",
 								"package": "@sphericon/node"
 							}
 						],
@@ -208480,14 +207948,14 @@
 		},
 		{
 			"id": 1808,
-			"name": "emailLintLint",
+			"name": "emailLintReportsCreate",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
 					"id": 1809,
-					"name": "emailLintLint",
+					"name": "emailLintReportsCreate",
 					"variant": "signature",
 					"kind": 4096,
 					"flags": {},
@@ -208560,7 +208028,7 @@
 							{
 								"type": "reference",
 								"target": 1805,
-								"name": "emailLintLintResponse",
+								"name": "emailLintReportsCreateResponse",
 								"package": "@sphericon/node"
 							}
 						],
@@ -209633,6 +209101,93 @@
 			]
 		},
 		{
+			"id": 2510,
+			"name": "firingPreviewsCreate",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2511,
+					"name": "firingPreviewsCreate",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope."
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 2512,
+							"name": "ruleId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						},
+						{
+							"id": 2513,
+							"name": "dryRunRuleInput",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "reference",
+								"target": 8476,
+								"name": "DryRunRuleInput",
+								"package": "@sphericon/node"
+							}
+						},
+						{
+							"id": 2514,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 2506,
+								"name": "firingPreviewsCreateResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
 			"id": 22,
 			"name": "getAttentionGetUrl",
 			"variant": "declaration",
@@ -209678,169 +209233,6 @@
 								"type": "reference",
 								"target": 11009,
 								"name": "AuditEntriesListParams",
-								"package": "@sphericon/node"
-							}
-						}
-					],
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 2066,
-			"name": "getAuthInitialTokensCreateUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2067,
-					"name": "getAuthInitialTokensCreateUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 2222,
-			"name": "getAuthMeGetUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2223,
-					"name": "getAuthMeGetUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 3387,
-			"name": "getAuthTokensCreateUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 3388,
-					"name": "getAuthTokensCreateUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 3453,
-			"name": "getAuthTokensDeleteUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 3454,
-					"name": "getAuthTokensDeleteUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"parameters": [
-						{
-							"id": 3455,
-							"name": "tokenId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
-							}
-						}
-					],
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 3431,
-			"name": "getAuthTokensGetUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 3432,
-					"name": "getAuthTokensGetUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"parameters": [
-						{
-							"id": 3433,
-							"name": "tokenId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
-							}
-						}
-					],
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 3409,
-			"name": "getAuthTokensListUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 3410,
-					"name": "getAuthTokensListUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"parameters": [
-						{
-							"id": 3411,
-							"name": "params",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": 11311,
-								"name": "AuthTokensListParams",
 								"package": "@sphericon/node"
 							}
 						}
@@ -210034,26 +209426,6 @@
 							}
 						}
 					],
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 2045,
-			"name": "getAutomationsPreviewHttpStepUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2046,
-					"name": "getAutomationsPreviewHttpStepUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
 					"type": {
 						"type": "intrinsic",
 						"name": "string"
@@ -212224,14 +211596,14 @@
 		},
 		{
 			"id": 1806,
-			"name": "getEmailLintLintUrl",
+			"name": "getEmailLintReportsCreateUrl",
 			"variant": "declaration",
 			"kind": 64,
 			"flags": {},
 			"signatures": [
 				{
 					"id": 1807,
-					"name": "getEmailLintLintUrl",
+					"name": "getEmailLintReportsCreateUrl",
 					"variant": "signature",
 					"kind": 4096,
 					"flags": {},
@@ -212564,6 +211936,79 @@
 			]
 		},
 		{
+			"id": 2507,
+			"name": "getFiringPreviewsCreateUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2508,
+					"name": "getFiringPreviewsCreateUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"parameters": [
+						{
+							"id": 2509,
+							"name": "ruleId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						}
+					],
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
+			"id": 2045,
+			"name": "getHttpStepPreviewsCreateUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2046,
+					"name": "getHttpStepPreviewsCreateUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
+			"id": 2066,
+			"name": "getInitialTokensCreateUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2067,
+					"name": "getInitialTokensCreateUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
 			"id": 2109,
 			"name": "getIntegrationsCreateUrl",
 			"variant": "declaration",
@@ -212745,6 +212190,26 @@
 							}
 						}
 					],
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
+			"id": 2222,
+			"name": "getMeGetUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2223,
+					"name": "getMeGetUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
 					"type": {
 						"type": "intrinsic",
 						"name": "string"
@@ -213039,39 +212504,6 @@
 								"target": 11212,
 								"name": "RulesListParams",
 								"package": "@sphericon/node"
-							}
-						}
-					],
-					"type": {
-						"type": "intrinsic",
-						"name": "string"
-					}
-				}
-			]
-		},
-		{
-			"id": 2507,
-			"name": "getRulesPreviewFiringUrl",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2508,
-					"name": "getRulesPreviewFiringUrl",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"parameters": [
-						{
-							"id": 2509,
-							"name": "ruleId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
 							}
 						}
 					],
@@ -214502,6 +213934,129 @@
 			]
 		},
 		{
+			"id": 3387,
+			"name": "getTokensCreateUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 3388,
+					"name": "getTokensCreateUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
+			"id": 3453,
+			"name": "getTokensDeleteUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 3454,
+					"name": "getTokensDeleteUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"parameters": [
+						{
+							"id": 3455,
+							"name": "tokenId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						}
+					],
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
+			"id": 3431,
+			"name": "getTokensGetUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 3432,
+					"name": "getTokensGetUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"parameters": [
+						{
+							"id": 3433,
+							"name": "tokenId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						}
+					],
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
+			"id": 3409,
+			"name": "getTokensListUrl",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 3410,
+					"name": "getTokensListUrl",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"parameters": [
+						{
+							"id": 3411,
+							"name": "params",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": 11311,
+								"name": "TokensListParams",
+								"package": "@sphericon/node"
+							}
+						}
+					],
+					"type": {
+						"type": "intrinsic",
+						"name": "string"
+					}
+				}
+			]
+		},
+		{
 			"id": 3565,
 			"name": "getTopicsArchiveUrl",
 			"variant": "declaration",
@@ -215270,6 +214825,166 @@
 			]
 		},
 		{
+			"id": 2047,
+			"name": "httpStepPreviewsCreate",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2048,
+					"name": "httpStepPreviewsCreate",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Render an HTTP step's body for a Contact and validate it, calling nothing"
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 2049,
+							"name": "dryRunHttpStepInput",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "reference",
+								"target": 8469,
+								"name": "DryRunHttpStepInput",
+								"package": "@sphericon/node"
+							}
+						},
+						{
+							"id": 2050,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 2044,
+								"name": "httpStepPreviewsCreateResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
+			"id": 2068,
+			"name": "initialTokensCreate",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2069,
+					"name": "initialTokensCreate",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no "
+							},
+							{
+								"kind": "code",
+								"text": "`Idempotency-Key`"
+							},
+							{
+								"kind": "text",
+								"text": ": keys are kept per API token, and this call is made with none"
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 2070,
+							"name": "createApiTokenInput",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "reference",
+								"target": 7957,
+								"name": "CreateApiTokenInput",
+								"package": "@sphericon/node"
+							}
+						},
+						{
+							"id": 2071,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 2065,
+								"name": "initialTokensCreateResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
 			"id": 2111,
 			"name": "integrationsCreate",
 			"variant": "declaration",
@@ -215774,6 +215489,69 @@
 								"type": "reference",
 								"target": 2152,
 								"name": "integrationsUpdateResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
+			"id": 2224,
+			"name": "meGet",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 2225,
+					"name": "meGet",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Read the API token the call is made with: its name, scopes and when it was last used"
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 2226,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 2221,
+								"name": "meGetResponse",
 								"package": "@sphericon/node"
 							}
 						],
@@ -216633,93 +216411,6 @@
 								"type": "reference",
 								"target": 2371,
 								"name": "rulesListResponse",
-								"package": "@sphericon/node"
-							}
-						],
-						"name": "Promise",
-						"package": "typescript"
-					}
-				}
-			]
-		},
-		{
-			"id": 2510,
-			"name": "rulesPreviewFiring",
-			"variant": "declaration",
-			"kind": 64,
-			"flags": {},
-			"signatures": [
-				{
-					"id": 2511,
-					"name": "rulesPreviewFiring",
-					"variant": "signature",
-					"kind": 4096,
-					"flags": {},
-					"comment": {
-						"summary": [
-							{
-								"kind": "text",
-								"text": "Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope."
-							}
-						]
-					},
-					"parameters": [
-						{
-							"id": 2512,
-							"name": "ruleId",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "intrinsic",
-								"name": "string"
-							}
-						},
-						{
-							"id": 2513,
-							"name": "dryRunRuleInput",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {},
-							"type": {
-								"type": "reference",
-								"target": 8476,
-								"name": "DryRunRuleInput",
-								"package": "@sphericon/node"
-							}
-						},
-						{
-							"id": 2514,
-							"name": "options",
-							"variant": "param",
-							"kind": 32768,
-							"flags": {
-								"isOptional": true
-							},
-							"type": {
-								"type": "reference",
-								"target": {
-									"packageName": "typescript",
-									"packagePath": "lib/lib.dom.d.ts",
-									"qualifiedName": "RequestInit"
-								},
-								"name": "RequestInit",
-								"package": "typescript"
-							}
-						}
-					],
-					"type": {
-						"type": "reference",
-						"target": {
-							"packageName": "typescript",
-							"packagePath": "lib/lib.es5.d.ts",
-							"qualifiedName": "Promise"
-						},
-						"typeArguments": [
-							{
-								"type": "reference",
-								"target": 2506,
-								"name": "rulesPreviewFiringResponse",
 								"package": "@sphericon/node"
 							}
 						],
@@ -220649,6 +220340,323 @@
 			]
 		},
 		{
+			"id": 3389,
+			"name": "tokensCreate",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 3390,
+					"name": "tokensCreate",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Create an API token for the Workspace; its secret is shown once, in this answer"
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 3391,
+							"name": "createApiTokenInput",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "reference",
+								"target": 7957,
+								"name": "CreateApiTokenInput",
+								"package": "@sphericon/node"
+							}
+						},
+						{
+							"id": 3392,
+							"name": "headers",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": 11308,
+								"name": "TokensCreateHeaders",
+								"package": "@sphericon/node"
+							}
+						},
+						{
+							"id": 3393,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 3386,
+								"name": "tokensCreateResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
+			"id": 3456,
+			"name": "tokensDelete",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 3457,
+					"name": "tokensDelete",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Revoke and delete an API token of the Workspace by id"
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 3458,
+							"name": "tokenId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						},
+						{
+							"id": 3459,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 3452,
+								"name": "tokensDeleteResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
+			"id": 3434,
+			"name": "tokensGet",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 3435,
+					"name": "tokensGet",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret"
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 3436,
+							"name": "tokenId",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {},
+							"type": {
+								"type": "intrinsic",
+								"name": "string"
+							}
+						},
+						{
+							"id": 3437,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 3430,
+								"name": "tokensGetResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
+			"id": 3412,
+			"name": "tokensList",
+			"variant": "declaration",
+			"kind": 64,
+			"flags": {},
+			"signatures": [
+				{
+					"id": 3413,
+					"name": "tokensList",
+					"variant": "signature",
+					"kind": 4096,
+					"flags": {},
+					"comment": {
+						"summary": [
+							{
+								"kind": "text",
+								"text": "List the Workspace's API tokens, newest first, a page at a time"
+							}
+						]
+					},
+					"parameters": [
+						{
+							"id": 3414,
+							"name": "params",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": 11311,
+								"name": "TokensListParams",
+								"package": "@sphericon/node"
+							}
+						},
+						{
+							"id": 3415,
+							"name": "options",
+							"variant": "param",
+							"kind": 32768,
+							"flags": {
+								"isOptional": true
+							},
+							"type": {
+								"type": "reference",
+								"target": {
+									"packageName": "typescript",
+									"packagePath": "lib/lib.dom.d.ts",
+									"qualifiedName": "RequestInit"
+								},
+								"name": "RequestInit",
+								"package": "typescript"
+							}
+						}
+					],
+					"type": {
+						"type": "reference",
+						"target": {
+							"packageName": "typescript",
+							"packagePath": "lib/lib.es5.d.ts",
+							"qualifiedName": "Promise"
+						},
+						"typeArguments": [
+							{
+								"type": "reference",
+								"target": 3408,
+								"name": "tokensListResponse",
+								"package": "@sphericon/node"
+							}
+						],
+						"name": "Promise",
+						"package": "typescript"
+					}
+				}
+			]
+		},
+		{
 			"id": 3568,
 			"name": "topicsArchive",
 			"variant": "declaration",
@@ -223815,39 +223823,7 @@
 				11000,
 				11001,
 				11002,
-				2065,
-				2051,
-				2055,
-				2062,
-				2059,
-				2221,
-				2207,
-				2211,
-				2218,
-				2215,
 				4680,
-				11308,
-				3386,
-				3372,
-				3376,
-				3383,
-				3380,
-				3452,
-				3438,
-				3442,
-				3449,
-				3446,
-				3430,
-				3416,
-				3420,
-				3427,
-				3424,
-				11311,
-				3408,
-				3394,
-				3398,
-				3405,
-				3402,
 				4708,
 				4748,
 				4752,
@@ -223909,11 +223885,6 @@
 				60,
 				57,
 				4733,
-				2044,
-				2030,
-				2034,
-				2041,
-				2038,
 				11044,
 				246,
 				232,
@@ -224565,6 +224536,11 @@
 				4716,
 				5057,
 				4945,
+				2506,
+				2492,
+				2496,
+				2503,
+				2500,
 				7999,
 				7990,
 				5419,
@@ -224590,10 +224566,20 @@
 				5,
 				6,
 				6191,
+				2044,
+				2030,
+				2034,
+				2041,
+				2038,
 				5522,
 				11006,
 				11007,
 				7835,
+				2065,
+				2051,
+				2055,
+				2062,
+				2059,
 				4928,
 				5045,
 				4917,
@@ -224655,6 +224641,11 @@
 				9277,
 				9278,
 				9279,
+				2221,
+				2207,
+				2211,
+				2218,
+				2215,
 				9317,
 				9326,
 				9338,
@@ -224823,11 +224814,6 @@
 				2361,
 				2368,
 				2365,
-				2506,
-				2492,
-				2496,
-				2503,
-				2500,
 				11229,
 				2553,
 				2539,
@@ -225189,6 +225175,28 @@
 				4112,
 				7832,
 				10789,
+				11308,
+				3386,
+				3372,
+				3376,
+				3383,
+				3380,
+				3452,
+				3438,
+				3442,
+				3449,
+				3446,
+				3430,
+				3416,
+				3420,
+				3427,
+				3424,
+				11311,
+				3408,
+				3394,
+				3398,
+				3405,
+				3402,
 				11326,
 				3564,
 				3550,
@@ -225861,19 +225869,12 @@
 			"children": [
 				24,
 				45,
-				2068,
-				2224,
-				3389,
-				3456,
-				3434,
-				3412,
 				227,
 				157,
 				88,
 				180,
 				111,
 				67,
-				2047,
 				250,
 				274,
 				297,
@@ -225954,21 +225955,15 @@
 				1982,
 				2026,
 				2003,
+				2510,
 				22,
 				42,
-				2066,
-				2222,
-				3387,
-				3453,
-				3431,
-				3409,
 				224,
 				154,
 				86,
 				177,
 				108,
 				64,
-				2045,
 				247,
 				270,
 				294,
@@ -226048,12 +226043,16 @@
 				1979,
 				2023,
 				2001,
+				2507,
+				2045,
+				2066,
 				2109,
 				2177,
 				2131,
 				2087,
 				2199,
 				2153,
+				2222,
 				2242,
 				2287,
 				2309,
@@ -226064,7 +226063,6 @@
 				2462,
 				2416,
 				2372,
-				2507,
 				2554,
 				2577,
 				2600,
@@ -226108,6 +226106,10 @@
 				3319,
 				3275,
 				3341,
+				3387,
+				3453,
+				3431,
+				3409,
 				3565,
 				3497,
 				3519,
@@ -226134,12 +226136,15 @@
 				4011,
 				3991,
 				4031,
+				2047,
+				2068,
 				2111,
 				2180,
 				2134,
 				2090,
 				2202,
 				2156,
+				2224,
 				2245,
 				2289,
 				2311,
@@ -226150,7 +226155,6 @@
 				2465,
 				2419,
 				2375,
-				2510,
 				2557,
 				2580,
 				2603,
@@ -226194,6 +226198,10 @@
 				3322,
 				3278,
 				3344,
+				3389,
+				3456,
+				3434,
+				3412,
 				3568,
 				3499,
 				3522,
@@ -234393,7 +234401,7 @@
 		"1791": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "emailLintLintResponse200"
+			"qualifiedName": "emailLintReportsCreateResponse200"
 		},
 		"1793": {
 			"packageName": "@sphericon/node",
@@ -234408,7 +234416,7 @@
 		"1795": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "emailLintLintResponseDefault"
+			"qualifiedName": "emailLintReportsCreateResponseDefault"
 		},
 		"1797": {
 			"packageName": "@sphericon/node",
@@ -234423,7 +234431,7 @@
 		"1799": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "emailLintLintResponseSuccess"
+			"qualifiedName": "emailLintReportsCreateResponseSuccess"
 		},
 		"1800": {
 			"packageName": "@sphericon/node",
@@ -234438,7 +234446,7 @@
 		"1802": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "emailLintLintResponseError"
+			"qualifiedName": "emailLintReportsCreateResponseError"
 		},
 		"1803": {
 			"packageName": "@sphericon/node",
@@ -234453,27 +234461,27 @@
 		"1805": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "emailLintLintResponse"
+			"qualifiedName": "emailLintReportsCreateResponse"
 		},
 		"1806": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getEmailLintLintUrl"
+			"qualifiedName": "getEmailLintReportsCreateUrl"
 		},
 		"1807": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getEmailLintLintUrl"
+			"qualifiedName": "getEmailLintReportsCreateUrl"
 		},
 		"1808": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "emailLintLint"
+			"qualifiedName": "emailLintReportsCreate"
 		},
 		"1809": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "emailLintLint"
+			"qualifiedName": "emailLintReportsCreate"
 		},
 		"1810": {
 			"packageName": "@sphericon/node",
@@ -235478,7 +235486,7 @@
 		"2030": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "automationsPreviewHttpStepResponse200"
+			"qualifiedName": "httpStepPreviewsCreateResponse200"
 		},
 		"2032": {
 			"packageName": "@sphericon/node",
@@ -235493,7 +235501,7 @@
 		"2034": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "automationsPreviewHttpStepResponseDefault"
+			"qualifiedName": "httpStepPreviewsCreateResponseDefault"
 		},
 		"2036": {
 			"packageName": "@sphericon/node",
@@ -235508,7 +235516,7 @@
 		"2038": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "automationsPreviewHttpStepResponseSuccess"
+			"qualifiedName": "httpStepPreviewsCreateResponseSuccess"
 		},
 		"2039": {
 			"packageName": "@sphericon/node",
@@ -235523,7 +235531,7 @@
 		"2041": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "automationsPreviewHttpStepResponseError"
+			"qualifiedName": "httpStepPreviewsCreateResponseError"
 		},
 		"2042": {
 			"packageName": "@sphericon/node",
@@ -235538,27 +235546,27 @@
 		"2044": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "automationsPreviewHttpStepResponse"
+			"qualifiedName": "httpStepPreviewsCreateResponse"
 		},
 		"2045": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAutomationsPreviewHttpStepUrl"
+			"qualifiedName": "getHttpStepPreviewsCreateUrl"
 		},
 		"2046": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAutomationsPreviewHttpStepUrl"
+			"qualifiedName": "getHttpStepPreviewsCreateUrl"
 		},
 		"2047": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "automationsPreviewHttpStep"
+			"qualifiedName": "httpStepPreviewsCreate"
 		},
 		"2048": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "automationsPreviewHttpStep"
+			"qualifiedName": "httpStepPreviewsCreate"
 		},
 		"2049": {
 			"packageName": "@sphericon/node",
@@ -235573,7 +235581,7 @@
 		"2051": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authInitialTokensCreateResponse201"
+			"qualifiedName": "initialTokensCreateResponse201"
 		},
 		"2053": {
 			"packageName": "@sphericon/node",
@@ -235588,7 +235596,7 @@
 		"2055": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authInitialTokensCreateResponseDefault"
+			"qualifiedName": "initialTokensCreateResponseDefault"
 		},
 		"2057": {
 			"packageName": "@sphericon/node",
@@ -235603,7 +235611,7 @@
 		"2059": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authInitialTokensCreateResponseSuccess"
+			"qualifiedName": "initialTokensCreateResponseSuccess"
 		},
 		"2060": {
 			"packageName": "@sphericon/node",
@@ -235618,7 +235626,7 @@
 		"2062": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authInitialTokensCreateResponseError"
+			"qualifiedName": "initialTokensCreateResponseError"
 		},
 		"2063": {
 			"packageName": "@sphericon/node",
@@ -235633,27 +235641,27 @@
 		"2065": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authInitialTokensCreateResponse"
+			"qualifiedName": "initialTokensCreateResponse"
 		},
 		"2066": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthInitialTokensCreateUrl"
+			"qualifiedName": "getInitialTokensCreateUrl"
 		},
 		"2067": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthInitialTokensCreateUrl"
+			"qualifiedName": "getInitialTokensCreateUrl"
 		},
 		"2068": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authInitialTokensCreate"
+			"qualifiedName": "initialTokensCreate"
 		},
 		"2069": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authInitialTokensCreate"
+			"qualifiedName": "initialTokensCreate"
 		},
 		"2070": {
 			"packageName": "@sphericon/node",
@@ -236283,7 +236291,7 @@
 		"2207": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authMeGetResponse200"
+			"qualifiedName": "meGetResponse200"
 		},
 		"2209": {
 			"packageName": "@sphericon/node",
@@ -236298,7 +236306,7 @@
 		"2211": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authMeGetResponseDefault"
+			"qualifiedName": "meGetResponseDefault"
 		},
 		"2213": {
 			"packageName": "@sphericon/node",
@@ -236313,7 +236321,7 @@
 		"2215": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authMeGetResponseSuccess"
+			"qualifiedName": "meGetResponseSuccess"
 		},
 		"2216": {
 			"packageName": "@sphericon/node",
@@ -236328,7 +236336,7 @@
 		"2218": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authMeGetResponseError"
+			"qualifiedName": "meGetResponseError"
 		},
 		"2219": {
 			"packageName": "@sphericon/node",
@@ -236343,27 +236351,27 @@
 		"2221": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authMeGetResponse"
+			"qualifiedName": "meGetResponse"
 		},
 		"2222": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthMeGetUrl"
+			"qualifiedName": "getMeGetUrl"
 		},
 		"2223": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthMeGetUrl"
+			"qualifiedName": "getMeGetUrl"
 		},
 		"2224": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authMeGet"
+			"qualifiedName": "meGet"
 		},
 		"2225": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authMeGet"
+			"qualifiedName": "meGet"
 		},
 		"2226": {
 			"packageName": "@sphericon/node",
@@ -237578,7 +237586,7 @@
 		"2492": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "rulesPreviewFiringResponse200"
+			"qualifiedName": "firingPreviewsCreateResponse200"
 		},
 		"2494": {
 			"packageName": "@sphericon/node",
@@ -237593,7 +237601,7 @@
 		"2496": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "rulesPreviewFiringResponseDefault"
+			"qualifiedName": "firingPreviewsCreateResponseDefault"
 		},
 		"2498": {
 			"packageName": "@sphericon/node",
@@ -237608,7 +237616,7 @@
 		"2500": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "rulesPreviewFiringResponseSuccess"
+			"qualifiedName": "firingPreviewsCreateResponseSuccess"
 		},
 		"2501": {
 			"packageName": "@sphericon/node",
@@ -237623,7 +237631,7 @@
 		"2503": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "rulesPreviewFiringResponseError"
+			"qualifiedName": "firingPreviewsCreateResponseError"
 		},
 		"2504": {
 			"packageName": "@sphericon/node",
@@ -237638,17 +237646,17 @@
 		"2506": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "rulesPreviewFiringResponse"
+			"qualifiedName": "firingPreviewsCreateResponse"
 		},
 		"2507": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getRulesPreviewFiringUrl"
+			"qualifiedName": "getFiringPreviewsCreateUrl"
 		},
 		"2508": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getRulesPreviewFiringUrl"
+			"qualifiedName": "getFiringPreviewsCreateUrl"
 		},
 		"2509": {
 			"packageName": "@sphericon/node",
@@ -237658,12 +237666,12 @@
 		"2510": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "rulesPreviewFiring"
+			"qualifiedName": "firingPreviewsCreate"
 		},
 		"2511": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "rulesPreviewFiring"
+			"qualifiedName": "firingPreviewsCreate"
 		},
 		"2512": {
 			"packageName": "@sphericon/node",
@@ -241588,7 +241596,7 @@
 		"3372": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensCreateResponse201"
+			"qualifiedName": "tokensCreateResponse201"
 		},
 		"3374": {
 			"packageName": "@sphericon/node",
@@ -241603,7 +241611,7 @@
 		"3376": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensCreateResponseDefault"
+			"qualifiedName": "tokensCreateResponseDefault"
 		},
 		"3378": {
 			"packageName": "@sphericon/node",
@@ -241618,7 +241626,7 @@
 		"3380": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensCreateResponseSuccess"
+			"qualifiedName": "tokensCreateResponseSuccess"
 		},
 		"3381": {
 			"packageName": "@sphericon/node",
@@ -241633,7 +241641,7 @@
 		"3383": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensCreateResponseError"
+			"qualifiedName": "tokensCreateResponseError"
 		},
 		"3384": {
 			"packageName": "@sphericon/node",
@@ -241648,27 +241656,27 @@
 		"3386": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensCreateResponse"
+			"qualifiedName": "tokensCreateResponse"
 		},
 		"3387": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthTokensCreateUrl"
+			"qualifiedName": "getTokensCreateUrl"
 		},
 		"3388": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthTokensCreateUrl"
+			"qualifiedName": "getTokensCreateUrl"
 		},
 		"3389": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensCreate"
+			"qualifiedName": "tokensCreate"
 		},
 		"3390": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensCreate"
+			"qualifiedName": "tokensCreate"
 		},
 		"3391": {
 			"packageName": "@sphericon/node",
@@ -241688,7 +241696,7 @@
 		"3394": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensListResponse200"
+			"qualifiedName": "tokensListResponse200"
 		},
 		"3396": {
 			"packageName": "@sphericon/node",
@@ -241703,7 +241711,7 @@
 		"3398": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensListResponseDefault"
+			"qualifiedName": "tokensListResponseDefault"
 		},
 		"3400": {
 			"packageName": "@sphericon/node",
@@ -241718,7 +241726,7 @@
 		"3402": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensListResponseSuccess"
+			"qualifiedName": "tokensListResponseSuccess"
 		},
 		"3403": {
 			"packageName": "@sphericon/node",
@@ -241733,7 +241741,7 @@
 		"3405": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensListResponseError"
+			"qualifiedName": "tokensListResponseError"
 		},
 		"3406": {
 			"packageName": "@sphericon/node",
@@ -241748,17 +241756,17 @@
 		"3408": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensListResponse"
+			"qualifiedName": "tokensListResponse"
 		},
 		"3409": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthTokensListUrl"
+			"qualifiedName": "getTokensListUrl"
 		},
 		"3410": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthTokensListUrl"
+			"qualifiedName": "getTokensListUrl"
 		},
 		"3411": {
 			"packageName": "@sphericon/node",
@@ -241768,12 +241776,12 @@
 		"3412": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensList"
+			"qualifiedName": "tokensList"
 		},
 		"3413": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensList"
+			"qualifiedName": "tokensList"
 		},
 		"3414": {
 			"packageName": "@sphericon/node",
@@ -241788,7 +241796,7 @@
 		"3416": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensGetResponse200"
+			"qualifiedName": "tokensGetResponse200"
 		},
 		"3418": {
 			"packageName": "@sphericon/node",
@@ -241803,7 +241811,7 @@
 		"3420": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensGetResponseDefault"
+			"qualifiedName": "tokensGetResponseDefault"
 		},
 		"3422": {
 			"packageName": "@sphericon/node",
@@ -241818,7 +241826,7 @@
 		"3424": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensGetResponseSuccess"
+			"qualifiedName": "tokensGetResponseSuccess"
 		},
 		"3425": {
 			"packageName": "@sphericon/node",
@@ -241833,7 +241841,7 @@
 		"3427": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensGetResponseError"
+			"qualifiedName": "tokensGetResponseError"
 		},
 		"3428": {
 			"packageName": "@sphericon/node",
@@ -241848,17 +241856,17 @@
 		"3430": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensGetResponse"
+			"qualifiedName": "tokensGetResponse"
 		},
 		"3431": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthTokensGetUrl"
+			"qualifiedName": "getTokensGetUrl"
 		},
 		"3432": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthTokensGetUrl"
+			"qualifiedName": "getTokensGetUrl"
 		},
 		"3433": {
 			"packageName": "@sphericon/node",
@@ -241868,12 +241876,12 @@
 		"3434": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensGet"
+			"qualifiedName": "tokensGet"
 		},
 		"3435": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensGet"
+			"qualifiedName": "tokensGet"
 		},
 		"3436": {
 			"packageName": "@sphericon/node",
@@ -241888,7 +241896,7 @@
 		"3438": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensDeleteResponse204"
+			"qualifiedName": "tokensDeleteResponse204"
 		},
 		"3440": {
 			"packageName": "@sphericon/node",
@@ -241903,7 +241911,7 @@
 		"3442": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensDeleteResponseDefault"
+			"qualifiedName": "tokensDeleteResponseDefault"
 		},
 		"3444": {
 			"packageName": "@sphericon/node",
@@ -241918,7 +241926,7 @@
 		"3446": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensDeleteResponseSuccess"
+			"qualifiedName": "tokensDeleteResponseSuccess"
 		},
 		"3447": {
 			"packageName": "@sphericon/node",
@@ -241933,7 +241941,7 @@
 		"3449": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensDeleteResponseError"
+			"qualifiedName": "tokensDeleteResponseError"
 		},
 		"3450": {
 			"packageName": "@sphericon/node",
@@ -241948,17 +241956,17 @@
 		"3452": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensDeleteResponse"
+			"qualifiedName": "tokensDeleteResponse"
 		},
 		"3453": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthTokensDeleteUrl"
+			"qualifiedName": "getTokensDeleteUrl"
 		},
 		"3454": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "getAuthTokensDeleteUrl"
+			"qualifiedName": "getTokensDeleteUrl"
 		},
 		"3455": {
 			"packageName": "@sphericon/node",
@@ -241968,12 +241976,12 @@
 		"3456": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensDelete"
+			"qualifiedName": "tokensDelete"
 		},
 		"3457": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/client.ts",
-			"qualifiedName": "authTokensDelete"
+			"qualifiedName": "tokensDelete"
 		},
 		"3458": {
 			"packageName": "@sphericon/node",
@@ -280468,7 +280476,7 @@
 		"11308": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AuthTokensCreateHeaders"
+			"qualifiedName": "TokensCreateHeaders"
 		},
 		"11310": {
 			"packageName": "@sphericon/node",
@@ -280478,7 +280486,7 @@
 		"11311": {
 			"packageName": "@sphericon/node",
 			"packagePath": "src/generated/external/models.ts",
-			"qualifiedName": "AuthTokensListParams"
+			"qualifiedName": "TokensListParams"
 		},
 		"11313": {
 			"packageName": "@sphericon/node",

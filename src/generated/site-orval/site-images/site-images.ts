@@ -29,7 +29,6 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  EntityId,
   SiteError,
   SiteImage,
   SiteImagesList200,
@@ -75,7 +74,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteImagesUploadUrl = (workspaceId: EntityId,) => {
+export const getSiteImagesUploadUrl = (workspaceId: string,) => {
 
 
 
@@ -91,7 +90,7 @@ export const getSiteImagesUploadUrl = (workspaceId: EntityId,) => {
  * answer is 409 with code `image_storage_not_configured` when the Instance has no storage for
  * uploads. Every Member who may edit a message may upload.
  */
-export const siteImagesUpload = async (workspaceId: EntityId,
+export const siteImagesUpload = async (workspaceId: string,
     siteImagesUploadBody: Blob, options?: RequestInit): Promise<SiteImage> => {
 
   const res = await fetch(getSiteImagesUploadUrl(workspaceId),
@@ -156,7 +155,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteImagesUploadMutationResult = NonNullable<Awaited<ReturnType<typeof siteImagesUpload>>>
     export type SiteImagesUploadMutationBody = Blob
     export type SiteImagesUploadMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteImagesUploadMutationVariables = {workspaceId: EntityId;data: Blob}
+    export type SiteImagesUploadMutationVariables = {workspaceId: string;data: Blob}
 
     /**
  * Upload a picture to the Workspace's image library: the file's bytes as the body, stored as they
@@ -176,7 +175,7 @@ export const useSiteImagesUpload = <TError = globalThis.Error & { info?: SiteErr
       > => {
       return useMutation(getSiteImagesUploadMutationOptions(options), queryClient);
     }
-    export const getSiteImagesListUrl = (workspaceId: EntityId,
+    export const getSiteImagesListUrl = (workspaceId: string,
     params?: SiteImagesListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -196,7 +195,7 @@ export const useSiteImagesUpload = <TError = globalThis.Error & { info?: SiteErr
  * List the Workspace's image library, newest first: the pictures its Members uploaded, for a
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
-export const siteImagesList = async (workspaceId: EntityId,
+export const siteImagesList = async (workspaceId: string,
     params?: SiteImagesListParams, options?: RequestInit): Promise<SiteImagesList200> => {
 
   const res = await fetch(getSiteImagesListUrl(workspaceId,params),
@@ -229,7 +228,7 @@ export const siteImagesList = async (workspaceId: EntityId,
 
 
 
-export const getSiteImagesListQueryKey = (workspaceId: EntityId,
+export const getSiteImagesListQueryKey = (workspaceId: string,
     params?: SiteImagesListParams,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/images`, ...(params ? [params] : [])
@@ -238,7 +237,7 @@ export const getSiteImagesListQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteImagesListQueryOptions = <TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+export const getSiteImagesListQueryOptions = <TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     params?: SiteImagesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -266,7 +265,7 @@ export type SiteImagesListQueryError = globalThis.Error & { info?: SiteError; st
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params: undefined |  SiteImagesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteImagesList>>,
@@ -281,7 +280,7 @@ export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesLi
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteImagesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteImagesList>>,
@@ -296,7 +295,7 @@ export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesLi
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteImagesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> }
@@ -305,7 +304,7 @@ export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesLi
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteImagesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> } {
@@ -322,7 +321,7 @@ export function useSiteImagesList<TData = Awaited<ReturnType<typeof siteImagesLi
 
 
 
-export const getSiteImagesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+export const getSiteImagesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
     params?: SiteImagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -350,7 +349,7 @@ export type SiteImagesListSuspenseQueryError = globalThis.Error & { info?: SiteE
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params: undefined |  SiteImagesListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> }
@@ -359,7 +358,7 @@ export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof site
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteImagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> }
@@ -368,7 +367,7 @@ export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof site
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteImagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> }
@@ -377,7 +376,7 @@ export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof site
  * message to reuse one by its address. Every Member who may edit a message may list it.
  */
 export function useSiteImagesListSuspense<TData = Awaited<ReturnType<typeof siteImagesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
+ workspaceId: string,
     params?: SiteImagesListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteImagesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteImagesList>>, TError> } {

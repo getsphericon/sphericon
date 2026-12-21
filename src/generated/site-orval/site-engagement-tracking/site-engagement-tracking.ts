@@ -17,7 +17,6 @@ import type {
 
 import type {
   EngagementTrackingObservationResult,
-  EntityId,
   SiteError,
   SiteRecordEngagementTrackingInput
 } from '../models.ts';
@@ -46,8 +45,8 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteEngagementTrackingGrantsCreateUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+export const getSiteEngagementTrackingGrantsCreateUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -60,8 +59,8 @@ export const getSiteEngagementTrackingGrantsCreateUrl = (workspaceId: EntityId,
  * contact's Destinations, as `manual`, now. It is refused with a conflict over a standing
  * `denied`: only the person can lift a refusal. 400 when the Destination is not the contact's.
  */
-export const siteEngagementTrackingGrantsCreate = async (workspaceId: EntityId,
-    contactId: EntityId,
+export const siteEngagementTrackingGrantsCreate = async (workspaceId: string,
+    contactId: string,
     siteRecordEngagementTrackingInput: SiteRecordEngagementTrackingInput, options?: RequestInit): Promise<EngagementTrackingObservationResult> => {
 
   const res = await fetch(getSiteEngagementTrackingGrantsCreateUrl(workspaceId,contactId),
@@ -126,7 +125,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEngagementTrackingGrantsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEngagementTrackingGrantsCreate>>>
     export type SiteEngagementTrackingGrantsCreateMutationBody = SiteRecordEngagementTrackingInput
     export type SiteEngagementTrackingGrantsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEngagementTrackingGrantsCreateMutationVariables = {workspaceId: EntityId;contactId: EntityId;data: SiteRecordEngagementTrackingInput}
+    export type SiteEngagementTrackingGrantsCreateMutationVariables = {workspaceId: string;contactId: string;data: SiteRecordEngagementTrackingInput}
 
     /**
  * Record a grant of tracking the person made to you (by phone, by reply) for one of the
@@ -143,8 +142,8 @@ export const useSiteEngagementTrackingGrantsCreate = <TError = globalThis.Error 
       > => {
       return useMutation(getSiteEngagementTrackingGrantsCreateMutationOptions(options), queryClient);
     }
-    export const getSiteEngagementTrackingRefusalsCreateUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+    export const getSiteEngagementTrackingRefusalsCreateUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -157,8 +156,8 @@ export const useSiteEngagementTrackingGrantsCreate = <TError = globalThis.Error 
  * contact's Destinations, as `manual`, now. It always applies and is kept in the immutable
  * `<channel>.engagement_tracking_denied` event. 400 when the Destination is not the contact's.
  */
-export const siteEngagementTrackingRefusalsCreate = async (workspaceId: EntityId,
-    contactId: EntityId,
+export const siteEngagementTrackingRefusalsCreate = async (workspaceId: string,
+    contactId: string,
     siteRecordEngagementTrackingInput: SiteRecordEngagementTrackingInput, options?: RequestInit): Promise<EngagementTrackingObservationResult> => {
 
   const res = await fetch(getSiteEngagementTrackingRefusalsCreateUrl(workspaceId,contactId),
@@ -223,7 +222,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteEngagementTrackingRefusalsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteEngagementTrackingRefusalsCreate>>>
     export type SiteEngagementTrackingRefusalsCreateMutationBody = SiteRecordEngagementTrackingInput
     export type SiteEngagementTrackingRefusalsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteEngagementTrackingRefusalsCreateMutationVariables = {workspaceId: EntityId;contactId: EntityId;data: SiteRecordEngagementTrackingInput}
+    export type SiteEngagementTrackingRefusalsCreateMutationVariables = {workspaceId: string;contactId: string;data: SiteRecordEngagementTrackingInput}
 
     /**
  * Record a refusal of tracking the person made to you (by phone, by reply) for one of the

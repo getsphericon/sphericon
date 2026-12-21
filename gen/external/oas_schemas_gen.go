@@ -16884,6 +16884,7 @@ func (s *ConnectionPermissionCheck) SetAvailability(val ConnectionCheckState) {
 // A named authorization to use a Provider account in this Workspace.
 // Ref: #/components/schemas/ConnectionResource
 type ConnectionResource struct {
+	// The Connection ID.
 	ID   EntityID `json:"id"`
 	Name Name     `json:"name"`
 	// The stable Provider identifier.

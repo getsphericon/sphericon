@@ -7843,6 +7843,7 @@ export interface ConnectionStanding {
  * A named authorization to use a Provider account in this Workspace.
  */
 export interface ConnectionResource {
+  /** The Connection ID. */
   id: EntityId;
   name: Name;
   /** The stable Provider identifier. */

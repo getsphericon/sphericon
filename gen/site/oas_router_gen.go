@@ -142,7 +142,7 @@ var (
 	rn96AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn433AllowedHeaders = map[string]string{
+	rn434AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn134AllowedHeaders = map[string]string{
@@ -199,7 +199,7 @@ var (
 	rn387AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn435AllowedHeaders = map[string]string{
+	rn436AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn143AllowedHeaders = map[string]string{
@@ -223,7 +223,7 @@ var (
 	rn177AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn438AllowedHeaders = map[string]string{
+	rn439AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn190AllowedHeaders = map[string]string{
@@ -259,7 +259,7 @@ var (
 	rn235AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn440AllowedHeaders = map[string]string{
+	rn441AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn243AllowedHeaders = map[string]string{
@@ -301,7 +301,7 @@ var (
 	rn131AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn442AllowedHeaders = map[string]string{
+	rn443AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn318AllowedHeaders = map[string]string{
@@ -316,7 +316,7 @@ var (
 	rn323AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn443AllowedHeaders = map[string]string{
+	rn444AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn357AllowedHeaders = map[string]string{
@@ -337,7 +337,7 @@ var (
 	rn364AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn444AllowedHeaders = map[string]string{
+	rn445AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn367AllowedHeaders = map[string]string{
@@ -385,7 +385,7 @@ var (
 	rn402AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn446AllowedHeaders = map[string]string{
+	rn447AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn407AllowedHeaders = map[string]string{
@@ -1570,7 +1570,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								// Leaf node.
 								switch r.Method {
 								case "POST":
-									s.handleSiteSignupSurveyCreateRequest([0]string{}, elemIsEscaped, w, r)
+									s.handleSiteSignUpSurveyAnswersCreateRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
 										allowedMethods: "POST",
@@ -4307,7 +4307,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn433AllowedHeaders,
+													allowedHeaders: rn434AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -5722,7 +5722,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn435AllowedHeaders,
+														allowedHeaders: rn436AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -6188,7 +6188,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn438AllowedHeaders,
+													allowedHeaders: rn439AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -7355,7 +7355,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn440AllowedHeaders,
+												allowedHeaders: rn441AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -7404,7 +7404,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								if len(elem) == 0 {
 									switch r.Method {
 									case "DELETE":
-										s.handleSiteWorkspacesLeaveRequest([1]string{
+										s.handleSiteWorkspacesDeleteMembershipRequest([1]string{
 											args[0],
 										}, elemIsEscaped, w, r)
 									default:
@@ -8494,7 +8494,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn442AllowedHeaders,
+												allowedHeaders: rn443AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -8845,7 +8845,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,GET,PUT",
-													allowedHeaders: rn443AllowedHeaders,
+													allowedHeaders: rn444AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9461,7 +9461,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn444AllowedHeaders,
+														allowedHeaders: rn445AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -10368,7 +10368,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn446AllowedHeaders,
+														allowedHeaders: rn447AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -11930,9 +11930,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								// Leaf node.
 								switch method {
 								case "POST":
-									r.name = SiteSignupSurveyCreateOperation
+									r.name = SiteSignUpSurveyAnswersCreateOperation
 									r.summary = ""
-									r.operationID = "SiteSignupSurvey_create"
+									r.operationID = "SiteSignUpSurveyAnswers_create"
 									r.operationGroup = ""
 									r.pathPattern = "/me/sign-up-survey-answers"
 									r.args = args
@@ -17570,9 +17570,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								if len(elem) == 0 {
 									switch method {
 									case "DELETE":
-										r.name = SiteWorkspacesLeaveOperation
+										r.name = SiteWorkspacesDeleteMembershipOperation
 										r.summary = ""
-										r.operationID = "SiteWorkspaces_leave"
+										r.operationID = "SiteWorkspaces_deleteMembership"
 										r.operationGroup = ""
 										r.pathPattern = "/workspaces/{workspaceId}/membership"
 										r.args = args

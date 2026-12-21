@@ -32,7 +32,6 @@ import type {
   ConfirmationRequestResult,
   ContactConsent,
   ContactOptOutInput,
-  EntityId,
   SiteConfirmationPage,
   SiteError,
   SitePreferenceOptOutInput,
@@ -1191,8 +1190,8 @@ export const useSitePublicPreferencesReturnToSource = <TError = globalThis.Error
       > => {
       return useMutation(getSitePublicPreferencesReturnToSourceMutationOptions(options), queryClient);
     }
-    export const getSiteConfirmationRequestsCreateUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+    export const getSiteConfirmationRequestsCreateUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -1207,8 +1206,8 @@ export const useSitePublicPreferencesReturnToSource = <TError = globalThis.Error
  * up, 409 naming an opt-out of everything or a Suppression, 429 past 3 emails to the address in 24
  * hours.
  */
-export const siteConfirmationRequestsCreate = async (workspaceId: EntityId,
-    contactId: EntityId, options?: RequestInit): Promise<ConfirmationRequestResult> => {
+export const siteConfirmationRequestsCreate = async (workspaceId: string,
+    contactId: string, options?: RequestInit): Promise<ConfirmationRequestResult> => {
 
   const res = await fetch(getSiteConfirmationRequestsCreateUrl(workspaceId,contactId),
   {
@@ -1272,7 +1271,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteConfirmationRequestsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteConfirmationRequestsCreate>>>
 
     export type SiteConfirmationRequestsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteConfirmationRequestsCreateMutationVariables = {workspaceId: EntityId;contactId: EntityId}
+    export type SiteConfirmationRequestsCreateMutationVariables = {workspaceId: string;contactId: string}
 
     /**
  * Send the contact a double opt-in confirmation email (ADR 0013), as the API's confirmation
@@ -1291,8 +1290,8 @@ export const useSiteConfirmationRequestsCreate = <TError = globalThis.Error & { 
       > => {
       return useMutation(getSiteConfirmationRequestsCreateMutationOptions(options), queryClient);
     }
-    export const getSiteContactConsentsGetUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+    export const getSiteContactConsentsGetUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -1307,8 +1306,8 @@ export const useSiteConfirmationRequestsCreate = <TError = globalThis.Error & { 
  * Consent history of each Destination, past ones included, as the API's consent read of a
  * contact gives them
  */
-export const siteContactConsentsGet = async (workspaceId: EntityId,
-    contactId: EntityId, options?: RequestInit): Promise<ContactConsent> => {
+export const siteContactConsentsGet = async (workspaceId: string,
+    contactId: string, options?: RequestInit): Promise<ContactConsent> => {
 
   const res = await fetch(getSiteContactConsentsGetUrl(workspaceId,contactId),
   {
@@ -1340,8 +1339,8 @@ export const siteContactConsentsGet = async (workspaceId: EntityId,
 
 
 
-export const getSiteContactConsentsGetQueryKey = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+export const getSiteContactConsentsGetQueryKey = (workspaceId: string,
+    contactId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/contacts/${contactId}/consent`
     ] as const;
@@ -1349,8 +1348,8 @@ export const getSiteContactConsentsGetQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteContactConsentsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteContactConsentsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1380,8 +1379,8 @@ export type SiteContactConsentsGetQueryError = globalThis.Error & { info?: SiteE
  * contact gives them
  */
 export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>> & Pick<
+ workspaceId: string,
+    contactId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteContactConsentsGet>>,
           TError,
@@ -1398,8 +1397,8 @@ export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof site
  * contact gives them
  */
 export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>> & Pick<
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteContactConsentsGet>>,
           TError,
@@ -1416,8 +1415,8 @@ export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof site
  * contact gives them
  */
 export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> }
 /**
@@ -1428,8 +1427,8 @@ export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof site
  * contact gives them
  */
 export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> } {
 
@@ -1445,8 +1444,8 @@ export function useSiteContactConsentsGet<TData = Awaited<ReturnType<typeof site
 
 
 
-export const getSiteContactConsentsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteContactConsentsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1476,8 +1475,8 @@ export type SiteContactConsentsGetSuspenseQueryError = globalThis.Error & { info
  * contact gives them
  */
 export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> }
 /**
@@ -1488,8 +1487,8 @@ export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typ
  * contact gives them
  */
 export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> }
 /**
@@ -1500,8 +1499,8 @@ export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typ
  * contact gives them
  */
 export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> }
 /**
@@ -1512,8 +1511,8 @@ export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typ
  * contact gives them
  */
 export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typeof siteContactConsentsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    contactId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string,
+    contactId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteContactConsentsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteContactConsentsGet>>, TError> } {
 
@@ -1529,8 +1528,8 @@ export function useSiteContactConsentsGetSuspense<TData = Awaited<ReturnType<typ
 
 
 
-export const getSiteContactOptOutsCreateUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+export const getSiteContactOptOutsCreateUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -1548,8 +1547,8 @@ export const getSiteContactOptOutsCreateUrl = (workspaceId: EntityId,
  * that is archived, sends no email or is not the Workspace's. Answers no body: the contact's
  * consent is read after it.
  */
-export const siteContactOptOutsCreate = async (workspaceId: EntityId,
-    contactId: EntityId,
+export const siteContactOptOutsCreate = async (workspaceId: string,
+    contactId: string,
     contactOptOutInput: ContactOptOutInput, options?: RequestInit): Promise<void> => {
 
   const res = await fetch(getSiteContactOptOutsCreateUrl(workspaceId,contactId),
@@ -1614,7 +1613,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactOptOutsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactOptOutsCreate>>>
     export type SiteContactOptOutsCreateMutationBody = ContactOptOutInput
     export type SiteContactOptOutsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactOptOutsCreateMutationVariables = {workspaceId: EntityId;contactId: EntityId;data: ContactOptOutInput}
+    export type SiteContactOptOutsCreateMutationVariables = {workspaceId: string;contactId: string;data: ContactOptOutInput}
 
     /**
  * Record an opt-out the contact made by another route (a call, a reply) of its Destination on a

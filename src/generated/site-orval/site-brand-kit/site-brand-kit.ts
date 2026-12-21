@@ -75,7 +75,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteBrandKitGetUrl = (workspaceId: EntityId,) => {
+export const getSiteBrandKitGetUrl = (workspaceId: string,) => {
 
 
 
@@ -86,7 +86,7 @@ export const getSiteBrandKitGetUrl = (workspaceId: EntityId,) => {
 /**
  * Read the Brand kit. Every member may read it.
  */
-export const siteBrandKitGet = async (workspaceId: EntityId, options?: RequestInit): Promise<BrandKitResource> => {
+export const siteBrandKitGet = async (workspaceId: string, options?: RequestInit): Promise<BrandKitResource> => {
 
   const res = await fetch(getSiteBrandKitGetUrl(workspaceId),
   {
@@ -118,7 +118,7 @@ export const siteBrandKitGet = async (workspaceId: EntityId, options?: RequestIn
 
 
 
-export const getSiteBrandKitGetQueryKey = (workspaceId: EntityId,) => {
+export const getSiteBrandKitGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/brand-kit`
     ] as const;
@@ -126,7 +126,7 @@ export const getSiteBrandKitGetQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteBrandKitGetQueryOptions = <TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteBrandKitGetQueryOptions = <TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -150,7 +150,7 @@ export type SiteBrandKitGetQueryError = globalThis.Error & { info?: SiteError; s
 
 /** Read the Brand kit. Every member may read it. */
 export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteBrandKitGet>>,
           TError,
@@ -161,7 +161,7 @@ export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKi
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
 /** Read the Brand kit. Every member may read it. */
 export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteBrandKitGet>>,
           TError,
@@ -172,12 +172,12 @@ export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKi
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
 /** Read the Brand kit. Every member may read it. */
 export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
 /** Read the Brand kit. Every member may read it. */
 export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> } {
 
@@ -193,7 +193,7 @@ export function useSiteBrandKitGet<TData = Awaited<ReturnType<typeof siteBrandKi
 
 
 
-export const getSiteBrandKitGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteBrandKitGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -217,22 +217,22 @@ export type SiteBrandKitGetSuspenseQueryError = globalThis.Error & { info?: Site
 
 /** Read the Brand kit. Every member may read it. */
 export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
 /** Read the Brand kit. Every member may read it. */
 export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
 /** Read the Brand kit. Every member may read it. */
 export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> }
 /** Read the Brand kit. Every member may read it. */
 export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof siteBrandKitGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteBrandKitGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteBrandKitGet>>, TError> } {
 
@@ -248,7 +248,7 @@ export function useSiteBrandKitGetSuspense<TData = Awaited<ReturnType<typeof sit
 
 
 
-export const getSiteBrandKitSaveUrl = (workspaceId: EntityId,) => {
+export const getSiteBrandKitSaveUrl = (workspaceId: string,) => {
 
 
 
@@ -262,7 +262,7 @@ export const getSiteBrandKitSaveUrl = (workspaceId: EntityId,) => {
  * save creates none and changes no message already written. A change is recorded as an Audit
  * entry.
  */
-export const siteBrandKitSave = async (workspaceId: EntityId,
+export const siteBrandKitSave = async (workspaceId: string,
     siteSaveBrandKitInput: SiteSaveBrandKitInput, options?: RequestInit): Promise<BrandKitResource> => {
 
   const res = await fetch(getSiteBrandKitSaveUrl(workspaceId),
@@ -327,7 +327,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteBrandKitSaveMutationResult = NonNullable<Awaited<ReturnType<typeof siteBrandKitSave>>>
     export type SiteBrandKitSaveMutationBody = SiteSaveBrandKitInput
     export type SiteBrandKitSaveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteBrandKitSaveMutationVariables = {workspaceId: EntityId;data: SiteSaveBrandKitInput}
+    export type SiteBrandKitSaveMutationVariables = {workspaceId: string;data: SiteSaveBrandKitInput}
 
     /**
  * Save the Brand kit (owner and admin only). The first save also creates the starter

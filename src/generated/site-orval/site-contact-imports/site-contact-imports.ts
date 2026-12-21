@@ -76,7 +76,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteContactImportsUploadUrl = (workspaceId: EntityId,) => {
+export const getSiteContactImportsUploadUrl = (workspaceId: string,) => {
 
 
 
@@ -90,7 +90,7 @@ export const getSiteContactImportsUploadUrl = (workspaceId: EntityId,) => {
  * is not UTF-8, is larger than the Instance's import limit (413), has no header, has more than 200
  * columns or cannot be read as CSV. The answer proposes a mapping from the header.
  */
-export const siteContactImportsUpload = async (workspaceId: EntityId,
+export const siteContactImportsUpload = async (workspaceId: string,
     siteContactImportsUploadBody: Blob, options?: RequestInit): Promise<SiteContactImport> => {
 
   const res = await fetch(getSiteContactImportsUploadUrl(workspaceId),
@@ -155,7 +155,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteContactImportsUploadMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactImportsUpload>>>
     export type SiteContactImportsUploadMutationBody = Blob
     export type SiteContactImportsUploadMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteContactImportsUploadMutationVariables = {workspaceId: EntityId;data: Blob}
+    export type SiteContactImportsUploadMutationVariables = {workspaceId: string;data: Blob}
 
     /**
  * Upload a CSV file of Contacts to import (ADR 0138): UTF-8 (a byte order mark allowed), its

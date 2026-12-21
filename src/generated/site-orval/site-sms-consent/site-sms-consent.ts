@@ -17,7 +17,6 @@ import type {
 
 import type {
   ConsentEvidence,
-  EntityId,
   SiteError,
   SmsConsent
 } from '../models.ts';
@@ -46,8 +45,8 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
 };
 
 
-export const getSiteSmsConsentsConfirmUrl = (workspaceId: EntityId,
-    contactId: EntityId,) => {
+export const getSiteSmsConsentsConfirmUrl = (workspaceId: string,
+    contactId: string,) => {
 
 
 
@@ -60,8 +59,8 @@ export const getSiteSmsConsentsConfirmUrl = (workspaceId: EntityId,
  * with its evidence (the same as `POST /api/confirmations`). A stronger Confirmation already on
  * the number stays. It does not lift an opt-out. 400 when the contact has no phone.
  */
-export const siteSmsConsentsConfirm = async (workspaceId: EntityId,
-    contactId: EntityId,
+export const siteSmsConsentsConfirm = async (workspaceId: string,
+    contactId: string,
     consentEvidence: ConsentEvidence, options?: RequestInit): Promise<SmsConsent> => {
 
   const res = await fetch(getSiteSmsConsentsConfirmUrl(workspaceId,contactId),
@@ -126,7 +125,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSmsConsentsConfirmMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsConsentsConfirm>>>
     export type SiteSmsConsentsConfirmMutationBody = ConsentEvidence
     export type SiteSmsConsentsConfirmMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteSmsConsentsConfirmMutationVariables = {workspaceId: EntityId;contactId: EntityId;data: ConsentEvidence}
+    export type SiteSmsConsentsConfirmMutationVariables = {workspaceId: string;contactId: string;data: ConsentEvidence}
 
     /**
  * Record consent the contact's phone gave outside sphericon, as an `imported` SMS Confirmation

@@ -30,7 +30,6 @@ import type {
 
 import type {
   DryRunRuleInput,
-  EntityId,
   RevisionInput,
   RuleDryRunResource,
   SiteCreateRuleInput,
@@ -830,8 +829,8 @@ export const useSiteRulesDeactivate = <TError = globalThis.Error & { info?: Site
       > => {
       return useMutation(getSiteRulesDeactivateMutationOptions(options), queryClient);
     }
-    export const getSiteRulesPreviewFiringUrl = (workspaceId: EntityId,
-    ruleId: EntityId,) => {
+    export const getSiteRulesPreviewFiringUrl = (workspaceId: string,
+    ruleId: string,) => {
 
 
 
@@ -842,8 +841,8 @@ export const useSiteRulesDeactivate = <TError = globalThis.Error & { info?: Site
 /**
  * Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing.
  */
-export const siteRulesPreviewFiring = async (workspaceId: EntityId,
-    ruleId: EntityId,
+export const siteRulesPreviewFiring = async (workspaceId: string,
+    ruleId: string,
     dryRunRuleInput: DryRunRuleInput, options?: RequestInit): Promise<RuleDryRunResource> => {
 
   const res = await fetch(getSiteRulesPreviewFiringUrl(workspaceId,ruleId),
@@ -908,7 +907,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteRulesPreviewFiringMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesPreviewFiring>>>
     export type SiteRulesPreviewFiringMutationBody = DryRunRuleInput
     export type SiteRulesPreviewFiringMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteRulesPreviewFiringMutationVariables = {workspaceId: EntityId;ruleId: EntityId;data: DryRunRuleInput}
+    export type SiteRulesPreviewFiringMutationVariables = {workspaceId: string;ruleId: string;data: DryRunRuleInput}
 
     /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
 export const useSiteRulesPreviewFiring = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -921,8 +920,8 @@ export const useSiteRulesPreviewFiring = <TError = globalThis.Error & { info?: S
       > => {
       return useMutation(getSiteRulesPreviewFiringMutationOptions(options), queryClient);
     }
-    export const getSiteRuleFiringsListUrl = (workspaceId: EntityId,
-    ruleId: EntityId,
+    export const getSiteRuleFiringsListUrl = (workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -941,8 +940,8 @@ export const useSiteRulesPreviewFiring = <TError = globalThis.Error & { info?: S
 /**
  * List a Rule's Firings, newest first
  */
-export const siteRuleFiringsList = async (workspaceId: EntityId,
-    ruleId: EntityId,
+export const siteRuleFiringsList = async (workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: RequestInit): Promise<SiteRuleFiringsList200> => {
 
   const res = await fetch(getSiteRuleFiringsListUrl(workspaceId,ruleId,params),
@@ -975,8 +974,8 @@ export const siteRuleFiringsList = async (workspaceId: EntityId,
 
 
 
-export const getSiteRuleFiringsListQueryKey = (workspaceId: EntityId,
-    ruleId: EntityId,
+export const getSiteRuleFiringsListQueryKey = (workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/rules/${ruleId}/firings`, ...(params ? [params] : [])
@@ -985,8 +984,8 @@ export const getSiteRuleFiringsListQueryKey = (workspaceId: EntityId,
     }
 
 
-export const getSiteRuleFiringsListQueryOptions = <TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    ruleId: EntityId,
+export const getSiteRuleFiringsListQueryOptions = <TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -1011,8 +1010,8 @@ export type SiteRuleFiringsListQueryError = globalThis.Error & { info?: SiteErro
 
 /** List a Rule's Firings, newest first */
 export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    ruleId: EntityId,
+ workspaceId: string,
+    ruleId: string,
     params: undefined |  SiteRuleFiringsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteRuleFiringsList>>,
@@ -1024,8 +1023,8 @@ export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRul
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
 /** List a Rule's Firings, newest first */
 export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    ruleId: EntityId,
+ workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteRuleFiringsList>>,
@@ -1037,15 +1036,15 @@ export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRul
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
 /** List a Rule's Firings, newest first */
 export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    ruleId: EntityId,
+ workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
 /** List a Rule's Firings, newest first */
 export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    ruleId: EntityId,
+ workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> } {
@@ -1062,8 +1061,8 @@ export function useSiteRuleFiringsList<TData = Awaited<ReturnType<typeof siteRul
 
 
 
-export const getSiteRuleFiringsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
-    ruleId: EntityId,
+export const getSiteRuleFiringsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
@@ -1088,29 +1087,29 @@ export type SiteRuleFiringsListSuspenseQueryError = globalThis.Error & { info?: 
 
 /** List a Rule's Firings, newest first */
 export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    ruleId: EntityId,
+ workspaceId: string,
+    ruleId: string,
     params: undefined |  SiteRuleFiringsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
 /** List a Rule's Firings, newest first */
 export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    ruleId: EntityId,
+ workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
 /** List a Rule's Firings, newest first */
 export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    ruleId: EntityId,
+ workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> }
 /** List a Rule's Firings, newest first */
 export function useSiteRuleFiringsListSuspense<TData = Awaited<ReturnType<typeof siteRuleFiringsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId,
-    ruleId: EntityId,
+ workspaceId: string,
+    ruleId: string,
     params?: SiteRuleFiringsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteRuleFiringsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteRuleFiringsList>>, TError> } {

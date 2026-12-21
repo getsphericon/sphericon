@@ -1077,7 +1077,7 @@ export const useSiteEventSourcesUnarchive = <TError = globalThis.Error & { info?
       > => {
       return useMutation(getSiteEventSourcesUnarchiveMutationOptions(options), queryClient);
     }
-    export const getSiteEventSourcesListUrl = (workspaceId: EntityId,) => {
+    export const getSiteEventSourcesListUrl = (workspaceId: string,) => {
 
 
 
@@ -1088,7 +1088,7 @@ export const useSiteEventSourcesUnarchive = <TError = globalThis.Error & { info?
 /**
  * List the Workspace's Event source inputs and safe Key metadata.
  */
-export const siteEventSourcesList = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteEventSourceResource[]> => {
+export const siteEventSourcesList = async (workspaceId: string, options?: RequestInit): Promise<SiteEventSourceResource[]> => {
 
   const res = await fetch(getSiteEventSourcesListUrl(workspaceId),
   {
@@ -1120,7 +1120,7 @@ export const siteEventSourcesList = async (workspaceId: EntityId, options?: Requ
 
 
 
-export const getSiteEventSourcesListQueryKey = (workspaceId: EntityId,) => {
+export const getSiteEventSourcesListQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/event-sources`
     ] as const;
@@ -1128,7 +1128,7 @@ export const getSiteEventSourcesListQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteEventSourcesListQueryOptions = <TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteEventSourcesListQueryOptions = <TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1152,7 +1152,7 @@ export type SiteEventSourcesListQueryError = globalThis.Error & { info?: SiteErr
 
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteEventSourcesList>>,
           TError,
@@ -1163,7 +1163,7 @@ export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEv
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteEventSourcesList>>,
           TError,
@@ -1174,12 +1174,12 @@ export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEv
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> } {
 
@@ -1195,7 +1195,7 @@ export function useSiteEventSourcesList<TData = Awaited<ReturnType<typeof siteEv
 
 
 
-export const getSiteEventSourcesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteEventSourcesListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -1219,22 +1219,22 @@ export type SiteEventSourcesListSuspenseQueryError = globalThis.Error & { info?:
 
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> }
 /** List the Workspace's Event source inputs and safe Key metadata. */
 export function useSiteEventSourcesListSuspense<TData = Awaited<ReturnType<typeof siteEventSourcesList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteEventSourcesList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventSourcesList>>, TError> } {
 

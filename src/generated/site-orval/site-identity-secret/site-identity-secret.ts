@@ -53,7 +53,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteIdentitySecretGetUrl = (workspaceId: EntityId,) => {
+export const getSiteIdentitySecretGetUrl = (workspaceId: string,) => {
 
 
 
@@ -64,7 +64,7 @@ export const getSiteIdentitySecretGetUrl = (workspaceId: EntityId,) => {
 /**
  * The workspace's identity secret. Owners and admins only
  */
-export const siteIdentitySecretGet = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteIdentitySecretResource> => {
+export const siteIdentitySecretGet = async (workspaceId: string, options?: RequestInit): Promise<SiteIdentitySecretResource> => {
 
   const res = await fetch(getSiteIdentitySecretGetUrl(workspaceId),
   {
@@ -96,7 +96,7 @@ export const siteIdentitySecretGet = async (workspaceId: EntityId, options?: Req
 
 
 
-export const getSiteIdentitySecretGetQueryKey = (workspaceId: EntityId,) => {
+export const getSiteIdentitySecretGetQueryKey = (workspaceId: string,) => {
     const queryKey = [
     `/site/workspaces/${workspaceId}/identity-secret`
     ] as const;
@@ -104,7 +104,7 @@ export const getSiteIdentitySecretGetQueryKey = (workspaceId: EntityId,) => {
     }
 
 
-export const getSiteIdentitySecretGetQueryOptions = <TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteIdentitySecretGetQueryOptions = <TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -128,7 +128,7 @@ export type SiteIdentitySecretGetQueryError = globalThis.Error & { info?: SiteEr
 
 /** The workspace's identity secret. Owners and admins only */
 export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>> & Pick<
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteIdentitySecretGet>>,
           TError,
@@ -139,7 +139,7 @@ export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteI
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
 /** The workspace's identity secret. Owners and admins only */
 export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>> & Pick<
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof siteIdentitySecretGet>>,
           TError,
@@ -150,12 +150,12 @@ export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteI
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
 /** The workspace's identity secret. Owners and admins only */
 export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
 /** The workspace's identity secret. Owners and admins only */
 export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> } {
 
@@ -171,7 +171,7 @@ export function useSiteIdentitySecretGet<TData = Awaited<ReturnType<typeof siteI
 
 
 
-export const getSiteIdentitySecretGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteIdentitySecretGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
@@ -195,22 +195,22 @@ export type SiteIdentitySecretGetSuspenseQueryError = globalThis.Error & { info?
 
 /** The workspace's identity secret. Owners and admins only */
 export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
 /** The workspace's identity secret. Owners and admins only */
 export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
 /** The workspace's identity secret. Owners and admins only */
 export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> }
 /** The workspace's identity secret. Owners and admins only */
 export function useSiteIdentitySecretGetSuspense<TData = Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteIdentitySecretGet>>, TError> } {
 
