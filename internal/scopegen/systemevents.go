@@ -10,7 +10,7 @@ import (
 )
 
 var SystemEventCatalogue = Table{
-	Spec: siteSpec, Out: "internal/vocabulary/systemevent/catalogue_gen.go", Package: "systemevent",
+	Spec: siteSpec, Out: "internal/vocabulary/systemevent/catalogue_gen.go", Package: systemEventPackage,
 	Imports: []string{`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`},
 	Var:     "catalogue", Type: "map[string]Capability", Rows: systemEventRows,
 }
