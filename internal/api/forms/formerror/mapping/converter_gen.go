@@ -7,6 +7,7 @@ import (
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	forms "github.com/getsphericon/sphericon/gen/forms"
+	response "github.com/getsphericon/sphericon/internal/api/problem/response"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -105,13 +106,54 @@ func (c *ConverterImpl) Code(source validation.Code) forms.ProblemCode {
 	}
 	return formsapiProblemCode
 }
-func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []forms.SoleOwnedWorkspace {
-	var formsapiSoleOwnedWorkspaceList []forms.SoleOwnedWorkspace
-	formsapiSoleOwnedWorkspaceList = make([]forms.SoleOwnedWorkspace, len(source))
-	for i := 0; i < len(source); i++ {
-		formsapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToFormsapiSoleOwnedWorkspace(source[i])
+func (c *ConverterImpl) Debug(source response.Diagnostics) forms.ProblemDebug {
+	var formsapiProblemDebug forms.ProblemDebug
+	formsapiProblemDebug.Error = source.Error
+	formsapiProblemDebug.Stack = optNonEmpty(source.Stack)
+	formsapiProblemDebug.RequestID = optNonEmpty(source.RequestID)
+	formsapiProblemDebug.Method = source.Method
+	formsapiProblemDebug.Path = source.Path
+	return formsapiProblemDebug
+}
+func (c *ConverterImpl) Field(source response.FieldFailure) forms.FieldProblem {
+	var formsapiFieldProblem forms.FieldProblem
+	formsapiFieldProblem.Pointer = pointer(source.Path)
+	formsapiFieldProblem.Code = c.Code(source.Code)
+	formsapiFieldProblem.Detail = source.Detail
+	return formsapiFieldProblem
+}
+func (c *ConverterImpl) Problem(source response.Failure) forms.ProblemDetails {
+	var formsapiProblemDetails forms.ProblemDetails
+	formsapiProblemDetails.Code = c.Code(source.Code)
+	formsapiProblemDetails.Type = noURI()
+	formsapiProblemDetails.Title = title(source.Status)
+	formsapiProblemDetails.Status = optNonZero(source.Status)
+	formsapiProblemDetails.Detail = forms.NewOptStringFromPtr(source.Detail)
+	formsapiProblemDetails.Instance = noURI()
+	if source.Fields != nil {
+		formsapiProblemDetails.Errors = make([]forms.FieldProblem, len(source.Fields))
+		for i := 0; i < len(source.Fields); i++ {
+			formsapiProblemDetails.Errors[i] = c.Field(source.Fields[i])
+		}
 	}
-	return formsapiSoleOwnedWorkspaceList
+	formsapiProblemDetails.RetryAfter = forms.NewOptInt32FromPtr(source.RetryAfter)
+	formsapiProblemDetails.NextRequestAt = optTimestamp(source.NextRequestAt)
+	formsapiProblemDetails.Via = optNonEmpty(source.Via)
+	formsapiProblemDetails.Debug = optDebug(c, source.Debug)
+	if source.UsedBy != nil {
+		formsapiProblemDetails.UsedBy = make([]forms.UsedBy, len(source.UsedBy))
+		for j := 0; j < len(source.UsedBy); j++ {
+			formsapiProblemDetails.UsedBy[j] = c.liveuseUserToFormsapiUsedBy(source.UsedBy[j])
+		}
+	}
+	if source.Workspaces != nil {
+		formsapiProblemDetails.Workspaces = make([]forms.SoleOwnedWorkspace, len(source.Workspaces))
+		for k := 0; k < len(source.Workspaces); k++ {
+			formsapiProblemDetails.Workspaces[k] = c.pEntWorkspaceToFormsapiSoleOwnedWorkspace(source.Workspaces[k])
+		}
+	}
+	formsapiProblemDetails.ServedVersions = noVersions()
+	return formsapiProblemDetails
 }
 func (c *ConverterImpl) UsedByKind(source liveuse.Kind) forms.UsedByKind {
 	var formsapiUsedByKind forms.UsedByKind
@@ -134,6 +176,14 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) forms.UsedByKind {
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return formsapiUsedByKind
+}
+func (c *ConverterImpl) liveuseUserToFormsapiUsedBy(source liveuse.User) forms.UsedBy {
+	var formsapiUsedBy forms.UsedBy
+	formsapiUsedBy.Kind = c.UsedByKind(source.Kind)
+	formsapiUsedBy.ID = entityID(source.ID)
+	formsapiUsedBy.Name = source.Name
+	formsapiUsedBy.Count = optNonZero(source.Count)
+	return formsapiUsedBy
 }
 func (c *ConverterImpl) pEntWorkspaceToFormsapiSoleOwnedWorkspace(source *ent.Workspace) forms.SoleOwnedWorkspace {
 	var formsapiSoleOwnedWorkspace forms.SoleOwnedWorkspace

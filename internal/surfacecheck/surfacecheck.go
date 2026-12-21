@@ -22,8 +22,7 @@ var driverOwners = map[string]string{
 	"internal/api/staff":            "staff",
 	"ee/api/service":                "service",
 	"ee/api/staff":                  "staffee",
-	"internal/server/formresources": "forms",
-	"internal/server/forms.go":      "forms",
+	"internal/api/forms":            "forms",
 	"internal/mcpserver":            "external", // MCP projects the external contract (ADR 0016).
 }
 
@@ -31,8 +30,6 @@ var sourceRoots = []string{
 	"internal/api",
 	"ee/api",
 	"internal/mcpserver",
-	"internal/server/formresources",
-	"internal/server/forms.go",
 }
 
 func ownerOf(name string) string {

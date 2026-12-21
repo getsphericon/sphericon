@@ -30,7 +30,7 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 	formHost := cfg.FormOrigin().Host()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, fromEdge := requestHost(cfg, r)
-		if r.URL.Path == "/t.js" || strings.HasPrefix(r.URL.Path, "/forms/") {
+		if r.URL.Path == "/t.js" || strings.HasPrefix(r.URL.Path, paths.Forms+"/") {
 			if host != formHost {
 				http.NotFound(w, r)
 				return

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
+	"github.com/getsphericon/sphericon/internal/api/forms/formerror"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
@@ -13,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/staff/stafferror"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
-	"github.com/getsphericon/sphericon/internal/server/formresources/formerror"
 )
 
 func siteRequest(r *http.Request) bool {
@@ -40,7 +40,7 @@ func (failures requestFailures) write(ctx context.Context, w http.ResponseWriter
 		externalproblem.Write(ctx, w, f)
 	case strings.HasPrefix(r.URL.Path, paths.Collect+"/"):
 		collecterror.Write(ctx, w, f)
-	case strings.HasPrefix(r.URL.Path, formPrefix+"/"):
+	case strings.HasPrefix(r.URL.Path, paths.Forms+"/"):
 		formerror.Write(ctx, w, f)
 	case strings.HasPrefix(r.URL.Path, paths.Staff+"/"):
 		stafferror.Write(ctx, w, f)

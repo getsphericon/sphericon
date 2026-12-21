@@ -15,6 +15,9 @@ const API = "/api"
 // Collect is the prefix of the tracker's ingest API, /collect.
 const Collect = "/collect"
 
+// Forms is the prefix of the On-site forms API and of the scripts that show the forms, /forms.
+const Forms = "/forms"
+
 // Staff member is the prefix of the platform Staff member API (ADR 0026).
 const Staff = "/staff"
 

@@ -21,7 +21,7 @@ for the Go interfaces. The browser imports private workspace packages.
 ## Package boundaries
 
 **Package boundaries are checked by easement (`easement.yml`, `mise run check:arch`).** A surface
-package (`internal/api/{site,external,collect,staff}`) never imports another surface, the core (`internal/{kernel,infra,domain,usecase}`)
+package (`internal/api/{site,external,collect,forms,staff}`) never imports another surface, the core (`internal/{kernel,infra,domain,usecase}`)
 imports neither a surface nor `ee/`, and only the wiring packages (`internal/app`,
 `internal/server`, `internal/testhelper`, `internal/doctor`, `internal/healthcheck`) assemble them; only they import `ee/`, and the command line its Service credentials. Inside `ee/`, the Enterprise surfaces (`ee/api/**`,
 component `ee-api`) call an Enterprise use case or domain module and hold neither the raw client

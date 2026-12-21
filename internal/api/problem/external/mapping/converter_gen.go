@@ -7,6 +7,7 @@ import (
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	external "github.com/getsphericon/sphericon/gen/external"
+	response "github.com/getsphericon/sphericon/internal/api/problem/response"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -105,13 +106,54 @@ func (c *ConverterImpl) Code(source validation.Code) external.ProblemCode {
 	}
 	return externalapiProblemCode
 }
-func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []external.SoleOwnedWorkspace {
-	var externalapiSoleOwnedWorkspaceList []external.SoleOwnedWorkspace
-	externalapiSoleOwnedWorkspaceList = make([]external.SoleOwnedWorkspace, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiSoleOwnedWorkspaceList[i] = c.pEntWorkspaceToExternalapiSoleOwnedWorkspace(source[i])
+func (c *ConverterImpl) Debug(source response.Diagnostics) external.ProblemDebug {
+	var externalapiProblemDebug external.ProblemDebug
+	externalapiProblemDebug.Error = source.Error
+	externalapiProblemDebug.Stack = optNonEmpty(source.Stack)
+	externalapiProblemDebug.RequestID = optNonEmpty(source.RequestID)
+	externalapiProblemDebug.Method = source.Method
+	externalapiProblemDebug.Path = source.Path
+	return externalapiProblemDebug
+}
+func (c *ConverterImpl) Field(source response.FieldFailure) external.FieldProblem {
+	var externalapiFieldProblem external.FieldProblem
+	externalapiFieldProblem.Pointer = pointer(source.Path)
+	externalapiFieldProblem.Code = c.Code(source.Code)
+	externalapiFieldProblem.Detail = source.Detail
+	return externalapiFieldProblem
+}
+func (c *ConverterImpl) Problem(source response.Failure) external.ProblemDetails {
+	var externalapiProblemDetails external.ProblemDetails
+	externalapiProblemDetails.Code = c.Code(source.Code)
+	externalapiProblemDetails.Type = noURI()
+	externalapiProblemDetails.Title = title(source.Status)
+	externalapiProblemDetails.Status = optNonZero(source.Status)
+	externalapiProblemDetails.Detail = external.NewOptStringFromPtr(source.Detail)
+	externalapiProblemDetails.Instance = noURI()
+	if source.Fields != nil {
+		externalapiProblemDetails.Errors = make([]external.FieldProblem, len(source.Fields))
+		for i := 0; i < len(source.Fields); i++ {
+			externalapiProblemDetails.Errors[i] = c.Field(source.Fields[i])
+		}
 	}
-	return externalapiSoleOwnedWorkspaceList
+	externalapiProblemDetails.RetryAfter = external.NewOptInt32FromPtr(source.RetryAfter)
+	externalapiProblemDetails.NextRequestAt = optTimestamp(source.NextRequestAt)
+	externalapiProblemDetails.Via = optNonEmpty(source.Via)
+	externalapiProblemDetails.Debug = optDebug(c, source.Debug)
+	if source.UsedBy != nil {
+		externalapiProblemDetails.UsedBy = make([]external.UsedBy, len(source.UsedBy))
+		for j := 0; j < len(source.UsedBy); j++ {
+			externalapiProblemDetails.UsedBy[j] = c.liveuseUserToExternalapiUsedBy(source.UsedBy[j])
+		}
+	}
+	if source.Workspaces != nil {
+		externalapiProblemDetails.Workspaces = make([]external.SoleOwnedWorkspace, len(source.Workspaces))
+		for k := 0; k < len(source.Workspaces); k++ {
+			externalapiProblemDetails.Workspaces[k] = c.pEntWorkspaceToExternalapiSoleOwnedWorkspace(source.Workspaces[k])
+		}
+	}
+	externalapiProblemDetails.ServedVersions = servedVersions(source.Code)
+	return externalapiProblemDetails
 }
 func (c *ConverterImpl) UsedByKind(source liveuse.Kind) external.UsedByKind {
 	var externalapiUsedByKind external.UsedByKind
@@ -134,6 +176,14 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) external.UsedByKind {
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiUsedByKind
+}
+func (c *ConverterImpl) liveuseUserToExternalapiUsedBy(source liveuse.User) external.UsedBy {
+	var externalapiUsedBy external.UsedBy
+	externalapiUsedBy.Kind = c.UsedByKind(source.Kind)
+	externalapiUsedBy.ID = entityID(source.ID)
+	externalapiUsedBy.Name = source.Name
+	externalapiUsedBy.Count = optNonZero(source.Count)
+	return externalapiUsedBy
 }
 func (c *ConverterImpl) pEntWorkspaceToExternalapiSoleOwnedWorkspace(source *ent.Workspace) external.SoleOwnedWorkspace {
 	var externalapiSoleOwnedWorkspace external.SoleOwnedWorkspace

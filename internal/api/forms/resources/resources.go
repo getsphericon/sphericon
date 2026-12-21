@@ -1,5 +1,5 @@
-// Package formresources translates On-site form data to and from its generated HTTP contract.
-package formresources
+// Package resources translates On-site form data to and from its generated HTTP contract.
+package resources
 
 import (
 	"time"
@@ -21,6 +21,7 @@ import (
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
 // goverter:extend formDocument
+// goverter:extend entityKey
 // goverter:extend formTimestamp
 // goverter:extend formOptString
 // goverter:extend optionalString
@@ -60,6 +61,8 @@ type Converter interface {
 	PublishedContent(source onsiteforms.PublicContent) formsapi.PublishedFormContent
 	PreviewContent(source onsiteforms.PreviewContent) formsapi.FormPreviewContent
 	Challenge(source altcha.Challenge) formsapi.FormChallenge
+	// goverter:map SubmissionID FillingID
+	Filling(source formsapi.FormChallengeCreateParams) onsiteforms.Filling
 	Proof(source formsapi.FormProof) altcha.Payload
 	// goverter:map EntryCampaign.Value EntryCampaign
 	ResponseContext(source formsapi.FormResponseContext) onsiteforms.ResponseContext
@@ -68,6 +71,8 @@ type Converter interface {
 	// goverter:map Context.Value Context
 	Submission(source formsapi.FormSubmitInput) onsiteforms.Submission
 }
+
+func entityKey(id formsapi.EntityID) int64 { return convert.Key(id) }
 
 func submittedFilling(source formsapi.FormSubmitInput) onsiteforms.Filling {
 	return onsiteforms.Filling{ID: convert.Key(source.ID), Version: convert.Key(source.Version), FillingID: source.SubmissionID}
