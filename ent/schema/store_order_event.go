@@ -37,7 +37,7 @@ func (StoreOrderEvent) Fields() []ent.Field {
 		// When the delivery settled: applied, refused as invalid, discarded, or its Conflict acknowledged. The daily
 		// sweep ends it 30 days later (ADR 0324); a waiting, failed or unacknowledged Conflict delivery has none.
 		field.Time("settled_at").Optional().Nillable().
-			Annotations(Attribute("the clock of the processing move or the Conflict acknowledgement that settled the delivery, written by the same update")),
+			Annotations(Attribute("the clock of the processing move or the Conflict acknowledgement that settled the delivery, written by the same update; only the retention sweep reads it, no move does")),
 	}
 }
 

@@ -25,6 +25,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -32,7 +33,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 type failStoreOrderEffects struct{ events.JobQueue }
@@ -476,14 +476,21 @@ func assertSettledStoreOrdersEndAfterThirtyDays(t *testing.T, env *testhelper.Te
 		env.EnqueueJob(t, jobs.PruneStoreOrderEventsArgs{})
 		env.PerformEnqueuedJobs(t, jobs.PruneStoreOrderEventsArgs{})
 	}
-	deliveries := env.Unscoped.StoreOrderEvent.Query().Where(storeorderevent.ConnectionID(testhelper.Key(historyParams.ConnectionID)))
-	rows, err := deliveries.Clone().All(ctx)
-	require.NoError(t, err)
-	for _, row := range rows {
-		settled := row.ProcessingState == storeorderprocessing.Applied || row.ProcessingState == storeorderprocessing.Discarded ||
-			row.ConflictAcknowledgedAt != nil
-		assert.Equal(t, settled, row.SettledAt != nil, "delivery %d in %s records when it settled only once it has", row.ID, row.ProcessingState)
+	// The outcome each delivery shows says whether it settled; the row records when.
+	settledByOutcome := map[int64]bool{}
+	for _, item := range history.Items {
+		settledByOutcome[testhelper.Key(item.ID)] = item.Outcome == siteapi.StoreOrderEventOutcomeApplied ||
+			item.Outcome == siteapi.StoreOrderEventOutcomeDiscarded ||
+			(item.Outcome == siteapi.StoreOrderEventOutcomeConflict && item.AcknowledgedAt.IsSet())
 	}
+	assert.Subset(t, storeOrderOutcomes(history), []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeApplied,
+		siteapi.StoreOrderEventOutcomeDiscarded, siteapi.StoreOrderEventOutcomeFailed, siteapi.StoreOrderEventOutcomeConflict})
+	assert.True(t, lo.SomeBy(history.Items, func(item siteapi.StoreOrderEvent) bool { return item.AcknowledgedAt.IsSet() }),
+		"the flow holds an acknowledged Conflict beside the unacknowledged one")
+	rows, err := env.Unscoped.StoreOrderEvent.Query().Where(storeorderevent.IDIn(lo.Keys(settledByOutcome)...)).All(ctx)
+	require.NoError(t, err)
+	settledByRow := lo.SliceToMap(rows, func(row *ent.StoreOrderEvent) (int64, bool) { return row.ID, row.SettledAt != nil })
+	assert.Equal(t, settledByOutcome, settledByRow, "a delivery records when it settled exactly when it has")
 
 	// The rest of the flow runs on the day it began: the sweep runs on days after it.
 	defer clock.Set(clock.Now())

@@ -153,7 +153,7 @@ func (m *OrderHooks) RetryEvent(ctx context.Context, s *ent.Scoped, eventID int6
 		if event.ProcessingState != storeorderprocessing.Failed {
 			return nil
 		}
-		if err := moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Pending, m.now()); err != nil {
+		if err := m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Pending); err != nil {
 			return err
 		}
 		if err := q.Enqueue(ctx, connections.ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: event.ID}, nil); err != nil {
@@ -176,7 +176,7 @@ func (m *OrderHooks) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID in
 		if err != nil || event.ProcessingState != storeorderprocessing.Failed {
 			return err
 		}
-		if err := moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Discarded, m.now()); err != nil {
+		if err := m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Discarded); err != nil {
 			return err
 		}
 		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionOrderEventDiscard)
@@ -253,7 +253,7 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 		}
 		account, err := m.connections.OrderImport(ctx, ts, event.ConnectionID)
 		if errors.Is(err, connections.ErrNotFound) {
-			return moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Invalid, m.now())
+			return m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, storeorderprocessing.Invalid)
 		}
 		if err != nil {
 			return err
@@ -271,7 +271,7 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 				return err
 			}
 		}
-		return moveOrderEvent(ctx, ts, eventID, event.ProcessingState, state, m.now())
+		return m.moveOrderEvent(ctx, ts, eventID, event.ProcessingState, state)
 	})
 	if err == nil {
 		return nil
@@ -279,7 +279,7 @@ func (m *OrderHooks) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID in
 	if exhausted {
 		recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
-		markErr := moveOrderEvent(recovery, s, eventID, storeorderprocessing.Pending, storeorderprocessing.Failed, m.now())
+		markErr := m.moveOrderEvent(recovery, s, eventID, storeorderprocessing.Pending, storeorderprocessing.Failed)
 		if errors.Is(markErr, lifecycle.ErrInvalidTransition) {
 			return nil
 		}
@@ -313,8 +313,8 @@ func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.C
 	}
 }
 
-// moveOrderEvent moves a delivery from before to next, and a move that settles it records at as when it settled.
-func moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next storeorderprocessing.State, at time.Time) error {
+// moveOrderEvent moves a delivery from before to next, and a move that settles it records now as when it settled.
+func (m *OrderHooks) moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next storeorderprocessing.State) error {
 	machine := lifecycle.New(lifecycle.Storage[storeorderprocessing.State]{
 		Read: func(context.Context) (storeorderprocessing.State, error) { return before, nil },
 		Write: func(ctx context.Context, from, to storeorderprocessing.State) (bool, error) {
@@ -323,7 +323,7 @@ func moveOrderEvent(ctx context.Context, s *ent.Scoped, id int64, before, next s
 			switch to {
 			case storeorderprocessing.Applied, storeorderprocessing.Invalid, storeorderprocessing.Discarded:
 				// A delivery in one of these states has settled; a Conflict settles once a Member acknowledges it.
-				update.ClearNormalizedOrder().ClearCustomerEmailHash().SetSettledAt(at)
+				update.ClearNormalizedOrder().ClearCustomerEmailHash().SetSettledAt(m.now())
 			case storeorderprocessing.Conflict:
 				update.ClearNormalizedOrder().ClearCustomerEmailHash()
 			case storeorderprocessing.Pending, storeorderprocessing.Failed:
