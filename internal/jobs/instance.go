@@ -19,15 +19,15 @@ type ReleaseCheckArgs struct{}
 
 func (ReleaseCheckArgs) Kind() string { return "release_check" }
 
-// ReleaseCheckWorker runs the Release check (instancestates.Module.CheckRelease).
+// ReleaseCheckWorker runs the Release check (instancestates.Releases.CheckRelease).
 type ReleaseCheckWorker struct {
 	river.WorkerDefaults[ReleaseCheckArgs]
 
-	instance *instancestates.Module
+	instance *instancestates.Releases
 }
 
 // NewReleaseCheckWorker is the Release check's worker.
-func NewReleaseCheckWorker(instance *instancestates.Module) *ReleaseCheckWorker {
+func NewReleaseCheckWorker(instance *instancestates.Releases) *ReleaseCheckWorker {
 	return &ReleaseCheckWorker{instance: instance}
 }
 
@@ -48,16 +48,16 @@ func (TelemetryReportArgs) Kind() string { return "telemetry_report" }
 func (TelemetryReportArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{MaxAttempts: 1} }
 
 // TelemetryReportWorker sends the report when one is due
-// (instancestates.Module.SendTelemetryReport). A failed send is not a job failure: the next tick
+// (instancestates.Telemetry.SendTelemetryReport). A failed send is not a job failure: the next tick
 // tries again.
 type TelemetryReportWorker struct {
 	river.WorkerDefaults[TelemetryReportArgs]
 
-	instance *instancestates.Module
+	instance *instancestates.Telemetry
 }
 
 // NewTelemetryReportWorker is the Telemetry report's worker.
-func NewTelemetryReportWorker(instance *instancestates.Module) *TelemetryReportWorker {
+func NewTelemetryReportWorker(instance *instancestates.Telemetry) *TelemetryReportWorker {
 	return &TelemetryReportWorker{instance: instance}
 }
 
@@ -67,11 +67,11 @@ func (w *TelemetryReportWorker) Work(ctx context.Context, _ *river.Job[Telemetry
 
 // InstanceExtension is the workers and the schedules of the Instance's ticks over the Instance
 // state, which the composition root hands NewClient beside the Edition's.
-func InstanceExtension(instance *instancestates.Module) jobextension.Extension {
+func InstanceExtension(releases *instancestates.Releases, telemetry *instancestates.Telemetry) jobextension.Extension {
 	return jobextension.Extension{
 		Workers: func(workers *river.Workers) {
-			river.AddWorker(workers, NewReleaseCheckWorker(instance))
-			river.AddWorker(workers, NewTelemetryReportWorker(instance))
+			river.AddWorker(workers, NewReleaseCheckWorker(releases))
+			river.AddWorker(workers, NewTelemetryReportWorker(telemetry))
 		},
 		Every: []jobextension.Every{
 			{Interval: 24 * time.Hour, Args: ReleaseCheckArgs{}},

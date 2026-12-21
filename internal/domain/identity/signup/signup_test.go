@@ -14,10 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -66,16 +64,22 @@ type rig struct {
 	env      *testhelper.TestEnv
 	db       *ent.Client
 	queue    requests
-	module   *signup.Module
+	module   *signup.Registration
+	pending  *signup.PendingSignup
 	users    *users.Module
 	consents *consentrecords.Module
 	links    *users.Links
 }
 
-type option func(*signup.SignUpConfig)
+type registrationConfig struct {
+	signup.SignUpConfig
+	signUpSwitch *signupswitch.Module
+}
+
+type option func(*registrationConfig)
 
 // verificationOff runs the rig on an Instance that does not require email verification.
-func verificationOff(cfg *signup.SignUpConfig) {
+func verificationOff(cfg *registrationConfig) {
 	cfg.RequireVerification = false
 }
 
@@ -114,13 +118,13 @@ func newRacingRig(t *testing.T) rig {
 // one row and what the refusals here assert is the Sign-up's answer to it, so the test reads a closed
 // switch and writes none (signupswitch's own tests set it).
 func signUpClosed(env *testhelper.TestEnv) option {
-	return func(cfg *signup.SignUpConfig) { cfg.Switch = signupswitch.New(env.DB, false) }
+	return func(cfg *registrationConfig) { cfg.signUpSwitch = signupswitch.New(env.DB, false) }
 }
 
 // signUpOpen runs the rig on an Instance whose sign-up is open: a Mode that opens it by default, which
 // no Staff member has changed, so the test reads an open switch and writes none.
 func signUpOpen(env *testhelper.TestEnv) option {
-	return func(cfg *signup.SignUpConfig) { cfg.Switch = signupswitch.New(env.DB, true) }
+	return func(cfg *registrationConfig) { cfg.signUpSwitch = signupswitch.New(env.DB, true) }
 }
 
 // build is the Sign-up over env, with a mail budget of budget per address.
@@ -132,17 +136,19 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	clock := testhelper.NewClock(time.Now())
 	attempts := throttle.NewAttempts(client, clock.Now, throttle.WithRule(throttle.KindSignUp, throttle.ResetRule(budget)))
 	q := requests{env: env}
-	cfg := signup.SignUpConfig{
-		Budget: attempts, RequireVerification: true, SurveyDue: func() bool { return false },
-		Switch: testhelper.Module[*signupswitch.Module](env),
+	cfg := registrationConfig{
+		SignUpConfig: signup.SignUpConfig{Budget: attempts, RequireVerification: true},
+		signUpSwitch: testhelper.Module[*signupswitch.Module](env),
 	}
 	for _, o := range opts {
 		o(&cfg)
 	}
 	links := users.NewLinks(acc, authtoken.New("secret", time.Now))
-	module := signup.New(bus, acc, consents, links, testhelper.Passwords(), memberships.New(testhelper.UnscopedOf(client), bus, workspaces.New(client, bus, time.Now), time.Now),
-		suspension.NewDefaultSendCap(client, false), testhelper.Module[*apitokens.Module](env), testhelper.Module[*secondfactors.Module](env), cfg, signup.SignInConfig{}, time.Now)
-	return rig{clock: clock, env: env, db: client, queue: q, module: module, users: acc, consents: consents, links: links}
+	members := memberships.New(testhelper.UnscopedOf(client), bus, workspaces.New(client, bus, time.Now), time.Now)
+	enrollment := signup.NewEnrollment(bus, acc, members, suspension.NewDefaultSendCap(client, false), cfg.signUpSwitch, nil)
+	module := signup.NewRegistration(bus, acc, consents, testhelper.Passwords(), enrollment, cfg.SignUpConfig)
+	pending := signup.NewPendingSignup(acc, links, consents, enrollment)
+	return rig{clock: clock, env: env, db: client, queue: q, module: module, pending: pending, users: acc, consents: consents, links: links}
 }
 
 func (r rig) signUp(t *testing.T, name, email, password string) signup.SignUpResult {

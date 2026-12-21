@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupsurveyresponses"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signupswitch"
 	"github.com/getsphericon/sphericon/internal/domain/identity/userlogin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
@@ -95,10 +96,9 @@ type Deps struct {
 	// JoinLinks keeps, creates and revokes the Join link of a Workspace and looks one up by token (ADR 0317).
 	JoinLinks *joinlinks.Module
 	// Memberships is the lookup of a scope, the Roles and their changes (ADR 0102).
-	Memberships *memberships.Module
-	// Instance is the Instance state, whose Release check (ADR 0032) finds the newer release an
-	// owner is told of.
-	Instance *instancestates.Module
+	Memberships  *memberships.Module
+	Releases     *instancestates.Releases
+	SignUpSwitch *signupswitch.Module
 	// Requests applies the per-address mail budgets (ADR 0025, ADR 0223).
 	Requests *users.Requests
 	OAuth    *oauthclients.Module
@@ -135,11 +135,11 @@ type Deps struct {
 	// Admission admits a request made on a session to the operation it addresses (ADR 0061).
 	Admission *admission.Module
 	// UserLogin is the User's Login: signing in by password, Second factor or Passkey (ADR 0020).
-	UserLogin *userlogin.Module
-	// SignUp is the Sign-up and every step that makes a User Verified with its first Workspace (a
-	// domain module of identity, ADR 0102): the verification and reset links, a Sign-up without verification and
-	// the provider sign-in.
-	SignUp *signup.Module
+	UserLogin      *userlogin.Module
+	SignUp         *signup.Registration
+	Verification   *signup.Verification
+	ProviderSignIn *signup.ProviderSignIn
+	PendingSignup  *signup.PendingSignup
 	// UserDeletion is a User's deletion of themself (a use case, ADR 0050, ADR 0111).
 	UserDeletion *userdeletion.UseCase
 	// Passkeys registers a User's Passkeys (ADR 0052).

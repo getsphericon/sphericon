@@ -81,7 +81,7 @@ type DecidedSignin struct {
 // DecideSigninFor reads the facts of the provider's answer in and takes the one decision
 // (DecideSignin): the User of the Linked identity (Known) and the User that holds the
 // provider's trusted email (Holder), with the decision on them. The provider sign-in
-// (signup.Module.SignInWithProvider) applies it.
+// (signup.ProviderSignIn.SignInWithProvider) applies it.
 func (a *Module) DecideSigninFor(ctx context.Context, in ProviderLogin) (DecidedSignin, error) {
 	known, holder, facts, err := a.signinFacts(ctx, a.ent, in)
 	if err != nil {

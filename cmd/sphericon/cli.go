@@ -35,7 +35,7 @@ type core interface {
 	ProvisionManaged(ctx context.Context, workspaceID int64, input integrations.ManagedInput) (integrations.View, error)
 	Suspender() (*suspension.Suspender, error)
 	SecondFactors() (*secondfactors.Module, error)
-	SignUp() (*signup.Module, error)
+	SignUp() (*signup.OwnerCreation, error)
 	StaffMembers() (*staffmembers.Module, error)
 	ServiceCredentials() (*servicecredentials.Module, error)
 	SecretReencryption() (app.SecretReencryption, error)

@@ -223,9 +223,10 @@ execution is `Module[*automations.StepExecution](env)`, for a test of how the In
 that hands it an Event (`OnEvent`), a Rule's enrollment (`EnrollOnRule`) or a step; a test that
 drives an Automation over senders, a fence or a clock of its own builds one with
 `automations.NewStepExecution`. The Release check and
-the Telemetry report are the Instance state module's: a test builds it with `instancestates.New(env.Unscoped,
-…)`, passing its stub of the release source or the receiver's client, or nil where the operation is
-not exercised, and the server's own is `Module[*instancestates.Module](env)`. The re-encryption is built over each owner's `SecretSweeps` on `env.Unscoped`
+the Telemetry report are the Instance state module's. A test builds them with
+`instancestates.NewReleases` or `instancestates.NewTelemetry`, passing its stub of the release source
+or the receiver's client. The server's roles are `Module[*instancestates.Releases](env)` and
+`Module[*instancestates.Telemetry](env)`. The re-encryption is built over each owner's `SecretSweeps` on `env.Unscoped`
 (`integrations.SecretSweeps(env.Unscoped)`, …) with the cipher under test. A use case of rows no Workspace
 owns holds the raw client: the Workspace view's `Module[*workspaceview.UseCase](env)`
 (`internal/usecase/workspaceview`, which creates and restores a Workspace; the id retry of a
@@ -239,8 +240,9 @@ of an OAuth grant (`apitokens.Module`, which holds the raw client too) is driven
 server's `/oauth` routes, which its driver `internal/api/oauth` serves and tests.
 The Sign-up (`internal/domain/identity/signup`, a domain module of identity without a table that
 holds the raw client, since neither a User nor its first Workspace exists when a step starts) is
-`Module[*signup.Module](env)`, which also makes a User Verified with its first Workspace and an
-Owner from a shell; a test of `SignUp` builds it with `New` and a `signup.SignUpConfig`, and its
+`Module[*signup.Registration](env)` for password Sign-up, with `Module[*signup.Verification](env)`
+for verification and `Module[*signup.OwnerCreation](env)` for an Owner made from a shell. A test of
+`SignUp` builds it with `NewRegistration` and a `signup.SignUpConfig`, and its
 test of a race on a new address, on a database of its own, replaces the lookup of the address
 with one whose first lookup misses (`SetLookup`, the one `export_test.go`, review rule 11).
 A use case reads the time from the clock `New` takes (ADR 0104), so a test that needs a moment

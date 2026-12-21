@@ -31,7 +31,7 @@ func setSignUpSwitch(t *testing.T, env *testhelper.TestEnv, open bool) {
 	t.Helper()
 	staff := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffEnrolledID)
 	// test writes: the switch change is what the calling test asserts: the Staff member opening or closing sign-up and what the Providers answer, a sign-up or a pending sign-up then does
-	_, err := testhelper.Module[*instancestates.Module](env).SetSignUp(t.Context(), staff, open)
+	_, err := testhelper.Module[*instancestates.Settings](env).SetSignUp(t.Context(), staff, open)
 	require.NoError(t, err)
 }
 
@@ -139,7 +139,7 @@ func TestAnOwnerMadeByCreateOwnerSignsInOnAClosedInstance(t *testing.T) {
 	env := selfHosted(t)
 
 	// test writes: CreateOwner is the operation under test: the Owner it makes signs in on a closed Instance
-	password, err := testhelper.Module[*signup.Module](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
+	password, err := testhelper.Module[*signup.OwnerCreation](env).CreateOwner(t.Context(), "ada@example.com", "Ada Lovelace")
 	require.NoError(t, err)
 
 	rec := postLogin(t, env, "ada@example.com", password)
