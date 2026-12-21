@@ -111,7 +111,7 @@ test('searching and switching to archived topics start on the first page', async
   ])
 })
 
-test('old topic rows cannot be used while a new search is pending', async () => {
+test('a pending search keeps old topic rows visible and suspends their actions', async () => {
   const gate = requestGate()
   const pages = new Map<string, () => SiteTopicsList200 | Promise<SiteTopicsList200>>([
     ['', () => page([KEPT])],
@@ -131,18 +131,26 @@ test('old topic rows cannot be used while a new search is pending', async () => 
   )
   const { screen } = await renderApp(LIST_ROUTE.initialPath)
   const actions = screen.getByRole('button', { name: 'More actions' })
+  const topic = screen.getByText('Product updates', { exact: true })
+  const search = screen.getByPlaceholder('Search by name')
+  const table = screen.getByRole('table', { name: 'Topics' })
   await expect.element(actions).toBeVisible()
 
-  await screen.getByPlaceholder('Search by name').fill('different topic')
+  await search.fill('different topic')
   try {
     expect(actions.query()).toBeNull()
     await gate.received
+    await expect.element(topic).toBeVisible()
+    await expect.element(table).toHaveAttribute('aria-busy', 'true')
+    await expect.element(search).toBeEnabled()
+    await topic.click({ force: true })
+    await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
     await expect.element(actions).not.toBeInTheDocument()
   } finally {
     gate.release()
   }
-  await expect.element(screen.getByPlaceholder('Search by name')).toHaveValue('different topic')
-  await expect.element(actions).not.toBeInTheDocument()
+  await expect.element(search).toHaveValue('different topic')
+  await expect.element(topic).not.toBeInTheDocument()
 })
 
 const unavailable = () => HttpResponse.json({ form: 'Topics are unavailable.' }, { status: 503 })

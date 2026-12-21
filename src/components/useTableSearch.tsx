@@ -33,5 +33,6 @@ export function useTableSearch(
     setDraft(text)
     applyDraft()
   }
-  return { value: draft, change }
+  const pending = draft.trim() !== (term?.trim() ?? '')
+  return { value: draft, change, pending }
 }

@@ -4,7 +4,6 @@ package e2e
 
 import (
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -182,19 +181,10 @@ func TestAnOptOutOfATopicStillStopsDeliveryAfterRestoration(t *testing.T) {
 	contacts := w.ImportContacts(leaver, stayer)
 	topic := w.CreateTopic()
 	first := "Before opting out " + uniq()
-	sent := w.createBroadcast(Broadcast{Subject: first, Doc: Paragraph("An update"), Topic: topic})
-	w.ActivateBroadcast(sent)
+	sent := w.SendBroadcast(Broadcast{Subject: first, Doc: Paragraph("An update"), Topic: topic})
 	w.Inbox.Wait(Match{To: leaver, Subject: first})
 	w.Inbox.Wait(Match{To: stayer, Subject: first})
-	// Delivery may be observed before the Broadcast leaves the Sending state.
-	require.EventuallyWithT(t, func(check *assert.CollectT) {
-		result, err := w.api.BroadcastsGet(t.Context(), externalapi.BroadcastsGetParams{BroadcastID: sent})
-		if assert.NoError(check, err) {
-			if read, ok := result.(*externalapi.BroadcastSummaryHeaders); assert.True(check, ok) {
-				assert.Equal(check, externalapi.BroadcastSendStateSent, read.Response.SendState)
-			}
-		}
-	}, 30*time.Second, 250*time.Millisecond)
+	w.RequireBroadcastSent(sent)
 
 	w.RecordEmailOptOutOfTopic(contacts[0], topic)
 
