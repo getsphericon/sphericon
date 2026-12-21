@@ -134,7 +134,7 @@ func TestAnExpiredPasskeyCheckIsRefusedAndAsksForANewOne(t *testing.T) {
 
 // The check names the User's own Passkeys with the transports each was registered over, so the
 // browser offers the right authenticator.
-func TestThePasskeyCheckOptionsAllowOnlyTheUsersPasskeys(t *testing.T) {
+func TestThePasskeyCheckOptionsNameTheUsersPasskeysWithTheirTransports(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	options, _ := beginCheck(t, env, pegSession(t, env))

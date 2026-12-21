@@ -203,8 +203,9 @@ func TestHTMLToTextMarksTheItemsOfAList(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			text := emailrender.HTMLToText(markup)
 			final := emailrender.FinalHTMLToText(markup)
+			trimmed := strings.TrimSpace(text)
 
-			assert.Equal(t, "Bring\r\n\r\n\r\n- Tea\r\n- Cake\r\n\r\n\r\nThanks", strings.TrimSpace(text))
+			assert.Equal(t, "Bring\r\n\r\n\r\n- Tea\r\n- Cake\r\n\r\n\r\nThanks", trimmed)
 			assert.Equal(t, text, final)
 		})
 	}

@@ -50,13 +50,16 @@ func githubProfile(ctx context.Context, x Exchange) (Profile, error) {
 	g, gctx := errgroup.WithContext(ctx)
 	g.Go(func() (err error) {
 		account, _, err = client.Users.Get(gctx, "")
-		return err
+		if err != nil {
+			return fmt.Errorf("github user: %w", err)
+		}
+		return nil
 	})
 	g.Go(func() error {
 		// GitHub pages the list and promises no order, so the primary address may be on any page.
 		for e, err := range client.Users.ListEmailsIter(gctx, &gh.ListOptions{PerPage: 100}) {
 			if err != nil {
-				return err
+				return fmt.Errorf("github emails: %w", err)
 			}
 			if e.GetPrimary() {
 				primary = e
@@ -66,12 +69,13 @@ func githubProfile(ctx context.Context, x Exchange) (Profile, error) {
 		return nil
 	})
 	if err := g.Wait(); err != nil {
-		return Profile{}, fmt.Errorf("github account: %w", err)
+		return Profile{}, err
 	}
-	if account.GetID() == 0 {
+	id := account.GetID()
+	if id == 0 {
 		return Profile{}, errors.New("github account: no id")
 	}
-	p := Profile{Subject: strconv.FormatInt(account.GetID(), 10), Name: strings.TrimSpace(account.GetName())}
+	p := Profile{Subject: strconv.FormatInt(id, 10), Name: strings.TrimSpace(account.GetName())}
 	if p.Name == "" {
 		p.Name = account.GetLogin()
 	}

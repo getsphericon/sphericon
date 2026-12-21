@@ -87,7 +87,8 @@ func FormatFor(country string) (Format, error) {
 		format.Regions = append(format.Regions, Region{Code: code, Name: name})
 	}
 	if source.PostalCodePattern != "" {
-		format.PostalCodePattern = new("^(?:" + source.PostalCodePattern + ")$")
+		// Matched without regard to case, as the library's CheckPostalCode does.
+		format.PostalCodePattern = new(source.PostalCodeValidationPattern())
 	}
 	return format, nil
 }
