@@ -283,7 +283,7 @@ func (call *claimAttempt) skipUnclaimed(ctx context.Context, s *ent.Scoped, reas
 		return lo.FromPtr(replay), err
 	}
 	res, err := call.m.beforePendingOutcome(ctx, s, call.req, func(ts *ent.Scoped) (Result, error) {
-		return call.m.skip(ctx, ts, msg, reason)
+		return call.skip(ctx, ts, msg, reason)
 	})
 	if res.Outcome == Held || res.Outcome == Withdrawn {
 		call.m.release(ctx, s, msg)
@@ -436,19 +436,25 @@ func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.
 	})
 }
 
+type handOverResult struct {
+	route   Route
+	stopped *Result
+}
+
 // handOver records, in a write of its own that commits before the provider is called, that the
 // attempt hands the message over (ADR 0245), with the Integration it goes through, so an Unconfirmed
 // message counts against that Integration's Provider limit as a Sent one does. A lost fence means the
 // claim was taken over meanwhile.
-func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, finalGate func(*ent.Scoped) (*Result, error)) (*Result, error) {
-	write := func(ts *ent.Scoped) error {
+func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, finalGate func(*ent.Scoped) (Route, *Result, error)) (handOverResult, error) {
+	route := call.g.route
+	write := func(ts *ent.Scoped, routed Route) error {
 		return moveOrStale(ctx, ts, msg, triggerHandOver, func(u *ent.OutboundMessageScopedUpdate) {
 			u.SetHandedOverAt(call.m.claimTime())
-			u.SetIntegrationID(call.g.route.Integration.ID)
+			u.SetIntegrationID(routed.Integration.ID)
 		})
 	}
 	if call.req.BeforePendingOutcome == nil && finalGate == nil {
-		return nil, write(s)
+		return handOverResult{route: route}, write(s, route)
 	}
 	var stopped *Result
 	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
@@ -460,18 +466,18 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 			}
 		}
 		if finalGate == nil {
-			return write(ts)
+			return write(ts, route)
 		}
 		err := ts.Savepoint(ctx, func() error {
 			var err error
-			stopped, err = finalGate(ts)
+			route, stopped, err = finalGate(ts)
 			if err != nil {
 				return err
 			}
 			if stopped != nil {
 				return errHandOverStopped
 			}
-			return write(ts)
+			return write(ts, route)
 		})
 		// Savepoint joins rollback or release errors to the original error.
 		// Those failures must abort the outer transaction.
@@ -482,7 +488,7 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 		var decided Result
 		switch stopped.Outcome {
 		case Skipped:
-			decided, err = call.m.skip(ctx, ts, msg, stopped.SkippedReason)
+			decided, err = call.skip(ctx, ts, msg, stopped.SkippedReason)
 		case Failed:
 			decided, err = call.m.fail(ctx, ts, msg, stopped.Failure, outcomeProviderRefused)
 		default:
@@ -491,7 +497,7 @@ func (call *send) handOver(ctx context.Context, s *ent.Scoped, msg *ent.Outbound
 		stopped = &decided
 		return err
 	})
-	return stopped, err
+	return handOverResult{route: route, stopped: stopped}, err
 }
 
 // errHandOverStopped rolls back the reservation when the final gate stops the call.
@@ -699,16 +705,16 @@ func (m *Module) releaseAfterProviderRefusal(ctx context.Context, s *ent.Scoped,
 // dropClaim deletes the claimed message so the retry of a Held or Deferred send starts clean. It never
 // deletes a claim with the hand-over mark (ADR 0245).
 // Best effort: if it fails, the claim's lease runs out and the retry takes over.
-func (m *Module) dropClaim(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
+func (call *send) dropClaim(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
 	if _, err := s.OutboundMessage().Delete().Where(append(ownsClaim(msg), outboundmessage.HandedOverAtIsNil())...).Exec(ctx); err != nil {
 		slog.WarnContext(ctx, "outbound: drop claim failed", "message_id", msg.ID, "err", err)
 	}
 }
 
 // skip records the claimed message Skipped with its reason.
-func (m *Module) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, reason skipreason.Reason) (Result, error) {
+func (call *send) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, reason skipreason.Reason) (Result, error) {
 	// A lost fence means the claim was taken over while we worked.
-	if err := m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Skipped, action: systemevent.MessageSkipped, reason: string(reason)}, func(ts *ent.Scoped, state deliverystate.State) error {
+	if err := call.m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Skipped, action: systemevent.MessageSkipped, reason: string(reason)}, func(ts *ent.Scoped, state deliverystate.State) error {
 		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetSkippedReason(reason) })
 	}); err != nil {
 		return Result{}, err

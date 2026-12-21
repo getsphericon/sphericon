@@ -163,26 +163,25 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tra
 
 // smsAtHandOver rechecks the effective route after taking the source's fence, then
 // reserves capacity on that route.
-func (call *send) smsAtHandOver(ctx context.Context, s *ent.Scoped, msg smsMessage) (*Result, error) {
+func (call *send) smsAtHandOver(ctx context.Context, s *ent.Scoped, msg smsMessage) (Route, *Result, error) {
 	route, err := call.m.route(ctx, s, channels.SMS, call.req.IntegrationID, true)
 	if err != nil {
-		return nil, err
+		return Route{}, nil, err
 	}
 	if route.Held() {
-		return &Result{Outcome: Held, Hold: route.Hold}, nil
+		return Route{}, &Result{Outcome: Held, Hold: route.Hold}, nil
 	}
-	call.g.route = route
 	if !call.req.source().IsZero() && route.needsSMSUnsubscribe() && !msg.hasUnsubscribe {
-		return &Result{Outcome: Failed, Failure: validation.Message(ErrSMSUnsubscribeRequired)}, nil
+		return Route{}, &Result{Outcome: Failed, Failure: validation.Message(ErrSMSUnsubscribeRequired)}, nil
 	}
 	short, err := call.m.reserve(ctx, s, call.req, route, call.ws)
 	if err != nil {
-		return nil, err
+		return Route{}, nil, err
 	}
 	if short.Wait > 0 {
-		return &Result{Outcome: Deferral, Cause: short.Cause, Wait: short.Wait}, nil
+		return Route{}, &Result{Outcome: Deferral, Cause: short.Cause, Wait: short.Wait}, nil
 	}
-	return nil, nil
+	return route, nil, nil
 }
 
 // smsAdapter is SMS's provider adapter over the account of the routed Integration. statusCallback is

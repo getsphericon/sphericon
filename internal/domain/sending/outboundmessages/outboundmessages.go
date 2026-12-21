@@ -568,7 +568,7 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 	if len(eligible) == 0 {
 		// A claim taken over whose every Destination with a place is gone or ineligible since.
 		return call.m.beforePendingOutcome(ctx, s, call.req, func(ts *ent.Scoped) (Result, error) {
-			return call.m.skip(ctx, ts, msg, skipreason.NoDestination)
+			return call.skip(ctx, ts, msg, skipreason.NoDestination)
 		})
 	}
 
@@ -602,37 +602,37 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 	// SMS checks the current route and reserves capacity inside the transaction that
 	// marks hand-over. Other channels reserve capacity before marking the claim.
 	sms, isSMS := rendered.(smsMessage)
-	var finalGate func(*ent.Scoped) (*Result, error)
+	var finalGate func(*ent.Scoped) (Route, *Result, error)
 	if isSMS {
-		finalGate = func(ts *ent.Scoped) (*Result, error) {
+		finalGate = func(ts *ent.Scoped) (Route, *Result, error) {
 			return call.smsAtHandOver(ctx, ts, sms)
 		}
 	} else if short, err := call.m.reserve(ctx, s, call.req, call.g.route, call.ws); err != nil {
 		call.m.release(ctx, s, msg)
 		return Result{}, err
 	} else if short.Wait > 0 {
-		call.m.dropClaim(ctx, s, msg)
+		call.dropClaim(ctx, s, msg)
 		return Result{Outcome: Deferral, Cause: short.Cause, Wait: short.Wait}, nil
 	}
 
 	// A worker never calls the provider until its hand-over mark has committed (ADR 0245).
-	stopped, err := call.handOver(ctx, s, msg, finalGate)
+	handed, err := call.handOver(ctx, s, msg, finalGate)
 	if err != nil {
 		call.m.release(ctx, s, msg)
 		return Result{}, err
 	}
-	if stopped != nil {
+	if stopped := handed.stopped; stopped != nil {
 		if stopped.Outcome == Skipped || stopped.Outcome == Failed {
 			return *stopped, nil // decided in the fenced transaction
 		}
 		if isSMS && msg.IntegrationID != nil && stopped.Outcome != Withdrawn {
 			call.m.release(ctx, s, msg)
 		} else {
-			call.m.dropClaim(ctx, s, msg)
+			call.dropClaim(ctx, s, msg)
 		}
 		return *stopped, nil
 	}
-	return call.settle(ctx, s, msg, rendered, call.deliver(ctx, s, c, rendered))
+	return call.settle(ctx, s, msg, rendered, call.deliver(ctx, s, c, rendered, handed.route))
 }
 
 // delivery is what the provider handoff of a send came to: the target that took it, a Held or a
@@ -662,7 +662,7 @@ func (call *send) settle(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMe
 	if skip == "" {
 		skip = skipreason.NoDestination
 	}
-	return call.m.skip(ctx, s, msg, skip)
+	return call.skip(ctx, s, msg, skip)
 }
 
 func (call *send) settleRefusal(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, d delivery) (Result, error) {
@@ -673,7 +673,7 @@ func (call *send) settleRefusal(ctx context.Context, s *ent.Scoped, msg *ent.Out
 	if d.stopped != nil {
 		// A Held or a Deferral is a definite refusal: nothing was handed over after all.
 		call.m.unmark(ctx, s, msg)
-		call.m.dropClaim(ctx, s, msg)
+		call.dropClaim(ctx, s, msg)
 		return *d.stopped, nil
 	}
 	if ce, ok := errors.AsType[contentError](err); ok {
@@ -786,7 +786,7 @@ func (m *Recipients) eligibleTargets(ctx context.Context, s *ent.Scoped, req Req
 // with the first refusal's description when none took it and one refused. A target whose answer never
 // came (messaging.ErrAmbiguous) is neither: unanswered says one such was met, and the message is
 // Unconfirmed when none took it (ADR 0245).
-func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendered any) delivery {
+func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendered any, route Route) delivery {
 	messageID := c.msg.ID
 	origin := messaging.Origin{OutboundMessageID: messageID, Surface: SurfaceOf(call.req.Kind()), Source: call.req.source()}
 	var d delivery
@@ -794,13 +794,13 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 	for i, t := range c.targets {
 		if i > 0 {
 			// The first call is what reserve took a token for.
-			call.m.spendCall(ctx, s, call.g.route, messageID)
+			call.m.spendCall(ctx, s, route, messageID)
 		}
-		receipt, err := call.g.route.Sender.send(ctx, call.g.as, rendered, t, origin)
-		err = call.g.route.Sender.classify(err)
+		receipt, err := route.Sender.send(ctx, call.g.as, rendered, t, origin)
+		err = route.Sender.classify(err)
 		if err == nil {
 			if d.first == nil {
-				d.first = &accepted{to: t, receipt: receipt}
+				d.first = &accepted{to: t, receipt: receipt, integration: route.Integration}
 			}
 			continue
 		}
@@ -812,7 +812,7 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 			continue
 		}
 		if _, stopped := errors.AsType[optedOutError](err); stopped {
-			if err := call.recordOptedOut(ctx, s, c.msg, t); err != nil {
+			if err := call.recordOptedOut(ctx, s, c.msg, t, route.Integration.ID); err != nil {
 				d.err = err
 				return d
 			}
@@ -847,7 +847,7 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 			slog.WarnContext(ctx, "outbound: a target did not take the message after an unanswered one", "message_id", messageID, "err", err)
 			continue
 		}
-		if stop, serr := call.stopOf(ctx, s, err); stop != nil || serr != nil {
+		if stop, serr := call.stopOf(ctx, s, route, err); stop != nil || serr != nil {
 			return delivery{stopped: stop, skip: d.skip, err: serr}
 		}
 		if isContentError(err) {
@@ -864,12 +864,12 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 // stopOf is the Held or Deferral Result a provider's refusal of the first send means, nil when it
 // means neither. The error is the one to return with it: the refusal itself, or the failure to
 // remember it.
-func (call *send) stopOf(ctx context.Context, s *ent.Scoped, err error) (*Result, error) {
+func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err error) (*Result, error) {
 	if reason := heldBy(err); reason != "" {
 		if reason == holdreason.ProviderRefused {
 			// The provider refused the credentials: remember it, so every send through the
 			// Connection holds until new credentials are saved, and none asks the provider meanwhile.
-			if rerr := call.m.refuse(ctx, s, call.g.route.Integration); rerr != nil {
+			if rerr := call.m.refuse(ctx, s, route.Integration); rerr != nil {
 				return nil, rerr
 			}
 		}
@@ -925,8 +925,9 @@ func (m *Routing) refuse(ctx context.Context, s *ent.Scoped, integ *ent.Integrat
 
 // accepted is the first target the provider took a message for.
 type accepted struct {
-	to      target
-	receipt messaging.Receipt
+	integration *ent.Integration
+	to          target
+	receipt     messaging.Receipt
 }
 
 // contactErased reports whether the Request carries a Contact that no longer exists in
@@ -1291,7 +1292,7 @@ func EnrollmentVariables(eventAction string, eventProperties map[string]any, kep
 func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, first accepted, subject string) (Result, error) {
 	now := call.m.now()
 	req, dest, receipt := call.req, first.to.dest, first.receipt
-	integ := call.g.route.Integration
+	integ := first.integration
 	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
@@ -1376,8 +1377,8 @@ func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p paginat
 // recordOptedOut records that the person at target stopped at the provider, which refused the send
 // for it: the Channel's opt-out (channel.optedOut), in a transaction of its own that also frees the
 // message's place at it.
-func (call *send) recordOptedOut(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, t target) error {
+func (call *send) recordOptedOut(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, t target, integrationID int64) error {
 	return call.m.freePlace(ctx, s, msg.ID, t, func(ts *ent.Scoped, pub events.Publisher) error {
-		return call.ch.optedOut(ctx, ts, pub, call.g.route.Integration.ID, stopObservation{msg: msg, to: t, at: call.m.now()})
+		return call.ch.optedOut(ctx, ts, pub, integrationID, stopObservation{msg: msg, to: t, at: call.m.now()})
 	})
 }
