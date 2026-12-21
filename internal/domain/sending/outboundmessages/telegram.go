@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
-	"time"
 
 	"github.com/samber/lo"
 
@@ -64,11 +63,11 @@ type TelegramBots interface {
 // over the Integration's bot. The Contact's Bindings on the routed Integration are its Destinations.
 type telegramChannel struct{ m *Module }
 
-func (c telegramChannel) adapter(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (Adapter, error) {
-	if c.m.bots == nil {
+func (telegramChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
+	if routes.bots == nil {
 		return nil, messaging.ErrNoProvider
 	}
-	bot, err := c.m.bots.TelegramBot(ctx, s, integ)
+	bot, err := routes.bots.TelegramBot(ctx, s, integ)
 	if err != nil {
 		return nil, err
 	}
@@ -128,9 +127,10 @@ func (telegramChannel) tracks(req Request) bool { return req.Track }
 // render renders the text for one recipient. A text that does not render, renders to nothing or is
 // over the limit once rendered (1024 with an image, 4096 without) is the message's own failure, the
 // same on every attempt.
-func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, tracked bool) (any, error) {
+func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
+	req, messageID := in.req, in.messageID
 	if req.Kind() == messagekind.Preference {
-		return c.m.renderPreferenceTelegram(ctx, s, req, dest)
+		return c.m.renderPreferenceTelegram(ctx, s, req, in.dest)
 	}
 	content, err := telegramContentOf(req.Content)
 	if err != nil {
@@ -142,7 +142,7 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request,
 		return nil, err
 	}
 	maps.Copy(vars, start)
-	if err := c.m.bindUnsubscribeURL(ctx, s, req, messageID, dest, ws, content.Text, vars); err != nil {
+	if err := c.m.bindUnsubscribeURL(ctx, s, in, content.Text, vars); err != nil {
 		return nil, err
 	}
 	text, err := telegramrender.Render(content.Text, vars)
@@ -182,19 +182,19 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, req Request,
 // Destination (a Telegram user id, a phone number) out on the message's Channel only (ADR 0078): of
 // the message's source on Telegram, of everything on SMS, where every opt-out is Channel-wide (ADR
 // 0077). A send with no source has nothing to unsubscribe from, so the tag renders empty there.
-func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, req Request, messageID int64, dest string, ws *ent.Workspace, text string, vars map[string]any) error {
+func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, in rendering, text string, vars map[string]any) error {
 	if !emailrender.UsedFooterTags(text).Unsubscribe {
 		return nil
 	}
 	vars[emailrender.UnsubscribeURLTag] = ""
-	if req.source().IsZero() || m.tracker == nil {
+	if in.req.source().IsZero() || m.tracker == nil {
 		return nil
 	}
 	tr, err := m.trackerFor(ctx, s)
 	if err != nil {
 		return err
 	}
-	url, err := linksOf(req, messageID, dest, ws).unsubscribeURL(tr)
+	url, err := linksOf(in.req, in.messageID, in.dest, in.ws).unsubscribeURL(tr)
 	if err != nil {
 		return contentError{fmt.Errorf("unsubscribe url: %w", err)}
 	}
@@ -263,9 +263,9 @@ func (telegramAdapter) classify(err error) error {
 
 // unreachable removes the Binding of a chat Telegram no longer reaches, and records telegram.unbound:
 // the chat is no Destination any more.
-func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, _ events.Publisher, integ *ent.Integration, _ Request, to target, messageID int64) (skipreason.Reason, error) {
+func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, _ events.Publisher, call *send, to target, messageID int64) (skipreason.Reason, error) {
 	gone := bindings.Removal{Destination: to.dest, DedupKey: fmt.Sprintf("%s:gone:%d:%s", systemevent.TelegramUnbound, messageID, to.dest)}
-	if err := c.m.chats.Remove(ctx, s, integ.ID, gone); err != nil {
+	if err := c.m.chats.Remove(ctx, s, call.g.route.Integration.ID, gone); err != nil {
 		return "", err
 	}
 	return skipreason.NoDestination, nil
@@ -274,16 +274,17 @@ func (c telegramChannel) unreachable(ctx context.Context, s *ent.Scoped, _ event
 // optedOut records that the user of the target blocked the bot: the same Channel-wide opt-out and
 // telegram.unsubscribed as the update Telegram sends for it (ADR 0077), attributed to the message
 // that found out.
-func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, integ *ent.Integration, msg *ent.OutboundMessage, to target, now time.Time) error {
+func (telegramChannel) optedOut(ctx context.Context, s *ent.Scoped, pub events.Publisher, integrationID int64, stop stopObservation) error {
+	msg, to := stop.msg, stop.to
 	contactID, err := contactlock.New().Referenced(ctx, s, lo.FromPtr(msg.ContactID))
 	if err != nil {
 		return err
 	}
 	return pub.Publish(ctx, &sendingevents.TelegramStopObserved{
 		WorkspaceID: s.WorkspaceID(),
-		Destination: to.dest, IntegrationID: integ.ID, Via: events.UnsubscribedByBlock,
+		Destination: to.dest, IntegrationID: integrationID, Via: events.UnsubscribedByBlock,
 		OutboundMessageID: msg.ID, ContactID: contactID, BroadcastID: lo.FromPtr(msg.BroadcastID), AutomationID: lo.FromPtr(msg.AutomationID),
-		ObservedAt: now, DedupID: fmt.Sprintf("telegram:%d:send:%d:%s", integ.ID, msg.ID, to.dest),
+		ObservedAt: stop.at, DedupID: fmt.Sprintf("telegram:%d:send:%d:%s", integrationID, msg.ID, to.dest),
 	})
 }
 

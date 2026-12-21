@@ -1041,23 +1041,6 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (outboundmessages.Senders, error) {
 		return do.MustInvoke[*messaging.Resolver](i), nil
 	}),
-	// The modules an Outbound send reads and records through.
-	do.Lazy(func(i do.Injector) (outboundmessages.Modules, error) {
-		return outboundmessages.Modules{
-			Workspaces: do.MustInvoke[*workspaces.Module](i),
-			Contacts:   do.MustInvoke[*contacts.Module](i),
-			Chats:      do.MustInvoke[*bindings.Chats](i),
-			Limits:     do.MustInvoke[*providerlimit.Module](i),
-			Standing:   do.MustInvoke[*integrations.Standing](i),
-			Consents:   do.MustInvoke[*engagementtracking.Module](i),
-			Caps:       do.MustInvoke[*frequencycap.Module](i),
-			Users:      do.MustInvoke[*users.Module](i),
-			// An Instance that offers no Tracking domains serves none (ServingHost is "").
-			TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
-			SendingDomains:  do.MustInvoke[*sendingdomains.Module](i),
-			Integrations:    do.MustInvoke[*integrations.Module](i),
-		}, nil
-	}),
 	// A Workspace's freezes on the send chokepoint (ADR 0009, 0015), gated by the license: one
 	// module for the send path and every read of a hold shown to a Workspace.
 	do.Lazy(func(i do.Injector) (*holds.Holds, error) {
@@ -1142,23 +1125,37 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*eligibility.ControlGroups, error) {
 		return eligibility.NewControlGroups(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
-	// The Outbound send module (ADR 0015): the one place an email leaves sphericon on a
-	// Workspace's behalf, for every send surface.
+	do.Lazy(func(i do.Injector) (*outboundmessages.Routing, error) {
+		resolver := do.MustInvoke[*messaging.Resolver](i)
+		return outboundmessages.NewRouting(do.MustInvoke[outboundmessages.Senders](i), resolver, resolver,
+			do.MustInvoke[*integrations.Module](i), do.MustInvoke[*sendingdomains.Module](i), do.MustInvoke[*integrations.Standing](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*outboundmessages.Links, error) {
+		return outboundmessages.NewLinks(do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[*trackingdomains.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*outboundmessages.Claims, error) {
+		return outboundmessages.NewClaims(do.MustInvoke[*events.Bus](i), do.MustInvoke[*frequencycap.Module](i),
+			do.MustInvoke[*providerlimit.Module](i), outboundmessages.Config{SendCaps: do.MustInvoke[providerlimit.SendCaps](i)},
+			do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*outboundmessages.Recipients, error) {
+		return outboundmessages.NewRecipients(do.MustInvoke[*contacts.Module](i), do.MustInvoke[*bindings.Chats](i),
+			do.MustInvoke[*engagementtracking.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*outboundmessages.TestDelivery, error) {
+		return outboundmessages.NewTestDelivery(do.MustInvoke[SystemSender](i).EmailSender, do.MustInvoke[*throttle.Attempts](i),
+			do.MustInvoke[*messaging.Resolver](i), do.MustInvoke[*users.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*outboundmessages.WorkspacePolicy, error) {
+		return outboundmessages.NewWorkspacePolicy(do.MustInvoke[*holds.Holds](i), do.MustInvoke[*workspaces.Module](i),
+			do.MustInvoke[workspaces.ConsentAsked](i), do.MustInvoke[*config.Config](i).Mode.SaaS()), nil
+	}),
+	// The Outbound send module (ADR 0015): one place a message leaves sphericon on a Workspace's
+	// behalf, for every send surface.
 	do.Lazy(func(i do.Injector) (*outboundmessages.Module, error) {
-		deps := outboundmessages.Deps{
-			Bots:       do.MustInvoke[*messaging.Resolver](i),
-			SMS:        do.MustInvoke[*messaging.Resolver](i),
-			TestBudget: do.MustInvoke[*throttle.Attempts](i),
-			Echoes:     do.MustInvoke[*messaging.Resolver](i),
-			// Nil on an Instance with no outbound mail.
-			System: do.MustInvoke[SystemSender](i).EmailSender,
-		}
-		return outboundmessages.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*holds.Holds](i), do.MustInvoke[outboundmessages.Senders](i), do.MustInvoke[*messagetoken.Tracker](i),
-			do.MustInvoke[outboundmessages.Modules](i), deps, outboundmessages.Config{
-				SendCaps:                       do.MustInvoke[providerlimit.SendCaps](i),
-				ConsentAsked:                   do.MustInvoke[workspaces.ConsentAsked](i),
-				LockTwoFactorOnMarketingArming: do.MustInvoke[*config.Config](i).Mode.SaaS(),
-			}, do.MustInvoke[Clock](i)), nil
+		return outboundmessages.New(do.MustInvoke[*outboundmessages.Routing](i), do.MustInvoke[*outboundmessages.Links](i),
+			do.MustInvoke[*outboundmessages.Claims](i), do.MustInvoke[*outboundmessages.Recipients](i),
+			do.MustInvoke[*outboundmessages.TestDelivery](i), do.MustInvoke[*outboundmessages.WorkspacePolicy](i)), nil
 	}),
 	// The Confirmation requests (ADR 0013): their limit is the throttle's, their emails the
 	// Outbound send's.

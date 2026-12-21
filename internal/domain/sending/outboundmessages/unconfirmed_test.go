@@ -9,17 +9,20 @@ import (
 	"testing"
 	"time"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -64,9 +67,7 @@ func (s *answeringSender) Send(ctx context.Context, msg messaging.EmailMessage) 
 
 // moduleHanding is the Outbound send module sending through sender, with cfg.
 func moduleHanding(env *testhelper.TestEnv, sender messaging.EmailSender, cfg outboundmessages.Config) *outboundmessages.Module {
-	return outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: sender},
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{}, cfg, time.Now)
+	return emailModule(env, senders{sender: sender}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), cfg, time.Now)
 }
 
 func ambiguous() error { return fmt.Errorf("%w: read tcp: i/o timeout", messaging.ErrAmbiguous) }
@@ -225,9 +226,14 @@ func (b scriptedBots) TelegramBot(context.Context, *ent.Scoped, *ent.Integration
 func toTiaThrough(t *testing.T, env *testhelper.TestEnv, bot *scriptedBot, key string) (outboundmessages.Result, error) {
 	t.Helper()
 	req := telegramToTia(t, env, env.LacunaTelegram(t), key)
-	m := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), senders{sender: env.CustomerMail},
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{Bots: scriptedBots{bot: bot}}, outboundmessages.Config{}, time.Now)
+	m := outboundmessages.New(
+		outboundmessages.NewRouting(senders{sender: env.CustomerMail}, scriptedBots{bot: bot}, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
+		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env)),
+		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
+		testhelper.Module[*outboundmessages.Recipients](env),
+		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), time.Now),
+		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
+	)
 	// test writes: Send is the operation under test: every caller asserts the outcome of the Telegram send
 	return m.Send(t.Context(), env.DB.Scoped(fixtures.LacunaID), req)
 }
