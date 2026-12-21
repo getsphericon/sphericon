@@ -1,9 +1,7 @@
 import { Button, Modal, Stack } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -67,8 +65,6 @@ export function PlatformInputNameAction({
 
   const pending = rename.isPending
 
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-
   return (
     <>
       <Button
@@ -97,7 +93,9 @@ export function PlatformInputNameAction({
           </Stack>
         </SaveForm>
       </Modal>
-      <LeaveDialog dirty={opened && changed && !pending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} active={opened} />
+      </form.AppForm>
     </>
   )
 }

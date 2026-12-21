@@ -1,9 +1,7 @@
 import { Button, Group, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -65,17 +63,18 @@ function SettingsForm({
         ),
     },
   })
-  const dirty = useSelector(form.store, (state) => !state.isDefaultValue)
   async function save(value: string | null) {
     await update.mutateAsync({ workspaceId, automationId, data: { publicName: value } })
   }
 
   return (
     <SaveForm form={form} pending={update.isPending}>
-      <LeaveDialog
-        dirty={dirty && !update.isPending}
-        message={t(($) => $.automations.leaveMessage)}
-      />
+      <form.AppForm>
+        <form.LeaveGuard
+          message={t(($) => $.automations.leaveMessage)}
+          pending={update.isPending}
+        />
+      </form.AppForm>
       <Stack>
         <form.AppField name="publicName">
           {(field) => (

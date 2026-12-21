@@ -521,9 +521,10 @@ unpublished changes above a live version are a detail of that status, not a seco
 ## Unsaved changes
 
 [Communicating unsaved changes](https://cloudscape.design/patterns/general/unsaved-changes/). A
-form a person can leave half-typed renders `LeaveDialog`: it covers a link, Back and a closed tab
+form a person can leave half-typed renders `<form.AppForm><form.LeaveGuard …/></form.AppForm>`
+(`LeaveDialog` bound to the form): it covers a link, Back and a closed tab
 and names what would be lost. No "don't ask again". It asks while the form is not at its defaults
-(`!isDefaultValue`, read with `useSelector`; `isDirty` stays once a field changed, even typed back)
+(`!isDefaultValue`, which `LeaveGuard` reads; `isDirty` stays once a field changed, even typed back)
 and no Save is pending: a pending Save carries the changes, and once it succeeds the form is reset
 to them. A form in a modal renders it inside the modal, so it asks while the modal is open; Cancel,
 the close button and Escape close the modal and drop its edits without asking.

@@ -17,7 +17,6 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { useSiteConnectionsCreate } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
 import { accountFieldSections, genericSenderChannels, senderUseSchema } from './providerSetup.ts'
 import type { FirstSenderValues } from './senderValues.ts'
@@ -150,7 +149,6 @@ export function NewAccountForm({
   }
   const pending = mutation.isPending
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   async function next() {
     checking.current = true
     const answers = await Promise.all([
@@ -275,7 +273,9 @@ export function NewAccountForm({
           </Box>
         </Stack>
       </SaveForm>
-      <LeaveDialog dirty={changed && !submitting} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={submitting} />
+      </form.AppForm>
     </>
   )
 }

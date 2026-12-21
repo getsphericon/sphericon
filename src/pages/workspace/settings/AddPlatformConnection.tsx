@@ -1,10 +1,8 @@
 import { Modal, Stack } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { AddButton } from '../../../components/PageHeader.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
@@ -67,8 +65,6 @@ export function AddPlatformConnection({
     setIssuedKey(null)
   }
 
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-
   return (
     <>
       {children(
@@ -118,10 +114,13 @@ export function AddPlatformConnection({
           <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issuedKey} />
         )}
       </Modal>
-      <LeaveDialog
-        dirty={opened && changed && !add.isPending && issuedKey === null}
-        message={t(($) => $.leave.message)}
-      />
+      <form.AppForm>
+        <form.LeaveGuard
+          message={t(($) => $.leave.message)}
+          pending={add.isPending}
+          active={opened && issuedKey === null}
+        />
+      </form.AppForm>
     </>
   )
 }

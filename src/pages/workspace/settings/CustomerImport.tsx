@@ -3,7 +3,6 @@ import { useSelector } from '@tanstack/react-form'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -265,7 +264,9 @@ function CustomerImportSettingsForm({
           </Group>
         </Stack>
       </SaveForm>
-      <LeaveDialog dirty={changed && !save.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={save.isPending} />
+      </form.AppForm>
     </>
   )
 }

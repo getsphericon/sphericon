@@ -3,7 +3,7 @@ import { useSelector } from '@tanstack/react-form'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog, UnsavedChangesDialog } from '../../components/LeaveDialog.tsx'
+import { UnsavedChangesDialog } from '../../components/LeaveDialog.tsx'
 import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -108,7 +108,9 @@ export function TopicModal({
             </Button>
           </Stack>
         </SaveForm>
-        <LeaveDialog dirty={changed && !pending} message={t(($) => $.leave.message)} />
+        <form.AppForm>
+          <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+        </form.AppForm>
       </Modal>
       <UnsavedChangesDialog
         opened={confirmClose}

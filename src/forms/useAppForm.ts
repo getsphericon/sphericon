@@ -28,12 +28,14 @@ import {
   TopicSelectField,
 } from './fields.tsx'
 import { fieldContext, formContext } from './formContext.ts'
+import { LeaveGuard } from './LeaveGuard.tsx'
 import { SchemaField } from './SchemaField.tsx'
 
 // The console's form (ADR 0205): TanStack Form's createFormHook with the Mantine inputs bound once,
 // so a page renders `<form.AppField name="email">{(field) => <field.TextField label=… />}</form.AppField>`
 // and never wires a value, a change or an error by hand. A part of a form shared by two pages (a
-// create and an edit) takes the form through withForm.
+// create and an edit) takes the form through withForm. A form a person can leave half-typed renders
+// `<form.AppForm><form.LeaveGuard …/></form.AppForm>`.
 //
 // Every form has one validation mode (ADR 0228): quiet until the first submit, then checked on each
 // change. It is TanStack Form's own revalidation logic, set here for all, so a form's schema is its
@@ -72,7 +74,7 @@ const {
     FileField,
     ErrorText,
   },
-  formComponents: {},
+  formComponents: { LeaveGuard },
 })
 
 export { withFieldGroup, withForm }

@@ -4,7 +4,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -88,8 +87,6 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
       data: value,
     })
   }
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const candidate = useSelector(form.store, (state) => state.values.type)
 
   return (
@@ -132,8 +129,9 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
           </Button>
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </>
   )
 }

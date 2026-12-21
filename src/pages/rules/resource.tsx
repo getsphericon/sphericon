@@ -6,7 +6,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DraftActions } from '../../components/DraftControls.tsx'
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
@@ -77,7 +76,6 @@ export function RuleCreatePage() {
   async function save(value: RuleValues) {
     await mutation.mutateAsync({ workspaceId, data: zSiteUpdateRuleInput.parse(value) })
   }
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <Stack>
@@ -88,8 +86,9 @@ export function RuleCreatePage() {
           <SaveButtons pending={mutation.isPending} />
         </Stack>
       </SaveForm>
-      {/* A save in flight leaves for the created Rule on success: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </Stack>
   )
 }
@@ -280,8 +279,9 @@ function RuleEdit() {
           </Group>
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !update.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={update.isPending} />
+      </form.AppForm>
     </Stack>
   )
 }

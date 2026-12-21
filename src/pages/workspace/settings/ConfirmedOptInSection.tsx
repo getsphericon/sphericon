@@ -1,12 +1,10 @@
 import { DataList, Stack, Switch, Text, Title } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { InlineHint } from '../../../components/InlineHint.tsx'
-import { LeaveDialog } from '../../../components/LeaveDialog.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
@@ -79,8 +77,6 @@ function ConfirmationEmailForm({
       data: { enabled: data.enabled, confirmationEmail: value },
     })
   }
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <>
@@ -129,8 +125,9 @@ function ConfirmationEmailForm({
           <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </>
   )
 }

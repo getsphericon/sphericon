@@ -5,7 +5,6 @@ import type * as z from 'zod'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { senderUseSchema } from '../../components/sending-setup/providerSetup.ts'
 import { isConnectedSms } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
@@ -153,8 +152,9 @@ export function SenderSettingsForm({
           </Group>
         </Stack>
       )}
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </>
   )
 }

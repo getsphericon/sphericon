@@ -1,11 +1,9 @@
 import { Badge, Button, Group, Radio, Stack } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -92,7 +90,6 @@ function TemplateCreate() {
   async function save(value: TemplateValues) {
     await mutation.mutateAsync({ workspaceId, data: { ...value, purpose } })
   }
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
   return (
     <>
@@ -122,7 +119,9 @@ function TemplateCreate() {
           <TemplateButtons workspaceId={workspaceId} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </>
   )
 }
@@ -180,8 +179,6 @@ function TemplateEdit() {
   async function save(value: TemplateValues) {
     await mutation.mutateAsync({ workspaceId, templateId, data: value })
   }
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const kind = useResourceKind('template')
 
   return (
@@ -199,8 +196,9 @@ function TemplateEdit() {
           <TemplateButtons workspaceId={workspaceId} pending={mutation.isPending} />
         </Stack>
       </SaveForm>
-      {/* A pending Save carries the changes: leaving then loses nothing. */}
-      <LeaveDialog dirty={changed && !mutation.isPending} message={t(($) => $.leave.message)} />
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
+      </form.AppForm>
     </Stack>
   )
 }
