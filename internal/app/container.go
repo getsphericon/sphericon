@@ -1362,12 +1362,12 @@ var orchestrationPackage = do.Package(
 	// The broadcasts module claims a Broadcast and queues its send job on the bus's transaction;
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
-		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[Clock](i)), nil
+		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*providerlimit.Module](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
 	do.Lazy(func(i do.Injector) (*broadcasts.Views, error) {
-		return broadcasts.NewViews(do.MustInvoke[*broadcasts.Module](i)), nil
+		return broadcasts.NewViews(do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i)), nil
 	}),
 	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
 	// job queue, one recipient job each.
@@ -1535,8 +1535,15 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*visitoridentification.UseCase, error) {
 		return visitoridentification.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i),
-			do.MustInvoke[*identitytokens.Module](i), do.MustInvoke[*integrations.StartLinks](i), do.MustInvoke[*bindings.Owners](i),
-			do.MustInvoke[*messagetoken.Tracker](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*identitytokens.Module](i), do.MustInvoke[*bindings.Owners](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*visitoridentification.LinkIdentity, error) {
+		return visitoridentification.NewLinkIdentity(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i),
+			do.MustInvoke[*visitors.Module](i), do.MustInvoke[*messagetoken.Tracker](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*visitoridentification.StartLinks, error) {
+		return visitoridentification.NewStartLinks(do.MustInvoke[*contacts.Module](i), do.MustInvoke[*visitors.Module](i),
+			do.MustInvoke[*identitytokens.Module](i), do.MustInvoke[*integrations.StartLinks](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*consentview.UseCase, error) {
 		return consentview.New(do.MustInvoke[*contactconsent.Module](i), do.MustInvoke[*automations.Module](i), do.MustInvoke[*broadcasts.Module](i), do.MustInvoke[*topics.Module](i)), nil
@@ -1667,7 +1674,8 @@ var surfacesPackage = do.Package(
 	}),
 	// The handlers of the Collect API, over the Visitor identification use case (ADR 0111).
 	do.Lazy(func(i do.Injector) (*apicollect.Handlers, error) {
-		return apicollect.NewHandlers(do.MustInvoke[*visitors.Module](i), do.MustInvoke[*visitoridentification.UseCase](i), do.MustInvoke[*onsiteforms.Submissions](i)), nil
+		return apicollect.NewHandlers(do.MustInvoke[*visitors.Module](i), do.MustInvoke[*visitoridentification.UseCase](i),
+			do.MustInvoke[*visitoridentification.LinkIdentity](i), do.MustInvoke[*visitoridentification.StartLinks](i), do.MustInvoke[*onsiteforms.Submissions](i)), nil
 	}),
 	// The handler of the internal listener (ADR 0026): the service endpoints of the
 	// Staff surface (with the `staff` license) and the edge's TLS ask (always).

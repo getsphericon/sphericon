@@ -219,7 +219,7 @@ func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAn
 	assert.True(t, clicked(), "a person's click sets the recipient's rollup")
 	figures = figuresOf(t, env, id)
 	assert.Equal(t, 1, figures.Clicked)
-	report, err := testhelper.Module[*broadcasts.Module](env).Report(ctx, env.DB.Scoped(fixtures.LumenID), id)
+	report, err := testhelper.Module[*broadcasts.Views](env).Report(ctx, env.DB.Scoped(fixtures.LumenID), id)
 	require.NoError(t, err)
 	assert.Equal(t, 1, report.Clicked, "the Telegram report shows clicked")
 	assert.Nil(t, report.Opened)

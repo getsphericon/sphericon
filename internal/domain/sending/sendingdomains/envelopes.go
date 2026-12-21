@@ -207,34 +207,41 @@ func (m *Module) checkEnvelopes(ctx context.Context, s *ent.Scoped, dom *ent.Sen
 				records = m.checkMailFromDNS(ctx, host, mailFrom)
 			}
 		}
-		if err := recordEnvelope(ctx, s, dom.ID, integ.Row.ID, state, mailFrom, records, m.now()); err != nil {
+		reading := envelopeReading{state: state, mailFrom: mailFrom, records: records}
+		if err := reading.record(ctx, s, dom.ID, integ.Row.ID, m.now()); err != nil {
 			slog.WarnContext(ctx, "sending domain envelope not stored",
 				"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.Row.ID, "err", err)
 		}
 	}
 }
 
-// recordEnvelope stores what a read of the domain's envelope at the Integration found, replacing
+type envelopeReading struct {
+	state    sendingenvelope.State
+	mailFrom messaging.MailFrom
+	records  envelopeDNS
+}
+
+// record stores what a read of the domain's envelope at the Integration found, replacing
 // the last read whole: a custom MAIL FROM's columns are cleared by a read that found none.
-func recordEnvelope(ctx context.Context, s *ent.Scoped, domainID, integrationID int64, state sendingenvelope.State, mailFrom messaging.MailFrom, records envelopeDNS, now time.Time) error {
+func (e envelopeReading) record(ctx context.Context, s *ent.Scoped, domainID, integrationID int64, now time.Time) error {
 	create := s.SendingDomainEnvelope().Create().
 		SetSendingDomainID(domainID).
 		SetIntegrationID(integrationID).
-		SetState(state).
+		SetState(e.state).
 		SetCheckedAt(now)
-	if records.host != "" {
-		create.SetRecordHost(records.host).
-			SetMxExchanger(mailFrom.MXTarget).
-			SetMxPreference(mailFrom.MXPreference).
-			SetSpfInclude(mailFrom.SPFInclude).
-			SetRecommendedTxt(mailFrom.RecommendedTXT).
-			SetMailFromMxStatus(records.mxStatus).
-			SetMailFromSpfStatus(records.spfStatus)
+	if e.records.host != "" {
+		create.SetRecordHost(e.records.host).
+			SetMxExchanger(e.mailFrom.MXTarget).
+			SetMxPreference(e.mailFrom.MXPreference).
+			SetSpfInclude(e.mailFrom.SPFInclude).
+			SetRecommendedTxt(e.mailFrom.RecommendedTXT).
+			SetMailFromMxStatus(e.records.mxStatus).
+			SetMailFromSpfStatus(e.records.spfStatus)
 	}
-	if state == sendingenvelope.Custom {
-		create.SetMailFromDomain(mailFrom.Domain).
-			SetMailFromStatus(mailFrom.Status).
-			SetMailFromOnMxFailure(mailFrom.OnMXFailure)
+	if e.state == sendingenvelope.Custom {
+		create.SetMailFromDomain(e.mailFrom.Domain).
+			SetMailFromStatus(e.mailFrom.Status).
+			SetMailFromOnMxFailure(e.mailFrom.OnMXFailure)
 	}
 	return create.
 		OnConflictColumns(sendingdomainenvelope.FieldWorkspaceID, sendingdomainenvelope.FieldSendingDomainID, sendingdomainenvelope.FieldIntegrationID).
