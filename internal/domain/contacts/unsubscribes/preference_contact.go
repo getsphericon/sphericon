@@ -14,8 +14,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
+// PreferenceHolders resolves the Contact to name for a Preference link.
+type PreferenceHolders struct{}
+
+// NewPreferenceHolders builds the holder reader for operations on a Preference link.
+func NewPreferenceHolders() *PreferenceHolders { return &PreferenceHolders{} }
+
 // PreferenceContact resolves the current Contact for a verified Preference link.
-func (m *Module) PreferenceContact(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) (int64, error) {
+func (m *PreferenceHolders) PreferenceContact(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) (int64, error) {
 	switch target.Channel {
 	case channels.SMS:
 		// The SMS observer resolves the current holder and uses this ID as message attribution.

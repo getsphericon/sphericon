@@ -5,6 +5,8 @@
 package linktarget
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -27,6 +29,16 @@ type Unsubscribe struct {
 	ContactID         int64
 	BroadcastID       int64
 	OutboundMessageID int64
+}
+
+var errPreferenceScopeMismatch = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
+
+// RequireWorkspace refuses a Preference link scoped to another Workspace.
+func (u Unsubscribe) RequireWorkspace(workspaceID int64) error {
+	if u.WorkspaceID != workspaceID {
+		return errPreferenceScopeMismatch
+	}
+	return nil
 }
 
 // UnsubscribeOf is the target of the unsubscribe link in a message sent on channel from source: the

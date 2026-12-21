@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -36,7 +37,7 @@ type PreferenceResult struct {
 
 // ApplyPreference simulates any action on an inert link and otherwise applies it to the verified
 // link's Destination.
-func (u *UseCase) ApplyPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, change PreferenceChange) (PreferenceResult, error) {
+func (u *PreferencePage) ApplyPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, change PreferenceChange) (PreferenceResult, error) {
 	if link.Inert {
 		return PreferenceResult{Test: true}, nil
 	}
@@ -56,7 +57,7 @@ func (u *UseCase) ApplyPreference(ctx context.Context, s *ent.Scoped, link messa
 			err = u.actions.RecordTracking(ctx, s, in, true)
 			break
 		}
-		if liveErr := liveWorkspace(ctx, s); liveErr != nil {
+		if liveErr := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, s); liveErr != nil {
 			return PreferenceResult{}, liveErr
 		}
 		err = u.actions.Request(ctx, s, in, change.Action == PreferenceRequestConfirmation)

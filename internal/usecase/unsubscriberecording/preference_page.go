@@ -8,17 +8,36 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
-	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
+
+// PreferencePage reads and applies the recipient's choices from a Preference link.
+type PreferencePage struct {
+	link        *Link
+	out         *outboundmessages.Module
+	automations *automations.Module
+	consent     *contactconsent.Module
+	topics      *topics.Module
+	actions     *preferenceactions.Module
+}
+
+// NewPreferencePage builds the page's source and consent reads and the actions it offers.
+func NewPreferencePage(link *Link, out *outboundmessages.Module, enrollments *automations.Module, consent *contactconsent.Module, sourceTopics *topics.Module, actions *preferenceactions.Module) *PreferencePage {
+	return &PreferencePage{link: link, out: out, automations: enrollments, consent: consent, topics: sourceTopics, actions: actions}
+}
 
 // MaskedDestination is the public label of a Destination. Its construction never retains the
 // unmasked Destination.
@@ -120,8 +139,8 @@ const (
 )
 
 // ReadPreferences uses a verified link and its Workspace's scope. An inert link has no recipient data.
-func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) (PreferenceView, error) {
-	if err := liveWorkspace(ctx, s); err != nil {
+func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) (PreferenceView, error) {
+	if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, s); err != nil {
 		return PreferenceView{}, err
 	}
 	ws, err := s.Workspace(ctx)
@@ -193,9 +212,11 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	return page, nil
 }
 
+var errPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
+
 // optOutPreference validates a selection against this Destination's sources and records the choice with its
 // signed message attribution. A zero selection is the link's first action.
-func (u *UseCase) optOutPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, selection sendingsource.Source) error {
+func (u *PreferencePage) optOutPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, selection sendingsource.Source) error {
 	target := link.Target()
 	if selection.IsZero() {
 		selection = firstSource(target)
@@ -211,24 +232,13 @@ func (u *UseCase) optOutPreference(ctx context.Context, s *ent.Scoped, link mess
 			return err
 		}
 		if !slices.ContainsFunc(sources, func(c PreferenceSource) bool { return c.Source == selection }) {
-			return unsubscribes.ErrPreferenceSourceUnavailable
+			return errPreferenceSourceUnavailable
 		}
 	}
 	originSource := target.Source
 	target.Source = selection
 	target.Source = firstSource(target)
-	return u.record(ctx, s, target, stop{via: events.UnsubscribedByLink, at: u.now(), page: true, originSource: originSource})
-}
-
-func liveWorkspace(ctx context.Context, s *ent.Scoped) error {
-	erased, err := workspaces.NewErasures().Erased(ctx, s)
-	if ent.IsNotFound(err) || erased {
-		return destinationproof.ErrPreferenceLinkInvalid
-	}
-	if err != nil {
-		return fmt.Errorf("read the preference link's workspace: %w", err)
-	}
-	return nil
+	return u.link.recordPreferenceOptOut(ctx, s, target, originSource)
 }
 
 func firstSource(target linktarget.Unsubscribe) sendingsource.Source {
@@ -257,7 +267,7 @@ func channelStop(channel channels.Channel) *ChannelStop {
 // archived (a Topic is offered whether or not a message was sent under it, and never on SMS, whose
 // opt-out is Channel-wide), the Automations and Everything. An Automation of a listed Topic carries
 // it, and is Covered while the Topic stands opted out.
-func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, optOuts []*ent.Unsubscribe) ([]PreferenceSource, error) {
+func (u *PreferencePage) sources(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, optOuts []*ent.Unsubscribe) ([]PreferenceSource, error) {
 	sent, err := u.out.DestinationSources(ctx, s, target.Channel, target.Destination)
 	if err != nil {
 		return nil, err
@@ -340,7 +350,7 @@ func (u *UseCase) sources(ctx context.Context, s *ent.Scoped, target linktarget.
 }
 
 // withLinkTopic adds the Topic the link names to the kept ones when it is archived, in id order.
-func (u *UseCase) withLinkTopic(ctx context.Context, s *ent.Scoped, kept []*ent.Topic, source sendingsource.Source) ([]*ent.Topic, error) {
+func (u *PreferencePage) withLinkTopic(ctx context.Context, s *ent.Scoped, kept []*ent.Topic, source sendingsource.Source) ([]*ent.Topic, error) {
 	id, ok := source.TopicID()
 	if !ok || slices.ContainsFunc(kept, func(t *ent.Topic) bool { return t.ID == id }) {
 		return kept, nil

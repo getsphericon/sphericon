@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
+	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 )
 
@@ -83,6 +84,7 @@ type Origins struct {
 // module is constructed, and the ones only /site calls.
 type Deps struct {
 	surface.Shared
+	PreferencePage *unsubscriberecording.PreferencePage
 
 	OnsiteForms     *onsiteforms.Module
 	FormSubmissions *onsiteforms.Submissions

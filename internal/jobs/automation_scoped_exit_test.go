@@ -64,7 +64,7 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 			// The ordinary exit matcher must check Events that arrived during delayed entry.
 			src := tc.source(id)
 			// test writes: record the opted-out source through the same path as an email link.
-			require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(t.Context(), s, linktarget.Unsubscribe{
+			require.NoError(t, testhelper.Module[*unsubscriberecording.Link](env).RecordLink(t.Context(), s, linktarget.Unsubscribe{
 				Channel: channels.Email, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 				Destination: fixtures.ContactAliceEmail, Source: src,
 				OutboundMessageID: fixtures.OutboundMessageAutomationTrackedID,
@@ -118,7 +118,7 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 			enrollInOptOutSequence(t, env, s, fixtures.ContactJcSmsTessID, tc.action, now.Add(-time.Minute))
 
 			// test writes: record the Channel-wide refusal while the Enrollment has Steps queued.
-			require.NoError(t, testhelper.Module[*unsubscriberecording.UseCase](env).RecordLink(t.Context(), s, linktarget.Unsubscribe{
+			require.NoError(t, testhelper.Module[*unsubscriberecording.Link](env).RecordLink(t.Context(), s, linktarget.Unsubscribe{
 				Channel: channels.Email, WorkspaceID: fixtures.JcSmsID, ContactID: fixtures.ContactJcSmsTessID,
 				Destination: fixtures.ContactJcSmsTessEmail, Source: sendingsource.Everything(),
 			}))

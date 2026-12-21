@@ -7,7 +7,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -20,22 +19,23 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // Module coordinates the Preference page actions that depend on the person's Destination.
 type Module struct {
-	destinations  *contacts.DestinationReads
-	integrations  *integrations.Module
-	tracking      *engagementtracking.Module
-	preference    *preferencerequests.Module
-	requests      *confirmationrequests.Module
-	confirmations *confirmations.Module
-	out           *outboundmessages.Module
+	destinations *contacts.DestinationReads
+	integrations *integrations.Module
+	tracking     *engagementtracking.Module
+	preference   *preferencerequests.Module
+	requests     *confirmationrequests.Module
+	returns      *unsubscribes.Returns
+	out          *outboundmessages.Module
 }
 
 // New builds the Destination actions of the Preference page.
-func New(integrations *integrations.Module, tracking *engagementtracking.Module, preference *preferencerequests.Module, requests *confirmationrequests.Module, confirmations *confirmations.Module, out *outboundmessages.Module) *Module {
-	return &Module{destinations: contacts.NewDestinationReads(), integrations: integrations, tracking: tracking, preference: preference, requests: requests, confirmations: confirmations, out: out}
+func New(bots *integrations.Module, tracking *engagementtracking.Module, preference *preferencerequests.Module, requests *confirmationrequests.Module, returns *unsubscribes.Returns, out *outboundmessages.Module) *Module {
+	return &Module{destinations: contacts.NewDestinationReads(), integrations: bots, tracking: tracking, preference: preference, requests: requests, returns: returns, out: out}
 }
 
 // Description is the public identity of a Destination and whether a Contact still holds it.
@@ -108,10 +108,23 @@ func (m *Module) RecordTracking(ctx context.Context, s *ent.Scoped, in LinkInput
 	return m.tracking.RefuseFromPreference(ctx, s, in.Target)
 }
 
-// ReturnFromEverything confirms the current holder's email Destination as they return to its mail.
-func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, in LinkInput) error {
-	if in.Target.Channel != channels.Email {
-		return unsubscribes.ErrPreferenceSourceUnavailable
+// ReturnChoice identifies the source the recipient chose and the source choices on their page.
+type ReturnChoice struct {
+	Source  sendingsource.Source
+	Offered func(context.Context, *ent.Scoped) ([]sendingsource.Source, error)
+}
+
+// Return restores email confirmation for everything or lifts a single source's opt-out.
+func (m *Module) Return(ctx context.Context, s *ent.Scoped, in LinkInput, choice ReturnChoice) error {
+	if choice.Source == sendingsource.Everything() {
+		return m.requests.ReturnFromEverything(ctx, s, in.Target, in.Proof)
 	}
-	return m.confirmations.ReturnFromEverything(ctx, s, in.Target.Destination, in.Proof)
+	return m.returns.LiftPreference(ctx, s, unsubscribes.PreferenceSourceReturn{
+		Target:  in.Target,
+		Source:  choice.Source,
+		Offered: choice.Offered,
+		ResolveIntegration: func(ctx context.Context, sc *ent.Scoped) (int64, error) {
+			return m.out.PreferenceBot(ctx, sc, in.Target, in.Link)
+		},
+	}, in.Proof)
 }

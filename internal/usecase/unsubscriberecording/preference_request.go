@@ -10,7 +10,7 @@ import (
 )
 
 // freshLinkOption is the proceed state for an older link whose Destination still has a Contact.
-func (u *UseCase) freshLinkOption(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (grant Grant, reason *WideningReason, err error) {
+func (u *PreferencePage) freshLinkOption(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (grant Grant, reason *WideningReason, err error) {
 	availability, err := u.actions.FreshLinkOption(ctx, s, target, link)
 	if err != nil {
 		return "", nil, err

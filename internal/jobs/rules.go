@@ -73,7 +73,7 @@ type RunRuleActionsWorker struct {
 
 // NewRunRuleActionsWorker builds the worker that runs the Firings of mod (rules.Runner.Run),
 // enrolling through steps (RuleEnroller) and recording opt-outs through unsubscribes (RuleOptOuter).
-func NewRunRuleActionsWorker(unscoped *ent.Unscoped, mod *rules.Module, steps *automations.StepExecution, unsubscribes *unsubscriberecording.UseCase) *RunRuleActionsWorker {
+func NewRunRuleActionsWorker(unscoped *ent.Unscoped, mod *rules.Module, steps *automations.StepExecution, unsubscribes *unsubscriberecording.Hand) *RunRuleActionsWorker {
 	return &RunRuleActionsWorker{ent: unscoped, runner: rules.NewRunner(mod, RuleEnroller(steps), RuleOptOuter(unsubscribes))}
 }
 
@@ -116,15 +116,15 @@ func (e ruleEnroller) Enroll(ctx context.Context, s *ent.Scoped, in rules.Enroll
 
 // RuleOptOuter is the OptOuter of a Rule's Record opt-out Actions (rules.OptOuter): the Rules sit
 // below the use case that records an Unsubscribe, so the job runner hands it to the Rules' Runner.
-func RuleOptOuter(unsubscribes *unsubscriberecording.UseCase) rules.OptOuter {
+func RuleOptOuter(unsubscribes *unsubscriberecording.Hand) rules.OptOuter {
 	return ruleOptOuter{unsubscribes: unsubscribes}
 }
 
 // ruleOptOuter records the opt-out through the use case that records one by hand, as `action`
-// (unsubscriberecording.UseCase.OptOutByAction). A Contact with no Destination on the Channel is the
+// (unsubscriberecording.Hand.OptOutByAction). A Contact with no Destination on the Channel is the
 // Action's skip, not a failure.
 type ruleOptOuter struct {
-	unsubscribes *unsubscriberecording.UseCase
+	unsubscribes *unsubscriberecording.Hand
 }
 
 func (o ruleOptOuter) OptOut(ctx context.Context, s *ent.Scoped, in rules.OptOutInput) (rules.OptOutOutcome, error) {

@@ -106,7 +106,7 @@ type Shared struct {
 	// CustomFieldRetyping is the use case behind editing a Custom field (ADR 0102).
 	CustomFieldRetyping *customfieldretyping.UseCase
 	// Unsubscribe records an opt-out (a use case, ADR 0102).
-	Unsubscribe *unsubscriberecording.UseCase
+	Unsubscribe *unsubscriberecording.Hand
 	// Suppressions holds the Workspace's Suppressions.
 	Suppressions *suppressions.Module
 	// Confirmations records and reads the consent a Contact gave.
