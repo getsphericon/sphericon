@@ -194,7 +194,7 @@ func (m *Module) sendEmailTest(ctx context.Context, s *ent.Scoped, req TestReque
 // the Result is Captured; a named Integration that cannot send holds it (no_integration). The
 // route is resolved once and decides both: no other module decides which sender a Test send uses.
 func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (Result, error) {
-	ws, err := m.workspace(ctx, s)
+	ws, err := workspace(ctx, s)
 	if err != nil {
 		return Result{}, err
 	}
@@ -281,7 +281,7 @@ func failedContent(err error) (Result, error) {
 // inert, and the text part made from the final HTML. It adds no Link identity token, which names a
 // Contact it has not. The Test send and the Preview share it with the send's own render.
 func (m *Module) renderForShow(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, content EmailContent, variables map[string]any, to string) (messaging.EmailMessage, error) {
-	return m.renderEmail(ctx, s, Request{inert: true, Content: content, Variables: variables, Ref: BroadcastRef{}}, 0, to, ws, true)
+	return m.renderEmail(ctx, s, rendering{req: Request{inert: true, Content: content, Variables: variables, Ref: BroadcastRef{}}, dest: to, ws: ws}, true)
 }
 
 // RenderForShow renders content as the mail a marketing send of a Broadcast makes, for the Preview
@@ -290,7 +290,7 @@ func (m *Module) renderForShow(ctx context.Context, s *ent.Scoped, ws *ent.Works
 // writes nothing, issues no live token and sends nothing. Content that does not render is
 // emailrender.ErrInvalidContent with its reason, as a Test send's is.
 func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content EmailContent) (messaging.EmailMessage, error) {
-	ws, err := m.workspace(ctx, s)
+	ws, err := workspace(ctx, s)
 	if err != nil {
 		return messaging.EmailMessage{}, err
 	}
@@ -309,11 +309,11 @@ func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content Email
 // fix, so it is ErrTestRefused, as an SMS Test send's is; the cause, which may name the network the
 // server is in, stays in the error for the log and out of the refusal's message. A failure of the
 // System sender is the Instance's and is returned as the error it is, and so is a cancelled request.
-func (m *Module) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
+func (m *TestDelivery) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
 	var pending *ent.TestSendReceipt
 	if route.DeliversOutside && route.Integration != nil {
 		row, err := s.TestSendReceipt().Create().SetIntegrationID(route.Integration.ID).
-			SetDestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), to)).SetCreatedAt(m.now()).Save(ctx)
+			SetDestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), to)).SetCreatedAt(m.testNow()).Save(ctx)
 		if err != nil {
 			return Result{}, err
 		}
@@ -381,7 +381,7 @@ func (m *Module) sendTestFromSystem(ctx context.Context, s *ent.Scoped, ws *ent.
 			return Result{}, fmt.Errorf("outbound: test send budget: %w", err)
 		}
 		if refusal.Wait > 0 {
-			return Result{}, &ratelimit.WaitError{Policy: ratelimit.PolicyTestSend, Refusal: refusal, At: m.now()}
+			return Result{}, &ratelimit.WaitError{Policy: ratelimit.PolicyTestSend, Refusal: refusal, At: m.testNow()}
 		}
 	}
 	msg.Unsigned = true

@@ -33,7 +33,6 @@
 package outboundmessages
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -42,7 +41,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
@@ -57,21 +55,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
-	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -287,145 +276,30 @@ const DefaultLease = 5 * time.Minute
 
 // Module is the Outbound send module.
 type Module struct {
-	bus *events.Bus
-	// channels are the Channels a message can be sent on, each with its renderer and adapter.
-	channels map[channels.Channel]channel
-	senders  Senders
-	// bots builds the Telegram bots; nil while the Instance has none.
-	bots TelegramBots
-	// sms builds the SMS senders; nil while the Instance has none.
-	sms     SMSSenders
-	tracker *messagetoken.Tracker
-	// integrations names where an SMS Integration's delivery reports are posted (its Ingest hook).
-	integrations *integrations.Module
-	// trackingDomains names the Workspace's serving Tracking domain, "" while it has none.
-	trackingDomains *trackingdomains.Module
-	sendingDomains  *sendingdomains.Module
-	// sendCaps is whether the Instance has Send caps at all (ADR 0067); without them a
-	// Workspace's stored Send cap is ignored.
-	sendCaps providerlimit.SendCaps
-	// consentAsked is whether the Instance asks for a Consent statement (ADR 0268).
-	consentAsked                   workspaces.ConsentAsked
-	lockTwoFactorOnMarketingArming bool
-	workspaces                     *workspaces.Module
-	lease                          time.Duration
-	holds                          *holds.Holds
-	// buckets spends the Provider limit and the Send cap, limits reads them: both at now.
-	buckets *providerlimit.Buckets
-	limits  *providerlimit.Module
-	// standing records the provider's refusal of an Integration's credentials; chats unbinds a
-	// chat Telegram no longer reaches. Both publish or write in the send's transaction.
-	standing *integrations.Standing
-	chats    *bindings.Chats
-	// system is the Instance's System sender; nil on an Instance with no outbound mail.
-	system messaging.EmailSender
-	// testBudget caps Test sends from the System sender; nil means uncapped.
-	testBudget TestSendBudget
-	// echoes gives a Test send the header its Provider echoes back; nil, it carries none.
-	echoes Echoes
-	// users finds the User a Test send is asked by.
-	users *users.Module
-	// now is the clock the Provider limit and the claim lease are read at.
-	now func() time.Time
-	// eligibility decides whether a target may be sent to (stateless, built by New); contacts
-	// resolves the Contact of a Transactional send's address.
-	eligibility *eligibility.Module
-	contacts    *contacts.Module
-	// consents answers a Destination's effective Engagement tracking consent (ADR 0120).
-	consents *engagementtracking.Module
-	// caps holds the Destination locks of a claim and its count (ADR 0178).
-	caps *frequencycap.Module
-	// windows reads the Sending window of a marketing text (stateless, built by New).
-	windows *sendingwindow.Module
-	// templates latches the Template a Transactional message references (ADR 0132, built by New).
+	*Routing
+	*Links
+	*Claims
+	*Recipients
+	*TestDelivery
+	*WorkspacePolicy
+
+	channels  map[channels.Channel]channel
+	windows   *sendingwindow.Module
 	templates *templateuse.Module
 }
 
-// Modules are the modules every send reads or writes through, each the one the wiring built for
-// the rest of the Instance; none may be nil. A test builds them over its own bus and clock when it
-// has its own (the chats publish in the send's transaction, so their bus is the module's).
-type Modules struct {
-	Workspaces *workspaces.Module
-	// Contacts resolves the Contact of a Transactional send's address.
-	Contacts *contacts.Module
-	// Chats unbinds a chat Telegram no longer reaches.
-	Chats *bindings.Chats
-	// Limits reads the Provider limit's 24-hour usage and the Send cap's drain.
-	Limits *providerlimit.Module
-	// Standing records the provider's refusal of a Connection's credentials.
-	Standing *integrations.Standing
-	// Consents answers whether a Destination consents to being tracked (ADR 0120).
-	Consents *engagementtracking.Module
-	// Caps takes the Destination locks a claim is written under and counts a marketing message at
-	// each Destination it is claimed for (ADR 0178).
-	Caps *frequencycap.Module
-	// Users finds the User a Test send is asked by, the scope's actor (ADR 0041).
-	Users *users.Module
-	// Integrations names an SMS Integration's Ingest hook and issues the Telegram start link
-	// used by the {{ telegram_start_url }} merge tag.
-	Integrations *integrations.Module
-	// TrackingDomains names a Workspace's serving Tracking domain: every tracked message of a
-	// Workspace whose Tracking domain serves gets its links on that host, which is none while the
-	// Instance offers no Tracking domains (ADR 0038, ADR 0071).
-	TrackingDomains *trackingdomains.Module
-	SendingDomains  *sendingdomains.Module
-}
-
-// Deps are the collaborators of the module's optional parts, each passed by the wiring; a nil one
-// turns its part off, and a test leaves nil what it does not reach.
-type Deps struct {
-	// Bots builds the bots Telegram messages are sent through. Nil, the Telegram Channel has no
-	// Integration that can send.
-	Bots TelegramBots
-	// SMS builds the senders SMS messages go through. Nil, the SMS Channel has no Integration that
-	// can send.
-	SMS SMSSenders
-	// System is the Instance's System sender, which a Test send falls back to while the Workspace
-	// has no verified Sending domain (ADR 0041); nil on an Instance with no outbound mail.
-	System messaging.EmailSender
-	// TestBudget caps the Test sends made from the System sender; nil leaves them uncapped.
-	TestBudget TestSendBudget
-	// Echoes gives a Test send the header its Provider echoes back; nil, a Test send carries none.
-	Echoes Echoes
-}
-
-// Config is what the module needs besides its collaborators.
-type Config struct {
-	// SendCaps says whether the Instance has Send caps (ADR 0067): with them every send of a
-	// Workspace that has one also spends from its 24-hour bucket. Without (the zero value), a
-	// stored Send cap has no effect.
-	SendCaps providerlimit.SendCaps
-	// ConsentAsked says whether the Instance asks for a Consent statement before marketing email
-	// is armed (ADR 0268): the saas Mode does. The zero value asks none.
-	ConsentAsked workspaces.ConsentAsked
-	// LockTwoFactorOnMarketingArming enables the SaaS Two-factor policy (ADR 0281).
-	LockTwoFactorOnMarketingArming bool
-	// Lease is how long a pending claim blocks other attempts; zero is DefaultLease (tests use a
-	// tiny one to exercise takeover).
-	Lease time.Duration
-}
-
-// New builds the module. tracker may be nil only if no marketing Request is sent; mods are the
-// modules every send goes through, deps the collaborators of its optional parts and cfg its
-// settings. now is the Instance clock (app.Clock)
-// the module reads for the Provider limit's token buckets, the claim lease and the moment a
-// message is recorded sent; tests move it instead of waiting.
-func New(bus *events.Bus, hs *holds.Holds, senders Senders, tracker *messagetoken.Tracker, mods Modules, deps Deps, cfg Config, now func() time.Time) *Module {
+// New builds Outbound send from the roles that route, prepare, deliver and account for its messages.
+func New(routing *Routing, links *Links, claims *Claims, recipients *Recipients, tests *TestDelivery, workspacePolicy *WorkspacePolicy) *Module {
 	m := &Module{
-		bus: bus, holds: hs, senders: senders, tracker: tracker, workspaces: mods.Workspaces,
-		bots: deps.Bots, sms: deps.SMS, system: deps.System, testBudget: deps.TestBudget, echoes: deps.Echoes,
-		users: mods.Users, integrations: mods.Integrations, trackingDomains: mods.TrackingDomains, sendingDomains: mods.SendingDomains,
-		sendCaps: cfg.SendCaps, consentAsked: cfg.ConsentAsked, lockTwoFactorOnMarketingArming: cfg.LockTwoFactorOnMarketingArming, lease: cmp.Or(cfg.Lease, DefaultLease), now: now,
-		buckets: providerlimit.NewBuckets(bus.WithinAuditTx, now), limits: mods.Limits,
-		standing: mods.Standing, chats: mods.Chats,
-		eligibility: eligibility.New(), contacts: mods.Contacts, consents: mods.Consents, caps: mods.Caps,
+		Routing: routing, Links: links, Claims: claims, Recipients: recipients,
+		TestDelivery: tests, WorkspacePolicy: workspacePolicy,
 		windows: sendingwindow.New(), templates: templateuse.New(),
 	}
 	m.channels = map[channels.Channel]channel{channels.Email: emailChannel{m: m}, channels.Telegram: telegramChannel{m: m}, channels.SMS: smsChannel{m: m}}
 	return m
 }
 
-// Now reads the module's clock (New's now): the moment a Deferral's Wait is measured from, so a
+// Now reads the module's clock: the moment a Deferral's Wait is measured from, so a
 // caller that records when the deferred send is due uses the same clock.
 func (m *Module) Now() time.Time { return m.now() }
 
@@ -623,7 +497,7 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 		return Result{Outcome: Skipped, SkippedReason: skipreason.ContactErased}, nil
 	}
 
-	ws, err := m.workspace(ctx, s)
+	ws, err := workspace(ctx, s)
 	if err != nil {
 		return Result{}, err
 	}
@@ -635,28 +509,44 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 		return Result{Outcome: Held, Hold: g.hold}, nil
 	}
 
+	call := send{m: m, req: req, ws: ws, ch: ch, g: g, dest: dest, existing: existing}
+	return call.run(ctx, s)
+}
+
+// send holds the facts shared by the steps of one Outbound send after its gate.
+type send struct {
+	m        *Module
+	req      Request
+	ws       *ent.Workspace
+	ch       channel
+	g        gateResult
+	dest     string
+	existing *ent.OutboundMessage
+}
+
+func (call *send) run(ctx context.Context, s *ent.Scoped) (Result, error) {
 	// Where the message goes is the Channel's to resolve, read only and before the claim: a Channel
 	// of Bindings reads the Contact's Bindings of the routed Integration. A Contact with no
 	// Destination on the Channel has nothing to send to, and a target Send-eligibility forbids is
 	// dropped: when none is left, the send is Skipped, recorded as a decided message under the key
 	// with no claim taken first, after the holds (ADR 0079, 0081, 0178).
-	eligible, skip, err := m.recipients(ctx, s, req, ch, g, dest)
+	eligible, skip, err := call.m.recipients(ctx, s, call.req, call.ch, call.g.route, call.dest)
 	if err != nil {
 		return Result{}, err
 	}
 	if len(eligible) == 0 {
-		return m.skipUnclaimed(ctx, s, req, dest, g, existing, skip)
+		return call.skipUnclaimed(ctx, s, skip)
 	}
 
 	// The Sending window follows Send-eligibility and precedes the Frequency cap.
-	window, stop, err := m.checkSendingWindow(ctx, s, req, eligible, m.now())
+	window, stop, err := call.m.checkSendingWindow(ctx, s, call.req, eligible, call.m.now())
 	if err != nil {
 		return Result{}, err
 	}
-	req.window = window
+	call.req.window = window
 	if stop != nil {
 		if stop.Outcome == Skipped {
-			return m.skipUnclaimed(ctx, s, req, dest, g, existing, stop.SkippedReason)
+			return call.skipUnclaimed(ctx, s, stop.SkippedReason)
 		}
 		return *stop, nil
 	}
@@ -665,50 +555,49 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, 
 	// cap holds, a target over its cap is dropped and a new claim is written to the rest with its
 	// count; with none left, the send is Skipped, or an Automation's deferred until a place frees
 	// (claimNew, overCap).
-	c, replay, err := m.claim(ctx, s, req, dest, g, existing, eligible)
+	c, replay, err := call.claim(ctx, s, eligible)
 	if err != nil {
 		return Result{}, err
 	}
 	if replay != nil {
 		return *replay, nil
 	}
-	return m.sendClaimed(ctx, s, req, ws, ch, g, c)
+	return call.sendClaimed(ctx, s, c)
 }
 
 // sendClaimed renders and hands over the work claimed for this attempt.
-func (m *Module) sendClaimed(ctx context.Context, s *ent.Scoped, req Request, ws *ent.Workspace, ch channel, g gateResult, c claimed) (Result, error) {
+func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Result, error) {
 	msg, eligible := c.msg, c.targets
 	if len(eligible) == 0 {
 		// A claim taken over whose every Destination with a place is gone or ineligible since.
-		return m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
-			return m.skip(ctx, ts, msg, skipreason.NoDestination)
+		return call.m.beforePendingOutcome(ctx, s, call.req, func(ts *ent.Scoped) (Result, error) {
+			return call.m.skip(ctx, ts, msg, skipreason.NoDestination)
 		})
 	}
-	dest := eligible[0].dest
 
 	// Whether the message goes out tracked is decided now, after the claim, so a refusal recorded
 	// meanwhile finds the row (ADR 0120); the decision is on the row before the provider is called.
-	tracked, err := m.decideTracking(ctx, s, req, ch, msg, eligible)
+	tracked, err := call.decideTracking(ctx, s, c)
 	if err != nil {
-		m.release(ctx, s, msg)
+		call.m.release(ctx, s, msg)
 		return Result{}, err
 	}
 
 	// What the render decided is the message's fact, recorded before the provider is called: a
 	// message whose render failed decided nothing.
-	rendered, err := m.renderDecided(ctx, s, req, ch, msg, dest, ws, tracked)
+	rendered, err := call.renderDecided(ctx, s, msg, eligible[0].dest, tracked)
 	if err != nil {
 		if !isContentError(err) {
 			// The storage behind the content failed, not the content, or the claim was taken over:
 			// retry rather than record a message that could have been sent as Failed for good.
-			m.release(ctx, s, msg)
+			call.m.release(ctx, s, msg)
 			return Result{}, err
 		}
-		res, writeErr := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
-			return m.fail(ctx, ts, msg, err.Error(), outcomeInvalidContent)
+		res, writeErr := call.m.beforePendingOutcome(ctx, s, call.req, func(ts *ent.Scoped) (Result, error) {
+			return call.m.fail(ctx, ts, msg, err.Error(), outcomeInvalidContent)
 		})
 		if res.Outcome == Held || res.Outcome == Withdrawn {
-			m.release(ctx, s, msg)
+			call.m.release(ctx, s, msg)
 		}
 		return res, writeErr
 	}
@@ -719,20 +608,20 @@ func (m *Module) sendClaimed(ctx context.Context, s *ent.Scoped, req Request, ws
 	var finalGate func(*ent.Scoped) (*Result, error)
 	if isSMS {
 		finalGate = func(ts *ent.Scoped) (*Result, error) {
-			return m.smsAtHandOver(ctx, ts, req, ws, &g, sms)
+			return call.smsAtHandOver(ctx, ts, sms)
 		}
-	} else if short, err := m.reserve(ctx, s, req, g.route, ws); err != nil {
-		m.release(ctx, s, msg)
+	} else if short, err := call.m.reserve(ctx, s, call.req, call.g.route, call.ws); err != nil {
+		call.m.release(ctx, s, msg)
 		return Result{}, err
 	} else if short.Wait > 0 {
-		m.dropClaim(ctx, s, msg)
+		call.m.dropClaim(ctx, s, msg)
 		return Result{Outcome: Deferral, Cause: short.Cause, Wait: short.Wait}, nil
 	}
 
 	// A worker never calls the provider until its hand-over mark has committed (ADR 0245).
-	stopped, err := m.handOver(ctx, s, req, msg, &g, finalGate)
+	stopped, err := call.handOver(ctx, s, msg, finalGate)
 	if err != nil {
-		m.release(ctx, s, msg)
+		call.m.release(ctx, s, msg)
 		return Result{}, err
 	}
 	if stopped != nil {
@@ -740,14 +629,13 @@ func (m *Module) sendClaimed(ctx context.Context, s *ent.Scoped, req Request, ws
 			return *stopped, nil // decided in the fenced transaction
 		}
 		if isSMS && msg.IntegrationID != nil && stopped.Outcome != Withdrawn {
-			m.release(ctx, s, msg)
+			call.m.release(ctx, s, msg)
 		} else {
-			m.dropClaim(ctx, s, msg)
+			call.m.dropClaim(ctx, s, msg)
 		}
 		return *stopped, nil
 	}
-	origin := messaging.Origin{OutboundMessageID: msg.ID, Surface: SurfaceOf(req.Kind()), Source: req.source()}
-	return m.settle(ctx, s, req, msg, g, rendered, m.deliver(ctx, s, ch, g, req, rendered, eligible, origin, msg))
+	return call.settle(ctx, s, msg, rendered, call.deliver(ctx, s, c, rendered))
 }
 
 // delivery is what the provider handoff of a send came to: the target that took it, a Held or a
@@ -762,44 +650,44 @@ type delivery struct {
 }
 
 // settle records what the handoff came to and answers the send's Result.
-func (m *Module) settle(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, rendered any, d delivery) (Result, error) {
+func (call *send) settle(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, rendered any, d delivery) (Result, error) {
 	first, skip, unanswered := d.first, d.skip, d.unanswered
 	if first != nil {
-		return m.recordSent(ctx, s, req, msg, g, first.to.dest, first.receipt, renderedSubject(rendered))
+		return call.recordSent(ctx, s, msg, *first, renderedSubject(rendered))
 	}
 	if d.err != nil {
-		return m.settleRefusal(ctx, s, req, msg, d)
+		return call.settleRefusal(ctx, s, msg, d)
 	}
 	if unanswered {
-		return m.unconfirm(ctx, s, msg, m.now())
+		return call.m.unconfirm(ctx, s, msg, call.m.now())
 	}
 	// Nothing reached a target. Use the reason Send-eligibility would now give.
 	if skip == "" {
 		skip = skipreason.NoDestination
 	}
-	return m.skip(ctx, s, msg, skip)
+	return call.m.skip(ctx, s, msg, skip)
 }
 
-func (m *Module) settleRefusal(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, d delivery) (Result, error) {
+func (call *send) settleRefusal(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, d delivery) (Result, error) {
 	err := d.err
 	if refusal, ok := errors.AsType[smsContentRefusalError](err); ok {
-		return m.recordContentRefusal(ctx, s, msg, refusal)
+		return call.m.recordContentRefusal(ctx, s, msg, refusal)
 	}
 	if d.stopped != nil {
 		// A Held or a Deferral is a definite refusal: nothing was handed over after all.
-		m.unmark(ctx, s, msg)
-		m.dropClaim(ctx, s, msg)
+		call.m.unmark(ctx, s, msg)
+		call.m.dropClaim(ctx, s, msg)
 		return *d.stopped, nil
 	}
 	if ce, ok := errors.AsType[contentError](err); ok {
 		// The provider refused the message itself, as it will on every attempt.
-		return m.fail(ctx, s, msg, ce.Error(), outcomeProviderRefused)
+		return call.m.fail(ctx, s, msg, ce.Error(), outcomeProviderRefused)
 	}
 	if d.first != nil || d.unanswered {
 		// A target may have taken the message, so the claim stays handed over.
 		return Result{}, err
 	}
-	if releaseErr := m.releaseAfterProviderRefusal(ctx, s, req, msg); releaseErr != nil {
+	if releaseErr := call.m.releaseAfterProviderRefusal(ctx, s, call.req, msg); releaseErr != nil {
 		return Result{}, errors.Join(err, releaseErr)
 	}
 	return Result{}, err
@@ -858,8 +746,8 @@ func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, ta
 // recipients is the targets of req that Send-eligibility allows, read only: those its Channel
 // resolves through the route g (dest is the Request's own Destination), each checked on its own.
 // When none is left, skip says why: no_destination when the Channel resolves none.
-func (m *Module) recipients(ctx context.Context, s *ent.Scoped, req Request, ch channel, g gateResult, dest string) (eligible []target, skip skipreason.Reason, err error) {
-	targets, err := ch.targets(ctx, s, req, g.route, dest)
+func (m *Recipients) recipients(ctx context.Context, s *ent.Scoped, req Request, ch channel, route Route, dest string) (eligible []target, skip skipreason.Reason, err error) {
+	targets, err := ch.targets(ctx, s, req, route, dest)
 	if err != nil {
 		return nil, "", err
 	}
@@ -873,7 +761,7 @@ func (m *Module) recipients(ctx context.Context, s *ent.Scoped, req Request, ch 
 // for the Request's Contact (its Control group, ADR 0163), fail-closed: an error is a check that
 // could not be made. When none passes, skip is the first
 // one's reason.
-func (m *Module) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request, targets []target) (eligible []target, skip skipreason.Reason, err error) {
+func (m *Recipients) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request, targets []target) (eligible []target, skip skipreason.Reason, err error) {
 	onChannel := req.Channel()
 	for _, t := range targets {
 		dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: onChannel, Destination: t.dest, ContactID: req.contactID(), Mode: req.Mode()})
@@ -901,17 +789,18 @@ func (m *Module) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request
 // with the first refusal's description when none took it and one refused. A target whose answer never
 // came (messaging.ErrAmbiguous) is neither: unanswered says one such was met, and the message is
 // Unconfirmed when none took it (ADR 0245).
-func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, req Request, rendered any, targets []target, origin messaging.Origin, msg *ent.OutboundMessage) delivery {
-	messageID := msg.ID
+func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendered any) delivery {
+	messageID := c.msg.ID
+	origin := messaging.Origin{OutboundMessageID: messageID, Surface: SurfaceOf(call.req.Kind()), Source: call.req.source()}
 	var d delivery
 	var refused *chatRefusedError
-	for i, t := range targets {
+	for i, t := range c.targets {
 		if i > 0 {
 			// The first call is what reserve took a token for.
-			m.spendCall(ctx, s, g.route, messageID)
+			call.m.spendCall(ctx, s, call.g.route, messageID)
 		}
-		receipt, err := g.route.Sender.send(ctx, g.as, rendered, t, origin)
-		err = g.route.Sender.classify(err)
+		receipt, err := call.g.route.Sender.send(ctx, call.g.as, rendered, t, origin)
+		err = call.g.route.Sender.classify(err)
 		if err == nil {
 			if d.first == nil {
 				d.first = &accepted{to: t, receipt: receipt}
@@ -926,7 +815,7 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 			continue
 		}
 		if _, stopped := errors.AsType[optedOutError](err); stopped {
-			if err := m.recordOptedOut(ctx, s, ch, g, msg, t); err != nil {
+			if err := call.recordOptedOut(ctx, s, c.msg, t); err != nil {
 				d.err = err
 				return d
 			}
@@ -935,7 +824,7 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 			continue
 		}
 		if _, gone := errors.AsType[unreachableError](err); gone {
-			reason, err := m.dropTarget(ctx, s, ch, req, g, t, messageID)
+			reason, err := call.dropTarget(ctx, s, t, messageID)
 			if err != nil {
 				d.err = err
 				return d
@@ -961,7 +850,7 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 			slog.WarnContext(ctx, "outbound: a target did not take the message after an unanswered one", "message_id", messageID, "err", err)
 			continue
 		}
-		if stop, serr := m.stopOf(ctx, s, g, req, err); stop != nil || serr != nil {
+		if stop, serr := call.stopOf(ctx, s, err); stop != nil || serr != nil {
 			return delivery{stopped: stop, skip: d.skip, err: serr}
 		}
 		if isContentError(err) {
@@ -978,12 +867,12 @@ func (m *Module) deliver(ctx context.Context, s *ent.Scoped, ch channel, g gateR
 // stopOf is the Held or Deferral Result a provider's refusal of the first send means, nil when it
 // means neither. The error is the one to return with it: the refusal itself, or the failure to
 // remember it.
-func (m *Module) stopOf(ctx context.Context, s *ent.Scoped, g gateResult, req Request, err error) (*Result, error) {
+func (call *send) stopOf(ctx context.Context, s *ent.Scoped, err error) (*Result, error) {
 	if reason := heldBy(err); reason != "" {
 		if reason == holdreason.ProviderRefused {
 			// The provider refused the credentials: remember it, so every send through the
 			// Connection holds until new credentials are saved, and none asks the provider meanwhile.
-			if rerr := m.refuse(ctx, s, g.route.Integration); rerr != nil {
+			if rerr := call.m.refuse(ctx, s, call.g.route.Integration); rerr != nil {
 				return nil, rerr
 			}
 		}
@@ -992,7 +881,7 @@ func (m *Module) stopOf(ctx context.Context, s *ent.Scoped, g gateResult, req Re
 		// The claim is dropped so the same Request can run again.
 		return &Result{Outcome: Held, Hold: reason}, err
 	}
-	policy := req.policy()
+	policy := call.req.policy()
 	if wait := deferralBackoff(err); wait > 0 && policy.Defers {
 		// The provider answered "too fast" or "quota exceeded": it refused the
 		// message, so nothing left. A Deferral, like our own spent limit: the claim
@@ -1006,11 +895,11 @@ func (m *Module) stopOf(ctx context.Context, s *ent.Scoped, g gateResult, req Re
 
 // dropTarget removes a target its provider said reaches no one, in a transaction of its own that
 // also frees the message's place at it, and returns the Skipped reason the target now has.
-func (m *Module) dropTarget(ctx context.Context, s *ent.Scoped, ch channel, req Request, g gateResult, t target, messageID int64) (skipreason.Reason, error) {
+func (call *send) dropTarget(ctx context.Context, s *ent.Scoped, t target, messageID int64) (skipreason.Reason, error) {
 	var skip skipreason.Reason
-	err := m.freePlace(ctx, s, messageID, t, func(ts *ent.Scoped, pub events.Publisher) error {
+	err := call.m.freePlace(ctx, s, messageID, t, func(ts *ent.Scoped, pub events.Publisher) error {
 		var err error
-		skip, err = ch.unreachable(ctx, ts, pub, g.route.Integration, req, t, messageID)
+		skip, err = call.ch.unreachable(ctx, ts, pub, call, t, messageID)
 		return err
 	})
 	return skip, err
@@ -1030,7 +919,7 @@ func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, 
 // refuse records that the provider refused the credentials of the Integration's Connection
 // (ProviderRefusedAt), which holds every Integration's Send route through it
 // (holdreason.ProviderRefused).
-func (m *Module) refuse(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
+func (m *Routing) refuse(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
 	if err := m.standing.RecordRefused(ctx, s, integ); err != nil {
 		return fmt.Errorf("outbound: hold the refused integration: %w", err)
 	}
@@ -1060,7 +949,7 @@ func (m *Module) contactErased(ctx context.Context, s *ent.Scoped, req Request) 
 // anything. Planning code (Broadcast) calls it to fail or pause fast instead of finding out per
 // recipient; the answer is the same Send route and gate Send applies.
 func (m *Module) Preflight(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64) (holdreason.Reason, error) {
-	ws, err := m.workspace(ctx, s)
+	ws, err := workspace(ctx, s)
 	if err != nil {
 		return "", err
 	}
@@ -1117,7 +1006,7 @@ func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
 // failLapsed moves msg to Failed with failure, fenced by its lease: it matches only a claim whose
 // lease has run out, and is lifecycle.ErrInvalidTransition for a final message or a live lease.
 func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) error {
-	return m.moveToOutcome(ctx, s, msg, deliverystate.Failed, systemevent.MessageFailed, outcomeRetriesExhausted, func(ts *ent.Scoped, state deliverystate.State) error {
+	return m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Failed, action: systemevent.MessageFailed, reason: outcomeRetriesExhausted}, func(ts *ent.Scoped, state deliverystate.State) error {
 		return move(ctx, ts, msg, []predicate.OutboundMessage{
 			outboundmessage.Attempt(msg.Attempt),
 			outboundmessage.HandedOverAtIsNil(),
@@ -1225,7 +1114,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 }
 
 // workspace loads the Workspace row the scoped client is confined to.
-func (m *Module) workspace(ctx context.Context, s *ent.Scoped) (*ent.Workspace, error) {
+func workspace(ctx context.Context, s *ent.Scoped) (*ent.Workspace, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("outbound: load workspace %d: %w", s.WorkspaceID(), err)
@@ -1402,10 +1291,11 @@ func EnrollmentVariables(eventAction string, eventProperties map[string]any, kep
 // the send fact reaches the Event log iff the message is recorded as sent. The provider call
 // precedes this transaction, so delivery to the provider is at-least-once; the idempotency key and
 // the Event DedupID make a retry safe.
-func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, g gateResult, dest string, receipt messaging.Receipt, subject string) (Result, error) {
-	now := m.now()
-	integ := g.route.Integration
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, first accepted, subject string) (Result, error) {
+	now := call.m.now()
+	req, dest, receipt := call.req, first.to.dest, first.receipt
+	integ := call.g.route.Integration
+	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
 		if ent.IsNotFound(err) {
@@ -1446,18 +1336,18 @@ func (m *Module) recordSent(ctx context.Context, s *ent.Scoped, req Request, msg
 			if receipt.MessageID != "" {
 				upd.SetProviderMessageID(receipt.MessageID)
 			}
-			if g.captured() {
+			if call.g.captured() {
 				upd.SetCaptured(true)
 			}
 		}); err != nil {
 			return err
 		}
-		if err := m.publishOutcome(ctx, ts, msg.ID, systemevent.MessageSent, "", req.contactEmail()); err != nil {
+		if err := call.m.publishOutcome(ctx, ts, msg.ID, systemevent.MessageSent, "", req.contactEmail()); err != nil {
 			return err
 		}
 		return publishConfirmedDelivery(ctx, pub, sentFact{
 			observedAt: now, workspaceID: s.WorkspaceID(), req: req, messageID: msg.ID,
-			contactID: lo.FromPtr(current.ContactID), dest: dest, as: g.as, receipt: receipt, captured: g.captured(),
+			contactID: lo.FromPtr(current.ContactID), dest: dest, as: call.g.as, receipt: receipt, captured: call.g.captured(),
 		})
 	})
 	if err != nil {
@@ -1489,8 +1379,8 @@ func (m *Module) ListTransactional(ctx context.Context, s *ent.Scoped, p paginat
 // recordOptedOut records that the person at target stopped at the provider, which refused the send
 // for it: the Channel's opt-out (channel.optedOut), in a transaction of its own that also frees the
 // message's place at it.
-func (m *Module) recordOptedOut(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, msg *ent.OutboundMessage, t target) error {
-	return m.freePlace(ctx, s, msg.ID, t, func(ts *ent.Scoped, pub events.Publisher) error {
-		return ch.optedOut(ctx, ts, pub, g.route.Integration, msg, t, m.now())
+func (call *send) recordOptedOut(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, t target) error {
+	return call.m.freePlace(ctx, s, msg.ID, t, func(ts *ent.Scoped, pub events.Publisher) error {
+		return call.ch.optedOut(ctx, ts, pub, call.g.route.Integration.ID, stopObservation{msg: msg, to: t, at: call.m.now()})
 	})
 }
