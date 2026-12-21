@@ -5,6 +5,10 @@ build: [2323]
 
 # The external API follows HTTP's standards, then Stripe's practice
 
+> **Amended by [[0342-lists-page-by-number-and-only-a-feed-reads-by-cursor]]:** every list pages by
+> number (`page`, `pageSize`, an exact total) on every surface, in the order its module sets; a cursor
+> remains only for the `/service` change feeds and the `/staff` job list.
+
 > **Amended by [[0331-each-surface-owns-its-transport-contract]].**
 > The external API keeps Problem Details. Other surfaces own their error contracts.
 

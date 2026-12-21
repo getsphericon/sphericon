@@ -4,6 +4,9 @@ status: superseded in part by ADR 0101 (an audit entry reaches its subscriber as
 
 # Audit log: Enterprise, captured at the scoped client, delivered over the outbox
 
+> Amended by [[0342-lists-page-by-number-and-only-a-feed-reads-by-cursor]]: the Audit log pages by
+> number with an exact total, not by cursor.
+
 A Workspace keeps an append-only **Audit log** of **Audit entries** (GLOSSARY): who changed a Workspace's configuration or access, what, and when. ADR 0014 already puts audit logs in EE (security/governance, gated by the license key); this ADR records how they are captured and delivered. The core binary stores and shows nothing; it only publishes the facts an EE subscriber persists.
 
 - **Edition.** The log table, the subscriber, the `/site` page, the CSV export and the `/api` read live in `ee/`. A plain self-host has no audit log. Core carries only the `audit.entry` domain-event type and the publish seam.
