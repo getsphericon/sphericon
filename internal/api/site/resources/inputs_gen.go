@@ -1073,7 +1073,6 @@ func (c *InputsImpl) EventsLogFilter(source site.SiteEventsListParams) eventlogp
 	var eventlogpageLogFilter eventlogpage.LogFilter
 	eventlogpageLogFilter.Action = stringIn(source.Action)
 	eventlogpageLogFilter.ContactID = entityIDPtrIn(source.ContactID)
-	eventlogpageLogFilter.Email = stringIn(source.Email)
 	eventlogpageLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
 	eventlogpageLogFilter.AutomationID = entityIDPtrIn(source.AutomationID)
 	eventlogpageLogFilter.IncludeMachine = boolIn(source.IncludeMachine)

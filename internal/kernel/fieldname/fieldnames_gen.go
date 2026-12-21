@@ -22,7 +22,6 @@ const (
 	AllowSend                                     = "allowSend"
 	AllowSetup                                    = "allowSetup"
 	Amount                                        = "amount"
-	Approve                                       = "approve"
 	Archived                                      = "archived"
 	ArchivedAt                                    = "archivedAt"
 	Arrived                                       = "arrived"

@@ -30,8 +30,8 @@ model SiteOAuthAuthorizationRequest {
   requiredPermissions: Record<Permission>;
 }
 
-/** The user's decision on an authorization request */
-model SiteOAuthDecisionInput {
+/** The user's approval of an authorization request */
+model SiteOAuthApprovalInput {
   clientId: string;
   redirectUri: string;
 
@@ -47,14 +47,23 @@ model SiteOAuthDecisionInput {
   /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
   workspaceId: EntityId;
 
-  /** true to approve, false to deny */
-  approve: boolean;
-
   /** Opt in to the requested send-class scopes (default: not granted) */
   allowSend?: boolean;
 
   /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
   allowSetup?: boolean;
+}
+
+/** The user's denial of an authorization request */
+model SiteOAuthDenialInput {
+  clientId: string;
+  redirectUri: string;
+
+  /** Opaque client state, echoed back unchanged */
+  state?: string;
+
+  /** Id of the Workspace the request was made for (the signed-in User must be a member) */
+  workspaceId: EntityId;
 }
 
 /** Where to send the user's browser next (back to the client, with a code or an error) */
@@ -78,9 +87,22 @@ namespace SiteOAuth {
       }
     | SiteErrorResponse;
 
-  /** Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
+  /** Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
   @post
-  op decide(@body body: SiteOAuthDecisionInput):
+  op approve(@body body: SiteOAuthApprovalInput):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteOAuthDecisionResult;
+      }
+    | SiteErrorResponse;
+}
+
+@route("/oauth/denials")
+@tag("Site OAuth")
+namespace SiteOAuthDenials {
+  /** Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the client with `access_denied`. */
+  @post
+  op create(@body body: SiteOAuthDenialInput):
     | {
         @statusCode statusCode: 200;
         @body body: SiteOAuthDecisionResult;

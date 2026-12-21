@@ -143,14 +143,10 @@ func testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations(t *testin
 		BounceKind: systemevent.BounceKindHard, ProviderMessageID: "unmatched-provider-message",
 	}))
 
-	page, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		Email:       siteapi.NewOptString(email),
-	})
-	require.NoError(t, err)
+	items := testhelper.EventsOfAddress(t, c, fixtures.AcmeID, email, "")
 	typed := make(map[string]string)
-	for i := range page.Items {
-		item := &page.Items[i]
+	for i := range items {
+		item := &items[i]
 		fact, ok := item.System.Get()
 		require.True(t, ok, item.Action)
 		body, err := fact.MarshalJSON()
@@ -191,28 +187,6 @@ func TestSiteEventsListFilterByAction(t *testing.T) {
 	for _, it := range ok.Items {
 		assert.Equal(t, "purchase", it.Action)
 	}
-}
-
-func TestSiteEventsListFilterByEmail(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	// Upper-cased on purpose: the match must be case-insensitive because contact
-	// emails are stored as entered while collect events are lowercased.
-	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		Email:       siteapi.NewOptString("ALICE@example.com"),
-	})
-	require.NoError(t, err)
-
-	// The email filter selects only alice's events (case-insensitively); bob's are
-	// excluded. Her newest event is the page_view.
-	require.NotEmpty(t, ok.Items)
-	for _, it := range ok.Items {
-		require.False(t, it.Email.Null)
-		assert.Equal(t, fixtures.ContactAliceEmail, it.Email.Value)
-	}
-	assert.Equal(t, "page_view", ok.Items[0].Action)
 }
 
 func TestSiteEventsListUnknownWorkspace(t *testing.T) {

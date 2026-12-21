@@ -268,6 +268,17 @@ func (UnimplementedHandler) BroadcastsCancel(ctx context.Context, params Broadca
 	return r, ht.ErrNotImplemented
 }
 
+// BroadcastsDeleteSegment implements Broadcasts_deleteSegment operation.
+//
+// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+// changes nothing. An archived broadcast is a 409.
+//
+// DELETE /broadcasts/{broadcastId}/segment
+func (UnimplementedHandler) BroadcastsDeleteSegment(ctx context.Context, params BroadcastsDeleteSegmentParams) error {
+	return ht.ErrNotImplemented
+}
+
 // BroadcastsGet implements Broadcasts_get operation.
 //
 // Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its
@@ -275,6 +286,16 @@ func (UnimplementedHandler) BroadcastsCancel(ctx context.Context, params Broadca
 //
 // GET /broadcasts/{broadcastId}
 func (UnimplementedHandler) BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BroadcastsGetSegment implements Broadcasts_getSegment operation.
+//
+// Read the Segment a broadcast goes to: the broadcast's summary, whose `segment` is null while its
+// audience is not chosen. The answer's `ETag` is its Revision.
+//
+// GET /broadcasts/{broadcastId}/segment
+func (UnimplementedHandler) BroadcastsGetSegment(ctx context.Context, params BroadcastsGetSegmentParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

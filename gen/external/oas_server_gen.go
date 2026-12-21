@@ -191,6 +191,14 @@ type Handler interface {
 	//
 	// POST /broadcasts/{broadcastId}/cancel
 	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
+	// BroadcastsDeleteSegment implements Broadcasts_deleteSegment operation.
+	//
+	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
+	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
+	// changes nothing. An archived broadcast is a 409.
+	//
+	// DELETE /broadcasts/{broadcastId}/segment
+	BroadcastsDeleteSegment(ctx context.Context, params BroadcastsDeleteSegmentParams) error
 	// BroadcastsGet implements Broadcasts_get operation.
 	//
 	// Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its
@@ -198,6 +206,13 @@ type Handler interface {
 	//
 	// GET /broadcasts/{broadcastId}
 	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummaryHeaders, error)
+	// BroadcastsGetSegment implements Broadcasts_getSegment operation.
+	//
+	// Read the Segment a broadcast goes to: the broadcast's summary, whose `segment` is null while its
+	// audience is not chosen. The answer's `ETag` is its Revision.
+	//
+	// GET /broadcasts/{broadcastId}/segment
+	BroadcastsGetSegment(ctx context.Context, params BroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsList implements Broadcasts_list operation.
 	//
 	// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated

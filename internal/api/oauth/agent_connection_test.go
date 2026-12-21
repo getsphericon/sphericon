@@ -97,11 +97,11 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 		string(siteapi.GrantableScopeSuppressionsWrite): siteapi.PermissionSuppressionsManage,
 	}, described.RequiredPermissions)
 
-	for name, in := range map[string]siteapi.SiteOAuthDecisionInput{
+	for name, in := range map[string]siteapi.SiteOAuthApprovalInput{
 		"a granted scope":      approval("contacts:read webhooks:read", false),
 		"exporting a Contact":  approval("contacts:read contacts:export", false),
 		"adding a Suppression": approval("contacts:write suppressions:write", false),
-		"a setup scope": func() siteapi.SiteOAuthDecisionInput {
+		"a setup scope": func() siteapi.SiteOAuthApprovalInput {
 			in := approval("contacts:read sending_domains:write", false)
 			in.AllowSetup = siteapi.NewOptBool(true)
 			return in
@@ -109,7 +109,7 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			// test writes: the consent decision is the operation under test: its refusal or issued code is asserted
-			_, err := mary.SiteOAuthDecide(t.Context(), &in)
+			_, err := mary.SiteOAuthApprove(t.Context(), &in)
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 			assert.NotEmpty(t, testhelper.SiteMessage(refused))

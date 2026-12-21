@@ -3,6 +3,7 @@
 # the other surfaces. A request body or a resource without an example fails at tsp compile
 # (`@everyOperationDeclares("exemplified")`, typespec/lib), which names the model.
 extends: [[vacuum:recommended, recommended]]
+functions: [putOnlySetsAbsentValue]
 rules:
   # The recommended rule also wants a description of each request body, which the body's schema
   # and example already give; the operation's own is what the reference reads.
@@ -15,3 +16,10 @@ rules:
       field: description
       function: truthy
   oas3-parameter-description: error
+  # `PUT` is allowed here in one form only (ADR 0330): see vacuum-functions/putOnlySetsAbsentValue.js.
+  external-put-only-sets-absent-value:
+    description: PUT only sets a value that can be absent, never replaces a resource addressed by its id
+    severity: error
+    given: $.paths
+    then:
+      function: putOnlySetsAbsentValue

@@ -13,10 +13,13 @@ const config: KnipConfig = {
     'libs/email-editor/editor/*.module.d.css.ts',
     // Violating and clean examples for tools/contractcopy's own tests.
     'internal/contractcopy/testdata/**',
+    // vacuum's custom functions (check:openapi): plain scripts that vacuum's own engine runs.
+    'vacuum-functions/**',
   ],
-  // Go, ast-grep and mise itself come from mise (.mise.toml), not from a package: mise/scripts/check-vet.ts
-  // runs go, mise/scripts/check-ast-paths.ts runs ast-grep, mise/scripts/check-diff.ts runs mise.
-  ignoreBinaries: ['go', 'ast-grep', 'mise'],
+  // Go, ast-grep, vacuum and mise itself come from mise (.mise.toml), not from a package: mise/scripts/check-vet.ts
+  // runs go, mise/scripts/check-ast-paths.ts runs ast-grep, mise/scripts/check-openapi-urls.test.ts runs
+  // vacuum, mise/scripts/check-diff.ts runs mise.
+  ignoreBinaries: ['go', 'ast-grep', 'vacuum', 'mise'],
   ignoreDependencies: [
     '@typespec/.*',
     'npm-check-updates',

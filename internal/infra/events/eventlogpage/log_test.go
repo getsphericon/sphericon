@@ -58,18 +58,6 @@ func TestListLogFiltersByContactID(t *testing.T) {
 	}
 }
 
-func TestListLogFiltersByEmailCaseInsensitively(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	p, err := eventlogpage.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{Email: "ALICE@Example.com"}, firstPage)
-	require.NoError(t, err)
-	require.NotEmpty(t, p.Items)
-	for _, e := range p.Items {
-		require.NotNil(t, e.Email)
-		assert.Equal(t, fixtures.ContactAliceEmail, e.Email.String())
-	}
-}
-
 func TestListLogPagesAndStaysInTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

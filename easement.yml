@@ -1329,6 +1329,8 @@ unowned:
   - packages/**
   - demo/**
   - mise/**
+  # vacuum's custom functions (check:openapi): plain scripts run by vacuum, imported by none.
+  - vacuum-functions/**
   - e2e/**
   # The TypeSpec contract's decorators (ADR 0069), loaded by the TypeSpec compiler.
   - typespec/**

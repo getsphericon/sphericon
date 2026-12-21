@@ -171,9 +171,14 @@ projected from `/api` (ADR 0016) are renamed with them.
 ### Checks
 
 Switched on as the last step: `check:openapi` fails a path parameter named `id`, a query parameter
-named `email`, `address`, `phone` or `token`, an operation with more than one 2xx response (a small
-custom function; the rest are vacuum's built-in functions), and, in the external ruleset, a `PUT` on
-a path that ends in a parameter (a resource addressed by its id);
+named `email`, `address`, `phone` or `token`, an operation with more than one 2xx response, and, in
+the external ruleset, a `PUT` other than the one allowed form: it sets a value that can be absent, a
+sub-resource whose last path segment is static (not a `{param}`) and whose path also has `GET` and
+`DELETE`. A `PUT` on a path that ends in a parameter (a resource addressed by its id) fails. The
+rules are in `vacuum.urls.yaml` and `vacuum.external.yaml`; the two custom ones (one 2xx response,
+the `PUT` form) are functions in `vacuum-functions/`, the rest vacuum's built-in ones, and
+`mise/testdata/url-rules.openapi.json` holds one violation per rule for
+`mise/scripts/check-openapi-urls.test.ts`;
 the check task refuses `@sharedRoute` under `typespec/`. A verb or pseudo-id segment and a
 hand-written `@route` without its reason are left to review, since a check would be a guess.
 

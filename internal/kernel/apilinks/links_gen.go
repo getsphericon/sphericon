@@ -62,6 +62,11 @@ func BroadcastsGet(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}").Link(broadcastId)
 }
 
+// BroadcastsGetSegment is the link of GET /api/broadcasts/{broadcastId}/segment (Broadcasts_getSegment).
+func BroadcastsGetSegment(broadcastId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}/segment").Link(broadcastId)
+}
+
 // BroadcastsList is the link of GET /api/broadcasts (Broadcasts_list).
 func BroadcastsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/broadcasts").Link()

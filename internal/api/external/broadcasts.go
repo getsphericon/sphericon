@@ -6,6 +6,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -169,6 +170,21 @@ func (h *Handlers) BroadcastsArchive(ctx context.Context, params externalapi.Bro
 // BroadcastsUnarchive brings an archived broadcast back to the list.
 func (h *Handlers) BroadcastsUnarchive(ctx context.Context, params externalapi.BroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return summarized(h.BroadcastViews.Unarchive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
+}
+
+// BroadcastsGetSegment reads the Segment a Broadcast goes to, as its summary.
+func (h *Handlers) BroadcastsGetSegment(ctx context.Context, params externalapi.BroadcastsGetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
+	return summarized(h.BroadcastViews.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
+}
+
+// BroadcastsDeleteSegment clears the Segment of a draft, on the Revision the request's If-Match names.
+func (h *Handlers) BroadcastsDeleteSegment(ctx context.Context, params externalapi.BroadcastsDeleteSegmentParams) error {
+	revision, err := response.RevisionOf(params.IfMatch)
+	if err != nil {
+		return err
+	}
+	_, err = h.Broadcasts.ClearSegment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), revision)
+	return err
 }
 
 // BroadcastsSetSegment points a draft at a Segment, on the Revision the request's If-Match names.

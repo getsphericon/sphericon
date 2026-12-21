@@ -137,9 +137,9 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	assert.NotNil(t, req.SetupScopes)
 	assert.Empty(t, req.SetupScopes)
 
-	in := func() *siteapi.SiteOAuthDecisionInput {
-		return &siteapi.SiteOAuthDecisionInput{
-			ClientID: clientID, RedirectURI: redirect, WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Approve: true,
+	in := func() *siteapi.SiteOAuthApprovalInput {
+		return &siteapi.SiteOAuthApprovalInput{
+			ClientID: clientID, RedirectURI: redirect, WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 			CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		}
 	}
@@ -147,33 +147,33 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 	// Decide: foreign workspace, unknown client, bad redirect, bad PKCE, bad scope.
 	foreignIn := in()
 	foreignIn.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	_, err = owner.SiteOAuthDecide(ctx, foreignIn)
+	_, err = owner.SiteOAuthApprove(ctx, foreignIn)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	unknown := in()
 	unknown.ClientID = "nope"
-	_, err = owner.SiteOAuthDecide(ctx, unknown)
+	_, err = owner.SiteOAuthApprove(ctx, unknown)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	badRedirect := in()
 	badRedirect.RedirectURI = "https://evil.example/cb"
-	_, err = owner.SiteOAuthDecide(ctx, badRedirect)
+	_, err = owner.SiteOAuthApprove(ctx, badRedirect)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	badPKCE := in()
 	badPKCE.CodeChallenge = "short"
-	_, err = owner.SiteOAuthDecide(ctx, badPKCE)
+	_, err = owner.SiteOAuthApprove(ctx, badPKCE)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	badScope := in()
 	badScope.Scope = siteapi.NewOptString("bogus")
-	_, err = owner.SiteOAuthDecide(ctx, badScope)
+	_, err = owner.SiteOAuthApprove(ctx, badScope)
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	codes, err := env.Unscoped.OAuthCode.Query().Where(oauthcode.WorkspaceID(fixtures.AcmeID), oauthcode.IDNEQ(fixtures.OAuthCodeAcmeID)).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, codes, "rejected decisions mint no code")
 
 	// A denial redirects with access_denied and mints no code.
-	deny := in()
-	deny.Approve = false
-	deny.State = siteapi.NewOptString("st")
-	e6, err := owner.SiteOAuthDecide(ctx, deny)
+	e6, err := owner.SiteOAuthDenialsCreate(ctx, &siteapi.SiteOAuthDenialInput{
+		ClientID: clientID, RedirectURI: redirect, WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		State: siteapi.NewOptString("st"),
+	})
 	require.NoError(t, err)
 	denied := e6
 	u, err := url.Parse(denied.RedirectURL)
@@ -183,6 +183,6 @@ func TestSiteOAuthConsentErrorBranches(t *testing.T) {
 
 	// A plain member may not connect an application.
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	_, err = member.SiteOAuthDecide(ctx, in())
+	_, err = member.SiteOAuthApprove(ctx, in())
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }

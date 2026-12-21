@@ -22803,8 +22803,6 @@ type SiteEventsListParams struct {
 	Action OptString `json:",omitempty,omitzero"`
 	// Filter by the Contact the event resolved to (the stable identity link).
 	ContactID OptEntityID `json:",omitempty,omitzero"`
-	// Filter by the email associated with the event.
-	Email OptString `json:",omitempty,omitzero"`
 	// Filter by the Broadcast whose message the event is about.
 	BroadcastID OptEntityID `json:",omitempty,omitzero"`
 	// Filter by the Automation the event is about (an Enrollment's, or the one whose message it is about).
@@ -22855,15 +22853,6 @@ func unpackSiteEventsListParams(packed middleware.Parameters) (params SiteEvents
 		}
 		if v, ok := packed[key]; ok {
 			params.ContactID = v.(OptEntityID)
-		}
-	}
-	{
-		key := middleware.ParameterKey{
-			Name: "email",
-			In:   "query",
-		}
-		if v, ok := packed[key]; ok {
-			params.Email = v.(OptString)
 		}
 	}
 	{
@@ -23200,47 +23189,6 @@ func decodeSiteEventsListParams(args [1]string, argsEscaped bool, r *http.Reques
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "contactId",
-			In:   "query",
-			Err:  err,
-		}
-	}
-	// Decode query: email.
-	if err := func() error {
-		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "email",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.HasParam(cfg); err == nil {
-			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotEmailVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotEmailVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.Email.SetTo(paramsDotEmailVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "email",
 			In:   "query",
 			Err:  err,
 		}

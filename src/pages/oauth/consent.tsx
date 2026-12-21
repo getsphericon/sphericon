@@ -14,12 +14,13 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
-import { SiteOAuthDecideBody as zSiteOAuthDecideBody } from '../../generated/site-orval/forms.ts'
+import { SiteOAuthApproveBody as zSiteOAuthApproveBody } from '../../generated/site-orval/forms.ts'
 import { GrantableScope } from '../../generated/site-orval/models.ts'
-import type { SiteOAuthDecisionInput } from '../../generated/site-orval/models.ts'
+import type { SiteOAuthApprovalInput } from '../../generated/site-orval/models.ts'
 import {
   getSiteOAuthDescribeSuspenseQueryOptions,
-  useSiteOAuthDecide,
+  useSiteOAuthApprove,
+  useSiteOAuthDenialsCreate,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -30,7 +31,7 @@ import { can } from '../../utils/permissions.ts'
 // The authorization request exactly as the OAuth client sent it (the backend's
 // /oauth/authorize hands the browser here with the same query string).
 export type ConsentRequest = Required<
-  Pick<SiteOAuthDecisionInput, 'clientId' | 'redirectUri' | 'codeChallenge' | 'state' | 'scope'>
+  Pick<SiteOAuthApprovalInput, 'clientId' | 'redirectUri' | 'codeChallenge' | 'state' | 'scope'>
 >
 
 export function OAuthConsentPage() {
@@ -81,9 +82,9 @@ export function OAuthConsent({ request }: { request: ConsentRequest }) {
 // What the person decides (ADR 0203): the workspace, none while they have none, and the two
 // opt-ins. The rest of the decision is the request as the client sent it, the scopes the chosen
 // workspace lets them grant, and the action, Allow or Deny.
-const decisionSchema = zSiteOAuthDecideBody
+const decisionSchema = zSiteOAuthApproveBody
   .pick({ workspaceId: true, allowSend: true, allowSetup: true })
-  .extend({ workspaceId: chosen(zSiteOAuthDecideBody.shape.workspaceId) })
+  .extend({ workspaceId: chosen(zSiteOAuthApproveBody.shape.workspaceId) })
 type DecisionValues = z.input<typeof decisionSchema>
 
 // The second write of the form: Deny. Allow is its plain submit.
@@ -123,26 +124,30 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(
           formApi,
-          submits.run(async () => decideWith(value, true)),
+          submits.run(async () => approveWith(value)),
         ),
     },
   })
-  submits.handle(async () => decideWith(form.state.values, false))
+  submits.handle(async () => denyWith(form.state.values))
 
-  const decide = useSiteOAuthDecide({
-    mutation: {
-      onSuccess: (data) => window.location.assign(data.redirectUrl),
-      onError: (error) => {
-        if (!isForbiddenError(error)) {
-          actionFeedback.error(
-            error,
-            t(($) => $.oauthConsent.errorTitle),
-            form,
-          )
-        }
-      },
+  const mutation = {
+    onSuccess: (data: { redirectUrl: string }) => window.location.assign(data.redirectUrl),
+    onError: (error: unknown) => {
+      if (!isForbiddenError(error)) {
+        actionFeedback.error(
+          error,
+          t(($) => $.oauthConsent.errorTitle),
+          form,
+        )
+      }
     },
-  })
+  }
+  const approve = useSiteOAuthApprove({ mutation })
+  const deny = useSiteOAuthDenialsCreate({ mutation })
+  const pending = approve.isPending || deny.isPending
+  const forbidden =
+    (approve.isError && isForbiddenError(approve.error)) ||
+    (deny.isError && isForbiddenError(deny.error))
 
   const options = workspaces.map((w) => ({ value: w.id, label: w.name }))
   const selected = useSelector(form.store, (state) => state.values.workspaceId)
@@ -158,11 +163,11 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const setupScopes = grantable(info.setupScopes)
   const offered = [...scopes, ...sendScopes, ...setupScopes]
 
-  async function decideWith(value: DecisionValues, approve: boolean) {
+  async function approveWith(value: DecisionValues) {
     if (value.workspaceId === null) {
       return
     }
-    await decide.mutateAsync({
+    await approve.mutateAsync({
       data: {
         clientId: request.clientId,
         redirectUri: request.redirectUri,
@@ -170,16 +175,29 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
         state: request.state,
         scope: offered.join(' '),
         workspaceId: value.workspaceId,
-        approve,
-        allowSend: approve && value.allowSend === true,
-        allowSetup: approve && value.allowSetup === true,
+        allowSend: value.allowSend === true,
+        allowSetup: value.allowSetup === true,
+      },
+    })
+  }
+
+  async function denyWith(value: DecisionValues) {
+    if (value.workspaceId === null) {
+      return
+    }
+    await deny.mutateAsync({
+      data: {
+        clientId: request.clientId,
+        redirectUri: request.redirectUri,
+        state: request.state,
+        workspaceId: value.workspaceId,
       },
     })
   }
 
   return (
     <CenteredLayout maw={480}>
-      <SaveForm form={form} pending={decide.isPending}>
+      <SaveForm form={form} pending={pending}>
         <Stack>
           <PageHeader title={t(($) => $.oauthConsent.title, { client: info.clientName })} />
           <Text>{t(($) => $.oauthConsent.intro, { client: info.clientName })}</Text>
@@ -265,7 +283,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
             <Alert color="yellow">{t(($) => $.oauthConsent.nothingToGrant)}</Alert>
           ) : null}
 
-          {decide.isError && isForbiddenError(decide.error) ? (
+          {forbidden ? (
             <Alert color="red" title={t(($) => $.oauthConsent.errorTitle)}>
               {t(($) => $.oauthConsent.forbidden)}
             </Alert>
@@ -276,7 +294,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
             <Button variant="default" onClick={() => void submits.submit(form, { action: 'deny' })}>
               {t(($) => $.oauthConsent.deny)}
             </Button>
-            <Button type="submit" loading={decide.isPending} disabled={offered.length === 0}>
+            <Button type="submit" loading={pending} disabled={offered.length === 0}>
               {t(($) => $.oauthConsent.allow)}
             </Button>
           </Group>

@@ -29,31 +29,30 @@ import (
 )
 
 // consent plays the signed-in owner of workspace acme answering the consent screen.
-func consent(t *testing.T, env *testhelper.TestEnv, in siteapi.SiteOAuthDecisionInput) *url.URL {
+func consent(t *testing.T, env *testhelper.TestEnv, in siteapi.SiteOAuthApprovalInput) *url.URL {
 	t.Helper()
 	return consentAs(t, env, fixtures.OwnerJohnEmail, in)
 }
 
 // consentAs plays the signed-in User email answering the consent screen.
-func consentAs(t *testing.T, env *testhelper.TestEnv, email string, in siteapi.SiteOAuthDecisionInput) *url.URL {
+func consentAs(t *testing.T, env *testhelper.TestEnv, email string, in siteapi.SiteOAuthApprovalInput) *url.URL {
 	t.Helper()
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-	decision, err := env.SiteActor(t, email).SiteOAuthDecide(t.Context(), &in)
+	decision, err := env.SiteActor(t, email).SiteOAuthApprove(t.Context(), &in)
 	require.NoError(t, err)
 	u, err := url.Parse(decision.RedirectURL)
 	require.NoError(t, err)
 	return u
 }
 
-func approval(scope string, allowSend bool) siteapi.SiteOAuthDecisionInput {
-	return siteapi.SiteOAuthDecisionInput{
+func approval(scope string, allowSend bool) siteapi.SiteOAuthApprovalInput {
+	return siteapi.SiteOAuthApprovalInput{
 		ClientID:      fixtureClientID,
 		RedirectURI:   fixtureRedirectURI,
 		State:         siteapi.NewOptString("xyz"),
 		CodeChallenge: oauth2.S256ChallengeFromVerifier(verifier),
 		Scope:         siteapi.NewOptString(scope),
 		WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		Approve:       true,
 		AllowSend:     siteapi.NewOptBool(allowSend),
 	}
 }
@@ -110,10 +109,14 @@ func TestConsentRequiresASession(t *testing.T) {
 
 func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 	env := testhelper.Setup(t)
-	in := approval("", false)
-	in.Approve = false
-
-	back := consent(t, env, in)
+	approved := approval("", false)
+	// test writes: the denial is the operation under test: the redirect with access_denied is asserted
+	denial, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDenialsCreate(t.Context(), &siteapi.SiteOAuthDenialInput{
+		ClientID: approved.ClientID, RedirectURI: approved.RedirectURI, State: approved.State, WorkspaceID: approved.WorkspaceID,
+	})
+	require.NoError(t, err)
+	back, err := url.Parse(denial.RedirectURL)
+	require.NoError(t, err)
 
 	assert.Equal(t, "access_denied", back.Query().Get("error"))
 	assert.Equal(t, "xyz", back.Query().Get("state"))
@@ -126,7 +129,7 @@ func TestConsentToAWorkspaceTheUserDoesNotBelongToIsRefused(t *testing.T) {
 	in.WorkspaceID = testhelper.EID[siteapi.EntityID](999999)
 
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDecide(t.Context(), &in)
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthApprove(t.Context(), &in)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -136,7 +139,7 @@ func TestConsentAnAdminMayApprove(t *testing.T) {
 	in := approval("contacts:write", false)
 
 	// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-	_, err := env.SiteActor(t, admin).SiteOAuthDecide(t.Context(), &in)
+	_, err := env.SiteActor(t, admin).SiteOAuthApprove(t.Context(), &in)
 
 	require.NoError(t, err)
 }
@@ -384,14 +387,13 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 			q := consentURL.Query()
 
 			// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-			decision, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDecide(ctx, &siteapi.SiteOAuthDecisionInput{
+			decision, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthApprove(ctx, &siteapi.SiteOAuthApprovalInput{
 				ClientID:      q.Get("client_id"),
 				RedirectURI:   q.Get("redirect_uri"),
 				State:         siteapi.NewOptString(q.Get("state")),
 				CodeChallenge: q.Get("code_challenge"),
 				Scope:         siteapi.NewOptString(q.Get("scope")),
 				WorkspaceID:   testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-				Approve:       true,
 			})
 			if err != nil {
 				return nil, err

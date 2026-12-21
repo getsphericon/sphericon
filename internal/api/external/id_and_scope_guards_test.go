@@ -97,6 +97,14 @@ func resourceGuardCases() []guardCase {
 			_, err := c.BroadcastsSetSegment(ctx, &externalapi.SetBroadcastSegmentInput{SegmentID: entityIDString(fixtures.SegmentAllContactsAcmeID)}, externalapi.BroadcastsSetSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: id})
 			return err
 		}},
+		{"BroadcastsGetSegment", func(c *externalapi.Client, id externalapi.EntityID) error {
+			_, err := c.BroadcastsGetSegment(ctx, externalapi.BroadcastsGetSegmentParams{BroadcastID: id})
+			return err
+		}},
+		{"BroadcastsDeleteSegment", func(c *externalapi.Client, id externalapi.EntityID) error {
+			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
+			return c.BroadcastsDeleteSegment(ctx, externalapi.BroadcastsDeleteSegmentParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: id})
+		}},
 		{"BroadcastsSchedule", func(c *externalapi.Client, id externalapi.EntityID) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
 			_, err := c.BroadcastsSchedule(ctx, &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(time.Now().Add(time.Hour))}, externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(int64(1)), BroadcastID: id})

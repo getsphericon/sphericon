@@ -81544,6 +81544,105 @@ func (s *SiteNewPeopleReport) SetTimeseries(val []SiteNewPeoplePoint) {
 	s.Timeseries = val
 }
 
+// The user's approval of an authorization request.
+// Ref: #/components/schemas/SiteOAuthApprovalInput
+type SiteOAuthApprovalInput struct {
+	ClientID    string `json:"clientId"`
+	RedirectURI string `json:"redirectUri"`
+	// Opaque client state, echoed back unchanged.
+	State OptString `json:"state"`
+	// PKCE S256 challenge from the authorization request.
+	CodeChallenge string `json:"codeChallenge"`
+	// Space-delimited scopes from the authorization request.
+	Scope OptString `json:"scope"`
+	// Id of the Workspace the Agent connection will belong to (the signed-in User must be a member).
+	WorkspaceID EntityID `json:"workspaceId"`
+	// Opt in to the requested send-class scopes (default: not granted).
+	AllowSend OptBool `json:"allowSend"`
+	// Opt in to the requested setup scopes (default: not granted); independent of `allowSend`.
+	AllowSetup OptBool `json:"allowSetup"`
+}
+
+// GetClientID returns the value of ClientID.
+func (s *SiteOAuthApprovalInput) GetClientID() string {
+	return s.ClientID
+}
+
+// GetRedirectURI returns the value of RedirectURI.
+func (s *SiteOAuthApprovalInput) GetRedirectURI() string {
+	return s.RedirectURI
+}
+
+// GetState returns the value of State.
+func (s *SiteOAuthApprovalInput) GetState() OptString {
+	return s.State
+}
+
+// GetCodeChallenge returns the value of CodeChallenge.
+func (s *SiteOAuthApprovalInput) GetCodeChallenge() string {
+	return s.CodeChallenge
+}
+
+// GetScope returns the value of Scope.
+func (s *SiteOAuthApprovalInput) GetScope() OptString {
+	return s.Scope
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SiteOAuthApprovalInput) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// GetAllowSend returns the value of AllowSend.
+func (s *SiteOAuthApprovalInput) GetAllowSend() OptBool {
+	return s.AllowSend
+}
+
+// GetAllowSetup returns the value of AllowSetup.
+func (s *SiteOAuthApprovalInput) GetAllowSetup() OptBool {
+	return s.AllowSetup
+}
+
+// SetClientID sets the value of ClientID.
+func (s *SiteOAuthApprovalInput) SetClientID(val string) {
+	s.ClientID = val
+}
+
+// SetRedirectURI sets the value of RedirectURI.
+func (s *SiteOAuthApprovalInput) SetRedirectURI(val string) {
+	s.RedirectURI = val
+}
+
+// SetState sets the value of State.
+func (s *SiteOAuthApprovalInput) SetState(val OptString) {
+	s.State = val
+}
+
+// SetCodeChallenge sets the value of CodeChallenge.
+func (s *SiteOAuthApprovalInput) SetCodeChallenge(val string) {
+	s.CodeChallenge = val
+}
+
+// SetScope sets the value of Scope.
+func (s *SiteOAuthApprovalInput) SetScope(val OptString) {
+	s.Scope = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SiteOAuthApprovalInput) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
+}
+
+// SetAllowSend sets the value of AllowSend.
+func (s *SiteOAuthApprovalInput) SetAllowSend(val OptBool) {
+	s.AllowSend = val
+}
+
+// SetAllowSetup sets the value of AllowSetup.
+func (s *SiteOAuthApprovalInput) SetAllowSetup(val OptBool) {
+	s.AllowSetup = val
+}
+
 // What an MCP client (dynamically registered) is asking permission for, as validated by the
 // authorization server. Rendered on the consent screen.
 // Ref: #/components/schemas/SiteOAuthAuthorizationRequest
@@ -81663,117 +81762,6 @@ func (s *SiteOAuthAuthorizationRequestRequiredPermissions) init() SiteOAuthAutho
 	return m
 }
 
-// The user's decision on an authorization request.
-// Ref: #/components/schemas/SiteOAuthDecisionInput
-type SiteOAuthDecisionInput struct {
-	ClientID    string `json:"clientId"`
-	RedirectURI string `json:"redirectUri"`
-	// Opaque client state, echoed back unchanged.
-	State OptString `json:"state"`
-	// PKCE S256 challenge from the authorization request.
-	CodeChallenge string `json:"codeChallenge"`
-	// Space-delimited scopes from the authorization request.
-	Scope OptString `json:"scope"`
-	// Id of the Workspace the Agent connection will belong to (the signed-in User must be a member).
-	WorkspaceID EntityID `json:"workspaceId"`
-	// True to approve, false to deny.
-	Approve bool `json:"approve"`
-	// Opt in to the requested send-class scopes (default: not granted).
-	AllowSend OptBool `json:"allowSend"`
-	// Opt in to the requested setup scopes (default: not granted); independent of `allowSend`.
-	AllowSetup OptBool `json:"allowSetup"`
-}
-
-// GetClientID returns the value of ClientID.
-func (s *SiteOAuthDecisionInput) GetClientID() string {
-	return s.ClientID
-}
-
-// GetRedirectURI returns the value of RedirectURI.
-func (s *SiteOAuthDecisionInput) GetRedirectURI() string {
-	return s.RedirectURI
-}
-
-// GetState returns the value of State.
-func (s *SiteOAuthDecisionInput) GetState() OptString {
-	return s.State
-}
-
-// GetCodeChallenge returns the value of CodeChallenge.
-func (s *SiteOAuthDecisionInput) GetCodeChallenge() string {
-	return s.CodeChallenge
-}
-
-// GetScope returns the value of Scope.
-func (s *SiteOAuthDecisionInput) GetScope() OptString {
-	return s.Scope
-}
-
-// GetWorkspaceID returns the value of WorkspaceID.
-func (s *SiteOAuthDecisionInput) GetWorkspaceID() EntityID {
-	return s.WorkspaceID
-}
-
-// GetApprove returns the value of Approve.
-func (s *SiteOAuthDecisionInput) GetApprove() bool {
-	return s.Approve
-}
-
-// GetAllowSend returns the value of AllowSend.
-func (s *SiteOAuthDecisionInput) GetAllowSend() OptBool {
-	return s.AllowSend
-}
-
-// GetAllowSetup returns the value of AllowSetup.
-func (s *SiteOAuthDecisionInput) GetAllowSetup() OptBool {
-	return s.AllowSetup
-}
-
-// SetClientID sets the value of ClientID.
-func (s *SiteOAuthDecisionInput) SetClientID(val string) {
-	s.ClientID = val
-}
-
-// SetRedirectURI sets the value of RedirectURI.
-func (s *SiteOAuthDecisionInput) SetRedirectURI(val string) {
-	s.RedirectURI = val
-}
-
-// SetState sets the value of State.
-func (s *SiteOAuthDecisionInput) SetState(val OptString) {
-	s.State = val
-}
-
-// SetCodeChallenge sets the value of CodeChallenge.
-func (s *SiteOAuthDecisionInput) SetCodeChallenge(val string) {
-	s.CodeChallenge = val
-}
-
-// SetScope sets the value of Scope.
-func (s *SiteOAuthDecisionInput) SetScope(val OptString) {
-	s.Scope = val
-}
-
-// SetWorkspaceID sets the value of WorkspaceID.
-func (s *SiteOAuthDecisionInput) SetWorkspaceID(val EntityID) {
-	s.WorkspaceID = val
-}
-
-// SetApprove sets the value of Approve.
-func (s *SiteOAuthDecisionInput) SetApprove(val bool) {
-	s.Approve = val
-}
-
-// SetAllowSend sets the value of AllowSend.
-func (s *SiteOAuthDecisionInput) SetAllowSend(val OptBool) {
-	s.AllowSend = val
-}
-
-// SetAllowSetup sets the value of AllowSetup.
-func (s *SiteOAuthDecisionInput) SetAllowSetup(val OptBool) {
-	s.AllowSetup = val
-}
-
 // Where to send the user's browser next (back to the client, with a code or an error).
 // Ref: #/components/schemas/SiteOAuthDecisionResult
 type SiteOAuthDecisionResult struct {
@@ -81788,6 +81776,57 @@ func (s *SiteOAuthDecisionResult) GetRedirectURL() string {
 // SetRedirectURL sets the value of RedirectURL.
 func (s *SiteOAuthDecisionResult) SetRedirectURL(val string) {
 	s.RedirectURL = val
+}
+
+// The user's denial of an authorization request.
+// Ref: #/components/schemas/SiteOAuthDenialInput
+type SiteOAuthDenialInput struct {
+	ClientID    string `json:"clientId"`
+	RedirectURI string `json:"redirectUri"`
+	// Opaque client state, echoed back unchanged.
+	State OptString `json:"state"`
+	// Id of the Workspace the request was made for (the signed-in User must be a member).
+	WorkspaceID EntityID `json:"workspaceId"`
+}
+
+// GetClientID returns the value of ClientID.
+func (s *SiteOAuthDenialInput) GetClientID() string {
+	return s.ClientID
+}
+
+// GetRedirectURI returns the value of RedirectURI.
+func (s *SiteOAuthDenialInput) GetRedirectURI() string {
+	return s.RedirectURI
+}
+
+// GetState returns the value of State.
+func (s *SiteOAuthDenialInput) GetState() OptString {
+	return s.State
+}
+
+// GetWorkspaceID returns the value of WorkspaceID.
+func (s *SiteOAuthDenialInput) GetWorkspaceID() EntityID {
+	return s.WorkspaceID
+}
+
+// SetClientID sets the value of ClientID.
+func (s *SiteOAuthDenialInput) SetClientID(val string) {
+	s.ClientID = val
+}
+
+// SetRedirectURI sets the value of RedirectURI.
+func (s *SiteOAuthDenialInput) SetRedirectURI(val string) {
+	s.RedirectURI = val
+}
+
+// SetState sets the value of State.
+func (s *SiteOAuthDenialInput) SetState(val OptString) {
+	s.State = val
+}
+
+// SetWorkspaceID sets the value of WorkspaceID.
+func (s *SiteOAuthDenialInput) SetWorkspaceID(val EntityID) {
+	s.WorkspaceID = val
 }
 
 // Whether an On-site form can be displayed.

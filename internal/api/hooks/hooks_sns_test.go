@@ -159,14 +159,11 @@ func TestSESBounceStatusCodeInEventLog(t *testing.T) {
 			env := setupHooks(t)
 			rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, snsNotification(t, tc.sample))
 			require.Equal(t, http.StatusOK, rec.Code)
-			page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-				WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Email: siteapi.NewOptString(tc.address), Action: siteapi.NewOptString(systemevent.EmailBounced),
-			})
-			require.NoError(t, err)
-			recipients := lo.Map(page.Items, func(event siteapi.SiteEventResource, _ int) string { return event.Email.Value })
+			events := testhelper.EventsOfAddress(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, tc.address, systemevent.EmailBounced)
+			recipients := lo.Map(events, func(event siteapi.SiteEventResource, _ int) string { return event.Email.Value })
 			require.Equal(t, []string{tc.address}, recipients)
-			assert.Equal(t, systemevent.EmailBounced, page.Items[0].Action)
-			assert.Equal(t, tc.wantJSON, string(page.Items[0].Properties.Value["statusCode"]))
+			assert.Equal(t, systemevent.EmailBounced, events[0].Action)
+			assert.Equal(t, tc.wantJSON, string(events[0].Properties.Value["statusCode"]))
 		})
 	}
 }

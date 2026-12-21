@@ -1989,14 +1989,24 @@ func (UnimplementedHandler) SiteMembershipsUpdate(ctx context.Context, req *Site
 	return r, ht.ErrNotImplemented
 }
 
-// SiteOAuthDecide implements SiteOAuth_decide operation.
+// SiteOAuthApprove implements SiteOAuth_approve operation.
 //
-// Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent
-// connection tied to the User's Membership, so any member may approve; a scope whose Permission the
-// User's Role lacks is refused (403 permission_required).
+// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
+// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
+// lacks is refused (403 permission_required).
 //
 // POST /oauth/authorization
-func (UnimplementedHandler) SiteOAuthDecide(ctx context.Context, req *SiteOAuthDecisionInput) (r *SiteOAuthDecisionResult, _ error) {
+func (UnimplementedHandler) SiteOAuthApprove(ctx context.Context, req *SiteOAuthApprovalInput) (r *SiteOAuthDecisionResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteOAuthDenialsCreate implements SiteOAuthDenials_create operation.
+//
+// Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the
+// client with `access_denied`.
+//
+// POST /oauth/denials
+func (UnimplementedHandler) SiteOAuthDenialsCreate(ctx context.Context, req *SiteOAuthDenialInput) (r *SiteOAuthDecisionResult, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

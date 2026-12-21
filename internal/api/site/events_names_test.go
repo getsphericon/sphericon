@@ -5,7 +5,6 @@ import (
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -46,13 +45,8 @@ func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		Email:       siteapi.NewOptString("feed.names@example.com"),
-		PageSize:    siteapi.NewOptInt32(100),
-	})
-	require.NoError(t, err)
-	byID := lo.KeyBy(res.Items, func(e siteapi.SiteEventResource) siteapi.EntityID { return e.ID })
+	items := testhelper.EventsOfAddress(t, c, fixtures.AcmeID, "feed.names@example.com", "")
+	byID := lo.KeyBy(items, func(e siteapi.SiteEventResource) siteapi.EntityID { return e.ID })
 
 	type named struct {
 		Tag, CustomField, Automation siteapi.NilSiteEventReference

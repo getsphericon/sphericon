@@ -2705,8 +2705,8 @@
         "tags": ["Site OAuth"]
       },
       "post": {
-        "operationId": "SiteOAuth_decide",
-        "description": "Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).",
+        "operationId": "SiteOAuth_approve",
+        "description": "Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).",
         "parameters": [],
         "responses": {
           "200": {
@@ -2757,7 +2757,68 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteOAuthDecisionInput"
+                "$ref": "#/components/schemas/SiteOAuthApprovalInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oauth/denials": {
+      "post": {
+        "operationId": "SiteOAuthDenials_create",
+        "description": "Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the client with `access_denied`.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteOAuthDecisionResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site OAuth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteOAuthDenialInput"
               }
             }
           }
@@ -14377,16 +14438,6 @@
             "description": "Filter by the Contact the event resolved to (the stable identity link)",
             "schema": {
               "$ref": "#/components/schemas/EntityId"
-            },
-            "explode": false
-          },
-          {
-            "name": "email",
-            "in": "query",
-            "required": false,
-            "description": "Filter by the email associated with the event",
-            "schema": {
-              "type": "string"
             },
             "explode": false
           },
@@ -51479,6 +51530,44 @@
         },
         "description": "New people: Contacts created in the selected range, per Report day and by Contact source"
       },
+      "SiteOAuthApprovalInput": {
+        "type": "object",
+        "required": ["clientId", "redirectUri", "codeChallenge", "workspaceId"],
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "redirectUri": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "description": "Opaque client state, echoed back unchanged"
+          },
+          "codeChallenge": {
+            "type": "string",
+            "description": "PKCE S256 challenge from the authorization request"
+          },
+          "scope": {
+            "type": "string",
+            "description": "Space-delimited scopes from the authorization request"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)"
+          },
+          "allowSend": {
+            "type": "boolean",
+            "description": "Opt in to the requested send-class scopes (default: not granted)"
+          },
+          "allowSetup": {
+            "type": "boolean",
+            "description": "Opt in to the requested setup scopes (default: not granted); independent of `allowSend`"
+          }
+        },
+        "description": "The user's approval of an authorization request",
+        "additionalProperties": false
+      },
       "SiteOAuthAuthorizationRequest": {
         "type": "object",
         "required": [
@@ -51538,9 +51627,19 @@
         },
         "description": "What an MCP client (dynamically registered) is asking permission for, as\nvalidated by the authorization server. Rendered on the consent screen."
       },
-      "SiteOAuthDecisionInput": {
+      "SiteOAuthDecisionResult": {
         "type": "object",
-        "required": ["clientId", "redirectUri", "codeChallenge", "workspaceId", "approve"],
+        "required": ["redirectUrl"],
+        "properties": {
+          "redirectUrl": {
+            "type": "string"
+          }
+        },
+        "description": "Where to send the user's browser next (back to the client, with a code or an error)"
+      },
+      "SiteOAuthDenialInput": {
+        "type": "object",
+        "required": ["clientId", "redirectUri", "workspaceId"],
         "properties": {
           "clientId": {
             "type": "string"
@@ -51552,43 +51651,13 @@
             "type": "string",
             "description": "Opaque client state, echoed back unchanged"
           },
-          "codeChallenge": {
-            "type": "string",
-            "description": "PKCE S256 challenge from the authorization request"
-          },
-          "scope": {
-            "type": "string",
-            "description": "Space-delimited scopes from the authorization request"
-          },
           "workspaceId": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)"
-          },
-          "approve": {
-            "type": "boolean",
-            "description": "true to approve, false to deny"
-          },
-          "allowSend": {
-            "type": "boolean",
-            "description": "Opt in to the requested send-class scopes (default: not granted)"
-          },
-          "allowSetup": {
-            "type": "boolean",
-            "description": "Opt in to the requested setup scopes (default: not granted); independent of `allowSend`"
+            "description": "Id of the Workspace the request was made for (the signed-in User must be a member)"
           }
         },
-        "description": "The user's decision on an authorization request",
+        "description": "The user's denial of an authorization request",
         "additionalProperties": false
-      },
-      "SiteOAuthDecisionResult": {
-        "type": "object",
-        "required": ["redirectUrl"],
-        "properties": {
-          "redirectUrl": {
-            "type": "string"
-          }
-        },
-        "description": "Where to send the user's browser next (back to the client, with a code or an error)"
       },
       "SiteOnsiteFormActivityState": {
         "type": "string",

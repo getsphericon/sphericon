@@ -1165,12 +1165,20 @@ if [ -n "${usage_registry:-}" ]; then helm push "$pkg" "$usage_registry"; fi
 '''
 
 ["check:openapi"]
-description = "vacuum lints the generated OpenAPI documents with its recommended ruleset, the external one with the descriptions of its operations and parameters as errors too (vacuum.external.yaml); a finding of severity error fails. The rules of our own contract are checked at tsp compile (typespec/lib)"
+description = """vacuum lints the generated OpenAPI documents with its recommended ruleset, the external one with the descriptions of its operations and parameters as errors too (vacuum.external.yaml); a finding of severity error fails. The URL rules of ADR 0330 fail in every document (vacuum.urls.yaml): a path parameter named `id`, a query parameter named `email`, `address`, `phone` or `token`, an operation with more than one 2xx response. In the external document (`/api`) a `PUT` fails too, except the one form allowed: it sets a value that can be absent, a sub-resource whose last path segment is static (`.../order-subscription`, a Broadcast's `.../segment`) with `GET` and `DELETE` on the same path (vacuum-functions/putOnlySetsAbsentValue.js); a `PUT` on a resource addressed by its id fails. The task also refuses `@sharedRoute` under typespec/. The rules are proved against mise/testdata/url-rules.openapi.json (mise/scripts/check-openapi-urls.test.ts). The rules of our own contract are checked at tsp compile (typespec/lib)"""
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
-vacuum lint --no-banner --silent --no-style --fail-severity error $(ls openapi/*.openapi.json | grep -v external)
-vacuum lint --no-banner --silent --no-style --fail-severity error -r vacuum.external.yaml openapi/external.openapi.json
+# --lookup-timeout: vacuum's default of 500 ms per JSONPath query can run out on a loaded machine, which skips a rule instead of failing it.
+# @sharedRoute lets two operations share one URL (ADR 0330): a URL names one operation per method.
+if grep -rn --include='*.tsp' '@sharedRoute' typespec; then
+  echo "check:openapi: @sharedRoute is refused in the TypeSpec contracts (ADR 0330)" >&2
+  exit 1
+fi
+docs=$(ls openapi/*.openapi.json | grep -v external)
+vacuum lint --no-banner --silent --no-style --fail-severity error $docs
+vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severity error -f vacuum-functions -r vacuum.urls.yaml $docs openapi/external.openapi.json
+vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severity error -f vacuum-functions -r vacuum.external.yaml openapi/external.openapi.json
 '''
 
 # osv-scanner is given the files git lists (tracked, and untracked but not ignored), not

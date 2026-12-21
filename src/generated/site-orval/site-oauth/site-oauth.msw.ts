@@ -26,9 +26,10 @@ import {
   SetupScope
 } from '../models.ts';
 import type {
+  SiteOAuthApprovalInput,
   SiteOAuthAuthorizationRequest,
-  SiteOAuthDecisionInput,
-  SiteOAuthDecisionResult
+  SiteOAuthDecisionResult,
+  SiteOAuthDenialInput
 } from '../models.ts';
 
 
@@ -36,7 +37,9 @@ export const getSiteOAuthDescribeResponseMock = (overrideResponse: Partial<Extra
         [faker.string.alphanumeric(5)]: faker.helpers.arrayElement(Object.values(Permission))
       }, ...overrideResponse})
 
-export const getSiteOAuthDecideResponseMock = (overrideResponse: Partial<Extract<SiteOAuthDecisionResult, object>> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteOAuthApproveResponseMock = (overrideResponse: Partial<Extract<SiteOAuthDecisionResult, object>> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getSiteOAuthDenialsCreateResponseMock = (overrideResponse: Partial<Extract<SiteOAuthDecisionResult, object>> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 
 export const getSiteOAuthDescribeMockHandler = (overrideResponse?: SiteOAuthAuthorizationRequest | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteOAuthAuthorizationRequest> | SiteOAuthAuthorizationRequest), options?: RequestHandlerOptions) => {
@@ -51,18 +54,31 @@ export const getSiteOAuthDescribeMockHandler = (overrideResponse?: SiteOAuthAuth
   }, options)
 }
 
-export const getSiteOAuthDecideMockHandler = (overrideResponse?: SiteOAuthDecisionResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteOAuthDecisionInput>>[0]) => Promise<SiteOAuthDecisionResult> | SiteOAuthDecisionResult), options?: RequestHandlerOptions) => {
-  return http.post<PathParams, SiteOAuthDecisionInput>('*/site/oauth/authorization', async (info: Parameters<HttpResponseResolver<PathParams, SiteOAuthDecisionInput>>[0]) => {
+export const getSiteOAuthApproveMockHandler = (overrideResponse?: SiteOAuthDecisionResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteOAuthApprovalInput>>[0]) => Promise<SiteOAuthDecisionResult> | SiteOAuthDecisionResult), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, SiteOAuthApprovalInput>('*/site/oauth/authorization', async (info: Parameters<HttpResponseResolver<PathParams, SiteOAuthApprovalInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteOAuthDecideResponseMock(),
+    : getSiteOAuthApproveResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteOAuthDenialsCreateMockHandler = (overrideResponse?: SiteOAuthDecisionResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteOAuthDenialInput>>[0]) => Promise<SiteOAuthDecisionResult> | SiteOAuthDecisionResult), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, SiteOAuthDenialInput>('*/site/oauth/denials', async (info: Parameters<HttpResponseResolver<PathParams, SiteOAuthDenialInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteOAuthDenialsCreateResponseMock(),
       { status: 200
       })
   }, options)
 }
 export const getSiteOauthMock = () => [
   getSiteOAuthDescribeMockHandler(),
-  getSiteOAuthDecideMockHandler()
+  getSiteOAuthApproveMockHandler(),
+  getSiteOAuthDenialsCreateMockHandler()
 ]
