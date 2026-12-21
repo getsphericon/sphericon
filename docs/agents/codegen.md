@@ -43,11 +43,12 @@ openapi/{site,staff} (`x-rate-limit` per operation, from `@rateLimited`) ──t
 openapi/site (the path of every GET operation) ──tools/scopegen──▶ internal/kernel/sitelinks/links_gen.go (a link function per operation a browser follows, such as a download or a provider's callback)
 openapi/site (`SiteOnsiteFormDevice`, `FormVisitKind`, `SiteOnsiteFormPriority`, `SiteOnsiteFormCloseFrequency`, `SiteOnsiteFormURLMatch` enums) ──tools/scopegen──▶ internal/vocabulary/onsiteformdef/rules_gen.go (each type, its constants and its list, which the stored rules of an On-site form are read through)
 openapi/external (`ErasureIdentifierKind`, `ErasureRequesterKind` enums) ──tools/scopegen──▶ internal/infra/events/contactevents/erasure_kinds_gen.go (each type and its constants, which the contact.erased event and its webhook payload carry)
-openapi/site (`SystemEventAction` enum) ──tools/scopegen──▶ internal/vocabulary/systemevent/actions_gen.go (an untyped constant per System event action and the `Actions` list, which the bus registry and the ent schema's retention predicate name); the files are `scopegen.Tables`
-openapi/site (`SystemHistoryEvent` variants and `x-system-event` policies) ──scopegen + generate-system-events.ts──▶ internal/vocabulary/systemevent/catalogue_gen.go and src/generated/systemEvents.ts (the action, Channel, filter and Erasure decisions read by Go and the console)
-openapi/site (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / Orval──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site-orval/models.ts (read by `ReservedAction` and `isCustomerEventAction`)
-openapi/external (`ProblemCode` enum) ──tools/scopegen──▶ internal/kernel/validation/codes_gen.go (`Code`, a constant per problem code and the `Codes` list: the code a module marks its refusal with, `RefusalError.Coded`, which internal/api/problem copies to the answer)
-openapi/external (`x-statuses` on the `ProblemCode` enum, from `@problemStatuses`, `@status` and `@generic`) ──tools/scopegen──▶ internal/api/problem/response/status_gen.go (`statusCodes`: the generic code of each HTTP status; the one place a code's status is stated is the contract)
+typespec/core (`SystemEventAction` enum) ──tools/scopegen──▶ internal/vocabulary/systemevent/actions_gen.go (an untyped constant per System event action and the `Actions` list, which the bus registry and the ent schema's retention predicate name); the files are `scopegen.Tables`
+typespec/core for Go, openapi/site for the console (`SystemHistoryEvent` variants and `x-system-event` policies) ──scopegen + generate-system-events.ts──▶ internal/vocabulary/systemevent/catalogue_gen.go and src/generated/systemEvents.ts (the action, Channel, filter and Erasure decisions read by Go and the console)
+typespec/core for Go, openapi/site for the console (`ReservedActionPrefix` enum, the namespaces a customer's Event action may not start with) ──tools/scopegen / Orval──▶ internal/vocabulary/systemevent/reserved_gen.go and `ReservedActionPrefix` in src/generated/site-orval/models.ts (read by `ReservedAction` and `isCustomerEventAction`)
+typespec/core (`ProblemCode` enum) ──tools/scopegen──▶ internal/kernel/validation/codes_gen.go (`Code`, a constant per problem code and the `Codes` list: the code a module marks its refusal with, `RefusalError.Coded`, which each surface maps to its own error code)
+openapi/collect (`x-statuses`) ──tools/scopegen──▶ internal/api/collect/collecterror/status_gen.go (the generic Problem Code for each status published to trackers)
+typespec/core (`x-statuses` on the `ProblemCode` enum, from `@problemStatuses`, `@status` and `@generic`) ──tools/scopegen──▶ internal/api/problem/response/status_gen.go (`statusCodes`: the generic code of each HTTP status; the one place a code's status is stated is the contract)
 openapi/site (the Condition's vocabulary: `ConditionCombinator`, `ContactAttribute` and the operator enums; the discriminators of each place's entry union, each leaf's test union and the property source union) ──tools/scopegen──▶ internal/vocabulary/conditiontree/{combinator,attribute,operators,kinds}_gen.go (a type, its constants and its list per enum, and what each place and leaf admits, which `internal/domain/contacts/condition` decodes a stored Condition by)
 openapi/*.openapi.json (every bound of what a client sends: the ones `boundgen.Bounds` lists, with their lengths, ranges, item counts, patterns and defaults, and the ones `boundgen.TransportOnly` names as never reaching a write; generation fails on any other) ──tools/boundgen──▶ internal/kernel/bounds/<owner>bounds/bounds_gen.go (a constant per bound and the owner that checks it, in the package of the group's first owner, ADR 0107, ADR 0264) and packages/analytics/src/bounds.gen.ts (the bounds the tracker owns, which cannot import zod)
 fixtures/*.yml (`# fixture: Name` rows)  ──tools/fixturegen──▶ internal/fixtures/catalog_gen.go (named test constants)
@@ -161,8 +162,16 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 
 - **Each surface owns its TypeSpec transport declarations.** Models, enums and validation scalars
   live under the owning surface alongside its operations. The shared TypeSpec library implements
-  decorators. `check:surface-boundaries` resolves references and rejects cross-surface dependencies
+  decorators and holds System event policy values. `check:surface-boundaries` resolves references and rejects cross-surface dependencies
   even when the declarations have identical shapes (ADR 0331).
+
+- **Core vocabulary has a separate TypeSpec entrypoint.** `generate:scopes` compiles
+  `typespec/core` into a temporary OpenAPI document for scopegen. Only the properties used by
+  filters or Erasure belong there. The Site and External variants opt into an action's policy
+  from `typespec/lib/system-event-policies.tsp` and supply their own history payloads. A
+  surface may expose a subset of actions, Channels, uses and filters. It must preserve filter
+  types, Erasure rules and reserved namespaces. Add a refusal reason in `typespec/core/refusals.tsp` and decide how each
+  surface represents it. Collect maps unrecognized reasons to the generic status or field code.
 
 - **Every operation declares one default error response for its surface.** The Site uses
   `SiteErrorResponse` (`typespec/site/errors.tsp`, ADR 0332). HTTP supplies the status. Its JSON

@@ -56,6 +56,10 @@ import { $extension, getExtensions, setExtension } from '@typespec/openapi'
 export const $lib = createTypeSpecLibrary({
   name: 'sphericon',
   diagnostics: {
+    'system-event-action': {
+      severity: 'error',
+      messages: { default: 'The System event policy must belong to the declared action' },
+    },
     'empty-system-event-selection': {
       severity: 'error',
       messages: {
@@ -1409,12 +1413,18 @@ interface EventSelectionPolicy {
 const eventSelectionUsesKey = Symbol('eventSelectionUses')
 const eventSelectionEnumsKey = Symbol('eventSelectionEnums')
 
-function $systemEvent(context: DecoratorContext, target: Model, policy: EventSelectionPolicy) {
-  declare(context, target, { decorator: 'systemEvent', value: toJson(context.program, policy) })
-  const action = target.properties.get('action')?.type
-  if (action?.kind === 'EnumMember') {
-    context.program.stateMap(eventSelectionUsesKey).set(action, policy)
+function $systemEvent(
+  context: DecoratorContext,
+  target: Model,
+  { action, ...policy }: EventSelectionPolicy & { action: string },
+) {
+  const member = target.properties.get('action')?.type
+  if (member?.kind !== 'EnumMember' || member.value !== action) {
+    report(context.program, { code: 'system-event-action', target })
+    return
   }
+  declare(context, target, { decorator: 'systemEvent', value: toJson(context.program, policy) })
+  context.program.stateMap(eventSelectionUsesKey).set(member, policy)
 }
 
 function $systemEventSelection(context: DecoratorContext, target: Enum, use: SelectionUse) {

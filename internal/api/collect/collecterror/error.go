@@ -6,17 +6,14 @@ import (
 	"net/http"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
-	"github.com/getsphericon/sphericon/internal/api/collect/collecterror/mapping"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	dbpkg "github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // RetryAfter is the delay (seconds) of a Collect database outage.
 const RetryAfter = "5"
-
-var mapper mapping.Converter = &mapping.ConverterImpl{}
 
 // NewError renders a Collect handler failure. A database outage or lost connection returns a
 // 503 with Retry-After so the client can retry an idempotent event.
@@ -44,7 +41,7 @@ func Write(ctx context.Context, w http.ResponseWriter, f response.Failure) {
 
 func render(f response.Failure) collectapi.ProblemDetails {
 	p := collectapi.ProblemDetails{
-		Code:   mapper.Code(f.Code),
+		Code:   problemCode(f.Code, f.Status),
 		Status: collectapi.NewOptInt32(narrow.Int32(f.Status)),
 		Title:  collectapi.NewOptString(http.StatusText(f.Status)),
 	}
@@ -53,12 +50,6 @@ func render(f response.Failure) collectapi.ProblemDetails {
 	}
 	if f.RetryAfter != nil {
 		p.RetryAfter = collectapi.NewOptInt32(*f.RetryAfter)
-	}
-	if f.NextRequestAt != nil {
-		p.NextRequestAt = collectapi.NewOptTimestamp(collectapi.Timestamp(*f.NextRequestAt))
-	}
-	if f.Via != "" {
-		p.Via = collectapi.NewOptString(f.Via)
 	}
 	if d := f.Debug; d != nil {
 		debug := collectapi.ProblemDebug{Error: d.Error, Method: d.Method, Path: d.Path}
@@ -71,17 +62,31 @@ func render(f response.Failure) collectapi.ProblemDetails {
 		p.Debug = collectapi.NewOptProblemDebug(debug)
 	}
 	for _, field := range f.Fields {
-		p.Errors = append(p.Errors, collectapi.FieldProblem{Pointer: field.Path.Pointer(), Code: mapper.Code(field.Code), Detail: field.Detail})
-	}
-	for _, u := range f.UsedBy {
-		by := collectapi.UsedBy{Kind: mapper.UsedByKind(u.Kind), ID: convert.ID[collectapi.EntityID](u.ID), Name: u.Name}
-		if u.Count > 0 {
-			by.Count = collectapi.NewOptInt32(narrow.Int32(u.Count))
-		}
-		p.UsedBy = append(p.UsedBy, by)
-	}
-	if f.Workspaces != nil {
-		p.Workspaces = mapper.SoleOwnedWorkspaces(f.Workspaces)
+		p.Errors = append(p.Errors, collectapi.FieldProblem{Pointer: field.Path.Pointer(), Code: fieldCode(field.Code), Detail: field.Detail})
 	}
 	return p
+}
+
+// Only reasons in the Collect contract can reach a tracker. A new reason falls
+// back to the status, then to its class if Collect has no code for that status.
+func problemCode(reason validation.Code, status int) collectapi.ProblemCode {
+	var code collectapi.ProblemCode
+	if code.UnmarshalText([]byte(reason)) == nil {
+		return code
+	}
+	if code, ok := statusCodes[status]; ok {
+		return code
+	}
+	if status >= http.StatusInternalServerError {
+		return collectapi.ProblemCodeInternalError
+	}
+	return collectapi.ProblemCodeInvalidRequest
+}
+
+func fieldCode(reason validation.Code) collectapi.ProblemCode {
+	var code collectapi.ProblemCode
+	if code.UnmarshalText([]byte(reason)) == nil {
+		return code
+	}
+	return collectapi.ProblemCodeInvalidValue
 }

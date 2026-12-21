@@ -132,7 +132,7 @@ var OperationEffects = Table{
 // the actions their Event rows carry. They are untyped, as an Event's action is a string that may
 // be a customer's own.
 var SystemEventActions = Table{
-	Spec:    siteSpec,
+	Spec:    coreSpec,
 	Out:     "internal/vocabulary/systemevent/actions_gen.go",
 	Package: systemEventPackage,
 	Decls: Enum{
@@ -150,7 +150,7 @@ var SystemEventActions = Table{
 // contract's ReservedActionPrefix enum, which the console reads too. Untyped, like the actions they
 // prefix.
 var ReservedActionPrefixes = Table{
-	Spec:    siteSpec,
+	Spec:    coreSpec,
 	Out:     "internal/vocabulary/systemevent/reserved_gen.go",
 	Package: systemEventPackage,
 	Decls: Enum{
@@ -191,7 +191,7 @@ var WebhookOperationalActions = Table{
 // The whole enum is the vocabulary, migrations_pending included, which the development server's
 // schema guard answers with and no refusal carries.
 var ProblemCodes = Table{
-	Spec:    externalSpec,
+	Spec:    coreSpec,
 	Out:     "internal/kernel/validation/codes_gen.go",
 	Package: "validation",
 	Decls: Enum{
@@ -746,7 +746,7 @@ type statusRule struct {
 // its status is the contract's alone. A code outside the enum, a status that is no error status or
 // a status with two generic codes fails generation.
 var ProblemStatuses = Table{
-	Spec:    externalSpec,
+	Spec:    coreSpec,
 	Out:     "internal/api/problem/response/status_gen.go",
 	Package: "response",
 	Imports: []string{`"github.com/getsphericon/sphericon/internal/kernel/validation"`},
@@ -756,40 +756,53 @@ var ProblemStatuses = Table{
 	},
 	Var:  "statusCodes",
 	Type: "map[int]validation.Code",
-	Rows: statusRows,
+	Rows: statusRows("validation.Code", valueName),
 }
 
-func statusRows(doc Document) ([]string, error) {
-	schemas, err := enumSchemas(doc)
-	if err != nil {
-		return nil, err
-	}
-	enum := schemas["ProblemCode"]
-	if len(enum.values()) == 0 {
-		return nil, errors.New("the document has no ProblemCode enum")
-	}
-	if enum.Statuses == nil {
-		return nil, fmt.Errorf("ProblemCode declares no %s: give each code its status with @status in TypeSpec", statusExtension)
-	}
-	generic := map[int]string{}
-	var rows []string
-	for _, rule := range *enum.Statuses {
-		if !slices.Contains(enum.values(), rule.Code) {
-			return nil, fmt.Errorf("ProblemCode %s lists %q, which is no ProblemCode", statusExtension, rule.Code)
+// CollectStatuses maps the local generic responses advertised to trackers.
+var CollectStatuses = Table{
+	Spec:    "openapi/collect.openapi.json",
+	Out:     "internal/api/collect/collecterror/status_gen.go",
+	Package: "collecterror",
+	Imports: []string{`collectapi "github.com/getsphericon/sphericon/gen/collect"`},
+	Var:     "statusCodes",
+	Type:    "map[int]collectapi.ProblemCode",
+	Rows:    statusRows("collectapi.ProblemCode", OgenName),
+}
+
+func statusRows(prefix string, name func(string) string) func(Document) ([]string, error) {
+	return func(doc Document) ([]string, error) {
+		schemas, err := enumSchemas(doc)
+		if err != nil {
+			return nil, err
 		}
-		if rule.Status < 400 || rule.Status > 599 {
-			return nil, fmt.Errorf("ProblemCode %s gives %q the status %d, which is no error status", statusExtension, rule.Code, rule.Status)
+		enum := schemas["ProblemCode"]
+		if len(enum.values()) == 0 {
+			return nil, errors.New("the document has no ProblemCode enum")
 		}
-		if !rule.Generic {
-			continue
+		if enum.Statuses == nil {
+			return nil, fmt.Errorf("ProblemCode declares no %s: give each code its status with @status in TypeSpec", statusExtension)
 		}
-		if other, ok := generic[rule.Status]; ok {
-			return nil, fmt.Errorf("ProblemCode %s: status %d has two generic codes: %s and %s", statusExtension, rule.Status, other, rule.Code)
+		generic := map[int]string{}
+		var rows []string
+		for _, rule := range *enum.Statuses {
+			if !slices.Contains(enum.values(), rule.Code) {
+				return nil, fmt.Errorf("ProblemCode %s lists %q, which is no ProblemCode", statusExtension, rule.Code)
+			}
+			if rule.Status < 400 || rule.Status > 599 {
+				return nil, fmt.Errorf("ProblemCode %s gives %q the status %d, which is no error status", statusExtension, rule.Code, rule.Status)
+			}
+			if !rule.Generic {
+				continue
+			}
+			if other, ok := generic[rule.Status]; ok {
+				return nil, fmt.Errorf("ProblemCode %s: status %d has two generic codes: %s and %s", statusExtension, rule.Status, other, rule.Code)
+			}
+			generic[rule.Status] = rule.Code
+			rows = append(rows, fmt.Sprintf("%d: %s%s", rule.Status, prefix, name(rule.Code)))
 		}
-		generic[rule.Status] = rule.Code
-		rows = append(rows, fmt.Sprintf("%d: validation.Code%s", rule.Status, valueName(rule.Code)))
+		return rows, nil
 	}
-	return rows, nil
 }
 
 // APIVersions is the versions of the external API in the kernel package apiversion, from the

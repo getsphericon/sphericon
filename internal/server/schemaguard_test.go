@@ -67,3 +67,11 @@ func TestSchemaGuardLeavesTheProbesAlone(t *testing.T) {
 		assert.Equal(t, http.StatusNoContent, w.Code, path)
 	}
 }
+
+func TestSchemaGuardReturnsCollectRetryInstructions(t *testing.T) {
+	w := sendThroughSchemaGuard(t, pendingFake{pending: 3}, http.MethodPost, collectEvents)
+	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
+	assert.Equal(t, "application/problem+json", w.Header().Get("Content-Type"))
+	assert.Equal(t, "5", w.Header().Get("Retry-After"))
+	assert.Contains(t, w.Body.String(), `"code":"migrations_pending"`)
+}

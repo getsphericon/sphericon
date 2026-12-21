@@ -13,44 +13,6 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-// Encode encodes APIVersion as json.
-func (s APIVersion) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes APIVersion from json.
-func (s *APIVersion) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode APIVersion to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch APIVersion(v) {
-	case APIVersion20261210:
-		*s = APIVersion20261210
-	default:
-		*s = APIVersion(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s APIVersion) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *APIVersion) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes BrowserLocale as json.
 func (s BrowserLocale) Encode(e *jx.Encoder) {
 	unwrapped := string(s)
@@ -2848,46 +2810,6 @@ func (s *OptString) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes Timestamp as json.
-func (o OptTimestamp) Encode(e *jx.Encoder) {
-	if !o.Set {
-		return
-	}
-	o.Value.Encode(e)
-}
-
-// Decode decodes Timestamp from json.
-func (o *OptTimestamp) Decode(d *jx.Decoder) error {
-	if o == nil {
-		return errors.New("invalid: unable to decode OptTimestamp to nil")
-	}
-	o.Set = true
-	if err := o.Value.Decode(d); err != nil {
-		return err
-	}
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OptTimestamp) MarshalJSON() ([]byte, error) {
-	if !s.Set {
-		return []byte("null"), nil
-	}
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OptTimestamp) UnmarshalJSON(data []byte) error {
-	if string(data) == "null" {
-		*s = OptTimestamp{}
-		return nil
-	}
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes ProblemCode as json.
 func (s ProblemCode) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -2918,18 +2840,10 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeNotFound
 	case ProblemCodeInvalidState:
 		*s = ProblemCodeInvalidState
-	case ProblemCodeAlreadyExists:
-		*s = ProblemCodeAlreadyExists
-	case ProblemCodeArchived:
-		*s = ProblemCodeArchived
-	case ProblemCodeInUse:
-		*s = ProblemCodeInUse
 	case ProblemCodeGone:
 		*s = ProblemCodeGone
 	case ProblemCodePayloadTooLarge:
 		*s = ProblemCodePayloadTooLarge
-	case ProblemCodeInputRequired:
-		*s = ProblemCodeInputRequired
 	case ProblemCodeRateLimited:
 		*s = ProblemCodeRateLimited
 	case ProblemCodeInternalError:
@@ -2944,50 +2858,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeInvalidValue
 	case ProblemCodeUnknownProperty:
 		*s = ProblemCodeUnknownProperty
-	case ProblemCodeSecondFactorRequired:
-		*s = ProblemCodeSecondFactorRequired
-	case ProblemCodeEmailVerificationRequired:
-		*s = ProblemCodeEmailVerificationRequired
-	case ProblemCodeStaffTotpReconfirmationRequired:
-		*s = ProblemCodeStaffTotpReconfirmationRequired
-	case ProblemCodePermissionRequired:
-		*s = ProblemCodePermissionRequired
-	case ProblemCodeSignupClosed:
-		*s = ProblemCodeSignupClosed
-	case ProblemCodeBotCheckFailed:
-		*s = ProblemCodeBotCheckFailed
-	case ProblemCodeBotCheckUnavailable:
-		*s = ProblemCodeBotCheckUnavailable
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-	case ProblemCodeRevisionChanged:
-		*s = ProblemCodeRevisionChanged
-	case ProblemCodePreconditionRequired:
-		*s = ProblemCodePreconditionRequired
-	case ProblemCodeIdempotencyKeyReused:
-		*s = ProblemCodeIdempotencyKeyReused
-	case ProblemCodeIdempotencyKeyInUse:
-		*s = ProblemCodeIdempotencyKeyInUse
-	case ProblemCodeUnknownAPIVersion:
-		*s = ProblemCodeUnknownAPIVersion
-	case ProblemCodePostalAddressRequired:
-		*s = ProblemCodePostalAddressRequired
-	case ProblemCodeConsentStatementRequired:
-		*s = ProblemCodeConsentStatementRequired
-	case ProblemCodeLocalTimePassed:
-		*s = ProblemCodeLocalTimePassed
-	case ProblemCodeUnverifiedFrom:
-		*s = ProblemCodeUnverifiedFrom
-	case ProblemCodeConfirmationEmailRequired:
-		*s = ProblemCodeConfirmationEmailRequired
-	case ProblemCodeUnsubscribeNotLiftable:
-		*s = ProblemCodeUnsubscribeNotLiftable
-	case ProblemCodeImageStorageNotConfigured:
-		*s = ProblemCodeImageStorageNotConfigured
-	case ProblemCodeTopicFixed:
-		*s = ProblemCodeTopicFixed
-	case ProblemCodeTopicArchived:
-		*s = ProblemCodeTopicArchived
 	default:
 		*s = ProblemCode(v)
 	}
@@ -3232,70 +3104,23 @@ func (s *ProblemDetails) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
-		if s.NextRequestAt.Set {
-			e.FieldStart("nextRequestAt")
-			s.NextRequestAt.Encode(e)
-		}
-	}
-	{
-		if s.Via.Set {
-			e.FieldStart("via")
-			s.Via.Encode(e)
-		}
-	}
-	{
 		if s.Debug.Set {
 			e.FieldStart("debug")
 			s.Debug.Encode(e)
 		}
 	}
-	{
-		if s.UsedBy != nil {
-			e.FieldStart("usedBy")
-			e.ArrStart()
-			for _, elem := range s.UsedBy {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.Workspaces != nil {
-			e.FieldStart("workspaces")
-			e.ArrStart()
-			for _, elem := range s.Workspaces {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
-	{
-		if s.ServedVersions != nil {
-			e.FieldStart("servedVersions")
-			e.ArrStart()
-			for _, elem := range s.ServedVersions {
-				elem.Encode(e)
-			}
-			e.ArrEnd()
-		}
-	}
 }
 
-var jsonFieldsNameOfProblemDetails = [14]string{
-	0:  "code",
-	1:  "type",
-	2:  "title",
-	3:  "status",
-	4:  "detail",
-	5:  "instance",
-	6:  "errors",
-	7:  "retryAfter",
-	8:  "nextRequestAt",
-	9:  "via",
-	10: "debug",
-	11: "usedBy",
-	12: "workspaces",
-	13: "servedVersions",
+var jsonFieldsNameOfProblemDetails = [9]string{
+	0: "code",
+	1: "type",
+	2: "title",
+	3: "status",
+	4: "detail",
+	5: "instance",
+	6: "errors",
+	7: "retryAfter",
+	8: "debug",
 }
 
 // Decode decodes ProblemDetails from json.
@@ -3394,26 +3219,6 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"retryAfter\"")
 			}
-		case "nextRequestAt":
-			if err := func() error {
-				s.NextRequestAt.Reset()
-				if err := s.NextRequestAt.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"nextRequestAt\"")
-			}
-		case "via":
-			if err := func() error {
-				s.Via.Reset()
-				if err := s.Via.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"via\"")
-			}
 		case "debug":
 			if err := func() error {
 				s.Debug.Reset()
@@ -3423,57 +3228,6 @@ func (s *ProblemDetails) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"debug\"")
-			}
-		case "usedBy":
-			if err := func() error {
-				s.UsedBy = make([]UsedBy, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem UsedBy
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.UsedBy = append(s.UsedBy, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"usedBy\"")
-			}
-		case "workspaces":
-			if err := func() error {
-				s.Workspaces = make([]SoleOwnedWorkspace, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem SoleOwnedWorkspace
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.Workspaces = append(s.Workspaces, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"workspaces\"")
-			}
-		case "servedVersions":
-			if err := func() error {
-				s.ServedVersions = make([]APIVersion, 0)
-				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem APIVersion
-					if err := elem.Decode(d); err != nil {
-						return err
-					}
-					s.ServedVersions = append(s.ServedVersions, elem)
-					return nil
-				}); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"servedVersions\"")
 			}
 		default:
 			return d.Skip()
@@ -3532,117 +3286,6 @@ func (s *ProblemDetails) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode implements json.Marshaler.
-func (s *SoleOwnedWorkspace) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *SoleOwnedWorkspace) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("id")
-		s.ID.Encode(e)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-}
-
-var jsonFieldsNameOfSoleOwnedWorkspace = [2]string{
-	0: "id",
-	1: "name",
-}
-
-// Decode decodes SoleOwnedWorkspace from json.
-func (s *SoleOwnedWorkspace) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode SoleOwnedWorkspace to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "id":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.ID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode SoleOwnedWorkspace")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfSoleOwnedWorkspace) {
-					name = jsonFieldsNameOfSoleOwnedWorkspace[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *SoleOwnedWorkspace) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *SoleOwnedWorkspace) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode encodes Timestamp as json.
 func (s Timestamp) Encode(e *jx.Encoder) {
 	unwrapped := time.Time(s)
@@ -3679,199 +3322,6 @@ func (s Timestamp) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Timestamp) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
-func (s *UsedBy) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *UsedBy) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("kind")
-		s.Kind.Encode(e)
-	}
-	{
-		e.FieldStart("id")
-		s.ID.Encode(e)
-	}
-	{
-		e.FieldStart("name")
-		e.Str(s.Name)
-	}
-	{
-		if s.Count.Set {
-			e.FieldStart("count")
-			s.Count.Encode(e)
-		}
-	}
-}
-
-var jsonFieldsNameOfUsedBy = [4]string{
-	0: "kind",
-	1: "id",
-	2: "name",
-	3: "count",
-}
-
-// Decode decodes UsedBy from json.
-func (s *UsedBy) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode UsedBy to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "kind":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Kind.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"kind\"")
-			}
-		case "id":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				if err := s.ID.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"id\"")
-			}
-		case "name":
-			requiredBitSet[0] |= 1 << 2
-			if err := func() error {
-				v, err := d.Str()
-				s.Name = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"name\"")
-			}
-		case "count":
-			if err := func() error {
-				s.Count.Reset()
-				if err := s.Count.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"count\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode UsedBy")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000111,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfUsedBy) {
-					name = jsonFieldsNameOfUsedBy[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *UsedBy) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *UsedBy) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes UsedByKind as json.
-func (s UsedByKind) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes UsedByKind from json.
-func (s *UsedByKind) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode UsedByKind to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch UsedByKind(v) {
-	case UsedByKindBroadcast:
-		*s = UsedByKindBroadcast
-	case UsedByKindAutomation:
-		*s = UsedByKindAutomation
-	case UsedByKindSegment:
-		*s = UsedByKindSegment
-	case UsedByKindSegmentErasure:
-		*s = UsedByKindSegmentErasure
-	case UsedByKindRule:
-		*s = UsedByKindRule
-	case UsedByKindEnrollment:
-		*s = UsedByKindEnrollment
-	case UsedByKindOnsiteForm:
-		*s = UsedByKindOnsiteForm
-	default:
-		*s = UsedByKind(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s UsedByKind) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *UsedByKind) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

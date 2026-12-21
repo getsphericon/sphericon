@@ -7,7 +7,7 @@ model CollectEventInput {
   @maxLength(255)
   visitorId: string;
 
-  /** The customer's own action; one in the namespace of a System event (`SystemEventAction`) is
+  /** The customer's own action; one in the namespace of a System event is
    * refused */
   @minLength(1)
   @maxLength(255)

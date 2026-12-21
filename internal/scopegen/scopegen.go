@@ -199,6 +199,7 @@ func PerOperation(row func(Operation) (string, error)) func(Document) ([]string,
 
 // The OpenAPI documents the tables read.
 const (
+	coreSpec     = "tmp/core.openapi.json"
 	siteSpec     = "openapi/site.openapi.json"
 	externalSpec = "openapi/external.openapi.json"
 	serviceSpec  = "openapi/service.openapi.json"
@@ -207,7 +208,7 @@ const (
 // Tables are the files `tools/scopegen` writes.
 var Tables = []Table{
 	ServiceScopes, ExternalScopes, ExternalPermissions, SitePermissions, GrantPermissions,
-	Permissions, StaffPermissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, ProblemCodes, ProblemStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
+	Permissions, StaffPermissions, TokenScopes, CredentialScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
 	AutomationWarnings, FormObservations, OnsiteFormRules, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, ErasureKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
 	StaffRateLimits, StaffPermissionsMap, StaffeePermissionsMap, SiteLinks, APILinks,

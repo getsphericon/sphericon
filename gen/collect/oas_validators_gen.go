@@ -9,15 +9,6 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
-func (s APIVersion) Validate() error {
-	switch s {
-	case "2026-12-10":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s BrowserLocale) Validate() error {
 	alias := (string)(s)
 	if err := (validate.String{
@@ -885,17 +876,9 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "invalid_state":
 		return nil
-	case "already_exists":
-		return nil
-	case "archived":
-		return nil
-	case "in_use":
-		return nil
 	case "gone":
 		return nil
 	case "payload_too_large":
-		return nil
-	case "input_required":
 		return nil
 	case "rate_limited":
 		return nil
@@ -911,49 +894,7 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "unknown_property":
 		return nil
-	case "second_factor_required":
-		return nil
-	case "email_verification_required":
-		return nil
-	case "staff_totp_reconfirmation_required":
-		return nil
-	case "permission_required":
-		return nil
-	case "signup_closed":
-		return nil
-	case "bot_check_failed":
-		return nil
-	case "bot_check_unavailable":
-		return nil
 	case "migrations_pending":
-		return nil
-	case "revision_changed":
-		return nil
-	case "precondition_required":
-		return nil
-	case "idempotency_key_reused":
-		return nil
-	case "idempotency_key_in_use":
-		return nil
-	case "unknown_api_version":
-		return nil
-	case "postal_address_required":
-		return nil
-	case "consent_statement_required":
-		return nil
-	case "local_time_passed":
-		return nil
-	case "unverified_from":
-		return nil
-	case "confirmation_email_required":
-		return nil
-	case "unsubscribe_not_liftable":
-		return nil
-	case "image_storage_not_configured":
-		return nil
-	case "topic_fixed":
-		return nil
-	case "topic_archived":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -1002,81 +943,6 @@ func (s *ProblemDetails) Validate() error {
 			Error: err,
 		})
 	}
-	if err := func() error {
-		var failures []validate.FieldError
-		for i, elem := range s.UsedBy {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "usedBy",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		var failures []validate.FieldError
-		for i, elem := range s.Workspaces {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "workspaces",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		var failures []validate.FieldError
-		for i, elem := range s.ServedVersions {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "servedVersions",
-			Error: err,
-		})
-	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -1104,82 +970,4 @@ func (s *ProblemDetailsStatusCodeWithHeaders) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s *SoleOwnedWorkspace) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.ID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "id",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s *UsedBy) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Kind.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "kind",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.ID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "id",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s UsedByKind) Validate() error {
-	switch s {
-	case "broadcast":
-		return nil
-	case "automation":
-		return nil
-	case "segment":
-		return nil
-	case "segmentErasure":
-		return nil
-	case "rule":
-		return nil
-	case "enrollment":
-		return nil
-	case "onsiteForm":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }

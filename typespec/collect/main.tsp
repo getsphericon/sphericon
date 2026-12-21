@@ -5,7 +5,6 @@ import "@typespec/openapi";
 import "./transport/scalars.tsp";
 import "./transport/events.tsp";
 import "./transport/errors.tsp";
-import "./transport/system-events.tsp";
 import "./resources/identify.tsp";
 import "./resources/events.tsp";
 import "./resources/onsite-form-observations.tsp";

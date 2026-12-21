@@ -246,3 +246,13 @@ await test('the console and contract use the same open figure names', () => {
 await test('a bound on a property that may be null is refused: it goes on a named type', async () => {
   await assertDiagnostics('nullable-bounds.tsp')
 })
+
+await test('a surface can publish a subset of System events without borrowing another action’s policy', async () => {
+  const program = await assertDiagnostics('system-events.tsp')
+  const policy = extension(program, 'Fixture.Delivery', 'x-system-event')
+  assert.ok(policy && typeof policy === 'object' && 'channelUses' in policy)
+  assert.partialDeepStrictEqual(policy.channelUses, [
+    { channel: 'email', uses: { start: false } },
+    { channel: 'sms', uses: { start: true } },
+  ])
+})

@@ -60,6 +60,7 @@ func freeAddr(t *testing.T) string {
 func lifecycleApp(t *testing.T) (a *app.App, base string) {
 	t.Helper()
 	baseline(t)
+	t.Setenv("SPHERICON_APP_URL", "http://localhost:3000") // This listener serves plain HTTP without Caddy.
 	ln := listen(t)
 	a, err := app.New("test", app.WithListener(ln))
 	require.NoError(t, err)

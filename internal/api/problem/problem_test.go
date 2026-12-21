@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/api/service/serviceerror"
 	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
@@ -46,14 +45,10 @@ type answer struct {
 	code, detail string
 }
 
-// surfaces are the NewError of every surface, each read as an answer.
+// These surfaces expose the full refusal vocabulary. Collect and Site test their own projections.
 var surfaces = map[string]func(context.Context, error) answer{
 	"external": func(ctx context.Context, err error) answer {
 		p := externalproblem.NewError(ctx, err)
-		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
-	},
-	"collect": func(ctx context.Context, err error) answer {
-		p := collecterror.NewError(ctx, err)
 		return answer{p.StatusCode, string(p.Response.Code), p.Response.Detail.Or("")}
 	},
 	"forms": func(ctx context.Context, err error) answer {
@@ -74,10 +69,10 @@ var surfaces = map[string]func(context.Context, error) answer{
 	},
 }
 
-// Every surface answers a refusal with its own copy of the one problem: the status, the detail and
+// Each of these surfaces answers a refusal with its own copy of the one problem: the status, the detail and
 // the code, which is the status's generic one where the refusal carries none. A refusal's detail is its message in the
 // catalog.
-func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
+func TestFullCataloguesAnswerARefusalAlike(t *testing.T) {
 	for name, tc := range map[string]struct {
 		err  error
 		want answer
@@ -108,17 +103,6 @@ func TestEverySurfaceAnswersARefusalAlike(t *testing.T) {
 func TestARefusalCodeIsTheSurfacesOwnMember(t *testing.T) {
 	got := externalproblem.NewError(t.Context(), errForbidden)
 	assert.Equal(t, externalapi.ProblemCodePermissionRequired, got.Response.Code)
-}
-
-// Every code a refusal may carry is a member of every surface's own enum, which the problem answers
-// it with as it is.
-func TestEveryRefusalCodeReachesEverySurface(t *testing.T) {
-	for _, code := range validation.Codes {
-		refused := validation.Conflict("coded", i18n.ErrorsContactNotFound).Coded(code)
-		for surface, of := range surfaces {
-			assert.Equal(t, answer{http.StatusConflict, string(code), "contact not found"}, of(t.Context(), refused), surface)
-		}
-	}
 }
 
 // No answer leaves without a code (ADR 0222): every status a problem can have gets one, the

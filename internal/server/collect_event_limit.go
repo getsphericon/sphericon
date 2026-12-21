@@ -7,7 +7,8 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/collect/collecterror"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
@@ -26,15 +27,17 @@ func collectEventLimit(limit int64) func(http.Handler) http.Handler {
 				return
 			}
 			raw, err := io.ReadAll(r.Body)
-			if _, ok := errors.AsType[*http.MaxBytesError](err); ok {
-				countRefusedRequest(r.Context(), r, nil)
-				problem.WriteDetail(r.Context(), w, http.StatusRequestEntityTooLarge, err.Error())
-				return
-			}
+			tooLarge, overBatch := errors.AsType[*http.MaxBytesError](err)
 			if err == nil && eventOverLimit(raw, limit) {
+				tooLarge = &http.MaxBytesError{Limit: limit}
+			}
+			if tooLarge != nil {
+				if overBatch {
+					raw = nil
+				}
 				countRefusedRequest(r.Context(), r, raw)
-				problem.WriteDetail(r.Context(), w, http.StatusRequestEntityTooLarge,
-					(&http.MaxBytesError{Limit: limit}).Error())
+				failure := response.Body(http.StatusRequestEntityTooLarge, tooLarge.Error())
+				collecterror.Write(r.Context(), w, failure)
 				return
 			}
 			// Hand ogen exactly what was read, even on a read error (it surfaces there).
