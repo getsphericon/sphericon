@@ -158,17 +158,7 @@ export interface SiteTopicBroadcast {
 }
 
 /**
- * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
- * shows moves it, a background job's record of its own (a delivery failure, a provider's reading)
- * does not.
- * The resource carries the one of the state it shows, and an update names the one it was made on:
- * a stale one is a 409 with code `revision_changed`, and nothing is written.
- * @minimum 1
- */
-export type Revision = number;
-
-/**
- * Topic resource used by the site UI (ADR 0276)
+ * Topic row in the console list (ADR 0276)
  */
 export interface SiteTopicResource {
   /** Unique identifier */
@@ -177,12 +167,10 @@ export interface SiteTopicResource {
   name: string;
   /** When the topic was archived; null while it is kept */
   archivedAt: Timestamp | null;
-  /** The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
+  /** The kept Automations that belong to the Topic, ordered by ID */
   automations: SiteTopicAutomation[];
-  /** The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
+  /** The kept Broadcasts that belong to the Topic, ordered by ID */
   broadcasts: SiteTopicBroadcast[];
-  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
-  revision: Revision;
   /** Creation timestamp */
   createdAt: Timestamp;
   /** Last update timestamp */
@@ -221,14 +209,14 @@ export interface SiteUpdateTopicInput {
 }
 
 /**
- * Page number (1-based)
+ * Page number (1-based).
  */
-export type PageQueryPageParameter = number;
+export type SiteTopicPageQueryPageParameter = number;
 
 /**
- * Page size
+ * Page size.
  */
-export type PageQueryPageSizeParameter = number;
+export type SiteTopicPageQueryPageSizeParameter = number;
 
 /**
  * Text contained in the name or identifying text of a record
@@ -237,33 +225,33 @@ export type SiteListSearchParameter = string;
 
 export type SiteTopicChoicesListParams = {
   /**
-   * Page number (1-based)
+   * Page number (1-based).
    * @minimum 1
    */
-  page?: PageQueryPageParameter;
+  page?: SiteTopicPageQueryPageParameter;
   /**
-   * Page size
+   * Page size.
    * @minimum 1
    * @maximum 100
    */
-  pageSize?: PageQueryPageSizeParameter;
+  pageSize?: SiteTopicPageQueryPageSizeParameter;
   search?: string;
   includeArchived?: boolean;
 };
 
 /**
- * Paginated response
+ * One page of a console Topic list.
  */
 export type SiteTopicChoicesList200 = {
-  /** List of items */
+  /** Topic rows for this page. */
   items: SiteTopicChoice[];
-  /** Page number (1-based) */
+  /** Page number (1-based). */
   page: number;
-  /** Page size */
+  /** Page size. */
   pageSize: number;
-  /** Total number of elements */
+  /** Total number of matching Topics. */
   totalItems: number;
-  /** Total number of pages */
+  /** Total number of pages. */
   totalPages: number;
 };
 
@@ -272,19 +260,22 @@ export type SiteTopicsListParams = {
    * Page number (1-based).
    * @minimum 1
    */
-  page?: number;
+  page?: SiteTopicPageQueryPageParameter;
   /**
    * Page size.
    * @minimum 1
    * @maximum 100
    */
-  pageSize?: number;
+  pageSize?: SiteTopicPageQueryPageSizeParameter;
   /** Lists archived Topics instead of kept Topics when true. */
   archived?: boolean;
   /** Text contained in the name or identifying text of a record */
   search?: SiteListSearchParameter;
 };
 
+/**
+ * One page of a console Topic list.
+ */
 export type SiteTopicsList200 = {
   /** Topic rows for this page. */
   items: SiteTopicResource[];

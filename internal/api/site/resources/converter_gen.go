@@ -8091,13 +8091,6 @@ func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTop
 	siteapiSiteTopicResource.ArchivedAt = nilTimestamp(pTimeTime)
 	siteapiSiteTopicResource.Automations = c.TopicAutomations(source.Automations)
 	siteapiSiteTopicResource.Broadcasts = c.TopicBroadcasts(source.Broadcasts)
-	var pInt642 *int64
-	if source.Topic != nil {
-		pInt642 = &source.Topic.Revision
-	}
-	if pInt642 != nil {
-		siteapiSiteTopicResource.Revision = revision(*pInt642)
-	}
 	var pTimeTime2 *time.Time
 	if source.Topic != nil {
 		pTimeTime2 = &source.Topic.CreatedAt

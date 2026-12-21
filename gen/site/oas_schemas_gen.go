@@ -92947,7 +92947,7 @@ func (s *SiteTopicChoicesListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
-// Topic resource used by the site UI (ADR 0276).
+// Topic row in the console list (ADR 0276).
 // Ref: #/components/schemas/SiteTopicResource
 type SiteTopicResource struct {
 	// Unique identifier.
@@ -92956,15 +92956,10 @@ type SiteTopicResource struct {
 	Name string `json:"name"`
 	// When the topic was archived; null while it is kept.
 	ArchivedAt NilTimestamp `json:"archivedAt"`
-	// The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read,
-	// empty in the answer of a write.
+	// The kept Automations that belong to the Topic, ordered by ID.
 	Automations []SiteTopicAutomation `json:"automations"`
-	// The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read,
-	// empty in the answer of a write.
+	// The kept Broadcasts that belong to the Topic, ordered by ID.
 	Broadcasts []SiteTopicBroadcast `json:"broadcasts"`
-	// The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored
-	// (ADR 0205).
-	Revision Revision `json:"revision"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -92994,11 +92989,6 @@ func (s *SiteTopicResource) GetAutomations() []SiteTopicAutomation {
 // GetBroadcasts returns the value of Broadcasts.
 func (s *SiteTopicResource) GetBroadcasts() []SiteTopicBroadcast {
 	return s.Broadcasts
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteTopicResource) GetRevision() Revision {
-	return s.Revision
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -93036,11 +93026,6 @@ func (s *SiteTopicResource) SetBroadcasts(val []SiteTopicBroadcast) {
 	s.Broadcasts = val
 }
 
-// SetRevision sets the value of Revision.
-func (s *SiteTopicResource) SetRevision(val Revision) {
-	s.Revision = val
-}
-
 // SetCreatedAt sets the value of CreatedAt.
 func (s *SiteTopicResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
@@ -93050,6 +93035,9 @@ func (s *SiteTopicResource) SetCreatedAt(val Timestamp) {
 func (s *SiteTopicResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
+
+// SiteTopicsArchiveNoContent is response for SiteTopicsArchive operation.
+type SiteTopicsArchiveNoContent struct{}
 
 type SiteTopicsListOK struct {
 	// Topic rows for this page.
@@ -93113,6 +93101,9 @@ func (s *SiteTopicsListOK) SetTotalItems(val int32) {
 func (s *SiteTopicsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
+
+// SiteTopicsUnarchiveNoContent is response for SiteTopicsUnarchive operation.
+type SiteTopicsUnarchiveNoContent struct{}
 
 // SiteTopicsUpdateNoContent is response for SiteTopicsUpdate operation.
 type SiteTopicsUpdateNoContent struct{}

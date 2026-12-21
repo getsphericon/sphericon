@@ -10,12 +10,14 @@ import {
   getSiteTopicsUpdateMockHandler,
 } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import {
+  getSiteTopicsArchiveUrl,
   getSiteTopicsCreateUrl,
   getSiteTopicsUnarchiveUrl,
 } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { idle } from '../../test/queryClients.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -32,7 +34,6 @@ const PROMOTIONS = {
   archivedAt: null,
   automations: [],
   broadcasts: [],
-  revision: 1,
   ...TIMESTAMPS,
 }
 const UPDATES = {
@@ -41,7 +42,6 @@ const UPDATES = {
   archivedAt: null,
   automations: [],
   broadcasts: [],
-  revision: 1,
   ...TIMESTAMPS,
 }
 
@@ -241,14 +241,14 @@ test('renames a topic outside the current search and keeps the page and filter',
 })
 
 test('archiving a topic calls archive and refreshes the list', async () => {
-  const archived: string[] = []
+  const requests: string[] = []
   let listed = [PROMOTIONS, UPDATES]
   worker.use(
     getSiteTopicsListMockHandler(() => page(listed, 2)),
-    getSiteTopicsArchiveMockHandler(({ params }) => {
-      archived.push(params.topicId)
+    getSiteTopicsArchiveMockHandler(async ({ request, params }) => {
+      requests.push(await request.text())
+      expect(params.topicId).toBe(PROMOTIONS.id)
       listed = [UPDATES]
-      return { ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }
     }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
@@ -260,34 +260,75 @@ test('archiving a topic calls archive and refreshes the list', async () => {
     .click()
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
 
-  await expect.poll(() => archived).toEqual([testId(1)])
-  await expect.element(screen.getByText('Topic archived')).toBeInTheDocument()
   await expect.element(screen.getByText('Promotions')).not.toBeInTheDocument()
+  await idle()
+  expect(requests).toEqual([''])
+  await expect.element(screen.getByText('Topic archived')).not.toBeInTheDocument()
 })
 
 // An archived topic is read-only until it is restored: its menu offers no rename.
 test('the archived filter lists archived topics and restores one', async () => {
   const flags: (string | null)[] = []
-  const restored: string[] = []
+  const requests: string[] = []
+  let listed = [{ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }]
   worker.use(
     getSiteTopicsListMockHandler(({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
-      return page([{ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }])
+      return page(listed)
     }),
-    getSiteTopicsUnarchiveMockHandler(({ params }) => {
-      restored.push(params.topicId)
-      return PROMOTIONS
+    getSiteTopicsUnarchiveMockHandler(async ({ request, params }) => {
+      requests.push(await request.text())
+      expect(params.topicId).toBe(PROMOTIONS.id)
+      listed = []
     }),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, ARCHIVED_ROUTE)
   await expect.poll(() => flags).toEqual(['true'])
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
+  const row = screen.getByRole('row', { name: /Promotions/ })
+  await expect.element(row).toBeVisible()
+  await expect.element(row.getByRole('button', { name: 'Promotions' })).not.toBeInTheDocument()
+  await row.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Rename' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
 
-  await expect.poll(() => restored).toEqual([testId(1)])
-  await expect.element(screen.getByText('Topic restored')).toBeInTheDocument()
+  await expect.element(row).not.toBeInTheDocument()
+  await idle()
+  expect(requests).toEqual([''])
+  expect(flags).toEqual(['true', 'true'])
+  await expect.element(screen.getByText('Topic restored')).not.toBeInTheDocument()
+})
+
+test('a live sender prevents archive and the reason appears once', async () => {
+  worker.use(
+    getSiteTopicsListMockHandler(page([PROMOTIONS])),
+    http.post(getSiteTopicsArchiveUrl(WORKSPACE_ID, PROMOTIONS.id), () =>
+      HttpResponse.json(
+        {
+          fields: {},
+          form: 'The topic is in use.',
+          usedBy: [{ kind: 'broadcast', name: 'December newsletter', id: testId(5) }],
+        },
+        { status: 409 },
+      ),
+    ),
+  )
+  const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
+  const row = screen.getByRole('row', { name: /Promotions/ })
+
+  await row.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Archive' }).click()
+
+  await expect.element(screen.getByText('Failed to archive topic', { exact: true })).toBeVisible()
+  await expect
+    .element(
+      screen.getByText(
+        'Still in use by: Broadcast "December newsletter". Change or finish those first.',
+      ),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByText('The topic is in use.')).not.toBeInTheDocument()
+  await expect.element(row).toBeVisible()
 })
 
 const restoreRefusal = 'A topic with this name already exists. Rename it before restoring.'

@@ -64632,7 +64632,7 @@ func (s *Server) handleSiteTopicsArchiveRequest(args [2]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *SiteTopicResource
+	var response *SiteTopicsArchiveNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -64658,7 +64658,7 @@ func (s *Server) handleSiteTopicsArchiveRequest(args [2]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = SiteTopicsArchiveParams
-			Response = *SiteTopicResource
+			Response = *SiteTopicsArchiveNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -64669,12 +64669,12 @@ func (s *Server) handleSiteTopicsArchiveRequest(args [2]string, argsEscaped bool
 			mreq,
 			unpackSiteTopicsArchiveParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteTopicsArchive(ctx, params)
+				err = s.h.SiteTopicsArchive(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteTopicsArchive(ctx, params)
+		err = s.h.SiteTopicsArchive(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -65355,7 +65355,7 @@ func (s *Server) handleSiteTopicsListRequest(args [1]string, argsEscaped bool, w
 
 // handleSiteTopicsUnarchiveRequest handles SiteTopics_unarchive operation.
 //
-// Restore an archived Topic.
+// Restore an archived Topic. Refused while a kept Topic has its name.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -65492,7 +65492,7 @@ func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bo
 
 	var rawBody []byte
 
-	var response *SiteTopicResource
+	var response *SiteTopicsUnarchiveNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -65518,7 +65518,7 @@ func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bo
 		type (
 			Request  = struct{}
 			Params   = SiteTopicsUnarchiveParams
-			Response = *SiteTopicResource
+			Response = *SiteTopicsUnarchiveNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -65529,12 +65529,12 @@ func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bo
 			mreq,
 			unpackSiteTopicsUnarchiveParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteTopicsUnarchive(ctx, params)
+				err = s.h.SiteTopicsUnarchive(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteTopicsUnarchive(ctx, params)
+		err = s.h.SiteTopicsUnarchive(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {

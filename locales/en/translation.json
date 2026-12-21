@@ -2993,8 +2993,6 @@
     "templateUpdated": "Template updated",
     "testSent": "Test email sent",
     "testTextSent": "Test text sent",
-    "topicArchived": "Topic archived",
-    "topicRestored": "Topic restored",
     "usedByEnrollments_one": "{{count, number}} enrollment of \"{{name}}\"",
     "usedByEnrollments_other": "{{count, number}} enrollments of \"{{name}}\""
   },

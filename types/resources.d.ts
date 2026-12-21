@@ -2934,8 +2934,6 @@ export default interface Resources {
       "templateUpdated": "Template updated",
       "testSent": "Test email sent",
       "testTextSent": "Test text sent",
-      "topicArchived": "Topic archived",
-      "topicRestored": "Topic restored",
       "usedByEnrollments": "{{count, number}} enrollment of \"{{name}}\"" | "{{count, number}} enrollments of \"{{name}}\""
     },
     "oauthConsent": {

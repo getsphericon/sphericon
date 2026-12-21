@@ -6350,23 +6350,8 @@ func encodeSiteTopicChoicesListResponse(response *SiteTopicChoicesListOK, w http
 	return nil
 }
 
-func encodeSiteTopicsArchiveResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
-	if err := func() error {
-		if err := response.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "validate")
-	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
+func encodeSiteTopicsArchiveResponse(response *SiteTopicsArchiveNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }
@@ -6434,23 +6419,8 @@ func encodeSiteTopicsListResponse(response *SiteTopicsListOK, w http.ResponseWri
 	return nil
 }
 
-func encodeSiteTopicsUnarchiveResponse(response *SiteTopicResource, w http.ResponseWriter, span trace.Span) error {
-	if err := func() error {
-		if err := response.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "validate")
-	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(200)
-
-	e := new(jx.Encoder)
-	response.Encode(e)
-	if _, err := e.WriteTo(w); err != nil {
-		return errors.Wrap(err, "write")
-	}
+func encodeSiteTopicsUnarchiveResponse(response *SiteTopicsUnarchiveNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }

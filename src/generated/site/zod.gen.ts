@@ -10600,7 +10600,7 @@ export const zSiteTelegramBroadcastFigures = z.object({
 });
 
 /**
- * Topic resource used by the site UI (ADR 0276)
+ * Topic row in the console list (ADR 0276)
  */
 export const zSiteTopicResource = z.object({
   id: zEntityId,
@@ -10608,7 +10608,6 @@ export const zSiteTopicResource = z.object({
   archivedAt: zTimestamp.nullable(),
   automations: z.array(zSiteTopicAutomation),
   broadcasts: z.array(zSiteTopicBroadcast),
-  revision: zRevision,
   createdAt: zTimestamp,
   updatedAt: zTimestamp
 });
@@ -14435,6 +14434,16 @@ export const zSiteTemplatesListFilterPurpose = z.array(zTemplatePurpose);
  * Text contained in the name or identifying text of a record
  */
 export const zSiteTemplatesListFilterSearch = z.string();
+
+/**
+ * Page number (1-based).
+ */
+export const zSiteTopicPageQueryPage = z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).default(1);
+
+/**
+ * Page size.
+ */
+export const zSiteTopicPageQueryPageSize = z.int().gte(1).lte(100).default(25);
 
 /**
  * Unique identifier

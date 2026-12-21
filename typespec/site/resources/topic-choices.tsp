@@ -18,8 +18,8 @@ namespace SiteTopicChoices {
   @requiresPermissions(#[])
   op list(
     @path workspaceId: EntityId,
-    ...PageQuery,
+    ...SiteTopicPageQuery,
     @query search?: string,
     @query includeArchived?: boolean,
-  ): Page<SiteTopicChoice> | SiteErrorResponse;
+  ): SiteTopicPage<SiteTopicChoice> | SiteErrorResponse;
 }

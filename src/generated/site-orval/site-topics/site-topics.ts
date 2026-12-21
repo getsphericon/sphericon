@@ -32,7 +32,6 @@ import type {
   SiteTopicChoice,
   SiteTopicChoicesList200,
   SiteTopicChoicesListParams,
-  SiteTopicResource,
   SiteTopicsList200,
   SiteTopicsListParams,
   SiteUpdateTopicInput
@@ -662,7 +661,7 @@ export const useSiteTopicsUpdate = <TError = globalThis.Error & { info?: SiteErr
  * Archive a Topic. Refused while live work uses it.
  */
 export const siteTopicsArchive = async (workspaceId: string,
-    topicId: string, options?: RequestInit): Promise<SiteTopicResource> => {
+    topicId: string, options?: RequestInit): Promise<void> => {
 
   const res = await fetch(getSiteTopicsArchiveUrl(workspaceId,topicId),
   {
@@ -677,7 +676,7 @@ export const siteTopicsArchive = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteTopicResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -686,7 +685,7 @@ export const siteTopicsArchive = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteTopicResource = body ? JSON.parse(body) : {}
+  const data: void = body ? JSON.parse(body) : undefined
   return data
 }
 
@@ -749,10 +748,10 @@ export const useSiteTopicsArchive = <TError = globalThis.Error & { info?: SiteEr
 }
 
 /**
- * Restore an archived Topic.
+ * Restore an archived Topic. Refused while a kept Topic has its name.
  */
 export const siteTopicsUnarchive = async (workspaceId: string,
-    topicId: string, options?: RequestInit): Promise<SiteTopicResource> => {
+    topicId: string, options?: RequestInit): Promise<void> => {
 
   const res = await fetch(getSiteTopicsUnarchiveUrl(workspaceId,topicId),
   {
@@ -767,7 +766,7 @@ export const siteTopicsUnarchive = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteTopicResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -776,7 +775,7 @@ export const siteTopicsUnarchive = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteTopicResource = body ? JSON.parse(body) : {}
+  const data: void = body ? JSON.parse(body) : undefined
   return data
 }
 
@@ -818,7 +817,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteTopicsUnarchiveMutationError = globalThis.Error & { info?: SiteError; status?: number }
     export type SiteTopicsUnarchiveMutationVariables = {workspaceId: string;topicId: string}
 
-    /** Restore an archived Topic. */
+    /** Restore an archived Topic. Refused while a kept Topic has its name. */
 export const useSiteTopicsUnarchive = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteTopicsUnarchive>>, TError,SiteTopicsUnarchiveMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

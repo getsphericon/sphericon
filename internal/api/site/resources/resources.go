@@ -371,7 +371,7 @@ type Converter interface {
 	SegmentVersionsListPage(source pagination.Page[*ent.SegmentVersion]) (*siteapi.SiteSegmentVersionsListOK, error)
 	TopicAutomations(source []*ent.Automation) []siteapi.SiteTopicAutomation
 	TopicBroadcasts(source []*ent.Broadcast) []siteapi.SiteTopicBroadcast
-	// A Topic with the Automations and Broadcasts that belong to it; a write's answer lists none.
+	// A Topic list row with the kept Automations and Broadcasts that belong to it.
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
 	TopicCreated(source *ent.Topic) siteapi.SiteCreatedTopic

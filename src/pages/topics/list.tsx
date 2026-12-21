@@ -56,12 +56,6 @@ export function TopicsListPage() {
   }
   const archiveTopic = useSiteTopicsArchive({
     mutation: {
-      onSuccess: () =>
-        notify({
-          outcome: 'success',
-          title: t(($) => $.notifications.successTitle),
-          message: t(($) => $.notifications.topicArchived),
-        }),
       onError: (error) =>
         showError(
           t(($) => $.alerts.topicArchiveErrorTitle),
@@ -71,12 +65,6 @@ export function TopicsListPage() {
   })
   const restoreTopic = useSiteTopicsUnarchive({
     mutation: {
-      onSuccess: () =>
-        notify({
-          outcome: 'success',
-          title: t(($) => $.notifications.successTitle),
-          message: t(($) => $.notifications.topicRestored),
-        }),
       onError: (error) =>
         showError(
           t(($) => $.alerts.topicRestoreErrorTitle),

@@ -24,7 +24,6 @@ const PROMOTIONS = {
   archivedAt: '2026-01-01T00:00:00Z',
   automations: [{ id: testId(5), name: 'Welcome flow', activityState: 'active' }],
   broadcasts: [{ id: testId(6), name: 'January email', channel: 'email', sendState: 'sent' }],
-  revision: 1,
   ...TIMESTAMPS,
 } satisfies SiteTopicResource
 

@@ -159061,10 +159061,6 @@ func (s *SiteTopicResource) encodeFields(e *jx.Encoder) {
 		e.ArrEnd()
 	}
 	{
-		e.FieldStart("revision")
-		s.Revision.Encode(e)
-	}
-	{
 		e.FieldStart("createdAt")
 		s.CreatedAt.Encode(e)
 	}
@@ -159074,15 +159070,14 @@ func (s *SiteTopicResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteTopicResource = [8]string{
+var jsonFieldsNameOfSiteTopicResource = [7]string{
 	0: "id",
 	1: "name",
 	2: "archivedAt",
 	3: "automations",
 	4: "broadcasts",
-	5: "revision",
-	6: "createdAt",
-	7: "updatedAt",
+	5: "createdAt",
+	6: "updatedAt",
 }
 
 // Decode decodes SiteTopicResource from json.
@@ -159162,18 +159157,8 @@ func (s *SiteTopicResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"broadcasts\"")
 			}
-		case "revision":
-			requiredBitSet[0] |= 1 << 5
-			if err := func() error {
-				if err := s.Revision.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"revision\"")
-			}
 		case "createdAt":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -159183,7 +159168,7 @@ func (s *SiteTopicResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "updatedAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.UpdatedAt.Decode(d); err != nil {
 					return err
@@ -159202,7 +159187,7 @@ func (s *SiteTopicResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b11111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

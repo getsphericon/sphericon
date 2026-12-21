@@ -1,6 +1,9 @@
 package site_test
 
 import (
+	"bytes"
+	"context"
+	"io"
 	"net/http"
 	"testing"
 	"time"
@@ -55,7 +58,24 @@ func topicParams(id int64) siteapi.SiteTopicsUpdateParams {
 // list shows the kept ones, or with the archived filter the archived ones.
 func TestSiteAMemberCreatesRenamesArchivesAndRestoresATopic(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	var method string
+	var hasBody bool
+	var status int
+	var body []byte
+	c := env.SiteActorVia(t, fixtures.MemberMaryEmail,
+		siteapi.WithRequestEditor(func(_ context.Context, req *http.Request) error {
+			method = req.Method
+			hasBody = req.Body != nil && req.Body != http.NoBody
+			return nil
+		}),
+		siteapi.WithResponseEditor(func(_ context.Context, res *http.Response) error {
+			var err error
+			status = res.StatusCode
+			body, err = io.ReadAll(res.Body)
+			res.Body = io.NopCloser(bytes.NewReader(body))
+			return err
+		}),
+	)
 	ctx := t.Context()
 
 	created, err := createTopic(t, c, "  Receipts  ")
@@ -66,15 +86,21 @@ func TestSiteAMemberCreatesRenamesArchivesAndRestoresATopic(t *testing.T) {
 	require.NoError(t, err)
 	assertListed(t, c, false, "Receipts and invoices")
 
-	archived, err := c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(topicParams(testhelper.Key(created.ID))))
+	err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(topicParams(testhelper.Key(created.ID))))
 	require.NoError(t, err)
-	assert.False(t, archived.ArchivedAt.IsNull())
+	assert.Equal(t, http.MethodPost, method)
+	assert.False(t, hasBody)
+	assert.Equal(t, http.StatusNoContent, status)
+	assert.Empty(t, body)
 	assertNotListed(t, c, false, "Receipts and invoices")
 	assertListed(t, c, true, "Receipts and invoices")
 
-	restored, err := c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(testhelper.Key(created.ID))))
+	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(testhelper.Key(created.ID))))
 	require.NoError(t, err)
-	assert.True(t, restored.ArchivedAt.IsNull())
+	assert.Equal(t, http.MethodPost, method)
+	assert.False(t, hasBody)
+	assert.Equal(t, http.StatusNoContent, status)
+	assert.Empty(t, body)
 	assertListed(t, c, false, "Receipts and invoices")
 }
 
@@ -108,17 +134,19 @@ func TestSiteRestoringATopicWhoseNameIsTakenIsRefused(t *testing.T) {
 	taker, err := createTopic(t, c, fixtures.TopicArchivedName)
 	require.NoError(t, err)
 
-	_, err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
+	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(conflict), fixtures.TopicArchivedName)
+	assert.Contains(t, conflict.Form.Value, fixtures.TopicArchivedName)
+	assert.Empty(t, conflict.Fields)
 	assertListed(t, c, true, fixtures.TopicArchivedName, "the Topic stays archived")
 
 	err = c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Announcements"}, topicParams(testhelper.Key(taker.ID)))
 	require.NoError(t, err)
-	restored, err := c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
+	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
 	require.NoError(t, err)
-	assert.True(t, restored.ArchivedAt.IsNull())
+	assertListed(t, c, false, fixtures.TopicArchivedName)
+	assertNotListed(t, c, true, fixtures.TopicArchivedName)
 }
 
 // An archived Topic is read-only until it is restored (ADR 0100): a rename answers 409.
@@ -150,9 +178,9 @@ func TestSiteATopicOfAnotherWorkspaceIsNotFound(t *testing.T) {
 
 	err := c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Taken"}, foreign)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(foreign))
+	err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(foreign))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(foreign))
+	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(foreign))
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	names := listTopicNames(t, c, false)
 	assert.NotContains(t, names, fixtures.TopicGlobexName, "the list is the Workspace's own, not Globex's too")
@@ -169,9 +197,9 @@ func TestSiteEachTopicWriteIsAudited(t *testing.T) {
 	id := testhelper.Key(created.ID)
 	err = c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Invoices"}, topicParams(id))
 	require.NoError(t, err)
-	_, err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(topicParams(id)))
+	err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(topicParams(id)))
 	require.NoError(t, err)
-	_, err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(id)))
+	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(id)))
 	require.NoError(t, err)
 
 	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)

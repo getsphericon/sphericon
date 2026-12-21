@@ -2308,7 +2308,7 @@ type Invoker interface {
 	// Archive a Topic. Refused while live work uses it.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/archive
-	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams, options ...RequestOption) (*SiteTopicResource, error)
+	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams, options ...RequestOption) error
 	// SiteTopicsCreate invokes SiteTopics_create operation.
 	//
 	// Create a Topic from its name.
@@ -2329,10 +2329,10 @@ type Invoker interface {
 	SiteTopicsList(ctx context.Context, params SiteTopicsListParams, options ...RequestOption) (*SiteTopicsListOK, error)
 	// SiteTopicsUnarchive invokes SiteTopics_unarchive operation.
 	//
-	// Restore an archived Topic.
+	// Restore an archived Topic. Refused while a kept Topic has its name.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
-	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams, options ...RequestOption) (*SiteTopicResource, error)
+	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams, options ...RequestOption) error
 	// SiteTopicsUpdate invokes SiteTopics_update operation.
 	//
 	// Replace a kept Topic's editable values.
@@ -57699,12 +57699,12 @@ func (c *Client) sendSiteTopicChoicesList(ctx context.Context, params SiteTopicC
 // Archive a Topic. Refused while live work uses it.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/archive
-func (c *Client) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams, options ...RequestOption) (*SiteTopicResource, error) {
-	res, err := c.sendSiteTopicsArchive(ctx, params, options...)
-	return res, err
+func (c *Client) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams, options ...RequestOption) error {
+	_, err := c.sendSiteTopicsArchive(ctx, params, options...)
+	return err
 }
 
-func (c *Client) sendSiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams, requestOptions ...RequestOption) (res *SiteTopicResource, err error) {
+func (c *Client) sendSiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams, requestOptions ...RequestOption) (res *SiteTopicsArchiveNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_archive"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -58458,15 +58458,15 @@ func (c *Client) sendSiteTopicsList(ctx context.Context, params SiteTopicsListPa
 
 // SiteTopicsUnarchive invokes SiteTopics_unarchive operation.
 //
-// Restore an archived Topic.
+// Restore an archived Topic. Refused while a kept Topic has its name.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
-func (c *Client) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams, options ...RequestOption) (*SiteTopicResource, error) {
-	res, err := c.sendSiteTopicsUnarchive(ctx, params, options...)
-	return res, err
+func (c *Client) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams, options ...RequestOption) error {
+	_, err := c.sendSiteTopicsUnarchive(ctx, params, options...)
+	return err
 }
 
-func (c *Client) sendSiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams, requestOptions ...RequestOption) (res *SiteTopicResource, err error) {
+func (c *Client) sendSiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams, requestOptions ...RequestOption) (res *SiteTopicsUnarchiveNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteTopics_unarchive"),
 		semconv.HTTPRequestMethodKey.String("POST"),

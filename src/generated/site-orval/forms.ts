@@ -104,25 +104,15 @@ export const SiteTopicBroadcast = zod.object({
 export type SiteTopicBroadcast = zod.input<typeof SiteTopicBroadcast>;
 export type SiteTopicBroadcastOutput = zod.output<typeof SiteTopicBroadcast>;
 
-export const RevisionMin = 1;
-
-
-
-export const Revision = zod.int().min(RevisionMin).describe('The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it\nshows moves it, a background job\'s record of its own (a delivery failure, a provider\'s reading)\ndoes not.\nThe resource carries the one of the state it shows, and an update names the one it was made on:\na stale one is a 409 with code `revision_changed`, and nothing is written.');
-
-export type Revision = zod.input<typeof Revision>;
-export type RevisionOutput = zod.output<typeof Revision>;
-
 export const SiteTopicResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "name": zod.string().describe('The name a person reads when they leave the topic'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the topic was archived; null while it is kept'),
-  "automations": zod.array(SiteTopicAutomation).describe('The kept Automations that belong to the topic, by id: what the topic\'s page lists. Filled by a read, empty in the answer of a write'),
-  "broadcasts": zod.array(SiteTopicBroadcast).describe('The kept Broadcasts that belong to the topic, by id: what the topic\'s page lists. Filled by a read, empty in the answer of a write'),
-  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)'),
+  "automations": zod.array(SiteTopicAutomation).describe('The kept Automations that belong to the Topic, ordered by ID'),
+  "broadcasts": zod.array(SiteTopicBroadcast).describe('The kept Broadcasts that belong to the Topic, ordered by ID'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp')
-}).describe('Topic resource used by the site UI (ADR 0276)');
+}).describe('Topic row in the console list (ADR 0276)');
 
 export type SiteTopicResource = zod.input<typeof SiteTopicResource>;
 export type SiteTopicResourceOutput = zod.output<typeof SiteTopicResource>;
@@ -183,19 +173,19 @@ export const siteTopicChoicesListQueryPageSizeMax = 100;
 
 
 export const SiteTopicChoicesListQueryParams = zod.object({
-  "page": zod.int().min(siteTopicChoicesListQueryPageMin).default(siteTopicChoicesListQueryPageDefault).describe('Page number (1-based)'),
-  "pageSize": zod.int().min(siteTopicChoicesListQueryPageSizeMin).max(siteTopicChoicesListQueryPageSizeMax).default(siteTopicChoicesListQueryPageSizeDefault).describe('Page size'),
+  "page": zod.int().min(siteTopicChoicesListQueryPageMin).default(siteTopicChoicesListQueryPageDefault).describe('Page number (1-based).'),
+  "pageSize": zod.int().min(siteTopicChoicesListQueryPageSizeMin).max(siteTopicChoicesListQueryPageSizeMax).default(siteTopicChoicesListQueryPageSizeDefault).describe('Page size.'),
   "search": zod.string().exactOptional(),
   "includeArchived": zod.boolean().exactOptional()
 })
 
 export const SiteTopicChoicesListResponse = zod.object({
-  "items": zod.array(SiteTopicChoice).describe('List of items'),
-  "page": zod.int().describe('Page number (1-based)'),
-  "pageSize": zod.int().describe('Page size'),
-  "totalItems": zod.int().describe('Total number of elements'),
-  "totalPages": zod.int().describe('Total number of pages')
-}).describe('Paginated response')
+  "items": zod.array(SiteTopicChoice).describe('Topic rows for this page.'),
+  "page": zod.int().describe('Page number (1-based).'),
+  "pageSize": zod.int().describe('Page size.'),
+  "totalItems": zod.int().describe('Total number of matching Topics.'),
+  "totalPages": zod.int().describe('Total number of pages.')
+}).describe('One page of a console Topic list.')
 
 
 /**
@@ -227,7 +217,7 @@ export const SiteTopicsListResponse = zod.object({
   "pageSize": zod.int().describe('Page size.'),
   "totalItems": zod.int().describe('Total number of matching Topics.'),
   "totalPages": zod.int().describe('Total number of pages.')
-})
+}).describe('One page of a console Topic list.')
 
 
 /**
@@ -274,15 +264,15 @@ export const SiteTopicsArchiveParams = zod.object({
   "topicId": EntityId.describe('Unique identifier')
 })
 
-export const SiteTopicsArchiveResponse = SiteTopicResource
+export const SiteTopicsArchiveResponse = zod.void()
 
 
 /**
- * Restore an archived Topic.
+ * Restore an archived Topic. Refused while a kept Topic has its name.
  */
 export const SiteTopicsUnarchiveParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "topicId": EntityId.describe('Unique identifier')
 })
 
-export const SiteTopicsUnarchiveResponse = SiteTopicResource
+export const SiteTopicsUnarchiveResponse = zod.void()

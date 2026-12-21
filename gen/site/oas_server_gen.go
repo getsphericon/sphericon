@@ -2228,7 +2228,7 @@ type Handler interface {
 	// Archive a Topic. Refused while live work uses it.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/archive
-	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (*SiteTopicResource, error)
+	SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) error
 	// SiteTopicsCreate implements SiteTopics_create operation.
 	//
 	// Create a Topic from its name.
@@ -2249,10 +2249,10 @@ type Handler interface {
 	SiteTopicsList(ctx context.Context, params SiteTopicsListParams) (*SiteTopicsListOK, error)
 	// SiteTopicsUnarchive implements SiteTopics_unarchive operation.
 	//
-	// Restore an archived Topic.
+	// Restore an archived Topic. Refused while a kept Topic has its name.
 	//
 	// POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
-	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (*SiteTopicResource, error)
+	SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) error
 	// SiteTopicsUpdate implements SiteTopics_update operation.
 	//
 	// Replace a kept Topic's editable values.

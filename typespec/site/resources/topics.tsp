@@ -49,7 +49,7 @@ model SiteTopicBroadcast {
   sendState: BroadcastSendState;
 }
 
-/** Topic resource used by the site UI (ADR 0276) */
+/** Topic row in the console list (ADR 0276) */
 @resource("topics")
 @segment("topics")
 @parentResource(SiteWorkspaceResource)
@@ -64,20 +64,47 @@ model SiteTopicResource {
   /** When the topic was archived; null while it is kept */
   archivedAt: Timestamp | null;
 
-  /** The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
+  /** The kept Automations that belong to the Topic, ordered by ID */
   automations: SiteTopicAutomation[];
 
-  /** The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write */
+  /** The kept Broadcasts that belong to the Topic, ordered by ID */
   broadcasts: SiteTopicBroadcast[];
-
-  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
-  revision: Revision;
 
   /** Creation timestamp */
   createdAt: Timestamp;
 
   /** Last update timestamp */
   updatedAt: Timestamp;
+}
+
+/** Paging parameters for the console's Topic lists. */
+model SiteTopicPageQuery {
+  /** Page number (1-based). */
+  @query @minValue(1) page?: int32 = 1;
+
+  /** Page size. */
+  @query
+  @minValue(1)
+  @maxValue(100)
+  pageSize?: int32 = 25;
+}
+
+/** One page of a console Topic list. */
+model SiteTopicPage<Row> {
+  /** Topic rows for this page. */
+  items: Row[];
+
+  /** Page number (1-based). */
+  page: int32;
+
+  /** Page size. */
+  pageSize: int32;
+
+  /** Total number of matching Topics. */
+  totalItems: int32;
+
+  /** Total number of pages. */
+  totalPages: int32;
 }
 
 @tag("Site Topics")
@@ -89,38 +116,13 @@ interface SiteTopics {
   @requiresPermissions(#[])
   list(
     ...ResourceCollectionParameters<SiteTopicResource>,
-
-    /** Page number (1-based). */
-    @query @minValue(1) page?: int32 = 1,
-
-    /** Page size. */
-    @query
-    @minValue(1)
-    @maxValue(100)
-    pageSize?: int32 = 25,
+    ...SiteTopicPageQuery,
 
     /** Lists archived Topics instead of kept Topics when true. */
     @query archived?: boolean,
 
     ...SiteListSearch,
-  ):
-    | {
-        /** Topic rows for this page. */
-        items: SiteTopicResource[];
-
-        /** Page number (1-based). */
-        page: int32;
-
-        /** Page size. */
-        pageSize: int32;
-
-        /** Total number of matching Topics. */
-        totalItems: int32;
-
-        /** Total number of pages. */
-        totalPages: int32;
-      }
-    | SiteErrorResponse;
+  ): SiteTopicPage<SiteTopicResource> | SiteErrorResponse;
 
   /** Create a Topic from its name. */
   @createsResource(SiteTopicResource)
@@ -161,14 +163,14 @@ interface SiteTopics {
   @autoRoute
   @requiresPermissions(#[])
   archive(...ResourceParameters<SiteTopicResource>):
-    | SiteTopicResource
+    | NoContentResponse
     | SiteErrorResponse;
 
-  /** Restore an archived Topic. */
+  /** Restore an archived Topic. Refused while a kept Topic has its name. */
   @action("unarchive")
   @autoRoute
   @requiresPermissions(#[])
   unarchive(...ResourceParameters<SiteTopicResource>):
-    | SiteTopicResource
+    | NoContentResponse
     | SiteErrorResponse;
 }

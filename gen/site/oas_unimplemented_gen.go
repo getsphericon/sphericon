@@ -3157,8 +3157,8 @@ func (UnimplementedHandler) SiteTopicChoicesList(ctx context.Context, params Sit
 // Archive a Topic. Refused while live work uses it.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/archive
-func (UnimplementedHandler) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (r *SiteTopicResource, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteTopicsCreate implements SiteTopics_create operation.
@@ -3190,11 +3190,11 @@ func (UnimplementedHandler) SiteTopicsList(ctx context.Context, params SiteTopic
 
 // SiteTopicsUnarchive implements SiteTopics_unarchive operation.
 //
-// Restore an archived Topic.
+// Restore an archived Topic. Refused while a kept Topic has its name.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
-func (UnimplementedHandler) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (r *SiteTopicResource, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteTopicsUpdate implements SiteTopics_update operation.

@@ -20516,7 +20516,7 @@ export type SiteTopicChoice = {
 };
 
 /**
- * Topic resource used by the site UI (ADR 0276)
+ * Topic row in the console list (ADR 0276)
  */
 export type SiteTopicResource = {
   /**
@@ -20532,17 +20532,13 @@ export type SiteTopicResource = {
    */
   archivedAt: Timestamp | null;
   /**
-   * The kept Automations that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write
+   * The kept Automations that belong to the Topic, ordered by ID
    */
   automations: Array<SiteTopicAutomation>;
   /**
-   * The kept Broadcasts that belong to the topic, by id: what the topic's page lists. Filled by a read, empty in the answer of a write
+   * The kept Broadcasts that belong to the Topic, ordered by ID
    */
   broadcasts: Array<SiteTopicBroadcast>;
-  /**
-   * The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)
-   */
-  revision: Revision;
   /**
    * Creation timestamp
    */
@@ -25307,6 +25303,16 @@ export type SiteTemplatesListFilterPurpose = Array<TemplatePurpose>;
  * Text contained in the name or identifying text of a record
  */
 export type SiteTemplatesListFilterSearch = string;
+
+/**
+ * Page number (1-based).
+ */
+export type SiteTopicPageQueryPage = number;
+
+/**
+ * Page size.
+ */
+export type SiteTopicPageQueryPageSize = number;
 
 /**
  * Unique identifier
