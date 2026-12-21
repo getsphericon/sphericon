@@ -24,6 +24,10 @@ func (StoreOrderEvent) Fields() []ent.Field {
 		field.Int64("connection_id").Immutable(),
 		field.String("delivery_key").Immutable().Sensitive().Annotations(Sensitive{}),
 		field.Bytes("normalized_order").Optional().Sensitive().Annotations(Sensitive{}),
+		// The digest of the order's customer email, by which an Erasure or a Privacy request finds the
+		// delivery while it waits or has failed; it is cleared with the order when the delivery settles,
+		// and when an Erasure removes the customer (ADR 0337).
+		field.String("customer_email_hash").Optional().Nillable().Sensitive().Annotations(Sensitive{}),
 		field.Enum("processing_state").GoType(storeorderprocessing.State("")).Annotations(Machine()),
 		// When a Member acknowledged this Conflict, keeping the fact already accepted (ADR 0324), and the
 		// User who did. A Conflict without it keeps its store in Needs attention. The delivery outlives
@@ -48,6 +52,9 @@ func (StoreOrderEvent) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "connection_id", "delivery_key").Unique(),
 		index.Fields("workspace_id", "connection_id", "id"),
+		// The unsettled deliveries of a customer, which an Erasure and a Privacy request read (ADR 0337).
+		index.Fields("workspace_id", "customer_email_hash").
+			Annotations(entsql.IndexWhere("customer_email_hash IS NOT NULL")),
 		// Backs the key to the User who acknowledged the Conflict.
 		index.Fields("conflict_acknowledged_by"),
 		// The deliveries a Member has still to settle, which the Data sources page reads (ADR 0324).

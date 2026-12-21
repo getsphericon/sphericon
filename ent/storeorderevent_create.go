@@ -78,6 +78,20 @@ func (_c *StoreOrderEventCreate) SetNormalizedOrder(v []byte) *StoreOrderEventCr
 	return _c
 }
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (_c *StoreOrderEventCreate) SetCustomerEmailHash(v string) *StoreOrderEventCreate {
+	_c.mutation.SetCustomerEmailHash(v)
+	return _c
+}
+
+// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventCreate {
+	if v != nil {
+		_c.SetCustomerEmailHash(*v)
+	}
+	return _c
+}
+
 // SetProcessingState sets the "processing_state" field.
 func (_c *StoreOrderEventCreate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventCreate {
 	_c.mutation.SetProcessingState(v)
@@ -272,6 +286,10 @@ func (_c *StoreOrderEventCreate) createSpec() (*StoreOrderEvent, *sqlgraph.Creat
 		_spec.SetField(storeorderevent.FieldNormalizedOrder, field.TypeBytes, value)
 		_node.NormalizedOrder = value
 	}
+	if value, ok := _c.mutation.CustomerEmailHash(); ok {
+		_spec.SetField(storeorderevent.FieldCustomerEmailHash, field.TypeString, value)
+		_node.CustomerEmailHash = &value
+	}
 	if value, ok := _c.mutation.ProcessingState(); ok {
 		_spec.SetField(storeorderevent.FieldProcessingState, field.TypeEnum, value)
 		_node.ProcessingState = value
@@ -410,6 +428,24 @@ func (u *StoreOrderEventUpsert) UpdateNormalizedOrder() *StoreOrderEventUpsert {
 // ClearNormalizedOrder clears the value of the "normalized_order" field.
 func (u *StoreOrderEventUpsert) ClearNormalizedOrder() *StoreOrderEventUpsert {
 	u.SetNull(storeorderevent.FieldNormalizedOrder)
+	return u
+}
+
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (u *StoreOrderEventUpsert) SetCustomerEmailHash(v string) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldCustomerEmailHash, v)
+	return u
+}
+
+// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateCustomerEmailHash() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldCustomerEmailHash)
+	return u
+}
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (u *StoreOrderEventUpsert) ClearCustomerEmailHash() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldCustomerEmailHash)
 	return u
 }
 
@@ -553,6 +589,27 @@ func (u *StoreOrderEventUpsertOne) UpdateNormalizedOrder() *StoreOrderEventUpser
 func (u *StoreOrderEventUpsertOne) ClearNormalizedOrder() *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.ClearNormalizedOrder()
+	})
+}
+
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (u *StoreOrderEventUpsertOne) SetCustomerEmailHash(v string) *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetCustomerEmailHash(v)
+	})
+}
+
+// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateCustomerEmailHash() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateCustomerEmailHash()
+	})
+}
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (u *StoreOrderEventUpsertOne) ClearCustomerEmailHash() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearCustomerEmailHash()
 	})
 }
 
@@ -870,6 +927,27 @@ func (u *StoreOrderEventUpsertBulk) UpdateNormalizedOrder() *StoreOrderEventUpse
 func (u *StoreOrderEventUpsertBulk) ClearNormalizedOrder() *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.ClearNormalizedOrder()
+	})
+}
+
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (u *StoreOrderEventUpsertBulk) SetCustomerEmailHash(v string) *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetCustomerEmailHash(v)
+	})
+}
+
+// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateCustomerEmailHash() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateCustomerEmailHash()
+	})
+}
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (u *StoreOrderEventUpsertBulk) ClearCustomerEmailHash() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearCustomerEmailHash()
 	})
 }
 

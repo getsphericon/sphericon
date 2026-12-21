@@ -92,6 +92,26 @@
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-subscribed-access\",\"RefreshToken\":\"fixture-subscribed-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Initech's store, paused with its order subscription active, so the deliveries it holds stay waiting
+# for the Erasure tests (ADR 0337) until a test resumes it.
+- id: 985009 # fixture: ConnectionInitechStore
+  workspace_id: 3
+  name: Initech store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  customer_import_mode: disabled
+  order_subscription_state: active
+  order_subscription_url: https://app.example.com/hooks/orders/985009/fixture-initech-order-key
+  order_subscription_since: '{{daysAgo 5}}'
+  provider_id: shopify
+  external_account: initech.myshopify.com
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-initech-access\",\"RefreshToken\":\"fixture-initech-refresh\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 - id: 985003
   workspace_id: 2
   name: Globex Shopify store

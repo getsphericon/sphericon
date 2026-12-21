@@ -95670,6 +95670,24 @@ func (x *StoreOrderEventScopedCreate) SetNormalizedOrder(v []byte) *StoreOrderEv
 
 const RoleOf_StoreOrderEventScopedCreate_SetNormalizedOrder = RoleStep
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (x *StoreOrderEventScopedCreate) SetCustomerEmailHash(v string) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetCustomerEmailHash(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetCustomerEmailHash = RoleStep
+
+// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
+func (x *StoreOrderEventScopedCreate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventScopedCreate {
+	if v != nil {
+		x.SetCustomerEmailHash(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetNillableCustomerEmailHash = RoleStep
+
 // SetProcessingState sets the "processing_state" field.
 func (x *StoreOrderEventScopedCreate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedCreate {
 	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetProcessingState(v) })
@@ -95892,6 +95910,30 @@ func (u *StoreOrderEventScopedUpsert) ClearNormalizedOrder() *StoreOrderEventSco
 }
 
 const RoleOf_StoreOrderEventScopedUpsert_ClearNormalizedOrder = RoleStep
+
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (u *StoreOrderEventScopedUpsert) SetCustomerEmailHash(v string) *StoreOrderEventScopedUpsert {
+	u.u.Set(storeorderevent.FieldCustomerEmailHash, v)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_SetCustomerEmailHash = RoleStep
+
+// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
+func (u *StoreOrderEventScopedUpsert) UpdateCustomerEmailHash() *StoreOrderEventScopedUpsert {
+	u.u.SetExcluded(storeorderevent.FieldCustomerEmailHash)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_UpdateCustomerEmailHash = RoleStep
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (u *StoreOrderEventScopedUpsert) ClearCustomerEmailHash() *StoreOrderEventScopedUpsert {
+	u.u.SetNull(storeorderevent.FieldCustomerEmailHash)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_ClearCustomerEmailHash = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
 func (u *StoreOrderEventScopedUpsert) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpsert {
@@ -96166,6 +96208,32 @@ func (x *StoreOrderEventScopedUpdateOne) ClearNormalizedOrder() *StoreOrderEvent
 
 const RoleOf_StoreOrderEventScopedUpdateOne_ClearNormalizedOrder = RoleStep
 
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (x *StoreOrderEventScopedUpdateOne) SetCustomerEmailHash(v string) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetCustomerEmailHash(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetCustomerEmailHash = RoleStep
+
+// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdateOne) SetNillableCustomerEmailHash(v *string) *StoreOrderEventScopedUpdateOne {
+	if v != nil {
+		x.SetCustomerEmailHash(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableCustomerEmailHash = RoleStep
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (x *StoreOrderEventScopedUpdateOne) ClearCustomerEmailHash() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearCustomerEmailHash() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearCustomerEmailHash = RoleStep
+
 // SetProcessingState sets the "processing_state" field.
 func (x *StoreOrderEventScopedUpdateOne) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpdateOne {
 	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetProcessingState(v) })
@@ -96385,6 +96453,32 @@ func (x *StoreOrderEventScopedUpdate) ClearNormalizedOrder() *StoreOrderEventSco
 }
 
 const RoleOf_StoreOrderEventScopedUpdate_ClearNormalizedOrder = RoleStep
+
+// SetCustomerEmailHash sets the "customer_email_hash" field.
+func (x *StoreOrderEventScopedUpdate) SetCustomerEmailHash(v string) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetCustomerEmailHash(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetCustomerEmailHash = RoleStep
+
+// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventScopedUpdate {
+	if v != nil {
+		x.SetCustomerEmailHash(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetNillableCustomerEmailHash = RoleStep
+
+// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
+func (x *StoreOrderEventScopedUpdate) ClearCustomerEmailHash() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearCustomerEmailHash() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_ClearCustomerEmailHash = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
 func (x *StoreOrderEventScopedUpdate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpdate {

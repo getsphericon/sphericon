@@ -5515,6 +5515,12 @@ const (
 	ConnectionInRazedAllID = 985000
 	// ConnectionInRazedAllName is from fixtures/connections.
 	ConnectionInRazedAllName = "Erased Vonage account"
+	// ConnectionInitechStoreID is from fixtures/connections.
+	ConnectionInitechStoreID = 985009
+	// ConnectionInitechStoreName is from fixtures/connections.
+	ConnectionInitechStoreName = "Initech store"
+	// ConnectionInitechStoreOrderSubscriptionURL is from fixtures/connections.
+	ConnectionInitechStoreOrderSubscriptionURL = "https://app.example.com/hooks/orders/985009/fixture-initech-order-key"
 	// ConnectionJcSmsTwilioKeyID is from fixtures/connections.
 	ConnectionJcSmsTwilioKeyID = 928022
 	// ConnectionJcSmsTwilioKeyName is from fixtures/connections.
@@ -16795,6 +16801,14 @@ const (
 	StartTokenJtTelegramErasableOpenToken = "fixture-start-token-jttelegram-erasable"
 	// StepRecordErasableID is from fixtures/automation_step_records.
 	StepRecordErasableID = 3000
+	// StoreOrderEventAddressOnlyWaitingID is from fixtures/store_order_events.
+	StoreOrderEventAddressOnlyWaitingID = 985012
+	// StoreOrderEventBystanderWaitingID is from fixtures/store_order_events.
+	StoreOrderEventBystanderWaitingID = 985013
+	// StoreOrderEventErasableFailedID is from fixtures/store_order_events.
+	StoreOrderEventErasableFailedID = 985011
+	// StoreOrderEventErasableWaitingID is from fixtures/store_order_events.
+	StoreOrderEventErasableWaitingID = 985010
 	// StrainedCollectKey is from fixtures/workspaces.
 	StrainedCollectKey = "omck_test_strained_collect_key"
 	// StrainedID is from fixtures/workspaces.

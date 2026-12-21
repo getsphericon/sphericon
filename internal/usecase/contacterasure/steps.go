@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -204,6 +205,19 @@ func (u *UseCase) anonymizeDelivery(ctx context.Context, s *ent.Scoped, t *Targe
 		return err
 	}
 	return u.outbound.AnonymizeDestinations(ctx, s, t.destinations())
+}
+
+// eraseOrderCustomer removes the subject's address from the store order deliveries that wait or have
+// failed for it (ADR 0337); each keeps its order without them and settles as any other.
+func (u *UseCase) eraseOrderCustomer(ctx context.Context, s *ent.Scoped, t *Target, _ events.PurgingPublisher) error {
+	if t.Email == "" {
+		return nil
+	}
+	address, err := emailaddress.Parse(t.Email)
+	if err != nil {
+		return err
+	}
+	return u.deliveries.EraseCustomer(ctx, s, address)
 }
 
 // publishErased emits the PII-free contact.erased Event in the erasure's transaction,

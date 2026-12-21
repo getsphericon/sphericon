@@ -28,6 +28,8 @@ const (
 	FieldDeliveryKey = "delivery_key"
 	// FieldNormalizedOrder holds the string denoting the normalized_order field in the database.
 	FieldNormalizedOrder = "normalized_order"
+	// FieldCustomerEmailHash holds the string denoting the customer_email_hash field in the database.
+	FieldCustomerEmailHash = "customer_email_hash"
 	// FieldProcessingState holds the string denoting the processing_state field in the database.
 	FieldProcessingState = "processing_state"
 	// FieldConflictAcknowledgedAt holds the string denoting the conflict_acknowledged_at field in the database.
@@ -74,6 +76,7 @@ var Columns = []string{
 	FieldConnectionID,
 	FieldDeliveryKey,
 	FieldNormalizedOrder,
+	FieldCustomerEmailHash,
 	FieldProcessingState,
 	FieldConflictAcknowledgedAt,
 	FieldConflictAcknowledgedBy,
@@ -139,6 +142,11 @@ func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 // ByDeliveryKey orders the results by the delivery_key field.
 func ByDeliveryKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDeliveryKey, opts...).ToFunc()
+}
+
+// ByCustomerEmailHash orders the results by the customer_email_hash field.
+func ByCustomerEmailHash(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCustomerEmailHash, opts...).ToFunc()
 }
 
 // ByProcessingState orders the results by the processing_state field.

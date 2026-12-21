@@ -955,6 +955,7 @@ export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHo
     unsubscribes: 0,
     suppressions: 0,
     capturedMessages: 0,
+    unsettledOrderDeliveries: 0,
     standingOptOuts: [],
     activeSuppressions: [],
     trackingRefusals: [],
