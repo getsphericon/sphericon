@@ -248,7 +248,7 @@ linters:
       # rule 6), so the rule would ask for a second copy of what the interface or the contract says.
       rules:
         - name: argument-limit
-          arguments: [9]
+          arguments: [8]
         - name: package-comments
         - name: blank-imports
         - name: context-as-argument

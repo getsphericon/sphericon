@@ -22,12 +22,12 @@ failures. Easement refuses container imports in the core, a surface or `ee/`.
 
 ## HTTP routing
 
-**HTTP**: `internal/server/server.go` `New()` mounts the four public ogen servers (the fifth,
+**HTTP**: `internal/server/server.go` `NewPublicRoutes` mounts the four public ogen servers (the fifth,
 `/service`, is served by `NewInternal` on the internal listener, which also always serves the
 edge's on-demand TLS `GET /tls/ask`, core, ADR 0038, from `internal/api/tlsask`) and the
 public endpoints (the tracked links of `internal/api/tracking`, the Ingest hook of
-`internal/api/hooks`, the Event sources' intake of `internal/api/sources`, ADR 0236, whose handlers the container builds) onto a stdlib `http.ServeMux`, then wraps it with hand-rolled middleware
-(recoverer, requestID, timeout, CORS). The site returns `application/json` with form-ready
+`internal/api/hooks`, the Event sources' intake of `internal/api/sources`, ADR 0236, whose handlers the container builds) onto a stdlib `http.ServeMux`.
+`New` wraps those routes with middleware (recoverer, requestID, timeout, CORS). The site returns `application/json` with form-ready
 `fields` and an optional `form` message (ADR 0332). The external API and the independent
 Problem Details surfaces return RFC 9457 `application/problem+json`.
 

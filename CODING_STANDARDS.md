@@ -310,7 +310,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   Workspace scope (ADR 0017): a method that starts a write on a type the manifest calls an entity is a
   finding in every package of the module, test code and `ent/schema` included, but the generated
   `ent` package itself. Update by id through the scoped client instead: `s.Tag().UpdateOneID(id)`.
-- **Rule 5, `argument-limit` (revive, ADR 0338).** Go functions and methods may take at most nine
+- **Rule 5, `argument-limit` (revive, ADR 0338).** Go functions and methods may take at most eight
   parameters, including constructors and the context and scope. The limit covers
   `internal/testhelper` and skips `_test.go` files. The limit steps down to eight, seven and six.
   At each step, rebuild the temporary path exclusions in `.golangci.yml` from revive's findings.

@@ -53,8 +53,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/server/spa"
 )
 
-// Surfaces are the handlers the container builds for New to mount beside the ogen servers it builds
-// itself.
+// Surfaces are the handlers the container builds for NewPublicRoutes to mount beside the site
+// and collect servers.
 type Surfaces struct {
 	// Workspaces resolves the collect key of the Collect API and the On-site form endpoints.
 	Workspaces *workspaces.Module
@@ -74,15 +74,17 @@ type Surfaces struct {
 	Staff http.Handler
 }
 
-// New composes the HTTP handler: the ogen servers of the surfaces, the drivers of the public
-// endpoints, the SPA and the middleware around them. The site, external and
-// collect handlers get no ent client (ADR 0017). schema answers the development schema guard
-// (SchemaGuard). limiter is the process's request budgets, shared with the internal listener.
-// surfaces is the handlers the container builds, and domains is the Instance-wide Tracking host
-// index the host gate reads (ADR 0038). collect is the handlers of the Collect API, which the
-// container builds over the use cases they call (ADR 0111). oauthServer is the OAuth server's
-// protocol endpoints, which the container builds over the API tokens module.
-func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite.Deps, domains *trackingdomains.Module, limiter *ratelimit.Limiter, collect *apicollect.Handlers, surfaces Surfaces, oauthServer *oauth.Server) (http.Handler, error) {
+// PublicRoutes holds the public listener's mounted routes and the request policies that
+// depend on them: upload limits, timeout deadlines, and tracked links on alternate hosts.
+type PublicRoutes struct {
+	mux   *http.ServeMux
+	files Uploads
+	now   func() time.Time
+	links http.Handler
+}
+
+// NewPublicRoutes mounts the public API surfaces, OAuth endpoints, probes and SPA.
+func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect *apicollect.Handlers, surfaces Surfaces, oauthServer *oauth.Server) (*PublicRoutes, error) {
 	mux := http.NewServeMux()
 
 	// Login and logout are /site operations (ADR 0020), and the login operation is
@@ -197,6 +199,13 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 	// specific pattern wins, so this never shadows the API prefixes above.
 	mux.Handle("/", spaHandler(spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
 
+	return &PublicRoutes{mux: mux, files: NewUploads(siteSrv, cfg.BodyLimits), now: site.Clock, links: surfaces.Links}, nil
+}
+
+// New wraps the public routes with the public listener's middleware. Schema answers the
+// development schema guard. The limiter shares the process's request budgets with the internal
+// listener. The Tracking host gate reads the Instance-wide domain index (ADR 0038).
+func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, domains *trackingdomains.Module, limiter *ratelimit.Limiter) (http.Handler, error) {
 	guard, err := crossOriginGuard(cfg.AppURL.String(), cfg.CORSOrigins)
 	if err != nil {
 		return nil, err
@@ -222,9 +231,16 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 		// whole protection.
 		outer = append(outer, SchemaGuard(schema))
 	}
-	files := NewUploads(siteSrv, cfg.BodyLimits)
-	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), failures.noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
-	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, surfaces.Links)), nil
+	inner := chi.Middlewares{
+		clientip.New(cfg.TrustedProxyCIDRs).Middleware,
+		failures.limitRequests(limiter),
+		Timeouts(routes.files, routes.now),
+		bodyLimit(cfg.BodyLimits, routes.files),
+		failures.noNUL(routes.files),
+		collectEventLimit(cfg.BodyLimits.CollectEvent),
+		guard,
+	}
+	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, routes.mux, routes.links)), nil
 }
 
 // ExternalSecurity is the Bearer-token handler of /api and of /mcp, which rides the same token

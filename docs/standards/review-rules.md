@@ -65,9 +65,9 @@ or `AGENTS.md`.
    or a named result, with errors of the shared taxonomy. A domain
    operation is called the same way (ADR 0167): a method of an exported type that a constructor `New…`
    builds from every dependency, its clients and the clock included.
-   Every Go function and method, including constructors, has a limit of nine parameters
+   Every Go function and method, including constructors, has a limit of eight parameters
    (ADR 0338). The context and scope count. The limit applies to `internal/testhelper` and skips
-   `_test.go` files. It steps down to eight, seven and six. At each step, list only the packages
+   `_test.go` files. It steps down to seven and six. At each step, list only the packages
    that already exceed the new limit. Convert them and remove their exclusions. If a package
    exceeds the current limit between steps, convert it.
    Every exported write of a domain module normalises and checks all of its input itself (ADR 0107):

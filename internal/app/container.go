@@ -1685,28 +1685,37 @@ var surfacesPackage = do.Package(
 		}
 		return InternalHandler{h}, nil
 	}),
-	// The handler every public surface is mounted on.
-	do.Lazy(func(i do.Injector) (Handler, error) {
+	// The routes mounted on the public listener.
+	do.Lazy(func(i do.Injector) (*server.PublicRoutes, error) {
 		mcp, err := mcpSurface(i)
 		if err != nil {
-			return Handler{}, err
+			return nil, err
 		}
 		staff, err := staffSurface(i)
 		if err != nil {
-			return Handler{}, err
+			return nil, err
 		}
-		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[Database](i).DB, do.MustInvoke[*db.SchemaWatch](i),
-			do.MustInvoke[*apisite.Deps](i), do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i),
+		cfg := do.MustInvoke[*config.Config](i)
+		return server.NewPublicRoutes(cfg, do.MustInvoke[Database](i).DB, do.MustInvoke[*apisite.Deps](i),
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
 				Workspaces: do.MustInvoke[*workspaces.Module](i),
 				Links:      linksSurface(i),
-				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[*callbackinterpretation.OrderHooks](i), do.MustInvoke[*config.Config](i).AppURL),
+				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[*callbackinterpretation.OrderHooks](i), cfg.AppURL),
 				Sources:    eventSourcesSurface(i),
 				Media:      apimedia.New(do.MustInvoke[*images.Module](i)),
 				External:   do.MustInvoke[*externalAPI](i).Handler,
 				MCP:        mcp,
 				Staff:      staff,
 			}, do.MustInvoke[*oauth.Server](i))
+	}),
+	// The public listener's middleware.
+	do.Lazy(func(i do.Injector) (Handler, error) {
+		routes, err := do.Invoke[*server.PublicRoutes](i)
+		if err != nil {
+			return Handler{}, err
+		}
+		h, err := server.New(do.MustInvoke[*config.Config](i), do.MustInvoke[*db.SchemaWatch](i), routes,
+			do.MustInvoke[*trackingdomains.Module](i), do.MustInvoke[*ratelimit.Limiter](i))
 		if err != nil {
 			return Handler{}, err
 		}
