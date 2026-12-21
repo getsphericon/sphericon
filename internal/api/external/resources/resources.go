@@ -356,6 +356,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // implementation; the extends below cover the conversions it can't infer.
 //
 // goverter:converter
+// goverter:useEmptyOnNil:slice
 // goverter:annotate:unmapped
 // goverter:output:file ./converter_gen.go
 // goverter:matchIgnoreCase
@@ -511,7 +512,6 @@ type Converter interface {
 	ProviderUnsupportedToResource(source providercatalog.Unsupported) externalapi.ProviderUnsupported
 	// goverter:enum:transform value
 	ProviderCategoryToResource(source providercatalog.Category) externalapi.ProviderCategory
-	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) externalapi.CustomerImportSettings
 	// goverter:enum:transform value
 	CustomerImportModeToResource(source customerimportmode.Mode) externalapi.CustomerImportMode
@@ -527,7 +527,6 @@ type Converter interface {
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderEvent
 	ConnectionsToResources(source []*ent.Connection) []externalapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
-	// goverter:useEmptyOnNil:slice
 	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
 	// goverter:enum:transform value
 	OrderSubscriptionStateToResource(source ordersubscription.State) externalapi.OrderSubscriptionState
@@ -549,16 +548,13 @@ type Converter interface {
 	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
 	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
 	ConfirmationRequestOutcomeToResource(source confirmationrequests.Status) externalapi.ConfirmationRequestOutcome
-	// goverter:useEmptyOnNil:slice
 	ProviderCatalogListPage(source pagination.Page[providercatalog.Entry]) *externalapi.ProviderCatalogList
 	// goverter:map . Response
 	// goverter:map ID Location | connectionLocation
 	// goverter:skipCopySameType
 	ConnectionCreated(source externalapi.ConnectionResource) externalapi.ConnectionResourceHeaders
 
-	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []externalapi.AttentionItem
-	// goverter:useEmptyOnNil:slice
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *externalapi.AttentionList
 	// goverter:map Subject Object
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
@@ -625,7 +621,6 @@ type Converter interface {
 	// goverter:map . Location | contactLocation
 	// goverter:map . Response
 	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
-	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
 	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
 	// 0210): the row by name, and beside it the View's figures, the Recipients counted by Schedule
@@ -850,7 +845,6 @@ type Converter interface {
 
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
 	// goverter:map Recipients | optRecipients
 	// goverter:map Refusals | reviewRefusals
@@ -874,7 +868,6 @@ type Converter interface {
 	// goverter:map . Token | authorToken
 	// goverter:map . Client | authorClient
 	AuthorToResource(source ent.AuthorRecord) externalapi.Author
-	// goverter:useEmptyOnNil:slice
 	AuthorsToResources(source []ent.AuthorRecord) []externalapi.Author
 	// goverter:map UserID ID | optEntityID
 	// goverter:map UserName Name
@@ -891,11 +884,9 @@ type Converter interface {
 	AuthorKindToResource(source authorkind.Kind) externalapi.AuthorKind
 	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved
 	// authors and the hosts the version would reach.
-	// goverter:useEmptyOnNil:slice
 	// goverter:autoMap Review
 	AutomationDraftReviewToResource(source automations.Review) externalapi.AutomationDraftReview
 	// The review of a Rule's draft (ADR 0132), as an Automation's.
-	// goverter:useEmptyOnNil:slice
 	RuleDraftReviewToResource(source rules.Review) externalapi.RuleDraftReview
 	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
 	// goverter:map Host.Host Host | optNonEmpty
@@ -944,9 +935,7 @@ type Converter interface {
 	// The period is the one the request named: the handler attaches it.
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
 	ApiTokenToInfo(source *ent.ApiToken) externalapi.APITokenInfo
-	// goverter:useEmptyOnNil:slice
 	ApiTokensToInfos(source []*ent.ApiToken) []externalapi.APITokenInfo
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	APITokenList(source pagination.NewestPage[*ent.ApiToken]) *externalapi.APITokenList
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
@@ -958,23 +947,18 @@ type Converter interface {
 	SegmentUseToResource(source segmentuses.Use) externalapi.SegmentUse
 	// goverter:enum:transform value
 	UsedByKindToResource(source segmentuses.Kind) externalapi.UsedByKind
-	// goverter:useEmptyOnNil:slice
 	SegmentUsesToResources(source []segmentuses.Use) []externalapi.SegmentUse
-	// goverter:useEmptyOnNil:slice
 	SegmentUseListPage(source pagination.Page[segmentuses.Use]) *externalapi.SegmentUseList
-	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
 	// A version's author is the one that made it, with both its times the version's (ADR 0316).
 	// goverter:map . Author | versionAuthor
 	SegmentVersionToResource(source *ent.SegmentVersion) (externalapi.SegmentVersionResource, error)
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	SegmentVersionList(source pagination.NewestPage[*ent.SegmentVersion]) (*externalapi.SegmentVersionList, error)
 	// The Template is read with its authors loaded (`WithAuthors`, ADR 0132).
 	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
 	MessageStyleToResource(source emailblocks.Style) externalapi.MessageStyle
-	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []externalapi.TemplateResource
 
 	// The traits of a batch item worth a look (ADR 0117, ADR 0138, ADR 0265); goverter checks each
@@ -987,16 +971,13 @@ type Converter interface {
 	// goverter:map Element Element | optNonEmpty
 	// goverter:map Detail Detail | optNonEmpty
 	LintFindingToResource(source emailrender.Finding) externalapi.LintFinding
-	// goverter:useEmptyOnNil:slice
 	LintFindingsToResource(source []emailrender.Finding) []externalapi.LintFinding
 
 	// The email's document and style described to an agent (ADR 0218): two JSON Schemas as opaque
 	// objects and the example as an array of opaque blocks.
 	// goverter:map Document Document | schemaObject
 	// goverter:map Style Style | schemaObject
-	// goverter:useEmptyOnNil:slice
 	EmailSchemaToResource(source emailblocksrender.AgentDescription) externalapi.EmailSchemaResult
-	// goverter:useEmptyOnNil:slice
 	ConditionTestsToResource(source condition.Tests) externalapi.CustomFieldConditionTests
 	// goverter:enum:transform value
 	TextOperatorToResource(source conditiontree.TextOperator) externalapi.TextOperator
@@ -1010,12 +991,10 @@ type Converter interface {
 	PresenceOperatorToResource(source conditiontree.PresenceOperator) externalapi.PresenceOperator
 	// goverter:map Type ConditionTests | customFieldConditionTests
 	CustomFieldToResource(source *ent.CustomField) externalapi.CustomFieldResource
-	// goverter:useEmptyOnNil:slice
 	CustomFieldsToResources(source []*ent.CustomField) []externalapi.CustomFieldResource
 	TagToResource(source *ent.Tag) externalapi.TagResource
 	StartLinkToResource(source integrations.StartLink) externalapi.TelegramStartLinkResource
 	PreferenceLinkToResource(source unsubscriberecording.PreferenceLink) externalapi.PreferenceLinkResource
-	// goverter:useEmptyOnNil:slice
 	TagsToResources(source []*ent.Tag) []externalapi.TagResource
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
 	// goverter:map LiveVersion Live | automationVersionOrNull
@@ -1035,7 +1014,6 @@ type Converter interface {
 	// goverter:map . ETag | deactivatedETag
 	// goverter:map . Response | automationDeactivatedResource
 	AutomationDeactivated(source automations.Deactivated) (externalapi.AutomationsGetOKHeaders, error)
-	// goverter:useEmptyOnNil:slice
 	AutomationsToResources(source []*ent.Automation) ([]externalapi.AutomationResource, error)
 	// The stored definition string (the executor's JSON format) is decoded into the typed steps
 	// DTO at this boundary. The contract names the version "number".
@@ -1046,7 +1024,6 @@ type Converter interface {
 	// goverter:map Goal GoalEvent | automationGoal
 	// goverter:map . StructuralWarnings | automationStructuralWarnings
 	AutomationVersionToResource(source *ent.AutomationVersion) (externalapi.AutomationVersion, error)
-	// goverter:useEmptyOnNil:slice
 	AutomationExitsToResources(source []eventmatcher.Matcher) ([]externalapi.AutomationExitMatcher, error)
 	// goverter:map . Selection | automationExitSelection
 	// goverter:map Filter | eventFilter
@@ -1059,7 +1036,6 @@ type Converter interface {
 	// goverter:map Setting | structuralWarningSetting
 	// goverter:map StepID StepID | optStepID
 	AutomationStructuralWarningToResource(source automations.StructuralWarning) externalapi.AutomationStructuralWarning
-	// goverter:useEmptyOnNil:slice
 	AutomationStructuralWarningsToResources(source []automations.StructuralWarning) []externalapi.AutomationStructuralWarning
 	// goverter:map Steps | automationStepViews
 	AutomationPathToResource(source automations.PathView) (externalapi.AutomationPath, error)
@@ -1072,7 +1048,6 @@ type Converter interface {
 	WaitStepToResource(source automations.WaitView) externalapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (externalapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm
-	// goverter:useEmptyOnNil:slice
 	WaitUntilTimeOfDayToResource(source automationstep.TimeOfDay) externalapi.WaitUntilTimeOfDay
 	// goverter:enum:transform value
 	WeekdayToResource(source localcalendar.Weekday) externalapi.Weekday
@@ -1134,7 +1109,6 @@ type Converter interface {
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToSummary(source *ent.CapturedMessage) externalapi.CapturedMessageSummary
-	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []externalapi.CapturedMessageSummary
 	// goverter:enum:transform value
 	EntryPolicyToResource(source entrypolicy.Policy) externalapi.EntryPolicy
@@ -1168,7 +1142,6 @@ type Converter interface {
 	// The periods of the Control group report, the running one first (ADR 0163).
 	ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []externalapi.ControlGroupPeriodReport
 	// The Control group report is its periods.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Items Periods
 	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *externalapi.ControlGroupReport
 	// The Reporting currency is the Workspace's, null until chosen; revenue is in minor units.
@@ -1176,10 +1149,8 @@ type Converter interface {
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) externalapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) externalapi.ControlGroupComparison
 	// The Workspace's sending rules (ADR 0134, ADR 0137), read only on this surface.
-	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source sendingrules.Rules) externalapi.SendingRules
 	FrequencyCapToResource(source frequencycap.Setting) externalapi.FrequencyCap
-	// goverter:useEmptyOnNil:slice
 	SendingWindowToResource(source sendingwindow.Setting) externalapi.SendingWindow
 	SendingWindowHoursToResource(source window.OpenHours) externalapi.SendingWindowHours
 	// goverter:enum:transform value
@@ -1194,7 +1165,6 @@ type Converter interface {
 	// goverter:map LiveVersion Live | ruleVersionOrNull
 	// goverter:map DraftVersion Draft | ruleVersionOrNull
 	RuleToResource(source *ent.Rule) (externalapi.RuleResource, error)
-	// goverter:useEmptyOnNil:slice
 	RulesToResources(source []*ent.Rule) ([]externalapi.RuleResource, error)
 
 	// The contract numbers a version; its Trigger events are the rows of its `triggers` edge,
@@ -1206,7 +1176,6 @@ type Converter interface {
 	// The store names the Event's source id; the contract says whose it is.
 	// goverter:map SourceID EventSourceID
 	RuleFiringToResource(source *ent.RuleFiring) externalapi.RuleFiringResource
-	// goverter:useEmptyOnNil:slice
 	RuleFiringsToResources(source []*ent.RuleFiring) []externalapi.RuleFiringResource
 
 	RuleDryRunToResource(source rules.DryRun) externalapi.RuleDryRunResource
@@ -1232,10 +1201,8 @@ type Converter interface {
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
 	TimelineStepToResource(source automations.TimelineStep) externalapi.EnrollmentTimelineStep
-	// goverter:useEmptyOnNil:slice
 	TimelineStepsToResources(source []automations.TimelineStep) []externalapi.EnrollmentTimelineStep
 	PathPreviewToResource(source automations.PathPreviewResult) externalapi.PathPreviewResult
-	// goverter:useEmptyOnNil:slice
 	PreviewStepsToResources(source []automations.PathPreviewStep) []externalapi.PathPreviewStep
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
@@ -1270,24 +1237,20 @@ type Converter interface {
 	PreviewMessageButtonToResource(source messaging.TelegramButton) externalapi.PreviewMessageButton
 	// goverter:map Properties | awaitedProperties
 	KeptEventToResource(source automations.KeptEvent) externalapi.KeptEvent
-	// goverter:useEmptyOnNil:slice
 	KeptEventsToResources(source []automations.KeptEvent) []externalapi.KeptEvent
 	// goverter:map Body | keptBody
 	// goverter:map Dropped | keptDropped
 	KeptResponseToResource(source automations.KeptResponse) externalapi.KeptResponse
-	// goverter:useEmptyOnNil:slice
 	KeptResponsesToResources(source []automations.KeptResponse) []externalapi.KeptResponse
 	// goverter:enum:transform value
 	BodyDroppedToResource(source automationstep.BodyDropped) externalapi.HTTPBodyDropped
 	// The store names the triggering Event's source id; the contract says whose it is.
 	// goverter:map SourceID EventSourceID
 	SkippedEntryToResource(source *ent.AutomationSkippedEntry) externalapi.SkippedEntryResource
-	// goverter:useEmptyOnNil:slice
 	EnrollmentsToResources(source []*ent.AutomationRun) []externalapi.EnrollmentResource
 
 	// The signing secret is deliberately never part of an /api response; the failure state
 	// is derived from the failure columns and a nil event filter renders as an empty list.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map . Failure | webhookFailure
 	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	// goverter:map EventTypes EventTypes | webhookSelections
@@ -1302,9 +1265,7 @@ type Converter interface {
 	// goverter:map Domain Verified | sendingDomainVerified
 	// goverter:map Domain.DefaultReplyTo DefaultReplyTo | nilAddress
 	SendingDomainToResource(source sendingdomains.View) externalapi.SendingDomainResource
-	// goverter:useEmptyOnNil:slice
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []externalapi.SendingDomainEnvelope
-	// goverter:useEmptyOnNil:slice
 	MailFromRecordsToResource(source []sendingdomains.MailFromRecord) []externalapi.MailFromRecord
 	// goverter:map Found | github.com/getsphericon/sphericon/gen/external:NewNilBoolFromPtr
 	MailFromRecordToResource(source sendingdomains.MailFromRecord) externalapi.MailFromRecord
@@ -1319,9 +1280,7 @@ type Converter interface {
 	// goverter:autoMap Domain
 	// goverter:map Domain.CheckedAt LastCheckedAt
 	TrackingDomainToResource(source trackingdomains.View) externalapi.TrackingDomainResource
-	// goverter:useEmptyOnNil:slice
 	TrackingDomainsToResources(source []trackingdomains.View) []externalapi.TrackingDomainResource
-	// goverter:useEmptyOnNil:slice
 	TrackingDomainListPage(source pagination.Page[trackingdomains.View]) *externalapi.TrackingDomainList
 	// goverter:map . Type | cnameRecordType
 	CnameRecordToResource(source trackingdomains.Record) externalapi.CnameRecord
@@ -1338,7 +1297,6 @@ type Converter interface {
 	// goverter:map . Actor
 	// goverter:map . Target
 	AuditEntryToResource(source auditlog.View) externalapi.AuditEntryResource
-	// goverter:useEmptyOnNil:slice
 	AuditEntriesToResources(source []auditlog.View) []externalapi.AuditEntryResource
 	// A page of the Audit log: its cursor is absent on the last page.
 	// goverter:map Entries Items
@@ -1369,18 +1327,15 @@ type Converter interface {
 	// goverter:enum:transform value
 	EngagementTrackingStateToResource(source trackingconsent.State) externalapi.EngagementTrackingState
 	// What the app holds about one Destination (the lookup), whether or not a Contact holds it.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map OptOuts Unsubscribes
 	// goverter:map Tracking EngagementTracking
 	DestinationStateToResource(source contactconsent.Destination) externalapi.DestinationState
 	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Consent.Channels Channels
 	ContactConsentToResource(source consentview.View) externalapi.ContactConsent
 	ConsentAutomationToResource(source *ent.Automation) externalapi.ConsentAutomation
 	ConsentBroadcastToResource(source *ent.Broadcast) externalapi.ConsentBroadcast
 	ConsentTopicToResource(source *ent.Topic) externalapi.ConsentTopic
-	// goverter:useEmptyOnNil:slice
 	ChannelConsentToResource(source contactconsent.Channel) externalapi.ChannelConsent
 	// A Channel state is Send eligibility's (ADR 0213): the two enums hold the same members, so one
 	// added on either side alone fails generation.
@@ -1397,7 +1352,6 @@ type Converter interface {
 	StandingOptOutToResource(source contactconsent.OptOut) externalapi.StandingOptOut
 	OptOutMessageToResource(source contactconsent.Message) externalapi.OptOutMessage
 	// A Destination's Consent history (ADR 0141), past Destinations included.
-	// goverter:useEmptyOnNil:slice
 	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) externalapi.DestinationConsentHistory
 	// goverter:map EvidenceSource Source
 	// goverter:map ReturnVia | nilConsentReturnVia
@@ -1437,75 +1391,53 @@ type Converter interface {
 	// page of resources (Page.Map).
 	// A list read newest first (ADR 0222) is the module's pagination.NewestPage, its Next the
 	// nextCursor, null on the last page.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	ContactList(source pagination.NewestPage[*ent.Contact]) *externalapi.ContactList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	SegmentList(source pagination.NewestPage[*ent.Segment]) (*externalapi.SegmentList, error)
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	TopicList(source pagination.NewestPage[*ent.Topic]) *externalapi.TopicList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	TemplateList(source pagination.NewestPage[*ent.EmailTemplate]) *externalapi.TemplateList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
 	BroadcastList(source pagination.NewestPage[externalapi.BroadcastSummary]) *externalapi.BroadcastList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	AutomationList(source pagination.NewestPage[*ent.Automation]) (*externalapi.AutomationList, error)
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	SkippedEntryList(source pagination.NewestPage[*ent.AutomationSkippedEntry]) *externalapi.SkippedEntryList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	EnrollmentList(source pagination.NewestPage[*ent.AutomationRun]) *externalapi.EnrollmentList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	RuleList(source pagination.NewestPage[*ent.Rule]) (*externalapi.RuleList, error)
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	RuleFiringList(source pagination.NewestPage[*ent.RuleFiring]) *externalapi.RuleFiringList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	CapturedMessageList(source pagination.NewestPage[*ent.CapturedMessage]) *externalapi.CapturedMessageList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	TagList(source pagination.NewestPage[*ent.Tag]) *externalapi.TagList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	SuppressionList(source pagination.NewestPage[*ent.Suppression]) *externalapi.SuppressionList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	UnsubscribeList(source pagination.NewestPage[*ent.Unsubscribe]) *externalapi.UnsubscribeList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	ConfirmationList(source pagination.NewestPage[*ent.Confirmation]) *externalapi.ConfirmationList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	EngagementTrackingConsentList(source pagination.NewestPage[*ent.EngagementTrackingConsent]) *externalapi.EngagementTrackingConsentList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	CustomFieldList(source pagination.NewestPage[*ent.CustomField]) *externalapi.CustomFieldList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	EventActionList(source pagination.NewestPage[string]) *externalapi.EventActionList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
 	WebhookList(source pagination.NewestPage[externalapi.WebhookResource]) *externalapi.WebhookList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	// goverter:skipCopySameType
 	SendingDomainList(source pagination.NewestPage[externalapi.SendingDomainResource]) *externalapi.SendingDomainList
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Next NextCursor | omitEmpty
 	IntegrationList(source pagination.NewestPage[integrations.View]) (*externalapi.IntegrationList, error)
 	// The window is the one the request named, which the rates do not carry.
 	// goverter:context windowDays
-	// goverter:useEmptyOnNil:slice
 	SendingDomainRatesList(source pagination.NewestPage[reputation.DomainRates], windowDays int32) *externalapi.SendingDomainRatesList
 	// goverter:context windowDays
 	// goverter:map Domain.ID SendingDomainID

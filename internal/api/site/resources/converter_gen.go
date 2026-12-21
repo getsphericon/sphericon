@@ -189,11 +189,9 @@ func (c *ConverterImpl) AgentConnectionToResource(source *ent.ApiToken) site.Sit
 	if source != nil {
 		siteapiSiteAgentConnectionResource.ID = EntityID((*source).ID)
 		siteapiSiteAgentConnectionResource.Name = (*source).Name
-		if (*source).Scopes != nil {
-			siteapiSiteAgentConnectionResource.Scopes = make([]site.APITokenScope, len((*source).Scopes))
-			for i := 0; i < len((*source).Scopes); i++ {
-				siteapiSiteAgentConnectionResource.Scopes[i] = site.APITokenScope((*source).Scopes[i])
-			}
+		siteapiSiteAgentConnectionResource.Scopes = make([]site.APITokenScope, len((*source).Scopes))
+		for i := 0; i < len((*source).Scopes); i++ {
+			siteapiSiteAgentConnectionResource.Scopes[i] = site.APITokenScope((*source).Scopes[i])
 		}
 		var pInt64 *int64
 		if (*source).Edges.Membership != nil {
@@ -1045,69 +1043,49 @@ func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.Repo
 }
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) site.AutomationReport {
 	var siteapiAutomationReport site.AutomationReport
-	if source.Channels != nil {
-		siteapiAutomationReport.Channels = make([]site.AutomationChannelFigures, len(source.Channels))
-		for i := 0; i < len(source.Channels); i++ {
-			siteapiAutomationReport.Channels[i] = automationChannelFigure(c, source.Channels[i])
-		}
+	siteapiAutomationReport.Channels = make([]site.AutomationChannelFigures, len(source.Channels))
+	for i := 0; i < len(source.Channels); i++ {
+		siteapiAutomationReport.Channels[i] = automationChannelFigure(c, source.Channels[i])
 	}
 	siteapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	siteapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	siteapiAutomationReport.Links = c.LinkClicksToResource(source.Links)
 	siteapiAutomationReport.Results = c.AutomationResultsToResource(source.Results)
-	if source.Steps != nil {
-		siteapiAutomationReport.Steps = make([]site.AutomationStepFigures, len(source.Steps))
-		for j := 0; j < len(source.Steps); j++ {
-			siteapiAutomationReport.Steps[j] = c.automationsStepFiguresToSiteapiAutomationStepFigures(source.Steps[j])
-		}
+	siteapiAutomationReport.Steps = make([]site.AutomationStepFigures, len(source.Steps))
+	for j := 0; j < len(source.Steps); j++ {
+		siteapiAutomationReport.Steps[j] = c.automationsStepFiguresToSiteapiAutomationStepFigures(source.Steps[j])
 	}
-	if source.VersionSteps != nil {
-		siteapiAutomationReport.VersionSteps = make([]site.AutomationVersionStepFigures, len(source.VersionSteps))
-		for k := 0; k < len(source.VersionSteps); k++ {
-			siteapiAutomationReport.VersionSteps[k] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[k])
-		}
+	siteapiAutomationReport.VersionSteps = make([]site.AutomationVersionStepFigures, len(source.VersionSteps))
+	for k := 0; k < len(source.VersionSteps); k++ {
+		siteapiAutomationReport.VersionSteps[k] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[k])
 	}
-	if source.Paths != nil {
-		siteapiAutomationReport.Paths = make([]site.AutomationPathFigures, len(source.Paths))
-		for l := 0; l < len(source.Paths); l++ {
-			siteapiAutomationReport.Paths[l] = c.automationsPathFiguresToSiteapiAutomationPathFigures(source.Paths[l])
-		}
+	siteapiAutomationReport.Paths = make([]site.AutomationPathFigures, len(source.Paths))
+	for l := 0; l < len(source.Paths); l++ {
+		siteapiAutomationReport.Paths[l] = c.automationsPathFiguresToSiteapiAutomationPathFigures(source.Paths[l])
 	}
-	if source.WaitUntilSteps != nil {
-		siteapiAutomationReport.WaitUntilSteps = make([]site.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
-		for m := 0; m < len(source.WaitUntilSteps); m++ {
-			siteapiAutomationReport.WaitUntilSteps[m] = c.automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source.WaitUntilSteps[m])
-		}
+	siteapiAutomationReport.WaitUntilSteps = make([]site.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
+	for m := 0; m < len(source.WaitUntilSteps); m++ {
+		siteapiAutomationReport.WaitUntilSteps[m] = c.automationsWaitUntilFiguresToSiteapiAutomationWaitUntilFigures(source.WaitUntilSteps[m])
 	}
-	if source.EnrollSteps != nil {
-		siteapiAutomationReport.EnrollSteps = make([]site.AutomationEnrollFigures, len(source.EnrollSteps))
-		for n := 0; n < len(source.EnrollSteps); n++ {
-			siteapiAutomationReport.EnrollSteps[n] = c.automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source.EnrollSteps[n])
-		}
+	siteapiAutomationReport.EnrollSteps = make([]site.AutomationEnrollFigures, len(source.EnrollSteps))
+	for n := 0; n < len(source.EnrollSteps); n++ {
+		siteapiAutomationReport.EnrollSteps[n] = c.automationsEnrollFiguresToSiteapiAutomationEnrollFigures(source.EnrollSteps[n])
 	}
-	if source.SetFieldSteps != nil {
-		siteapiAutomationReport.SetFieldSteps = make([]site.AutomationSetFieldFigures, len(source.SetFieldSteps))
-		for o := 0; o < len(source.SetFieldSteps); o++ {
-			siteapiAutomationReport.SetFieldSteps[o] = c.automationsSetFieldFiguresToSiteapiAutomationSetFieldFigures(source.SetFieldSteps[o])
-		}
+	siteapiAutomationReport.SetFieldSteps = make([]site.AutomationSetFieldFigures, len(source.SetFieldSteps))
+	for o := 0; o < len(source.SetFieldSteps); o++ {
+		siteapiAutomationReport.SetFieldSteps[o] = c.automationsSetFieldFiguresToSiteapiAutomationSetFieldFigures(source.SetFieldSteps[o])
 	}
-	if source.NotifySteps != nil {
-		siteapiAutomationReport.NotifySteps = make([]site.AutomationNotifyFigures, len(source.NotifySteps))
-		for p := 0; p < len(source.NotifySteps); p++ {
-			siteapiAutomationReport.NotifySteps[p] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[p])
-		}
+	siteapiAutomationReport.NotifySteps = make([]site.AutomationNotifyFigures, len(source.NotifySteps))
+	for p := 0; p < len(source.NotifySteps); p++ {
+		siteapiAutomationReport.NotifySteps[p] = c.automationsNotifyFiguresToSiteapiAutomationNotifyFigures(source.NotifySteps[p])
 	}
-	if source.OptOutSteps != nil {
-		siteapiAutomationReport.OptOutSteps = make([]site.AutomationOptOutFigures, len(source.OptOutSteps))
-		for q := 0; q < len(source.OptOutSteps); q++ {
-			siteapiAutomationReport.OptOutSteps[q] = c.automationsOptOutFiguresToSiteapiAutomationOptOutFigures(source.OptOutSteps[q])
-		}
+	siteapiAutomationReport.OptOutSteps = make([]site.AutomationOptOutFigures, len(source.OptOutSteps))
+	for q := 0; q < len(source.OptOutSteps); q++ {
+		siteapiAutomationReport.OptOutSteps[q] = c.automationsOptOutFiguresToSiteapiAutomationOptOutFigures(source.OptOutSteps[q])
 	}
-	if source.Splits != nil {
-		siteapiAutomationReport.Splits = make([]site.AutomationSplitFigures, len(source.Splits))
-		for r := 0; r < len(source.Splits); r++ {
-			siteapiAutomationReport.Splits[r] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[r])
-		}
+	siteapiAutomationReport.Splits = make([]site.AutomationSplitFigures, len(source.Splits))
+	for r := 0; r < len(source.Splits); r++ {
+		siteapiAutomationReport.Splits[r] = c.automationsSplitFiguresToSiteapiAutomationSplitFigures(source.Splits[r])
 	}
 	return siteapiAutomationReport
 }
@@ -1126,11 +1104,9 @@ func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) 
 	siteapiAutomationResults.Period = c.AutomationReportPeriodToResource(source.Period)
 	siteapiAutomationResults.Current = c.AutomationPeriodResultsToResource(source.Current)
 	siteapiAutomationResults.Previous = c.AutomationPeriodResultsToResource(source.Previous)
-	if source.Series != nil {
-		siteapiAutomationResults.Series = make([]site.AutomationResultsPoint, len(source.Series))
-		for i := 0; i < len(source.Series); i++ {
-			siteapiAutomationResults.Series[i] = c.AutomationResultsPointToResource(source.Series[i])
-		}
+	siteapiAutomationResults.Series = make([]site.AutomationResultsPoint, len(source.Series))
+	for i := 0; i < len(source.Series); i++ {
+		siteapiAutomationResults.Series[i] = c.AutomationResultsPointToResource(source.Series[i])
 	}
 	return siteapiAutomationResults
 }
@@ -1258,17 +1234,13 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 	siteapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
 	siteapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
 	siteapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
-	if source.StepFigures.SkippedByReason != nil {
-		siteapiAutomationVersionStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
-		for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
-			siteapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
-		}
+	siteapiAutomationVersionStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
+	for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
+		siteapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
 	}
-	if source.StepFigures.WaitingByCause != nil {
-		siteapiAutomationVersionStepFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
-		for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
-			siteapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
-		}
+	siteapiAutomationVersionStepFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
+	for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
+		siteapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
 	}
 	siteapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
 	siteapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.StepFigures.RevenuePerRecipient)
@@ -1406,15 +1378,13 @@ func (c *ConverterImpl) BranchStepToResource(source automations.BranchView) (sit
 	var siteapiBranchStep site.BranchStep
 	siteapiBranchStep.ID = c.automationstepIDToSiteapiStepID(source.ID)
 	siteapiBranchStep.Type = branchStepType(source.Type)
-	if source.Paths != nil {
-		siteapiBranchStep.Paths = make([]site.BranchPath, len(source.Paths))
-		for i := 0; i < len(source.Paths); i++ {
-			siteapiBranchPath, err := c.BranchPathToResource(source.Paths[i])
-			if err != nil {
-				return siteapiBranchStep, err
-			}
-			siteapiBranchStep.Paths[i] = siteapiBranchPath
+	siteapiBranchStep.Paths = make([]site.BranchPath, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		siteapiBranchPath, err := c.BranchPathToResource(source.Paths[i])
+		if err != nil {
+			return siteapiBranchStep, err
 		}
+		siteapiBranchStep.Paths[i] = siteapiBranchPath
 	}
 	siteapiAutomationPath, err := c.AutomationPathToResource(source.Otherwise)
 	if err != nil {
@@ -1466,17 +1436,13 @@ func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) si
 	siteapiBroadcastFigures.RecipientsTotal = count(source.Recipients)
 	siteapiBroadcastFigures.SentCount = count(source.Sent)
 	siteapiBroadcastFigures.SkippedCount = count(source.Skipped)
-	if source.SkippedByReason != nil {
-		siteapiBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))
-		for i := 0; i < len(source.SkippedByReason); i++ {
-			siteapiBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
-		}
+	siteapiBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))
+	for i := 0; i < len(source.SkippedByReason); i++ {
+		siteapiBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
 	}
-	if source.WaitingByCause != nil {
-		siteapiBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.WaitingByCause))
-		for j := 0; j < len(source.WaitingByCause); j++ {
-			siteapiBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
-		}
+	siteapiBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.WaitingByCause))
+	for j := 0; j < len(source.WaitingByCause); j++ {
+		siteapiBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
 	}
 	siteapiBroadcastFigures.FailedCount = count(source.Failed)
 	siteapiBroadcastFigures.UnconfirmedCount = count(source.Unconfirmed)
@@ -1705,17 +1671,13 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) s
 		siteapiSiteCapturedMessageResource.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiSiteCapturedMessageResource.HTML = (*source).HTML
 		siteapiSiteCapturedMessageResource.Text = (*source).Text
-		if (*source).Headers != nil {
-			siteapiSiteCapturedMessageResource.Headers = make([]site.SiteCapturedMessageHeader, len((*source).Headers))
-			for i := 0; i < len((*source).Headers); i++ {
-				siteapiSiteCapturedMessageResource.Headers[i] = c.capturedheaderHeaderToSiteapiSiteCapturedMessageHeader((*source).Headers[i])
-			}
+		siteapiSiteCapturedMessageResource.Headers = make([]site.SiteCapturedMessageHeader, len((*source).Headers))
+		for i := 0; i < len((*source).Headers); i++ {
+			siteapiSiteCapturedMessageResource.Headers[i] = c.capturedheaderHeaderToSiteapiSiteCapturedMessageHeader((*source).Headers[i])
 		}
-		if (*source).Links != nil {
-			siteapiSiteCapturedMessageResource.Links = make([]string, len((*source).Links))
-			for j := 0; j < len((*source).Links); j++ {
-				siteapiSiteCapturedMessageResource.Links[j] = (*source).Links[j]
-			}
+		siteapiSiteCapturedMessageResource.Links = make([]string, len((*source).Links))
+		for j := 0; j < len((*source).Links); j++ {
+			siteapiSiteCapturedMessageResource.Links[j] = (*source).Links[j]
 		}
 	}
 	return siteapiSiteCapturedMessageResource
@@ -1993,23 +1955,17 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *s
 	var siteapiConnectionCheck site.ConnectionCheck
 	siteapiConnectionCheck.Access = c.ConnectionCheckStateToResource(source.Access)
 	siteapiConnectionCheck.Issue = optCheckIssue(c, source.Issue)
-	if source.Permissions != nil {
-		siteapiConnectionCheck.Permissions = make([]site.ConnectionPermissionCheck, len(source.Permissions))
-		for i := 0; i < len(source.Permissions); i++ {
-			siteapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToSiteapiConnectionPermissionCheck(source.Permissions[i])
-		}
+	siteapiConnectionCheck.Permissions = make([]site.ConnectionPermissionCheck, len(source.Permissions))
+	for i := 0; i < len(source.Permissions); i++ {
+		siteapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToSiteapiConnectionPermissionCheck(source.Permissions[i])
 	}
-	if source.Features != nil {
-		siteapiConnectionCheck.Features = make([]site.ConnectionFeatureCheck, len(source.Features))
-		for j := 0; j < len(source.Features); j++ {
-			siteapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
-		}
+	siteapiConnectionCheck.Features = make([]site.ConnectionFeatureCheck, len(source.Features))
+	for j := 0; j < len(source.Features); j++ {
+		siteapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
 	}
-	if source.Warnings != nil {
-		siteapiConnectionCheck.Warnings = make([]site.SenderWarning, len(source.Warnings))
-		for k := 0; k < len(source.Warnings); k++ {
-			siteapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
-		}
+	siteapiConnectionCheck.Warnings = make([]site.SenderWarning, len(source.Warnings))
+	for k := 0; k < len(source.Warnings); k++ {
+		siteapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
 	}
 	siteapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
 	return &siteapiConnectionCheck
@@ -2194,11 +2150,9 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) site.Connec
 }
 func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection) []site.ConnectionResource {
 	var siteapiConnectionResourceList []site.ConnectionResource
-	if source != nil {
-		siteapiConnectionResourceList = make([]site.ConnectionResource, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
-		}
+	siteapiConnectionResourceList = make([]site.ConnectionResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
 	}
 	return siteapiConnectionResourceList
 }
@@ -2857,11 +2811,9 @@ func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupP
 }
 func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []site.ControlGroupPeriodReport {
 	var siteapiControlGroupPeriodReportList []site.ControlGroupPeriodReport
-	if source != nil {
-		siteapiControlGroupPeriodReportList = make([]site.ControlGroupPeriodReport, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiControlGroupPeriodReportList[i] = c.ControlGroupPeriodToResource(source[i])
-		}
+	siteapiControlGroupPeriodReportList = make([]site.ControlGroupPeriodReport, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiControlGroupPeriodReportList[i] = c.ControlGroupPeriodToResource(source[i])
 	}
 	return siteapiControlGroupPeriodReportList
 }
@@ -2955,11 +2907,9 @@ func (c *ConverterImpl) CustomerImportPageToResource(source customerimport.Page)
 func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) site.CustomerImportPreview {
 	var siteapiCustomerImportPreview site.CustomerImportPreview
 	siteapiCustomerImportPreview.Settings = c.CustomerImportSettingsToResource(source.Settings)
-	if source.Fields != nil {
-		siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
-		for i := 0; i < len(source.Fields); i++ {
-			siteapiCustomerImportPreview.Fields[i] = c.customerimportFieldToSiteapiCustomerImportField(source.Fields[i])
-		}
+	siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		siteapiCustomerImportPreview.Fields[i] = c.customerimportFieldToSiteapiCustomerImportField(source.Fields[i])
 	}
 	siteapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return siteapiCustomerImportPreview
@@ -3248,17 +3198,13 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	siteapiSiteEmailBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
 	siteapiSiteEmailBroadcastFigures.SentCount = count(source.Figures.Sent)
 	siteapiSiteEmailBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
-	if source.Figures.SkippedByReason != nil {
-		siteapiSiteEmailBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
-		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
-			siteapiSiteEmailBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
-		}
+	siteapiSiteEmailBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+	for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+		siteapiSiteEmailBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
 	}
-	if source.Figures.WaitingByCause != nil {
-		siteapiSiteEmailBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
-		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
-			siteapiSiteEmailBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
-		}
+	siteapiSiteEmailBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+	for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+		siteapiSiteEmailBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
 	}
 	siteapiSiteEmailBroadcastFigures.FailedCount = count(source.Figures.Failed)
 	siteapiSiteEmailBroadcastFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
@@ -3297,11 +3243,9 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	}
 	siteapiSiteEmailBroadcastFigures.OpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.OpenRate)
 	siteapiSiteEmailBroadcastFigures.ClickToOpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.ClickToOpenRate)
-	if source.MailboxProviders != nil {
-		siteapiSiteEmailBroadcastFigures.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
-		for k := 0; k < len(source.MailboxProviders); k++ {
-			siteapiSiteEmailBroadcastFigures.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
-		}
+	siteapiSiteEmailBroadcastFigures.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
+	for k := 0; k < len(source.MailboxProviders); k++ {
+		siteapiSiteEmailBroadcastFigures.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
 	}
 	return siteapiSiteEmailBroadcastFigures
 }
@@ -3722,17 +3666,13 @@ func (c *ConverterImpl) EntryVerdictToResource(source automations.EntryVerdict) 
 }
 func (c *ConverterImpl) EventActionsToResult(source EventActions) site.SiteEventActionsResult {
 	var siteapiSiteEventActionsResult site.SiteEventActionsResult
-	if source.Actions != nil {
-		siteapiSiteEventActionsResult.Actions = make([]string, len(source.Actions))
-		for i := 0; i < len(source.Actions); i++ {
-			siteapiSiteEventActionsResult.Actions[i] = source.Actions[i]
-		}
+	siteapiSiteEventActionsResult.Actions = make([]string, len(source.Actions))
+	for i := 0; i < len(source.Actions); i++ {
+		siteapiSiteEventActionsResult.Actions[i] = source.Actions[i]
 	}
-	if source.MessageActions != nil {
-		siteapiSiteEventActionsResult.MessageActions = make([]string, len(source.MessageActions))
-		for j := 0; j < len(source.MessageActions); j++ {
-			siteapiSiteEventActionsResult.MessageActions[j] = source.MessageActions[j]
-		}
+	siteapiSiteEventActionsResult.MessageActions = make([]string, len(source.MessageActions))
+	for j := 0; j < len(source.MessageActions); j++ {
+		siteapiSiteEventActionsResult.MessageActions[j] = source.MessageActions[j]
 	}
 	return siteapiSiteEventActionsResult
 }
@@ -3869,11 +3809,9 @@ func (c *ConverterImpl) EventSourceTrustToResource(source eventsources.Issued) s
 }
 func (c *ConverterImpl) EventSourcesToResources(source []eventsources.InputView) []site.SiteEventSourceResource {
 	var siteapiSiteEventSourceResourceList []site.SiteEventSourceResource
-	if source != nil {
-		siteapiSiteEventSourceResourceList = make([]site.SiteEventSourceResource, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiSiteEventSourceResourceList[i] = c.EventSourceToResource(source[i])
-		}
+	siteapiSiteEventSourceResourceList = make([]site.SiteEventSourceResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteEventSourceResourceList[i] = c.EventSourceToResource(source[i])
 	}
 	return siteapiSiteEventSourceResourceList
 }
@@ -4071,11 +4009,9 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) site.HTT
 	siteapiHTTPStep.Name = stepName(source.Name)
 	siteapiHTTPStep.Body = source.Body
 	siteapiHTTPStep.URL = blank()
-	if source.Headers != nil {
-		siteapiHTTPStep.Headers = make([]site.AutomationHTTPHeader, len(source.Headers))
-		for i := 0; i < len(source.Headers); i++ {
-			siteapiHTTPStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
-		}
+	siteapiHTTPStep.Headers = make([]site.AutomationHTTPHeader, len(source.Headers))
+	for i := 0; i < len(source.Headers); i++ {
+		siteapiHTTPStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
 	}
 	siteapiHTTPStep.Secret = blank()
 	siteapiHTTPStep.HasSecret = source.HasSecret
@@ -4217,20 +4153,16 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 		return siteapiSiteIntegrationResource, err
 	}
 	siteapiSiteIntegrationResource.Config = siteapiSiteIntegrationConfig
-	if source.Warnings != nil {
-		siteapiSiteIntegrationResource.Warnings = make([]site.SenderWarning, len(source.Warnings))
-		for i := 0; i < len(source.Warnings); i++ {
-			siteapiSiteIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
-		}
+	siteapiSiteIntegrationResource.Warnings = make([]site.SenderWarning, len(source.Warnings))
+	for i := 0; i < len(source.Warnings); i++ {
+		siteapiSiteIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
 	}
 	siteapiSiteIntegrationResource.EditableSettings = editableSenderSettings(c, source, context)
 	siteapiSiteIntegrationResource.AttachmentSettings = senderAttachmentSettings(c, source, context)
 	siteapiSiteIntegrationResource.Inbound = inboundResource(c, source.Inbound)
-	if source.InboundAdapters != nil {
-		siteapiSiteIntegrationResource.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
-		for j := 0; j < len(source.InboundAdapters); j++ {
-			siteapiSiteIntegrationResource.InboundAdapters[j] = c.ProviderInboundAdapterToResource(source.InboundAdapters[j])
-		}
+	siteapiSiteIntegrationResource.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
+	for j := 0; j < len(source.InboundAdapters); j++ {
+		siteapiSiteIntegrationResource.InboundAdapters[j] = c.ProviderInboundAdapterToResource(source.InboundAdapters[j])
 	}
 	siteapiSiteIntegrationResource.HookURL = source.HookURL
 	siteapiSiteIntegrationResource.LastDeliveryNoticeAt = nilTimestamp(source.LastDeliveryNoticeAt)
@@ -4260,15 +4192,13 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View, context 
 }
 func (c *ConverterImpl) IntegrationsToResources(source []integrations.View, context bool) ([]site.SiteIntegrationResource, error) {
 	var siteapiSiteIntegrationResourceList []site.SiteIntegrationResource
-	if source != nil {
-		siteapiSiteIntegrationResourceList = make([]site.SiteIntegrationResource, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiSiteIntegrationResource, err := c.IntegrationToResource(source[i], context)
-			if err != nil {
-				return nil, err
-			}
-			siteapiSiteIntegrationResourceList[i] = siteapiSiteIntegrationResource
+	siteapiSiteIntegrationResourceList = make([]site.SiteIntegrationResource, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteIntegrationResource, err := c.IntegrationToResource(source[i], context)
+		if err != nil {
+			return nil, err
 		}
+		siteapiSiteIntegrationResourceList[i] = siteapiSiteIntegrationResource
 	}
 	return siteapiSiteIntegrationResourceList, nil
 }
@@ -4442,11 +4372,9 @@ func (c *ConverterImpl) LegalDocumentToSite(source signupitems.Document) site.Si
 }
 func (c *ConverterImpl) LinkClicksToResource(source []linkclick.Clicks) []site.LinkClicks {
 	var siteapiLinkClicksList []site.LinkClicks
-	if source != nil {
-		siteapiLinkClicksList = make([]site.LinkClicks, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiLinkClicksList[i] = c.linkclickClicksToSiteapiLinkClicks(source[i])
-		}
+	siteapiLinkClicksList = make([]site.LinkClicks, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiLinkClicksList[i] = c.linkclickClicksToSiteapiLinkClicks(source[i])
 	}
 	return siteapiLinkClicksList
 }
@@ -4761,23 +4689,17 @@ func (c *ConverterImpl) OAuthRequestToResource(source *oauthclients.Request) sit
 		siteapiSiteOAuthAuthorizationRequest.ClientHost = optNonEmpty((*source).ClientHost)
 		siteapiSiteOAuthAuthorizationRequest.RedirectURI = (*source).RedirectURI
 		siteapiSiteOAuthAuthorizationRequest.LocalRedirect = (*source).LocalRedirect
-		if (*source).Scopes != nil {
-			siteapiSiteOAuthAuthorizationRequest.Scopes = make([]site.GrantableScope, len((*source).Scopes))
-			for i := 0; i < len((*source).Scopes); i++ {
-				siteapiSiteOAuthAuthorizationRequest.Scopes[i] = site.GrantableScope((*source).Scopes[i])
-			}
+		siteapiSiteOAuthAuthorizationRequest.Scopes = make([]site.GrantableScope, len((*source).Scopes))
+		for i := 0; i < len((*source).Scopes); i++ {
+			siteapiSiteOAuthAuthorizationRequest.Scopes[i] = site.GrantableScope((*source).Scopes[i])
 		}
-		if (*source).SendScopes != nil {
-			siteapiSiteOAuthAuthorizationRequest.SendScopes = make([]site.SendScope, len((*source).SendScopes))
-			for j := 0; j < len((*source).SendScopes); j++ {
-				siteapiSiteOAuthAuthorizationRequest.SendScopes[j] = site.SendScope((*source).SendScopes[j])
-			}
+		siteapiSiteOAuthAuthorizationRequest.SendScopes = make([]site.SendScope, len((*source).SendScopes))
+		for j := 0; j < len((*source).SendScopes); j++ {
+			siteapiSiteOAuthAuthorizationRequest.SendScopes[j] = site.SendScope((*source).SendScopes[j])
 		}
-		if (*source).SetupScopes != nil {
-			siteapiSiteOAuthAuthorizationRequest.SetupScopes = make([]site.SetupScope, len((*source).SetupScopes))
-			for k := 0; k < len((*source).SetupScopes); k++ {
-				siteapiSiteOAuthAuthorizationRequest.SetupScopes[k] = site.SetupScope((*source).SetupScopes[k])
-			}
+		siteapiSiteOAuthAuthorizationRequest.SetupScopes = make([]site.SetupScope, len((*source).SetupScopes))
+		for k := 0; k < len((*source).SetupScopes); k++ {
+			siteapiSiteOAuthAuthorizationRequest.SetupScopes[k] = site.SetupScope((*source).SetupScopes[k])
 		}
 		siteapiSiteOAuthAuthorizationRequest.RequiredPermissions = c.RequiredPermissionsToResource((*source).RequiredPermissions)
 	}
@@ -4905,11 +4827,9 @@ func (c *ConverterImpl) OnsiteFormPriority(source onsiteformdef.Priority) site.S
 func (c *ConverterImpl) OnsiteFormReport(source onsiteforms.Report) site.OnsiteFormReport {
 	var siteapiOnsiteFormReport site.OnsiteFormReport
 	siteapiOnsiteFormReport.Totals = c.onsiteformsFiguresToSiteapiOnsiteFormFigures(source.Totals)
-	if source.Daily != nil {
-		siteapiOnsiteFormReport.Daily = make([]site.OnsiteFormReportDay, len(source.Daily))
-		for i := 0; i < len(source.Daily); i++ {
-			siteapiOnsiteFormReport.Daily[i] = c.OnsiteFormReportDay(source.Daily[i])
-		}
+	siteapiOnsiteFormReport.Daily = make([]site.OnsiteFormReportDay, len(source.Daily))
+	for i := 0; i < len(source.Daily); i++ {
+		siteapiOnsiteFormReport.Daily[i] = c.OnsiteFormReportDay(source.Daily[i])
 	}
 	return siteapiOnsiteFormReport
 }
@@ -5023,11 +4943,9 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribevia.Via) site.OptO
 }
 func (c *ConverterImpl) OptionPageToResource(source providercatalog.OptionsPage) site.ConnectionOptionsPage {
 	var siteapiConnectionOptionsPage site.ConnectionOptionsPage
-	if source.Options != nil {
-		siteapiConnectionOptionsPage.Options = make([]site.ConnectionOption, len(source.Options))
-		for i := 0; i < len(source.Options); i++ {
-			siteapiConnectionOptionsPage.Options[i] = c.OptionToResource(source.Options[i])
-		}
+	siteapiConnectionOptionsPage.Options = make([]site.ConnectionOption, len(source.Options))
+	for i := 0; i < len(source.Options); i++ {
+		siteapiConnectionOptionsPage.Options[i] = c.OptionToResource(source.Options[i])
 	}
 	siteapiConnectionOptionsPage.NextPageToken = source.NextPageToken
 	return siteapiConnectionOptionsPage
@@ -5070,11 +4988,9 @@ func (c *ConverterImpl) OptionalConsentToSite(source consentrecords.OptionalCons
 }
 func (c *ConverterImpl) OptionalConsentsToSite(source []consentrecords.OptionalConsent) []site.SiteOptionalConsent {
 	var siteapiSiteOptionalConsentList []site.SiteOptionalConsent
-	if source != nil {
-		siteapiSiteOptionalConsentList = make([]site.SiteOptionalConsent, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiSiteOptionalConsentList[i] = c.OptionalConsentToSite(source[i])
-		}
+	siteapiSiteOptionalConsentList = make([]site.SiteOptionalConsent, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteOptionalConsentList[i] = c.OptionalConsentToSite(source[i])
 	}
 	return siteapiSiteOptionalConsentList
 }
@@ -5120,11 +5036,9 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) sit
 		siteapiContactExportOutboundMessage.Kind = string((*source).Kind)
 		siteapiContactExportOutboundMessage.Channel = string((*source).Channel)
 		siteapiContactExportOutboundMessage.Destination = (*source).Destination
-		if (*source).Destinations != nil {
-			siteapiContactExportOutboundMessage.Destinations = make([]string, len((*source).Destinations))
-			for i := 0; i < len((*source).Destinations); i++ {
-				siteapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
-			}
+		siteapiContactExportOutboundMessage.Destinations = make([]string, len((*source).Destinations))
+		for i := 0; i < len((*source).Destinations); i++ {
+			siteapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
 		}
 		siteapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		siteapiContactExportOutboundMessage.SendingDomain = site.NewNilStringFromPtr((*source).SendingDomain)
@@ -5456,11 +5370,9 @@ func (c *ConverterImpl) PersonalTokenToResource(source *ent.ApiToken) site.SiteP
 		siteapiSitePersonalTokenResource.ID = EntityID((*source).ID)
 		siteapiSitePersonalTokenResource.Name = (*source).Name
 		siteapiSitePersonalTokenResource.Prefix = (*source).Prefix
-		if (*source).Scopes != nil {
-			siteapiSitePersonalTokenResource.Scopes = make([]site.PersonalScope, len((*source).Scopes))
-			for i := 0; i < len((*source).Scopes); i++ {
-				siteapiSitePersonalTokenResource.Scopes[i] = site.PersonalScope((*source).Scopes[i])
-			}
+		siteapiSitePersonalTokenResource.Scopes = make([]site.PersonalScope, len((*source).Scopes))
+		for i := 0; i < len((*source).Scopes); i++ {
+			siteapiSitePersonalTokenResource.Scopes[i] = site.PersonalScope((*source).Scopes[i])
 		}
 		siteapiSitePersonalTokenResource.ExpiresAt = nilTimestamp((*source).ExpiresAt)
 		var pInt64 *int64
@@ -5503,33 +5415,25 @@ func (c *ConverterImpl) PostalAddressCountriesPage(source pagination.Page[postal
 }
 func (c *ConverterImpl) PostalCountries(source []postaladdress.Country) []site.PostalAddressCountry {
 	var siteapiPostalAddressCountryList []site.PostalAddressCountry
-	if source != nil {
-		siteapiPostalAddressCountryList = make([]site.PostalAddressCountry, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiPostalAddressCountryList[i] = c.postaladdressCountryToSiteapiPostalAddressCountry(source[i])
-		}
+	siteapiPostalAddressCountryList = make([]site.PostalAddressCountry, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiPostalAddressCountryList[i] = c.postaladdressCountryToSiteapiPostalAddressCountry(source[i])
 	}
 	return siteapiPostalAddressCountryList
 }
 func (c *ConverterImpl) PostalFormat(source postaladdress.Format) site.PostalAddressFormat {
 	var siteapiPostalAddressFormat site.PostalAddressFormat
-	if source.Fields != nil {
-		siteapiPostalAddressFormat.Fields = make([]site.PostalAddressField, len(source.Fields))
-		for i := 0; i < len(source.Fields); i++ {
-			siteapiPostalAddressFormat.Fields[i] = site.PostalAddressField(source.Fields[i])
-		}
+	siteapiPostalAddressFormat.Fields = make([]site.PostalAddressField, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		siteapiPostalAddressFormat.Fields[i] = site.PostalAddressField(source.Fields[i])
 	}
-	if source.Required != nil {
-		siteapiPostalAddressFormat.Required = make([]site.PostalAddressField, len(source.Required))
-		for j := 0; j < len(source.Required); j++ {
-			siteapiPostalAddressFormat.Required[j] = site.PostalAddressField(source.Required[j])
-		}
+	siteapiPostalAddressFormat.Required = make([]site.PostalAddressField, len(source.Required))
+	for j := 0; j < len(source.Required); j++ {
+		siteapiPostalAddressFormat.Required[j] = site.PostalAddressField(source.Required[j])
 	}
-	if source.Regions != nil {
-		siteapiPostalAddressFormat.Regions = make([]site.PostalAddressRegion, len(source.Regions))
-		for k := 0; k < len(source.Regions); k++ {
-			siteapiPostalAddressFormat.Regions[k] = c.postaladdressRegionToSiteapiPostalAddressRegion(source.Regions[k])
-		}
+	siteapiPostalAddressFormat.Regions = make([]site.PostalAddressRegion, len(source.Regions))
+	for k := 0; k < len(source.Regions); k++ {
+		siteapiPostalAddressFormat.Regions[k] = c.postaladdressRegionToSiteapiPostalAddressRegion(source.Regions[k])
 	}
 	siteapiPostalAddressFormat.PostalCodePattern = site.NewOptStringFromPtr(source.PostalCodePattern)
 	return siteapiPostalAddressFormat
@@ -5691,11 +5595,9 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 	siteapiPathPreviewSend.Text = site.NewOptStringFromPtr(source.Text)
 	siteapiPathPreviewSend.HTML = site.NewOptStringFromPtr(source.HTML)
 	siteapiPathPreviewSend.ImageURL = site.NewOptStringFromPtr(source.ImageURL)
-	if source.Buttons != nil {
-		siteapiPathPreviewSend.Buttons = make([]site.PreviewMessageButton, len(source.Buttons))
-		for i := 0; i < len(source.Buttons); i++ {
-			siteapiPathPreviewSend.Buttons[i] = c.PreviewMessageButtonToResource(source.Buttons[i])
-		}
+	siteapiPathPreviewSend.Buttons = make([]site.PreviewMessageButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		siteapiPathPreviewSend.Buttons[i] = c.PreviewMessageButtonToResource(source.Buttons[i])
 	}
 	return siteapiPathPreviewSend
 }
@@ -5715,11 +5617,9 @@ func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep
 	siteapiPathPreviewStep.Field = site.NewOptStringFromPtr(source.Field)
 	siteapiPathPreviewStep.EffectReason = optStepSkipReason(c, source.EffectReason)
 	siteapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
-	if source.RecipientIDs != nil {
-		siteapiPathPreviewStep.RecipientIds = make([]site.EntityID, len(source.RecipientIDs))
-		for i := 0; i < len(source.RecipientIDs); i++ {
-			siteapiPathPreviewStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
-		}
+	siteapiPathPreviewStep.RecipientIds = make([]site.EntityID, len(source.RecipientIDs))
+	for i := 0; i < len(source.RecipientIDs); i++ {
+		siteapiPathPreviewStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
 	}
 	siteapiPathPreviewStep.Notification = site.NewOptStringFromPtr(source.Notification)
 	return siteapiPathPreviewStep
@@ -5782,44 +5682,34 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.Description = source.Description
 	siteapiSiteProviderCatalogEntry.DocumentationURL = source.DocumentationURL
 	siteapiSiteProviderCatalogEntry.Maturity = optProviderMaturity(c, source.Maturity)
-	if source.Categories != nil {
-		siteapiSiteProviderCatalogEntry.Categories = make([]site.ProviderCategory, len(source.Categories))
-		for i := 0; i < len(source.Categories); i++ {
-			siteapiSiteProviderCatalogEntry.Categories[i] = c.ProviderCategoryToResource(source.Categories[i])
-		}
+	siteapiSiteProviderCatalogEntry.Categories = make([]site.ProviderCategory, len(source.Categories))
+	for i := 0; i < len(source.Categories); i++ {
+		siteapiSiteProviderCatalogEntry.Categories[i] = c.ProviderCategoryToResource(source.Categories[i])
 	}
-	if source.Capabilities != nil {
-		siteapiSiteProviderCatalogEntry.Capabilities = make([]site.ProviderCapability, len(source.Capabilities))
-		for j := 0; j < len(source.Capabilities); j++ {
-			siteapiSiteProviderCatalogEntry.Capabilities[j] = c.ProviderCapabilityToResource(source.Capabilities[j])
-		}
+	siteapiSiteProviderCatalogEntry.Capabilities = make([]site.ProviderCapability, len(source.Capabilities))
+	for j := 0; j < len(source.Capabilities); j++ {
+		siteapiSiteProviderCatalogEntry.Capabilities[j] = c.ProviderCapabilityToResource(source.Capabilities[j])
 	}
 	siteapiSiteProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	siteapiSiteProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
 	siteapiSiteProviderCatalogEntry.AccountSchema = source.AccountSchema
 	siteapiSiteProviderCatalogEntry.UseSchemas = useSchemasOut(source.UseSchemas)
-	if source.SendingChannels != nil {
-		siteapiSiteProviderCatalogEntry.SendingChannels = make([]site.IntegrationChannel, len(source.SendingChannels))
-		for k := 0; k < len(source.SendingChannels); k++ {
-			siteapiSiteProviderCatalogEntry.SendingChannels[k] = c.IntegrationChannelToResource(source.SendingChannels[k])
-		}
+	siteapiSiteProviderCatalogEntry.SendingChannels = make([]site.IntegrationChannel, len(source.SendingChannels))
+	for k := 0; k < len(source.SendingChannels); k++ {
+		siteapiSiteProviderCatalogEntry.SendingChannels[k] = c.IntegrationChannelToResource(source.SendingChannels[k])
 	}
 	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
 	siteapiSiteProviderCatalogEntry.AccountNoun = source.AccountNoun
 	siteapiSiteProviderCatalogEntry.AccountNounPlural = source.AccountNounPlural
 	siteapiSiteProviderCatalogEntry.BuiltIn = source.BuiltIn
-	if source.InboundAdapters != nil {
-		siteapiSiteProviderCatalogEntry.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
-		for l := 0; l < len(source.InboundAdapters); l++ {
-			siteapiSiteProviderCatalogEntry.InboundAdapters[l] = c.ProviderInboundAdapterToResource(source.InboundAdapters[l])
-		}
+	siteapiSiteProviderCatalogEntry.InboundAdapters = make([]site.SiteProviderInboundAdapter, len(source.InboundAdapters))
+	for l := 0; l < len(source.InboundAdapters); l++ {
+		siteapiSiteProviderCatalogEntry.InboundAdapters[l] = c.ProviderInboundAdapterToResource(source.InboundAdapters[l])
 	}
 	siteapiSiteProviderCatalogEntry.SetupKind = setupKindOut(c, source)
-	if source.SetupSteps != nil {
-		siteapiSiteProviderCatalogEntry.SetupSteps = make([]site.ProviderSetupStep, len(source.SetupSteps))
-		for m := 0; m < len(source.SetupSteps); m++ {
-			siteapiSiteProviderCatalogEntry.SetupSteps[m] = c.ProviderSetupStepToResource(source.SetupSteps[m])
-		}
+	siteapiSiteProviderCatalogEntry.SetupSteps = make([]site.ProviderSetupStep, len(source.SetupSteps))
+	for m := 0; m < len(source.SetupSteps); m++ {
+		siteapiSiteProviderCatalogEntry.SetupSteps[m] = c.ProviderSetupStepToResource(source.SetupSteps[m])
 	}
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
 	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
@@ -5827,21 +5717,17 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.StoreProvider = optTrue(source.StoreProvider)
 	siteapiSiteProviderCatalogEntry.CanAddEventSourceInput = optTrue(source.CanAddEventSourceInput)
 	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
-	if source.SetupSections != nil {
-		siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
-		for n := 0; n < len(source.SetupSections); n++ {
-			siteapiSiteProviderCatalogEntry.SetupSections[n] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[n])
-		}
+	siteapiSiteProviderCatalogEntry.SetupSections = make([]site.SiteProviderSetupSection, len(source.SetupSections))
+	for n := 0; n < len(source.SetupSections); n++ {
+		siteapiSiteProviderCatalogEntry.SetupSections[n] = c.providercatalogSetupSectionToSiteapiSiteProviderSetupSection(source.SetupSections[n])
 	}
 	return siteapiSiteProviderCatalogEntry
 }
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.SiteProviderCatalogEntry {
 	var siteapiSiteProviderCatalogEntryList []site.SiteProviderCatalogEntry
-	if source != nil {
-		siteapiSiteProviderCatalogEntryList = make([]site.SiteProviderCatalogEntry, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiSiteProviderCatalogEntryList[i] = c.ProviderCatalogEntryToResource(source[i])
-		}
+	siteapiSiteProviderCatalogEntryList = make([]site.SiteProviderCatalogEntry, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteProviderCatalogEntryList[i] = c.ProviderCatalogEntryToResource(source[i])
 	}
 	return siteapiSiteProviderCatalogEntryList
 }
@@ -5889,11 +5775,9 @@ func (c *ConverterImpl) ProviderLimitToStatus(source providerlimit.Status) site.
 	siteapiProviderLimitStatus.PerSecond = c.providerlimitValueToSiteapiProviderLimitValue(source.PerSecond)
 	siteapiProviderLimitStatus.PerDay = c.providerlimitValueToSiteapiProviderLimitValue(source.PerDay)
 	siteapiProviderLimitStatus.SentLast24h = count(source.Sent24h)
-	if source.Warnings != nil {
-		siteapiProviderLimitStatus.Warnings = make([]site.ProviderLimitWarning, len(source.Warnings))
-		for i := 0; i < len(source.Warnings); i++ {
-			siteapiProviderLimitStatus.Warnings[i] = c.ProviderLimitWarningToResource(source.Warnings[i])
-		}
+	siteapiProviderLimitStatus.Warnings = make([]site.ProviderLimitWarning, len(source.Warnings))
+	for i := 0; i < len(source.Warnings); i++ {
+		siteapiProviderLimitStatus.Warnings[i] = c.ProviderLimitWarningToResource(source.Warnings[i])
 	}
 	return siteapiProviderLimitStatus
 }
@@ -6133,11 +6017,9 @@ func (c *ConverterImpl) RevenueSettingsToResource(source *ent.Workspace) site.Si
 	if source != nil {
 		siteapiSiteRevenueSettingsResource.ReportingCurrency = nilCurrencyCode((*source).ReportingCurrency)
 		siteapiSiteRevenueSettingsResource.AttributionWindowDays = attributionWindowDays((*source).AttributionWindowDays)
-		if (*source).AuthoritativeOrderFeeds != nil {
-			siteapiSiteRevenueSettingsResource.AuthoritativeOrderFeeds = make([]site.SiteOrderFeedRule, len((*source).AuthoritativeOrderFeeds))
-			for i := 0; i < len((*source).AuthoritativeOrderFeeds); i++ {
-				siteapiSiteRevenueSettingsResource.AuthoritativeOrderFeeds[i] = c.orderoriginRuleToSiteapiSiteOrderFeedRule((*source).AuthoritativeOrderFeeds[i])
-			}
+		siteapiSiteRevenueSettingsResource.AuthoritativeOrderFeeds = make([]site.SiteOrderFeedRule, len((*source).AuthoritativeOrderFeeds))
+		for i := 0; i < len((*source).AuthoritativeOrderFeeds); i++ {
+			siteapiSiteRevenueSettingsResource.AuthoritativeOrderFeeds[i] = c.orderoriginRuleToSiteapiSiteOrderFeedRule((*source).AuthoritativeOrderFeeds[i])
 		}
 		siteapiSiteRevenueSettingsResource.Revision = revision((*source).Revision)
 	}
@@ -6161,11 +6043,9 @@ func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) site.Re
 	var siteapiReviewHost site.ReviewHost
 	siteapiReviewHost.Host = optNonEmpty(source.Host.Host)
 	siteapiReviewHost.New = source.New
-	if source.Host.Uses != nil {
-		siteapiReviewHost.Uses = make([]site.HostUse, len(source.Host.Uses))
-		for i := 0; i < len(source.Host.Uses); i++ {
-			siteapiReviewHost.Uses[i] = c.HostUseToResource(source.Host.Uses[i])
-		}
+	siteapiReviewHost.Uses = make([]site.HostUse, len(source.Host.Uses))
+	for i := 0; i < len(source.Host.Uses); i++ {
+		siteapiReviewHost.Uses[i] = c.HostUseToResource(source.Host.Uses[i])
 	}
 	siteapiReviewHost.URL = optNonEmpty(source.Host.URL)
 	return siteapiReviewHost
@@ -6292,11 +6172,9 @@ func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) 
 func (c *ConverterImpl) RuleDryRunToResource(source rules.DryRun) site.RuleDryRunResource {
 	var siteapiRuleDryRunResource site.RuleDryRunResource
 	siteapiRuleDryRunResource.Outcome = c.RuleDryRunOutcomeToResource(source.Outcome)
-	if source.Actions != nil {
-		siteapiRuleDryRunResource.Actions = make([]site.RuleDryRunAction, len(source.Actions))
-		for i := 0; i < len(source.Actions); i++ {
-			siteapiRuleDryRunResource.Actions[i] = c.rulesPlannedActionToSiteapiRuleDryRunAction(source.Actions[i])
-		}
+	siteapiRuleDryRunResource.Actions = make([]site.RuleDryRunAction, len(source.Actions))
+	for i := 0; i < len(source.Actions); i++ {
+		siteapiRuleDryRunResource.Actions[i] = c.rulesPlannedActionToSiteapiRuleDryRunAction(source.Actions[i])
 	}
 	return siteapiRuleDryRunResource
 }
@@ -6308,11 +6186,9 @@ func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) site.RuleFi
 		siteapiRuleFiringResource.ContactID = EntityID((*source).ContactID)
 		siteapiRuleFiringResource.Action = (*source).Action
 		siteapiRuleFiringResource.EventSourceID = (*source).SourceID
-		if (*source).Results != nil {
-			siteapiRuleFiringResource.Results = make([]site.RuleActionResult, len((*source).Results))
-			for i := 0; i < len((*source).Results); i++ {
-				siteapiRuleFiringResource.Results[i] = c.RuleActionResultToResource((*source).Results[i])
-			}
+		siteapiRuleFiringResource.Results = make([]site.RuleActionResult, len((*source).Results))
+		for i := 0; i < len((*source).Results); i++ {
+			siteapiRuleFiringResource.Results[i] = c.RuleActionResultToResource((*source).Results[i])
 		}
 		siteapiRuleFiringResource.CompletedAt = optTimestamp((*source).CompletedAt)
 		siteapiRuleFiringResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -7134,11 +7010,9 @@ func (c *ConverterImpl) SignupItemToSite(source signupitems.Document) site.SiteS
 }
 func (c *ConverterImpl) SignupItemsToSite(source []signupitems.Document) []site.SiteSignupItem {
 	var siteapiSiteSignupItemList []site.SiteSignupItem
-	if source != nil {
-		siteapiSiteSignupItemList = make([]site.SiteSignupItem, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiSiteSignupItemList[i] = c.SignupItemToSite(source[i])
-		}
+	siteapiSiteSignupItemList = make([]site.SiteSignupItem, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteSignupItemList[i] = c.SignupItemToSite(source[i])
 	}
 	return siteapiSiteSignupItemList
 }
@@ -7276,17 +7150,13 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 	siteapiSiteSMSBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
 	siteapiSiteSMSBroadcastFigures.SentCount = count(source.Figures.Sent)
 	siteapiSiteSMSBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
-	if source.Figures.SkippedByReason != nil {
-		siteapiSiteSMSBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
-		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
-			siteapiSiteSMSBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
-		}
+	siteapiSiteSMSBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+	for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+		siteapiSiteSMSBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
 	}
-	if source.Figures.WaitingByCause != nil {
-		siteapiSiteSMSBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
-		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
-			siteapiSiteSMSBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
-		}
+	siteapiSiteSMSBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+	for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+		siteapiSiteSMSBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
 	}
 	siteapiSiteSMSBroadcastFigures.FailedCount = count(source.Figures.Failed)
 	siteapiSiteSMSBroadcastFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
@@ -7535,15 +7405,13 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (site.
 	siteapiSplitStep.ID = c.automationstepIDToSiteapiStepID(source.ID)
 	siteapiSplitStep.Type = splitStepType(source.Type)
 	siteapiSplitStep.ConversionWindowDays = count(source.ConversionWindowDays)
-	if source.Paths != nil {
-		siteapiSplitStep.Paths = make([]site.SplitPath, len(source.Paths))
-		for i := 0; i < len(source.Paths); i++ {
-			siteapiSplitPath, err := c.SplitPathToResource(source.Paths[i])
-			if err != nil {
-				return siteapiSplitStep, err
-			}
-			siteapiSplitStep.Paths[i] = siteapiSplitPath
+	siteapiSplitStep.Paths = make([]site.SplitPath, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		siteapiSplitPath, err := c.SplitPathToResource(source.Paths[i])
+		if err != nil {
+			return siteapiSplitStep, err
 		}
+		siteapiSplitStep.Paths[i] = siteapiSplitPath
 	}
 	return siteapiSplitStep, nil
 }
@@ -7695,11 +7563,9 @@ func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) s
 }
 func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []site.StoreOrderEvent {
 	var siteapiStoreOrderEventList []site.StoreOrderEvent
-	if source != nil {
-		siteapiStoreOrderEventList = make([]site.StoreOrderEvent, len(source))
-		for i := 0; i < len(source); i++ {
-			siteapiStoreOrderEventList[i] = c.StoreOrderEventToResource(source[i])
-		}
+	siteapiStoreOrderEventList = make([]site.StoreOrderEvent, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiStoreOrderEventList[i] = c.StoreOrderEventToResource(source[i])
 	}
 	return siteapiStoreOrderEventList
 }
@@ -7830,11 +7696,9 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 		if (*source).ImageURL != nil {
 			siteapiSiteTelegramBroadcastContent.ImageURL = *(*source).ImageURL
 		}
-		if (*source).Buttons != nil {
-			siteapiSiteTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len((*source).Buttons))
-			for i := 0; i < len((*source).Buttons); i++ {
-				siteapiSiteTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource((*source).Buttons[i])
-			}
+		siteapiSiteTelegramBroadcastContent.Buttons = make([]site.TelegramButton, len((*source).Buttons))
+		for i := 0; i < len((*source).Buttons); i++ {
+			siteapiSiteTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource((*source).Buttons[i])
 		}
 		siteapiSiteTelegramBroadcastContent.LinkPreview = (*source).LinkPreview
 		if (*source).UnsubscribeButton != nil {
@@ -7848,17 +7712,13 @@ func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.Det
 	siteapiSiteTelegramBroadcastFigures.RecipientsTotal = count(source.Figures.Recipients)
 	siteapiSiteTelegramBroadcastFigures.SentCount = count(source.Figures.Sent)
 	siteapiSiteTelegramBroadcastFigures.SkippedCount = count(source.Figures.Skipped)
-	if source.Figures.SkippedByReason != nil {
-		siteapiSiteTelegramBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
-		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
-			siteapiSiteTelegramBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
-		}
+	siteapiSiteTelegramBroadcastFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+	for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+		siteapiSiteTelegramBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
 	}
-	if source.Figures.WaitingByCause != nil {
-		siteapiSiteTelegramBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
-		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
-			siteapiSiteTelegramBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
-		}
+	siteapiSiteTelegramBroadcastFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+	for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+		siteapiSiteTelegramBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
 	}
 	siteapiSiteTelegramBroadcastFigures.FailedCount = count(source.Figures.Failed)
 	siteapiSiteTelegramBroadcastFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
@@ -7985,11 +7845,9 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 	if source.ImageURL != nil {
 		siteapiTelegramStep.ImageURL = *source.ImageURL
 	}
-	if source.Buttons != nil {
-		siteapiTelegramStep.Buttons = make([]site.TelegramButton, len(source.Buttons))
-		for i := 0; i < len(source.Buttons); i++ {
-			siteapiTelegramStep.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
-		}
+	siteapiTelegramStep.Buttons = make([]site.TelegramButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		siteapiTelegramStep.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
 	}
 	siteapiTelegramStep.LinkPreview = source.LinkPreview
 	siteapiTelegramStep.IntegrationID = nilEntityID(source.IntegrationID)
@@ -8067,11 +7925,9 @@ func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) 
 	siteapiEnrollmentTimelineStep.EntryVerdict = optEntryVerdict(c, source.EntryVerdict)
 	siteapiEnrollmentTimelineStep.Field = site.NewOptStringFromPtr(source.Field)
 	siteapiEnrollmentTimelineStep.FieldValue = keptBody(source.FieldValue)
-	if source.RecipientIDs != nil {
-		siteapiEnrollmentTimelineStep.RecipientIds = make([]site.EntityID, len(source.RecipientIDs))
-		for i := 0; i < len(source.RecipientIDs); i++ {
-			siteapiEnrollmentTimelineStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
-		}
+	siteapiEnrollmentTimelineStep.RecipientIds = make([]site.EntityID, len(source.RecipientIDs))
+	for i := 0; i < len(source.RecipientIDs); i++ {
+		siteapiEnrollmentTimelineStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
 	}
 	siteapiEnrollmentTimelineStep.Notification = site.NewOptStringFromPtr(source.Notification)
 	return siteapiEnrollmentTimelineStep
@@ -8096,11 +7952,9 @@ func (c *ConverterImpl) TokenToResource(source *ent.ApiToken) site.SiteAPITokenR
 		siteapiSiteAPITokenResource.ID = EntityID((*source).ID)
 		siteapiSiteAPITokenResource.Name = (*source).Name
 		siteapiSiteAPITokenResource.Prefix = (*source).Prefix
-		if (*source).Scopes != nil {
-			siteapiSiteAPITokenResource.Scopes = make([]site.APITokenScope, len((*source).Scopes))
-			for i := 0; i < len((*source).Scopes); i++ {
-				siteapiSiteAPITokenResource.Scopes[i] = site.APITokenScope((*source).Scopes[i])
-			}
+		siteapiSiteAPITokenResource.Scopes = make([]site.APITokenScope, len((*source).Scopes))
+		for i := 0; i < len((*source).Scopes); i++ {
+			siteapiSiteAPITokenResource.Scopes[i] = site.APITokenScope((*source).Scopes[i])
 		}
 		siteapiSiteAPITokenResource.LastUsedAt = nilTimestamp((*source).LastUsedAt)
 		siteapiSiteAPITokenResource.ExpiresAt = nilTimestamp((*source).ExpiresAt)
@@ -8744,11 +8598,9 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 		pStringList = &source.Summary.Workspace.LinkIdentityHosts
 	}
 	if pStringList != nil {
-		if (*pStringList) != nil {
-			siteapiSiteWorkspaceResource.LinkIdentityHosts = make([]string, len((*pStringList)))
-			for i := 0; i < len((*pStringList)); i++ {
-				siteapiSiteWorkspaceResource.LinkIdentityHosts[i] = (*pStringList)[i]
-			}
+		siteapiSiteWorkspaceResource.LinkIdentityHosts = make([]string, len((*pStringList)))
+		for i := 0; i < len((*pStringList)); i++ {
+			siteapiSiteWorkspaceResource.LinkIdentityHosts[i] = (*pStringList)[i]
 		}
 	}
 	siteapiSiteWorkspaceResource.Role = membershipRole(c, source.Membership)
@@ -8844,11 +8696,9 @@ func (c *ConverterImpl) analyticsreportChannelSubscribersToSiteapiSiteAnalyticsC
 	var siteapiSiteAnalyticsChannelSubscribers site.SiteAnalyticsChannelSubscribers
 	siteapiSiteAnalyticsChannelSubscribers.Channel = c.AnalyticsChannelToResource(source.Channel)
 	siteapiSiteAnalyticsChannelSubscribers.Current = count(source.Current)
-	if source.Series != nil {
-		siteapiSiteAnalyticsChannelSubscribers.Series = make([]site.SiteAnalyticsSubscribedPoint, len(source.Series))
-		for i := 0; i < len(source.Series); i++ {
-			siteapiSiteAnalyticsChannelSubscribers.Series[i] = c.analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubscribedPoint(source.Series[i])
-		}
+	siteapiSiteAnalyticsChannelSubscribers.Series = make([]site.SiteAnalyticsSubscribedPoint, len(source.Series))
+	for i := 0; i < len(source.Series); i++ {
+		siteapiSiteAnalyticsChannelSubscribers.Series[i] = c.analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubscribedPoint(source.Series[i])
 	}
 	return siteapiSiteAnalyticsChannelSubscribers
 }
@@ -8894,11 +8744,9 @@ func (c *ConverterImpl) analyticsreportLinkClicksToSiteapiSiteAnalyticsLink(sour
 	var siteapiSiteAnalyticsLink site.SiteAnalyticsLink
 	siteapiSiteAnalyticsLink.URL = source.URL
 	siteapiSiteAnalyticsLink.Clicks = count(source.Clicks)
-	if source.Owners != nil {
-		siteapiSiteAnalyticsLink.Owners = make([]site.SiteAnalyticsLinkOwner, len(source.Owners))
-		for i := 0; i < len(source.Owners); i++ {
-			siteapiSiteAnalyticsLink.Owners[i] = linkOwner(c, source.Owners[i])
-		}
+	siteapiSiteAnalyticsLink.Owners = make([]site.SiteAnalyticsLinkOwner, len(source.Owners))
+	for i := 0; i < len(source.Owners); i++ {
+		siteapiSiteAnalyticsLink.Owners[i] = linkOwner(c, source.Owners[i])
 	}
 	return siteapiSiteAnalyticsLink
 }
@@ -9073,23 +8921,17 @@ func (c *ConverterImpl) automationsSplitFiguresToSiteapiAutomationSplitFigures(s
 	siteapiAutomationSplitFigures.StepID = c.automationstepIDToSiteapiStepID(source.StepID)
 	siteapiAutomationSplitFigures.Version = count(source.Version)
 	siteapiAutomationSplitFigures.ConversionWindowDays = count(source.ConversionWindowDays)
-	if source.Paths != nil {
-		siteapiAutomationSplitFigures.Paths = make([]site.AutomationSplitPathFigures, len(source.Paths))
-		for i := 0; i < len(source.Paths); i++ {
-			siteapiAutomationSplitFigures.Paths[i] = c.automationsSplitPathFiguresToSiteapiAutomationSplitPathFigures(source.Paths[i])
-		}
+	siteapiAutomationSplitFigures.Paths = make([]site.AutomationSplitPathFigures, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		siteapiAutomationSplitFigures.Paths[i] = c.automationsSplitPathFiguresToSiteapiAutomationSplitPathFigures(source.Paths[i])
 	}
-	if source.Comparisons != nil {
-		siteapiAutomationSplitFigures.Comparisons = make([]site.PathComparison, len(source.Comparisons))
-		for j := 0; j < len(source.Comparisons); j++ {
-			siteapiAutomationSplitFigures.Comparisons[j] = c.PathComparisonToResource(source.Comparisons[j])
-		}
+	siteapiAutomationSplitFigures.Comparisons = make([]site.PathComparison, len(source.Comparisons))
+	for j := 0; j < len(source.Comparisons); j++ {
+		siteapiAutomationSplitFigures.Comparisons[j] = c.PathComparisonToResource(source.Comparisons[j])
 	}
-	if source.Absent != nil {
-		siteapiAutomationSplitFigures.Absent = make([]site.AbsentFigure, len(source.Absent))
-		for k := 0; k < len(source.Absent); k++ {
-			siteapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToSiteapiAbsentFigure(source.Absent[k])
-		}
+	siteapiAutomationSplitFigures.Absent = make([]site.AbsentFigure, len(source.Absent))
+	for k := 0; k < len(source.Absent); k++ {
+		siteapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToSiteapiAbsentFigure(source.Absent[k])
 	}
 	return siteapiAutomationSplitFigures
 }
@@ -9108,17 +8950,13 @@ func (c *ConverterImpl) automationsStepFiguresToSiteapiAutomationStepFigures(sou
 	siteapiAutomationStepFigures.Sent = count(source.Sent)
 	siteapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
 	siteapiAutomationStepFigures.Skipped = count(source.Skipped)
-	if source.SkippedByReason != nil {
-		siteapiAutomationStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))
-		for i := 0; i < len(source.SkippedByReason); i++ {
-			siteapiAutomationStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
-		}
+	siteapiAutomationStepFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.SkippedByReason))
+	for i := 0; i < len(source.SkippedByReason); i++ {
+		siteapiAutomationStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
 	}
-	if source.WaitingByCause != nil {
-		siteapiAutomationStepFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.WaitingByCause))
-		for j := 0; j < len(source.WaitingByCause); j++ {
-			siteapiAutomationStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
-		}
+	siteapiAutomationStepFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.WaitingByCause))
+	for j := 0; j < len(source.WaitingByCause); j++ {
+		siteapiAutomationStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
 	}
 	siteapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	siteapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
@@ -9177,11 +9015,9 @@ func (c *ConverterImpl) needsattentionreportItemToSiteapiSiteAttentionItem(sourc
 	var siteapiSiteAttentionItem site.SiteAttentionItem
 	siteapiSiteAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
 	siteapiSiteAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
-	if source.AffectedAutomations != nil {
-		siteapiSiteAttentionItem.AffectedAutomations = make([]site.SiteAttentionAutomationSubject, len(source.AffectedAutomations))
-		for i := 0; i < len(source.AffectedAutomations); i++ {
-			siteapiSiteAttentionItem.AffectedAutomations[i] = c.AttentionAutomationSubjectToResource(source.AffectedAutomations[i])
-		}
+	siteapiSiteAttentionItem.AffectedAutomations = make([]site.SiteAttentionAutomationSubject, len(source.AffectedAutomations))
+	for i := 0; i < len(source.AffectedAutomations); i++ {
+		siteapiSiteAttentionItem.AffectedAutomations[i] = c.AttentionAutomationSubjectToResource(source.AffectedAutomations[i])
 	}
 	siteapiSiteAttentionItem.Subject = nilAttentionSubject(c, source.Subject)
 	siteapiSiteAttentionItem.Count = count(source.Count)

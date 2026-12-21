@@ -159,11 +159,9 @@ func (c *ConverterImpl) ApiTokenToInfo(source *ent.ApiToken) external.APITokenIn
 	if source != nil {
 		externalapiAPITokenInfo.ID = EntityID((*source).ID)
 		externalapiAPITokenInfo.Name = (*source).Name
-		if (*source).Scopes != nil {
-			externalapiAPITokenInfo.Scopes = make([]external.APITokenScope, len((*source).Scopes))
-			for i := 0; i < len((*source).Scopes); i++ {
-				externalapiAPITokenInfo.Scopes[i] = external.APITokenScope((*source).Scopes[i])
-			}
+		externalapiAPITokenInfo.Scopes = make([]external.APITokenScope, len((*source).Scopes))
+		for i := 0; i < len((*source).Scopes); i++ {
+			externalapiAPITokenInfo.Scopes[i] = external.APITokenScope((*source).Scopes[i])
 		}
 		externalapiAPITokenInfo.APIVersion = external.APIVersion((*source).APIVersion)
 		externalapiAPITokenInfo.ExpiresAt = nilTimestamp((*source).ExpiresAt)
@@ -235,11 +233,9 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	var externalapiAttentionItem external.AttentionItem
 	externalapiAttentionItem.Kind = c.AttentionKindToResource(source.Kind)
 	externalapiAttentionItem.Severity = c.AttentionSeverityToResource(source.Severity)
-	if source.AffectedAutomations != nil {
-		externalapiAttentionItem.AffectedAutomations = make([]external.AttentionAutomationObject, len(source.AffectedAutomations))
-		for i := 0; i < len(source.AffectedAutomations); i++ {
-			externalapiAttentionItem.AffectedAutomations[i] = c.AttentionAutomationObjectToResource(source.AffectedAutomations[i])
-		}
+	externalapiAttentionItem.AffectedAutomations = make([]external.AttentionAutomationObject, len(source.AffectedAutomations))
+	for i := 0; i < len(source.AffectedAutomations); i++ {
+		externalapiAttentionItem.AffectedAutomations[i] = c.AttentionAutomationObjectToResource(source.AffectedAutomations[i])
 	}
 	externalapiAttentionItem.Object = nilAttentionObject(c, source.Subject)
 	externalapiAttentionItem.Since = nilTimestamp(source.Since)
@@ -689,74 +685,52 @@ func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.Repo
 }
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) external.AutomationReport {
 	var externalapiAutomationReport external.AutomationReport
-	if source.Channels != nil {
-		externalapiAutomationReport.Channels = make([]external.AutomationChannelFigures, len(source.Channels))
-		for i := 0; i < len(source.Channels); i++ {
-			externalapiAutomationReport.Channels[i] = automationChannelFigure(c, source.Channels[i])
-		}
+	externalapiAutomationReport.Channels = make([]external.AutomationChannelFigures, len(source.Channels))
+	for i := 0; i < len(source.Channels); i++ {
+		externalapiAutomationReport.Channels[i] = automationChannelFigure(c, source.Channels[i])
 	}
 	externalapiAutomationReport.Revenue = c.MessageRevenueToResource(source.Revenue)
 	externalapiAutomationReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
-	if source.Links != nil {
-		externalapiAutomationReport.Links = make([]external.LinkClicks, len(source.Links))
-		for j := 0; j < len(source.Links); j++ {
-			externalapiAutomationReport.Links[j] = c.linkclickClicksToExternalapiLinkClicks(source.Links[j])
-		}
+	externalapiAutomationReport.Links = make([]external.LinkClicks, len(source.Links))
+	for j := 0; j < len(source.Links); j++ {
+		externalapiAutomationReport.Links[j] = c.linkclickClicksToExternalapiLinkClicks(source.Links[j])
 	}
 	externalapiAutomationReport.Results = c.AutomationResultsToResource(source.Results)
-	if source.Steps != nil {
-		externalapiAutomationReport.Steps = make([]external.AutomationStepFigures, len(source.Steps))
-		for k := 0; k < len(source.Steps); k++ {
-			externalapiAutomationReport.Steps[k] = c.automationsStepFiguresToExternalapiAutomationStepFigures(source.Steps[k])
-		}
+	externalapiAutomationReport.Steps = make([]external.AutomationStepFigures, len(source.Steps))
+	for k := 0; k < len(source.Steps); k++ {
+		externalapiAutomationReport.Steps[k] = c.automationsStepFiguresToExternalapiAutomationStepFigures(source.Steps[k])
 	}
-	if source.VersionSteps != nil {
-		externalapiAutomationReport.VersionSteps = make([]external.AutomationVersionStepFigures, len(source.VersionSteps))
-		for l := 0; l < len(source.VersionSteps); l++ {
-			externalapiAutomationReport.VersionSteps[l] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[l])
-		}
+	externalapiAutomationReport.VersionSteps = make([]external.AutomationVersionStepFigures, len(source.VersionSteps))
+	for l := 0; l < len(source.VersionSteps); l++ {
+		externalapiAutomationReport.VersionSteps[l] = c.AutomationVersionStepFiguresToResource(source.VersionSteps[l])
 	}
-	if source.Paths != nil {
-		externalapiAutomationReport.Paths = make([]external.AutomationPathFigures, len(source.Paths))
-		for m := 0; m < len(source.Paths); m++ {
-			externalapiAutomationReport.Paths[m] = c.automationsPathFiguresToExternalapiAutomationPathFigures(source.Paths[m])
-		}
+	externalapiAutomationReport.Paths = make([]external.AutomationPathFigures, len(source.Paths))
+	for m := 0; m < len(source.Paths); m++ {
+		externalapiAutomationReport.Paths[m] = c.automationsPathFiguresToExternalapiAutomationPathFigures(source.Paths[m])
 	}
-	if source.WaitUntilSteps != nil {
-		externalapiAutomationReport.WaitUntilSteps = make([]external.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
-		for n := 0; n < len(source.WaitUntilSteps); n++ {
-			externalapiAutomationReport.WaitUntilSteps[n] = c.automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source.WaitUntilSteps[n])
-		}
+	externalapiAutomationReport.WaitUntilSteps = make([]external.AutomationWaitUntilFigures, len(source.WaitUntilSteps))
+	for n := 0; n < len(source.WaitUntilSteps); n++ {
+		externalapiAutomationReport.WaitUntilSteps[n] = c.automationsWaitUntilFiguresToExternalapiAutomationWaitUntilFigures(source.WaitUntilSteps[n])
 	}
-	if source.EnrollSteps != nil {
-		externalapiAutomationReport.EnrollSteps = make([]external.AutomationEnrollFigures, len(source.EnrollSteps))
-		for o := 0; o < len(source.EnrollSteps); o++ {
-			externalapiAutomationReport.EnrollSteps[o] = c.automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source.EnrollSteps[o])
-		}
+	externalapiAutomationReport.EnrollSteps = make([]external.AutomationEnrollFigures, len(source.EnrollSteps))
+	for o := 0; o < len(source.EnrollSteps); o++ {
+		externalapiAutomationReport.EnrollSteps[o] = c.automationsEnrollFiguresToExternalapiAutomationEnrollFigures(source.EnrollSteps[o])
 	}
-	if source.SetFieldSteps != nil {
-		externalapiAutomationReport.SetFieldSteps = make([]external.AutomationSetFieldFigures, len(source.SetFieldSteps))
-		for p := 0; p < len(source.SetFieldSteps); p++ {
-			externalapiAutomationReport.SetFieldSteps[p] = c.automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source.SetFieldSteps[p])
-		}
+	externalapiAutomationReport.SetFieldSteps = make([]external.AutomationSetFieldFigures, len(source.SetFieldSteps))
+	for p := 0; p < len(source.SetFieldSteps); p++ {
+		externalapiAutomationReport.SetFieldSteps[p] = c.automationsSetFieldFiguresToExternalapiAutomationSetFieldFigures(source.SetFieldSteps[p])
 	}
-	if source.NotifySteps != nil {
-		externalapiAutomationReport.NotifySteps = make([]external.AutomationNotifyFigures, len(source.NotifySteps))
-		for q := 0; q < len(source.NotifySteps); q++ {
-			externalapiAutomationReport.NotifySteps[q] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[q])
-		}
+	externalapiAutomationReport.NotifySteps = make([]external.AutomationNotifyFigures, len(source.NotifySteps))
+	for q := 0; q < len(source.NotifySteps); q++ {
+		externalapiAutomationReport.NotifySteps[q] = c.automationsNotifyFiguresToExternalapiAutomationNotifyFigures(source.NotifySteps[q])
 	}
-	if source.OptOutSteps != nil {
-		externalapiAutomationReport.OptOutSteps = make([]external.AutomationOptOutFigures, len(source.OptOutSteps))
-		for r := 0; r < len(source.OptOutSteps); r++ {
-			externalapiAutomationReport.OptOutSteps[r] = c.automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source.OptOutSteps[r])
-		}
+	externalapiAutomationReport.OptOutSteps = make([]external.AutomationOptOutFigures, len(source.OptOutSteps))
+	for r := 0; r < len(source.OptOutSteps); r++ {
+		externalapiAutomationReport.OptOutSteps[r] = c.automationsOptOutFiguresToExternalapiAutomationOptOutFigures(source.OptOutSteps[r])
 	}
-	if source.Splits != nil {
-		externalapiAutomationReport.Splits = make([]external.AutomationSplitFigures, len(source.Splits))
-		for s := 0; s < len(source.Splits); s++ {
-			externalapiAutomationReport.Splits[s] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[s])
-		}
+	externalapiAutomationReport.Splits = make([]external.AutomationSplitFigures, len(source.Splits))
+	for s := 0; s < len(source.Splits); s++ {
+		externalapiAutomationReport.Splits[s] = c.automationsSplitFiguresToExternalapiAutomationSplitFigures(source.Splits[s])
 	}
 	return externalapiAutomationReport
 }
@@ -775,11 +749,9 @@ func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) 
 	externalapiAutomationResults.Period = c.AutomationReportPeriodToResource(source.Period)
 	externalapiAutomationResults.Current = c.AutomationPeriodResultsToResource(source.Current)
 	externalapiAutomationResults.Previous = c.AutomationPeriodResultsToResource(source.Previous)
-	if source.Series != nil {
-		externalapiAutomationResults.Series = make([]external.AutomationResultsPoint, len(source.Series))
-		for i := 0; i < len(source.Series); i++ {
-			externalapiAutomationResults.Series[i] = c.AutomationResultsPointToResource(source.Series[i])
-		}
+	externalapiAutomationResults.Series = make([]external.AutomationResultsPoint, len(source.Series))
+	for i := 0; i < len(source.Series); i++ {
+		externalapiAutomationResults.Series[i] = c.AutomationResultsPointToResource(source.Series[i])
 	}
 	return externalapiAutomationResults
 }
@@ -889,17 +861,13 @@ func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automation
 	externalapiAutomationVersionStepFigures.Sent = count(source.StepFigures.Sent)
 	externalapiAutomationVersionStepFigures.Unconfirmed = count(source.StepFigures.Unconfirmed)
 	externalapiAutomationVersionStepFigures.Skipped = count(source.StepFigures.Skipped)
-	if source.StepFigures.SkippedByReason != nil {
-		externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
-		for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
-			externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
-		}
+	externalapiAutomationVersionStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.StepFigures.SkippedByReason))
+	for i := 0; i < len(source.StepFigures.SkippedByReason); i++ {
+		externalapiAutomationVersionStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.StepFigures.SkippedByReason[i])
 	}
-	if source.StepFigures.WaitingByCause != nil {
-		externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
-		for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
-			externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
-		}
+	externalapiAutomationVersionStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.StepFigures.WaitingByCause))
+	for j := 0; j < len(source.StepFigures.WaitingByCause); j++ {
+		externalapiAutomationVersionStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.StepFigures.WaitingByCause[j])
 	}
 	externalapiAutomationVersionStepFigures.SingleZone = count(source.StepFigures.SingleZone)
 	externalapiAutomationVersionStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.StepFigures.RevenuePerRecipient)
@@ -1004,15 +972,13 @@ func (c *ConverterImpl) BranchStepToResource(source automations.BranchView) (ext
 	var externalapiBranchStep external.BranchStep
 	externalapiBranchStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiBranchStep.Type = branchStepType(source.Type)
-	if source.Paths != nil {
-		externalapiBranchStep.Paths = make([]external.BranchPath, len(source.Paths))
-		for i := 0; i < len(source.Paths); i++ {
-			externalapiBranchPath, err := c.BranchPathToResource(source.Paths[i])
-			if err != nil {
-				return externalapiBranchStep, err
-			}
-			externalapiBranchStep.Paths[i] = externalapiBranchPath
+	externalapiBranchStep.Paths = make([]external.BranchPath, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		externalapiBranchPath, err := c.BranchPathToResource(source.Paths[i])
+		if err != nil {
+			return externalapiBranchStep, err
 		}
+		externalapiBranchStep.Paths[i] = externalapiBranchPath
 	}
 	externalapiAutomationPath, err := c.AutomationPathToResource(source.Otherwise)
 	if err != nil {
@@ -1070,17 +1036,13 @@ func (c *ConverterImpl) BroadcastFiguresToResource(source broadcasts.Figures) ex
 	externalapiBroadcastFigures.RecipientsTotal = count(source.Recipients)
 	externalapiBroadcastFigures.SentCount = count(source.Sent)
 	externalapiBroadcastFigures.SkippedCount = count(source.Skipped)
-	if source.SkippedByReason != nil {
-		externalapiBroadcastFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
-		for i := 0; i < len(source.SkippedByReason); i++ {
-			externalapiBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
-		}
+	externalapiBroadcastFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
+	for i := 0; i < len(source.SkippedByReason); i++ {
+		externalapiBroadcastFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
 	}
-	if source.WaitingByCause != nil {
-		externalapiBroadcastFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
-		for j := 0; j < len(source.WaitingByCause); j++ {
-			externalapiBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
-		}
+	externalapiBroadcastFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
+	for j := 0; j < len(source.WaitingByCause); j++ {
+		externalapiBroadcastFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
 	}
 	externalapiBroadcastFigures.FailedCount = count(source.Failed)
 	externalapiBroadcastFigures.UnconfirmedCount = count(source.Unconfirmed)
@@ -1117,17 +1079,13 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.RecipientsTotal = count(source.Figures.Recipients)
 	externalapiBroadcastReport.SentCount = count(source.Figures.Sent)
 	externalapiBroadcastReport.SkippedCount = count(source.Figures.Skipped)
-	if source.Figures.SkippedByReason != nil {
-		externalapiBroadcastReport.SkippedByReason = make([]external.SkippedReasonCount, len(source.Figures.SkippedByReason))
-		for i := 0; i < len(source.Figures.SkippedByReason); i++ {
-			externalapiBroadcastReport.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
-		}
+	externalapiBroadcastReport.SkippedByReason = make([]external.SkippedReasonCount, len(source.Figures.SkippedByReason))
+	for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+		externalapiBroadcastReport.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
 	}
-	if source.Figures.WaitingByCause != nil {
-		externalapiBroadcastReport.WaitingByCause = make([]external.DeferralCauseCount, len(source.Figures.WaitingByCause))
-		for j := 0; j < len(source.Figures.WaitingByCause); j++ {
-			externalapiBroadcastReport.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
-		}
+	externalapiBroadcastReport.WaitingByCause = make([]external.DeferralCauseCount, len(source.Figures.WaitingByCause))
+	for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+		externalapiBroadcastReport.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
 	}
 	externalapiBroadcastReport.SingleZoneCount = nilInt32(source.Figures.SingleZone)
 	externalapiBroadcastReport.FailedCount = count(source.Figures.Failed)
@@ -1148,11 +1106,9 @@ func (c *ConverterImpl) BroadcastReportToResource(source broadcasts.Report) exte
 	externalapiBroadcastReport.ClickRate = source.Figures.ClickRate
 	externalapiBroadcastReport.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	externalapiBroadcastReport.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
-	if source.MailboxProviders != nil {
-		externalapiBroadcastReport.MailboxProviders = make([]external.MailboxProviderFigures, len(source.MailboxProviders))
-		for k := 0; k < len(source.MailboxProviders); k++ {
-			externalapiBroadcastReport.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
-		}
+	externalapiBroadcastReport.MailboxProviders = make([]external.MailboxProviderFigures, len(source.MailboxProviders))
+	for k := 0; k < len(source.MailboxProviders); k++ {
+		externalapiBroadcastReport.MailboxProviders[k] = c.MailboxProviderFiguresToResource(source.MailboxProviders[k])
 	}
 	externalapiBroadcastReport.FirstDueAt = nilTimestamp(source.Due.FirstDueAt)
 	externalapiBroadcastReport.LastDueAt = nilTimestamp(source.Due.LastDueAt)
@@ -1342,17 +1298,13 @@ func (c *ConverterImpl) CapturedMessageToResource(source *ent.CapturedMessage) e
 		externalapiCapturedMessageResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiCapturedMessageResource.HTML = (*source).HTML
 		externalapiCapturedMessageResource.Text = (*source).Text
-		if (*source).Headers != nil {
-			externalapiCapturedMessageResource.Headers = make([]external.CapturedMessageHeader, len((*source).Headers))
-			for i := 0; i < len((*source).Headers); i++ {
-				externalapiCapturedMessageResource.Headers[i] = c.capturedheaderHeaderToExternalapiCapturedMessageHeader((*source).Headers[i])
-			}
+		externalapiCapturedMessageResource.Headers = make([]external.CapturedMessageHeader, len((*source).Headers))
+		for i := 0; i < len((*source).Headers); i++ {
+			externalapiCapturedMessageResource.Headers[i] = c.capturedheaderHeaderToExternalapiCapturedMessageHeader((*source).Headers[i])
 		}
-		if (*source).Links != nil {
-			externalapiCapturedMessageResource.Links = make([]string, len((*source).Links))
-			for j := 0; j < len((*source).Links); j++ {
-				externalapiCapturedMessageResource.Links[j] = (*source).Links[j]
-			}
+		externalapiCapturedMessageResource.Links = make([]string, len((*source).Links))
+		for j := 0; j < len((*source).Links); j++ {
+			externalapiCapturedMessageResource.Links[j] = (*source).Links[j]
 		}
 	}
 	return externalapiCapturedMessageResource
@@ -1609,23 +1561,17 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 	var externalapiConnectionCheck external.ConnectionCheck
 	externalapiConnectionCheck.Access = c.ConnectionCheckStateToResource(source.Access)
 	externalapiConnectionCheck.Issue = optCheckIssue(c, source.Issue)
-	if source.Permissions != nil {
-		externalapiConnectionCheck.Permissions = make([]external.ConnectionPermissionCheck, len(source.Permissions))
-		for i := 0; i < len(source.Permissions); i++ {
-			externalapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source.Permissions[i])
-		}
+	externalapiConnectionCheck.Permissions = make([]external.ConnectionPermissionCheck, len(source.Permissions))
+	for i := 0; i < len(source.Permissions); i++ {
+		externalapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source.Permissions[i])
 	}
-	if source.Features != nil {
-		externalapiConnectionCheck.Features = make([]external.ConnectionFeatureCheck, len(source.Features))
-		for j := 0; j < len(source.Features); j++ {
-			externalapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
-		}
+	externalapiConnectionCheck.Features = make([]external.ConnectionFeatureCheck, len(source.Features))
+	for j := 0; j < len(source.Features); j++ {
+		externalapiConnectionCheck.Features[j] = c.ConnectionFeatureCheckToResource(source.Features[j])
 	}
-	if source.Warnings != nil {
-		externalapiConnectionCheck.Warnings = make([]external.SenderWarning, len(source.Warnings))
-		for k := 0; k < len(source.Warnings); k++ {
-			externalapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
-		}
+	externalapiConnectionCheck.Warnings = make([]external.SenderWarning, len(source.Warnings))
+	for k := 0; k < len(source.Warnings); k++ {
+		externalapiConnectionCheck.Warnings[k] = c.SenderWarningToResource(source.Warnings[k])
 	}
 	externalapiConnectionCheck.AccountBalance = connectionAccountBalance(source.AccountBalance)
 	return &externalapiConnectionCheck
@@ -1714,11 +1660,9 @@ func (c *ConverterImpl) ConnectionToResource(source *ent.Connection) external.Co
 }
 func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection) []external.ConnectionResource {
 	var externalapiConnectionResourceList []external.ConnectionResource
-	if source != nil {
-		externalapiConnectionResourceList = make([]external.ConnectionResource, len(source))
-		for i := 0; i < len(source); i++ {
-			externalapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
-		}
+	externalapiConnectionResourceList = make([]external.ConnectionResource, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
 	}
 	return externalapiConnectionResourceList
 }
@@ -1821,11 +1765,9 @@ func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.Co
 }
 func (c *ConverterImpl) ContactBatchWarnings(source []contacts.Warning) []external.ContactBatchWarning {
 	var externalapiContactBatchWarningList []external.ContactBatchWarning
-	if source != nil {
-		externalapiContactBatchWarningList = make([]external.ContactBatchWarning, len(source))
-		for i := 0; i < len(source); i++ {
-			externalapiContactBatchWarningList[i] = c.ContactBatchWarning(source[i])
-		}
+	externalapiContactBatchWarningList = make([]external.ContactBatchWarning, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiContactBatchWarningList[i] = c.ContactBatchWarning(source[i])
 	}
 	return externalapiContactBatchWarningList
 }
@@ -1960,11 +1902,9 @@ func (c *ConverterImpl) ControlGroupPeriodToResource(source orders.ControlGroupP
 }
 func (c *ConverterImpl) ControlGroupPeriodsToResource(source []orders.ControlGroupPeriod) []external.ControlGroupPeriodReport {
 	var externalapiControlGroupPeriodReportList []external.ControlGroupPeriodReport
-	if source != nil {
-		externalapiControlGroupPeriodReportList = make([]external.ControlGroupPeriodReport, len(source))
-		for i := 0; i < len(source); i++ {
-			externalapiControlGroupPeriodReportList[i] = c.ControlGroupPeriodToResource(source[i])
-		}
+	externalapiControlGroupPeriodReportList = make([]external.ControlGroupPeriodReport, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiControlGroupPeriodReportList[i] = c.ControlGroupPeriodToResource(source[i])
 	}
 	return externalapiControlGroupPeriodReportList
 }
@@ -2055,11 +1995,9 @@ func (c *ConverterImpl) CustomerImportPageToResource(source customerimport.Page)
 func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) external.CustomerImportPreview {
 	var externalapiCustomerImportPreview external.CustomerImportPreview
 	externalapiCustomerImportPreview.Settings = c.CustomerImportSettingsToResource(source.Settings)
-	if source.Fields != nil {
-		externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
-		for i := 0; i < len(source.Fields); i++ {
-			externalapiCustomerImportPreview.Fields[i] = c.customerimportFieldToExternalapiCustomerImportField(source.Fields[i])
-		}
+	externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
+	for i := 0; i < len(source.Fields); i++ {
+		externalapiCustomerImportPreview.Fields[i] = c.customerimportFieldToExternalapiCustomerImportField(source.Fields[i])
 	}
 	externalapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return externalapiCustomerImportPreview
@@ -2702,11 +2640,9 @@ func (c *ConverterImpl) HttpStepToResource(source automations.HTTPView) external
 	externalapiHTTPStep.Name = external.StepName(source.Name)
 	externalapiHTTPStep.Body = source.Body
 	externalapiHTTPStep.URL = blank()
-	if source.Headers != nil {
-		externalapiHTTPStep.Headers = make([]external.AutomationHTTPHeader, len(source.Headers))
-		for i := 0; i < len(source.Headers); i++ {
-			externalapiHTTPStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
-		}
+	externalapiHTTPStep.Headers = make([]external.AutomationHTTPHeader, len(source.Headers))
+	for i := 0; i < len(source.Headers); i++ {
+		externalapiHTTPStep.Headers[i] = c.AutomationHttpHeaderToResource(source.Headers[i])
 	}
 	externalapiHTTPStep.Secret = blank()
 	externalapiHTTPStep.HasSecret = source.HasSecret
@@ -2806,11 +2742,9 @@ func (c *ConverterImpl) IntegrationToResource(source integrations.View) (externa
 		return externalapiIntegrationResource, err
 	}
 	externalapiIntegrationResource.Config = externalapiIntegrationConfig
-	if source.Warnings != nil {
-		externalapiIntegrationResource.Warnings = make([]external.SenderWarning, len(source.Warnings))
-		for i := 0; i < len(source.Warnings); i++ {
-			externalapiIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
-		}
+	externalapiIntegrationResource.Warnings = make([]external.SenderWarning, len(source.Warnings))
+	for i := 0; i < len(source.Warnings); i++ {
+		externalapiIntegrationResource.Warnings[i] = c.SenderWarningToResource(source.Warnings[i])
 	}
 	externalapiIntegrationResource.Inbound = inboundResource(c, source.Inbound)
 	externalapiIntegrationResource.InboundAdapters = inboundAdapterNames(source.InboundAdapters)
@@ -3125,11 +3059,9 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribevia.Via) external.
 }
 func (c *ConverterImpl) OptionPageToResource(source providercatalog.OptionsPage) external.ConnectionOptionsPage {
 	var externalapiConnectionOptionsPage external.ConnectionOptionsPage
-	if source.Options != nil {
-		externalapiConnectionOptionsPage.Options = make([]external.ConnectionOption, len(source.Options))
-		for i := 0; i < len(source.Options); i++ {
-			externalapiConnectionOptionsPage.Options[i] = c.OptionToResource(source.Options[i])
-		}
+	externalapiConnectionOptionsPage.Options = make([]external.ConnectionOption, len(source.Options))
+	for i := 0; i < len(source.Options); i++ {
+		externalapiConnectionOptionsPage.Options[i] = c.OptionToResource(source.Options[i])
 	}
 	externalapiConnectionOptionsPage.NextPageToken = source.NextPageToken
 	return externalapiConnectionOptionsPage
@@ -3170,11 +3102,9 @@ func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) ext
 		externalapiContactExportOutboundMessage.Kind = string((*source).Kind)
 		externalapiContactExportOutboundMessage.Channel = string((*source).Channel)
 		externalapiContactExportOutboundMessage.Destination = (*source).Destination
-		if (*source).Destinations != nil {
-			externalapiContactExportOutboundMessage.Destinations = make([]string, len((*source).Destinations))
-			for i := 0; i < len((*source).Destinations); i++ {
-				externalapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
-			}
+		externalapiContactExportOutboundMessage.Destinations = make([]string, len((*source).Destinations))
+		for i := 0; i < len((*source).Destinations); i++ {
+			externalapiContactExportOutboundMessage.Destinations[i] = (*source).Destinations[i]
 		}
 		externalapiContactExportOutboundMessage.SendingSource = outboundMessageSendingSource(c, source)
 		externalapiContactExportOutboundMessage.SendingDomain = external.NewNilStringFromPtr((*source).SendingDomain)
@@ -3328,11 +3258,9 @@ func (c *ConverterImpl) PreviewSendToResource(source outboundmessages.PreviewSen
 	externalapiPathPreviewSend.Text = external.NewOptStringFromPtr(source.Text)
 	externalapiPathPreviewSend.HTML = external.NewOptStringFromPtr(source.HTML)
 	externalapiPathPreviewSend.ImageURL = external.NewOptStringFromPtr(source.ImageURL)
-	if source.Buttons != nil {
-		externalapiPathPreviewSend.Buttons = make([]external.PreviewMessageButton, len(source.Buttons))
-		for i := 0; i < len(source.Buttons); i++ {
-			externalapiPathPreviewSend.Buttons[i] = c.PreviewMessageButtonToResource(source.Buttons[i])
-		}
+	externalapiPathPreviewSend.Buttons = make([]external.PreviewMessageButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		externalapiPathPreviewSend.Buttons[i] = c.PreviewMessageButtonToResource(source.Buttons[i])
 	}
 	return externalapiPathPreviewSend
 }
@@ -3352,11 +3280,9 @@ func (c *ConverterImpl) PreviewStepToResource(source automations.PathPreviewStep
 	externalapiPathPreviewStep.Field = external.NewOptStringFromPtr(source.Field)
 	externalapiPathPreviewStep.EffectReason = optStepSkipReason(c, source.EffectReason)
 	externalapiPathPreviewStep.FieldValue = keptBody(source.FieldValue)
-	if source.RecipientIDs != nil {
-		externalapiPathPreviewStep.RecipientIds = make([]external.EntityID, len(source.RecipientIDs))
-		for i := 0; i < len(source.RecipientIDs); i++ {
-			externalapiPathPreviewStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
-		}
+	externalapiPathPreviewStep.RecipientIds = make([]external.EntityID, len(source.RecipientIDs))
+	for i := 0; i < len(source.RecipientIDs); i++ {
+		externalapiPathPreviewStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
 	}
 	externalapiPathPreviewStep.Notification = external.NewOptStringFromPtr(source.Notification)
 	return externalapiPathPreviewStep
@@ -3419,17 +3345,13 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	externalapiProviderCatalogEntry.Description = source.Description
 	externalapiProviderCatalogEntry.DocumentationURL = source.DocumentationURL
 	externalapiProviderCatalogEntry.Maturity = optProviderMaturity(c, source.Maturity)
-	if source.Categories != nil {
-		externalapiProviderCatalogEntry.Categories = make([]external.ProviderCategory, len(source.Categories))
-		for i := 0; i < len(source.Categories); i++ {
-			externalapiProviderCatalogEntry.Categories[i] = c.ProviderCategoryToResource(source.Categories[i])
-		}
+	externalapiProviderCatalogEntry.Categories = make([]external.ProviderCategory, len(source.Categories))
+	for i := 0; i < len(source.Categories); i++ {
+		externalapiProviderCatalogEntry.Categories[i] = c.ProviderCategoryToResource(source.Categories[i])
 	}
-	if source.Capabilities != nil {
-		externalapiProviderCatalogEntry.Capabilities = make([]external.ProviderCapability, len(source.Capabilities))
-		for j := 0; j < len(source.Capabilities); j++ {
-			externalapiProviderCatalogEntry.Capabilities[j] = c.ProviderCapabilityToResource(source.Capabilities[j])
-		}
+	externalapiProviderCatalogEntry.Capabilities = make([]external.ProviderCapability, len(source.Capabilities))
+	for j := 0; j < len(source.Capabilities); j++ {
+		externalapiProviderCatalogEntry.Capabilities[j] = c.ProviderCapabilityToResource(source.Capabilities[j])
 	}
 	externalapiProviderCatalogEntry.Setup = c.ProviderSetupToResource(source.Setup)
 	externalapiProviderCatalogEntry.Unsupported = optProviderUnsupported(c, source.Unsupported)
@@ -3443,11 +3365,9 @@ func (c *ConverterImpl) ProviderCatalogListPage(source pagination.Page[providerc
 }
 func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []external.ProviderCatalogEntry {
 	var externalapiProviderCatalogEntryList []external.ProviderCatalogEntry
-	if source != nil {
-		externalapiProviderCatalogEntryList = make([]external.ProviderCatalogEntry, len(source))
-		for i := 0; i < len(source); i++ {
-			externalapiProviderCatalogEntryList[i] = c.ProviderCatalogEntryToResource(source[i])
-		}
+	externalapiProviderCatalogEntryList = make([]external.ProviderCatalogEntry, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiProviderCatalogEntryList[i] = c.ProviderCatalogEntryToResource(source[i])
 	}
 	return externalapiProviderCatalogEntryList
 }
@@ -3488,11 +3408,9 @@ func (c *ConverterImpl) ProviderLimitToStatus(source providerlimit.Status) exter
 	externalapiProviderLimitStatus.PerSecond = c.providerlimitValueToExternalapiProviderLimitValue(source.PerSecond)
 	externalapiProviderLimitStatus.PerDay = c.providerlimitValueToExternalapiProviderLimitValue(source.PerDay)
 	externalapiProviderLimitStatus.SentLast24h = count(source.Sent24h)
-	if source.Warnings != nil {
-		externalapiProviderLimitStatus.Warnings = make([]external.ProviderLimitWarning, len(source.Warnings))
-		for i := 0; i < len(source.Warnings); i++ {
-			externalapiProviderLimitStatus.Warnings[i] = c.ProviderLimitWarningToResource(source.Warnings[i])
-		}
+	externalapiProviderLimitStatus.Warnings = make([]external.ProviderLimitWarning, len(source.Warnings))
+	for i := 0; i < len(source.Warnings); i++ {
+		externalapiProviderLimitStatus.Warnings[i] = c.ProviderLimitWarningToResource(source.Warnings[i])
 	}
 	return externalapiProviderLimitStatus
 }
@@ -3621,11 +3539,9 @@ func (c *ConverterImpl) ReviewHostToResource(source knownhosts.Reviewed) externa
 	var externalapiReviewHost external.ReviewHost
 	externalapiReviewHost.Host = optNonEmpty(source.Host.Host)
 	externalapiReviewHost.New = source.New
-	if source.Host.Uses != nil {
-		externalapiReviewHost.Uses = make([]external.HostUse, len(source.Host.Uses))
-		for i := 0; i < len(source.Host.Uses); i++ {
-			externalapiReviewHost.Uses[i] = c.HostUseToResource(source.Host.Uses[i])
-		}
+	externalapiReviewHost.Uses = make([]external.HostUse, len(source.Host.Uses))
+	for i := 0; i < len(source.Host.Uses); i++ {
+		externalapiReviewHost.Uses[i] = c.HostUseToResource(source.Host.Uses[i])
 	}
 	externalapiReviewHost.URL = optNonEmpty(source.Host.URL)
 	return externalapiReviewHost
@@ -3764,11 +3680,9 @@ func (c *ConverterImpl) RuleDryRunOutcomeToResource(source rules.DryRunOutcome) 
 func (c *ConverterImpl) RuleDryRunToResource(source rules.DryRun) external.RuleDryRunResource {
 	var externalapiRuleDryRunResource external.RuleDryRunResource
 	externalapiRuleDryRunResource.Outcome = c.RuleDryRunOutcomeToResource(source.Outcome)
-	if source.Actions != nil {
-		externalapiRuleDryRunResource.Actions = make([]external.RuleDryRunAction, len(source.Actions))
-		for i := 0; i < len(source.Actions); i++ {
-			externalapiRuleDryRunResource.Actions[i] = c.rulesPlannedActionToExternalapiRuleDryRunAction(source.Actions[i])
-		}
+	externalapiRuleDryRunResource.Actions = make([]external.RuleDryRunAction, len(source.Actions))
+	for i := 0; i < len(source.Actions); i++ {
+		externalapiRuleDryRunResource.Actions[i] = c.rulesPlannedActionToExternalapiRuleDryRunAction(source.Actions[i])
 	}
 	return externalapiRuleDryRunResource
 }
@@ -3798,11 +3712,9 @@ func (c *ConverterImpl) RuleFiringToResource(source *ent.RuleFiring) external.Ru
 		externalapiRuleFiringResource.ContactID = EntityID((*source).ContactID)
 		externalapiRuleFiringResource.Action = (*source).Action
 		externalapiRuleFiringResource.EventSourceID = (*source).SourceID
-		if (*source).Results != nil {
-			externalapiRuleFiringResource.Results = make([]external.RuleActionResult, len((*source).Results))
-			for i := 0; i < len((*source).Results); i++ {
-				externalapiRuleFiringResource.Results[i] = c.RuleActionResultToResource((*source).Results[i])
-			}
+		externalapiRuleFiringResource.Results = make([]external.RuleActionResult, len((*source).Results))
+		for i := 0; i < len((*source).Results); i++ {
+			externalapiRuleFiringResource.Results[i] = c.RuleActionResultToResource((*source).Results[i])
 		}
 		externalapiRuleFiringResource.CompletedAt = optTimestamp((*source).CompletedAt)
 		externalapiRuleFiringResource.CreatedAt = timestamp((*source).CreatedAt)
@@ -4502,15 +4414,13 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (exter
 	externalapiSplitStep.ID = c.automationstepIDToExternalapiStepID(source.ID)
 	externalapiSplitStep.Type = splitStepType(source.Type)
 	externalapiSplitStep.ConversionWindowDays = count(source.ConversionWindowDays)
-	if source.Paths != nil {
-		externalapiSplitStep.Paths = make([]external.SplitPath, len(source.Paths))
-		for i := 0; i < len(source.Paths); i++ {
-			externalapiSplitPath, err := c.SplitPathToResource(source.Paths[i])
-			if err != nil {
-				return externalapiSplitStep, err
-			}
-			externalapiSplitStep.Paths[i] = externalapiSplitPath
+	externalapiSplitStep.Paths = make([]external.SplitPath, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		externalapiSplitPath, err := c.SplitPathToResource(source.Paths[i])
+		if err != nil {
+			return externalapiSplitStep, err
 		}
+		externalapiSplitStep.Paths[i] = externalapiSplitPath
 	}
 	return externalapiSplitStep, nil
 }
@@ -4656,11 +4566,9 @@ func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) e
 }
 func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []external.StoreOrderEvent {
 	var externalapiStoreOrderEventList []external.StoreOrderEvent
-	if source != nil {
-		externalapiStoreOrderEventList = make([]external.StoreOrderEvent, len(source))
-		for i := 0; i < len(source); i++ {
-			externalapiStoreOrderEventList[i] = c.StoreOrderEventToResource(source[i])
-		}
+	externalapiStoreOrderEventList = make([]external.StoreOrderEvent, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiStoreOrderEventList[i] = c.StoreOrderEventToResource(source[i])
 	}
 	return externalapiStoreOrderEventList
 }
@@ -4770,11 +4678,9 @@ func (c *ConverterImpl) TelegramBroadcastContentToResource(source *ent.Broadcast
 			externalapiTelegramBroadcastContent.Text = *(*source).Text
 		}
 		externalapiTelegramBroadcastContent.ImageURL = external.NewNilStringFromPtr((*source).ImageURL)
-		if (*source).Buttons != nil {
-			externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len((*source).Buttons))
-			for i := 0; i < len((*source).Buttons); i++ {
-				externalapiTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource((*source).Buttons[i])
-			}
+		externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len((*source).Buttons))
+		for i := 0; i < len((*source).Buttons); i++ {
+			externalapiTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource((*source).Buttons[i])
 		}
 		externalapiTelegramBroadcastContent.LinkPreview = (*source).LinkPreview
 		externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr((*source).UnsubscribeButton)
@@ -4836,11 +4742,9 @@ func (c *ConverterImpl) TelegramStepToResource(source automations.TelegramView) 
 	if source.ImageURL != nil {
 		externalapiTelegramStep.ImageURL = *source.ImageURL
 	}
-	if source.Buttons != nil {
-		externalapiTelegramStep.Buttons = make([]external.TelegramButton, len(source.Buttons))
-		for i := 0; i < len(source.Buttons); i++ {
-			externalapiTelegramStep.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
-		}
+	externalapiTelegramStep.Buttons = make([]external.TelegramButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		externalapiTelegramStep.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
 	}
 	externalapiTelegramStep.LinkPreview = source.LinkPreview
 	externalapiTelegramStep.IntegrationID = nilEntityID(source.IntegrationID)
@@ -4932,11 +4836,9 @@ func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) 
 	externalapiEnrollmentTimelineStep.EntryVerdict = optEntryVerdict(c, source.EntryVerdict)
 	externalapiEnrollmentTimelineStep.Field = external.NewOptStringFromPtr(source.Field)
 	externalapiEnrollmentTimelineStep.FieldValue = keptBody(source.FieldValue)
-	if source.RecipientIDs != nil {
-		externalapiEnrollmentTimelineStep.RecipientIds = make([]external.EntityID, len(source.RecipientIDs))
-		for i := 0; i < len(source.RecipientIDs); i++ {
-			externalapiEnrollmentTimelineStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
-		}
+	externalapiEnrollmentTimelineStep.RecipientIds = make([]external.EntityID, len(source.RecipientIDs))
+	for i := 0; i < len(source.RecipientIDs); i++ {
+		externalapiEnrollmentTimelineStep.RecipientIds[i] = EntityID(source.RecipientIDs[i])
 	}
 	externalapiEnrollmentTimelineStep.Notification = external.NewOptStringFromPtr(source.Notification)
 	return externalapiEnrollmentTimelineStep
@@ -5415,11 +5317,9 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 		pStringList = &source.Workspace.LinkIdentityHosts
 	}
 	if pStringList != nil {
-		if (*pStringList) != nil {
-			externalapiWorkspaceResource.LinkIdentityHosts = make([]string, len((*pStringList)))
-			for i := 0; i < len((*pStringList)); i++ {
-				externalapiWorkspaceResource.LinkIdentityHosts[i] = (*pStringList)[i]
-			}
+		externalapiWorkspaceResource.LinkIdentityHosts = make([]string, len((*pStringList)))
+		for i := 0; i < len((*pStringList)); i++ {
+			externalapiWorkspaceResource.LinkIdentityHosts[i] = (*pStringList)[i]
 		}
 	}
 	var pString2 *string
@@ -5540,23 +5440,17 @@ func (c *ConverterImpl) automationsSplitFiguresToExternalapiAutomationSplitFigur
 	externalapiAutomationSplitFigures.StepID = c.automationstepIDToExternalapiStepID(source.StepID)
 	externalapiAutomationSplitFigures.Version = count(source.Version)
 	externalapiAutomationSplitFigures.ConversionWindowDays = count(source.ConversionWindowDays)
-	if source.Paths != nil {
-		externalapiAutomationSplitFigures.Paths = make([]external.AutomationSplitPathFigures, len(source.Paths))
-		for i := 0; i < len(source.Paths); i++ {
-			externalapiAutomationSplitFigures.Paths[i] = c.automationsSplitPathFiguresToExternalapiAutomationSplitPathFigures(source.Paths[i])
-		}
+	externalapiAutomationSplitFigures.Paths = make([]external.AutomationSplitPathFigures, len(source.Paths))
+	for i := 0; i < len(source.Paths); i++ {
+		externalapiAutomationSplitFigures.Paths[i] = c.automationsSplitPathFiguresToExternalapiAutomationSplitPathFigures(source.Paths[i])
 	}
-	if source.Comparisons != nil {
-		externalapiAutomationSplitFigures.Comparisons = make([]external.PathComparison, len(source.Comparisons))
-		for j := 0; j < len(source.Comparisons); j++ {
-			externalapiAutomationSplitFigures.Comparisons[j] = c.PathComparisonToResource(source.Comparisons[j])
-		}
+	externalapiAutomationSplitFigures.Comparisons = make([]external.PathComparison, len(source.Comparisons))
+	for j := 0; j < len(source.Comparisons); j++ {
+		externalapiAutomationSplitFigures.Comparisons[j] = c.PathComparisonToResource(source.Comparisons[j])
 	}
-	if source.Absent != nil {
-		externalapiAutomationSplitFigures.Absent = make([]external.AbsentFigure, len(source.Absent))
-		for k := 0; k < len(source.Absent); k++ {
-			externalapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToExternalapiAbsentFigure(source.Absent[k])
-		}
+	externalapiAutomationSplitFigures.Absent = make([]external.AbsentFigure, len(source.Absent))
+	for k := 0; k < len(source.Absent); k++ {
+		externalapiAutomationSplitFigures.Absent[k] = c.automationsAbsentFigureToExternalapiAbsentFigure(source.Absent[k])
 	}
 	return externalapiAutomationSplitFigures
 }
@@ -5575,17 +5469,13 @@ func (c *ConverterImpl) automationsStepFiguresToExternalapiAutomationStepFigures
 	externalapiAutomationStepFigures.Sent = count(source.Sent)
 	externalapiAutomationStepFigures.Unconfirmed = count(source.Unconfirmed)
 	externalapiAutomationStepFigures.Skipped = count(source.Skipped)
-	if source.SkippedByReason != nil {
-		externalapiAutomationStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
-		for i := 0; i < len(source.SkippedByReason); i++ {
-			externalapiAutomationStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
-		}
+	externalapiAutomationStepFigures.SkippedByReason = make([]external.SkippedReasonCount, len(source.SkippedByReason))
+	for i := 0; i < len(source.SkippedByReason); i++ {
+		externalapiAutomationStepFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.SkippedByReason[i])
 	}
-	if source.WaitingByCause != nil {
-		externalapiAutomationStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
-		for j := 0; j < len(source.WaitingByCause); j++ {
-			externalapiAutomationStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
-		}
+	externalapiAutomationStepFigures.WaitingByCause = make([]external.DeferralCauseCount, len(source.WaitingByCause))
+	for j := 0; j < len(source.WaitingByCause); j++ {
+		externalapiAutomationStepFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.WaitingByCause[j])
 	}
 	externalapiAutomationStepFigures.SingleZone = count(source.SingleZone)
 	externalapiAutomationStepFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
@@ -5658,11 +5548,9 @@ func (c *ConverterImpl) entBroadcastToExternalapiTelegramBroadcastContent(source
 		externalapiTelegramBroadcastContent.Text = *source.Text
 	}
 	externalapiTelegramBroadcastContent.ImageURL = external.NewNilStringFromPtr(source.ImageURL)
-	if source.Buttons != nil {
-		externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len(source.Buttons))
-		for i := 0; i < len(source.Buttons); i++ {
-			externalapiTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
-		}
+	externalapiTelegramBroadcastContent.Buttons = make([]external.TelegramButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		externalapiTelegramBroadcastContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
 	}
 	externalapiTelegramBroadcastContent.LinkPreview = source.LinkPreview
 	externalapiTelegramBroadcastContent.UnsubscribeButton = external.NewNilStringFromPtr(source.UnsubscribeButton)

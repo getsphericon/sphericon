@@ -1011,7 +1011,9 @@ rules:
         because: internal/entgen reads the schema's mixins and annotations to classify every entity and check the schema against the rules of generation, which only it does
     because: a tool package reads files and contracts, never the application's modules; what it needs from the application is the kernel
   testsupport:
-    may_depend_on: []
+    may_depend_on:
+      - name: gen-telemetry
+        because: the check of a Telemetry report (telemetryschema) reads the contract ogen embeds in the Telemetry client's package (telemetryapi.SpecJSON), which stays outside `layers`
     because: test support loads the committed fixtures with the kernel's own functions (a secret's hash) and knows no driver
   commands:
     may_depend_on: [tools, testsupport]

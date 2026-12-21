@@ -17,6 +17,7 @@ import (
 // Converter maps the published version and ALTCHA payload onto the generated contract.
 //
 // goverter:converter
+// goverter:useEmptyOnNil:slice
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
 // goverter:extend formDocument
@@ -38,7 +39,6 @@ import (
 // goverter:extend submittedPermission
 // goverter:extend submittedDevice
 type Converter interface {
-	// goverter:useEmptyOnNil:slice
 	PublishedForms(source []onsiteforms.PublicForm) []formsapi.PublishedForm
 	// goverter:enum:transform value
 	Format(source onsiteformdef.Format) formsapi.SiteOnsiteFormFormat

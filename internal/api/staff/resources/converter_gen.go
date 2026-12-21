@@ -273,11 +273,9 @@ func (c *ConverterImpl) SignupItemsListPage(source pagination.Page[signupitems.I
 }
 func (c *ConverterImpl) SignupItemsToResources(source []signupitems.Item) []staff.StaffSignupItemResource {
 	var staffapiStaffSignupItemResourceList []staff.StaffSignupItemResource
-	if source != nil {
-		staffapiStaffSignupItemResourceList = make([]staff.StaffSignupItemResource, len(source))
-		for i := 0; i < len(source); i++ {
-			staffapiStaffSignupItemResourceList[i] = c.SignupItemToResource(source[i])
-		}
+	staffapiStaffSignupItemResourceList = make([]staff.StaffSignupItemResource, len(source))
+	for i := 0; i < len(source); i++ {
+		staffapiStaffSignupItemResourceList[i] = c.SignupItemToResource(source[i])
 	}
 	return staffapiStaffSignupItemResourceList
 }
@@ -479,11 +477,9 @@ func (c *ConverterImpl) VersionsListPage(source pagination.Page[signupitems.Vers
 }
 func (c *ConverterImpl) VersionsToResources(source []signupitems.Version) []staff.StaffLegalDocumentVersion {
 	var staffapiStaffLegalDocumentVersionList []staff.StaffLegalDocumentVersion
-	if source != nil {
-		staffapiStaffLegalDocumentVersionList = make([]staff.StaffLegalDocumentVersion, len(source))
-		for i := 0; i < len(source); i++ {
-			staffapiStaffLegalDocumentVersionList[i] = c.VersionToResource(source[i])
-		}
+	staffapiStaffLegalDocumentVersionList = make([]staff.StaffLegalDocumentVersion, len(source))
+	for i := 0; i < len(source); i++ {
+		staffapiStaffLegalDocumentVersionList[i] = c.VersionToResource(source[i])
 	}
 	return staffapiStaffLegalDocumentVersionList
 }

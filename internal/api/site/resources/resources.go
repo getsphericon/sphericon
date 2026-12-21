@@ -152,6 +152,7 @@ import (
 // the conversions it can't (ids, optionals, the event property bag).
 //
 // goverter:converter
+// goverter:useEmptyOnNil:slice
 // goverter:annotate:unmapped
 // goverter:output:file ./converter_gen.go
 // goverter:matchIgnoreCase
@@ -322,7 +323,6 @@ type Converter interface {
 	// goverter:enum:transform value
 	OnsiteFormURLMatch(source onsiteformdef.URLMatch) siteapi.SiteOnsiteFormURLMatch
 
-	// goverter:useEmptyOnNil:slice
 	OnsiteFormsListPage(source pagination.Page[onsiteforms.ListItem]) *siteapi.SiteOnsiteFormsListOK
 
 	// goverter:map ID ID | EntityID
@@ -347,7 +347,6 @@ type Converter interface {
 	// The contact is read with its tags loaded (`WithTags`).
 	// goverter:map Edges.Tags Tags
 	ContactToResource(source *ent.Contact) siteapi.SiteContactResource
-	// goverter:useEmptyOnNil:slice
 	ContactsToResources(source []*ent.Contact) []siteapi.SiteContactResource
 	// A contact of the list, with its Channel states.
 	// goverter:autoMap Contact
@@ -362,24 +361,18 @@ type Converter interface {
 	SegmentUseToResource(source segmentuses.Use) siteapi.SegmentUse
 	// goverter:enum:transform value
 	UsedByKindToResource(source segmentuses.Kind) siteapi.UsedByKind
-	// goverter:useEmptyOnNil:slice
 	SegmentUsesToResources(source []segmentuses.Use) []siteapi.SegmentUse
-	// goverter:useEmptyOnNil:slice
 	SegmentsToResources(source []*ent.Segment) ([]siteapi.SiteSegmentResource, error)
 	// A version's author is the one that made it, with both its times the version's (ADR 0316).
 	// goverter:map . Author | versionAuthor
 	SegmentVersionToResource(source *ent.SegmentVersion) (siteapi.SegmentVersionResource, error)
-	// goverter:useEmptyOnNil:slice
 	SegmentVersionsListPage(source pagination.Page[*ent.SegmentVersion]) (*siteapi.SiteSegmentVersionsListOK, error)
-	// goverter:useEmptyOnNil:slice
 	TopicAutomations(source []*ent.Automation) []siteapi.SiteTopicAutomation
-	// goverter:useEmptyOnNil:slice
 	TopicBroadcasts(source []*ent.Broadcast) []siteapi.SiteTopicBroadcast
 	// A Topic with the Automations and Broadcasts that belong to it; a write's answer lists none.
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
 	TokenToResource(source *ent.ApiToken) siteapi.SiteAPITokenResource
-	// goverter:useEmptyOnNil:slice
 	TokensToResources(source []*ent.ApiToken) []siteapi.SiteAPITokenResource
 	// An Agent connection is an API token read with its Membership and that Membership's User loaded
 	// (apitokens.Module.AgentConnections); the User is who it belongs to.
@@ -387,7 +380,6 @@ type Converter interface {
 	// goverter:map Edges.Membership.Edges.User.Name UserName
 	// goverter:map Edges.Membership.Edges.User.Email UserEmail
 	AgentConnectionToResource(source *ent.ApiToken) siteapi.SiteAgentConnectionResource
-	// goverter:useEmptyOnNil:slice
 	AgentConnectionsToResources(source []*ent.ApiToken) []siteapi.SiteAgentConnectionResource
 	// A Personal token is an API token read with its Membership and that Membership's User loaded
 	// (apitokens.Module.PersonalTokens, MintPersonal); the User is who it belongs to.
@@ -395,7 +387,6 @@ type Converter interface {
 	// goverter:map Edges.Membership.Edges.User.Name UserName
 	// goverter:map Edges.Membership.Edges.User.Email UserEmail
 	PersonalTokenToResource(source *ent.ApiToken) siteapi.SitePersonalTokenResource
-	// goverter:useEmptyOnNil:slice
 	PersonalTokensToResources(source []*ent.ApiToken) []siteapi.SitePersonalTokenResource
 
 	// Verification is derived: a non-nil email_verified_at means verified. The Sign-up survey is due
@@ -431,7 +422,6 @@ type Converter interface {
 	// goverter:context instance
 	WorkspaceToResource(source workspaceview.View, instance Instance) siteapi.SiteWorkspaceResource
 	// goverter:context instance
-	// goverter:useEmptyOnNil:slice
 	WorkspacesToResources(source []workspaceview.View, instance Instance) []siteapi.SiteWorkspaceResource
 	// Every field of the layout, a blank one as '' (ADR 0206).
 	AddressToResource(source postaladdress.Address) siteapi.SitePostalAddress
@@ -449,7 +439,6 @@ type Converter interface {
 	ControlGroupPeriodToResource(source orders.ControlGroupPeriod) siteapi.ControlGroupPeriodReport
 	ControlGroupComparisonToResource(source orders.Comparison) siteapi.ControlGroupComparison
 	// The Workspace's sending rules (ADR 0134, ADR 0137) with the revision they were read at.
-	// goverter:useEmptyOnNil:slice
 	SendingRulesToResource(source sendingrules.Rules) siteapi.SiteSendingRulesResource
 	FrequencyCapToResource(source frequencycap.Setting) siteapi.FrequencyCap
 	// A window reads as its week, each day open or not (ADR 0206).
@@ -491,46 +480,36 @@ type Converter interface {
 	// goverter:autoMap Summary.Workspace
 	TrackerConsentToResource(source workspaceview.View) siteapi.SiteTrackerConsentResource
 	// goverter:autoMap Summary.Workspace
-	// goverter:useEmptyOnNil:slice
 	LinkIdentityToResource(source workspaceview.View) siteapi.SiteLinkIdentityResource
 	// goverter:autoMap Summary
 	// goverter:autoMap Summary.Workspace
 	SecondFactorRequirementToResource(source workspaceview.View) siteapi.SiteSecondFactorRequirementResource
 	// The Reporting currency is the Workspace's, null until chosen; the sums are minor units.
 	// goverter:map Currency ReportingCurrency
-	// goverter:useEmptyOnNil:slice
 	RevenueToResource(source *orders.WorkspaceRevenue) siteapi.SiteAnalyticsRevenue
-	// goverter:useEmptyOnNil:slice
 	RevenuePeriodToResource(source orders.RevenuePeriod) siteapi.SiteAnalyticsRevenuePeriod
 
 	// The analytics reports map whole from the module's report, so a field the response gains
 	// with no source fails generation.
-	// goverter:useEmptyOnNil:slice
 	AnalyticsOverviewToResource(source *analyticsreport.Overview) *siteapi.SiteAnalyticsOverview
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsOverviewChannelToResource(source analyticsreport.OverviewChannel) siteapi.SiteAnalyticsOverviewChannel
 	// A Channel's report (ADR 0211) maps whole the same way, its periods and points included.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsEmailReportToResource(source *analyticsreport.EmailReport) *siteapi.SiteAnalyticsEmailReport
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsSMSToResource(source *analyticsreport.SMSReport) *siteapi.SiteAnalyticsSMSReport
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsTelegramToResource(source *analyticsreport.TelegramReport) *siteapi.SiteAnalyticsTelegramReport
 	// A Channel's period embeds what every Channel's has (analyticsreport.ChannelPeriod).
 	// goverter:autoMap ChannelPeriod
 	AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) siteapi.SiteAnalyticsEmailPeriod
 	// goverter:autoMap ChannelPeriod
-	// goverter:useEmptyOnNil:slice
 	AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) siteapi.SiteAnalyticsSMSPeriod
 	// goverter:autoMap ChannelPeriod
 	AnalyticsTelegramPeriodToResource(source analyticsreport.TelegramPeriod) siteapi.SiteAnalyticsTelegramPeriod
 	// goverter:map Deliverability.Window WindowHours | windowHours
 	// goverter:map Deliverability.Domains Domains
-	// goverter:useEmptyOnNil:slice
 	AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) siteapi.SiteAnalyticsDeliverabilityReport
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate
@@ -549,7 +528,6 @@ type Converter interface {
 	AnalyticsPeriodToResource(source analyticsreport.Period) siteapi.SiteAnalyticsPeriod
 	// The Events and Clicks by link reports are lists, which goverter cannot map onto their
 	// envelopes: the handler builds those, of one list each.
-	// goverter:useEmptyOnNil:slice
 	RecentActivityItems(source []analyticsreport.RecentActivityItem) []siteapi.SiteRecentActivityItem
 
 	// The two enums hold the same calls (ADR 0236, 0171).
@@ -559,28 +537,20 @@ type Converter interface {
 	// goverter:map Payload Payload | jsonObject
 	// goverter:map EventSourceInputID InputID | optEntityID
 	TrackingAttempt(source *ent.TrackingAttempt) siteapi.SiteTrackingAttempt
-	// goverter:useEmptyOnNil:slice
 	LiveEventsListPage(source pagination.Page[*ent.TrackingAttempt]) *siteapi.SiteLiveEventsListOK
-	// goverter:useEmptyOnNil:slice
 	AnalyticsEventActionsToResources(source []analyticsreport.EventAction) []siteapi.SiteAnalyticsEventAction
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Items Actions
 	AnalyticsEventsPage(source pagination.Page[analyticsreport.EventAction]) *siteapi.SiteAnalyticsEvents
-	// goverter:useEmptyOnNil:slice
 	AnalyticsSubscribedPeopleToResource(source *analyticsreport.SubscribedPeople) *siteapi.SiteAnalyticsSubscribedPeople
-	// goverter:useEmptyOnNil:slice
 	AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []siteapi.SiteAnalyticsLink
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Items Links
 	AnalyticsClicksByLinkPage(source pagination.Page[analyticsreport.LinkClicks]) *siteapi.SiteAnalyticsClicksByLink
 	// The arms of a link's owner, the one of its kind that linkOwner wraps; a Broadcast's carries
 	// its Channel.
 	AnalyticsBroadcastLinkOwnerToResource(source analyticsreport.OwnerClicks) siteapi.SiteAnalyticsBroadcastLinkOwner
 	AnalyticsAutomationLinkOwnerToResource(source analyticsreport.OwnerClicks) siteapi.SiteAnalyticsAutomationLinkOwner
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Total Opens
 	AnalyticsOpensByHourToResource(source *analyticsreport.OpensByHour) *siteapi.SiteAnalyticsOpensByHour
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Series Timeseries
 	AnalyticsNewPeopleToResource(source *analyticsreport.NewPeople) *siteapi.SiteNewPeopleReport
 	// goverter:map . Rate | warningRate
@@ -592,7 +562,6 @@ type Converter interface {
 
 	// What needs attention maps whole from the module's items; an absent subject, start, hold
 	// reason or rate is left out.
-	// goverter:useEmptyOnNil:slice
 	AttentionItemsToResources(source []needsattentionreport.Item) []siteapi.SiteAttentionItem
 	// The arms of what an item is about, the one of its type that attentionSubject wraps; a
 	// Broadcast's and an Integration's carry their Channel.
@@ -604,7 +573,6 @@ type Converter interface {
 	AttentionWebhookEndpointSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionWebhookEndpointSubject
 	AttentionEventSourceSubjectToResource(source needsattentionreport.Subject) siteapi.SiteAttentionEventSourceSubject
 
-	// goverter:useEmptyOnNil:slice
 	ContactTimelineToResource(source *analyticsreport.ContactTimeline) *siteapi.SiteContactTimeline
 	// An entry of the Event log: the Event's own fields, and what its row names as the Event log
 	// resolved it.
@@ -803,14 +771,12 @@ type Converter interface {
 	// goverter:map Template Authors | savedTemplateAuthors
 	SavedTemplateToResource(source emailtemplates.Saved) siteapi.SiteEmailTemplateResource
 	MessageStyleToResource(source emailblocks.Style) siteapi.MessageStyle
-	// goverter:useEmptyOnNil:slice
 	EmailTemplatesToResources(source []*ent.EmailTemplate) []siteapi.SiteEmailTemplateResource
 
 	// A lint finding (ADR 0040) names its element and detail only when the check has one.
 	// goverter:map Element | optNonEmpty
 	// goverter:map Detail | optNonEmpty
 	LintFindingToResource(source emailrender.Finding) siteapi.LintFinding
-	// goverter:useEmptyOnNil:slice
 	LintFindingsToResource(source []emailrender.Finding) []siteapi.LintFinding
 
 	// The live version and the draft are the edges the automations module loads (ADR 0065).
@@ -851,7 +817,6 @@ type Converter interface {
 	AutomationDeactivatedToResource(source automations.Deactivated) (siteapi.SiteAutomationResource, error)
 	// goverter:map Step StepID
 	AutomationStepWarningsToResource(source automations.StepWarnings) siteapi.AutomationStepWarnings
-	// goverter:useEmptyOnNil:slice
 	AutomationStepsWarningsToResource(source []automations.StepWarnings) []siteapi.AutomationStepWarnings
 	// An Automation of the list, with the counts of its Enrollments (ADR 0209).
 	// goverter:autoMap Automation
@@ -864,7 +829,6 @@ type Converter interface {
 	// goverter:map Hold HoldReason | holdOrNull
 	// goverter:map Automation PublicationDecision | automationPublicationDecision
 	AutomationListedToResource(source automations.Listed) (siteapi.SiteAutomationResource, error)
-	// goverter:useEmptyOnNil:slice
 	AutomationsToResources(source []*ent.Automation) ([]siteapi.SiteAutomationResource, error)
 	// The stored definition string (the executor's JSON format) is decoded into the typed steps
 	// DTO at this boundary. The contract names the version "number".
@@ -875,7 +839,6 @@ type Converter interface {
 	// goverter:map Goal GoalEvent | automationGoal
 	// goverter:map . StructuralWarnings | automationStructuralWarnings
 	AutomationVersionToResource(source *ent.AutomationVersion) (siteapi.AutomationVersion, error)
-	// goverter:useEmptyOnNil:slice
 	AutomationExitsToResources(source []eventmatcher.Matcher) ([]siteapi.AutomationExitMatcher, error)
 	// goverter:map . Selection | automationExitSelection
 	// goverter:map Filter | eventFilter
@@ -888,7 +851,6 @@ type Converter interface {
 	// goverter:map Setting | structuralWarningSetting
 	// goverter:map StepID StepID | optStepID
 	AutomationStructuralWarningToResource(source automations.StructuralWarning) siteapi.AutomationStructuralWarning
-	// goverter:useEmptyOnNil:slice
 	AutomationStructuralWarningsToResources(source []automations.StructuralWarning) []siteapi.AutomationStructuralWarning
 	// goverter:map Steps | automationStepViews
 	AutomationPathToResource(source automations.PathView) (siteapi.AutomationPath, error)
@@ -901,7 +863,6 @@ type Converter interface {
 	WaitStepToResource(source automations.WaitView) siteapi.WaitStep
 	WaitUntilStepToResource(source automations.WaitUntilView) (siteapi.WaitUntilStep, error)
 	// goverter:map . Form | waitUntilTimeOfDayForm
-	// goverter:useEmptyOnNil:slice
 	WaitUntilTimeOfDayToResource(source automationstep.TimeOfDay) siteapi.WaitUntilTimeOfDay
 	// goverter:enum:transform value
 	WeekdayToResource(source localcalendar.Weekday) siteapi.Weekday
@@ -942,7 +903,6 @@ type Converter interface {
 	// goverter:map Connection.LastOrderConflictAt LastOrderConflictAt | optTimestamp
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
-	// goverter:useEmptyOnNil:slice
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
@@ -978,7 +938,6 @@ type Converter interface {
 	ProviderUnsupportedToResource(source providercatalog.Unsupported) siteapi.ProviderUnsupported
 	// goverter:enum:transform value
 	ProviderCategoryToResource(source providercatalog.Category) siteapi.ProviderCategory
-	// goverter:useEmptyOnNil:slice
 	CustomerImportSettingsToResource(source connections.CustomerImportSettings) siteapi.CustomerImportSettings
 	// goverter:enum:transform value
 	CustomerImportModeToResource(source customerimportmode.Mode) siteapi.CustomerImportMode
@@ -996,7 +955,6 @@ type Converter interface {
 	ConnectionSenderToResource(source *ent.Integration) siteapi.ConnectionSender
 	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
-	// goverter:useEmptyOnNil:slice
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
 	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.SiteConnectionDependencies
 	// goverter:enum:transform value
@@ -1016,7 +974,6 @@ type Converter interface {
 	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
 	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
 
-	// goverter:useEmptyOnNil:slice
 	// goverter:map ProviderID ProviderID | providerIDOut
 	// goverter:map Totals.ConnectionCount ConnectionCount
 	// goverter:map Totals.EnabledCount EnabledCount
@@ -1026,7 +983,6 @@ type Converter interface {
 	DataSourceToResource(source datasources.Summary) siteapi.SiteDataSourceSummary
 	// goverter:map ConnectionID ConnectionID | EntityID
 	StoreActivityToResource(source connections.StoreActivity) siteapi.SiteStoreActivity
-	// goverter:useEmptyOnNil:slice
 	DataSourcesToResources(source []datasources.Summary) []siteapi.SiteDataSourceSummary
 
 	// The Integration's View: the row by name, and beside it what the integrations module built
@@ -1063,20 +1019,16 @@ type Converter interface {
 	// The Send cap that applies (outboundmessages.Module.SendCapStatus), null when none does.
 	SendCapStatusToResource(source *providerlimit.SendCapStatus) siteapi.NilSendCap
 	PasskeyToResource(source *ent.Passkey) siteapi.SitePasskey
-	// goverter:useEmptyOnNil:slice
 	PasskeysToResources(source []*ent.Passkey) []siteapi.SitePasskey
 	// A Linked identity's display name is the provider registry's (ADR 0048), not a column.
 	// goverter:map Provider DisplayName | providerDisplayName
 	IdentityToResource(source *ent.UserIdentity) siteapi.SiteLinkedIdentity
-	// goverter:useEmptyOnNil:slice
 	IdentitiesToResources(source []*ent.UserIdentity) []siteapi.SiteLinkedIdentity
 	// goverter:map ContactID ContactID | nilEntityID
 	SuppressionToResource(source *ent.Suppression) siteapi.SiteSuppressionResource
-	// goverter:useEmptyOnNil:slice
 	SuppressionsToResources(source []*ent.Suppression) []siteapi.SiteSuppressionResource
 	// A Privacy request lookup (ADR 0141): its counts, and the refusals that stand for the address,
 	// which carry no Destination, so a phone number looked up is never in the answer.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map OptOuts StandingOptOuts
 	HoldingsToResource(source contacterasure.Holdings) siteapi.SiteContactHoldings
 	// goverter:enum:transform value
@@ -1091,7 +1043,6 @@ type Converter interface {
 	HeldTrackingRefusalToResource(source *ent.EngagementTrackingConsent) siteapi.SiteHeldTrackingRefusal
 	// goverter:enum:transform value
 	ChannelStateChannelToResource(source channels.Channel) siteapi.ChannelStateChannel
-	// goverter:useEmptyOnNil:slice
 	ConditionTestsToResource(source condition.Tests) siteapi.CustomFieldConditionTests
 	// goverter:enum:transform value
 	TextOperatorToResource(source conditiontree.TextOperator) siteapi.TextOperator
@@ -1115,7 +1066,6 @@ type Converter interface {
 	// goverter:map Import.StartedAt StartedAt
 	// goverter:map Import.EndedAt EndedAt
 	// goverter:map Import.CancelRequestedAt CancelRequestedAt
-	// goverter:useEmptyOnNil:slice
 	ContactImportToResource(source contactimports.View) siteapi.SiteContactImport
 	ContactImportCounts(source *ent.ContactImport) siteapi.ContactImportCounts
 	// goverter:enum:transform value
@@ -1146,35 +1096,29 @@ type Converter interface {
 	// goverter:enum:map WarningKeysNameTwoContacts @panic
 	// goverter:enum:map WarningPhoneConsentNotCarried @panic
 	ContactImportWarning(source contacts.Warning) siteapi.ContactImportWarning
-	// goverter:useEmptyOnNil:slice
 	ContactImportPreviewToResource(source contactimports.Preview) siteapi.SiteContactImportPreview
 	// goverter:map Refusal | contactImportRefusal
-	// goverter:useEmptyOnNil:slice
 	ContactImportPreviewRowToResource(source contactimports.PreviewRow) siteapi.ContactImportPreviewRow
 	ContactImportIssueToResource(source csvimport.Issue) siteapi.ContactImportIssue
 	// A link to download a file (downloadlinks): its path, which the handler builds, and its expiry.
 	// goverter:map . URL | contactImportReportURL
 	ContactImportReportLink(source contactimports.ReportLink) siteapi.DownloadLink
-	// goverter:useEmptyOnNil:slice
 	CustomFieldsToResources(source []*ent.CustomField) []siteapi.SiteCustomFieldResource
 	StartLinkToResource(source integrations.StartLink) siteapi.TelegramStartLinkResource
 	// goverter:map . URL | contactCsvExportURL
 	ContactCsvExportLink(source contactsexport.Link) *siteapi.SiteContactCsvExportLink
 	BindingToResource(source integrations.Chat) siteapi.SiteBindingResource
-	// goverter:useEmptyOnNil:slice
 	BindingsToResources(source []integrations.Chat) []siteapi.SiteBindingResource
 	SmsConsentToResource(source confirmations.ContactSMS) siteapi.SMSConsent
 	// The Engagement tracking consent of a Destination (ADR 0120), and what an observation did.
 	EngagementTrackingConsentToResource(source engagementtracking.Consent) siteapi.EngagementTrackingConsent
 	EngagementTrackingRecordedToResource(source engagementtracking.Recorded) siteapi.EngagementTrackingObservationResult
 	// A Contact's consent on every Channel it has a Destination on (ADR 0141, ADR 0213).
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Consent.Channels Channels
 	ContactConsentToResource(source consentview.View) siteapi.ContactConsent
 	ConsentAutomationToResource(source *ent.Automation) siteapi.ConsentAutomation
 	ConsentBroadcastToResource(source *ent.Broadcast) siteapi.ConsentBroadcast
 	ConsentTopicToResource(source *ent.Topic) siteapi.ConsentTopic
-	// goverter:useEmptyOnNil:slice
 	ChannelConsentToResource(source contactconsent.Channel) siteapi.ChannelConsent
 	// goverter:map At ConfirmedAt
 	DestinationConfirmationToResource(source eligibility.ConfirmationFact) siteapi.DestinationConfirmation
@@ -1185,7 +1129,6 @@ type Converter interface {
 	StandingOptOutToResource(source contactconsent.OptOut) siteapi.StandingOptOut
 	OptOutMessageToResource(source contactconsent.Message) siteapi.OptOutMessage
 	// A Destination's Consent history (ADR 0141), past Destinations included.
-	// goverter:useEmptyOnNil:slice
 	DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) siteapi.DestinationConsentHistory
 	// goverter:map EvidenceSource Source
 	// goverter:map ReturnVia | nilConsentReturnVia
@@ -1213,7 +1156,6 @@ type Converter interface {
 	// goverter:enum:transform value
 	ConfirmationProvenanceToResource(source provenance.Confirmation) siteapi.ConfirmationProvenance
 	TagToResource(source *ent.Tag) siteapi.SiteTagResource
-	// goverter:useEmptyOnNil:slice
 	TagsToResources(source []*ent.Tag) []siteapi.SiteTagResource
 
 	// The transactional send history is the Outbound messages of kind transactional
@@ -1224,7 +1166,6 @@ type Converter interface {
 	// goverter:map . Error | transactionalError
 	// goverter:map TemplateID TemplateID | nilEntityID
 	TransactionalMessageToResource(source *ent.OutboundMessage) siteapi.SiteTransactionalEmailResource
-	// goverter:useEmptyOnNil:slice
 	TransactionalMessagesToResources(source []*ent.OutboundMessage) []siteapi.SiteTransactionalEmailResource
 
 	// A Captured message names its From as the contract does, and the nullable parts as null.
@@ -1239,20 +1180,17 @@ type Converter interface {
 	// goverter:map FromName FromName | github.com/getsphericon/sphericon/gen/site:NewNilStringFromPtr
 	// goverter:map . SendingSource | capturedMessageSendingSource
 	CapturedMessageToSummary(source *ent.CapturedMessage) siteapi.SiteCapturedMessageSummary
-	// goverter:useEmptyOnNil:slice
 	CapturedMessagesToSummaries(source []*ent.CapturedMessage) []siteapi.SiteCapturedMessageSummary
 
 	// The member's identity comes from the loaded User edge.
 	// goverter:map Edges.User.Email Email
 	// goverter:map Edges.User.Name Name
 	MembershipToResource(source *ent.Membership) siteapi.SiteMembershipResource
-	// goverter:useEmptyOnNil:slice
 	MembershipsToResources(source []*ent.Membership) []siteapi.SiteMembershipResource
 
 	// goverter:map . InvitedByEmail | inviterEmail
 	// goverter:map Email | pendingEmail
 	InvitationToResource(source *ent.Invitation) siteapi.SiteInvitationResource
-	// goverter:useEmptyOnNil:slice
 	InvitationsToResources(source []*ent.Invitation) []siteapi.SiteInvitationResource
 	// What the public accept page shows of a pending invite: the Workspace it joins is the
 	// loaded edge.
@@ -1282,7 +1220,6 @@ type Converter interface {
 	// goverter:map LastFiredAt | nilTimestamp
 	// goverter:map Rule PublicationDecision | rulePublicationDecision
 	RuleListedToResource(source rules.Listed) (siteapi.SiteRuleResource, error)
-	// goverter:useEmptyOnNil:slice
 	RulesToResources(source []*ent.Rule) ([]siteapi.SiteRuleResource, error)
 
 	// The contract numbers a version; its Trigger events are the rows of its `triggers` edge,
@@ -1294,7 +1231,6 @@ type Converter interface {
 	// The store names the Event's source id; the contract says whose it is.
 	// goverter:map SourceID EventSourceID
 	RuleFiringToResource(source *ent.RuleFiring) siteapi.RuleFiringResource
-	// goverter:useEmptyOnNil:slice
 	RuleFiringsToResources(source []*ent.RuleFiring) []siteapi.RuleFiringResource
 
 	RuleDryRunToResource(source rules.DryRun) siteapi.RuleDryRunResource
@@ -1317,10 +1253,8 @@ type Converter interface {
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
 	TimelineStepToResource(source automations.TimelineStep) siteapi.EnrollmentTimelineStep
-	// goverter:useEmptyOnNil:slice
 	TimelineStepsToResources(source []automations.TimelineStep) []siteapi.EnrollmentTimelineStep
 	PathPreviewToResource(source automations.PathPreviewResult) siteapi.PathPreviewResult
-	// goverter:useEmptyOnNil:slice
 	PreviewStepsToResources(source []automations.PathPreviewStep) []siteapi.PathPreviewStep
 	// goverter:map RecipientIDs RecipientIds
 	// goverter:map FieldValue | keptBody
@@ -1355,19 +1289,16 @@ type Converter interface {
 	PreviewMessageButtonToResource(source messaging.TelegramButton) siteapi.PreviewMessageButton
 	// goverter:map Properties | awaitedProperties
 	KeptEventToResource(source automations.KeptEvent) siteapi.KeptEvent
-	// goverter:useEmptyOnNil:slice
 	KeptEventsToResources(source []automations.KeptEvent) []siteapi.KeptEvent
 	// goverter:map Body | keptBody
 	// goverter:map Dropped | keptDropped
 	KeptResponseToResource(source automations.KeptResponse) siteapi.KeptResponse
-	// goverter:useEmptyOnNil:slice
 	KeptResponsesToResources(source []automations.KeptResponse) []siteapi.KeptResponse
 	// goverter:enum:transform value
 	BodyDroppedToResource(source automationstep.BodyDropped) siteapi.HTTPBodyDropped
 	// The store names the triggering Event's source id; the contract says whose it is.
 	// goverter:map SourceID EventSourceID
 	SkippedEntryToResource(source *ent.AutomationSkippedEntry) siteapi.SkippedEntryResource
-	// goverter:useEmptyOnNil:slice
 	EnrollmentsToResources(source []*ent.AutomationRun) []siteapi.EnrollmentResource
 
 	// The deletion window: the date the Workspace's data will be erased, and whether the caller is
@@ -1375,7 +1306,6 @@ type Converter interface {
 	// goverter:autoMap Workspace
 	// goverter:map Workspace.DiscardedAt EraseAt | eraseAt
 	DeletedWorkspaceToResource(source memberships.DeletedWorkspace) siteapi.SiteDeletedWorkspaceResource
-	// goverter:useEmptyOnNil:slice
 	DeletedWorkspacesToResources(source []memberships.DeletedWorkspace) []siteapi.SiteDeletedWorkspaceResource
 	// goverter:map DomainJoinEnabled Enabled
 	// goverter:map DomainJoinNotify NotifyMe
@@ -1386,13 +1316,11 @@ type Converter interface {
 
 	// goverter:map CreatedAt Since
 	HoldToResource(source *ent.Hold) siteapi.SiteWorkspaceHold
-	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold) []siteapi.SiteWorkspaceHold
 
 	// goverter:map . Record | joinDomainRecord
 	// goverter:map . Verified | joinDomainVerified
 	JoinDomainToResource(source *ent.JoinDomain) siteapi.SiteJoinDomainResource
-	// goverter:useEmptyOnNil:slice
 	JoinDomainsToResources(source []*ent.JoinDomain) []siteapi.SiteJoinDomainResource
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
@@ -1412,9 +1340,7 @@ type Converter interface {
 	// goverter:map View.Domain Verified | sendingDomainVerified
 	// goverter:map View.Domain.DefaultReplyTo DefaultReplyTo | nilAddress
 	SendingDomainToDetail(source sendingdomains.Detail) siteapi.SiteSendingDomainDetail
-	// goverter:useEmptyOnNil:slice
 	SendingDomainEnvelopesToResource(source []sendingdomains.Envelope) []siteapi.SendingDomainEnvelope
-	// goverter:useEmptyOnNil:slice
 	MailFromRecordsToResource(source []sendingdomains.MailFromRecord) []siteapi.MailFromRecord
 	// goverter:map Found | github.com/getsphericon/sphericon/gen/site:NewNilBoolFromPtr
 	MailFromRecordToResource(source sendingdomains.MailFromRecord) siteapi.MailFromRecord
@@ -1431,7 +1357,6 @@ type Converter interface {
 	EventSourceToResource(source eventsources.InputView) siteapi.SiteEventSourceResource
 	EventSourcesToResources(source []eventsources.InputView) []siteapi.SiteEventSourceResource
 	EventSourcePreviousKeyToResource(source eventsources.PreviousKey) siteapi.SiteEventSourcePreviousKey
-	// goverter:useEmptyOnNil:slice
 	EventSourceKeysToResources(source []eventsources.KeyView) []siteapi.SiteEventSourceKeyResource
 	// goverter:map ExpiresAt | nilTimestamp
 	// goverter:map LastUsedAt | nilTimestamp
@@ -1441,7 +1366,6 @@ type Converter interface {
 	// goverter:autoMap Domain
 	// goverter:map Domain.CheckedAt LastCheckedAt
 	TrackingDomainToResource(source trackingdomains.View) siteapi.TrackingDomainResource
-	// goverter:useEmptyOnNil:slice
 	TrackingDomainsToResources(source []trackingdomains.View) []siteapi.TrackingDomainResource
 	// goverter:map . Type | cnameRecordType
 	CnameRecordToResource(source trackingdomains.Record) siteapi.CnameRecord
@@ -1465,13 +1389,11 @@ type Converter interface {
 	// goverter:map Grant Widening
 	// goverter:map WideningReason | preferenceReason
 	// goverter:map Tracking | preferenceTracking
-	// goverter:useEmptyOnNil:slice
 	PreferencePageToResource(source unsubscriberecording.PreferenceView) siteapi.SitePreferencePage
 	// goverter:map Source | sourceToResource
 	// goverter:map PublicName | optPreferenceName
 	// goverter:map Widening | preferenceWidening
 	PreferenceSourceToResource(source unsubscriberecording.PreferenceSource) siteapi.SitePreferenceSource
-	// goverter:useEmptyOnNil:slice
 	PreferenceTopicToResource(source unsubscriberecording.PreferenceTopic) siteapi.SitePreferenceTopic
 	// goverter:map GrantReason | preferenceReason
 	PreferenceTrackingToResource(source unsubscriberecording.PreferenceTracking) siteapi.SitePreferenceTracking
@@ -1491,7 +1413,6 @@ type Converter interface {
 	// goverter:map . Target
 	// goverter:map Diff Diff | auditDiff
 	AuditEntryToResource(source auditlog.View) siteapi.AuditEntryResource
-	// goverter:useEmptyOnNil:slice
 	AuditEntriesToResources(source []auditlog.View) []siteapi.AuditEntryResource
 	// An entry's actor and target are columns of the entry, nested in the contract.
 	// goverter:map ActorKind Kind
@@ -1502,7 +1423,6 @@ type Converter interface {
 
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map SegmentAuthor | optAuthor
 	// goverter:map Recipients | optRecipients
 	// goverter:map Refusals | reviewRefusals
@@ -1526,7 +1446,6 @@ type Converter interface {
 	// goverter:map . Token | authorToken
 	// goverter:map . Client | authorClient
 	AuthorToResource(source ent.AuthorRecord) siteapi.Author
-	// goverter:useEmptyOnNil:slice
 	AuthorsToResources(source []ent.AuthorRecord) []siteapi.Author
 	// goverter:map UserID ID | optEntityID
 	// goverter:map UserName Name
@@ -1543,13 +1462,10 @@ type Converter interface {
 	AuthorKindToResource(source authorkind.Kind) siteapi.AuthorKind
 	// The review of an Automation's draft (ADR 0132): the revision it was read on, its unapproved
 	// authors and the hosts the version would reach.
-	// goverter:useEmptyOnNil:slice
 	// goverter:autoMap Review
 	AutomationDraftReviewToResource(source automations.Review) siteapi.SiteAutomationDraftReview
 	// The review of a Rule's draft (ADR 0132), as an Automation's.
-	// goverter:useEmptyOnNil:slice
 	RuleDraftReviewToResource(source rules.Review) siteapi.SiteRuleDraftReview
-	// goverter:useEmptyOnNil:slice
 	OnsiteFormReviewToResource(source versioneddefinition.Review) siteapi.SiteOnsiteFormReview
 	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
 	// goverter:map Host.Host Host | optNonEmpty
@@ -1562,7 +1478,6 @@ type Converter interface {
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name
 	AuditTargetToResource(source auditlog.View) siteapi.AuditTarget
-	// goverter:useEmptyOnNil:slice
 	AuditFacetsToResource(source auditlog.Facets) siteapi.SiteAuditFacets
 	AuditFacetActorToResource(source auditlog.Actor) siteapi.AuditActor
 
@@ -1572,13 +1487,11 @@ type Converter interface {
 	// goverter:map ErrorKind ErrorKind | optWebhookErrorKind
 	WebhookAttemptToResource(source *ent.WebhookAttempt) siteapi.SiteWebhookAttempt
 
-	// goverter:useEmptyOnNil:slice
 	WebhookAttemptsToResources(source []*ent.WebhookAttempt) []siteapi.SiteWebhookAttempt
 
 	// The endpoint with its decrypted signing secret, which the UI displays for signature
 	// verification, and the recent attempts of a read that loaded them (none otherwise).
 	// goverter:autoMap WebhookEndpoint
-	// goverter:useEmptyOnNil:slice
 	// goverter:map WebhookEndpoint RecentAttempts | recentAttempts
 	// goverter:map WebhookEndpoint Failure | webhookFailure
 	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
@@ -1618,70 +1531,42 @@ type Converter interface {
 	// Pages: a list response is the module's pagination.Page mapped whole, its items through
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
 	// page of resources (Page.Map), an unpaginated list as pagination.Whole.
-	// goverter:useEmptyOnNil:slice
 	ContactsListPage(source pagination.Page[contacts.Listed]) *siteapi.SiteContactsListOK
-	// goverter:useEmptyOnNil:slice
 	SegmentsListPage(source pagination.Page[*ent.Segment]) (*siteapi.SiteSegmentsListOK, error)
-	// goverter:useEmptyOnNil:slice
 	TopicsListPage(source pagination.Page[topicreading.Listed]) *siteapi.SiteTopicsListOK
-	// goverter:useEmptyOnNil:slice
 	CustomFieldsListPage(source pagination.Page[*ent.CustomField]) *siteapi.SiteCustomFieldsListOK
-	// goverter:useEmptyOnNil:slice
 	TagsListPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListOK
-	// goverter:useEmptyOnNil:slice
 	TagsListForContactPage(source pagination.Page[*ent.Tag]) *siteapi.SiteTagsListForContactOK
-	// goverter:useEmptyOnNil:slice
 	TransactionalEmailsListPage(source pagination.Page[*ent.OutboundMessage]) *siteapi.SiteTransactionalEmailsListOK
-	// goverter:useEmptyOnNil:slice
 	CapturedMessagesListPage(source pagination.Page[*ent.CapturedMessage]) *siteapi.SiteCapturedMessagesListOK
-	// goverter:useEmptyOnNil:slice
 	SkippedEntriesListPage(source pagination.Page[*ent.AutomationSkippedEntry]) *siteapi.SiteSkippedEntriesListOK
-	// goverter:useEmptyOnNil:slice
 	EnrollmentsListPage(source pagination.Page[*ent.AutomationRun]) *siteapi.SiteEnrollmentsListOK
-	// goverter:useEmptyOnNil:slice
 	RulesListPage(source pagination.Page[rules.Listed]) (*siteapi.SiteRulesListOK, error)
-	// goverter:useEmptyOnNil:slice
 	RuleFiringsListPage(source pagination.Page[*ent.RuleFiring]) *siteapi.SiteRuleFiringsListOK
-	// goverter:useEmptyOnNil:slice
 	ImagesListPage(source pagination.Page[*ent.Image]) *siteapi.SiteImagesListOK
-	// goverter:useEmptyOnNil:slice
 	SuppressionsListPage(source pagination.Page[*ent.Suppression]) *siteapi.SiteSuppressionsListOK
-	// goverter:useEmptyOnNil:slice
 	AutomationsListPage(source pagination.Page[automations.Listed]) (*siteapi.SiteAutomationsListOK, error)
-	// goverter:useEmptyOnNil:slice
 	EnrollmentTargetsListPage(source pagination.Page[*ent.Automation]) *siteapi.SiteAutomationEnrollmentTargetsListOK
 	EnrollmentTarget(source *ent.Automation) siteapi.EnrollmentTarget
 	// goverter:enum:transform value
 	EnrollmentTargetReasonToResource(source enrollmenttarget.Reason) siteapi.EnrollmentTargetUnavailableReason
 	// goverter:map UnavailableReason | enrollmentTargetReason
 	SavedEnrollmentTarget(source automations.SavedEnrollmentTarget) *siteapi.SavedEnrollmentTarget
-	// goverter:useEmptyOnNil:slice
 	EventsListPage(source pagination.Page[eventlog.Entry]) *siteapi.SiteEventsListOK
-	// goverter:useEmptyOnNil:slice
 	TemplatesListPage(source pagination.Page[*ent.EmailTemplate]) *siteapi.SiteTemplatesListOK
-	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
 	WebhooksListPage(source pagination.Page[siteapi.SiteWebhookEndpointResource]) *siteapi.SiteWebhooksListOK
-	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
 	SendingDomainsListPage(source pagination.Page[siteapi.SendingDomainResource]) *siteapi.SiteSendingDomainsListOK
-	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
 	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastSummary]) *siteapi.SiteBroadcastsListOK
-	// goverter:useEmptyOnNil:slice
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *siteapi.SiteAttentionList
-	// goverter:useEmptyOnNil:slice
 	BroadcastLinkClicksListPage(source pagination.Page[linkclick.Clicks]) *siteapi.SiteBroadcastLinkClicksList
-	// goverter:useEmptyOnNil:slice
 	SignupItemListPage(source pagination.Page[signupitems.Document]) *siteapi.SiteSignupItemList
-	// goverter:useEmptyOnNil:slice
 	OptionalConsentListPage(source pagination.Page[consentrecords.OptionalConsent]) *siteapi.SiteOptionalConsentList
-	// goverter:useEmptyOnNil:slice
 	PostalAddressCountriesPage(source pagination.Page[postaladdress.Country]) *siteapi.PostalAddressCountries
-	// goverter:useEmptyOnNil:slice
 	SegmentUseListPage(source pagination.Page[segmentuses.Use]) *siteapi.SegmentUseList
 	// The Control group report is its periods.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Items Periods
 	ControlGroupReportPage(source pagination.Page[orders.ControlGroupPeriod]) *siteapi.ControlGroupReport
 	// A page of the Audit log: its cursor is absent on the last page.
@@ -1692,16 +1577,13 @@ type Converter interface {
 	// goverter:map NextBefore NextBefore | nextBefore
 	StoreOrderEventHistoryToResource(source callbackinterpretation.StoreOrderEventHistory) siteapi.StoreOrderEventHistory
 
-	// goverter:useEmptyOnNil:slice
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
 
 	// The Permissions a Role holds, and the one each requested OAuth scope needs.
-	// goverter:useEmptyOnNil:slice
 	PermissionsToResources(source []memberships.Permission) []siteapi.Permission
 	// goverter:useEmptyOnNil:map
 	RequiredPermissionsToResource(source map[string]memberships.Permission) siteapi.SiteOAuthAuthorizationRequestRequiredPermissions
 	// The scopes a User whose Role it is may give a Personal token.
-	// goverter:useEmptyOnNil:slice
 	PersonalScopesToResources(source []tokenscope.PersonalScope) []siteapi.PersonalScope
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
@@ -1886,7 +1768,6 @@ type Converter interface {
 	InvitationIssuedToResource(source InvitationIssued) siteapi.SiteIssuedInvitation
 	// What an invite came to: each Invitation with its link, and the addresses skipped.
 	// goverter:map Issued Invitations
-	// goverter:useEmptyOnNil:slice
 	InvitationsIssuedToResponse(source InvitationsIssued) siteapi.SiteCreateInvitationsResponse
 	// An address an invite skipped and its reason, a value that grows with the reasons.
 	InvitationSkippedToResource(source invitations.Skipped) siteapi.SiteSkippedInvitation
@@ -1903,9 +1784,7 @@ type Converter interface {
 	AccountLinkToResource(source AccountLink) siteapi.SiteAccountLinkResource
 	// The distinct Event actions of the Workspace, and those whose filter may name what sent a message.
 	EventActionsToResult(source EventActions) siteapi.SiteEventActionsResult
-	// goverter:useEmptyOnNil:slice
 	EventPropertyKeysToResult(source EventPropertyKeys) siteapi.SiteEventPropertyKeysResult
-	// goverter:useEmptyOnNil:slice
 	RecentActivityToResource(source *analyticsreport.RecentActivity) siteapi.SiteRecentActivity
 	// What an SMS's unsaved text renders to, and its part count.
 	SmsPreviewToResult(source outboundmessages.SMSPreview) siteapi.SitePreviewSMSResult
@@ -1939,7 +1818,6 @@ type Converter interface {
 	// goverter:autoMap Standing
 	PasskeyListToResource(source PasskeyList) siteapi.SitePasskeyList
 	// The Sign-in providers the Instance enabled, for the buttons of the login and sign up pages.
-	// goverter:useEmptyOnNil:slice
 	SigninProvidersToResources(source []signinprovider.Info) []siteapi.SiteSigninProvider
 	// An OAuth authorization request as the consent screen reads it.
 	// goverter:map ClientHost | optNonEmpty

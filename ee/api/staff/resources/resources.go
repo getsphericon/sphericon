@@ -37,6 +37,7 @@ const PeriodLayout = "2006-01"
 // resources.
 //
 // goverter:converter
+// goverter:useEmptyOnNil:slice
 // goverter:annotate:unmapped
 // goverter:name StaffConverterImpl
 // goverter:output:file ./staff_converter_gen.go
@@ -88,12 +89,10 @@ type StaffConverter interface {
 	HoldToResource(source *ent.Hold, staffMemberID int64) staffeeapi.StaffHold
 	WorkspaceChangeToResult(source WorkspaceChange) staffeeapi.StaffWorkspaceChange
 	// A page of one Workspace's Audit log: its cursor is null on the last page.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Entries Items
 	// goverter:map Next NextCursor | omitEmpty
 	AuditEntryList(source auditlog.Page) *staffeeapi.StaffAuditEntryList
 	// goverter:context staffMemberID
-	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold, staffMemberID int64) []staffeeapi.StaffHold
 
 	// The detected breach, if any, is the warning.
@@ -128,7 +127,6 @@ type StaffConverter interface {
 	// goverter:map TargetID ID
 	// goverter:map TargetName Name
 	AuditTargetToResource(source auditlog.View) staffeeapi.AuditTarget
-	// goverter:useEmptyOnNil:slice
 	AuditEntriesToResources(source []auditlog.View) []staffeeapi.StaffAuditEntryResource
 
 	// One User's Sign-up survey answers. The enums share the contract's values.
@@ -136,7 +134,6 @@ type StaffConverter interface {
 	SignupSurveyResponseToResource(source *ent.SignupSurveyResponse) staffeeapi.StaffSignupSurveyResponseResource
 	// The answers counted per question: each question's tally is its choices and its `other`
 	// texts, two lists in the contract. A choice is the stored value, which the contract shares.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Role.Choices Role
 	// goverter:map Role.Others RoleOtherTexts
 	// goverter:map CompanySize.Choices CompanySize
@@ -148,7 +145,6 @@ type StaffConverter interface {
 	SignupSurveyCountsToResource(source signupsurveyresponses.Counts) staffeeapi.StaffSignupSurveyCounts
 
 	// Pages: a list response is the module's pagination.Page mapped whole.
-	// goverter:useEmptyOnNil:slice
 	WorkspacesListPage(source pagination.Page[workspaceoversight.WorkspaceListing]) *staffeeapi.StaffWorkspacesListOK
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
@@ -176,6 +172,7 @@ type StaffConverter interface {
 // ServiceConverter maps ent rows and the usage figures to the service API resources.
 //
 // goverter:converter
+// goverter:useEmptyOnNil:slice
 // goverter:annotate:unmapped
 // goverter:name ServiceConverterImpl
 // goverter:output:file ./service_converter_gen.go
@@ -198,15 +195,12 @@ type StaffConverter interface {
 // goverter:extend count
 type ServiceConverter interface {
 	// The calling credential as it sees itself.
-	// goverter:useEmptyOnNil:slice
 	IdentityToResource(source *ent.ServiceCredential) serviceapi.ServiceIdentityResource
 
 	HoldToResource(source *ent.Hold) serviceapi.HoldResource
 	HoldSetToResult(source holds.Change) serviceapi.HoldSetResult
 	HoldClearToResult(source holds.Change) serviceapi.HoldClearResult
-	// goverter:useEmptyOnNil:slice
 	HoldsToResources(source []*ent.Hold) []serviceapi.HoldResource
-	// goverter:useEmptyOnNil:slice
 	HoldsListPage(source pagination.Page[*ent.Hold]) *serviceapi.HoldList
 
 	// A Workspace of the feed with all of its owners.
@@ -214,7 +208,6 @@ type ServiceConverter interface {
 	WorkspaceToResource(source workspaceoversight.FeedEntry) serviceapi.ServiceWorkspaceResource
 	// goverter:map ID UserID
 	OwnerToResource(source *ent.User) serviceapi.ServiceWorkspaceOwner
-	// goverter:useEmptyOnNil:slice
 	OwnersToResources(source []*ent.User) []serviceapi.ServiceWorkspaceOwner
 
 	// goverter:autoMap User
@@ -242,16 +235,12 @@ type ServiceConverter interface {
 
 	// Pages: a list response is the module's pagination.Page mapped whole. Items the handler
 	// maps itself (an extra per item) arrive as a page of resources (Page.Map).
-	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
 	UsageListPage(source pagination.Page[serviceapi.WorkspaceUsageResource]) *serviceapi.ServiceUsageListOK
 	// A feed is the module's pagination.CursorPage mapped whole, each item with what its entry
 	// carries (the owners, the mailings consent).
-	// goverter:useEmptyOnNil:slice
 	WorkspaceFeedPage(source pagination.CursorPage[workspaceoversight.FeedEntry]) *serviceapi.ServiceWorkspaceFeedPage
-	// goverter:useEmptyOnNil:slice
 	UserFeedPage(source pagination.CursorPage[workspaceoversight.UserFeedEntry]) *serviceapi.ServiceUserFeedPage
-	// goverter:useEmptyOnNil:slice
 	// goverter:skipCopySameType
 	TrackingHostFeedPage(source pagination.CursorPage[serviceapi.ServiceTrackingHostChange]) *serviceapi.ServiceTrackingHostFeedPage
 

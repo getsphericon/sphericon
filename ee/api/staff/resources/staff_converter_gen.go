@@ -108,11 +108,9 @@ func (c *StaffConverterImpl) DeliverabilityToResource(source abusedetector.Deliv
 	staffeeapiStaffDeliverability.VolumeFloor = count(source.VolumeFloor)
 	staffeeapiStaffDeliverability.ComplaintFloor = count(source.ComplaintFloor)
 	staffeeapiStaffDeliverability.SendVolume = count(source.SendVolume)
-	if source.Domains != nil {
-		staffeeapiStaffDeliverability.Domains = make([]staffee.StaffDomainRates, len(source.Domains))
-		for i := 0; i < len(source.Domains); i++ {
-			staffeeapiStaffDeliverability.Domains[i] = c.DomainRatesToResource(source.Domains[i])
-		}
+	staffeeapiStaffDeliverability.Domains = make([]staffee.StaffDomainRates, len(source.Domains))
+	for i := 0; i < len(source.Domains); i++ {
+		staffeeapiStaffDeliverability.Domains[i] = c.DomainRatesToResource(source.Domains[i])
 	}
 	return staffeeapiStaffDeliverability
 }
@@ -384,11 +382,9 @@ func (c *StaffConverterImpl) WorkspaceDetailToResource(source workspaceoversight
 		staffeeapiStaffWorkspaceDetailResource.Exempt = *pBool
 	}
 	staffeeapiStaffWorkspaceDetailResource.Warned = abuseWarned(source.Workspace)
-	if source.Reasons != nil {
-		staffeeapiStaffWorkspaceDetailResource.Reasons = make([]staffee.StaffWorkspaceReason, len(source.Reasons))
-		for i := 0; i < len(source.Reasons); i++ {
-			staffeeapiStaffWorkspaceDetailResource.Reasons[i] = c.StaffReasonToResource(source.Reasons[i])
-		}
+	staffeeapiStaffWorkspaceDetailResource.Reasons = make([]staffee.StaffWorkspaceReason, len(source.Reasons))
+	for i := 0; i < len(source.Reasons); i++ {
+		staffeeapiStaffWorkspaceDetailResource.Reasons[i] = c.StaffReasonToResource(source.Reasons[i])
 	}
 	staffeeapiStaffWorkspaceDetailResource.Holds = c.HoldsToResources(source.Holds, context)
 	staffeeapiStaffWorkspaceDetailResource.Deliverability = c.DeliverabilityToResource(source.Deliverability)
@@ -436,11 +432,9 @@ func (c *StaffConverterImpl) WorkspaceToResource(source workspaceoversight.Works
 		staffeeapiStaffWorkspaceResource.Exempt = *pBool
 	}
 	staffeeapiStaffWorkspaceResource.Warned = abuseWarned(source.Workspace)
-	if source.Reasons != nil {
-		staffeeapiStaffWorkspaceResource.Reasons = make([]staffee.StaffWorkspaceReason, len(source.Reasons))
-		for i := 0; i < len(source.Reasons); i++ {
-			staffeeapiStaffWorkspaceResource.Reasons[i] = c.StaffReasonToResource(source.Reasons[i])
-		}
+	staffeeapiStaffWorkspaceResource.Reasons = make([]staffee.StaffWorkspaceReason, len(source.Reasons))
+	for i := 0; i < len(source.Reasons); i++ {
+		staffeeapiStaffWorkspaceResource.Reasons[i] = c.StaffReasonToResource(source.Reasons[i])
 	}
 	return staffeeapiStaffWorkspaceResource
 }

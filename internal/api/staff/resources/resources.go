@@ -26,6 +26,7 @@ import (
 // Converter maps ent rows and module values to the core Staff API resources.
 //
 // goverter:converter
+// goverter:useEmptyOnNil:slice
 // goverter:annotate:unmapped
 // goverter:name ConverterImpl
 // goverter:output:file ./converter_gen.go
@@ -48,28 +49,19 @@ import (
 // goverter:extend instanceAuditDiff
 // goverter:extend nilTimestamp
 type Converter interface {
-	// goverter:useEmptyOnNil:slice
 	// goverter:map . NextCursor | jobNextCursor
 	JobListPage(source pagination.CursorPage[*rivertype.JobRow]) *staffapi.StaffJobList
 	JobToResource(source *rivertype.JobRow) staffapi.StaffJob
 	// goverter:enum:transform value
 	JobStateToResource(source rivertype.JobState) staffapi.StaffJobState
-	// goverter:useEmptyOnNil:slice
 	QueuesToResources(source []*rivertype.Queue) []staffapi.StaffJobQueue
-	// goverter:useEmptyOnNil:slice
 	QueuesListPage(source pagination.Page[*rivertype.Queue]) *staffapi.StaffJobQueueList
-	// goverter:useEmptyOnNil:slice
 	StaffMembersListPage(source pagination.Page[*ent.StaffMember]) *staffapi.StaffMemberList
-	// goverter:useEmptyOnNil:slice
 	StaffInvitationsListPage(source pagination.Page[*ent.StaffInvitation]) *staffapi.StaffInvitationList
-	// goverter:useEmptyOnNil:slice
 	ActivityWorkspacesListPage(source pagination.Page[*ent.Workspace]) *staffapi.StaffActivityWorkspaceList
-	// goverter:useEmptyOnNil:slice
 	SignupItemsListPage(source pagination.Page[signupitems.Item]) *staffapi.StaffSignupItemList
-	// goverter:useEmptyOnNil:slice
 	VersionsListPage(source pagination.Page[signupitems.Version]) *staffapi.StaffLegalDocumentVersionList
 	// A page of the Instance audit log: its cursor is null on the last page.
-	// goverter:useEmptyOnNil:slice
 	// goverter:map Entries Items
 	// goverter:map Next NextCursor | omitEmpty
 	InstanceAuditEntryList(source instanceauditentries.Page) *staffapi.StaffInstanceAuditEntryList
@@ -77,22 +69,17 @@ type Converter interface {
 	StaffMemberToResource(source *ent.StaffMember) staffapi.StaffResource
 	// The caller's own view: the Staff member of the session and when the session last confirmed
 	// its TOTP.
-	// goverter:useEmptyOnNil:slice
 	// goverter:autoMap Member
 	// goverter:map . TotpConfirmedAt | sessionTOTPConfirmedAt
 	StaffMemberToMeResource(source *staffmembers.AuthenticatedSession) staffapi.StaffMeResource
-	// goverter:useEmptyOnNil:slice
 	StaffMemberToAccessResource(source *ent.StaffMember) staffapi.StaffMemberResource
-	// goverter:useEmptyOnNil:slice
 	StaffMembersToResources(source []*ent.StaffMember) []staffapi.StaffMemberResource
 	// goverter:enum:transform value
 	StaffPermissionToResource(source staffpermission.Permission) staffapi.StaffPermission
 
-	// goverter:useEmptyOnNil:slice
 	StaffInvitationToResource(source *ent.StaffInvitation) staffapi.StaffInvitationResource
 	// goverter:enum:transform value
 	StaffInvitationDeliveryStateToResource(source staffinvitationdelivery.State) staffapi.StaffInvitationDeliveryState
-	// goverter:useEmptyOnNil:slice
 	StaffInvitationsToResources(source []*ent.StaffInvitation) []staffapi.StaffInvitationResource
 	// goverter:map . Delivery | invitationDelivery
 	IssuedInvitationToResource(source staffmembers.IssuedInvitation) staffapi.StaffInvitationIssued
@@ -114,13 +101,10 @@ type Converter interface {
 	// The Workspace receiving new Instance activity, absent while none does.
 	// goverter:map . Workspace | optActivityWorkspace
 	ActivityDestinationToResource(source *ent.Workspace) staffapi.StaffActivityDestination
-	// goverter:useEmptyOnNil:slice
 	ActivityWorkspacesToResources(source []*ent.Workspace) []staffapi.StaffActivityWorkspace
 
 	InstanceWriteOptionsToResource(source instancestates.WriteOptions) staffapi.StaffInstanceWriteOptions
-	// goverter:useEmptyOnNil:slice
 	InstanceStateToResource(source instancestates.State) staffapi.StaffInstanceState
-	// goverter:useEmptyOnNil:slice
 	LicenseToResource(source instancestates.License) staffapi.StaffLicense
 	InstanceSignUpToResource(source instancestates.SignUp) staffapi.StaffInstanceSignUp
 	DefaultSendCapToResource(source instancestates.DefaultSendCap) staffapi.StaffDefaultSendCap
@@ -131,7 +115,6 @@ type Converter interface {
 	// goverter:map CreatedAt OccurredAt
 	// goverter:map Edges.StaffMember Actor
 	InstanceAuditEntryToResource(source *ent.InstanceAuditEntry) staffapi.StaffInstanceAuditEntryResource
-	// goverter:useEmptyOnNil:slice
 	InstanceAuditEntriesToResources(source []*ent.InstanceAuditEntry) []staffapi.StaffInstanceAuditEntryResource
 
 	SignupItemToResource(source signupitems.Item) staffapi.StaffSignupItemResource

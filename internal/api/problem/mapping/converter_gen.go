@@ -120,27 +120,21 @@ func (c *ConverterImpl) Collect(source *site.ProblemDetails) collect.ProblemDeta
 		collectapiProblemDetails.Status = c.siteapiOptInt32ToCollectapiOptInt32((*source).Status)
 		collectapiProblemDetails.Detail = c.siteapiOptStringToCollectapiOptString((*source).Detail)
 		collectapiProblemDetails.Instance = c.siteapiOptStringToCollectapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			collectapiProblemDetails.Errors = make([]collect.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				collectapiProblemDetails.Errors[i] = c.siteapiFieldProblemToCollectapiFieldProblem((*source).Errors[i])
-			}
+		collectapiProblemDetails.Errors = make([]collect.FieldProblem, len((*source).Errors))
+		for i := 0; i < len((*source).Errors); i++ {
+			collectapiProblemDetails.Errors[i] = c.siteapiFieldProblemToCollectapiFieldProblem((*source).Errors[i])
 		}
 		collectapiProblemDetails.RetryAfter = c.siteapiOptInt32ToCollectapiOptInt32((*source).RetryAfter)
 		collectapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToCollectapiOptTimestamp((*source).NextRequestAt)
 		collectapiProblemDetails.Via = c.siteapiOptStringToCollectapiOptString((*source).Via)
 		collectapiProblemDetails.Debug = c.siteapiOptProblemDebugToCollectapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			collectapiProblemDetails.UsedBy = make([]collect.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				collectapiProblemDetails.UsedBy[j] = c.siteapiUsedByToCollectapiUsedBy((*source).UsedBy[j])
-			}
+		collectapiProblemDetails.UsedBy = make([]collect.UsedBy, len((*source).UsedBy))
+		for j := 0; j < len((*source).UsedBy); j++ {
+			collectapiProblemDetails.UsedBy[j] = c.siteapiUsedByToCollectapiUsedBy((*source).UsedBy[j])
 		}
-		if (*source).Workspaces != nil {
-			collectapiProblemDetails.Workspaces = make([]collect.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				collectapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToCollectapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
+		collectapiProblemDetails.Workspaces = make([]collect.SoleOwnedWorkspace, len((*source).Workspaces))
+		for k := 0; k < len((*source).Workspaces); k++ {
+			collectapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToCollectapiSoleOwnedWorkspace((*source).Workspaces[k])
 		}
 	}
 	return collectapiProblemDetails
@@ -268,27 +262,21 @@ func (c *ConverterImpl) External(source *site.ProblemDetails) external.ProblemDe
 		externalapiProblemDetails.Status = c.siteapiOptInt32ToExternalapiOptInt32((*source).Status)
 		externalapiProblemDetails.Detail = c.siteapiOptStringToExternalapiOptString((*source).Detail)
 		externalapiProblemDetails.Instance = c.siteapiOptStringToExternalapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			externalapiProblemDetails.Errors = make([]external.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				externalapiProblemDetails.Errors[i] = c.siteapiFieldProblemToExternalapiFieldProblem((*source).Errors[i])
-			}
+		externalapiProblemDetails.Errors = make([]external.FieldProblem, len((*source).Errors))
+		for i := 0; i < len((*source).Errors); i++ {
+			externalapiProblemDetails.Errors[i] = c.siteapiFieldProblemToExternalapiFieldProblem((*source).Errors[i])
 		}
 		externalapiProblemDetails.RetryAfter = c.siteapiOptInt32ToExternalapiOptInt32((*source).RetryAfter)
 		externalapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToExternalapiOptTimestamp((*source).NextRequestAt)
 		externalapiProblemDetails.Via = c.siteapiOptStringToExternalapiOptString((*source).Via)
 		externalapiProblemDetails.Debug = c.siteapiOptProblemDebugToExternalapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			externalapiProblemDetails.UsedBy = make([]external.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				externalapiProblemDetails.UsedBy[j] = c.siteapiUsedByToExternalapiUsedBy((*source).UsedBy[j])
-			}
+		externalapiProblemDetails.UsedBy = make([]external.UsedBy, len((*source).UsedBy))
+		for j := 0; j < len((*source).UsedBy); j++ {
+			externalapiProblemDetails.UsedBy[j] = c.siteapiUsedByToExternalapiUsedBy((*source).UsedBy[j])
 		}
-		if (*source).Workspaces != nil {
-			externalapiProblemDetails.Workspaces = make([]external.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				externalapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToExternalapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
+		externalapiProblemDetails.Workspaces = make([]external.SoleOwnedWorkspace, len((*source).Workspaces))
+		for k := 0; k < len((*source).Workspaces); k++ {
+			externalapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToExternalapiSoleOwnedWorkspace((*source).Workspaces[k])
 		}
 	}
 	return externalapiProblemDetails
@@ -416,27 +404,21 @@ func (c *ConverterImpl) Forms(source *site.ProblemDetails) forms.ProblemDetails 
 		formsapiProblemDetails.Status = c.siteapiOptInt32ToFormsapiOptInt32((*source).Status)
 		formsapiProblemDetails.Detail = c.siteapiOptStringToFormsapiOptString((*source).Detail)
 		formsapiProblemDetails.Instance = c.siteapiOptStringToFormsapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			formsapiProblemDetails.Errors = make([]forms.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				formsapiProblemDetails.Errors[i] = c.siteapiFieldProblemToFormsapiFieldProblem((*source).Errors[i])
-			}
+		formsapiProblemDetails.Errors = make([]forms.FieldProblem, len((*source).Errors))
+		for i := 0; i < len((*source).Errors); i++ {
+			formsapiProblemDetails.Errors[i] = c.siteapiFieldProblemToFormsapiFieldProblem((*source).Errors[i])
 		}
 		formsapiProblemDetails.RetryAfter = c.siteapiOptInt32ToFormsapiOptInt32((*source).RetryAfter)
 		formsapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToFormsapiOptTimestamp((*source).NextRequestAt)
 		formsapiProblemDetails.Via = c.siteapiOptStringToFormsapiOptString((*source).Via)
 		formsapiProblemDetails.Debug = c.siteapiOptProblemDebugToFormsapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			formsapiProblemDetails.UsedBy = make([]forms.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				formsapiProblemDetails.UsedBy[j] = c.siteapiUsedByToFormsapiUsedBy((*source).UsedBy[j])
-			}
+		formsapiProblemDetails.UsedBy = make([]forms.UsedBy, len((*source).UsedBy))
+		for j := 0; j < len((*source).UsedBy); j++ {
+			formsapiProblemDetails.UsedBy[j] = c.siteapiUsedByToFormsapiUsedBy((*source).UsedBy[j])
 		}
-		if (*source).Workspaces != nil {
-			formsapiProblemDetails.Workspaces = make([]forms.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				formsapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToFormsapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
+		formsapiProblemDetails.Workspaces = make([]forms.SoleOwnedWorkspace, len((*source).Workspaces))
+		for k := 0; k < len((*source).Workspaces); k++ {
+			formsapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToFormsapiSoleOwnedWorkspace((*source).Workspaces[k])
 		}
 	}
 	return formsapiProblemDetails
@@ -564,27 +546,21 @@ func (c *ConverterImpl) Service(source *site.ProblemDetails) service.ProblemDeta
 		serviceapiProblemDetails.Status = c.siteapiOptInt32ToServiceapiOptInt32((*source).Status)
 		serviceapiProblemDetails.Detail = c.siteapiOptStringToServiceapiOptString((*source).Detail)
 		serviceapiProblemDetails.Instance = c.siteapiOptStringToServiceapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			serviceapiProblemDetails.Errors = make([]service.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				serviceapiProblemDetails.Errors[i] = c.siteapiFieldProblemToServiceapiFieldProblem((*source).Errors[i])
-			}
+		serviceapiProblemDetails.Errors = make([]service.FieldProblem, len((*source).Errors))
+		for i := 0; i < len((*source).Errors); i++ {
+			serviceapiProblemDetails.Errors[i] = c.siteapiFieldProblemToServiceapiFieldProblem((*source).Errors[i])
 		}
 		serviceapiProblemDetails.RetryAfter = c.siteapiOptInt32ToServiceapiOptInt32((*source).RetryAfter)
 		serviceapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToServiceapiOptTimestamp((*source).NextRequestAt)
 		serviceapiProblemDetails.Via = c.siteapiOptStringToServiceapiOptString((*source).Via)
 		serviceapiProblemDetails.Debug = c.siteapiOptProblemDebugToServiceapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			serviceapiProblemDetails.UsedBy = make([]service.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				serviceapiProblemDetails.UsedBy[j] = c.siteapiUsedByToServiceapiUsedBy((*source).UsedBy[j])
-			}
+		serviceapiProblemDetails.UsedBy = make([]service.UsedBy, len((*source).UsedBy))
+		for j := 0; j < len((*source).UsedBy); j++ {
+			serviceapiProblemDetails.UsedBy[j] = c.siteapiUsedByToServiceapiUsedBy((*source).UsedBy[j])
 		}
-		if (*source).Workspaces != nil {
-			serviceapiProblemDetails.Workspaces = make([]service.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				serviceapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToServiceapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
+		serviceapiProblemDetails.Workspaces = make([]service.SoleOwnedWorkspace, len((*source).Workspaces))
+		for k := 0; k < len((*source).Workspaces); k++ {
+			serviceapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToServiceapiSoleOwnedWorkspace((*source).Workspaces[k])
 		}
 	}
 	return serviceapiProblemDetails
@@ -728,27 +704,21 @@ func (c *ConverterImpl) Staff(source *site.ProblemDetails) staff.ProblemDetails 
 		staffapiProblemDetails.Status = c.siteapiOptInt32ToStaffapiOptInt32((*source).Status)
 		staffapiProblemDetails.Detail = c.siteapiOptStringToStaffapiOptString((*source).Detail)
 		staffapiProblemDetails.Instance = c.siteapiOptStringToStaffapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			staffapiProblemDetails.Errors = make([]staff.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				staffapiProblemDetails.Errors[i] = c.siteapiFieldProblemToStaffapiFieldProblem((*source).Errors[i])
-			}
+		staffapiProblemDetails.Errors = make([]staff.FieldProblem, len((*source).Errors))
+		for i := 0; i < len((*source).Errors); i++ {
+			staffapiProblemDetails.Errors[i] = c.siteapiFieldProblemToStaffapiFieldProblem((*source).Errors[i])
 		}
 		staffapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffapiOptInt32((*source).RetryAfter)
 		staffapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToStaffapiOptTimestamp((*source).NextRequestAt)
 		staffapiProblemDetails.Via = c.siteapiOptStringToStaffapiOptString((*source).Via)
 		staffapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			staffapiProblemDetails.UsedBy = make([]staff.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				staffapiProblemDetails.UsedBy[j] = c.siteapiUsedByToStaffapiUsedBy((*source).UsedBy[j])
-			}
+		staffapiProblemDetails.UsedBy = make([]staff.UsedBy, len((*source).UsedBy))
+		for j := 0; j < len((*source).UsedBy); j++ {
+			staffapiProblemDetails.UsedBy[j] = c.siteapiUsedByToStaffapiUsedBy((*source).UsedBy[j])
 		}
-		if (*source).Workspaces != nil {
-			staffapiProblemDetails.Workspaces = make([]staff.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				staffapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToStaffapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
+		staffapiProblemDetails.Workspaces = make([]staff.SoleOwnedWorkspace, len((*source).Workspaces))
+		for k := 0; k < len((*source).Workspaces); k++ {
+			staffapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToStaffapiSoleOwnedWorkspace((*source).Workspaces[k])
 		}
 	}
 	return staffapiProblemDetails
@@ -876,27 +846,21 @@ func (c *ConverterImpl) Staffee(source *site.ProblemDetails) staffee.ProblemDeta
 		staffeeapiProblemDetails.Status = c.siteapiOptInt32ToStaffeeapiOptInt32((*source).Status)
 		staffeeapiProblemDetails.Detail = c.siteapiOptStringToStaffeeapiOptString((*source).Detail)
 		staffeeapiProblemDetails.Instance = c.siteapiOptStringToStaffeeapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			staffeeapiProblemDetails.Errors = make([]staffee.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				staffeeapiProblemDetails.Errors[i] = c.siteapiFieldProblemToStaffeeapiFieldProblem((*source).Errors[i])
-			}
+		staffeeapiProblemDetails.Errors = make([]staffee.FieldProblem, len((*source).Errors))
+		for i := 0; i < len((*source).Errors); i++ {
+			staffeeapiProblemDetails.Errors[i] = c.siteapiFieldProblemToStaffeeapiFieldProblem((*source).Errors[i])
 		}
 		staffeeapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffeeapiOptInt32((*source).RetryAfter)
 		staffeeapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToStaffeeapiOptTimestamp((*source).NextRequestAt)
 		staffeeapiProblemDetails.Via = c.siteapiOptStringToStaffeeapiOptString((*source).Via)
 		staffeeapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffeeapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			staffeeapiProblemDetails.UsedBy = make([]staffee.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				staffeeapiProblemDetails.UsedBy[j] = c.siteapiUsedByToStaffeeapiUsedBy((*source).UsedBy[j])
-			}
+		staffeeapiProblemDetails.UsedBy = make([]staffee.UsedBy, len((*source).UsedBy))
+		for j := 0; j < len((*source).UsedBy); j++ {
+			staffeeapiProblemDetails.UsedBy[j] = c.siteapiUsedByToStaffeeapiUsedBy((*source).UsedBy[j])
 		}
-		if (*source).Workspaces != nil {
-			staffeeapiProblemDetails.Workspaces = make([]staffee.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				staffeeapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToStaffeeapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
+		staffeeapiProblemDetails.Workspaces = make([]staffee.SoleOwnedWorkspace, len((*source).Workspaces))
+		for k := 0; k < len((*source).Workspaces); k++ {
+			staffeeapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToStaffeeapiSoleOwnedWorkspace((*source).Workspaces[k])
 		}
 	}
 	return staffeeapiProblemDetails
