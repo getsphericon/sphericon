@@ -305,7 +305,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type StaffSignupItemsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsList>>>
@@ -570,7 +570,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type StaffSignupItemsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsGet>>>
@@ -1040,7 +1040,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type StaffSignupItemsListVersionsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsListVersions>>>

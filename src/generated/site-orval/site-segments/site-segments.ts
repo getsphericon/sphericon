@@ -236,7 +236,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentErasureJobsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentErasureJobsGet>>>
@@ -599,7 +599,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsList>>>
@@ -963,7 +963,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsGet>>>
@@ -1475,7 +1475,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentContactsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentContactsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentContactsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentContactsList>>>
@@ -1685,7 +1685,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentErasurePreviewsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentErasurePreviewsGet>>>
@@ -2056,7 +2056,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentUsesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentUsesList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentUsesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentUsesList>>>
@@ -2258,7 +2258,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentVersionsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentVersionsList>>>
@@ -2457,7 +2457,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentVersionsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentVersionsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentVersionsGet>>>

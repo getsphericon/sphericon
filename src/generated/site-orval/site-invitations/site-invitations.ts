@@ -210,7 +210,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePublicInvitationsLookup>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SitePublicInvitationsLookupSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePublicInvitationsLookup>>>
@@ -478,7 +478,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteInvitationsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteInvitationsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteInvitationsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteInvitationsList>>>

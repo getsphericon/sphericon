@@ -222,7 +222,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SitePersonalTokensGrantableScopesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePersonalTokensGrantableScopes>>>
@@ -420,7 +420,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePersonalTokensList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePersonalTokensList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SitePersonalTokensListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePersonalTokensList>>>

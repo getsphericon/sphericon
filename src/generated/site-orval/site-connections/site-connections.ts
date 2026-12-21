@@ -321,7 +321,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsList>>>
@@ -592,7 +592,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGet>>>
@@ -1049,7 +1049,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCheck>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsCheckSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsCheck>>>
@@ -1235,7 +1235,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsGetCustomerImportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetCustomerImport>>>
@@ -1694,7 +1694,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsDependencies>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsDependenciesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsDependencies>>>
@@ -1982,7 +1982,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsListStoreOrderEventsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsListStoreOrderEvents>>>
@@ -2172,7 +2172,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsGetOrderImportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetOrderImport>>>
@@ -2448,7 +2448,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsGetOrderSubscriptionSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsGetOrderSubscription>>>
@@ -3524,7 +3524,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsCatalog>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsCatalogSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsCatalog>>>
@@ -3706,7 +3706,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsLogo>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsLogo>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsLogo>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteConnectionsLogoSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsLogo>>>

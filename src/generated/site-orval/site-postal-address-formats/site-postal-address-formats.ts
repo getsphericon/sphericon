@@ -183,7 +183,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SitePostalAddressFormatsListCountriesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePostalAddressFormatsListCountries>>>
@@ -356,7 +356,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SitePostalAddressFormatsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePostalAddressFormatsGet>>>

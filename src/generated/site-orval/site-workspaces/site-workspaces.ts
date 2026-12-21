@@ -242,7 +242,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspaceDeletionsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspaceDeletionsList>>>
@@ -529,7 +529,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesList>>>
@@ -903,7 +903,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGet>>>
@@ -1292,7 +1292,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetConfirmedOptInSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>>
@@ -1701,7 +1701,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetControlGroupSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetControlGroup>>>
@@ -2005,7 +2005,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetControlGroupReportSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetControlGroupReport>>>
@@ -2207,7 +2207,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetEngagementTrackingDefaultSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetEngagementTrackingDefault>>>
@@ -2489,7 +2489,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetLinkIdentitySuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetLinkIdentity>>>
@@ -2866,7 +2866,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetRevenueSettingsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetRevenueSettings>>>
@@ -3159,7 +3159,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetSecondFactorRequirementSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetSecondFactorRequirement>>>
@@ -3548,7 +3548,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetSendingRulesSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetSendingRules>>>
@@ -3834,7 +3834,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteWorkspacesGetTrackerConsentSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetTrackerConsent>>>

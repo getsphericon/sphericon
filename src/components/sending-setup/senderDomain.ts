@@ -4,7 +4,7 @@ import type {
   IntegrationChannel,
   SiteIntegrationResource,
 } from '../../generated/site-orval/models.ts'
-import { getSiteSendingDomainsListQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
+import { getSiteSendingDomainsListSuspenseQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { splitEmail } from '../../utils/emailAddress.ts'
 
 const requiresSendingDomain: Record<IntegrationChannel, boolean> = {
@@ -21,7 +21,7 @@ export function senderDomain(sender: SiteIntegrationResource) {
 
 export function senderDomainOptions(workspaceId: string, domain: string) {
   return queryOptions({
-    ...getSiteSendingDomainsListQueryOptions(workspaceId, { domain }),
+    ...getSiteSendingDomainsListSuspenseQueryOptions(workspaceId, { domain }),
     select: (page) => page.items[0] ?? null,
   })
 }
