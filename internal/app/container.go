@@ -1404,10 +1404,15 @@ var usecasePackage = do.Package(
 	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
-		return userdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*joinlinks.Module](i),
-			do.MustInvoke[*users.Links](i), do.MustInvoke[*secondfactors.Module](i),
-			do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i),
-			do.MustInvoke[*contacterasure.UseCase](i)), nil
+		return userdeletion.New(do.MustInvoke[*events.Bus](i), userdeletion.DeletionOwners{
+			Users:         do.MustInvoke[*users.Module](i),
+			Memberships:   do.MustInvoke[*memberships.Module](i),
+			JoinLinks:     do.MustInvoke[*joinlinks.Module](i),
+			Links:         do.MustInvoke[*users.Links](i),
+			SecondFactors: do.MustInvoke[*secondfactors.Module](i),
+			Workspaces:    do.MustInvoke[*workspaces.Module](i),
+			Erasure:       do.MustInvoke[*contacterasure.UseCase](i),
+		}, do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i)), nil
 	}),
 	// The prune of Unverified Users (a use case, ADR 0030, ADR 0231): the daily job deletes them
 	// after their Internal Contacts' Erasure.
