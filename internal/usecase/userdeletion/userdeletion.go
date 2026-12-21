@@ -117,7 +117,7 @@ func (uc *UseCase) proveCode(ctx context.Context, u *ent.User, code string) erro
 }
 
 // Delete erases the User who asks at once and for good. The caller has checked the session's
-// fresh proof (users.IdentityProof.FreshForDeletionAt): the proof is the session's, so nothing
+// fresh proof (users.IdentityProof.freshForDeletionAt): the proof is the session's, so nothing
 // is proven here.
 //
 // The transaction opens the User's deletion on its locked row (usersunchecked.Module.DeletionIn).
