@@ -4,6 +4,9 @@ status: accepted
 
 # A Segment's Condition compiles to generated ent predicates; an Event links to its Contact by a nullable FK
 
+> **Amended by [[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]:** with the Analytics store,
+> the Event and Order tests are answered there as sets of Contacts, and Postgres evaluates the rest of the tree.
+
 > **Amended by [[0181-a-conditions-shape-is-typed-by-the-place-it-is-used]]:** a leaf is a member of a union by `kind` with typed fields, not a `field`
 > string with a prefix, and each place a Condition is used has a tree type of its own.
 
