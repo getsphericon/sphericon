@@ -145,9 +145,6 @@ namespace SiteEvents {
     /** Filter by the Contact the event resolved to (the stable identity link) */
     @query contactId?: EntityId,
 
-    /** Filter by the email associated with the event */
-    @query email?: string,
-
     /** Filter by the Broadcast whose message the event is about */
     @query broadcastId?: EntityId,
 

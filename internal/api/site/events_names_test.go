@@ -46,13 +46,8 @@ func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		Email:       siteapi.NewOptString("feed.names@example.com"),
-		PageSize:    siteapi.NewOptInt32(100),
-	})
-	require.NoError(t, err)
-	byID := lo.KeyBy(res.Items, func(e siteapi.SiteEventResource) siteapi.EntityID { return e.ID })
+	items := eventsOfAddress(t, c, "feed.names@example.com")
+	byID := lo.KeyBy(items, func(e siteapi.SiteEventResource) siteapi.EntityID { return e.ID })
 
 	type named struct {
 		Tag, CustomField, Automation siteapi.NilSiteEventReference
@@ -79,4 +74,27 @@ func TestSiteEventsListNamesWhatAnEventIsAbout(t *testing.T) {
 		of(fixtures.EventOpenedSentBroadcastID))
 	assert.Equal(t, named{Tag: none, CustomField: none, Automation: none, Broadcast: broadcastReference(fixtures.BroadcastSmsSentID, fixtures.BroadcastSmsSentName, siteapi.BroadcastChannelSMS)},
 		of(fixtures.EventSentSmsBroadcastID))
+}
+
+// eventsOfAddress pages through the Acme Workspace's feed and keeps the Events of one address: the
+// list has no address filter, as an address never travels in a URL (ADR 0330).
+func eventsOfAddress(t *testing.T, c *siteapi.Client, address string) []siteapi.SiteEventResource {
+	t.Helper()
+	var items []siteapi.SiteEventResource
+	for page := int32(1); ; page++ {
+		res, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+			Page:        siteapi.NewOptInt32(page),
+			PageSize:    siteapi.NewOptInt32(100),
+		})
+		require.NoError(t, err)
+		for _, e := range res.Items {
+			if !e.Email.Null && e.Email.Value == address {
+				items = append(items, e)
+			}
+		}
+		if len(res.Items) < 100 {
+			return items
+		}
+	}
 }

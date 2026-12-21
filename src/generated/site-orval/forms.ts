@@ -9905,6 +9905,20 @@ export const SiteNewPeopleReport = zod.object({
 export type SiteNewPeopleReport = zod.input<typeof SiteNewPeopleReport>;
 export type SiteNewPeopleReportOutput = zod.output<typeof SiteNewPeopleReport>;
 
+export const SiteOAuthApprovalInput = zod.object({
+  "clientId": zod.string(),
+  "redirectUri": zod.string(),
+  "state": zod.string().exactOptional().describe('Opaque client state, echoed back unchanged'),
+  "codeChallenge": zod.string().describe('PKCE S256 challenge from the authorization request'),
+  "scope": zod.string().exactOptional().describe('Space-delimited scopes from the authorization request'),
+  "workspaceId": EntityId.describe('Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)'),
+  "allowSend": zod.boolean().exactOptional().describe('Opt in to the requested send-class scopes (default: not granted)'),
+  "allowSetup": zod.boolean().exactOptional().describe('Opt in to the requested setup scopes (default: not granted); independent of `allowSend`')
+}).describe('The user\'s approval of an authorization request');
+
+export type SiteOAuthApprovalInput = zod.input<typeof SiteOAuthApprovalInput>;
+export type SiteOAuthApprovalInputOutput = zod.output<typeof SiteOAuthApprovalInput>;
+
 export const SiteOAuthAuthorizationRequest = zod.object({
   "clientName": zod.string().describe('Self-declared client name (untrusted: show as text)'),
   "clientHost": zod.string().exactOptional().describe('Host of the client\'s metadata document URL when its client_id is one; absent for a registered client'),
@@ -9919,27 +9933,22 @@ export const SiteOAuthAuthorizationRequest = zod.object({
 export type SiteOAuthAuthorizationRequest = zod.input<typeof SiteOAuthAuthorizationRequest>;
 export type SiteOAuthAuthorizationRequestOutput = zod.output<typeof SiteOAuthAuthorizationRequest>;
 
-export const SiteOAuthDecisionInput = zod.object({
-  "clientId": zod.string(),
-  "redirectUri": zod.string(),
-  "state": zod.string().exactOptional().describe('Opaque client state, echoed back unchanged'),
-  "codeChallenge": zod.string().describe('PKCE S256 challenge from the authorization request'),
-  "scope": zod.string().exactOptional().describe('Space-delimited scopes from the authorization request'),
-  "workspaceId": EntityId.describe('Id of the Workspace the Agent connection will belong to (the signed-in User must be a member)'),
-  "approve": zod.boolean().describe('true to approve, false to deny'),
-  "allowSend": zod.boolean().exactOptional().describe('Opt in to the requested send-class scopes (default: not granted)'),
-  "allowSetup": zod.boolean().exactOptional().describe('Opt in to the requested setup scopes (default: not granted); independent of `allowSend`')
-}).describe('The user\'s decision on an authorization request');
-
-export type SiteOAuthDecisionInput = zod.input<typeof SiteOAuthDecisionInput>;
-export type SiteOAuthDecisionInputOutput = zod.output<typeof SiteOAuthDecisionInput>;
-
 export const SiteOAuthDecisionResult = zod.object({
   "redirectUrl": zod.string()
 }).describe('Where to send the user\'s browser next (back to the client, with a code or an error)');
 
 export type SiteOAuthDecisionResult = zod.input<typeof SiteOAuthDecisionResult>;
 export type SiteOAuthDecisionResultOutput = zod.output<typeof SiteOAuthDecisionResult>;
+
+export const SiteOAuthDenialInput = zod.object({
+  "clientId": zod.string(),
+  "redirectUri": zod.string(),
+  "state": zod.string().exactOptional().describe('Opaque client state, echoed back unchanged'),
+  "workspaceId": EntityId.describe('Id of the Workspace the request was made for (the signed-in User must be a member)')
+}).describe('The user\'s denial of an authorization request');
+
+export type SiteOAuthDenialInput = zod.input<typeof SiteOAuthDenialInput>;
+export type SiteOAuthDenialInputOutput = zod.output<typeof SiteOAuthDenialInput>;
 
 export const SiteOnsiteFormActivityState = zod.enum(['active', 'inactive']).describe('Whether an On-site form can be displayed.');
 
@@ -13016,11 +13025,19 @@ export const SiteOAuthDescribeResponse = SiteOAuthAuthorizationRequest
 
 
 /**
- * Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).
+ * Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).
  */
-export const SiteOAuthDecideBody = SiteOAuthDecisionInput
+export const SiteOAuthApproveBody = SiteOAuthApprovalInput
 
-export const SiteOAuthDecideResponse = SiteOAuthDecisionResult
+export const SiteOAuthApproveResponse = SiteOAuthDecisionResult
+
+
+/**
+ * Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the client with `access_denied`.
+ */
+export const SiteOAuthDenialsCreateBody = SiteOAuthDenialInput
+
+export const SiteOAuthDenialsCreateResponse = SiteOAuthDecisionResult
 
 
 /**
@@ -15420,7 +15437,6 @@ export const SiteEventsListQueryParams = zod.object({
   "pageSize": zod.int().min(siteEventsListQueryPageSizeMin).max(siteEventsListQueryPageSizeMax).default(siteEventsListQueryPageSizeDefault).describe('Page size'),
   "action": zod.string().exactOptional().describe('Filter by event action'),
   "contactId": EntityId.exactOptional().describe('Filter by the Contact the event resolved to (the stable identity link)'),
-  "email": zod.string().exactOptional().describe('Filter by the email associated with the event'),
   "broadcastId": EntityId.exactOptional().describe('Filter by the Broadcast whose message the event is about'),
   "automationId": EntityId.exactOptional().describe('Filter by the Automation the event is about (an Enrollment\'s, or the one whose message it\nis about)'),
   "includeMachine": zod.boolean().exactOptional().describe('List the opens and clicks made by software (machine engagement) too; omitted, they are left out')

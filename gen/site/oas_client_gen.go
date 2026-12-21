@@ -1494,14 +1494,21 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsUpdate(ctx context.Context, request *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams, options ...RequestOption) (*SiteMembershipResource, error)
-	// SiteOAuthDecide invokes SiteOAuth_decide operation.
+	// SiteOAuthApprove invokes SiteOAuth_approve operation.
 	//
-	// Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent
-	// connection tied to the User's Membership, so any member may approve; a scope whose Permission the
-	// User's Role lacks is refused (403 permission_required).
+	// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
+	// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
+	// lacks is refused (403 permission_required).
 	//
 	// POST /oauth/authorization
-	SiteOAuthDecide(ctx context.Context, request *SiteOAuthDecisionInput, options ...RequestOption) (*SiteOAuthDecisionResult, error)
+	SiteOAuthApprove(ctx context.Context, request *SiteOAuthApprovalInput, options ...RequestOption) (*SiteOAuthDecisionResult, error)
+	// SiteOAuthDenialsCreate invokes SiteOAuthDenials_create operation.
+	//
+	// Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the
+	// client with `access_denied`.
+	//
+	// POST /oauth/denials
+	SiteOAuthDenialsCreate(ctx context.Context, request *SiteOAuthDenialInput, options ...RequestOption) (*SiteOAuthDecisionResult, error)
 	// SiteOAuthDescribe invokes SiteOAuth_describe operation.
 	//
 	// Validate an OAuth authorization request for the consent screen.
@@ -30195,23 +30202,6 @@ func (c *Client) sendSiteEventsList(ctx context.Context, params SiteEventsListPa
 		}
 	}
 	{
-		// Encode "email" parameter.
-		cfg := uri.QueryParameterEncodingConfig{
-			Name:    "email",
-			Style:   uri.QueryStyleForm,
-			Explode: false,
-		}
-
-		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.Email.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode query")
-		}
-	}
-	{
 		// Encode "broadcastId" parameter.
 		cfg := uri.QueryParameterEncodingConfig{
 			Name:    "broadcastId",
@@ -37117,21 +37107,21 @@ func (c *Client) sendSiteMembershipsUpdate(ctx context.Context, request *SiteUpd
 	return result, nil
 }
 
-// SiteOAuthDecide invokes SiteOAuth_decide operation.
+// SiteOAuthApprove invokes SiteOAuth_approve operation.
 //
-// Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent
-// connection tied to the User's Membership, so any member may approve; a scope whose Permission the
-// User's Role lacks is refused (403 permission_required).
+// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
+// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
+// lacks is refused (403 permission_required).
 //
 // POST /oauth/authorization
-func (c *Client) SiteOAuthDecide(ctx context.Context, request *SiteOAuthDecisionInput, options ...RequestOption) (*SiteOAuthDecisionResult, error) {
-	res, err := c.sendSiteOAuthDecide(ctx, request, options...)
+func (c *Client) SiteOAuthApprove(ctx context.Context, request *SiteOAuthApprovalInput, options ...RequestOption) (*SiteOAuthDecisionResult, error) {
+	res, err := c.sendSiteOAuthApprove(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteOAuthDecide(ctx context.Context, request *SiteOAuthDecisionInput, requestOptions ...RequestOption) (res *SiteOAuthDecisionResult, err error) {
+func (c *Client) sendSiteOAuthApprove(ctx context.Context, request *SiteOAuthApprovalInput, requestOptions ...RequestOption) (res *SiteOAuthDecisionResult, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteOAuth_decide"),
+		otelogen.OperationID("SiteOAuth_approve"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/oauth/authorization"),
 	}
@@ -37149,7 +37139,7 @@ func (c *Client) sendSiteOAuthDecide(ctx context.Context, request *SiteOAuthDeci
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteOAuthDecideOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteOAuthApproveOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -37185,7 +37175,7 @@ func (c *Client) sendSiteOAuthDecide(ctx context.Context, request *SiteOAuthDeci
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteOAuthDecideRequest(request, r); err != nil {
+	if err := encodeSiteOAuthApproveRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -37194,7 +37184,7 @@ func (c *Client) sendSiteOAuthDecide(ctx context.Context, request *SiteOAuthDeci
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteOAuthDecideOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteOAuthApproveOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -37253,7 +37243,150 @@ func (c *Client) sendSiteOAuthDecide(ctx context.Context, request *SiteOAuthDeci
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteOAuthDecideResponse(resp)
+	result, err := decodeSiteOAuthApproveResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteOAuthDenialsCreate invokes SiteOAuthDenials_create operation.
+//
+// Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the
+// client with `access_denied`.
+//
+// POST /oauth/denials
+func (c *Client) SiteOAuthDenialsCreate(ctx context.Context, request *SiteOAuthDenialInput, options ...RequestOption) (*SiteOAuthDecisionResult, error) {
+	res, err := c.sendSiteOAuthDenialsCreate(ctx, request, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteOAuthDenialsCreate(ctx context.Context, request *SiteOAuthDenialInput, requestOptions ...RequestOption) (res *SiteOAuthDecisionResult, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteOAuthDenials_create"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/oauth/denials"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteOAuthDenialsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/oauth/denials"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteOAuthDenialsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteOAuthDenialsCreateOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteOAuthDenialsCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

@@ -2,9 +2,9 @@ import { http, HttpResponse } from 'msw'
 import type { PathParams, HttpResponseResolver } from 'msw'
 import { expect, test } from 'vitest'
 
-import type { SiteOAuthDecisionInput } from '../../generated/site-orval/models.ts'
+import type { SiteOAuthApprovalInput } from '../../generated/site-orval/models.ts'
 import { getSiteOAuthDescribeMockHandler } from '../../generated/site-orval/site-oauth/site-oauth.msw.ts'
-import { getSiteOAuthDecideUrl } from '../../generated/site-orval/site-oauth/site-oauth.ts'
+import { getSiteOAuthApproveUrl } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -30,7 +30,7 @@ const workspace = (id: string, name: string) =>
 
 function serve(
   workspaces: ReturnType<typeof workspace>[],
-  decide: HttpResponseResolver<PathParams, SiteOAuthDecisionInput>,
+  decide: HttpResponseResolver<PathParams, SiteOAuthApprovalInput>,
 ) {
   worker.use(
     getSiteWorkspacesListMockHandler(workspaces),
@@ -43,7 +43,7 @@ function serve(
       setupScopes: [],
       requiredPermissions: {},
     }),
-    http.post<PathParams, SiteOAuthDecisionInput>(getSiteOAuthDecideUrl(), decide),
+    http.post<PathParams, SiteOAuthApprovalInput>(getSiteOAuthApproveUrl(), decide),
   )
 }
 

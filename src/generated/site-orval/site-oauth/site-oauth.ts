@@ -30,9 +30,10 @@ import type {
 
 import type {
   SiteError,
+  SiteOAuthApprovalInput,
   SiteOAuthAuthorizationRequest,
-  SiteOAuthDecisionInput,
   SiteOAuthDecisionResult,
+  SiteOAuthDenialInput,
   SiteOAuthDescribeParams
 } from '../models.ts';
 
@@ -255,7 +256,7 @@ export function useSiteOAuthDescribeSuspense<TData = Awaited<ReturnType<typeof s
 
 
 
-export const getSiteOAuthDecideUrl = () => {
+export const getSiteOAuthApproveUrl = () => {
 
 
 
@@ -264,16 +265,16 @@ export const getSiteOAuthDecideUrl = () => {
 }
 
 /**
- * Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).
+ * Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required).
  */
-export const siteOAuthDecide = async (siteOAuthDecisionInput: SiteOAuthDecisionInput, options?: RequestInit): Promise<SiteOAuthDecisionResult> => {
+export const siteOAuthApprove = async (siteOAuthApprovalInput: SiteOAuthApprovalInput, options?: RequestInit): Promise<SiteOAuthDecisionResult> => {
 
-  const res = await fetch(getSiteOAuthDecideUrl(),
+  const res = await fetch(getSiteOAuthApproveUrl(),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(siteOAuthDecisionInput)
+    body: JSON.stringify(siteOAuthApprovalInput)
   }
 )
 
@@ -298,13 +299,13 @@ export const siteOAuthDecide = async (siteOAuthDecisionInput: SiteOAuthDecisionI
 
 
 
-export const getSiteOAuthDecideMutationKey = () => ['siteOAuthDecide'] as const;
+export const getSiteOAuthApproveMutationKey = () => ['siteOAuthApprove'] as const;
 
-export const getSiteOAuthDecideMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthDecide>>, TError,SiteOAuthDecideMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteOAuthDecide>>, TError,SiteOAuthDecideMutationVariables, TContext> => {
+export const getSiteOAuthApproveMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthApprove>>, TError,SiteOAuthApproveMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteOAuthApprove>>, TError,SiteOAuthApproveMutationVariables, TContext> => {
 
-const mutationKey = getSiteOAuthDecideMutationKey();
+const mutationKey = getSiteOAuthApproveMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -314,10 +315,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteOAuthDecide>>, SiteOAuthDecideMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteOAuthApprove>>, SiteOAuthApproveMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  siteOAuthDecide(data,fetchOptions)
+          return  siteOAuthApprove(data,fetchOptions)
         }
 
 
@@ -327,19 +328,107 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteOAuthDecideMutationResult = NonNullable<Awaited<ReturnType<typeof siteOAuthDecide>>>
-    export type SiteOAuthDecideMutationBody = SiteOAuthDecisionInput
-    export type SiteOAuthDecideMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteOAuthDecideMutationVariables = {data: SiteOAuthDecisionInput}
+    export type SiteOAuthApproveMutationResult = NonNullable<Awaited<ReturnType<typeof siteOAuthApprove>>>
+    export type SiteOAuthApproveMutationBody = SiteOAuthApprovalInput
+    export type SiteOAuthApproveMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteOAuthApproveMutationVariables = {data: SiteOAuthApprovalInput}
 
-    /** Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
-export const useSiteOAuthDecide = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthDecide>>, TError,SiteOAuthDecideMutationVariables, TContext>, fetch?: RequestInit}
+    /** Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role lacks is refused (403 permission_required). */
+export const useSiteOAuthApprove = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthApprove>>, TError,SiteOAuthApproveMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteOAuthDecide>>,
+        Awaited<ReturnType<typeof siteOAuthApprove>>,
         TError,
-        SiteOAuthDecideMutationVariables,
+        SiteOAuthApproveMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteOAuthDecideMutationOptions(options), queryClient);
+      return useMutation(getSiteOAuthApproveMutationOptions(options), queryClient);
+    }
+    export const getSiteOAuthDenialsCreateUrl = () => {
+
+
+
+
+  return `/site/oauth/denials`
+}
+
+/**
+ * Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the client with `access_denied`.
+ */
+export const siteOAuthDenialsCreate = async (siteOAuthDenialInput: SiteOAuthDenialInput, options?: RequestInit): Promise<SiteOAuthDecisionResult> => {
+
+  const res = await fetch(getSiteOAuthDenialsCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteOAuthDenialInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteOAuthDecisionResult, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteOAuthDecisionResult = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteOAuthDenialsCreateMutationKey = () => ['siteOAuthDenialsCreate'] as const;
+
+export const getSiteOAuthDenialsCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthDenialsCreate>>, TError,SiteOAuthDenialsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteOAuthDenialsCreate>>, TError,SiteOAuthDenialsCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteOAuthDenialsCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteOAuthDenialsCreate>>, SiteOAuthDenialsCreateMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  siteOAuthDenialsCreate(data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteOAuthDenialsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteOAuthDenialsCreate>>>
+    export type SiteOAuthDenialsCreateMutationBody = SiteOAuthDenialInput
+    export type SiteOAuthDenialsCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteOAuthDenialsCreateMutationVariables = {data: SiteOAuthDenialInput}
+
+    /** Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the client with `access_denied`. */
+export const useSiteOAuthDenialsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteOAuthDenialsCreate>>, TError,SiteOAuthDenialsCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteOAuthDenialsCreate>>,
+        TError,
+        SiteOAuthDenialsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteOAuthDenialsCreateMutationOptions(options), queryClient);
     }

@@ -35520,6 +35520,29 @@ func (s *SiteNewPeopleReport) Validate() error {
 	return nil
 }
 
+func (s *SiteOAuthApprovalInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.WorkspaceID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "workspaceId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteOAuthAuthorizationRequest) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -35649,7 +35672,7 @@ func (s SiteOAuthAuthorizationRequestRequiredPermissions) Validate() error {
 	return nil
 }
 
-func (s *SiteOAuthDecisionInput) Validate() error {
+func (s *SiteOAuthDenialInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}

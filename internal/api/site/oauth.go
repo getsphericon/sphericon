@@ -22,13 +22,13 @@ func (h *Handlers) SiteOAuthDescribe(ctx context.Context, params siteapi.SiteOAu
 	return new(mapper.OAuthRequestToResource(req)), nil
 }
 
-// SiteOAuthDecide records the signed-in user's consent decision. Approving creates an Agent connection
+// SiteOAuthApprove records the signed-in user's approval. It creates an Agent connection
 // tied to the User's Membership of the chosen Workspace (ADR 0061), so any member may approve,
 // but only scopes their Role may grant: oauthclients.Module.Decide refuses the rest with the Permission's
 // refusal (403 permission_required). The Workspace is named in the body, not the path, so Access
 // does not resolve it: Decide admits the User to it as Access admits the Membership of any
 // operation of a Workspace.
-func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDecisionInput) (*siteapi.SiteOAuthDecisionResult, error) {
+func (h *Handlers) SiteOAuthApprove(ctx context.Context, req *siteapi.SiteOAuthApprovalInput) (*siteapi.SiteOAuthDecisionResult, error) {
 	admit := h.admissionOf(ctx, auth.GetSiteAuth(ctx))
 	admit.WorkspaceID = resources.EntityKey(req.WorkspaceID)
 	target, err := h.OAuth.Decide(ctx, oauthclients.Decision{
@@ -38,9 +38,26 @@ func (h *Handlers) SiteOAuthDecide(ctx context.Context, req *siteapi.SiteOAuthDe
 		CodeChallenge: req.CodeChallenge,
 		Scope:         req.Scope.Or(""),
 		Admission:     admit,
-		Approve:       req.Approve,
+		Approve:       true,
 		AllowSend:     req.AllowSend.Or(false),
 		AllowSetup:    req.AllowSetup.Or(false),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &siteapi.SiteOAuthDecisionResult{RedirectURL: target}, nil
+}
+
+// SiteOAuthDenialsCreate records the signed-in user's denial: the answer sends the browser back to
+// the client with access_denied. The User is admitted to the Workspace as an approval admits them.
+func (h *Handlers) SiteOAuthDenialsCreate(ctx context.Context, req *siteapi.SiteOAuthDenialInput) (*siteapi.SiteOAuthDecisionResult, error) {
+	admit := h.admissionOf(ctx, auth.GetSiteAuth(ctx))
+	admit.WorkspaceID = resources.EntityKey(req.WorkspaceID)
+	target, err := h.OAuth.Decide(ctx, oauthclients.Decision{
+		ClientID:    req.ClientID,
+		RedirectURI: req.RedirectURI,
+		State:       req.State.Or(""),
+		Admission:   admit,
 	})
 	if err != nil {
 		return nil, err

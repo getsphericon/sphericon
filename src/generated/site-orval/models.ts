@@ -16229,6 +16229,26 @@ export interface SiteNewPeopleReport {
 }
 
 /**
+ * The user's approval of an authorization request
+ */
+export interface SiteOAuthApprovalInput {
+  clientId: string;
+  redirectUri: string;
+  /** Opaque client state, echoed back unchanged */
+  state?: string;
+  /** PKCE S256 challenge from the authorization request */
+  codeChallenge: string;
+  /** Space-delimited scopes from the authorization request */
+  scope?: string;
+  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
+  workspaceId: EntityId;
+  /** Opt in to the requested send-class scopes (default: not granted) */
+  allowSend?: boolean;
+  /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
+  allowSetup?: boolean;
+}
+
+/**
  * The Permission a User must hold in the chosen Workspace to grant a requested scope, keyed by the scope; a scope absent here is any member's to grant (ADR 0061). The consent screen offers only what the User may grant, and the server refuses the rest.
  */
 export type SiteOAuthAuthorizationRequestRequiredPermissions = {[key: string]: Permission};
@@ -16257,32 +16277,22 @@ export interface SiteOAuthAuthorizationRequest {
 }
 
 /**
- * The user's decision on an authorization request
- */
-export interface SiteOAuthDecisionInput {
-  clientId: string;
-  redirectUri: string;
-  /** Opaque client state, echoed back unchanged */
-  state?: string;
-  /** PKCE S256 challenge from the authorization request */
-  codeChallenge: string;
-  /** Space-delimited scopes from the authorization request */
-  scope?: string;
-  /** Id of the Workspace the Agent connection will belong to (the signed-in User must be a member) */
-  workspaceId: EntityId;
-  /** true to approve, false to deny */
-  approve: boolean;
-  /** Opt in to the requested send-class scopes (default: not granted) */
-  allowSend?: boolean;
-  /** Opt in to the requested setup scopes (default: not granted); independent of `allowSend` */
-  allowSetup?: boolean;
-}
-
-/**
  * Where to send the user's browser next (back to the client, with a code or an error)
  */
 export interface SiteOAuthDecisionResult {
   redirectUrl: string;
+}
+
+/**
+ * The user's denial of an authorization request
+ */
+export interface SiteOAuthDenialInput {
+  clientId: string;
+  redirectUri: string;
+  /** Opaque client state, echoed back unchanged */
+  state?: string;
+  /** Id of the Workspace the request was made for (the signed-in User must be a member) */
+  workspaceId: EntityId;
 }
 
 /**
@@ -21249,8 +21259,6 @@ export type SiteEventsListParams = {
   action?: string;
   /** Filter by the Contact the event resolved to (the stable identity link) */
   contactId?: EntityId;
-  /** Filter by the email associated with the event */
-  email?: string;
   /** Filter by the Broadcast whose message the event is about */
   broadcastId?: EntityId;
   /**

@@ -1414,14 +1414,21 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/memberships/{membershipId}
 	SiteMembershipsUpdate(ctx context.Context, req *SiteUpdateMembershipInput, params SiteMembershipsUpdateParams) (*SiteMembershipResource, error)
-	// SiteOAuthDecide implements SiteOAuth_decide operation.
+	// SiteOAuthApprove implements SiteOAuth_approve operation.
 	//
-	// Approve or deny an OAuth authorization request as the signed-in user. Approving creates an Agent
-	// connection tied to the User's Membership, so any member may approve; a scope whose Permission the
-	// User's Role lacks is refused (403 permission_required).
+	// Approve an OAuth authorization request as the signed-in user. Approving creates an Agent connection
+	// tied to the User's Membership, so any member may approve; a scope whose Permission the User's Role
+	// lacks is refused (403 permission_required).
 	//
 	// POST /oauth/authorization
-	SiteOAuthDecide(ctx context.Context, req *SiteOAuthDecisionInput) (*SiteOAuthDecisionResult, error)
+	SiteOAuthApprove(ctx context.Context, req *SiteOAuthApprovalInput) (*SiteOAuthDecisionResult, error)
+	// SiteOAuthDenialsCreate implements SiteOAuthDenials_create operation.
+	//
+	// Deny an OAuth authorization request as the signed-in user: the answer sends the browser back to the
+	// client with `access_denied`.
+	//
+	// POST /oauth/denials
+	SiteOAuthDenialsCreate(ctx context.Context, req *SiteOAuthDenialInput) (*SiteOAuthDecisionResult, error)
 	// SiteOAuthDescribe implements SiteOAuth_describe operation.
 	//
 	// Validate an OAuth authorization request for the consent screen.
