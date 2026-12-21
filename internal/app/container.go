@@ -600,6 +600,7 @@ var infraPackage = do.Package(
 			Endpoints:             do.MustInvoke[*webhookendpoints.Module](i),
 			TrackingWithdrawal:    do.MustInvoke[*trackingwithdrawal.UseCase](i),
 			SendingDomains:        do.MustInvoke[*sendingdomains.Module](i),
+			SendingDomainRechecks: do.MustInvoke[*sendingdomains.RecheckSchedule](i),
 			StepExecution:         do.MustInvoke[*automations.StepExecution](i),
 			HTTPStepExecution:     do.MustInvoke[*automations.HTTPStepExecution](i),
 			Automations:           do.MustInvoke[*automations.Module](i),
@@ -1251,6 +1252,9 @@ var sendingPackage = do.Package(
 	// writes.
 	do.Lazy(func(i do.Injector) (*integrations.Standing, error) {
 		return integrations.NewStanding(do.MustInvoke[*connections.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*sendingdomains.RecheckSchedule, error) {
+		return sendingdomains.NewRecheckSchedule(do.MustInvoke[*ent.Unscoped](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomains.Module, error) {
 		return sendingdomains.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[domainname.MXLookup](i), do.MustInvoke[*integrations.EmailProvider](i), do.MustInvoke[Clock](i)), nil

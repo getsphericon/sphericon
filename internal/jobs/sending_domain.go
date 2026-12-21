@@ -66,18 +66,18 @@ func (RecheckSendingDomainsArgs) Kind() string { return "sending_domain_recheck"
 type RecheckSendingDomainsWorker struct {
 	river.WorkerDefaults[RecheckSendingDomainsArgs]
 
-	client *ent.Unscoped
+	schedule *sendingdomains.RecheckSchedule
 }
 
 // NewRecheckSendingDomainsWorker builds the worker that queues a check of every Sending domain due one.
-func NewRecheckSendingDomainsWorker(client *ent.Unscoped) *RecheckSendingDomainsWorker {
-	return &RecheckSendingDomainsWorker{client: client}
+func NewRecheckSendingDomainsWorker(schedule *sendingdomains.RecheckSchedule) *RecheckSendingDomainsWorker {
+	return &RecheckSendingDomainsWorker{schedule: schedule}
 }
 
 // Work fans the periodic tick out into one VerifySendingDomain job per due domain, giving each
 // check its own isolation and retry and reusing the path of the "Verify" button.
 func (w *RecheckSendingDomainsWorker) Work(ctx context.Context, _ *river.Job[RecheckSendingDomainsArgs]) error {
-	due, err := sendingdomains.Due(ctx, w.client, recheckBatchSize)
+	due, err := w.schedule.Due(ctx, recheckBatchSize)
 	if err != nil {
 		return err
 	}

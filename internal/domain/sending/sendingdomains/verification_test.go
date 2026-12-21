@@ -44,7 +44,7 @@ func TestDue_neverCheckedFirstAndArchivedSkipped(t *testing.T) {
 	// fixtures hold, so the order alone decides where Acme's two land.
 	all, err := env.Unscoped.SendingDomain.Query().Count(t.Context())
 	require.NoError(t, err)
-	due, err := sendingdomains.Due(t.Context(), env.Unscoped, all)
+	due, err := sendingdomains.NewRecheckSchedule(env.Unscoped).Due(t.Context(), all)
 	require.NoError(t, err)
 	ids := lo.Map(due, func(d *ent.SendingDomain, _ int) int64 { return d.ID })
 	require.Contains(t, ids, int64(fixtures.SendingDomainUnverifiedID))

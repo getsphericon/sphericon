@@ -160,7 +160,8 @@ type Deps struct {
 	TrackingWithdrawal *trackingwithdrawal.UseCase
 	// SendingDomains, JoinDomains and TrackingDomains re-check the published DNS of the domains
 	// (ADR 0010, ADR 0071); verified is a live property.
-	SendingDomains *sendingdomains.Module
+	SendingDomains        *sendingdomains.Module
+	SendingDomainRechecks *sendingdomains.RecheckSchedule
 	// StepExecution executes the steps of the Enrollments (the run_step jobs).
 	StepExecution     *automations.StepExecution
 	HTTPStepExecution *automations.HTTPStepExecution
@@ -422,7 +423,7 @@ func corePeriodic(deps Deps) []periodic {
 		scheduled[SweepStoreOrdersArgs](every(time.Minute), NewSweepStoreOrdersWorker(unscoped, deps.Connections)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
-		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(unscoped)),
+		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomainRechecks)),
 		scheduled[RecheckJoinDomainsArgs](every(15*time.Minute), NewRecheckJoinDomainsWorker(deps.JoinDomains)),
 		// Tracking domains are re-checked on their own cadence (ADR 0038, ADR 0071).
 		scheduled[RecheckTrackingDomainsArgs](every(15*time.Minute), NewRecheckTrackingDomainsWorker(deps.TrackingDomains)),

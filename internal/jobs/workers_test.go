@@ -610,7 +610,7 @@ func TestVerifySendingDomainWorker(t *testing.T) {
 func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	e := newRiverEnv(t)
 
-	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(e.Unscoped).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
+	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(sendingdomains.NewRecheckSchedule(e.Unscoped)).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
 
 	checks := queuedArgs[jobs.VerifySendingDomainArgs](t, e.TestEnv, jobs.VerifySendingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifySendingDomainArgs, _ int) int64 { return args.SendingDomainID })
