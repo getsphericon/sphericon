@@ -52,34 +52,6 @@ func encodeAutomationsUpdateRequest(
 	return nil
 }
 
-func encodeBroadcastsScheduleRequest(
-	req *ScheduleBroadcastInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
-func encodeBroadcastsSetSegmentRequest(
-	req *SetBroadcastSegmentInput,
-	r *http.Request,
-) error {
-	const contentType = "application/json"
-	e := new(jx.Encoder)
-	{
-		req.Encode(e)
-	}
-	encoded := e.Bytes()
-	ht.SetBody(r, bytes.NewReader(encoded), contentType)
-	return nil
-}
-
 func encodeConfirmationsCreateRequest(
 	req *CreateConfirmationInput,
 	r *http.Request,

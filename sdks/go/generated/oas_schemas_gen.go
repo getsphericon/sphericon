@@ -14896,7 +14896,6 @@ func (s *BroadcastReportHeaders) SetResponse(val BroadcastReport) {
 	s.Response = val
 }
 
-func (*BroadcastReportHeaders) broadcastsReportRes()         {}
 func (*BroadcastReportHeaders) emailBroadcastsReportRes()    {}
 func (*BroadcastReportHeaders) sMSBroadcastsReportRes()      {}
 func (*BroadcastReportHeaders) telegramBroadcastsReportRes() {}
@@ -15059,7 +15058,6 @@ func (s *BroadcastReviewHeaders) SetResponse(val BroadcastReview) {
 	s.Response = val
 }
 
-func (*BroadcastReviewHeaders) broadcastsReviewRes()         {}
 func (*BroadcastReviewHeaders) emailBroadcastsReviewRes()    {}
 func (*BroadcastReviewHeaders) sMSBroadcastsReviewRes()      {}
 func (*BroadcastReviewHeaders) telegramBroadcastsReviewRes() {}
@@ -15613,14 +15611,6 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
 
-func (*BroadcastSummaryHeaders) broadcastsArchiveRes()            {}
-func (*BroadcastSummaryHeaders) broadcastsCancelRes()             {}
-func (*BroadcastSummaryHeaders) broadcastsGetRes()                {}
-func (*BroadcastSummaryHeaders) broadcastsGetSegmentRes()         {}
-func (*BroadcastSummaryHeaders) broadcastsScheduleRes()           {}
-func (*BroadcastSummaryHeaders) broadcastsSetSegmentRes()         {}
-func (*BroadcastSummaryHeaders) broadcastsUnarchiveRes()          {}
-func (*BroadcastSummaryHeaders) broadcastsUnscheduleRes()         {}
 func (*BroadcastSummaryHeaders) emailBroadcastsArchiveRes()       {}
 func (*BroadcastSummaryHeaders) emailBroadcastsCancelRes()        {}
 func (*BroadcastSummaryHeaders) emailBroadcastsGetSegmentRes()    {}
@@ -15642,80 +15632,6 @@ func (*BroadcastSummaryHeaders) telegramBroadcastsScheduleRes()   {}
 func (*BroadcastSummaryHeaders) telegramBroadcastsSetSegmentRes() {}
 func (*BroadcastSummaryHeaders) telegramBroadcastsUnarchiveRes()  {}
 func (*BroadcastSummaryHeaders) telegramBroadcastsUnscheduleRes() {}
-
-// BroadcastsDeleteSegmentNoContent is response for BroadcastsDeleteSegment operation.
-type BroadcastsDeleteSegmentNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *BroadcastsDeleteSegmentNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *BroadcastsDeleteSegmentNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *BroadcastsDeleteSegmentNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *BroadcastsDeleteSegmentNoContent) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *BroadcastsDeleteSegmentNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *BroadcastsDeleteSegmentNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *BroadcastsDeleteSegmentNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *BroadcastsDeleteSegmentNoContent) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-func (*BroadcastsDeleteSegmentNoContent) broadcastsDeleteSegmentRes() {}
-
-type BroadcastsDeleteSegmentPreconditionFailed ProblemDetailsHeaders
-
-func (*BroadcastsDeleteSegmentPreconditionFailed) broadcastsDeleteSegmentRes() {}
-
-type BroadcastsDeleteSegmentPreconditionRequired ProblemDetailsHeaders
-
-func (*BroadcastsDeleteSegmentPreconditionRequired) broadcastsDeleteSegmentRes() {}
-
-type BroadcastsSchedulePreconditionFailed ProblemDetailsHeaders
-
-func (*BroadcastsSchedulePreconditionFailed) broadcastsScheduleRes() {}
-
-type BroadcastsSchedulePreconditionRequired ProblemDetailsHeaders
-
-func (*BroadcastsSchedulePreconditionRequired) broadcastsScheduleRes() {}
-
-type BroadcastsSetSegmentPreconditionFailed ProblemDetailsHeaders
-
-func (*BroadcastsSetSegmentPreconditionFailed) broadcastsSetSegmentRes() {}
-
-type BroadcastsSetSegmentPreconditionRequired ProblemDetailsHeaders
-
-func (*BroadcastsSetSegmentPreconditionRequired) broadcastsSetSegmentRes() {}
 
 // Safe diagnostic for one operation, in the order received.
 // Ref: #/components/schemas/BusinessOperation
@@ -55500,18 +55416,7 @@ func (*ProblemDetailsStatusCodeWithHeaders) automationsReviewRes()              
 func (*ProblemDetailsStatusCodeWithHeaders) automationsUnarchiveRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) automationsUpdateRes()                      {}
 func (*ProblemDetailsStatusCodeWithHeaders) brandKitGetRes()                            {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsArchiveRes()                      {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsCancelRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsDeleteSegmentRes()                {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsGetRes()                          {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsGetSegmentRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) broadcastsListRes()                         {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsReportRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsReviewRes()                       {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsScheduleRes()                     {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsSetSegmentRes()                   {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsUnarchiveRes()                    {}
-func (*ProblemDetailsStatusCodeWithHeaders) broadcastsUnscheduleRes()                   {}
 func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteAllRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesDeleteRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) capturedMessagesGetRes()                    {}

@@ -14785,9 +14785,6 @@ func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
 }
 
-// BroadcastsDeleteSegmentNoContent is response for BroadcastsDeleteSegment operation.
-type BroadcastsDeleteSegmentNoContent struct{}
-
 // Safe diagnostic for one operation, in the order received.
 // Ref: #/components/schemas/BusinessOperation
 type BusinessOperation struct {

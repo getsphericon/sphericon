@@ -74,7 +74,7 @@ func TestExternalBroadcastReportCarriesTheHoldReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UnroutedID, apitokens.ScopeBroadcastsRead))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastUnroutedNewsletterID)})
+	report, err := c.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastUnroutedNewsletterID)})
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.HoldReasonUnverifiedDomain, report.HoldReason.Value)
 }

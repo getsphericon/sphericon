@@ -496,115 +496,9 @@ interface Broadcasts {
     ...NumberedQuery,
     ...BroadcastsListFilter,
   ): RateLimited<BroadcastPage> | ApiProblem;
-
-  /** Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision */
-  @readsResource(BroadcastSummary)
-  @get
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  get(...ResourceParameters<BroadcastSummary>):
-    | ETagged<BroadcastSummary>
-    | ApiProblem;
-
-  /** Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing. */
-  @action("archive")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.change)
-  archive(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
-    | ETagged<BroadcastSummary>
-    | ApiProblem;
-
-  /** Bring an archived broadcast back to the list, in the send state it had */
-  @action("unarchive")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.change)
-  unarchive(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
-    | ETagged<BroadcastSummary>
-    | ApiProblem;
-
-  /** Read the Segment a broadcast goes to: the broadcast's summary, whose `segment` is null while its audience is not chosen. The answer's `ETag` is its Revision */
-  @action("segment")
-  @get
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  getSegment(...ResourceParameters<BroadcastSummary>):
-    | ETagged<BroadcastSummary>
-    | ApiProblem;
-
-  /** Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires `If-Match`. An archived broadcast is a 409. */
-  @action("segment")
-  @put
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.change)
-  setSegment(
-    ...ResourceParameters<BroadcastSummary>,
-    ...IfMatch,
-    @body body: SetBroadcastSegmentInput,
-  ): ETagged<BroadcastSummary> | ApiProblem;
-
-  /** Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment changes nothing. An archived broadcast is a 409. */
-  @action("segment")
-  @delete
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.remove)
-  deleteSegment(...ResourceParameters<BroadcastSummary>, ...IfMatch):
-    | NoContentRateLimited
-    | ApiProblem;
-
-  /** Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
-  @action("schedule")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsSend])
-  @effect(Effect.send)
-  schedule(
-    ...IdempotencyKeyHeader,
-    ...ResourceParameters<BroadcastSummary>,
-    ...IfMatch,
-    @body body: ScheduleBroadcastInput,
-  ): ETagged<BroadcastSummary> | ApiProblem;
-
-  /** Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version: scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
-  @action("unschedule")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsSend])
-  @effect(Effect.send)
-  unschedule(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
-    | ETagged<BroadcastSummary>
-    | ApiProblem;
-
-  /** Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a message gets one afterwards. A message already handed to the provider goes out, since a provider cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class: it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send. */
-  @action("cancel")
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
-  @effect(Effect.change)
-  cancel(...IdempotencyKeyHeader, ...ResourceParameters<BroadcastSummary>):
-    | ETagged<BroadcastSummary>
-    | ApiProblem;
-
-  /** Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to it since it was last scheduled or sent, the revision that was read on, the `recipients` it would take now (absent while no audience is chosen) and every reason Schedule would refuse it in `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all their own checks. Not send-class: over MCP no mcp:send. */
-  @action("review")
-  @get
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  review(...ResourceParameters<BroadcastSummary>):
-    | RateLimited<BroadcastReview>
-    | ApiProblem;
-
-  /** Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue credited to the broadcast and its Revenue per recipient */
-  @action("report")
-  @get
-  @autoRoute
-  @requiresScopes(#[ApiTokenScope.broadcastsRead])
-  report(...ResourceParameters<BroadcastSummary>):
-    | RateLimited<BroadcastReport>
-    | ApiProblem;
 }
 
-/** The operations of a Broadcast's lifecycle every Channel shares, at that Channel's own address (ADR 0344): each is the flat operation of `/broadcasts/{broadcastId}` with its scopes, effects and `If-Match` rule, and answers the Broadcast's summary. A Broadcast of another Channel is a 404 here, as one that does not exist. */
+/** The operations of a Broadcast's lifecycle every Channel shares, at that Channel's own address (ADR 0344): each answers the Broadcast's summary. A Broadcast of another Channel is a 404 here, as one that does not exist. */
 interface ChannelBroadcastLifecycle<R extends {}> {
   /** Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be archived (409). Archiving an archived broadcast changes nothing. */
   @action("archive")
@@ -624,7 +518,7 @@ interface ChannelBroadcastLifecycle<R extends {}> {
     | ETagged<BroadcastSummary>
     | ApiProblem;
 
-  /** Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks, the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
+  /** Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a 409 postal_address_required while the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP. */
   @action("schedule")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.broadcastsSend])
@@ -655,7 +549,7 @@ interface ChannelBroadcastLifecycle<R extends {}> {
     | ApiProblem;
 }
 
-/** An email broadcast's create, read and update, which sends on email from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
+/** An email broadcast's create, read and update, which sends on email from then on (ADR 0222, ADR 0330). What every Channel shares (the lifecycle, the report, the review and the segment) is under the same address. A broadcast of another Channel is a 404 here, as one that does not exist. */
 @tag("Broadcasts")
 interface EmailBroadcasts
   extends ChannelBroadcastLifecycle<EmailBroadcastResource> {
@@ -753,7 +647,7 @@ interface EmailBroadcasts
     | ApiProblem;
 }
 
-/** An SMS broadcast's create, read and update, which sends on SMS from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
+/** An SMS broadcast's create, read and update, which sends on SMS from then on (ADR 0222, ADR 0330). What every Channel shares (the lifecycle, the report, the review and the segment) is under the same address. A broadcast of another Channel is a 404 here, as one that does not exist. */
 @tag("Broadcasts")
 interface SmsBroadcasts
   extends ChannelBroadcastLifecycle<SmsBroadcastResource> {
@@ -851,7 +745,7 @@ interface SmsBroadcasts
     | ApiProblem;
 }
 
-/** A Telegram broadcast's create, read and update, which sends on Telegram from then on (ADR 0222, ADR 0330). What every Channel shares stays on `/broadcasts/{broadcastId}`. A broadcast of another Channel is a 404 here, as one that does not exist. */
+/** A Telegram broadcast's create, read and update, which sends on Telegram from then on (ADR 0222, ADR 0330). What every Channel shares (the lifecycle, the report, the review and the segment) is under the same address. A broadcast of another Channel is a 404 here, as one that does not exist. */
 @tag("Broadcasts")
 interface TelegramBroadcasts
   extends ChannelBroadcastLifecycle<TelegramBroadcastResource> {

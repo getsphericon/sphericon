@@ -61,52 +61,8 @@ type BrandKitGetRes interface {
 	brandKitGetRes()
 }
 
-type BroadcastsArchiveRes interface {
-	broadcastsArchiveRes()
-}
-
-type BroadcastsCancelRes interface {
-	broadcastsCancelRes()
-}
-
-type BroadcastsDeleteSegmentRes interface {
-	broadcastsDeleteSegmentRes()
-}
-
-type BroadcastsGetRes interface {
-	broadcastsGetRes()
-}
-
-type BroadcastsGetSegmentRes interface {
-	broadcastsGetSegmentRes()
-}
-
 type BroadcastsListRes interface {
 	broadcastsListRes()
-}
-
-type BroadcastsReportRes interface {
-	broadcastsReportRes()
-}
-
-type BroadcastsReviewRes interface {
-	broadcastsReviewRes()
-}
-
-type BroadcastsScheduleRes interface {
-	broadcastsScheduleRes()
-}
-
-type BroadcastsSetSegmentRes interface {
-	broadcastsSetSegmentRes()
-}
-
-type BroadcastsUnarchiveRes interface {
-	broadcastsUnarchiveRes()
-}
-
-type BroadcastsUnscheduleRes interface {
-	broadcastsUnscheduleRes()
 }
 
 type CapturedMessagesDeleteAllRes interface {

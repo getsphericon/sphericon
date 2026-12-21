@@ -3,7 +3,6 @@
 using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
-using Sphericon.Generated.Broadcasts.Item;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -18,18 +17,6 @@ namespace Sphericon.Generated.Broadcasts
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class BroadcastsRequestBuilder : BaseRequestBuilder
     {
-        /// <summary>Gets an item from the Sphericon.Generated.broadcasts.item collection</summary>
-        /// <param name="position">Unique identifier</param>
-        /// <returns>A <see cref="global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder"/></returns>
-        public global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder this[string position]
-        {
-            get
-            {
-                var urlTplParams = new Dictionary<string, object>(PathParameters);
-                urlTplParams.Add("broadcastId", position);
-                return new global::Sphericon.Generated.Broadcasts.Item.WithBroadcastItemRequestBuilder(urlTplParams, RequestAdapter);
-            }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder"/> and sets the default values.
         /// </summary>

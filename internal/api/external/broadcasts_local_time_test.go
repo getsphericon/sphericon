@@ -29,8 +29,8 @@ func localTimeEnv(t *testing.T) *testhelper.TestEnv {
 func scheduleLocalTime(t *testing.T, env *testhelper.TestEnv, c *externalapi.Client, date time.Time, timeOfDay string) (*externalapi.BroadcastSummaryHeaders, error) {
 	t.Helper()
 	// test writes: the schedule is the operation under test: every caller asserts its answer, its refusal or what the plan queues
-	return c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalLocalTime(date, timeOfDay)},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastID: draftBroadcast})
+	return c.EmailBroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalLocalTime(date, timeOfDay)},
+		externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastID: draftBroadcast})
 }
 
 // A Local-time schedule reads back as the union with its span: from the time in UTC+14, the first
@@ -108,7 +108,7 @@ func TestExternalReportOfABroadcastUnderALocalTimeGivesItsSpread(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.BcZonedReaderPrefix, fixtures.BcZonedReaderSecret))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastBcZonedBacklogID)})
+	report, err := c.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastBcZonedBacklogID)})
 
 	require.NoError(t, err)
 	first, ok := report.FirstDueAt.Get()
@@ -128,15 +128,15 @@ func TestExternalUnscheduleOfALocalTimeAndAScheduleAsAMomentAfterIt(t *testing.T
 	_, err := scheduleLocalTime(t, env, c, time.Date(2026, time.November, 21, 0, 0, 0, 0, time.UTC), "10:00")
 	require.NoError(t, err)
 
-	unscheduled, err := c.BroadcastsUnschedule(t.Context(), externalapi.BroadcastsUnscheduleParams{BroadcastID: draftBroadcast})
+	unscheduled, err := c.EmailBroadcastsUnschedule(t.Context(), externalapi.EmailBroadcastsUnscheduleParams{BroadcastID: draftBroadcast})
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.BroadcastSendStateDraft, unscheduled.Response.SendState)
 	_, scheduled := unscheduled.Response.Schedule.Get()
 	assert.False(t, scheduled, "the schedule is cleared")
 	at := localTimeNow.Add(48 * time.Hour)
-	_, err = c.BroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(at)},
-		externalapi.BroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastID: draftBroadcast})
+	_, err = c.EmailBroadcastsSchedule(t.Context(), &externalapi.ScheduleBroadcastInput{Schedule: testhelper.ExternalMoment(at)},
+		externalapi.EmailBroadcastsScheduleParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)), BroadcastID: draftBroadcast})
 	require.NoError(t, err)
 	read, err := testhelper.GetEmailBroadcast(t.Context(), c, externalapi.EmailBroadcastsGetParams{BroadcastID: draftBroadcast})
 	require.NoError(t, err)

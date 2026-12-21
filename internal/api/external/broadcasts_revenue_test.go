@@ -19,7 +19,7 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
 
-	report, err := c.BroadcastsReport(t.Context(), externalapi.BroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastPennantOfferID)})
+	report, err := c.SMSBroadcastsReport(t.Context(), externalapi.SMSBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastPennantOfferID)})
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.NewNilCurrencyCode("USD"), report.Revenue.ReportingCurrency)
@@ -38,8 +38,8 @@ func TestTheBroadcastReportCarriesItsOrdersRevenueAndRevenuePerRecipient(t *test
 func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.PennantID, apitokens.ScopeBroadcastsRead))
-	params := externalapi.BroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastPennantTwoOrdersID)}
-	before, err := c.BroadcastsReport(t.Context(), params)
+	params := externalapi.SMSBroadcastsReportParams{BroadcastID: entityIDString(fixtures.BroadcastPennantTwoOrdersID)}
+	before, err := c.SMSBroadcastsReport(t.Context(), params)
 	require.NoError(t, err)
 	require.EqualValues(t, 4, before.RevenuePerRecipient.TrackedMessages, "all four texts are tracked before the withdrawal")
 	require.EqualValues(t, 5000, before.RevenuePerRecipient.Amount, "Ada's 30.00 and Bea's 20.00")
@@ -47,7 +47,7 @@ func TestADefaultsWithdrawalTakesACreditedTextOutOfTheReportsRevenuePerRecipient
 	// test writes: the default turned off is the withdrawal under test: the credited text leaves the report's figure
 	env.TurnTrackingDefaultOff(t, fixtures.PennantOwnerPiaEmail, fixtures.PennantID)
 
-	report, err := c.BroadcastsReport(t.Context(), params)
+	report, err := c.SMSBroadcastsReport(t.Context(), params)
 	require.NoError(t, err)
 	assert.EqualValues(t, 5000, report.Revenue.Amount, "the revenue keeps Bea's Order")
 	perRecipient := report.RevenuePerRecipient

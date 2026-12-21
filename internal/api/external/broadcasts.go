@@ -6,7 +6,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -36,12 +35,6 @@ func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.Broadc
 		return nil, err
 	}
 	return mapper.BroadcastPage(page.Map(mapper.BroadcastToSummary)), nil
-}
-
-// BroadcastsGet reads a Broadcast of any Channel as its summary, without its content: the Channel's
-// own address, /<channel>-broadcasts/{broadcastId}, answers that.
-func (h *Handlers) BroadcastsGet(ctx context.Context, params externalapi.BroadcastsGetParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
 }
 
 // EmailBroadcastsCreate makes a draft email Broadcast.
@@ -162,65 +155,9 @@ func (h *Handlers) TelegramBroadcastsUpdate(ctx context.Context, req *externalap
 	return new(mapper.TelegramBroadcastETagged(b)), nil
 }
 
-// BroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100).
-func (h *Handlers) BroadcastsArchive(ctx context.Context, params externalapi.BroadcastsArchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Archive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
-}
-
-// BroadcastsUnarchive brings an archived broadcast back to the list.
-func (h *Handlers) BroadcastsUnarchive(ctx context.Context, params externalapi.BroadcastsUnarchiveParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Unarchive(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
-}
-
-// BroadcastsGetSegment reads the Segment a Broadcast goes to, as its summary.
-func (h *Handlers) BroadcastsGetSegment(ctx context.Context, params externalapi.BroadcastsGetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Get(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
-}
-
-// BroadcastsDeleteSegment clears the Segment of a draft, on the Revision the request's If-Match names.
-func (h *Handlers) BroadcastsDeleteSegment(ctx context.Context, params externalapi.BroadcastsDeleteSegmentParams) error {
-	revision, err := response.RevisionOf(params.IfMatch)
-	if err != nil {
-		return err
-	}
-	_, err = h.Broadcasts.ClearSegment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), revision)
-	return err
-}
-
-// BroadcastsSetSegment points a draft at a Segment, on the Revision the request's If-Match names.
-func (h *Handlers) BroadcastsSetSegment(ctx context.Context, req *externalapi.SetBroadcastSegmentInput, params externalapi.BroadcastsSetSegmentParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	in, err := inputs.BroadcastSetSegment(req, params.IfMatch)
-	if err != nil {
-		return nil, err
-	}
-	return summarized(h.BroadcastViews.SetSegment(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), in))
-}
-
-// BroadcastsSchedule and BroadcastsUnschedule are send-class (ADR 0016, "Send is a
-// second lock"): they need broadcasts:send, which authoring scopes never imply. Over
-// MCP they additionally need mcp:send (the send effect).
-func (h *Handlers) BroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.BroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	in, err := inputs.BroadcastSchedule(req, params.IfMatch)
-	if err != nil {
-		return nil, err
-	}
-	return summarized(h.BroadcastViews.ScheduleAt(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID), in))
-}
-
-func (h *Handlers) BroadcastsUnschedule(ctx context.Context, params externalapi.BroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Unschedule(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
-}
-
-// BroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it left
-// unsent. It only narrows reach, so it is authoring (broadcasts:write), not send-class: a token, or
-// an Agent connection without mcp:send, that cannot send can still stop a send.
-func (h *Handlers) BroadcastsCancel(ctx context.Context, params externalapi.BroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
-	return summarized(h.BroadcastViews.Cancel(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID)))
-}
-
 // A Channel's address runs the lifecycle of its Broadcasts (ADR 0344): each action finds the
 // Broadcast on that Channel first, so one of another Channel is a 404 as one that does not exist
-// (ADR 0210), then does what the flat operation does.
+// (ADR 0210), then runs the lifecycle operation.
 
 // onItsChannel is the id of the Broadcast the Channel's address names, ErrNotFound when it is on
 // another Channel.
@@ -284,17 +221,17 @@ func (h *Handlers) EmailBroadcastsUnarchive(ctx context.Context, params external
 	return h.unarchiveOn(ctx, channels.Email, params.BroadcastID)
 }
 
-// EmailBroadcastsSchedule is send-class, as BroadcastsSchedule is.
+// EmailBroadcastsSchedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) EmailBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.EmailBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.Email, params.BroadcastID, req, params.IfMatch)
 }
 
-// EmailBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
+// EmailBroadcastsUnschedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) EmailBroadcastsUnschedule(ctx context.Context, params externalapi.EmailBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.Email, params.BroadcastID)
 }
 
-// EmailBroadcastsCancel is authoring, as BroadcastsCancel is.
+// EmailBroadcastsCancel ends a sending Broadcast (ADR 0150). It only narrows reach, so it is authoring (broadcasts:write), not send-class.
 func (h *Handlers) EmailBroadcastsCancel(ctx context.Context, params externalapi.EmailBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.Email, params.BroadcastID)
 }
@@ -307,17 +244,17 @@ func (h *Handlers) SMSBroadcastsUnarchive(ctx context.Context, params externalap
 	return h.unarchiveOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-// SMSBroadcastsSchedule is send-class, as BroadcastsSchedule is.
+// SMSBroadcastsSchedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) SMSBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.SMSBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.SMS, params.BroadcastID, req, params.IfMatch)
 }
 
-// SMSBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
+// SMSBroadcastsUnschedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) SMSBroadcastsUnschedule(ctx context.Context, params externalapi.SMSBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.SMS, params.BroadcastID)
 }
 
-// SMSBroadcastsCancel is authoring, as BroadcastsCancel is.
+// SMSBroadcastsCancel ends a sending Broadcast (ADR 0150). It only narrows reach, so it is authoring (broadcasts:write), not send-class.
 func (h *Handlers) SMSBroadcastsCancel(ctx context.Context, params externalapi.SMSBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.SMS, params.BroadcastID)
 }
@@ -330,41 +267,19 @@ func (h *Handlers) TelegramBroadcastsUnarchive(ctx context.Context, params exter
 	return h.unarchiveOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
-// TelegramBroadcastsSchedule is send-class, as BroadcastsSchedule is.
+// TelegramBroadcastsSchedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) TelegramBroadcastsSchedule(ctx context.Context, req *externalapi.ScheduleBroadcastInput, params externalapi.TelegramBroadcastsScheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.scheduleOn(ctx, channels.Telegram, params.BroadcastID, req, params.IfMatch)
 }
 
-// TelegramBroadcastsUnschedule is send-class, as BroadcastsUnschedule is.
+// TelegramBroadcastsUnschedule is send-class (ADR 0016, "Send is a second lock"): it needs broadcasts:send, which authoring scopes never imply, and over MCP mcp:send.
 func (h *Handlers) TelegramBroadcastsUnschedule(ctx context.Context, params externalapi.TelegramBroadcastsUnscheduleParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.unscheduleOn(ctx, channels.Telegram, params.BroadcastID)
 }
 
-// TelegramBroadcastsCancel is authoring, as BroadcastsCancel is.
+// TelegramBroadcastsCancel ends a sending Broadcast (ADR 0150). It only narrows reach, so it is authoring (broadcasts:write), not send-class.
 func (h *Handlers) TelegramBroadcastsCancel(ctx context.Context, params externalapi.TelegramBroadcastsCancelParams) (*externalapi.BroadcastSummaryHeaders, error) {
 	return h.cancelOn(ctx, channels.Telegram, params.BroadcastID)
-}
-
-// BroadcastsReview reads what scheduling or sending the Broadcast would approve (ADR 0132): its
-// authors since it was last scheduled or sent, its Segment's last author and the hosts its message
-// reaches. An authoring read, never send-class.
-func (h *Handlers) BroadcastsReview(ctx context.Context, params externalapi.BroadcastsReviewParams) (*externalapi.BroadcastReview, error) {
-	r, err := h.Broadcasts.Review(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.BroadcastID))
-	if err != nil {
-		return nil, err
-	}
-	res := mapper.BroadcastReviewToResource(r)
-	return &res, nil
-}
-
-func (h *Handlers) BroadcastsReport(ctx context.Context, params externalapi.BroadcastsReportParams) (*externalapi.BroadcastReport, error) {
-	id := resources.EntityKey(params.BroadcastID)
-	r, err := h.BroadcastViews.Report(ctx, auth.TokenScoped(ctx), id)
-	if err != nil {
-		return nil, err
-	}
-	res := mapper.BroadcastReportToResource(r)
-	return &res, nil
 }
 
 // onChannel names a Broadcast as a Channel's own address does (ADR 0210): one of another Channel is

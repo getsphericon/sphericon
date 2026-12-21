@@ -9,7 +9,6 @@ import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
-import com.sphericon.generated.broadcasts.item.WithBroadcastItemRequestBuilder;
 import com.sphericon.generated.models.BroadcastChannel;
 import com.sphericon.generated.models.BroadcastPage;
 import com.sphericon.generated.models.ProblemDetails;
@@ -22,18 +21,6 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class BroadcastsRequestBuilder extends BaseRequestBuilder {
-    /**
-     * Gets an item from the com.sphericon.generated.broadcasts.item collection
-     * @param broadcastId Unique identifier
-     * @return a {@link WithBroadcastItemRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public WithBroadcastItemRequestBuilder byBroadcastId(@jakarta.annotation.Nonnull final String broadcastId) {
-        Objects.requireNonNull(broadcastId);
-        final HashMap<String, Object> urlTplParams = new HashMap<String, Object>(this.pathParameters);
-        urlTplParams.put("broadcastId", broadcastId);
-        return new WithBroadcastItemRequestBuilder(urlTplParams, requestAdapter);
-    }
     /**
      * Instantiates a new {@link BroadcastsRequestBuilder} and sets the default values.
      * @param pathParameters Path parameters for the request

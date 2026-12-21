@@ -249,14 +249,14 @@ func (a *Agent) SaveBroadcast(d Draft) externalapi.EntityID {
 // TrySchedule tries to schedule the Broadcast and returns why the tool refused, or "" when it ran.
 func (a *Agent) TrySchedule(id externalapi.EntityID) string {
 	a.w.t.Helper()
-	_, failure := a.call("broadcasts_schedule", map[string]any{"broadcastId": jsonID(string(id)), "schedule": map[string]any{kindKey: "moment", "at": "2099-01-01T00:00:00Z"}})
+	_, failure := a.call("email_broadcasts_schedule", map[string]any{"broadcastId": jsonID(string(id)), "schedule": map[string]any{kindKey: "moment", "at": "2099-01-01T00:00:00Z"}})
 	return failure
 }
 
 // CanSend reports whether the agent is offered any send-class tool.
 func (a *Agent) CanSend() bool {
 	return slices.ContainsFunc(a.Tools(), func(name string) bool {
-		return slices.Contains([]string{"emails_send", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}, name)
+		return slices.Contains([]string{"emails_send", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "automations_publish", "rules_publish"}, name)
 	})
 }
 

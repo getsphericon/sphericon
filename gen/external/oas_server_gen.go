@@ -128,46 +128,6 @@ type Handler interface {
 	//
 	// GET /brand-kit
 	BrandKitGet(ctx context.Context) (*BrandKitResourceHeaders, error)
-	// BroadcastsArchive implements Broadcasts_archive operation.
-	//
-	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list but keeps its report and
-	// figures, and can be unarchived. A scheduled or sending broadcast is work in flight and cannot be
-	// archived (409). Archiving an archived broadcast changes nothing.
-	//
-	// POST /broadcasts/{broadcastId}/archive
-	BroadcastsArchive(ctx context.Context, params BroadcastsArchiveParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsCancel implements Broadcasts_cancel operation.
-	//
-	// Cancel a sending broadcast (ADR 0150): it moves to `cancelled`, final, and no recipient without a
-	// message gets one afterwards. A message already handed to the provider goes out, since a provider
-	// cannot be called back. The answer carries `unsent`, the recipients left unsent. A held broadcast is
-	// sending and is cancelled like any other. Anything but a sending broadcast is a 409. Not send-class:
-	// it only narrows reach, so it needs broadcasts:write, and over MCP no mcp:send.
-	//
-	// POST /broadcasts/{broadcastId}/cancel
-	BroadcastsCancel(ctx context.Context, params BroadcastsCancelParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsDeleteSegment implements Broadcasts_deleteSegment operation.
-	//
-	// Clear the Segment of a draft broadcast, which leaves its audience to be chosen again: Send and
-	// Schedule refuse it with 400 until a Segment is set. Requires `If-Match`. Clearing a cleared Segment
-	// changes nothing. An archived broadcast is a 409.
-	//
-	// DELETE /broadcasts/{broadcastId}/segment
-	BroadcastsDeleteSegment(ctx context.Context, params BroadcastsDeleteSegmentParams) error
-	// BroadcastsGet implements Broadcasts_get operation.
-	//
-	// Read a broadcast of any Channel as its summary: its Channel, lifecycle and figures, without its
-	// content, which `/<channel>-broadcasts/{broadcastId}` answers. The answer's `ETag` is its Revision.
-	//
-	// GET /broadcasts/{broadcastId}
-	BroadcastsGet(ctx context.Context, params BroadcastsGetParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsGetSegment implements Broadcasts_getSegment operation.
-	//
-	// Read the Segment a broadcast goes to: the broadcast's summary, whose `segment` is null while its
-	// audience is not chosen. The answer's `ETag` is its Revision.
-	//
-	// GET /broadcasts/{broadcastId}/segment
-	BroadcastsGetSegment(ctx context.Context, params BroadcastsGetSegmentParams) (*BroadcastSummaryHeaders, error)
 	// BroadcastsList implements Broadcasts_list operation.
 	//
 	// List the broadcasts of every Channel, each as its summary. A broadcast is created, read and updated
@@ -175,68 +135,6 @@ type Handler interface {
 	//
 	// GET /broadcasts
 	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastPage, error)
-	// BroadcastsReport implements Broadcasts_report operation.
-	//
-	// Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
-	// credited to the broadcast and its Revenue per recipient.
-	//
-	// GET /broadcasts/{broadcastId}/report
-	BroadcastsReport(ctx context.Context, params BroadcastsReportParams) (*BroadcastReport, error)
-	// BroadcastsReview implements Broadcasts_review operation.
-	//
-	// Read what scheduling the broadcast would approve (ADR 0132, ADR 0272): every author of a change to
-	// it since it was last scheduled or sent, the revision that was read on, the `recipients` it would
-	// take now (absent while no audience is chosen) and every reason Schedule would refuse it in
-	// `refusals`, each with the code Schedule refuses with and the field at fault. A broadcast that cannot
-	// be sent is still answered with 200; only an unknown broadcast is a 404. Schedule and Send keep all
-	// their own checks. Not send-class: over MCP no mcp:send.
-	//
-	// GET /broadcasts/{broadcastId}/review
-	BroadcastsReview(ctx context.Context, params BroadcastsReviewParams) (*BroadcastReview, error)
-	// BroadcastsSchedule implements Broadcasts_schedule operation.
-	//
-	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
-	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
-	// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
-	// latest version: recipients are resolved at send time from that version, so a later edit of the
-	// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
-	// version. An archived segment is refused. 409 when the integration it sends through cannot send
-	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
-	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
-	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
-	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
-	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
-	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
-	// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
-	// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
-	// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
-	// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
-	// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
-	// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
-	//
-	// POST /broadcasts/{broadcastId}/schedule
-	BroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params BroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsSetSegment implements Broadcasts_setSegment operation.
-	//
-	// Set the Segment of a draft broadcast, which chooses its audience. Does not send. Requires
-	// `If-Match`. An archived broadcast is a 409.
-	//
-	// PUT /broadcasts/{broadcastId}/segment
-	BroadcastsSetSegment(ctx context.Context, req *SetBroadcastSegmentInput, params BroadcastsSetSegmentParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsUnarchive implements Broadcasts_unarchive operation.
-	//
-	// Bring an archived broadcast back to the list, in the send state it had.
-	//
-	// POST /broadcasts/{broadcastId}/unarchive
-	BroadcastsUnarchive(ctx context.Context, params BroadcastsUnarchiveParams) (*BroadcastSummaryHeaders, error)
-	// BroadcastsUnschedule implements Broadcasts_unschedule operation.
-	//
-	// Cancel a scheduled broadcast and return it to draft, dropping its pin of the segment's version:
-	// scheduling again pins the segment's latest one. Anything but a scheduled broadcast is a 409.
-	// Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
-	//
-	// POST /broadcasts/{broadcastId}/unschedule
-	BroadcastsUnschedule(ctx context.Context, params BroadcastsUnscheduleParams) (*BroadcastSummaryHeaders, error)
 	// CapturedMessagesDelete implements CapturedMessages_delete operation.
 	//
 	// Delete one Captured message.
@@ -625,10 +523,24 @@ type Handler interface {
 	EmailBroadcastsReview(ctx context.Context, params EmailBroadcastsReviewParams) (*BroadcastReview, error)
 	// EmailBroadcastsSchedule implements EmailBroadcasts_schedule operation.
 	//
-	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
-	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
-	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
-	// broadcasts:send scope, and mcp:send over MCP.
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
+	// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
+	// latest version: recipients are resolved at send time from that version, so a later edit of the
+	// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
+	// version. An archived segment is refused. 409 when the integration it sends through cannot send
+	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
+	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
+	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
+	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
+	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
+	// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
+	// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
+	// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
+	// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
+	// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
+	// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /email-broadcasts/{broadcastId}/schedule
 	EmailBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params EmailBroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
@@ -1028,10 +940,24 @@ type Handler interface {
 	SMSBroadcastsReview(ctx context.Context, params SMSBroadcastsReviewParams) (*BroadcastReview, error)
 	// SMSBroadcastsSchedule implements SmsBroadcasts_schedule operation.
 	//
-	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
-	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
-	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
-	// broadcasts:send scope, and mcp:send over MCP.
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
+	// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
+	// latest version: recipients are resolved at send time from that version, so a later edit of the
+	// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
+	// version. An archived segment is refused. 409 when the integration it sends through cannot send
+	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
+	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
+	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
+	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
+	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
+	// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
+	// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
+	// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
+	// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
+	// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
+	// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /sms-broadcasts/{broadcastId}/schedule
 	SMSBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params SMSBroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)
@@ -1312,10 +1238,24 @@ type Handler interface {
 	TelegramBroadcastsReview(ctx context.Context, params TelegramBroadcastsReviewParams) (*BroadcastReview, error)
 	// TelegramBroadcastsSchedule implements TelegramBroadcasts_schedule operation.
 	//
-	// Schedule a draft or scheduled broadcast to send to its audience at a future time, with the checks,
-	// the `If-Match` rule and the refusals of `POST /broadcasts/{broadcastId}/schedule`. Requires
-	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. Send-class: needs the
-	// broadcasts:send scope, and mcp:send over MCP.
+	// Schedule a draft or scheduled broadcast to send to its audience at a future time. Requires
+	// `If-Match`: a broadcast changed since is a 412 and is not scheduled. The answer carries
+	// `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's
+	// latest version: recipients are resolved at send time from that version, so a later edit of the
+	// segment changes nothing for it until the broadcast is scheduled again, which pins the then latest
+	// version. An archived segment is refused. 409 when the integration it sends through cannot send
+	// (disabled or archived, or no default): a draft may name such an integration, only scheduling it is
+	// refused, and so is an archived broadcast, and one past draft and scheduled. An email broadcast is a
+	// 409 postal_address_required while the Workspace has no postal address (`postalAddress` of
+	// `GET /workspace`, set only in the console, ADR 0156) and a 409 consent_statement_required while
+	// `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). An
+	// email broadcast whose From (its own, else the integration's) is on no verified sending domain is a
+	// 400 naming `content.fromEmail` (ADR 0233). The schedule is a moment (`{kind: "moment", at}`) or a
+	// local time reached in each recipient's time zone (`{kind: "localTime", date, time}`, ADR 0157): the
+	// send starts when the time comes in UTC+14 and ends when it comes in UTC−12, each recipient is sent
+	// at the time in its own zone (its Contact's, else the Workspace's, else UTC), and a local time that
+	// has already come in UTC+14 is a 409 local_time_passed naming the earliest date the time of day can
+	// still take. Send-class: needs the broadcasts:send scope, and mcp:send over MCP.
 	//
 	// POST /telegram-broadcasts/{broadcastId}/schedule
 	TelegramBroadcastsSchedule(ctx context.Context, req *ScheduleBroadcastInput, params TelegramBroadcastsScheduleParams) (*BroadcastSummaryHeaders, error)

@@ -42,29 +42,9 @@ func BrandKitGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/brand-kit").Link()
 }
 
-// BroadcastsGet is the link of GET /api/broadcasts/{broadcastId} (Broadcasts_get).
-func BroadcastsGet(broadcastId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}").Link(broadcastId)
-}
-
-// BroadcastsGetSegment is the link of GET /api/broadcasts/{broadcastId}/segment (Broadcasts_getSegment).
-func BroadcastsGetSegment(broadcastId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}/segment").Link(broadcastId)
-}
-
 // BroadcastsList is the link of GET /api/broadcasts (Broadcasts_list).
 func BroadcastsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/broadcasts").Link()
-}
-
-// BroadcastsReport is the link of GET /api/broadcasts/{broadcastId}/report (Broadcasts_report).
-func BroadcastsReport(broadcastId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}/report").Link(broadcastId)
-}
-
-// BroadcastsReview is the link of GET /api/broadcasts/{broadcastId}/review (Broadcasts_review).
-func BroadcastsReview(broadcastId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/broadcasts/{broadcastId}/review").Link(broadcastId)
 }
 
 // CapturedMessagesGet is the link of GET /api/captured-messages/{capturedMessageId} (CapturedMessages_get).
