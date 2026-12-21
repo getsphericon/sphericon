@@ -1,7 +1,6 @@
 import { Menu, Stack, Text } from '@mantine/core'
-import { useInterval } from '@mantine/hooks'
+import { useCountdown } from '@mantine/hooks'
 import { IconKey, IconKeyOff } from '@tabler/icons-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
@@ -17,7 +16,6 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { minutesUntil } from '../../../utils/datetime.ts'
 import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
 
 export function EventSourceRotationActions({
@@ -93,8 +91,7 @@ export function EventSourceRotationActions({
 export function PreviousKeyMetadata({ previousKey }: { previousKey: SiteEventSourcePreviousKey }) {
   const { t } = useTranslation()
   const { formatDuration } = useFormat()
-  const [remaining, setRemaining] = useState(() => minutesUntil(previousKey.expiresAt))
-  useInterval(() => setRemaining(minutesUntil(previousKey.expiresAt)), 60_000, { autoInvoke: true })
+  const { count } = useCountdown({ targetDate: previousKey.expiresAt, interval: 60_000 })
   return (
     <Stack gap="xs">
       <Text size="sm" fw={600}>
@@ -105,7 +102,7 @@ export function PreviousKeyMetadata({ previousKey }: { previousKey: SiteEventSou
       </Text>
       <Text size="sm">
         {t(($) => $.settings.eventSources.overlapRemaining, {
-          duration: formatDuration(Math.ceil(remaining) * 60),
+          duration: formatDuration(Math.ceil(count / 1000)),
         })}
       </Text>
       <Text size="sm">
