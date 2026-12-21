@@ -29,7 +29,7 @@ var testHost = instancestates.TelemetryHost{
 
 func buildReport(t *testing.T, env *testhelper.TestEnv, now time.Time) telemetryapi.TelemetryReport {
 	t.Helper()
-	mod := instancestates.New(env.Unscoped, instancestates.Environment{}, func() time.Time { return now }, nil, nil, nil, nil, testHost, nil, slog.Default())
+	mod := instancestates.NewTelemetry(env.Unscoped, instancestates.Environment{}, func() time.Time { return now }, testHost, nil, slog.Default())
 	// test writes: TelemetryReport is the operation under test: every caller asserts the report it builds
 	report, err := mod.TelemetryReport(t.Context())
 	require.NoError(t, err)
@@ -82,7 +82,7 @@ func TestReportActivityFlagsFallAwayWhenNothingHappenedInThirtyDays(t *testing.T
 
 func TestReportAgeCountsWholeDaysSinceTheInstanceFirstStarted(t *testing.T) {
 	env := testhelper.Setup(t)
-	row, err := instancestates.New(env.Unscoped, instancestates.Environment{}, time.Now, nil, nil, nil, nil, testHost, nil, slog.Default()).Ensure(t.Context())
+	row, err := testhelper.Module[*instancestates.Settings](env).Ensure(t.Context())
 	require.NoError(t, err)
 
 	report := buildReport(t, env, row.CreatedAt.Add(42*24*time.Hour+3*time.Hour))
@@ -97,7 +97,7 @@ func TestReportEditionAndDeployShapeAreWhatTheCallerSays(t *testing.T) {
 	host.Edition = telemetryapi.TelemetryEditionEe
 	host.DeployShape = telemetryapi.TelemetryDeployShapeKubernetes
 
-	report, err := instancestates.New(env.Unscoped, instancestates.Environment{}, time.Now, nil, nil, nil, nil, host, nil, slog.Default()).TelemetryReport(t.Context())
+	report, err := instancestates.NewTelemetry(env.Unscoped, instancestates.Environment{}, time.Now, host, nil, slog.Default()).TelemetryReport(t.Context())
 	require.NoError(t, err)
 
 	assert.Equal(t, telemetryapi.TelemetryEditionEe, report.Edition)
@@ -134,7 +134,7 @@ func meterMonth(env *testhelper.TestEnv, months, day int) time.Time {
 
 func TestEmailFiguresCountAcceptedAndUnconfirmedEmailInTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	mod := instancestates.New(env.Unscoped, instancestates.Environment{}, func() time.Time { return meterMonth(env, 21, 5) }, nil, nil, nil, nil, testHost, nil, slog.Default())
+	mod := instancestates.NewTelemetry(env.Unscoped, instancestates.Environment{}, func() time.Time { return meterMonth(env, 21, 5) }, testHost, nil, slog.Default())
 
 	got, err := mod.EmailFigures(t.Context())
 

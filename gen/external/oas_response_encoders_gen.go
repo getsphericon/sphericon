@@ -1002,7 +1002,7 @@ func encodeConfirmationsGetResponse(response *ConfirmationResource, w http.Respo
 	return nil
 }
 
-func encodeConfirmationsListResponse(response *ConfirmationList, w http.ResponseWriter, span trace.Span) error {
+func encodeConfirmationsListResponse(response *ConfirmationPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1136,12 +1136,6 @@ func encodeConnectionsDeleteAuthorizationResponse(response *ConnectionsDeleteAut
 	return nil
 }
 
-func encodeConnectionsDeleteOrderSubscriptionResponse(response *ConnectionsDeleteOrderSubscriptionNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
 func encodeConnectionsDependenciesResponse(response *ConnectionDependencies, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
@@ -1205,7 +1199,7 @@ func encodeConnectionsGetCustomerImportResponse(response *CustomerImportSettings
 	return nil
 }
 
-func encodeConnectionsGetOrderImportResponse(response *OrderImportProgress, w http.ResponseWriter, span trace.Span) error {
+func encodeConnectionsGetEventImportResponse(response *EventImportSettings, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1218,15 +1212,7 @@ func encodeConnectionsGetOrderImportResponse(response *OrderImportProgress, w ht
 	return nil
 }
 
-func encodeConnectionsGetOrderSubscriptionResponse(response *OrderSubscription, w http.ResponseWriter, span trace.Span) error {
-	if err := func() error {
-		if err := response.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		return errors.Wrap(err, "validate")
-	}
+func encodeConnectionsGetOrderImportResponse(response *OrderImportProgress, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1281,7 +1267,7 @@ func encodeConnectionsListStoreOrderEventsResponse(response *StoreOrderEventHist
 	return nil
 }
 
-func encodeConnectionsPauseResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
+func encodeConnectionsListTopicSubscriptionsResponse(response *TopicSubscriptionList, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1302,7 +1288,7 @@ func encodeConnectionsPauseResponse(response *ConnectionResource, w http.Respons
 	return nil
 }
 
-func encodeConnectionsPutOrderSubscriptionResponse(response *OrderSubscription, w http.ResponseWriter, span trace.Span) error {
+func encodeConnectionsPauseResponse(response *ConnectionResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1351,6 +1337,19 @@ func encodeConnectionsRetryStoreOrderEventResponse(response *ConnectionsRetrySto
 }
 
 func encodeConnectionsRunCustomerImportResponse(response *CustomerImportPage, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeConnectionsRunEventImportResponse(response *EventImportProgress, w http.ResponseWriter, span trace.Span) error {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 
@@ -1419,6 +1418,40 @@ func encodeConnectionsUpdateResponse(response *ConnectionResource, w http.Respon
 }
 
 func encodeConnectionsUpdateCustomerImportResponse(response *CustomerImportSettings, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeConnectionsUpdateEventImportResponse(response *EventImportSettings, w http.ResponseWriter, span trace.Span) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeConnectionsUpdateTopicSubscriptionResponse(response *TopicSubscription, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1650,7 +1683,7 @@ func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWr
 	return nil
 }
 
-func encodeContactsListResponse(response *ContactList, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsListResponse(response *ContactPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1747,7 +1780,7 @@ func encodeCustomFieldsGetResponse(response *CustomFieldResourceHeaders, w http.
 	return nil
 }
 
-func encodeCustomFieldsListResponse(response *CustomFieldList, w http.ResponseWriter, span trace.Span) error {
+func encodeCustomFieldsListResponse(response *CustomFieldPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -2109,7 +2142,7 @@ func encodeEngagementTrackingGrantsCreateResponse(response *RecordedEngagementTr
 	return nil
 }
 
-func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentList, w http.ResponseWriter, span trace.Span) error {
+func encodeEngagementTrackingListResponse(response *EngagementTrackingConsentPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -3649,7 +3682,7 @@ func encodeSuppressionsGetResponse(response *SuppressionResource, w http.Respons
 	return nil
 }
 
-func encodeSuppressionsListResponse(response *SuppressionList, w http.ResponseWriter, span trace.Span) error {
+func encodeSuppressionsListResponse(response *SuppressionPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -3718,7 +3751,7 @@ func encodeTagsListResponse(response *TagPage, w http.ResponseWriter, span trace
 	return nil
 }
 
-func encodeTagsListForContactResponse(response *TagList, w http.ResponseWriter, span trace.Span) error {
+func encodeTagsListForContactResponse(response *ContactTagPage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -4525,7 +4558,7 @@ func encodeUnsubscribesGetResponse(response *UnsubscribeResource, w http.Respons
 	return nil
 }
 
-func encodeUnsubscribesListResponse(response *UnsubscribeList, w http.ResponseWriter, span trace.Span) error {
+func encodeUnsubscribesListResponse(response *UnsubscribePage, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

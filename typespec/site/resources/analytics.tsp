@@ -202,13 +202,16 @@ model SiteNewPeoplePoint {
   /** Contacts a customer data platform created through an Event source that day */
   eventSource: int32;
 
+  /** Contacts created by a connected Data source that day */
+  dataSource: int32;
+
   /** Contacts created by a CSV import that day */
   `import`: int32;
 }
 
 /** New people: Contacts created in the selected range, per Report day and by Contact source */
 model SiteNewPeopleReport {
-  /** Contacts who signed up within the range: those a CSV import created are in the series, not here */
+  /** Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources */
   total: int32;
 
   /** One point per Report day in the range, oldest first */

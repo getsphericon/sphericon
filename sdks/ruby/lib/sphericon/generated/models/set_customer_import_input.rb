@@ -30,6 +30,24 @@ module Sphericon
           @backing_store.set("mode", value)
         end
 
+        # Named string values declared by the Import stream.
+        def parameters
+          @backing_store.get("parameters")
+        end
+
+        def parameters=(value)
+          @backing_store.set("parameters", value)
+        end
+
+        # The syncMode property
+        def sync_mode
+          @backing_store.get("syncMode")
+        end
+
+        def sync_mode=(value)
+          @backing_store.set("syncMode", value)
+        end
+
         # Instantiates a new SetCustomerImportInput and sets the default values.
         # @return a void
         def initialize
@@ -50,7 +68,9 @@ module Sphericon
         def get_field_deserializers
           {
             "fields" => ->(n) { @backing_store.set("fields", n.get_collection_of_primitive_values(String)) },
-            "mode" => ->(n) { @backing_store.set("mode", n.get_enum_value(Sphericon::Generated::Models::CustomerImportMode)) }
+            "mode" => ->(n) { @backing_store.set("mode", n.get_enum_value(Sphericon::Generated::Models::CustomerImportMode)) },
+            "parameters" => ->(n) { @backing_store.set("parameters", n.get_object_value(->(pn) { Sphericon::Generated::Models::ImportStreamParameters.create_from_discriminator_value(pn) })) },
+            "syncMode" => ->(n) { @backing_store.set("syncMode", n.get_string_value) }
           }
         end
 
@@ -62,6 +82,8 @@ module Sphericon
 
           writer.write_collection_of_primitive_values("fields", @backing_store.get("fields"))
           writer.write_enum_value("mode", @backing_store.get("mode"))
+          writer.write_object_value("parameters", @backing_store.get("parameters"))
+          writer.write_string_value("syncMode", @backing_store.get("syncMode"))
         end
       end
     end

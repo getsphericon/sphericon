@@ -77,13 +77,14 @@ func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, w Window) (*SMSReport,
 		{alias: "delivered", matching: outboundmessage.DeliveredAtNotNil()},
 		{alias: "undelivered", matching: outboundmessage.UndeliveredAtNotNil()},
 	}
-	current, previous, series, err := channelReport(ctx, s, channels.SMS, days, own,
-		func(w reportday.Window, rows []smsRow, at side) (SMSPeriod, error) {
-			return smsPeriod(w, rows, codes.at(at), counts.at(at)), nil
-		}, smsPoint)
+	rows, err := channelCounts[smsRow](ctx, s, []channels.Channel{channels.SMS}, both(days), own...)
 	if err != nil {
 		return nil, err
 	}
+	current, previous, series := channelReport(days, rows,
+		func(w reportday.Window, rows []smsRow, at side) SMSPeriod {
+			return smsPeriod(w, rows, codes.at(at), counts.at(at))
+		}, smsPoint)
 	return &SMSReport{Current: current, Previous: previous, Series: series}, nil
 }
 

@@ -1,20 +1,28 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
-import { useSuspenseQuery, useQueryClient, useMutation } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
+import { Button, Group, Radio, Stack, Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { refusedBy } from '../../../forms/refusals.ts'
+import type { Refused } from '../../../forms/refusals.ts'
+import { SaveForm } from '../../../forms/SaveForm.tsx'
+import { schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
+import { useAppForm } from '../../../forms/useAppForm.ts'
+import { RunOrderImportInput as zRunOrderImportInput } from '../../../generated/site-orval/forms.ts'
+import type { RunOrderImportInput, SiteImportStream } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsGetOrderImportSuspenseQueryOptions,
   siteConnectionsRunOrderImport,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { useImportRun } from './useImportRun.ts'
 
 interface OrderImportProps {
   workspaceId: string
   connectionId: string
-  paused: boolean
+  stream: SiteImportStream
+  unavailable: boolean
 }
 
 export function OrderImport(props: OrderImportProps) {
@@ -24,74 +32,112 @@ export function OrderImport(props: OrderImportProps) {
       fallback={<BlockSkeleton />}
       errorTitle={t(($) => $.settings.orderImport.retryStatus)}
     >
-      <OrderImportProgress {...props} />
+      <OrderImportForm {...props} />
     </QueryBoundary>
   )
 }
 
-function OrderImportProgress({ workspaceId, connectionId, paused }: OrderImportProps) {
-  const actionFeedback = useMutationFeedback()
-
+function OrderImportForm({ workspaceId, connectionId, stream, unavailable }: OrderImportProps) {
   const { t } = useTranslation()
-  const client = useQueryClient()
-
-  const options = getSiteConnectionsGetOrderImportSuspenseQueryOptions(workspaceId, connectionId)
-  const { data: status } = useSuspenseQuery(options)
-  const request = useRef<AbortController>(null)
-
-  useEffect(() => () => request.current?.abort(), [])
-
-  const run = useMutation({
-    mutationFn: async () => {
-      const controller = new AbortController()
-      request.current = controller
-      try {
-        let complete = false
-        while (!complete && !controller.signal.aborted) {
-          // oxlint-disable-next-line eslint/no-await-in-loop -- Each request advances the saved checkpoint.
-          const data = await siteConnectionsRunOrderImport(workspaceId, connectionId, {
-            signal: controller.signal,
-          })
-          // oxlint-disable-next-line eslint/no-await-in-loop -- Refresh the saved progress before reading the next page.
-          await client.invalidateQueries({ queryKey: options.queryKey })
-          complete = data.complete
-        }
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          throw error
-        }
-      }
+  const feedback = useMutationFeedback()
+  const schema = useSchemaParts()
+  const params = { streamId: stream.id }
+  const { data: saved } = useSuspenseQuery(
+    getSiteConnectionsGetOrderImportSuspenseQueryOptions(workspaceId, connectionId, params),
+  )
+  const initial: RunOrderImportInput = {
+    syncMode: saved.syncMode || stream.syncModes[0] || '',
+    parameters: saved.syncMode ? saved.parameters : schemaDefaults(stream.parametersSchema),
+  }
+  const form = useAppForm({
+    defaultValues: initial,
+    validators: {
+      onDynamic: zRunOrderImportInput,
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, submit(value)),
     },
-    onError: (error) =>
-      actionFeedback.error(
+  })
+  const run = useImportRun(
+    async (data: RunOrderImportInput, first, signal) =>
+      siteConnectionsRunOrderImport(
+        workspaceId,
+        connectionId,
+        { ...data, restart: first && Boolean(data.restart) },
+        params,
+        { signal },
+      ),
+    (error) =>
+      feedback.error(
         error,
         t(($) => $.settings.orderImport.error),
+        form,
       ),
-  })
+  )
+  const status = run.progress ?? saved
+  async function submit(value: RunOrderImportInput) {
+    const result = await run.mutateAsync({ ...value, restart: status.complete })
+    if (result) {
+      form.reset({ syncMode: result.syncMode, parameters: result.parameters })
+    }
+  }
 
   return (
-    <Stack>
-      <Text size="sm">{t(($) => $.settings.orderImport.description)}</Text>
-      {status.started && (
-        <Text size="sm" component="output">
-          {t(($) => $.settings.orderImport.processed, { count: status.processed })}
-        </Text>
-      )}
-      {status.complete && <Text size="sm">{t(($) => $.settings.orderImport.complete)}</Text>}
-      {!status.complete && run.isPending && (
-        <Group>
-          <Button variant="default" onClick={() => request.current?.abort()}>
+    <>
+      <SaveForm form={form} pending={run.isPending}>
+        <Stack>
+          <Text size="sm">{t(($) => $.settings.orderImport.description)}</Text>
+          {stream.syncModes.length > 1 && (
+            <form.AppField name="syncMode">
+              {(field) => (
+                <field.RadioGroupField label={t(($) => $.settings.customerImport.syncMode)}>
+                  <Stack gap="xs" mt="xs">
+                    {stream.syncModes.map((mode) => (
+                      <Radio key={mode} value={mode} label={mode} />
+                    ))}
+                  </Stack>
+                </field.RadioGroupField>
+              )}
+            </form.AppField>
+          )}
+          {stream.parametersSchema && (
+            <form.AppField name="parameters" validators={schema.validators}>
+              {(field) => (
+                <field.SchemaField schema={stream.parametersSchema} parts={schema.parts} />
+              )}
+            </form.AppField>
+          )}
+          {status.started && (
+            <Text size="sm" component="output">
+              {t(($) => $.settings.orderImport.processed, { count: status.processed })}
+            </Text>
+          )}
+          {status.failed && (
+            <Text size="sm" component="output">
+              {t(($) => $.settings.orderImport.error)}
+            </Text>
+          )}
+          {status.complete && <Text size="sm">{t(($) => $.settings.orderImport.complete)}</Text>}
+          <Group>
+            {!run.isPending && (
+              <Button type="submit" disabled={unavailable}>
+                {status.started && !status.complete
+                  ? t(($) => $.settings.orderImport.resume)
+                  : t(($) => $.settings.orderImport.start)}
+              </Button>
+            )}
+          </Group>
+        </Stack>
+      </SaveForm>
+      {run.isPending && (
+        <Group mt="sm">
+          <Button type="button" variant="default" onClick={run.pause}>
             {t(($) => $.settings.orderImport.pause)}
           </Button>
         </Group>
       )}
-      {!status.complete && !run.isPending && (
-        <Button disabled={paused} onClick={() => run.mutate()}>
-          {status.started
-            ? t(($) => $.settings.orderImport.resume)
-            : t(($) => $.settings.orderImport.start)}
-        </Button>
-      )}
-    </Stack>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={run.isPending} />
+      </form.AppForm>
+    </>
   )
 }

@@ -176,7 +176,8 @@ func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of 
 
 // historyIn is history for the Workspace ws the caller has read.
 func historyIn(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
-	f, counted, err := creditedRows(ctx, s, ws, ids, column, of, countedColumn)
+	selection := creditedSelection{ids: ids, column: column, orders: of}
+	f, counted, err := selection.rows(ctx, s, ws, countedColumn)
 	if err != nil {
 		return HistoryFigures{}, err
 	}

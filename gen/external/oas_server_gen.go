@@ -301,7 +301,7 @@ type Handler interface {
 	// with `POST /destination-lookups`.
 	//
 	// GET /confirmations
-	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationList, error)
+	ConfirmationsList(ctx context.Context, params ConfirmationsListParams) (*ConfirmationPage, error)
 	// ConnectionsCatalog implements Connections_catalog operation.
 	//
 	// Discover the effective Provider implementations on this Instance. Connections that require browser
@@ -344,13 +344,6 @@ type Handler interface {
 	//
 	// DELETE /connections/{connectionId}/authorization
 	ConnectionsDeleteAuthorization(ctx context.Context, params ConnectionsDeleteAuthorizationParams) error
-	// ConnectionsDeleteOrderSubscription implements Connections_deleteOrderSubscription operation.
-	//
-	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
-	// nothing.
-	//
-	// DELETE /connections/{connectionId}/order-subscription
-	ConnectionsDeleteOrderSubscription(ctx context.Context, params ConnectionsDeleteOrderSubscriptionParams) error
 	// ConnectionsDependencies implements Connections_dependencies operation.
 	//
 	// List uses that must be moved or removed before deleting the Connection.
@@ -369,18 +362,18 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}/customer-import
 	ConnectionsGetCustomerImport(ctx context.Context, params ConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
+	// ConnectionsGetEventImport implements Connections_getEventImport operation.
+	//
+	// Read the saved configuration and progress of a historical Event stream.
+	//
+	// GET /connections/{connectionId}/event-import
+	ConnectionsGetEventImport(ctx context.Context, params ConnectionsGetEventImportParams) (*EventImportSettings, error)
 	// ConnectionsGetOrderImport implements Connections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
 	// GET /connections/{connectionId}/order-import
 	ConnectionsGetOrderImport(ctx context.Context, params ConnectionsGetOrderImportParams) (*OrderImportProgress, error)
-	// ConnectionsGetOrderSubscription implements Connections_getOrderSubscription operation.
-	//
-	// Read where this Connection's paid order subscription stands.
-	//
-	// GET /connections/{connectionId}/order-subscription
-	ConnectionsGetOrderSubscription(ctx context.Context, params ConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error)
 	// ConnectionsList implements Connections_list operation.
 	//
 	// List the Workspace's Connections, newest first. Credentials are write-only.
@@ -393,19 +386,18 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}/order-events
 	ConnectionsListStoreOrderEvents(ctx context.Context, params ConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	// ConnectionsListTopicSubscriptions implements Connections_listTopicSubscriptions operation.
+	//
+	// List the account's declared topics and their delivery status.
+	//
+	// GET /connections/{connectionId}/topic-subscriptions
+	ConnectionsListTopicSubscriptions(ctx context.Context, params ConnectionsListTopicSubscriptionsParams) (*TopicSubscriptionList, error)
 	// ConnectionsPause implements Connections_pause operation.
 	//
 	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
 	// POST /connections/{connectionId}/pause
 	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (*ConnectionResource, error)
-	// ConnectionsPutOrderSubscription implements Connections_putOrderSubscription operation.
-	//
-	// Register this Connection's live paid order subscription with the Provider. Registering an active
-	// subscription changes nothing.
-	//
-	// PUT /connections/{connectionId}/order-subscription
-	ConnectionsPutOrderSubscription(ctx context.Context, params ConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error)
 	// ConnectionsResume implements Connections_resume operation.
 	//
 	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
@@ -424,13 +416,19 @@ type Handler interface {
 	// Import one page of customers using the saved configuration.
 	//
 	// POST /connections/{connectionId}/customer-import/run
-	ConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	ConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params ConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	// ConnectionsRunEventImport implements Connections_runEventImport operation.
+	//
+	// Import one page of historical Events using the saved configuration.
+	//
+	// POST /connections/{connectionId}/event-import/run
+	ConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params ConnectionsRunEventImportParams) (*EventImportProgress, error)
 	// ConnectionsRunOrderImport implements Connections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
 	// POST /connections/{connectionId}/order-import/run
-	ConnectionsRunOrderImport(ctx context.Context, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
+	ConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params ConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// ConnectionsSenderOptions implements Connections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -451,6 +449,18 @@ type Handler interface {
 	//
 	// PATCH /connections/{connectionId}/customer-import
 	ConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params ConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
+	// ConnectionsUpdateEventImport implements Connections_updateEventImport operation.
+	//
+	// Save the configuration of a historical Event stream.
+	//
+	// PATCH /connections/{connectionId}/event-import
+	ConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params ConnectionsUpdateEventImportParams) (*EventImportSettings, error)
+	// ConnectionsUpdateTopicSubscription implements Connections_updateTopicSubscription operation.
+	//
+	// Reconcile a declared topic subscription with the Provider.
+	//
+	// PATCH /connections/{connectionId}/topic-subscriptions/{topicId}
+	ConnectionsUpdateTopicSubscription(ctx context.Context, req *TopicSubscriptionChange, params ConnectionsUpdateTopicSubscriptionParams) (*TopicSubscription, error)
 	// ContactConsentsGet implements ContactConsents_get operation.
 	//
 	// Read a contact's consent on every Channel it has a Destination on: its email address, its phone, and
@@ -509,7 +519,7 @@ type Handler interface {
 	// List resources, a page at a time.
 	//
 	// GET /contacts
-	ContactsList(ctx context.Context, params ContactsListParams) (*ContactList, error)
+	ContactsList(ctx context.Context, params ContactsListParams) (*ContactPage, error)
 	// ContactsUpdate implements Contacts_update operation.
 	//
 	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
@@ -525,10 +535,10 @@ type Handler interface {
 	CustomFieldsGet(ctx context.Context, params CustomFieldsGetParams) (*CustomFieldResourceHeaders, error)
 	// CustomFieldsList implements CustomFields_list operation.
 	//
-	// List the workspace's custom field definitions, newest first, a page at a time.
+	// List the workspace's custom field definitions, ascending by id, a page at a time.
 	//
 	// GET /custom-fields
-	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldList, error)
+	CustomFieldsList(ctx context.Context, params CustomFieldsListParams) (*CustomFieldPage, error)
 	// CustomFieldsUnreadCount implements CustomFields_unreadCount operation.
 	//
 	// Count the Contacts whose stored value for the field a candidate type does not read: what a retype to
@@ -648,7 +658,7 @@ type Handler interface {
 	// filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /engagement-tracking-consents
-	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentList, error)
+	EngagementTrackingList(ctx context.Context, params EngagementTrackingListParams) (*EngagementTrackingConsentPage, error)
 	// EngagementTrackingRefusalsCreate implements EngagementTrackingRefusals_create operation.
 	//
 	// Record that a destination refused to have its opens and clicks tracked, as an `imported` consent
@@ -1036,7 +1046,7 @@ type Handler interface {
 	// address filter: an address is looked up with `POST /destination-lookups`.
 	//
 	// GET /suppressions
-	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionList, error)
+	SuppressionsList(ctx context.Context, params SuppressionsListParams) (*SuppressionPage, error)
 	// TagsApply implements Tags_apply operation.
 	//
 	// Apply a tag to a contact, creating the tag on first use. Idempotent.
@@ -1061,7 +1071,7 @@ type Handler interface {
 	// List the tags a contact has.
 	//
 	// GET /contacts/{contactId}/tags
-	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*TagList, error)
+	TagsListForContact(ctx context.Context, params TagsListForContactParams) (*ContactTagPage, error)
 	// TagsRemove implements Tags_remove operation.
 	//
 	// Remove a tag from a contact by the tag's id. Idempotent for a tag the contact does not have; the tag
@@ -1268,7 +1278,7 @@ type Handler interface {
 	// looked up with `POST /destination-lookups`.
 	//
 	// GET /unsubscribes
-	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribeList, error)
+	UnsubscribesList(ctx context.Context, params UnsubscribesListParams) (*UnsubscribePage, error)
 	// VisitorsDelete implements Visitors_delete operation.
 	//
 	// Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a customer

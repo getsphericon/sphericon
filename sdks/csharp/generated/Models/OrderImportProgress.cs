@@ -28,6 +28,28 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("complete"); }
             set { BackingStore?.Set("complete", value); }
         }
+        /// <summary>The failed property</summary>
+        public bool? Failed
+        {
+            get { return BackingStore?.Get<bool?>("failed"); }
+            set { BackingStore?.Set("failed", value); }
+        }
+        /// <summary>Named string values declared by the Import stream.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ImportStreamParameters? Parameters
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ImportStreamParameters?>("parameters"); }
+            set { BackingStore?.Set("parameters", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ImportStreamParameters Parameters
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ImportStreamParameters>("parameters"); }
+            set { BackingStore?.Set("parameters", value); }
+        }
+#endif
         /// <summary>The processed property</summary>
         public long? Processed
         {
@@ -40,6 +62,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<bool?>("started"); }
             set { BackingStore?.Set("started", value); }
         }
+        /// <summary>The saved sync mode. Empty before a run is started.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? SyncMode
+        {
+            get { return BackingStore?.Get<string?>("syncMode"); }
+            set { BackingStore?.Set("syncMode", value); }
+        }
+#nullable restore
+#else
+        public string SyncMode
+        {
+            get { return BackingStore?.Get<string>("syncMode"); }
+            set { BackingStore?.Set("syncMode", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.OrderImportProgress"/> and sets the default values.
         /// </summary>
@@ -67,8 +105,11 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "complete", n => { Complete = n.GetBoolValue(); } },
+                { "failed", n => { Failed = n.GetBoolValue(); } },
+                { "parameters", n => { Parameters = n.GetObjectValue<global::Sphericon.Generated.Models.ImportStreamParameters>(global::Sphericon.Generated.Models.ImportStreamParameters.CreateFromDiscriminatorValue); } },
                 { "processed", n => { Processed = n.GetLongValue(); } },
                 { "started", n => { Started = n.GetBoolValue(); } },
+                { "syncMode", n => { SyncMode = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -79,8 +120,11 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteBoolValue("complete", Complete);
+            writer.WriteBoolValue("failed", Failed);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ImportStreamParameters>("parameters", Parameters);
             writer.WriteLongValue("processed", Processed);
             writer.WriteBoolValue("started", Started);
+            writer.WriteStringValue("syncMode", SyncMode);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -33,14 +33,16 @@ function ConnectStore() {
   const { data: catalog } = useSuspenseQuery(
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
   )
-  const provider = catalog.find((entry) => entry.providerId === providerId && entry.storeProvider)
+  const provider = catalog.find(
+    (entry) => entry.providerId === providerId && entry.dataSource !== undefined,
+  )
   const label = t(($) => $.settings.eventSources.addConnection)
 
   return (
     <SettingsFrame
       workspaceId={workspaceId}
       kind={kind}
-      logo={<DataSourceLogo entry={provider} workspaceId={workspaceId} kind="store" />}
+      logo={<DataSourceLogo entry={provider} workspaceId={workspaceId} kind="adapter" />}
       title={provider?.displayName ?? t(($) => $.settings.store.connect)}
     >
       {(workspace) =>

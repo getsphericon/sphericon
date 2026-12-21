@@ -6,6 +6,10 @@ build: [3376, 3377, 3378, 3379, 3380, 3381, 3382, 3383, 3384, 3385, 3386, 3387, 
 
 # Every URL follows resource routing
 
+> **Amended by [[0344-the-external-api-finishes-resource-routing]]:** a number that orders the
+> children of one parent keeps a name that says so (`{segmentVersionNumber}`); the last verbs of `/api`
+> become nouns (`checks`, `key-rotations`, `test-deliveries`, `store-order-deliveries`).
+
 Amends [[0210-a-broadcasts-pages-and-contract-are-per-channel]] (the per-Channel paths become
 `…/<channel>-broadcasts/{broadcastId}`, the split by Channel kept) and
 [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (Broadcasts are per Channel on

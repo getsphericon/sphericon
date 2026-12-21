@@ -1,5 +1,5 @@
 // Package docslinks holds the Docs links the Go side shows (ADR 0259). links.json is the registry
-// of every Docs link a release carries, the console's included (src/utils/docs.ts reads it too);
+// of the app's Docs links, the console's included (src/utils/docs.ts reads it too);
 // the documentation site reads it at every release tag and keeps each path answering. A link is
 // taken by its id only: the base is private, so no caller builds a path.
 package docslinks
@@ -42,13 +42,12 @@ func link(id string) string {
 	return base + path
 }
 
-// RegisteredURL returns the canonical Docs link for an address supplied by a Provider manifest.
-// Providers may supply a trailing slash. Links outside the registry are omitted (ADR 0259).
-func RegisteredURL(raw string) string {
-	for _, path := range paths {
-		href := base + path
-		if strings.TrimSuffix(raw, "/") == strings.TrimSuffix(href, "/") {
-			return href
+// ProviderGuide resolves an adapter's advertised documentation through the link registry.
+func ProviderGuide(raw string) string {
+	canonical := strings.TrimSuffix(raw, "/")
+	for id, path := range paths {
+		if canonical == strings.TrimSuffix(base+path, "/") {
+			return link(id)
 		}
 	}
 	return ""

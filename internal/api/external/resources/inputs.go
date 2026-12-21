@@ -143,6 +143,7 @@ type Inputs interface {
 
 	// goverter:enum:transform value
 	CustomerImportMode(source externalapi.CustomerImportMode) customerimportmode.Mode
+	// goverter:ignore Progress
 	CustomerImportSettings(source *externalapi.SetCustomerImportInput) connections.CustomerImportSettings
 
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
@@ -270,8 +271,6 @@ type Inputs interface {
 	FiringsFilter(source externalapi.RuleFiringsListParams) rules.FiringsFilter
 	// goverter:map ContactID ContactID | entityIDIn
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
-	// A page of the Contact list, read newest first after its cursor (ADR 0222).
-	ContactsPage(source externalapi.ContactsListParams) contacts.PageInput
 	// The page of a Connection's order deliveries a list reads after its cursor (ADR 0222).
 	// goverter:map Cursor | stringIn
 	// goverter:map Limit | limitIn

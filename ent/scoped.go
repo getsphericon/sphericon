@@ -125,7 +125,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -139,6 +138,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -147,7 +147,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/notifyoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -809,6 +808,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"store_order_events", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"store_order_events", "connection_id"}]["StoreOrderEvent"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"store_order_events", "identified_contact"}] == nil {
+		serves[column{"store_order_events", "identified_contact"}] = map[string]edgeRef{}
+	}
+	serves[column{"store_order_events", "identified_contact"}]["StoreOrderEvent"] = edgeRef{edge: "identified_person", entity: "Contact"}
 	if serves[column{"suppressions", "contact_id"}] == nil {
 		serves[column{"suppressions", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -27053,49 +27056,77 @@ func (x *ConnectionScopedCreate) SetNillableExternalAccount(v *string) *Connecti
 
 const RoleOf_ConnectionScopedCreate_SetNillableExternalAccount = RoleStep
 
-// SetOrderSubscriptionURL sets the "order_subscription_url" field.
-func (x *ConnectionScopedCreate) SetOrderSubscriptionURL(v string) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderSubscriptionURL(v) })
+// SetProviderAccountID sets the "provider_account_id" field.
+func (x *ConnectionScopedCreate) SetProviderAccountID(v string) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetProviderAccountID(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedCreate_SetOrderSubscriptionURL = RoleStep
+const RoleOf_ConnectionScopedCreate_SetProviderAccountID = RoleStep
 
-// SetNillableOrderSubscriptionURL sets the "order_subscription_url" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableOrderSubscriptionURL(v *string) *ConnectionScopedCreate {
+// SetNillableProviderAccountID sets the "provider_account_id" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableProviderAccountID(v *string) *ConnectionScopedCreate {
 	if v != nil {
-		x.SetOrderSubscriptionURL(*v)
+		x.SetProviderAccountID(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionScopedCreate_SetNillableOrderSubscriptionURL = RoleStep
+const RoleOf_ConnectionScopedCreate_SetNillableProviderAccountID = RoleStep
 
-// SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (x *ConnectionScopedCreate) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderSubscriptionState(v) })
+// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
+func (x *ConnectionScopedCreate) SetTopicSubscriptionsEncrypted(v string) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetTopicSubscriptionsEncrypted(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedCreate_SetOrderSubscriptionState = RoleStep
+const RoleOf_ConnectionScopedCreate_SetTopicSubscriptionsEncrypted = RoleStep
 
-// SetOrderSubscriptionSince sets the "order_subscription_since" field.
-func (x *ConnectionScopedCreate) SetOrderSubscriptionSince(v time.Time) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderSubscriptionSince(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetOrderSubscriptionSince = RoleStep
-
-// SetNillableOrderSubscriptionSince sets the "order_subscription_since" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableOrderSubscriptionSince(v *time.Time) *ConnectionScopedCreate {
+// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionScopedCreate {
 	if v != nil {
-		x.SetOrderSubscriptionSince(*v)
+		x.SetTopicSubscriptionsEncrypted(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionScopedCreate_SetNillableOrderSubscriptionSince = RoleStep
+const RoleOf_ConnectionScopedCreate_SetNillableTopicSubscriptionsEncrypted = RoleStep
+
+// SetReceptionKey sets the "reception_key" field.
+func (x *ConnectionScopedCreate) SetReceptionKey(v string) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetReceptionKey(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetReceptionKey = RoleStep
+
+// SetNillableReceptionKey sets the "reception_key" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableReceptionKey(v *string) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetReceptionKey(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableReceptionKey = RoleStep
+
+// SetReceptionVerificationEncrypted sets the "reception_verification_encrypted" field.
+func (x *ConnectionScopedCreate) SetReceptionVerificationEncrypted(v string) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetReceptionVerificationEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetReceptionVerificationEncrypted = RoleStep
+
+// SetNillableReceptionVerificationEncrypted sets the "reception_verification_encrypted" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableReceptionVerificationEncrypted(v *string) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetReceptionVerificationEncrypted(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableReceptionVerificationEncrypted = RoleStep
 
 // SetLastStoreSyncAt sets the "last_store_sync_at" field.
 func (x *ConnectionScopedCreate) SetLastStoreSyncAt(v time.Time) *ConnectionScopedCreate {
@@ -27123,129 +27154,21 @@ func (x *ConnectionScopedCreate) SetAuthorizationEncrypted(v string) *Connection
 
 const RoleOf_ConnectionScopedCreate_SetAuthorizationEncrypted = RoleStep
 
-// SetCustomerImportMode sets the "customer_import_mode" field.
-func (x *ConnectionScopedCreate) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetCustomerImportMode(v) })
+// SetImportStreams sets the "import_streams" field.
+func (x *ConnectionScopedCreate) SetImportStreams(v map[string]importstream.State) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetImportStreams(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedCreate_SetCustomerImportMode = RoleStep
+const RoleOf_ConnectionScopedCreate_SetImportStreams = RoleStep
 
-// SetCustomerImportFields sets the "customer_import_fields" field.
-func (x *ConnectionScopedCreate) SetCustomerImportFields(v []string) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetCustomerImportFields(v) })
+// SetOrderReconciliation sets the "order_reconciliation" field.
+func (x *ConnectionScopedCreate) SetOrderReconciliation(v map[string]importstream.Reconciliation) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderReconciliation(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedCreate_SetCustomerImportFields = RoleStep
-
-// SetOrderImportBefore sets the "order_import_before" field.
-func (x *ConnectionScopedCreate) SetOrderImportBefore(v time.Time) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderImportBefore(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetOrderImportBefore = RoleStep
-
-// SetNillableOrderImportBefore sets the "order_import_before" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableOrderImportBefore(v *time.Time) *ConnectionScopedCreate {
-	if v != nil {
-		x.SetOrderImportBefore(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetNillableOrderImportBefore = RoleStep
-
-// SetOrderImportCursor sets the "order_import_cursor" field.
-func (x *ConnectionScopedCreate) SetOrderImportCursor(v string) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderImportCursor(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetOrderImportCursor = RoleStep
-
-// SetNillableOrderImportCursor sets the "order_import_cursor" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableOrderImportCursor(v *string) *ConnectionScopedCreate {
-	if v != nil {
-		x.SetOrderImportCursor(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetNillableOrderImportCursor = RoleStep
-
-// SetOrderImportProcessed sets the "order_import_processed" field.
-func (x *ConnectionScopedCreate) SetOrderImportProcessed(v int64) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderImportProcessed(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetOrderImportProcessed = RoleStep
-
-// SetNillableOrderImportProcessed sets the "order_import_processed" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableOrderImportProcessed(v *int64) *ConnectionScopedCreate {
-	if v != nil {
-		x.SetOrderImportProcessed(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetNillableOrderImportProcessed = RoleStep
-
-// SetOrderReconcileFrom sets the "order_reconcile_from" field.
-func (x *ConnectionScopedCreate) SetOrderReconcileFrom(v time.Time) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderReconcileFrom(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetOrderReconcileFrom = RoleStep
-
-// SetNillableOrderReconcileFrom sets the "order_reconcile_from" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableOrderReconcileFrom(v *time.Time) *ConnectionScopedCreate {
-	if v != nil {
-		x.SetOrderReconcileFrom(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetNillableOrderReconcileFrom = RoleStep
-
-// SetOrderReconcileUntil sets the "order_reconcile_until" field.
-func (x *ConnectionScopedCreate) SetOrderReconcileUntil(v time.Time) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderReconcileUntil(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetOrderReconcileUntil = RoleStep
-
-// SetNillableOrderReconcileUntil sets the "order_reconcile_until" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableOrderReconcileUntil(v *time.Time) *ConnectionScopedCreate {
-	if v != nil {
-		x.SetOrderReconcileUntil(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetNillableOrderReconcileUntil = RoleStep
-
-// SetOrderReconcileCursor sets the "order_reconcile_cursor" field.
-func (x *ConnectionScopedCreate) SetOrderReconcileCursor(v string) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.SetOrderReconcileCursor(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetOrderReconcileCursor = RoleStep
-
-// SetNillableOrderReconcileCursor sets the "order_reconcile_cursor" field if the given value is not nil.
-func (x *ConnectionScopedCreate) SetNillableOrderReconcileCursor(v *string) *ConnectionScopedCreate {
-	if v != nil {
-		x.SetOrderReconcileCursor(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedCreate_SetNillableOrderReconcileCursor = RoleStep
+const RoleOf_ConnectionScopedCreate_SetOrderReconciliation = RoleStep
 
 // AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
 func (x *ConnectionScopedCreate) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedCreate {
@@ -27615,79 +27538,83 @@ func (x *ConnectionScopedUpdateOne) ClearMaxPerDay() *ConnectionScopedUpdateOne 
 
 const RoleOf_ConnectionScopedUpdateOne_ClearMaxPerDay = RoleStep
 
-// SetOrderSubscriptionURL sets the "order_subscription_url" field.
-func (x *ConnectionScopedUpdateOne) SetOrderSubscriptionURL(v string) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderSubscriptionURL(v) })
+// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
+func (x *ConnectionScopedUpdateOne) SetTopicSubscriptionsEncrypted(v string) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetTopicSubscriptionsEncrypted(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetOrderSubscriptionURL = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_SetTopicSubscriptionsEncrypted = RoleStep
 
-// SetNillableOrderSubscriptionURL sets the "order_subscription_url" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderSubscriptionURL(v *string) *ConnectionScopedUpdateOne {
+// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionScopedUpdateOne {
 	if v != nil {
-		x.SetOrderSubscriptionURL(*v)
+		x.SetTopicSubscriptionsEncrypted(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderSubscriptionURL = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_SetNillableTopicSubscriptionsEncrypted = RoleStep
 
-// ClearOrderSubscriptionURL clears the value of the "order_subscription_url" field.
-func (x *ConnectionScopedUpdateOne) ClearOrderSubscriptionURL() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearOrderSubscriptionURL() })
+// ClearTopicSubscriptionsEncrypted clears the value of the "topic_subscriptions_encrypted" field.
+func (x *ConnectionScopedUpdateOne) ClearTopicSubscriptionsEncrypted() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearTopicSubscriptionsEncrypted() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_ClearOrderSubscriptionURL = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_ClearTopicSubscriptionsEncrypted = RoleStep
 
-// SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (x *ConnectionScopedUpdateOne) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderSubscriptionState(v) })
+// SetReceptionKey sets the "reception_key" field.
+func (x *ConnectionScopedUpdateOne) SetReceptionKey(v string) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetReceptionKey(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetOrderSubscriptionState = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_SetReceptionKey = RoleStep
 
-const SetsState_ConnectionScopedUpdateOne_SetOrderSubscriptionState = "OrderSubscriptionState"
-
-// SetNillableOrderSubscriptionState sets the "order_subscription_state" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderSubscriptionState(v *ordersubscription.State) *ConnectionScopedUpdateOne {
+// SetNillableReceptionKey sets the "reception_key" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableReceptionKey(v *string) *ConnectionScopedUpdateOne {
 	if v != nil {
-		x.SetOrderSubscriptionState(*v)
+		x.SetReceptionKey(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderSubscriptionState = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_SetNillableReceptionKey = RoleStep
 
-const SetsState_ConnectionScopedUpdateOne_SetNillableOrderSubscriptionState = "OrderSubscriptionState"
-
-// SetOrderSubscriptionSince sets the "order_subscription_since" field.
-func (x *ConnectionScopedUpdateOne) SetOrderSubscriptionSince(v time.Time) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderSubscriptionSince(v) })
+// ClearReceptionKey clears the value of the "reception_key" field.
+func (x *ConnectionScopedUpdateOne) ClearReceptionKey() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearReceptionKey() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetOrderSubscriptionSince = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_ClearReceptionKey = RoleStep
 
-// SetNillableOrderSubscriptionSince sets the "order_subscription_since" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderSubscriptionSince(v *time.Time) *ConnectionScopedUpdateOne {
+// SetReceptionVerificationEncrypted sets the "reception_verification_encrypted" field.
+func (x *ConnectionScopedUpdateOne) SetReceptionVerificationEncrypted(v string) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetReceptionVerificationEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetReceptionVerificationEncrypted = RoleStep
+
+// SetNillableReceptionVerificationEncrypted sets the "reception_verification_encrypted" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableReceptionVerificationEncrypted(v *string) *ConnectionScopedUpdateOne {
 	if v != nil {
-		x.SetOrderSubscriptionSince(*v)
+		x.SetReceptionVerificationEncrypted(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderSubscriptionSince = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_SetNillableReceptionVerificationEncrypted = RoleStep
 
-// ClearOrderSubscriptionSince clears the value of the "order_subscription_since" field.
-func (x *ConnectionScopedUpdateOne) ClearOrderSubscriptionSince() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearOrderSubscriptionSince() })
+// ClearReceptionVerificationEncrypted clears the value of the "reception_verification_encrypted" field.
+func (x *ConnectionScopedUpdateOne) ClearReceptionVerificationEncrypted() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearReceptionVerificationEncrypted() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_ClearOrderSubscriptionSince = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_ClearReceptionVerificationEncrypted = RoleStep
 
 // SetLastStoreSyncAt sets the "last_store_sync_at" field.
 func (x *ConnectionScopedUpdateOne) SetLastStoreSyncAt(v time.Time) *ConnectionScopedUpdateOne {
@@ -27733,203 +27660,37 @@ func (x *ConnectionScopedUpdateOne) SetNillableAuthorizationEncrypted(v *string)
 
 const RoleOf_ConnectionScopedUpdateOne_SetNillableAuthorizationEncrypted = RoleStep
 
-// SetCustomerImportMode sets the "customer_import_mode" field.
-func (x *ConnectionScopedUpdateOne) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetCustomerImportMode(v) })
+// SetImportStreams sets the "import_streams" field.
+func (x *ConnectionScopedUpdateOne) SetImportStreams(v map[string]importstream.State) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetImportStreams(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetCustomerImportMode = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_SetImportStreams = RoleStep
 
-// SetNillableCustomerImportMode sets the "customer_import_mode" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableCustomerImportMode(v *customerimportmode.Mode) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetCustomerImportMode(*v)
-	}
+// ClearImportStreams clears the value of the "import_streams" field.
+func (x *ConnectionScopedUpdateOne) ClearImportStreams() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearImportStreams() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetNillableCustomerImportMode = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_ClearImportStreams = RoleStep
 
-// SetCustomerImportFields sets the "customer_import_fields" field.
-func (x *ConnectionScopedUpdateOne) SetCustomerImportFields(v []string) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetCustomerImportFields(v) })
+// SetOrderReconciliation sets the "order_reconciliation" field.
+func (x *ConnectionScopedUpdateOne) SetOrderReconciliation(v map[string]importstream.Reconciliation) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderReconciliation(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_SetCustomerImportFields = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_SetOrderReconciliation = RoleStep
 
-// AppendCustomerImportFields appends value to the "customer_import_fields" field.
-func (x *ConnectionScopedUpdateOne) AppendCustomerImportFields(v []string) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AppendCustomerImportFields(v) })
+// ClearOrderReconciliation clears the value of the "order_reconciliation" field.
+func (x *ConnectionScopedUpdateOne) ClearOrderReconciliation() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearOrderReconciliation() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_AppendCustomerImportFields = RoleStep
-
-// ClearCustomerImportFields clears the value of the "customer_import_fields" field.
-func (x *ConnectionScopedUpdateOne) ClearCustomerImportFields() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearCustomerImportFields() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_ClearCustomerImportFields = RoleStep
-
-// SetOrderImportBefore sets the "order_import_before" field.
-func (x *ConnectionScopedUpdateOne) SetOrderImportBefore(v time.Time) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderImportBefore(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetOrderImportBefore = RoleStep
-
-// SetNillableOrderImportBefore sets the "order_import_before" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderImportBefore(v *time.Time) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetOrderImportBefore(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderImportBefore = RoleStep
-
-// ClearOrderImportBefore clears the value of the "order_import_before" field.
-func (x *ConnectionScopedUpdateOne) ClearOrderImportBefore() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearOrderImportBefore() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_ClearOrderImportBefore = RoleStep
-
-// SetOrderImportCursor sets the "order_import_cursor" field.
-func (x *ConnectionScopedUpdateOne) SetOrderImportCursor(v string) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderImportCursor(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetOrderImportCursor = RoleStep
-
-// SetNillableOrderImportCursor sets the "order_import_cursor" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderImportCursor(v *string) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetOrderImportCursor(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderImportCursor = RoleStep
-
-// ClearOrderImportCursor clears the value of the "order_import_cursor" field.
-func (x *ConnectionScopedUpdateOne) ClearOrderImportCursor() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearOrderImportCursor() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_ClearOrderImportCursor = RoleStep
-
-// SetOrderImportProcessed sets the "order_import_processed" field.
-func (x *ConnectionScopedUpdateOne) SetOrderImportProcessed(v int64) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderImportProcessed(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetOrderImportProcessed = RoleStep
-
-// SetNillableOrderImportProcessed sets the "order_import_processed" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderImportProcessed(v *int64) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetOrderImportProcessed(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderImportProcessed = RoleStep
-
-// AddOrderImportProcessed adds value to the "order_import_processed" field.
-func (x *ConnectionScopedUpdateOne) AddOrderImportProcessed(v int64) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddOrderImportProcessed(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_AddOrderImportProcessed = RoleStep
-
-// SetOrderReconcileFrom sets the "order_reconcile_from" field.
-func (x *ConnectionScopedUpdateOne) SetOrderReconcileFrom(v time.Time) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderReconcileFrom(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetOrderReconcileFrom = RoleStep
-
-// SetNillableOrderReconcileFrom sets the "order_reconcile_from" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderReconcileFrom(v *time.Time) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetOrderReconcileFrom(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderReconcileFrom = RoleStep
-
-// ClearOrderReconcileFrom clears the value of the "order_reconcile_from" field.
-func (x *ConnectionScopedUpdateOne) ClearOrderReconcileFrom() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearOrderReconcileFrom() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_ClearOrderReconcileFrom = RoleStep
-
-// SetOrderReconcileUntil sets the "order_reconcile_until" field.
-func (x *ConnectionScopedUpdateOne) SetOrderReconcileUntil(v time.Time) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderReconcileUntil(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetOrderReconcileUntil = RoleStep
-
-// SetNillableOrderReconcileUntil sets the "order_reconcile_until" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderReconcileUntil(v *time.Time) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetOrderReconcileUntil(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderReconcileUntil = RoleStep
-
-// ClearOrderReconcileUntil clears the value of the "order_reconcile_until" field.
-func (x *ConnectionScopedUpdateOne) ClearOrderReconcileUntil() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearOrderReconcileUntil() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_ClearOrderReconcileUntil = RoleStep
-
-// SetOrderReconcileCursor sets the "order_reconcile_cursor" field.
-func (x *ConnectionScopedUpdateOne) SetOrderReconcileCursor(v string) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetOrderReconcileCursor(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetOrderReconcileCursor = RoleStep
-
-// SetNillableOrderReconcileCursor sets the "order_reconcile_cursor" field if the given value is not nil.
-func (x *ConnectionScopedUpdateOne) SetNillableOrderReconcileCursor(v *string) *ConnectionScopedUpdateOne {
-	if v != nil {
-		x.SetOrderReconcileCursor(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_SetNillableOrderReconcileCursor = RoleStep
-
-// ClearOrderReconcileCursor clears the value of the "order_reconcile_cursor" field.
-func (x *ConnectionScopedUpdateOne) ClearOrderReconcileCursor() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearOrderReconcileCursor() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdateOne_ClearOrderReconcileCursor = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_ClearOrderReconciliation = RoleStep
 
 // AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
 func (x *ConnectionScopedUpdateOne) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedUpdateOne {
@@ -28331,79 +28092,83 @@ func (x *ConnectionScopedUpdate) ClearMaxPerDay() *ConnectionScopedUpdate {
 
 const RoleOf_ConnectionScopedUpdate_ClearMaxPerDay = RoleStep
 
-// SetOrderSubscriptionURL sets the "order_subscription_url" field.
-func (x *ConnectionScopedUpdate) SetOrderSubscriptionURL(v string) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderSubscriptionURL(v) })
+// SetTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field.
+func (x *ConnectionScopedUpdate) SetTopicSubscriptionsEncrypted(v string) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetTopicSubscriptionsEncrypted(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetOrderSubscriptionURL = RoleStep
+const RoleOf_ConnectionScopedUpdate_SetTopicSubscriptionsEncrypted = RoleStep
 
-// SetNillableOrderSubscriptionURL sets the "order_subscription_url" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderSubscriptionURL(v *string) *ConnectionScopedUpdate {
+// SetNillableTopicSubscriptionsEncrypted sets the "topic_subscriptions_encrypted" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableTopicSubscriptionsEncrypted(v *string) *ConnectionScopedUpdate {
 	if v != nil {
-		x.SetOrderSubscriptionURL(*v)
+		x.SetTopicSubscriptionsEncrypted(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderSubscriptionURL = RoleStep
+const RoleOf_ConnectionScopedUpdate_SetNillableTopicSubscriptionsEncrypted = RoleStep
 
-// ClearOrderSubscriptionURL clears the value of the "order_subscription_url" field.
-func (x *ConnectionScopedUpdate) ClearOrderSubscriptionURL() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearOrderSubscriptionURL() })
+// ClearTopicSubscriptionsEncrypted clears the value of the "topic_subscriptions_encrypted" field.
+func (x *ConnectionScopedUpdate) ClearTopicSubscriptionsEncrypted() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearTopicSubscriptionsEncrypted() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_ClearOrderSubscriptionURL = RoleStep
+const RoleOf_ConnectionScopedUpdate_ClearTopicSubscriptionsEncrypted = RoleStep
 
-// SetOrderSubscriptionState sets the "order_subscription_state" field.
-func (x *ConnectionScopedUpdate) SetOrderSubscriptionState(v ordersubscription.State) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderSubscriptionState(v) })
+// SetReceptionKey sets the "reception_key" field.
+func (x *ConnectionScopedUpdate) SetReceptionKey(v string) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetReceptionKey(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetOrderSubscriptionState = RoleStep
+const RoleOf_ConnectionScopedUpdate_SetReceptionKey = RoleStep
 
-const SetsState_ConnectionScopedUpdate_SetOrderSubscriptionState = "OrderSubscriptionState"
-
-// SetNillableOrderSubscriptionState sets the "order_subscription_state" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderSubscriptionState(v *ordersubscription.State) *ConnectionScopedUpdate {
+// SetNillableReceptionKey sets the "reception_key" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableReceptionKey(v *string) *ConnectionScopedUpdate {
 	if v != nil {
-		x.SetOrderSubscriptionState(*v)
+		x.SetReceptionKey(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderSubscriptionState = RoleStep
+const RoleOf_ConnectionScopedUpdate_SetNillableReceptionKey = RoleStep
 
-const SetsState_ConnectionScopedUpdate_SetNillableOrderSubscriptionState = "OrderSubscriptionState"
-
-// SetOrderSubscriptionSince sets the "order_subscription_since" field.
-func (x *ConnectionScopedUpdate) SetOrderSubscriptionSince(v time.Time) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderSubscriptionSince(v) })
+// ClearReceptionKey clears the value of the "reception_key" field.
+func (x *ConnectionScopedUpdate) ClearReceptionKey() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearReceptionKey() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetOrderSubscriptionSince = RoleStep
+const RoleOf_ConnectionScopedUpdate_ClearReceptionKey = RoleStep
 
-// SetNillableOrderSubscriptionSince sets the "order_subscription_since" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderSubscriptionSince(v *time.Time) *ConnectionScopedUpdate {
+// SetReceptionVerificationEncrypted sets the "reception_verification_encrypted" field.
+func (x *ConnectionScopedUpdate) SetReceptionVerificationEncrypted(v string) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetReceptionVerificationEncrypted(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetReceptionVerificationEncrypted = RoleStep
+
+// SetNillableReceptionVerificationEncrypted sets the "reception_verification_encrypted" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableReceptionVerificationEncrypted(v *string) *ConnectionScopedUpdate {
 	if v != nil {
-		x.SetOrderSubscriptionSince(*v)
+		x.SetReceptionVerificationEncrypted(*v)
 	}
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderSubscriptionSince = RoleStep
+const RoleOf_ConnectionScopedUpdate_SetNillableReceptionVerificationEncrypted = RoleStep
 
-// ClearOrderSubscriptionSince clears the value of the "order_subscription_since" field.
-func (x *ConnectionScopedUpdate) ClearOrderSubscriptionSince() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearOrderSubscriptionSince() })
+// ClearReceptionVerificationEncrypted clears the value of the "reception_verification_encrypted" field.
+func (x *ConnectionScopedUpdate) ClearReceptionVerificationEncrypted() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearReceptionVerificationEncrypted() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_ClearOrderSubscriptionSince = RoleStep
+const RoleOf_ConnectionScopedUpdate_ClearReceptionVerificationEncrypted = RoleStep
 
 // SetLastStoreSyncAt sets the "last_store_sync_at" field.
 func (x *ConnectionScopedUpdate) SetLastStoreSyncAt(v time.Time) *ConnectionScopedUpdate {
@@ -28449,203 +28214,37 @@ func (x *ConnectionScopedUpdate) SetNillableAuthorizationEncrypted(v *string) *C
 
 const RoleOf_ConnectionScopedUpdate_SetNillableAuthorizationEncrypted = RoleStep
 
-// SetCustomerImportMode sets the "customer_import_mode" field.
-func (x *ConnectionScopedUpdate) SetCustomerImportMode(v customerimportmode.Mode) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetCustomerImportMode(v) })
+// SetImportStreams sets the "import_streams" field.
+func (x *ConnectionScopedUpdate) SetImportStreams(v map[string]importstream.State) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetImportStreams(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetCustomerImportMode = RoleStep
+const RoleOf_ConnectionScopedUpdate_SetImportStreams = RoleStep
 
-// SetNillableCustomerImportMode sets the "customer_import_mode" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableCustomerImportMode(v *customerimportmode.Mode) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetCustomerImportMode(*v)
-	}
+// ClearImportStreams clears the value of the "import_streams" field.
+func (x *ConnectionScopedUpdate) ClearImportStreams() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearImportStreams() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetNillableCustomerImportMode = RoleStep
+const RoleOf_ConnectionScopedUpdate_ClearImportStreams = RoleStep
 
-// SetCustomerImportFields sets the "customer_import_fields" field.
-func (x *ConnectionScopedUpdate) SetCustomerImportFields(v []string) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetCustomerImportFields(v) })
+// SetOrderReconciliation sets the "order_reconciliation" field.
+func (x *ConnectionScopedUpdate) SetOrderReconciliation(v map[string]importstream.Reconciliation) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderReconciliation(v) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_SetCustomerImportFields = RoleStep
+const RoleOf_ConnectionScopedUpdate_SetOrderReconciliation = RoleStep
 
-// AppendCustomerImportFields appends value to the "customer_import_fields" field.
-func (x *ConnectionScopedUpdate) AppendCustomerImportFields(v []string) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.AppendCustomerImportFields(v) })
+// ClearOrderReconciliation clears the value of the "order_reconciliation" field.
+func (x *ConnectionScopedUpdate) ClearOrderReconciliation() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearOrderReconciliation() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_AppendCustomerImportFields = RoleStep
-
-// ClearCustomerImportFields clears the value of the "customer_import_fields" field.
-func (x *ConnectionScopedUpdate) ClearCustomerImportFields() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearCustomerImportFields() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_ClearCustomerImportFields = RoleStep
-
-// SetOrderImportBefore sets the "order_import_before" field.
-func (x *ConnectionScopedUpdate) SetOrderImportBefore(v time.Time) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderImportBefore(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetOrderImportBefore = RoleStep
-
-// SetNillableOrderImportBefore sets the "order_import_before" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderImportBefore(v *time.Time) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetOrderImportBefore(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderImportBefore = RoleStep
-
-// ClearOrderImportBefore clears the value of the "order_import_before" field.
-func (x *ConnectionScopedUpdate) ClearOrderImportBefore() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearOrderImportBefore() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_ClearOrderImportBefore = RoleStep
-
-// SetOrderImportCursor sets the "order_import_cursor" field.
-func (x *ConnectionScopedUpdate) SetOrderImportCursor(v string) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderImportCursor(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetOrderImportCursor = RoleStep
-
-// SetNillableOrderImportCursor sets the "order_import_cursor" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderImportCursor(v *string) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetOrderImportCursor(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderImportCursor = RoleStep
-
-// ClearOrderImportCursor clears the value of the "order_import_cursor" field.
-func (x *ConnectionScopedUpdate) ClearOrderImportCursor() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearOrderImportCursor() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_ClearOrderImportCursor = RoleStep
-
-// SetOrderImportProcessed sets the "order_import_processed" field.
-func (x *ConnectionScopedUpdate) SetOrderImportProcessed(v int64) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderImportProcessed(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetOrderImportProcessed = RoleStep
-
-// SetNillableOrderImportProcessed sets the "order_import_processed" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderImportProcessed(v *int64) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetOrderImportProcessed(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderImportProcessed = RoleStep
-
-// AddOrderImportProcessed adds value to the "order_import_processed" field.
-func (x *ConnectionScopedUpdate) AddOrderImportProcessed(v int64) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddOrderImportProcessed(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_AddOrderImportProcessed = RoleStep
-
-// SetOrderReconcileFrom sets the "order_reconcile_from" field.
-func (x *ConnectionScopedUpdate) SetOrderReconcileFrom(v time.Time) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderReconcileFrom(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetOrderReconcileFrom = RoleStep
-
-// SetNillableOrderReconcileFrom sets the "order_reconcile_from" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderReconcileFrom(v *time.Time) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetOrderReconcileFrom(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderReconcileFrom = RoleStep
-
-// ClearOrderReconcileFrom clears the value of the "order_reconcile_from" field.
-func (x *ConnectionScopedUpdate) ClearOrderReconcileFrom() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearOrderReconcileFrom() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_ClearOrderReconcileFrom = RoleStep
-
-// SetOrderReconcileUntil sets the "order_reconcile_until" field.
-func (x *ConnectionScopedUpdate) SetOrderReconcileUntil(v time.Time) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderReconcileUntil(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetOrderReconcileUntil = RoleStep
-
-// SetNillableOrderReconcileUntil sets the "order_reconcile_until" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderReconcileUntil(v *time.Time) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetOrderReconcileUntil(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderReconcileUntil = RoleStep
-
-// ClearOrderReconcileUntil clears the value of the "order_reconcile_until" field.
-func (x *ConnectionScopedUpdate) ClearOrderReconcileUntil() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearOrderReconcileUntil() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_ClearOrderReconcileUntil = RoleStep
-
-// SetOrderReconcileCursor sets the "order_reconcile_cursor" field.
-func (x *ConnectionScopedUpdate) SetOrderReconcileCursor(v string) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetOrderReconcileCursor(v) })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetOrderReconcileCursor = RoleStep
-
-// SetNillableOrderReconcileCursor sets the "order_reconcile_cursor" field if the given value is not nil.
-func (x *ConnectionScopedUpdate) SetNillableOrderReconcileCursor(v *string) *ConnectionScopedUpdate {
-	if v != nil {
-		x.SetOrderReconcileCursor(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_SetNillableOrderReconcileCursor = RoleStep
-
-// ClearOrderReconcileCursor clears the value of the "order_reconcile_cursor" field.
-func (x *ConnectionScopedUpdate) ClearOrderReconcileCursor() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearOrderReconcileCursor() })
-	return x
-}
-
-const RoleOf_ConnectionScopedUpdate_ClearOrderReconcileCursor = RoleStep
+const RoleOf_ConnectionScopedUpdate_ClearOrderReconciliation = RoleStep
 
 // AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
 func (x *ConnectionScopedUpdate) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedUpdate {
@@ -95662,31 +95261,47 @@ func (x *StoreOrderEventScopedCreate) SetDeliveryKey(v string) *StoreOrderEventS
 
 const RoleOf_StoreOrderEventScopedCreate_SetDeliveryKey = RoleStep
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (x *StoreOrderEventScopedCreate) SetNormalizedOrder(v []byte) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetNormalizedOrder(v) })
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (x *StoreOrderEventScopedCreate) SetNormalizedDelivery(v []byte) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetNormalizedDelivery(v) })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedCreate_SetNormalizedOrder = RoleStep
+const RoleOf_StoreOrderEventScopedCreate_SetNormalizedDelivery = RoleStep
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (x *StoreOrderEventScopedCreate) SetCustomerEmailHash(v string) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetCustomerEmailHash(v) })
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (x *StoreOrderEventScopedCreate) SetCustomerEmailHashes(v []string) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetCustomerEmailHashes(v) })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedCreate_SetCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedCreate_SetCustomerEmailHashes = RoleStep
 
-// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventScopedCreate {
+// SetOperations sets the "operations" field.
+func (x *StoreOrderEventScopedCreate) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetOperations(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetOperations = RoleStep
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (x *StoreOrderEventScopedCreate) SetIdentifiedContact(v int64) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetIdentifiedContact(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetIdentifiedContact = RoleStep
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (x *StoreOrderEventScopedCreate) SetNillableIdentifiedContact(v *int64) *StoreOrderEventScopedCreate {
 	if v != nil {
-		x.SetCustomerEmailHash(*v)
+		x.SetIdentifiedContact(*v)
 	}
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedCreate_SetNillableCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedCreate_SetNillableIdentifiedContact = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
 func (x *StoreOrderEventScopedCreate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedCreate {
@@ -95757,6 +95372,32 @@ func (x *StoreOrderEventScopedCreate) SetConnection(v *Connection) *StoreOrderEv
 }
 
 const RoleOf_StoreOrderEventScopedCreate_SetConnection = RoleStep
+
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (x *StoreOrderEventScopedCreate) SetIdentifiedPersonID(id int64) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetIdentifiedPersonID(id) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetIdentifiedPersonID = RoleStep
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (x *StoreOrderEventScopedCreate) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventScopedCreate {
+	if id != nil {
+		x.SetIdentifiedPersonID(*id)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetNillableIdentifiedPersonID = RoleStep
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (x *StoreOrderEventScopedCreate) SetIdentifiedPerson(v *Contact) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetIdentifiedPerson(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetIdentifiedPerson = RoleStep
 
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (x *StoreOrderEventScopedCreate) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedCreate {
@@ -95905,53 +95546,93 @@ func (u *StoreOrderEventScopedUpsert) UpdateUpdatedAt() *StoreOrderEventScopedUp
 
 const RoleOf_StoreOrderEventScopedUpsert_UpdateUpdatedAt = RoleStep
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (u *StoreOrderEventScopedUpsert) SetNormalizedOrder(v []byte) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldNormalizedOrder, v)
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (u *StoreOrderEventScopedUpsert) SetNormalizedDelivery(v []byte) *StoreOrderEventScopedUpsert {
+	u.u.Set(storeorderevent.FieldNormalizedDelivery, v)
 	return u
 }
 
-const RoleOf_StoreOrderEventScopedUpsert_SetNormalizedOrder = RoleStep
+const RoleOf_StoreOrderEventScopedUpsert_SetNormalizedDelivery = RoleStep
 
-// UpdateNormalizedOrder sets the "normalized_order" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateNormalizedOrder() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldNormalizedOrder)
+// UpdateNormalizedDelivery sets the "normalized_delivery" field to the value that was provided on create.
+func (u *StoreOrderEventScopedUpsert) UpdateNormalizedDelivery() *StoreOrderEventScopedUpsert {
+	u.u.SetExcluded(storeorderevent.FieldNormalizedDelivery)
 	return u
 }
 
-const RoleOf_StoreOrderEventScopedUpsert_UpdateNormalizedOrder = RoleStep
+const RoleOf_StoreOrderEventScopedUpsert_UpdateNormalizedDelivery = RoleStep
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (u *StoreOrderEventScopedUpsert) ClearNormalizedOrder() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldNormalizedOrder)
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (u *StoreOrderEventScopedUpsert) ClearNormalizedDelivery() *StoreOrderEventScopedUpsert {
+	u.u.SetNull(storeorderevent.FieldNormalizedDelivery)
 	return u
 }
 
-const RoleOf_StoreOrderEventScopedUpsert_ClearNormalizedOrder = RoleStep
+const RoleOf_StoreOrderEventScopedUpsert_ClearNormalizedDelivery = RoleStep
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (u *StoreOrderEventScopedUpsert) SetCustomerEmailHash(v string) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldCustomerEmailHash, v)
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (u *StoreOrderEventScopedUpsert) SetCustomerEmailHashes(v []string) *StoreOrderEventScopedUpsert {
+	u.u.Set(storeorderevent.FieldCustomerEmailHashes, v)
 	return u
 }
 
-const RoleOf_StoreOrderEventScopedUpsert_SetCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpsert_SetCustomerEmailHashes = RoleStep
 
-// UpdateCustomerEmailHash sets the "customer_email_hash" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateCustomerEmailHash() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldCustomerEmailHash)
+// UpdateCustomerEmailHashes sets the "customer_email_hashes" field to the value that was provided on create.
+func (u *StoreOrderEventScopedUpsert) UpdateCustomerEmailHashes() *StoreOrderEventScopedUpsert {
+	u.u.SetExcluded(storeorderevent.FieldCustomerEmailHashes)
 	return u
 }
 
-const RoleOf_StoreOrderEventScopedUpsert_UpdateCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpsert_UpdateCustomerEmailHashes = RoleStep
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (u *StoreOrderEventScopedUpsert) ClearCustomerEmailHash() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldCustomerEmailHash)
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (u *StoreOrderEventScopedUpsert) ClearCustomerEmailHashes() *StoreOrderEventScopedUpsert {
+	u.u.SetNull(storeorderevent.FieldCustomerEmailHashes)
 	return u
 }
 
-const RoleOf_StoreOrderEventScopedUpsert_ClearCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpsert_ClearCustomerEmailHashes = RoleStep
+
+// SetOperations sets the "operations" field.
+func (u *StoreOrderEventScopedUpsert) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpsert {
+	u.u.Set(storeorderevent.FieldOperations, v)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_SetOperations = RoleStep
+
+// UpdateOperations sets the "operations" field to the value that was provided on create.
+func (u *StoreOrderEventScopedUpsert) UpdateOperations() *StoreOrderEventScopedUpsert {
+	u.u.SetExcluded(storeorderevent.FieldOperations)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_UpdateOperations = RoleStep
+
+// ClearOperations clears the value of the "operations" field.
+func (u *StoreOrderEventScopedUpsert) ClearOperations() *StoreOrderEventScopedUpsert {
+	u.u.SetNull(storeorderevent.FieldOperations)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_ClearOperations = RoleStep
+
+// UpdateIdentifiedContact sets the "identified_contact" field to the value that was provided on create.
+func (u *StoreOrderEventScopedUpsert) UpdateIdentifiedContact() *StoreOrderEventScopedUpsert {
+	u.u.SetExcluded(storeorderevent.FieldIdentifiedContact)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_UpdateIdentifiedContact = RoleStep
+
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (u *StoreOrderEventScopedUpsert) ClearIdentifiedContact() *StoreOrderEventScopedUpsert {
+	u.u.SetNull(storeorderevent.FieldIdentifiedContact)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_ClearIdentifiedContact = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
 func (u *StoreOrderEventScopedUpsert) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpsert {
@@ -96234,47 +95915,95 @@ func (x *StoreOrderEventScopedUpdateOne) SetUpdatedAt(v time.Time) *StoreOrderEv
 
 const RoleOf_StoreOrderEventScopedUpdateOne_SetUpdatedAt = RoleStep
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (x *StoreOrderEventScopedUpdateOne) SetNormalizedOrder(v []byte) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetNormalizedOrder(v) })
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (x *StoreOrderEventScopedUpdateOne) SetNormalizedDelivery(v []byte) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetNormalizedDelivery(v) })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNormalizedOrder = RoleStep
+const RoleOf_StoreOrderEventScopedUpdateOne_SetNormalizedDelivery = RoleStep
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearNormalizedOrder() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearNormalizedOrder() })
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (x *StoreOrderEventScopedUpdateOne) ClearNormalizedDelivery() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearNormalizedDelivery() })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearNormalizedOrder = RoleStep
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearNormalizedDelivery = RoleStep
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (x *StoreOrderEventScopedUpdateOne) SetCustomerEmailHash(v string) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetCustomerEmailHash(v) })
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (x *StoreOrderEventScopedUpdateOne) SetCustomerEmailHashes(v []string) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetCustomerEmailHashes(v) })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdateOne_SetCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpdateOne_SetCustomerEmailHashes = RoleStep
 
-// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableCustomerEmailHash(v *string) *StoreOrderEventScopedUpdateOne {
+// AppendCustomerEmailHashes appends value to the "customer_email_hashes" field.
+func (x *StoreOrderEventScopedUpdateOne) AppendCustomerEmailHashes(v []string) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.AppendCustomerEmailHashes(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_AppendCustomerEmailHashes = RoleStep
+
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (x *StoreOrderEventScopedUpdateOne) ClearCustomerEmailHashes() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearCustomerEmailHashes() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearCustomerEmailHashes = RoleStep
+
+// SetOperations sets the "operations" field.
+func (x *StoreOrderEventScopedUpdateOne) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetOperations(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetOperations = RoleStep
+
+// AppendOperations appends value to the "operations" field.
+func (x *StoreOrderEventScopedUpdateOne) AppendOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.AppendOperations(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_AppendOperations = RoleStep
+
+// ClearOperations clears the value of the "operations" field.
+func (x *StoreOrderEventScopedUpdateOne) ClearOperations() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearOperations() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearOperations = RoleStep
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (x *StoreOrderEventScopedUpdateOne) SetIdentifiedContact(v int64) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetIdentifiedContact(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetIdentifiedContact = RoleStep
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdateOne) SetNillableIdentifiedContact(v *int64) *StoreOrderEventScopedUpdateOne {
 	if v != nil {
-		x.SetCustomerEmailHash(*v)
+		x.SetIdentifiedContact(*v)
 	}
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableIdentifiedContact = RoleStep
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearCustomerEmailHash() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearCustomerEmailHash() })
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (x *StoreOrderEventScopedUpdateOne) ClearIdentifiedContact() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearIdentifiedContact() })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearIdentifiedContact = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
 func (x *StoreOrderEventScopedUpdateOne) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpdateOne {
@@ -96381,6 +96110,40 @@ func (x *StoreOrderEventScopedUpdateOne) ClearSettledAt() *StoreOrderEventScoped
 }
 
 const RoleOf_StoreOrderEventScopedUpdateOne_ClearSettledAt = RoleStep
+
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (x *StoreOrderEventScopedUpdateOne) SetIdentifiedPersonID(id int64) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetIdentifiedPersonID(id) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetIdentifiedPersonID = RoleStep
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (x *StoreOrderEventScopedUpdateOne) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventScopedUpdateOne {
+	if id != nil {
+		x.SetIdentifiedPersonID(*id)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableIdentifiedPersonID = RoleStep
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (x *StoreOrderEventScopedUpdateOne) SetIdentifiedPerson(v *Contact) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetIdentifiedPerson(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetIdentifiedPerson = RoleStep
+
+// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
+func (x *StoreOrderEventScopedUpdateOne) ClearIdentifiedPerson() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearIdentifiedPerson() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearIdentifiedPerson = RoleStep
 
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedUpdateOne {
@@ -96506,47 +96269,95 @@ func (x *StoreOrderEventScopedUpdate) SetUpdatedAt(v time.Time) *StoreOrderEvent
 
 const RoleOf_StoreOrderEventScopedUpdate_SetUpdatedAt = RoleStep
 
-// SetNormalizedOrder sets the "normalized_order" field.
-func (x *StoreOrderEventScopedUpdate) SetNormalizedOrder(v []byte) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetNormalizedOrder(v) })
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (x *StoreOrderEventScopedUpdate) SetNormalizedDelivery(v []byte) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetNormalizedDelivery(v) })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdate_SetNormalizedOrder = RoleStep
+const RoleOf_StoreOrderEventScopedUpdate_SetNormalizedDelivery = RoleStep
 
-// ClearNormalizedOrder clears the value of the "normalized_order" field.
-func (x *StoreOrderEventScopedUpdate) ClearNormalizedOrder() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearNormalizedOrder() })
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (x *StoreOrderEventScopedUpdate) ClearNormalizedDelivery() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearNormalizedDelivery() })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdate_ClearNormalizedOrder = RoleStep
+const RoleOf_StoreOrderEventScopedUpdate_ClearNormalizedDelivery = RoleStep
 
-// SetCustomerEmailHash sets the "customer_email_hash" field.
-func (x *StoreOrderEventScopedUpdate) SetCustomerEmailHash(v string) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetCustomerEmailHash(v) })
+// SetCustomerEmailHashes sets the "customer_email_hashes" field.
+func (x *StoreOrderEventScopedUpdate) SetCustomerEmailHashes(v []string) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetCustomerEmailHashes(v) })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdate_SetCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpdate_SetCustomerEmailHashes = RoleStep
 
-// SetNillableCustomerEmailHash sets the "customer_email_hash" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableCustomerEmailHash(v *string) *StoreOrderEventScopedUpdate {
+// AppendCustomerEmailHashes appends value to the "customer_email_hashes" field.
+func (x *StoreOrderEventScopedUpdate) AppendCustomerEmailHashes(v []string) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.AppendCustomerEmailHashes(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_AppendCustomerEmailHashes = RoleStep
+
+// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
+func (x *StoreOrderEventScopedUpdate) ClearCustomerEmailHashes() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearCustomerEmailHashes() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_ClearCustomerEmailHashes = RoleStep
+
+// SetOperations sets the "operations" field.
+func (x *StoreOrderEventScopedUpdate) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetOperations(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetOperations = RoleStep
+
+// AppendOperations appends value to the "operations" field.
+func (x *StoreOrderEventScopedUpdate) AppendOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.AppendOperations(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_AppendOperations = RoleStep
+
+// ClearOperations clears the value of the "operations" field.
+func (x *StoreOrderEventScopedUpdate) ClearOperations() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearOperations() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_ClearOperations = RoleStep
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (x *StoreOrderEventScopedUpdate) SetIdentifiedContact(v int64) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetIdentifiedContact(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetIdentifiedContact = RoleStep
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdate) SetNillableIdentifiedContact(v *int64) *StoreOrderEventScopedUpdate {
 	if v != nil {
-		x.SetCustomerEmailHash(*v)
+		x.SetIdentifiedContact(*v)
 	}
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdate_SetNillableCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpdate_SetNillableIdentifiedContact = RoleStep
 
-// ClearCustomerEmailHash clears the value of the "customer_email_hash" field.
-func (x *StoreOrderEventScopedUpdate) ClearCustomerEmailHash() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearCustomerEmailHash() })
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (x *StoreOrderEventScopedUpdate) ClearIdentifiedContact() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearIdentifiedContact() })
 	return x
 }
 
-const RoleOf_StoreOrderEventScopedUpdate_ClearCustomerEmailHash = RoleStep
+const RoleOf_StoreOrderEventScopedUpdate_ClearIdentifiedContact = RoleStep
 
 // SetProcessingState sets the "processing_state" field.
 func (x *StoreOrderEventScopedUpdate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpdate {
@@ -96653,6 +96464,40 @@ func (x *StoreOrderEventScopedUpdate) ClearSettledAt() *StoreOrderEventScopedUpd
 }
 
 const RoleOf_StoreOrderEventScopedUpdate_ClearSettledAt = RoleStep
+
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (x *StoreOrderEventScopedUpdate) SetIdentifiedPersonID(id int64) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetIdentifiedPersonID(id) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetIdentifiedPersonID = RoleStep
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (x *StoreOrderEventScopedUpdate) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventScopedUpdate {
+	if id != nil {
+		x.SetIdentifiedPersonID(*id)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetNillableIdentifiedPersonID = RoleStep
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (x *StoreOrderEventScopedUpdate) SetIdentifiedPerson(v *Contact) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetIdentifiedPerson(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetIdentifiedPerson = RoleStep
+
+// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
+func (x *StoreOrderEventScopedUpdate) ClearIdentifiedPerson() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearIdentifiedPerson() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_ClearIdentifiedPerson = RoleStep
 
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedUpdate {

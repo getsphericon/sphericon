@@ -6,6 +6,7 @@ import type {
   SiteProviderCatalogEntry,
   SiteConnectionDependencies,
   SiteUpdateConnectionInput,
+  CustomerImportSettings,
   SetCustomerImportInput,
 } from '../../../generated/site-orval/models.ts'
 import {
@@ -17,7 +18,11 @@ import {
   getSiteConnectionsGetOrderImportMockHandler,
   getSiteConnectionsListStoreOrderEventsMockHandler,
   getSiteConnectionsCreateCustomerImportPreviewMockHandler,
+  getSiteConnectionsGetCustomerImportMockHandler,
+  getSiteConnectionsUpdateCustomerImportMockHandler,
   getSiteConnectionsRunCustomerImportMockHandler,
+  getSiteConnectionsGetEventImportMockHandler,
+  getSiteConnectionsRunEventImportMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsListUrl,
@@ -25,7 +30,6 @@ import {
   getSiteConnectionsPauseUrl,
   getSiteConnectionsDependenciesUrl,
   getSiteConnectionsDeleteUrl,
-  getSiteConnectionsUpdateCustomerImportUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteInstanceGetReleaseMockHandler } from '../../../generated/site-orval/site-instance/site-instance.msw.ts'
@@ -83,7 +87,7 @@ test('keeps blank credentials on edit and requires new credentials on creation',
     paused: false,
     managed: false,
     canChangeAuthorization: true,
-    orderSubscriptionState: 'inactive' as const,
+
     ...noProviderLimit(),
     standing: standing(),
     canSetPause: true,
@@ -157,7 +161,7 @@ test('pauses an account and shows senders that block deletion', async () => {
     paused: false,
     managed: false,
     canChangeAuthorization: true,
-    orderSubscriptionState: 'inactive' as const,
+
     ...noProviderLimit(),
     standing: standing(),
     canSetPause: true,
@@ -176,7 +180,7 @@ test('pauses an account and shows senders that block deletion', async () => {
       },
     ),
     getSiteConnectionsDependenciesMockHandler({
-      orderSubscription: false,
+      topicSubscriptions: false,
       deleteBlockedBy: 'senders',
       senders: [{ id: testId(13), name: 'Main number' }],
     }),
@@ -210,7 +214,7 @@ const reviewedAccount: ConnectionResource = {
   paused: false,
   managed: false,
   canChangeAuthorization: true,
-  orderSubscriptionState: 'inactive',
+
   ...noProviderLimit(),
   standing: standing(),
   canSetPause: true,
@@ -221,7 +225,7 @@ test('refreshes affected uses when deletion is refused after a sender was attach
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   const sender = { id: testId(13), name: 'Newly attached sender' }
   let uses: SiteConnectionDependencies = {
-    orderSubscription: false,
+    topicSubscriptions: false,
     deleteBlockedBy: null,
     senders: [],
   }
@@ -245,7 +249,7 @@ test('refreshes affected uses when deletion is refused after a sender was attach
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })
   await review.getByRole('button', { name: 'Delete connection' }).click()
-  uses = { orderSubscription: false, deleteBlockedBy: 'senders', senders: [sender] }
+  uses = { topicSubscriptions: false, deleteBlockedBy: 'senders', senders: [sender] }
   await screen
     .getByRole('dialog', { name: 'Are you sure?' })
     .getByRole('button', { name: 'Delete', exact: true })
@@ -289,7 +293,7 @@ test('lets a read-only Member review a clear account without offering removal', 
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteConnectionsListMockHandler([reviewedAccount]),
     getSiteConnectionsDependenciesMockHandler({
-      orderSubscription: false,
+      topicSubscriptions: false,
       deleteBlockedBy: null,
       senders: [],
     }),
@@ -319,7 +323,7 @@ test('shows account access separately from a feature that needs setup', async ()
         paused: false,
         managed: false,
         canChangeAuthorization: true,
-        orderSubscriptionState: 'inactive' as const,
+
         ...noProviderLimit(),
         standing: standing(),
         canSetPause: true,
@@ -366,7 +370,7 @@ test('opens credential replacement when account access has been revoked', async 
     paused: true,
     managed: false,
     canChangeAuthorization: true,
-    orderSubscriptionState: 'inactive' as const,
+
     ...noProviderLimit(),
     standing: standing(),
     canSetPause: true,
@@ -407,7 +411,7 @@ test('shows operator management and only permits the controls granted to the wor
     paused: false,
     managed: true,
     canChangeAuthorization: false,
-    orderSubscriptionState: 'inactive' as const,
+
     ...noProviderLimit(),
     standing: standing(),
     canSetPause: false,
@@ -418,7 +422,7 @@ test('shows operator management and only permits the controls granted to the wor
     getSiteConnectionsListMockHandler([connection]),
     getSiteConnectionsCatalogMockHandler([vonage]),
     getSiteConnectionsDependenciesMockHandler({
-      orderSubscription: false,
+      topicSubscriptions: false,
       deleteBlockedBy: 'managed',
       senders: [],
     }),
@@ -445,53 +449,113 @@ test('shows operator management and only permits the controls granted to the wor
     .not.toBeInTheDocument()
 })
 
-test('previews a store field selection before activating and running the customer import', async () => {
+test('configures and runs an import-only Data source using its declared customer stream', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage', 'contacts:import'] })
   const saved: unknown[] = []
+  const provider = siteProvider({
+    ...SHOPIFY_SETUP_PROVIDER,
+    providerId: 'directory',
+    displayName: 'Example Directory',
+    categories: [],
+    setup: 'accountSchema',
+    setupKind: 'accountSchema',
+    accountSchema: '{"type":"object","properties":{"key":{"type":"string"}}}',
+    dataSource: {
+      importStreams: [
+        {
+          id: 'people',
+          displayName: 'People',
+          reader: 'customers',
+          syncModes: ['backfill'],
+          parametersSchema:
+            '{"type":"object","required":["group"],"properties":{"group":{"type":"string","title":"Group","default":"members"}}}',
+        },
+      ],
+      subscriptionTopics: [],
+    },
+  })
   const store = {
     id: testId(12),
     name: 'Customer store',
-    providerId: 'shopify',
+    providerId: provider.providerId,
     settingsVersion: 1,
     paused: false,
     managed: false,
     canChangeAuthorization: true,
-    orderSubscriptionState: 'inactive' as const,
+
     ...noProviderLimit(),
     standing: standing(),
     canSetPause: true,
     canDelete: true,
     needsAttention: false,
   }
+  let current: CustomerImportSettings = {
+    mode: 'disabled',
+    fields: [],
+    syncMode: '',
+    parameters: {},
+    progress: {
+      started: false,
+      complete: false,
+      failed: false,
+      created: 0,
+      updated: 0,
+      skipped: 0,
+    },
+  }
   worker.use(
-    getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsCatalogMockHandler([provider]),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteDataSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler({ ...store, waitingOrderEvents: 0 }),
-    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: '',
+      parameters: {},
+      started: false,
+      complete: false,
+      failed: false,
+      processed: 0,
+    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+    getSiteConnectionsGetCustomerImportMockHandler(() => current),
     getSiteConnectionsCreateCustomerImportPreviewMockHandler({
-      settings: { mode: 'disabled', fields: [] },
+      settings: {
+        mode: 'disabled',
+        fields: [],
+        syncMode: '',
+        parameters: {},
+        progress: {
+          started: false,
+          complete: false,
+          failed: false,
+          created: 0,
+          updated: 0,
+          skipped: 0,
+        },
+      },
       fields: [
         { key: 'email', example: 'ada@example.com' },
-        { key: 'shopify.custom.loyalty', example: 'gold' },
+        { key: 'directory.custom.loyalty', example: 'gold' },
       ],
       nextPageToken: '',
     }),
-    http.put<{ workspaceId: string; connectionId: string }, SetCustomerImportInput>(
-      getSiteConnectionsUpdateCustomerImportUrl(':workspaceId', ':connectionId'),
-      async ({ request }) => {
-        const settings = await request.json()
-        saved.push(settings)
-        return HttpResponse.json(settings)
-      },
-    ),
-    getSiteConnectionsRunCustomerImportMockHandler({
-      created: 1,
-      updated: 0,
-      skipped: 0,
-      nextPageToken: '',
+    getSiteConnectionsUpdateCustomerImportMockHandler(async ({ request }) => {
+      const settings: SetCustomerImportInput = await request.json()
+      saved.push(settings)
+      current = { ...settings, progress: current.progress }
+      return current
+    }),
+    getSiteConnectionsRunCustomerImportMockHandler(() => {
+      current.progress = {
+        created: 1,
+        updated: 0,
+        skipped: 0,
+        started: true,
+        complete: true,
+        failed: false,
+      }
+      return current.progress
     }),
   )
   const { screen } = await renderWithRouter(
@@ -501,17 +565,95 @@ test('previews a store field selection before activating and running the custome
       connectionId: JSON.stringify(store.id),
     }),
   )
-  await screen.getByRole('button', { name: 'Customer import' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Customer import' })
-  await dialog.getByRole('button', { name: 'Preview store fields' }).click()
+  await screen.getByRole('button', { name: 'People' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'People' })
+  await expect.element(dialog.getByRole('textbox', { name: 'Group' })).toHaveValue('members')
+  await expect.element(dialog.getByRole('radio', { name: 'backfill' })).toBeChecked()
+  await expect.element(screen.getByText('Order import', { exact: true })).not.toBeInTheDocument()
+  await dialog.getByRole('button', { name: 'Preview fields' }).click()
   await expect.element(dialog.getByText('gold', { exact: true })).toBeVisible()
   await expectAccessible()
   const run = dialog.getByRole('button', { name: 'Run customer import' })
   await expect.element(run).toBeDisabled()
   await dialog.getByRole('radio', { name: 'Include selected fields' }).click()
-  await dialog.getByRole('checkbox', { name: 'shopify.custom.loyalty' }).click()
+  await dialog.getByRole('checkbox', { name: 'directory.custom.loyalty' }).click()
   await dialog.getByRole('button', { name: 'Save import settings' }).click()
-  await expect.poll(() => saved).toEqual([{ mode: 'manual', fields: ['shopify.custom.loyalty'] }])
+  await expect
+    .poll(() => saved)
+    .toEqual([
+      {
+        mode: 'manual',
+        fields: ['directory.custom.loyalty'],
+        syncMode: 'backfill',
+        parameters: { group: 'members' },
+      },
+    ])
   await run.click()
   await expect.element(screen.getByText('Created 1, updated 0, skipped 0.')).toBeVisible()
+})
+
+test('runs a declared historical Event stream without a subscription', async () => {
+  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
+  const provider = siteProvider({
+    providerId: 'fixture-desk',
+    displayName: 'Support desk',
+    setup: 'accountSchema',
+    dataSource: {
+      importStreams: [
+        {
+          id: 'closures',
+          displayName: 'Ticket closures',
+          reader: 'events',
+          syncModes: ['backfill'],
+          parametersSchema: '',
+        },
+      ],
+      subscriptionTopics: [],
+    },
+  })
+  const connection = {
+    id: testId(12),
+    name: 'Support desk',
+    providerId: provider.providerId,
+    settingsVersion: 1,
+    paused: false,
+    managed: false,
+    canChangeAuthorization: true,
+
+    ...noProviderLimit(),
+    standing: standing(),
+    canSetPause: true,
+    canDelete: true,
+    needsAttention: false,
+  }
+  let progress = { started: false, complete: false, failed: false, recorded: 0, skipped: 0 }
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([provider]),
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSiteDataSourcesListMockHandler([]),
+    getSiteConnectionsListMockHandler([connection]),
+    getSiteConnectionsGetMockHandler({ ...connection, waitingOrderEvents: 0 }),
+    getSiteConnectionsGetEventImportMockHandler(() => ({
+      syncMode: 'backfill',
+      parameters: {},
+      progress,
+    })),
+    getSiteConnectionsRunEventImportMockHandler(() => {
+      progress = { started: true, complete: true, failed: false, recorded: 2, skipped: 1 }
+      return progress
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <ConnectStorePage />,
+    withSearch(routeMount(storeRoute, { workspaceId: workspace.id }), {
+      providerId: connection.providerId,
+      connectionId: JSON.stringify(connection.id),
+    }),
+  )
+  await screen.getByRole('button', { name: 'Ticket closures' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Ticket closures' })
+  await dialog.getByRole('button', { name: 'Run event import' }).click()
+  await expect.element(dialog.getByText('Recorded 2, skipped 1.')).toBeVisible()
+  await expect.element(dialog.getByText('Import complete')).toBeVisible()
+  await expectAccessible()
 })

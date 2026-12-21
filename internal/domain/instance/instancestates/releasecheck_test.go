@@ -22,13 +22,13 @@ type fixedSource struct {
 
 func (s fixedSource) LatestRelease(context.Context) (string, error) { return s.version, s.err }
 
-func logged(t *testing.T, running string, src instancestates.ReleaseSource) (*instancestates.Module, *bytes.Buffer) {
+func logged(t *testing.T, running string, src instancestates.ReleaseSource) (*instancestates.Releases, *bytes.Buffer) {
 	t.Helper()
 	env := testhelper.Setup(t)
 	buf := &bytes.Buffer{}
 	log := slog.New(slog.NewTextHandler(buf, &slog.HandlerOptions{Level: slog.LevelDebug}))
-	mod := instancestates.New(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: running}, time.Now,
-		nil, nil, nil, src, instancestates.TelemetryHost{}, nil, log)
+	mod := instancestates.NewReleases(env.Unscoped, instancestates.Environment{ReleaseCheck: true, Version: running}, time.Now,
+		src, log)
 	return mod, buf
 }
 

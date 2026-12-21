@@ -9,7 +9,6 @@ if TYPE_CHECKING:
     from .connection_resource_max_per_day import ConnectionResource_maxPerDay
     from .connection_resource_max_per_second import ConnectionResource_maxPerSecond
     from .connection_standing import ConnectionStanding
-    from .order_subscription_state import OrderSubscriptionState
     from .provider_limit_status import ProviderLimitStatus
 
 @dataclass
@@ -38,8 +37,6 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
     max_per_second: Optional[ConnectionResource_maxPerSecond] = None
     # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
-    # Registration or release may require a retry if the provider call was interrupted.
-    order_subscription_state: Optional[OrderSubscriptionState] = None
     # Whether this Connection suspends every attached use.
     paused: Optional[bool] = None
     # The stable Provider identifier.
@@ -70,13 +67,11 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
         from .connection_resource_max_per_day import ConnectionResource_maxPerDay
         from .connection_resource_max_per_second import ConnectionResource_maxPerSecond
         from .connection_standing import ConnectionStanding
-        from .order_subscription_state import OrderSubscriptionState
         from .provider_limit_status import ProviderLimitStatus
 
         from .connection_resource_max_per_day import ConnectionResource_maxPerDay
         from .connection_resource_max_per_second import ConnectionResource_maxPerSecond
         from .connection_standing import ConnectionStanding
-        from .order_subscription_state import OrderSubscriptionState
         from .provider_limit_status import ProviderLimitStatus
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -88,7 +83,6 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(ConnectionResource_maxPerDay)),
             "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(ConnectionResource_maxPerSecond)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
-            "orderSubscriptionState": lambda n : setattr(self, 'order_subscription_state', n.get_enum_value(OrderSubscriptionState)),
             "paused": lambda n : setattr(self, 'paused', n.get_bool_value()),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
             "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
@@ -113,7 +107,6 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("maxPerDay", self.max_per_day)
         writer.write_object_value("maxPerSecond", self.max_per_second)
         writer.write_str_value("name", self.name)
-        writer.write_enum_value("orderSubscriptionState", self.order_subscription_state)
         writer.write_bool_value("paused", self.paused)
         writer.write_str_value("providerId", self.provider_id)
         writer.write_object_value("providerLimit", self.provider_limit)

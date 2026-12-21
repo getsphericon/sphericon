@@ -274,10 +274,10 @@ type ConfirmationsGetParams struct {
 
 // ConfirmationsListParams is parameters of Confirmations_list operation.
 type ConfirmationsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // ConnectionsCheckParams is parameters of Connections_check operation.
@@ -296,6 +296,8 @@ type ConnectionsCreateParams struct {
 type ConnectionsCreateCustomerImportPreviewParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsDeleteParams is parameters of Connections_delete operation.
@@ -306,12 +308,6 @@ type ConnectionsDeleteParams struct {
 
 // ConnectionsDeleteAuthorizationParams is parameters of Connections_deleteAuthorization operation.
 type ConnectionsDeleteAuthorizationParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
-}
-
-// ConnectionsDeleteOrderSubscriptionParams is parameters of Connections_deleteOrderSubscription operation.
-type ConnectionsDeleteOrderSubscriptionParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
 }
@@ -332,18 +328,24 @@ type ConnectionsGetParams struct {
 type ConnectionsGetCustomerImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsGetEventImportParams is parameters of Connections_getEventImport operation.
+type ConnectionsGetEventImportParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsGetOrderImportParams is parameters of Connections_getOrderImport operation.
 type ConnectionsGetOrderImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
-}
-
-// ConnectionsGetOrderSubscriptionParams is parameters of Connections_getOrderSubscription operation.
-type ConnectionsGetOrderSubscriptionParams struct {
-	// The Connection ID.
-	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsListParams is parameters of Connections_list operation.
@@ -364,16 +366,16 @@ type ConnectionsListStoreOrderEventsParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
-// ConnectionsPauseParams is parameters of Connections_pause operation.
-type ConnectionsPauseParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
+// ConnectionsListTopicSubscriptionsParams is parameters of Connections_listTopicSubscriptions operation.
+type ConnectionsListTopicSubscriptionsParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
 }
 
-// ConnectionsPutOrderSubscriptionParams is parameters of Connections_putOrderSubscription operation.
-type ConnectionsPutOrderSubscriptionParams struct {
+// ConnectionsPauseParams is parameters of Connections_pause operation.
+type ConnectionsPauseParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
 }
@@ -400,6 +402,18 @@ type ConnectionsRunCustomerImportParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsRunEventImportParams is parameters of Connections_runEventImport operation.
+type ConnectionsRunEventImportParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsRunOrderImportParams is parameters of Connections_runOrderImport operation.
@@ -408,6 +422,8 @@ type ConnectionsRunOrderImportParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
 }
 
 // ConnectionsSenderOptionsParams is parameters of Connections_senderOptions operation.
@@ -426,6 +442,24 @@ type ConnectionsUpdateParams struct {
 type ConnectionsUpdateCustomerImportParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsUpdateEventImportParams is parameters of Connections_updateEventImport operation.
+type ConnectionsUpdateEventImportParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// Stable Import stream identifier declared by the Data source.
+	StreamID string
+}
+
+// ConnectionsUpdateTopicSubscriptionParams is parameters of Connections_updateTopicSubscription operation.
+type ConnectionsUpdateTopicSubscriptionParams struct {
+	// The Connection ID.
+	ConnectionID EntityID
+	// The topic identifier declared by the Provider.
+	TopicID string
 }
 
 // ContactConsentsGetParams is parameters of ContactConsents_get operation.
@@ -466,10 +500,10 @@ type ContactsGetParams struct {
 
 // ContactsListParams is parameters of Contacts_list operation.
 type ContactsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // ContactsUpdateParams is parameters of Contacts_update operation.
@@ -490,10 +524,10 @@ type CustomFieldsGetParams struct {
 
 // CustomFieldsListParams is parameters of CustomFields_list operation.
 type CustomFieldsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // CustomFieldsUnreadCountParams is parameters of CustomFields_unreadCount operation.
@@ -564,10 +598,10 @@ type EngagementTrackingGrantsCreateParams struct {
 
 // EngagementTrackingListParams is parameters of EngagementTracking_list operation.
 type EngagementTrackingListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // EngagementTrackingRefusalsCreateParams is parameters of EngagementTrackingRefusals_create operation.
@@ -932,10 +966,10 @@ type SuppressionsGetParams struct {
 
 // SuppressionsListParams is parameters of Suppressions_list operation.
 type SuppressionsListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // TagsApplyParams is parameters of Tags_apply operation.
@@ -964,10 +998,10 @@ type TagsListParams struct {
 type TagsListForContactParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // TagsRemoveParams is parameters of Tags_remove operation.
@@ -1166,10 +1200,10 @@ type UnsubscribesGetParams struct {
 
 // UnsubscribesListParams is parameters of Unsubscribes_list operation.
 type UnsubscribesListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
 // VisitorsDeleteParams is parameters of Visitors_delete operation.

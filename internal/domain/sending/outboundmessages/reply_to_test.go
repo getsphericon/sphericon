@@ -9,10 +9,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -175,9 +179,12 @@ func TestTestSendThroughTheSystemSenderCarriesItsOwnReplyToNotADomains(t *testin
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			m := outboundmessages.New(
-				env.Bus, testhelper.Module[*holds.Holds](env), senders{err: messaging.ErrNoProvider},
-				messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-				outboundmessages.Deps{System: c.system(env)}, outboundmessages.Config{}, time.Now,
+				outboundmessages.NewRouting(senders{err: messaging.ErrNoProvider}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
+				outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
+				outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
+				testhelper.Module[*outboundmessages.Recipients](env),
+				outboundmessages.NewTestDelivery(c.system(env), nil, nil, testhelper.Module[*users.Module](env), time.Now),
+				testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 			)
 
 			// test writes: SendTest is the operation under test

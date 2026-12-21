@@ -5,6 +5,13 @@ build: [2323]
 
 # The external API follows HTTP's standards, then Stripe's practice
 
+> **Amended by [[0344-the-external-api-finishes-resource-routing]]:** every operation declares `429`
+> with its headers, and `412` and `428` where it takes `If-Match`; a Broadcast's read and actions are per
+> Channel, with a read-only list across Channels at `GET /broadcasts`.
+
+> **Amended by [[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]]:** the OpenAPI
+> `webhooks` object is generated from the `WebhookEvent` union.
+
 > **Amended by [[0342-lists-page-by-number-and-only-a-feed-reads-by-cursor]]:** every list pages by
 > number (`page`, `pageSize`, an exact total) on every surface, in the order its module sets; a cursor
 > remains only for the `/service` change feeds and the `/staff` job list.

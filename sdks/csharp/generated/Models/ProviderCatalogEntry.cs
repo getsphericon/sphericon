@@ -118,12 +118,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("documentationUrl", value); }
         }
 #endif
-        /// <summary>The selected adapter is available and supports Event source intake.</summary>
-        public bool? EventSourceAvailable
-        {
-            get { return BackingStore?.Get<bool?>("eventSourceAvailable"); }
-            set { BackingStore?.Set("eventSourceAvailable", value); }
-        }
         /// <summary>The iconUrl property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -232,7 +226,6 @@ namespace Sphericon.Generated.Models
                 { "description", n => { Description = n.GetStringValue(); } },
                 { "displayName", n => { DisplayName = n.GetStringValue(); } },
                 { "documentationUrl", n => { DocumentationUrl = n.GetStringValue(); } },
-                { "eventSourceAvailable", n => { EventSourceAvailable = n.GetBoolValue(); } },
                 { "iconUrl", n => { IconUrl = n.GetStringValue(); } },
                 { "maturity", n => { Maturity = n.GetEnumValue<global::Sphericon.Generated.Models.ProviderMaturity>(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
@@ -254,7 +247,6 @@ namespace Sphericon.Generated.Models
             writer.WriteStringValue("description", Description);
             writer.WriteStringValue("displayName", DisplayName);
             writer.WriteStringValue("documentationUrl", DocumentationUrl);
-            writer.WriteBoolValue("eventSourceAvailable", EventSourceAvailable);
             writer.WriteStringValue("iconUrl", IconUrl);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ProviderMaturity>("maturity", Maturity);
             writer.WriteStringValue("providerId", ProviderId);

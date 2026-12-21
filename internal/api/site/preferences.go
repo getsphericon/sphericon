@@ -13,7 +13,7 @@ func (h *Handlers) SitePublicPreferencesRead(ctx context.Context, params siteapi
 	if err != nil {
 		return nil, err
 	}
-	page, err := h.Unsubscribe.ReadPreferences(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link)
+	page, err := h.PreferencePage.ReadPreferences(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link)
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func (h *Handlers) applyPreference(ctx context.Context, token string, change uns
 	if err != nil {
 		return nil, err
 	}
-	result, err := h.Unsubscribe.ApplyPreference(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link, change)
+	result, err := h.PreferencePage.ApplyPreference(ctx, h.Workspaces.LinkScope(link.WorkspaceID), link, change)
 	if err != nil {
 		return nil, err
 	}

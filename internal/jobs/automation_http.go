@@ -16,12 +16,12 @@ type RunHTTPStepWorker struct {
 	hookRetries[automations.RunHTTPStepArgs]
 
 	ent  *ent.Unscoped
-	step *automations.StepExecution
+	step *automations.HTTPStepExecution
 }
 
 // NewRunHTTPStepWorker builds the queue adapter for the Step execution's HTTP execution, spreading
 // its retries by jitter.
-func NewRunHTTPStepWorker(unscoped *ent.Unscoped, step *automations.StepExecution, jitter webhook.HookJitter) *RunHTTPStepWorker {
+func NewRunHTTPStepWorker(unscoped *ent.Unscoped, step *automations.HTTPStepExecution, jitter webhook.HookJitter) *RunHTTPStepWorker {
 	return &RunHTTPStepWorker{jitter: jitter, ent: unscoped, step: step}
 }
 

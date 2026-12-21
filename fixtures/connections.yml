@@ -6,8 +6,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: vonage
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-acme\",\"apiSecret\":\"fixture-secret-acme\"}" }}'
@@ -20,8 +18,6 @@
   can_change_authorization: false
   can_set_pause: false
   can_delete: false
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: vonage
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-globex\",\"apiSecret\":\"fixture-secret-globex\"}" }}'
@@ -34,8 +30,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: vonage
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-erased\",\"apiSecret\":\"fixture-secret-erased\"}" }}'
@@ -48,8 +42,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: shopify
   external_account: razed-shop.myshopify.com
   settings_version: 1
@@ -63,8 +55,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: shopify
   external_account: acme-isolation.myshopify.com
   settings_version: 1
@@ -82,10 +72,7 @@
   can_set_pause: true
   can_delete: true
   paused: true
-  customer_import_mode: disabled
-  order_subscription_state: active
-  order_subscription_url: https://app.example.com/hooks/orders/985007/fixture-order-key
-  order_subscription_since: '{{daysAgo 5}}'
+  topic_subscriptions_encrypted: '{{ encrypt "{\"orders\":{\"Status\":\"active\",\"Key\":\"fixture-order-key\",\"URL\":\"https://app.example.com/hooks/events/985007/fixture-order-key\",\"DesiredActive\":true,\"Active\":true}}" }}'
   provider_id: shopify
   external_account: acme-subscribed.myshopify.com
   settings_version: 1
@@ -102,10 +89,7 @@
   can_set_pause: true
   can_delete: true
   paused: true
-  customer_import_mode: disabled
-  order_subscription_state: active
-  order_subscription_url: https://app.example.com/hooks/orders/985009/fixture-initech-order-key
-  order_subscription_since: '{{daysAgo 5}}'
+  topic_subscriptions_encrypted: '{{ encrypt "{\"orders\":{\"Status\":\"active\",\"Key\":\"fixture-initech-order-key\",\"URL\":\"https://app.example.com/hooks/events/985009/fixture-initech-order-key\",\"DesiredActive\":true,\"Active\":true}}" }}'
   provider_id: shopify
   external_account: initech.myshopify.com
   settings_version: 1
@@ -119,12 +103,25 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: shopify
   external_account: globex-isolation.myshopify.com
   settings_version: 1
   authorization_encrypted: ''
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A manually configured Data source for rewrapping reception verification settings.
+- id: 985010
+  workspace_id: 2
+  name: Globex support desk reception
+  managed: false
+  can_change_authorization: false
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  settings_version: 1
+  authorization_encrypted: ''
+  reception_key: globex-support-desk-reception
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"globex-support-desk-fixture-secret\"}}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
 # The accounts an edit moves a stored sender onto: each Workspace has a sender without a Connection.
@@ -135,8 +132,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.acme.test\",\"port\":\"587\",\"username\":\"u\",\"password\":\"new\"}" }}'
@@ -149,8 +144,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"s\"}" }}'
@@ -164,8 +157,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: vonage
   settings_version: 1
   authorization_encrypted: ''
@@ -181,8 +172,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: plivo
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-callback\",\"apiSecret\":\"fixture-secret-callback\"}" }}'
@@ -195,8 +184,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000985102\",\"authToken\":\"fixtureacmetwiliosetupauthtoken985102\"}" }}'
@@ -209,8 +196,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.meridian.test\",\"port\":\"587\",\"username\":\"u\",\"password\":\"new\"}" }}'
@@ -223,8 +208,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"s\"}" }}'
@@ -238,8 +221,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928020\",\"authToken\":\"fixturejcsmstwilioauthtoken928020\",\"apiKeySid\":\"SK00000000000000000000000000928022\",\"apiKeySecret\":\"fixturejcsmskeysecret928022\"}" }}'
@@ -253,8 +234,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 14
   max_per_day: 50000
@@ -269,8 +248,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 10
   max_per_day: 25000
@@ -285,8 +262,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt (printf "{\"host\":\"127.0.0.1\",\"port\":\"%d\"}" mailpitPort) }}'
@@ -299,8 +274,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000022001\",\"authToken\":\"fixturebrightpathtwilioauthtoken\"}" }}'
@@ -313,8 +286,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"22002:AAfixturetokenbrightpathbot00000000\"}" }}'
@@ -327,8 +298,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000001\",\"authToken\":\"fixtureacmetwilioauthtoken000001\"}" }}'
@@ -341,8 +310,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000007720\",\"authToken\":\"fixturekrustytwilioauthtoken7720\"}" }}'
@@ -355,8 +322,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000007740\",\"authToken\":\"fixturelacunatwilioauthtoken7740\"}" }}'
@@ -369,8 +334,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000900300\",\"authToken\":\"fixturepostlesssmstwilioauthtoken900300\"}" }}'
@@ -383,8 +346,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000002\",\"authToken\":\"fixtureretiredtwilioauthtoken0001\"}" }}'
@@ -397,8 +358,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   max_per_second: 4
   settings_version: 1
@@ -412,8 +371,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950080\",\"authToken\":\"fixturedomcap1twilioauthtoken950080\"}" }}'
@@ -426,8 +383,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950101\",\"authToken\":\"fixturedomwindow820twilioauthtoken950101\"}" }}'
@@ -440,8 +395,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000950102\",\"authToken\":\"fixturedomwindowlatetwilioauthtoken950102\"}" }}'
@@ -454,8 +407,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000955100\",\"authToken\":\"fixturedmtextertwilioauthtoken955100\"}" }}'
@@ -468,8 +419,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   max_per_day: 1
   settings_version: 1
@@ -483,8 +432,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928020\",\"authToken\":\"fixturejcsmstwilioauthtoken928020\"}" }}'
@@ -497,8 +444,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928030\",\"authToken\":\"fixturejcwindowtwilioauthtoken928030\"}" }}'
@@ -511,8 +456,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928040\",\"authToken\":\"fixturejcwindowautotwilioauthtoken928040\"}" }}'
@@ -525,8 +468,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000938081\",\"authToken\":\"fixtureorsmstwilioauthtoken938081\"}" }}'
@@ -539,8 +480,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000928230\",\"authToken\":\"fixturejccaptwilioauthtoken928230\"}" }}'
@@ -553,8 +492,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000938202\",\"authToken\":\"fixtureorscenariostwilioauthtoken938202\"}" }}'
@@ -567,8 +504,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000974010\",\"authToken\":\"fixturesqtwilioauthtoken974010\",\"apiKeySid\":\"SK00000000000000000000000000974011\",\"apiKeySecret\":\"fixturesqtwilioapikeysecret974011\"}" }}'
@@ -581,8 +516,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001020001\",\"authToken\":\"fixturetrackchannelstwilioauthtoken\"}" }}'
@@ -595,8 +528,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001020004\",\"authToken\":\"fixturetextscheduledtwilioauthtoken\"}" }}'
@@ -609,8 +540,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000001\",\"authToken\":\"fixturedeclaredtwilioauthtoken00\"}" }}'
@@ -623,8 +552,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001310000\",\"authToken\":\"fixturesmscontentholdtwilioauthtoken\"}" }}'
@@ -638,8 +565,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt (printf "{\"host\":\"127.0.0.1\",\"port\":\"%d\"}" mailpitPort) }}'
@@ -652,8 +577,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -666,8 +589,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIANOADAPTER\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -680,8 +601,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -694,8 +613,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -708,8 +625,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -722,8 +637,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAGLOBEX\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -736,8 +649,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.example.com\",\"port\":\"587\",\"username\":\"mailer\",\"password\":\"hunter2-smtp-secret\"}" }}'
@@ -750,8 +661,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: postmark
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"messageType\":\"broadcast\",\"port\":\"587\",\"username\":\"fixture-user\",\"password\":\"fixture-pass\"}" }}'
@@ -764,8 +673,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: mailgun
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
@@ -778,8 +685,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -793,8 +698,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -807,8 +710,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay.brightpath.localhost\",\"port\":\"587\"}" }}'
@@ -821,8 +722,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -835,8 +734,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -849,8 +746,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -863,8 +758,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -877,8 +770,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAQUOTA\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -891,8 +782,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -905,8 +794,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -919,8 +806,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -933,8 +818,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -947,8 +830,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -961,8 +842,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -975,8 +854,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -989,8 +866,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1003,8 +878,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: mailgun
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
@@ -1017,8 +890,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1031,8 +902,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1045,8 +914,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1059,8 +926,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1073,8 +938,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1087,8 +950,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1101,8 +962,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1115,8 +974,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1129,8 +986,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: mailgun
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
@@ -1143,8 +998,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1157,8 +1010,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: mailgun
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
@@ -1171,8 +1022,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_day: 1
   settings_version: 1
@@ -1186,8 +1035,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1200,8 +1047,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1215,8 +1060,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1229,8 +1072,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 10
   settings_version: 1
@@ -1244,8 +1085,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: mailgun
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"us\",\"port\":\"587\",\"username\":\"postmaster@mg.example.com\",\"password\":\"fixture-pass\"}" }}'
@@ -1258,8 +1097,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -1273,8 +1110,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 2
   settings_version: 1
@@ -1288,8 +1123,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1302,8 +1135,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1316,8 +1147,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1330,8 +1159,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1344,8 +1171,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1358,8 +1183,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1372,8 +1195,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -1387,8 +1208,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1401,8 +1220,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1415,8 +1232,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_day: 1000
   settings_version: 1
@@ -1430,8 +1245,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_day: 1
   settings_version: 1
@@ -1445,8 +1258,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIABYGONE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1459,8 +1270,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_second: 5
   settings_version: 1
@@ -1474,8 +1283,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_day: 1000
   settings_version: 1
@@ -1489,8 +1296,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_second: 5
   max_per_day: 1000
@@ -1505,8 +1310,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay.domoptin.test\",\"port\":\"25\"}" }}'
@@ -1519,8 +1322,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1533,8 +1334,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1547,8 +1346,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_day: 2
   settings_version: 1
@@ -1562,8 +1359,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -1577,8 +1372,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1591,8 +1384,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_second: 4
   settings_version: 1
@@ -1606,8 +1397,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1620,8 +1409,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1634,8 +1421,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1648,8 +1433,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1662,8 +1445,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1676,8 +1457,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1690,8 +1469,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1704,8 +1481,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1718,8 +1493,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 14
   max_per_day: 50000
@@ -1734,8 +1507,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1748,8 +1519,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1762,8 +1531,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1776,8 +1543,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1790,8 +1555,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_day: 1
   settings_version: 1
@@ -1805,8 +1568,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1819,8 +1580,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1833,8 +1592,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1847,8 +1604,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1861,8 +1616,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1875,8 +1628,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1889,8 +1640,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1903,8 +1652,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1917,8 +1664,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1931,8 +1676,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1945,8 +1688,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1959,8 +1700,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -1973,8 +1712,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -1987,8 +1724,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -2001,8 +1736,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2015,8 +1748,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2029,8 +1760,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2043,8 +1772,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2057,8 +1784,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2071,8 +1796,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2085,8 +1808,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -2099,8 +1820,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2113,8 +1832,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2127,8 +1844,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2141,8 +1856,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2155,8 +1868,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2169,8 +1880,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAENVBROKEN\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -2183,8 +1892,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay-sendrace.example.com\",\"port\":\"587\"}" }}'
@@ -2197,8 +1904,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2211,8 +1916,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"relay.declared.test\",\"port\":\"587\"}" }}'
@@ -2225,8 +1928,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAFIXTURE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -2239,8 +1940,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2253,8 +1952,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2267,8 +1964,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2281,8 +1976,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2295,8 +1988,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -2309,8 +2000,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -2323,8 +2012,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2337,8 +2024,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2351,8 +2036,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2365,8 +2048,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2379,8 +2060,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2393,8 +2072,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
@@ -2407,8 +2084,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
@@ -2421,8 +2096,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7800:AAfixturetokenacmesecondbot00000000\"}" }}'
@@ -2435,8 +2108,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7001:AAfixturetokenacmebot00000000000000\"}" }}'
@@ -2449,8 +2120,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7002:AAfixturetokenglobexbot000000000000\"}" }}'
@@ -2463,8 +2132,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7003:AAfixturetokensabrebot0000000000000\"}" }}'
@@ -2477,8 +2144,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7402:fixture-token-meridian0000000000000\"}" }}'
@@ -2491,8 +2156,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7700:AAfixturetokenduffbot00000000000000\"}" }}'
@@ -2505,8 +2168,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7741:AAfixturetokenlacunabot000000000000\"}" }}'
@@ -2519,8 +2180,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7742:AAfixturetokenlacunaotherbot0000000\"}" }}'
@@ -2533,8 +2192,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7743:AAfixturetokenlacunathirdbot0000000\"}" }}'
@@ -2547,8 +2204,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"2232:AAfixturetokenvantagebot00000000000\"}" }}'
@@ -2561,8 +2216,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9700:AAfixturetokenquietbot0000000000000\"}" }}'
@@ -2575,8 +2228,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7904:AAfixturetokencontrolledbot00000000\"}" }}'
@@ -2589,8 +2240,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"7901:AAfixturetokennobot0000000000000000\"}" }}'
@@ -2603,8 +2252,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"980080:AAfixturetokenbenched98008000000000\"}" }}'
@@ -2617,8 +2264,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"980081:AAfixturetokenbenched98008100000000\"}" }}'
@@ -2631,8 +2276,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   max_per_second: 2
   settings_version: 1
@@ -2646,8 +2289,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"910302:AAfixturetokenpacerfree000000000000\"}" }}'
@@ -2660,8 +2301,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"910403:AAfixturetokengonebot00000000000000\"}" }}'
@@ -2674,8 +2313,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"950012:AAfixturetokenchatsbot0000000000000\"}" }}'
@@ -2688,8 +2325,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"950047:AAfixturetokenunpluggedbot000000000\"}" }}'
@@ -2702,8 +2337,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9503:AAfixturetokendomtelegrambot0000000\"}" }}'
@@ -2716,8 +2349,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9382:AAfixturetokenorscenariosbot0000000\"}" }}'
@@ -2730,8 +2361,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9194:AAfixturetokenjttelegrambota0000000\"}" }}'
@@ -2744,8 +2373,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9195:AAfixturetokenjttelegrambotb0000000\"}" }}'
@@ -2758,8 +2385,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922101:AAfixturetokenjlbot0000000000000000\"}" }}'
@@ -2772,8 +2397,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922102:AAfixturetokenjlbot0000000000000000\"}" }}'
@@ -2786,8 +2409,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922110:AAfixturetokenjlbot0000000000000000\"}" }}'
@@ -2800,8 +2421,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922111:AAfixturetokenjlbot0000000000000000\"}" }}'
@@ -2814,8 +2433,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922120:AAfixturetokenjlbot0000000000000000\"}" }}'
@@ -2828,8 +2445,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922121:AAfixturetokenjlbot0000000000000000\"}" }}'
@@ -2842,8 +2457,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922130:AAfixturetokenjlbot0000000000000000\"}" }}'
@@ -2856,8 +2469,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"922140:AAfixturetokenjlbot0000000000000000\"}" }}'
@@ -2870,8 +2481,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"995010:AAfixturetokentrackerasure000000000\"}" }}'
@@ -2884,8 +2493,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"998200:AAfixturetokentgoneoftwo00000000000\"}" }}'
@@ -2898,8 +2505,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"998210:AAfixturetokentgbothgranted00000000\"}" }}'
@@ -2912,8 +2517,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"998220:AAfixturetokentgonedenied0000000000\"}" }}'
@@ -2926,8 +2529,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"998230:AAfixturetokentgvisitor000000000000\"}" }}'
@@ -2940,8 +2541,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"9602:AAfixturetokentrackchannelsbot00000\"}" }}'
@@ -2956,8 +2555,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"985003:AAfixturetokeninrazedallbot00000000\"}" }}'
@@ -2970,8 +2567,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"988101:AAfixturetokenquietbot0000000000000\"}" }}'
@@ -2984,8 +2579,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996000\",\"authToken\":\"fixturepennanttwilioauthtoken996000\"}" }}'
@@ -2998,8 +2591,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996001\",\"authToken\":\"fixturepennantbaretwilioauthtoken996001\"}" }}'
@@ -3012,8 +2603,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996100\",\"authToken\":\"fixturecartwheeltwilioauthtoken996100\"}" }}'
@@ -3026,8 +2615,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996101\",\"authToken\":\"fixturecartwheelbaretwilioauthtoken996101\"}" }}'
@@ -3040,8 +2627,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000996200\",\"authToken\":\"fixturelumentwilioauthtoken996200\"}" }}'
@@ -3054,8 +2639,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"996201:AAfixturetokenlumenbot0000000000000\"}" }}'
@@ -3068,8 +2651,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: twilio
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000001050000\",\"authToken\":\"fixturegrantingtwilioauthtoken1050000\"}" }}'
@@ -3082,8 +2663,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: telegram
   settings_version: 1
   authorization_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot0000000000\"}" }}'
@@ -3097,8 +2676,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 2
   settings_version: 1
@@ -3113,8 +2690,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -3129,8 +2704,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 2
   settings_version: 1
@@ -3145,8 +2718,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 40
   settings_version: 1
@@ -3161,8 +2732,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_day: 86400
   settings_version: 1
@@ -3177,8 +2746,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 100
   settings_version: 1
@@ -3192,8 +2759,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -3207,8 +2772,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -3222,8 +2785,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 2
   settings_version: 1
@@ -3237,8 +2798,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -3252,8 +2811,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 10000
   settings_version: 1
@@ -3267,8 +2824,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_second: 2
   settings_version: 1
@@ -3282,8 +2837,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_second: 1
   settings_version: 1
@@ -3297,8 +2850,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_day: 2
   settings_version: 1
@@ -3312,8 +2863,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_second: 1
   max_per_day: 2
@@ -3328,8 +2877,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: ses
   max_per_second: 10
   settings_version: 1
@@ -3343,8 +2890,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 3
   settings_version: 1
@@ -3359,8 +2904,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 7
   settings_version: 1
@@ -3375,8 +2918,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1000
   settings_version: 1
@@ -3391,8 +2932,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 6
   settings_version: 1
@@ -3407,8 +2946,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 13
   settings_version: 1
@@ -3423,8 +2960,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 99
   settings_version: 1
@@ -3439,8 +2974,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 250
   settings_version: 1
@@ -3455,8 +2988,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 999
   settings_version: 1
@@ -3471,8 +3002,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -3487,8 +3016,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1
@@ -3502,8 +3029,6 @@
   can_change_authorization: true
   can_set_pause: true
   can_delete: true
-  customer_import_mode: disabled
-  order_subscription_state: inactive
   provider_id: smtp
   max_per_second: 1
   settings_version: 1

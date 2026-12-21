@@ -624,12 +624,6 @@ func init() {
 	connectionDescMaxPerDay := connectionFields[10].Descriptor()
 	// connection.MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
 	connection.MaxPerDayValidator = connectionDescMaxPerDay.Validators[0].(func(int) error)
-	// connectionDescOrderImportProcessed is the schema descriptor for order_import_processed field.
-	connectionDescOrderImportProcessed := connectionFields[21].Descriptor()
-	// connection.DefaultOrderImportProcessed holds the default value on creation for the order_import_processed field.
-	connection.DefaultOrderImportProcessed = connectionDescOrderImportProcessed.Default.(int64)
-	// connection.OrderImportProcessedValidator is a validator for the "order_import_processed" field. It is called by the builders before save.
-	connection.OrderImportProcessedValidator = connectionDescOrderImportProcessed.Validators[0].(func(int64) error)
 	connectionlimiterMixin := schema.ConnectionLimiter{}.Mixin()
 	connectionlimiterMixinFields0 := connectionlimiterMixin[0].Fields()
 	_ = connectionlimiterMixinFields0

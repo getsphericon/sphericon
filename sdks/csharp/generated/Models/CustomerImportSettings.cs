@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// The saved customer import configuration for a store Connection.
+    /// Selection and saved progress of a Connection&apos;s customer Import stream.
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class CustomerImportSettings : IAdditionalDataHolder, IBackedModel, IParsable
@@ -44,6 +44,54 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.CustomerImportMode?>("mode"); }
             set { BackingStore?.Set("mode", value); }
         }
+        /// <summary>Named string values declared by the Import stream.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.ImportStreamParameters? Parameters
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ImportStreamParameters?>("parameters"); }
+            set { BackingStore?.Set("parameters", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.ImportStreamParameters Parameters
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ImportStreamParameters>("parameters"); }
+            set { BackingStore?.Set("parameters", value); }
+        }
+#endif
+        /// <summary>Counts and status of the saved run.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.CustomerImportPage? Progress
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CustomerImportPage?>("progress"); }
+            set { BackingStore?.Set("progress", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.CustomerImportPage Progress
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.CustomerImportPage>("progress"); }
+            set { BackingStore?.Set("progress", value); }
+        }
+#endif
+        /// <summary>The syncMode property</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? SyncMode
+        {
+            get { return BackingStore?.Get<string?>("syncMode"); }
+            set { BackingStore?.Set("syncMode", value); }
+        }
+#nullable restore
+#else
+        public string SyncMode
+        {
+            get { return BackingStore?.Get<string>("syncMode"); }
+            set { BackingStore?.Set("syncMode", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.CustomerImportSettings"/> and sets the default values.
         /// </summary>
@@ -72,6 +120,9 @@ namespace Sphericon.Generated.Models
             {
                 { "fields", n => { Fields = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "mode", n => { Mode = n.GetEnumValue<global::Sphericon.Generated.Models.CustomerImportMode>(); } },
+                { "parameters", n => { Parameters = n.GetObjectValue<global::Sphericon.Generated.Models.ImportStreamParameters>(global::Sphericon.Generated.Models.ImportStreamParameters.CreateFromDiscriminatorValue); } },
+                { "progress", n => { Progress = n.GetObjectValue<global::Sphericon.Generated.Models.CustomerImportPage>(global::Sphericon.Generated.Models.CustomerImportPage.CreateFromDiscriminatorValue); } },
+                { "syncMode", n => { SyncMode = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -83,6 +134,9 @@ namespace Sphericon.Generated.Models
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteCollectionOfPrimitiveValues<string>("fields", Fields);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.CustomerImportMode>("mode", Mode);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ImportStreamParameters>("parameters", Parameters);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.CustomerImportPage>("progress", Progress);
+            writer.WriteStringValue("syncMode", SyncMode);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

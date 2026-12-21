@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -29,12 +30,13 @@ func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.Crea
 }
 
 // SuppressionsList lists the Suppressions that stand, a page at a time.
-func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.SuppressionsListParams) (*externalapi.SuppressionList, error) {
-	page, err := h.Suppressions.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) SuppressionsList(ctx context.Context, params externalapi.SuppressionsListParams) (*externalapi.SuppressionPage, error) {
+	// The module's one list of Suppressions, newest first, the one /site reads; the standing ones, no search.
+	page, err := h.Suppressions.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize), suppressions.ListFilter{})
 	if err != nil {
 		return nil, err
 	}
-	return mapper.SuppressionList(page), nil
+	return mapper.SuppressionPage(page), nil
 }
 
 // SuppressionsGet reads a Suppression that stands by its id.
@@ -73,12 +75,12 @@ func optOutVia(token *auth.TokenAuth) string {
 }
 
 // UnsubscribesList lists the Unsubscribes of the Workspace, a page at a time.
-func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.UnsubscribesListParams) (*externalapi.UnsubscribeList, error) {
-	page, err := h.Unsubscribes.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) UnsubscribesList(ctx context.Context, params externalapi.UnsubscribesListParams) (*externalapi.UnsubscribePage, error) {
+	page, err := h.Unsubscribes.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.UnsubscribeList(page), nil
+	return mapper.UnsubscribePage(page), nil
 }
 
 // UnsubscribesGet reads an Unsubscribe by its id.
@@ -101,12 +103,12 @@ func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.Cre
 }
 
 // ConfirmationsList lists the Confirmations of the Workspace, a page at a time.
-func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.ConfirmationsListParams) (*externalapi.ConfirmationList, error) {
-	page, err := h.Confirmations.Page(ctx, auth.TokenScoped(ctx), pagination.NewestParamsOf(params.Cursor, params.Limit))
+func (h *Handlers) ConfirmationsList(ctx context.Context, params externalapi.ConfirmationsListParams) (*externalapi.ConfirmationPage, error) {
+	page, err := h.Confirmations.List(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ConfirmationList(page), nil
+	return mapper.ConfirmationPage(page), nil
 }
 
 // ConfirmationsGet reads a Confirmation by its id.
@@ -146,7 +148,7 @@ func (h *Handlers) UnsubscribeLiftsCreate(ctx context.Context, req *externalapi.
 // PreferenceLinksCreate makes the link to the Preference page of an email address, which only
 // narrows (ADR 0278). It is no MCP tool and records nothing.
 func (h *Handlers) PreferenceLinksCreate(ctx context.Context, req *externalapi.CreatePreferenceLinkInput, _ externalapi.PreferenceLinksCreateParams) (*externalapi.PreferenceLinkResource, error) {
-	link, err := h.Unsubscribe.NarrowingPreferenceLink(ctx, auth.TokenScoped(ctx), req.Email)
+	link, err := h.Outbound.NarrowingLink(ctx, auth.TokenScoped(ctx), req.Email)
 	if err != nil {
 		return nil, err
 	}

@@ -1,4 +1,4 @@
-// Package datasources reads Workspace activity across configured event feeds and store accounts.
+// Package datasources reads Workspace activity across configured Event source inputs and Connections.
 package datasources
 
 import (
@@ -15,21 +15,21 @@ import (
 )
 
 type UseCase struct {
-	catalog *providercatalog.Module
-	inputs  *eventsources.Module
-	stores  *connections.Module
+	catalog     *providercatalog.Module
+	inputs      *eventsources.Module
+	connections *connections.Module
 }
 
-func New(catalog *providercatalog.Module, inputs *eventsources.Module, stores *connections.Module) *UseCase {
-	return &UseCase{catalog: catalog, inputs: inputs, stores: stores}
+func New(catalog *providercatalog.Module, inputs *eventsources.Module, connections *connections.Module) *UseCase {
+	return &UseCase{catalog: catalog, inputs: inputs, connections: connections}
 }
 
 type Summary struct {
 	datasourcehealth.Totals
 
-	ProviderID        providers.ID
-	CanViewLiveEvents bool
-	StoreActivity     []connections.StoreActivity
+	ProviderID         providers.ID
+	CanViewLiveEvents  bool
+	ConnectionActivity []connections.ConnectionActivity
 }
 
 func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
@@ -53,7 +53,7 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 	available := make(map[providers.ID]bool, len(catalog))
 	for i := range catalog {
 		entry := &catalog[i]
-		available[entry.ProviderID] = entry.EventSourceAvailable
+		available[entry.ProviderID] = entry.EventSourceAvailable()
 	}
 	grouped := make(map[providers.ID]Summary)
 	for i := range inputs {
@@ -69,16 +69,16 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		grouped[id] = summary
 	}
 
-	stores, err := u.stores.DataSourceActivity(ctx, s, catalog)
+	activity, err := u.connections.DataSourceActivity(ctx, s, catalog)
 	if err != nil {
 		return nil, err
 	}
-	for _, store := range stores {
-		summary := grouped[store.ProviderID]
-		summary.ProviderID = store.ProviderID
-		summary.StoreActivity = append(summary.StoreActivity, store)
-		summary.Add(store.Enabled, store.NeedsAttention, store.LastActivityAt)
-		grouped[store.ProviderID] = summary
+	for _, connection := range activity {
+		summary := grouped[connection.ProviderID]
+		summary.ProviderID = connection.ProviderID
+		summary.ConnectionActivity = append(summary.ConnectionActivity, connection)
+		summary.Add(connection.Enabled, connection.NeedsAttention, connection.LastActivityAt)
+		grouped[connection.ProviderID] = summary
 	}
 
 	sorted := slices.Sorted(maps.Keys(grouped))

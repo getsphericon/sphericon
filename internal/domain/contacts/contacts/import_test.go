@@ -26,7 +26,7 @@ func TestAnImportThatOnlyAddsNewLeavesAKnownContactButForItsRefusals(t *testing.
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	intake := testhelper.Module[*contacts.Module](env)
+	intake := testhelper.Module[*contacts.Intake](env)
 	refusal := &engagementtracking.Observation{State: engagementtracking.Denied}
 
 	out, err := intake.Import(ctx, acme, contacts.ImportInput{
@@ -45,13 +45,13 @@ func TestAnImportThatOnlyAddsNewLeavesAKnownContactButForItsRefusals(t *testing.
 		},
 	})
 	require.NoError(t, err)
-	alice, err := intake.Get(ctx, acme, fixtures.ContactAliceID)
+	alice, err := testhelper.Module[*contacts.Module](env).Get(ctx, acme, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	tracking, err := testhelper.Module[*engagementtracking.Module](env).Of(ctx, acme, channels.Email, fixtures.ContactAliceEmail)
 	require.NoError(t, err)
-	fresh, err := intake.Get(ctx, acme, out.Items[1].Value.Contact.ID)
+	fresh, err := testhelper.Module[*contacts.Module](env).Get(ctx, acme, out.Items[1].Value.Contact.ID)
 	require.NoError(t, err)
-	texter, err := intake.Get(ctx, acme, fixtures.ContactTexterID)
+	texter, err := testhelper.Module[*contacts.Module](env).Get(ctx, acme, fixtures.ContactTexterID)
 	require.NoError(t, err)
 
 	require.NoError(t, out.Items[0].Err)
@@ -73,7 +73,7 @@ func TestAnImportThatOnlyAddsNewLeavesAKnownContactButForItsRefusals(t *testing.
 // source `import`, and the rows record no Audit entry: the job records one for the whole import.
 func TestAnImportMarksWhatItsRowsPublishAndAuditsNothingItself(t *testing.T) {
 	env := testhelper.Setup(t)
-	intake := testhelper.Module[*contacts.Module](env)
+	intake := testhelper.Module[*contacts.Intake](env)
 
 	out, err := intake.Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
 		Cause: events.Import(42),
@@ -102,7 +102,7 @@ func TestAnImportRowWhoseKeysNameTwoContactsIsWrittenByTheKeysRank(t *testing.T)
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	intake := testhelper.Module[*contacts.Module](env)
+	intake := testhelper.Module[*contacts.Intake](env)
 
 	out, err := intake.Import(ctx, acme, contacts.ImportInput{
 		Cause: events.Import(42),
@@ -111,9 +111,9 @@ func TestAnImportRowWhoseKeysNameTwoContactsIsWrittenByTheKeysRank(t *testing.T)
 		}},
 	})
 	require.NoError(t, err)
-	alice, err := intake.Get(ctx, acme, fixtures.ContactAliceID)
+	alice, err := testhelper.Module[*contacts.Module](env).Get(ctx, acme, fixtures.ContactAliceID)
 	require.NoError(t, err)
-	texter, err := intake.Get(ctx, acme, fixtures.ContactTexterID)
+	texter, err := testhelper.Module[*contacts.Module](env).Get(ctx, acme, fixtures.ContactTexterID)
 	require.NoError(t, err)
 
 	require.NoError(t, out.Items[0].Err)
@@ -128,7 +128,7 @@ func TestAnImportRowWhoseKeysNameTwoContactsIsWrittenByTheKeysRank(t *testing.T)
 // The API's batch upsert refuses the same row as a key taken: only a CSV import ranks the keys.
 func TestABatchUpsertRefusesARowWhoseKeysNameTwoContacts(t *testing.T) {
 	env := testhelper.Setup(t)
-	intake := testhelper.Module[*contacts.Module](env)
+	intake := testhelper.Module[*contacts.Intake](env)
 
 	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API, []contacts.IntakeInput{{
 		Email: new(fixtures.ContactAliceEmail), Phone: new(fixtures.ContactTexterPhone),
@@ -143,7 +143,7 @@ func TestABatchUpsertRefusesARowWhoseKeysNameTwoContacts(t *testing.T) {
 func TestTheIntakeJudgesRowsWithoutWritingThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	intake := testhelper.Module[*contacts.Module](env)
+	intake := testhelper.Module[*contacts.Intake](env)
 
 	verdicts, err := intake.Verdicts(t.Context(), acme, []contacts.IntakeInput{
 		{FirstName: patch.Set("Nobody")},
@@ -151,7 +151,7 @@ func TestTheIntakeJudgesRowsWithoutWritingThem(t *testing.T) {
 		{Email: new("info@example.com")},
 	})
 	require.NoError(t, err)
-	unwritten, err := intake.Resolve(t.Context(), acme, contacts.AliasKeys{Email: new("info@example.com")})
+	unwritten, err := testhelper.Module[*contacts.Module](env).Resolve(t.Context(), acme, contacts.AliasKeys{Email: new("info@example.com")})
 	require.NoError(t, err)
 
 	refused := lo.Map(verdicts.Items, func(it batch.Item[[]contacts.Warning], _ int) bool { return it.Err != nil })
@@ -174,7 +174,7 @@ func TestAnImportRowWithATakenPhoneEndsTheSameInEveryForm(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
 			acme := env.DB.Scoped(fixtures.AcmeID)
-			intake := testhelper.Module[*contacts.Module](env)
+			intake := testhelper.Module[*contacts.Intake](env)
 			made, err := intake.Import(ctx, acme, contacts.ImportInput{Cause: events.Backfill(), Rows: []contacts.IntakeInput{{
 				Email: new(fixtures.ContactAliceEmail), Country: patch.Set("US"),
 			}}})
@@ -200,7 +200,7 @@ func TestAnImportLeavesOutANumberOfNoKnownCountry(t *testing.T) {
 	env := testhelper.Setup(t)
 	const local = "(415) 555-0199"
 
-	out, err := testhelper.Module[*contacts.Module](env).Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
+	out, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
 		Cause: events.Backfill(),
 		Rows: []contacts.IntakeInput{
 			{SubjectID: new("shopify:acme:43"), Email: new("new-customer@example.com"), Phone: new(local)},

@@ -107,27 +107,18 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         return this.backingStore.get("documentationUrl");
     }
     /**
-     * Gets the eventSourceAvailable property value. The selected adapter is available and supports Event source intake.
-     * @return a {@link Boolean}
-     */
-    @jakarta.annotation.Nullable
-    public Boolean getEventSourceAvailable() {
-        return this.backingStore.get("eventSourceAvailable");
-    }
-    /**
      * The deserialization information for the current model
      * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
         deserializerMap.put("accountSchema", (n) -> { this.setAccountSchema(n.getStringValue()); });
         deserializerMap.put("capabilities", (n) -> { this.setCapabilities(n.getCollectionOfEnumValues(ProviderCapability::forValue)); });
         deserializerMap.put("categories", (n) -> { this.setCategories(n.getCollectionOfEnumValues(ProviderCategory::forValue)); });
         deserializerMap.put("description", (n) -> { this.setDescription(n.getStringValue()); });
         deserializerMap.put("displayName", (n) -> { this.setDisplayName(n.getStringValue()); });
         deserializerMap.put("documentationUrl", (n) -> { this.setDocumentationUrl(n.getStringValue()); });
-        deserializerMap.put("eventSourceAvailable", (n) -> { this.setEventSourceAvailable(n.getBooleanValue()); });
         deserializerMap.put("iconUrl", (n) -> { this.setIconUrl(n.getStringValue()); });
         deserializerMap.put("maturity", (n) -> { this.setMaturity(n.getEnumValue(ProviderMaturity::forValue)); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
@@ -196,7 +187,6 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
         writer.writeStringValue("description", this.getDescription());
         writer.writeStringValue("displayName", this.getDisplayName());
         writer.writeStringValue("documentationUrl", this.getDocumentationUrl());
-        writer.writeBooleanValue("eventSourceAvailable", this.getEventSourceAvailable());
         writer.writeStringValue("iconUrl", this.getIconUrl());
         writer.writeEnumValue("maturity", this.getMaturity());
         writer.writeStringValue("providerId", this.getProviderId());
@@ -261,13 +251,6 @@ public class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, 
      */
     public void setDocumentationUrl(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("documentationUrl", value);
-    }
-    /**
-     * Sets the eventSourceAvailable property value. The selected adapter is available and supports Event source intake.
-     * @param value Value to set for the eventSourceAvailable property.
-     */
-    public void setEventSourceAvailable(@jakarta.annotation.Nullable final Boolean value) {
-        this.backingStore.set("eventSourceAvailable", value);
     }
     /**
      * Sets the iconUrl property value. The iconUrl property

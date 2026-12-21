@@ -93,7 +93,7 @@ func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation
 				return false, err
 			}
 			ev.ContactID = who.ContactID
-			err = recordFiguresIn(ctx, ts, form.ID, version.ID, in.Device, now, figures)
+			err = (figureBucket{form: form.ID, version: version.ID, device: in.Device}).recordIn(ctx, ts, now, figures)
 			return err == nil, err
 		})
 	})

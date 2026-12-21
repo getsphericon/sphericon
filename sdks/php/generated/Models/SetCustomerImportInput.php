@@ -57,6 +57,8 @@ class SetCustomerImportInput implements BackedModel, Parsable
                 $this->setFields($val);
             },
             'mode' => fn(ParseNode $n) => $o->setMode($n->getEnumValue(CustomerImportMode::class)),
+            'parameters' => fn(ParseNode $n) => $o->setParameters($n->getObjectValue([ImportStreamParameters::class, 'createFromDiscriminatorValue'])),
+            'syncMode' => fn(ParseNode $n) => $o->setSyncMode($n->getStringValue()),
         ];
     }
 
@@ -87,12 +89,38 @@ class SetCustomerImportInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the parameters property value. Named string values declared by the Import stream.
+     * @return ImportStreamParameters|null
+    */
+    public function getParameters(): ?ImportStreamParameters {
+        $val = $this->getBackingStore()->get('parameters');
+        if (is_null($val) || $val instanceof ImportStreamParameters) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'parameters'");
+    }
+
+    /**
+     * Gets the syncMode property value. The syncMode property
+     * @return string|null
+    */
+    public function getSyncMode(): ?string {
+        $val = $this->getBackingStore()->get('syncMode');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'syncMode'");
+    }
+
+    /**
      * Serializes information the current object
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeCollectionOfPrimitiveValues('fields', $this->getFields());
         $writer->writeEnumValue('mode', $this->getMode());
+        $writer->writeObjectValue('parameters', $this->getParameters());
+        $writer->writeStringValue('syncMode', $this->getSyncMode());
     }
 
     /**
@@ -117,6 +145,22 @@ class SetCustomerImportInput implements BackedModel, Parsable
     */
     public function setMode(?CustomerImportMode $value): void {
         $this->getBackingStore()->set('mode', $value);
+    }
+
+    /**
+     * Sets the parameters property value. Named string values declared by the Import stream.
+     * @param ImportStreamParameters|null $value Value to set for the parameters property.
+    */
+    public function setParameters(?ImportStreamParameters $value): void {
+        $this->getBackingStore()->set('parameters', $value);
+    }
+
+    /**
+     * Sets the syncMode property value. The syncMode property
+     * @param string|null $value Value to set for the syncMode property.
+    */
+    public function setSyncMode(?string $value): void {
+        $this->getBackingStore()->set('syncMode', $value);
     }
 
 }

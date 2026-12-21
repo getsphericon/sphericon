@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/app"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,15 +20,7 @@ import (
 // throughResolver is the Outbound send module over the real Resolver, which answers from the
 // Provider's manifest whether a sender with no Connection is a Built-in provider's (ADR 0327).
 func throughResolver(env *testhelper.TestEnv) *outboundmessages.Module {
-	return outboundmessages.New(
-		env.Bus,
-		testhelper.Module[*holds.Holds](env),
-		testhelper.Module[*messaging.Resolver](env),
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{},
-		outboundmessages.Config{},
-		testhelper.Module[app.Clock](env),
-	)
+	return emailModule(env, testhelper.Module[*messaging.Resolver](env), messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, testhelper.Module[app.Clock](env))
 }
 
 // A Test inbox is a Built-in provider's sender by its manifest: it has no Connection, so no Provider

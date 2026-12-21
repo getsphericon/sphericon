@@ -3,7 +3,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { ProviderCapability } from '../../../generated/site-orval/models.ts'
 import type {
   SiteConnectionDependencies,
   ConnectionResource,
@@ -117,7 +116,7 @@ function ConnectionUses({
     },
   })
   const canRevoke =
-    action === 'revoke' && connection.canChangeAuthorization && !data.orderSubscription
+    action === 'revoke' && connection.canChangeAuthorization && !data.topicSubscriptions
   const canSetPause = (action === 'pause' || action === 'resume') && connection.canSetPause
 
   return (
@@ -180,12 +179,12 @@ function AffectedUses({
   const { t } = useTranslation()
   const deleteBlocker = {
     managed: t(($) => $.settings.connections.deleteBlockedManaged),
-    orderSubscription: t(($) => $.settings.connections.deleteBlockedOrders),
+    topicSubscriptions: t(($) => $.settings.connections.deleteBlockedOrders),
     senders: t(($) => $.settings.connections.deleteBlockedSenders),
   }
   const entry = useProviderEntry(workspaceId, connection.providerId)
-  const storeSync = entry?.capabilities.includes(ProviderCapability.commerceSync) === true
-  const hasDependencies = data.senders.length > 0 || data.orderSubscription
+  const storeSync = (entry?.dataSource?.importStreams.length ?? 0) > 0
+  const hasDependencies = data.senders.length > 0 || data.topicSubscriptions
   const noUses = t(($) => $.settings.connections.unused)
   return (
     <>
@@ -201,7 +200,7 @@ function AffectedUses({
       {hasDependencies || storeSync ? (
         <List>
           {storeSync && <List.Item>{t(($) => $.settings.connections.useDataSync)}</List.Item>}
-          {data.orderSubscription && (
+          {data.topicSubscriptions && (
             <List.Item>{t(($) => $.settings.connections.useLiveOrders)}</List.Item>
           )}
           {data.senders.map((sender) => (
@@ -214,7 +213,7 @@ function AffectedUses({
       {action === 'review' && data.deleteBlockedBy !== null && (
         <Text>{deleteBlocker[data.deleteBlockedBy]}</Text>
       )}
-      {action === 'revoke' && data.orderSubscription && (
+      {action === 'revoke' && data.topicSubscriptions && (
         <Text>{t(($) => $.settings.connectionOAuth.stopOrdersBeforeRevoke)}</Text>
       )}
     </>

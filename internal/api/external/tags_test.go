@@ -61,6 +61,24 @@ func TestExternalTagsListIsInTheOrderOfTheConsole(t *testing.T) {
 	}
 }
 
+// The Tags of a Contact are in the order of the console too (ADR 0342): both read the module's one list.
+func TestExternalContactTagsListIsInTheOrderOfTheConsole(t *testing.T) {
+	env := testhelper.Setup(t)
+	api := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	fromAPI, err := api.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.ContactAliceID), PageSize: externalapi.NewOptInt32(1)})
+	require.NoError(t, err)
+	fromConsole, err := console.SiteTagsListForContact(t.Context(), siteapi.SiteTagsListForContactParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID), PageSize: siteapi.NewOptInt32(1),
+	})
+	require.NoError(t, err)
+
+	assert.Equal(t, tagNames(fromAPI.Items), lo.Map(fromConsole.Items, func(t siteapi.SiteTagResource, _ int) string { return t.Name }))
+	assert.Equal(t, int(fromConsole.TotalItems), int(fromAPI.TotalItems))
+	assert.Equal(t, int(fromConsole.TotalPages), int(fromAPI.TotalPages))
+}
+
 func TestExternalTagsApplyAndRemove(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)

@@ -12,7 +12,7 @@ import (
 
 // receiveDeliveryCallback reads a callback of an SMS Integration on a Connection: it has no Inbound
 // adapter, and the Connection's account verifies it.
-func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integration, in Callback, receivedAt time.Time) (Answer, error) {
+func (m *Receiver) receiveDeliveryCallback(ctx context.Context, row *ent.Integration, in Callback, receivedAt time.Time) (Answer, error) {
 	// The secret hook key has already established the Workspace and the Sending integration.
 	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
 	setup, err := m.integ.SMSCallbackVerification(ctx, s, row)
@@ -22,7 +22,7 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 	if setup.Credentials == nil {
 		return Answer{}, ErrNoHook
 	}
-	result, err := smscallback.New(m.callbacks).Handle(ctx, smscallback.Provider{
+	result, err := m.sms.Handle(ctx, smscallback.Provider{
 		ID: string(setup.Provider), Credentials: setup.Credentials, Settings: setup.Settings, Headers: setup.Headers,
 	}, inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body})
 	if err != nil {
@@ -32,5 +32,5 @@ func (m *Module) receiveDeliveryCallback(ctx context.Context, row *ent.Integrati
 	if result.Answer != nil {
 		answer = Answer(*result.Answer)
 	}
-	return answer, m.interpret(ctx, s, row, source{}, result, receivedAt, 0)
+	return answer, m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Result: result}, receivedAt, 0)
 }

@@ -29,7 +29,7 @@ func (r rig) openReference(t *testing.T) string {
 func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T) {
 	r := newRig(t, 5)
 
-	done, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{termsAccepted, newsUnticked})
+	done, err := r.pending.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{termsAccepted, newsUnticked})
 
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.PendingSignupOpenEmail, done.User.Email.String())
@@ -51,12 +51,12 @@ func TestCompletingAPendingSignupChecksTheAnswersAndRecordsTheLogin(t *testing.T
 func TestAPendingSignupWithoutTheRequiredAcceptanceIsRefusedAndStaysOpen(t *testing.T) {
 	r := newRig(t, 5)
 
-	_, err := r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{newsUnticked})
+	_, err := r.pending.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{newsUnticked})
 
 	fields := refusedFields(t, err)
 	assert.Equal(t, []string{"signupItems"}, fields)
 	assert.False(t, r.db.User.Query().Where(user.Email(fixtures.PendingSignupOpenEmail)).ExistX(t.Context()))
-	_, err = r.module.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{termsAccepted})
+	_, err = r.pending.CompletePendingSignup(t.Context(), r.openReference(t), []consentanswers.Answer{termsAccepted})
 	require.NoError(t, err, "the corrected answers complete it")
 }
 
@@ -64,7 +64,7 @@ func TestAPendingSignupWithoutTheRequiredAcceptanceIsRefusedAndStaysOpen(t *test
 func TestAReferenceThatNamesNothingOpenCompletesNothing(t *testing.T) {
 	r := newRig(t, 5)
 
-	_, err := r.module.CompletePendingSignup(t.Context(), "forged", nil)
+	_, err := r.pending.CompletePendingSignup(t.Context(), "forged", nil)
 
 	require.ErrorIs(t, err, users.ErrPendingSignupGone)
 }

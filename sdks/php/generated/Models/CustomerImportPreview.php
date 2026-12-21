@@ -96,7 +96,7 @@ class CustomerImportPreview implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Gets the settings property value. The saved customer import configuration for a store Connection.
+     * Gets the settings property value. Selection and saved progress of a Connection's customer Import stream.
      * @return CustomerImportSettings|null
     */
     public function getSettings(): ?CustomerImportSettings {
@@ -151,7 +151,7 @@ class CustomerImportPreview implements AdditionalDataHolder, BackedModel, Parsab
     }
 
     /**
-     * Sets the settings property value. The saved customer import configuration for a store Connection.
+     * Sets the settings property value. Selection and saved progress of a Connection's customer Import stream.
      * @param CustomerImportSettings|null $value Value to set for the settings property.
     */
     public function setSettings(?CustomerImportSettings $value): void {

@@ -14,7 +14,7 @@ import (
 // ConfirmSubscription performs an adapter's confirm action: it fetches the URL the
 // provider asked to be fetched, through the module's Confirmer. The adapter has already
 // refused a URL the provider's own rules do not allow (SNS: an https SNS host only).
-func (m *Module) ConfirmSubscription(ctx context.Context, url string) error {
+func (m *Ingest) ConfirmSubscription(ctx context.Context, url string) error {
 	return m.confirm.Confirm(ctx, url)
 }
 

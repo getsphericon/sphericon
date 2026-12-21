@@ -41,7 +41,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -237,8 +236,6 @@ type Module struct {
 	states *eligibility.Module
 	// confirmations records the SMS consent an intake row carries.
 	confirmations *confirmations.Module
-	// tracking records the Engagement tracking consent an intake row carries.
-	tracking *engagementtracking.Module
 	// optOuts carries the Unsubscribes of a destination to the one that replaces it (ADR 0265).
 	optOuts *unsubscribes.Module
 	mail    addresscheck.Resolver
@@ -249,13 +246,13 @@ type Module struct {
 // New builds the module. The bus opens the transaction of a change and publishes its System events
 // in the transaction its scope is bound to; catalogue is the Tags a Contact is given from; confs
 // records the SMS consent an intake row carries, over the same bus, dated by its clock: when it
-// reached the Workspace (ADR 0154); tracking records its Engagement tracking consent; optOuts
+// reached the Workspace (ADR 0154); optOuts
 // carries a destination's Unsubscribes to the one that replaces it (ADR 0265); mail is the
 // DNS the Contact intake reads an address's domain from (ADR 0117), nil when there is none, so
 // every domain is Unknown and the intake refuses no address for its domain; now is the Instance
 // clock the dates a Contact holds are written by.
-func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, tracking *engagementtracking.Module, optOuts *unsubscribes.Module, mail addresscheck.Resolver, now func() time.Time) *Module {
-	return &Module{bus: bus, tags: catalogue, locks: contactlock.New(), states: eligibility.New(), confirmations: confs, tracking: tracking, optOuts: optOuts, mail: mail, now: now}
+func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, optOuts *unsubscribes.Module, mail addresscheck.Resolver, now func() time.Time) *Module {
+	return &Module{bus: bus, tags: catalogue, locks: contactlock.New(), states: eligibility.New(), confirmations: confs, optOuts: optOuts, mail: mail, now: now}
 }
 
 // Create makes a Contact from the given door (its Contact source, kept for good), gives it its
@@ -292,7 +289,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.So
 		if len(typed) > 0 {
 			q = q.SetCustomFields(typed)
 		}
-		if c, err = m.written(ctx, ts, src, nil, q.Save, true, Core{}); err != nil {
+		if c, err = (contactWrite{module: m, origin: src, record: true}).save(ctx, ts, nil, q.Save, Core{}); err != nil {
 			return err
 		}
 		if len(in.Tags) == 0 {
@@ -351,7 +348,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		if in.CustomFields.IsClear() {
 			q.ClearCustomFields()
 		}
-		after, err := m.written(ctx, ts, in.Origin, before, q.Save, true, in.Core)
+		after, err := (contactWrite{module: m, origin: in.Origin, record: true}).save(ctx, ts, before, q.Save, in.Core)
 		if err != nil {
 			return err
 		}
@@ -555,8 +552,9 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 	if existing != nil && ch == importNewOnly {
 		return Result{Contact: existing, Phone: in.Phone, Kept: true}, nil
 	}
+	write := contactWrite{module: m, origin: src, record: ch == recordChanges}
 	if existing != nil {
-		c, left, err := m.enrich(ctx, s, src, existing.ID, in, typed, ch)
+		c, left, err := write.enrich(ctx, s, existing.ID, in, typed)
 		if err != nil {
 			return Result{}, err
 		}
@@ -579,7 +577,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 	if len(typed) > 0 {
 		q.SetCustomFields(typed)
 	}
-	c, err := m.written(ctx, s, src, nil, q.Save, ch == recordChanges, Core{})
+	c, err := write.save(ctx, s, nil, q.Save, Core{})
 	if err != nil {
 		return Result{}, err
 	}
@@ -601,48 +599,57 @@ func intakeOrigin(s contactsource.Source) intakemetrics.Origin {
 		return intakemetrics.OriginInstance
 	case contactsource.EventSource:
 		return intakemetrics.OriginEventSource
+	case contactsource.DataSource:
+		return intakemetrics.OriginDataSource
 	case contactsource.OnsiteForm:
 		return intakemetrics.OriginOnsiteForm
 	}
 	panic("contacts: unknown Contact source " + string(s))
 }
 
-// written saves a Contact through save, under the constraints' refusals (ErrEmailTaken and its
+// contactWrite holds the origin and event policy of a Contact write, including any retries.
+type contactWrite struct {
+	module *Module
+	origin contactsource.Source
+	record bool
+}
+
+// save saves a Contact through save, under the constraints' refusals (ErrEmailTaken and its
 // kin), then does what every writer of a Contact owes: its dates kept (keepDates), contact.created
 // for a Contact new to the Workspace (before nil), and, when record, each profile field it changed
 // recorded (publishFieldChanges). origin is the door the write came through, the one it is counted
 // under once the transaction committed (intakemetrics.ContactWriteIn, ADR 0260): created for a new
 // Contact, updated for one that existed.
-func (m *Module) written(ctx context.Context, s *ent.Scoped, origin contactsource.Source, before *ent.Contact, save func(context.Context) (*ent.Contact, error), record bool, core Core) (*ent.Contact, error) {
+func (w contactWrite) save(ctx context.Context, s *ent.Scoped, before *ent.Contact, persist func(context.Context) (*ent.Contact, error), core Core) (*ent.Contact, error) {
 	var c *ent.Contact
-	if err := constraints.Write(ctx, s, func() (err error) { c, err = save(ctx); return err }); err != nil {
+	if err := constraints.Write(ctx, s, func() (err error) { c, err = persist(ctx); return err }); err != nil {
 		return nil, err
 	}
-	if err := m.keepDates(ctx, s, before, c); err != nil {
+	if err := w.module.keepDates(ctx, s, before, c); err != nil {
 		return nil, err
 	}
 	var fieldsBefore map[string]any
 	if before == nil {
-		if err := m.publishCreated(ctx, s, c); err != nil {
+		if err := w.module.publishCreated(ctx, s, c); err != nil {
 			return nil, err
 		}
-		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, intakeOrigin(origin))
+		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, intakeOrigin(w.origin))
 	} else {
 		fieldsBefore = before.CustomFields
-		if err := m.followDestinations(ctx, s, before, c); err != nil {
+		if err := w.module.followDestinations(ctx, s, before, c); err != nil {
 			return nil, err
 		}
-		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpUpdated, intakeOrigin(origin))
+		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpUpdated, intakeOrigin(w.origin))
 	}
-	if !record {
+	if !w.record {
 		return c, nil
 	}
 	if before != nil {
-		if err := m.publishCoreChanges(ctx, s, before, c, core); err != nil {
+		if err := w.module.publishCoreChanges(ctx, s, before, c, core); err != nil {
 			return nil, err
 		}
 	}
-	return c, m.publishFieldChanges(ctx, s, c, fieldsBefore)
+	return c, w.module.publishFieldChanges(ctx, s, c, fieldsBefore)
 }
 
 // followDestinations carries the Unsubscribes of the email and the phone that after replaced to the
@@ -740,7 +747,7 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 }
 
 // enrich fills the Contact's missing alias keys, writes the core attributes in gives and merges
-// the typed Custom fields into its own, recording each field it changes unless ch is an import's.
+// the typed Custom fields into its own, recording each field it changes when the write records them.
 // The Contact is read again under the lock the update takes anyway, so two Identifies of one
 // Contact merge, and record, one after the other. An enrichment that changes nothing writes
 // nothing: the Contact keeps its revision and updated_at, so an editor open on it can still save
@@ -750,8 +757,8 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 // constraints' refusals, and when the new key is another Contact's it saves again without it and
 // reports it was left out (ADR 0265). Filling a key the Contact lacks is not replacing: a taken
 // one there still fails.
-func (m *Module) enrich(ctx context.Context, s *ent.Scoped, src contactsource.Source, id int64, in UpsertInput, typed map[string]any, ch changes) (_ *ent.Contact, left keysLeftOut, _ error) {
-	locked, err := m.locks.Lock(ctx, s, id)
+func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertInput, typed map[string]any) (_ *ent.Contact, left keysLeftOut, _ error) {
+	locked, err := w.module.locks.Lock(ctx, s, id)
 	if err != nil {
 		return nil, left, err
 	}
@@ -776,7 +783,7 @@ func (m *Module) enrich(ctx context.Context, s *ent.Scoped, src contactsource.So
 		if len(typed) > 0 {
 			q.SetCustomFields(lo.Assign(existing.CustomFields, typed))
 		}
-		c, err := m.written(ctx, s, src, existing, q.Save, ch == recordChanges, in.Core)
+		c, err := w.save(ctx, s, existing, q.Save, in.Core)
 		replacesEmail, replacesPhone := in.replacedKeys(existing)
 		switch {
 		case errors.Is(err, ErrEmailTaken) && replacesEmail:
@@ -1029,6 +1036,11 @@ func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (in
 	return 0, nil
 }
 
+// ReferenceID returns a known Contact ID under the reference lock, or zero after erasure.
+func (m *Module) ReferenceID(ctx context.Context, s *ent.Scoped, id int64) (int64, error) {
+	return m.locks.Referenced(ctx, s, id)
+}
+
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {
 	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Source: string(c.Source)})
 }
@@ -1151,28 +1163,11 @@ func (f Filter) Where() []predicate.Contact {
 	return out
 }
 
-// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f.
+// List returns one page of the Workspace's Contacts, ascending by id, narrowed by f: the one list /site
+// and /api both read (ADR 0342).
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f Filter) (pagination.Page[*ent.Contact], error) {
 	q := s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).Where(f.Where()...)
 	return pagination.List(ctx, p, q.Order(ent.Asc(contact.FieldID)))
-}
-
-// PageInput names a page of the Workspace's Contacts read newest first: the cursor the page
-// before handed out, empty for the first, and the most Contacts on the page, the contract's
-// default page size when below 1.
-type PageInput struct {
-	Cursor string
-	Limit  int
-}
-
-// Page returns one page of the Workspace's Contacts with their Tags, newest first with the id as
-// the tiebreaker (ADR 0222): a keyset read after the cursor, so a page costs the same however
-// deep it is, and counts no total. A cursor no page handed out is pagination.ErrBadCursor.
-func (m *Module) Page(ctx context.Context, s *ent.Scoped, in PageInput) (pagination.NewestPage[*ent.Contact], error) {
-	return pagination.ReadNewest(ctx,
-		s.Contact().Query().WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }),
-		pagination.NewestParams{Cursor: in.Cursor, Limit: in.Limit},
-		func(c *ent.Contact) pagination.Newest { return pagination.NewestOf(c.CreatedAt, c.ID) })
 }
 
 // Listed is a Contact as the console's list shows it: with its State on each Channel (ADR 0213).

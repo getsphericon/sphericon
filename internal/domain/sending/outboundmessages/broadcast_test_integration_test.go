@@ -10,9 +10,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -53,13 +58,12 @@ func broadcastTestTo(env *testhelper.TestEnv, workspaceID int64, from, to string
 		return outboundmessages.Result{}, err
 	}
 	m := outboundmessages.New(
-		env.Bus,
-		testhelper.Module[*holds.Holds](env),
-		via,
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{System: env.SystemMail},
-		outboundmessages.Config{},
-		time.Now,
+		outboundmessages.NewRouting(via, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
+		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
+		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
+		testhelper.Module[*outboundmessages.Recipients](env),
+		outboundmessages.NewTestDelivery(env.SystemMail, nil, nil, testhelper.Module[*users.Module](env), time.Now),
+		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 	b := outboundmessages.BroadcastTest{Content: outboundmessages.EmailContent{Subject: "Launch", Body: htmlBody, FromEmail: address}, IntegrationID: integrationID}
 	// test writes: SendEmailBroadcastTest is the operation under test: every caller asserts which Integration sends the test and its result

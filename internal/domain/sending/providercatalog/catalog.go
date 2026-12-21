@@ -16,7 +16,6 @@ import (
 	"github.com/tidwall/sjson"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -113,10 +112,11 @@ type Entry struct {
 	DocumentationURL       string
 	IconURL                string
 	SetupInstructions      string
-	EventSourceAvailable   bool
-	StoreProvider          bool
+	DataSource             *integrationv1.DataSourceDefinition
+	BuiltIn                bool
 	CanAddEventSourceInput bool
 	CanAuthorizeAccount    bool
+	CanCreateConnection    bool
 	EventSourceSetup       *SetupStatus
 	SetupSections          []SetupSection
 	Maturity               *Maturity
@@ -134,14 +134,13 @@ type Entry struct {
 	SendersPerAccount SendersPerAccount
 	AccountNoun       string
 	AccountNounPlural string
-	BuiltIn           bool
 	InboundAdapters   []InboundAdapter
 	// SendPerSecond is the Provider's own send rate for one sender; nil when it names none.
 	SendPerSecond *int
 	// SetupSteps are the parts of an account's setup after its credentials, in the order the page
 	// shows them.
 	SetupSteps []SetupStep
-	settings   Setup
+	settings   *Setup
 }
 
 // SetupStep is a part of an account's setup that follows its credentials.
@@ -266,6 +265,11 @@ func (m *Module) Entries(ctx context.Context) ([]Entry, error) {
 	return m.entries(ctx, true)
 }
 
+// EventSourceAvailable reports whether this app can accept the source's forwarded events.
+func (e *Entry) EventSourceAvailable() bool {
+	return e.EventSourceSetup != nil && *e.EventSourceSetup == SetupEventSource
+}
+
 // SetupEntries keeps the manifest's field order and annotations for the console,
 // but a write-only credential must never arrive as a form default. Schema property
 // names are plain identifiers (checkAppRules), so each is one path component.
@@ -278,8 +282,10 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 	canAuthorize := memberships.Require(role, memberships.PermIntegrationsManage) == nil
 	for i := range entries {
 		entry := &entries[i]
-		entry.CanAddEventSourceInput = canAddInput && entry.EventSourceAvailable
-		entry.CanAuthorizeAccount = canAuthorize && entry.Setup == SetupOAuth
+		entry.CanAddEventSourceInput = canAddInput && entry.EventSourceAvailable()
+		entry.CanAuthorizeAccount = canAuthorize && (entry.Setup == SetupOAuth ||
+			entry.Setup == SetupAccountSchema && entry.DataSource != nil && !entry.settings.AccountFree)
+		entry.CanCreateConnection = canAuthorize && entry.Setup == SetupAccountSchema && entry.settings.AccountFree
 		if entry.settings.Account == nil || entry.AccountSchema == "" {
 			continue
 		}
@@ -326,7 +332,7 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 // entry describes one observed Provider; the caller has already checked its identity.
 func (m *Module) entry(ctx context.Context, observation providerexecutor.Observation, refresh bool, logos map[string][]byte) Entry {
 	manifest := observation.Manifest
-	isEventSource := slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE)
+	isEventSource := manifest.GetDataSource().GetReceiveEvents().GetMode() == integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_FORWARDED
 	id := ManifestID(manifest)
 	accountJSON := manifest.GetAccountSchemaJson()
 	reading := readManifest(manifest)
@@ -378,33 +384,32 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		categories = append(categories, CategoryEventSources)
 	}
 	return Entry{
-		LogoHash:             hash,
-		ProviderID:           id,
-		DisplayName:          manifest.GetDisplayName(),
-		Description:          manifest.GetDescription(),
-		DocumentationURL:     docslinks.RegisteredURL(manifest.GetDocumentationUrl()),
-		Maturity:             maturityOf(manifest.GetMaturity()),
-		Categories:           categories,
-		IconURL:              httpsURL(manifest.GetIconUrl()),
-		SetupInstructions:    manifest.GetSetupInstructions(),
-		EventSourceAvailable: eventSetup != nil && *eventSetup == SetupEventSource,
-		EventSourceSetup:     eventSetup,
-		StoreProvider:        providerfeatures.StoreAccount(manifest.GetCapabilities()),
-		SetupSections:        setupSections(manifest),
-		Capabilities:         knownNames(manifest.GetCapabilities(), capabilityNames),
-		Setup:                status,
-		Unsupported:          unsupported,
-		AccountSchema:        accountJSON,
-		UseSchemas:           uses,
-		SendingChannels:      sendingChannels(uses),
-		SendersPerAccount:    sendersPerAccount,
-		AccountNoun:          noun,
-		AccountNounPlural:    nounPlural,
-		BuiltIn:              manifest.GetBuiltIn(),
-		InboundAdapters:      inboundAdapters(manifest),
-		SendPerSecond:        sendPerSecond(manifest),
-		SetupSteps:           setupSteps(manifest),
-		settings:             settings,
+		LogoHash:          hash,
+		ProviderID:        id,
+		DisplayName:       manifest.GetDisplayName(),
+		Description:       manifest.GetDescription(),
+		DocumentationURL:  docslinks.ProviderGuide(manifest.GetDocumentationUrl()),
+		Maturity:          maturityOf(manifest.GetMaturity()),
+		Categories:        categories,
+		IconURL:           httpsURL(manifest.GetIconUrl()),
+		SetupInstructions: manifest.GetSetupInstructions(),
+		EventSourceSetup:  eventSetup,
+		DataSource:        manifest.GetDataSource(),
+		SetupSections:     setupSections(manifest),
+		Capabilities:      knownNames(manifest.GetCapabilities(), capabilityNames),
+		Setup:             status,
+		Unsupported:       unsupported,
+		AccountSchema:     accountJSON,
+		UseSchemas:        uses,
+		SendingChannels:   sendingChannels(uses),
+		SendersPerAccount: sendersPerAccount,
+		AccountNoun:       noun,
+		AccountNounPlural: nounPlural,
+		BuiltIn:           manifest.GetBuiltIn(),
+		InboundAdapters:   inboundAdapters(manifest),
+		SendPerSecond:     sendPerSecond(manifest),
+		SetupSteps:        setupSteps(manifest),
+		settings:          &settings,
 	}
 }
 
@@ -458,7 +463,7 @@ func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) 
 		if entry.ProviderID != platform {
 			continue
 		}
-		if !slices.Contains(entry.Capabilities, CapabilityEventSource) {
+		if entry.EventSourceSetup == nil {
 			return errEventSourceUnknown
 		}
 		switch *entry.EventSourceSetup {
@@ -510,7 +515,7 @@ func (m *Module) accountSetup(ctx context.Context, provider providers.ID, suppor
 			return Setup{}, errCatalogUnavailable
 		}
 		if entry.ProviderID == provider && slices.Contains(supported, entry.Setup) {
-			return entry.settings, nil
+			return *entry.settings, nil
 		}
 	}
 	return Setup{}, ErrSetupUnsupported
@@ -567,27 +572,19 @@ var categoryNames = map[integrationv1.Category]Category{
 type Capability string
 
 const (
-	CapabilityEventSource       Capability = "eventSource"
-	CapabilityCommerceSync      Capability = "commerceSync"
-	CapabilityBusinessEvents    Capability = "businessEvents"
 	CapabilitySMSSend           Capability = "smsSend"
 	CapabilityDeliveryCallbacks Capability = "deliveryCallbacks"
 	CapabilityHookSetup         Capability = "hookSetup"
 	CapabilityTelegramBot       Capability = "telegramBot"
 	CapabilityEmailSend         Capability = "emailSend"
-	CapabilityHTTPAPIGuide      Capability = "httpApiGuide"
 )
 
 var capabilityNames = map[integrationv1.Capability]Capability{
-	integrationv1.Capability_CAPABILITY_EVENT_SOURCE:      CapabilityEventSource,
-	integrationv1.Capability_CAPABILITY_COMMERCE_SYNC:     CapabilityCommerceSync,
-	integrationv1.Capability_CAPABILITY_BUSINESS_EVENTS:   CapabilityBusinessEvents,
 	integrationv1.Capability_CAPABILITY_SMS_SEND:          CapabilitySMSSend,
 	integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK: CapabilityDeliveryCallbacks,
 	integrationv1.Capability_CAPABILITY_HOOK_SETUP:        CapabilityHookSetup,
 	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      CapabilityTelegramBot,
 	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        CapabilityEmailSend,
-	integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE:    CapabilityHTTPAPIGuide,
 }
 
 // CapabilityName is the public name of a Capability the app understands.
@@ -631,11 +628,18 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 			useErrs = append(useErrs, err)
 		}
 	}
+	for _, topic := range manifest.GetDataSource().GetSubscriptionTopics() {
+		if _, err := parseUseSchema(topic.GetParametersSchemaJson()); err != nil {
+			useErrs = append(useErrs, err)
+		}
+	}
 	smsErr = errors.Join(append(useErrs, smsErr)...)
 	settings := Setup{
 		Capabilities:      slices.Clone(manifest.GetCapabilities()),
 		ProviderID:        ManifestID(manifest),
 		Account:           account,
+		DataSource:        manifest.GetDataSource(),
+		AccountFree:       connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
 		SMS:               sms,
 		Version:           manifest.GetSettingsVersion(),
 		DeliveryCallbacks: slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
@@ -653,20 +657,34 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 			problem:  errors.Join(accountErr, smsErr),
 		}
 	}
-	if status == SetupOAuth && !oauthAccountSupported(settings.Account) {
+	if status == SetupOAuth && oauthAccountField(settings.Account) == "" {
 		return manifestReading{settings: settings, status: SetupUnsupportedProvider}
 	}
-	if status == SetupAccountSchema && (settings.Account == nil ||
+	if status == SetupAccountSchema && (settings.Account == nil && !settings.AccountFree ||
 		(slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_SMS_SEND) && !settings.compatibleSMS())) {
 		return manifestReading{settings: settings, status: SetupUpgradeRequired}
 	}
 	return manifestReading{settings: settings, status: status}
 }
 
-// The OAuth operation takes one account identifier.
-func oauthAccountSupported(schema *Schema) bool {
-	return schema != nil && len(schema.Properties) == 1 && len(schema.Required) == 1 &&
-		!schema.Properties[schema.Required[0]].WriteOnly
+// The account schema names the stable, non-secret identifier of an OAuth grant.
+func oauthAccountField(schema *Schema) string {
+	if schema == nil {
+		return ""
+	}
+	candidates := schema.Identity
+	if len(candidates) == 0 && len(schema.Required) == 1 {
+		candidates = schema.Required
+	}
+	if len(candidates) != 1 {
+		return ""
+	}
+	name := candidates[0]
+	property, ok := schema.Properties[name]
+	if !ok || property.WriteOnly || property.ReadOnly || !slices.Contains(schema.Required, name) {
+		return ""
+	}
+	return name
 }
 
 func manifestStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
@@ -691,7 +709,7 @@ func eventSourceSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 	if status := manifestStatus(manifest); status != "" {
 		return status
 	}
-	if manifest.GetSettingsVersion() == providerexecutor.EventSourceSettingsVersion &&
+	if manifest.GetSettingsVersion() != 0 &&
 		visitornamespace.ValidPlatformID(string(ManifestID(manifest))) {
 		return SetupEventSource
 	}
@@ -703,11 +721,14 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return status
 	}
 	capabilities := manifest.GetCapabilities()
-	if providerfeatures.StoreAccount(manifest.GetCapabilities()) {
-		if manifest.GetSettingsVersion() != 0 && manifest.GetOauth() != nil {
+	if manifest.GetOauth() != nil {
+		if manifest.GetSettingsVersion() != 0 {
 			return SetupOAuth
 		}
 		return SetupUnsupportedProvider
+	}
+	if connectionDataSource(manifest) && !sends(manifest) && manifest.GetSettingsVersion() != 0 {
+		return SetupAccountSchema
 	}
 	if sends(manifest) {
 		if manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
@@ -719,13 +740,22 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 			return SetupUpgradeRequired
 		}
 	}
-	if slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_EVENT_SOURCE) {
+	if manifest.GetDataSource().GetReceiveEvents().GetMode() == integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_FORWARDED {
 		return eventSourceSetup(manifest)
 	}
-	if slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_HTTP_API_GUIDE) {
+	if manifest.GetDataSource() != nil {
 		return SetupGuideOnly
 	}
 	return SetupUnsupportedProvider
+}
+
+func connectionDataSource(manifest *integrationv1.ProviderManifest) bool {
+	if manifest.GetBuiltIn() {
+		return false
+	}
+	definition := manifest.GetDataSource()
+	return definition.GetReceiveEvents().GetMode() == integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT ||
+		len(definition.GetImportStreams()) != 0 || len(definition.GetSubscriptionTopics()) != 0
 }
 
 // sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.

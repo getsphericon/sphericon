@@ -17,10 +17,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
+
+// StartLinks issues Telegram start links and reads the chats bound through them.
+type StartLinks struct {
+	cipher *secrets.Cipher
+	chats  *bindings.Chats
+}
+
+// NewStartLinks builds Telegram start link issuance and chat reads.
+func NewStartLinks(cipher *secrets.Cipher, chats *bindings.Chats) *StartLinks {
+	return &StartLinks{cipher: cipher, chats: chats}
+}
 
 var (
 	// ErrContactNotFound: no such Contact in this Workspace.
@@ -46,7 +58,7 @@ type StartLink struct {
 // IssueStartLink issues a single-use Start token for the Contact and returns the link
 // `https://t.me/<bot>?start=<token>` that carries it. Only the token's hash is stored. The bot is
 // the named Integration, or the default Telegram one when integrationID is nil.
-func (m *Module) IssueStartLink(ctx context.Context, s *ent.Scoped, contactID int64, integrationID *int64) (StartLink, error) {
+func (m *StartLinks) IssueStartLink(ctx context.Context, s *ent.Scoped, contactID int64, integrationID *int64) (StartLink, error) {
 	if err := requireChatContact(ctx, s, contactID); err != nil {
 		return StartLink{}, err
 	}
@@ -58,17 +70,17 @@ func (m *Module) IssueStartLink(ctx context.Context, s *ent.Scoped, contactID in
 // The chat that starts with it binds to the Visitor and reaches no Contact until a proven Identify
 // hands it over (ADR 0171).
 // ErrNoIntegration and ErrBotOff when there is no bot to link to.
-func (m *Module) IssueVisitorStartLink(ctx context.Context, s *ent.Scoped, visitorID int64) (StartLink, error) {
+func (m *StartLinks) IssueVisitorStartLink(ctx context.Context, s *ent.Scoped, visitorID int64) (StartLink, error) {
 	return m.issue(ctx, s, nil, bindings.Owner{VisitorID: &visitorID})
 }
 
 // issue resolves the bot, stores the owner's Start token and builds the link that carries it.
-func (m *Module) issue(ctx context.Context, s *ent.Scoped, integrationID *int64, owner bindings.Owner) (StartLink, error) {
-	row, err := m.startLinkBot(ctx, s, integrationID)
+func (m *StartLinks) issue(ctx context.Context, s *ent.Scoped, integrationID *int64, owner bindings.Owner) (StartLink, error) {
+	row, err := startLinkBot(ctx, s, integrationID)
 	if err != nil {
 		return StartLink{}, err
 	}
-	cfg, err := m.Redact(row)
+	cfg, err := redact(m.cipher, row)
 	if err != nil || cfg.Generic == nil || cfg.Generic.Address == "" {
 		return StartLink{}, fmt.Errorf("open the bot of integration %d: %w", row.ID, err)
 	}
@@ -84,7 +96,7 @@ func (m *Module) issue(ctx context.Context, s *ent.Scoped, integrationID *int64,
 var telegramLinks = origin.Origin("https://t.me")
 
 // startLinkBot is the Integration a link is issued for: the named one, or the default Telegram one.
-func (m *Module) startLinkBot(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integration, error) {
+func startLinkBot(ctx context.Context, s *ent.Scoped, id *int64) (*ent.Integration, error) {
 	q := s.Integration().Query().Where(integration.DiscardedAtIsNil())
 	if id != nil {
 		q = q.Where(integration.ID(*id))
@@ -123,7 +135,7 @@ type Chat struct {
 
 // ChatsForContact lists the Telegram Bindings a Contact is reached through, with the bot each is on,
 // oldest first.
-func (m *Module) ChatsForContact(ctx context.Context, s *ent.Scoped, contactID int64) ([]Chat, error) {
+func (m *StartLinks) ChatsForContact(ctx context.Context, s *ent.Scoped, contactID int64) ([]Chat, error) {
 	if err := requireChatContact(ctx, s, contactID); err != nil {
 		return nil, err
 	}
@@ -138,7 +150,7 @@ func (m *Module) ChatsForContact(ctx context.Context, s *ent.Scoped, contactID i
 	return lo.Map(rows, func(b *ent.Binding, _ int) Chat {
 		bot := b.Edges.Integration
 		c := Chat{ID: b.ID, IntegrationID: bot.ID, IntegrationName: bot.Name, BoundAt: b.BoundAt}
-		if cfg, err := m.Redact(bot); err == nil && cfg.Generic != nil {
+		if cfg, err := redact(m.cipher, bot); err == nil && cfg.Generic != nil {
 			c.BotUsername = cfg.Generic.Address
 		}
 		return c

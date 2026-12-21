@@ -18,7 +18,7 @@ import (
 
 // cohortPerRecipient is the Revenue per recipient of the messages the Automation id sent in the
 // window w.
-func (m *Module) cohortPerRecipient(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (orders.PerRecipient, error) {
+func (m *Reports) cohortPerRecipient(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (orders.PerRecipient, error) {
 	window := []predicate.OutboundMessage{outboundmessage.SentAtGTE(w.Since), outboundmessage.SentAtLT(w.Until)}
 	cohort := outboundmessages.CreditedToSentTracked(append([]predicate.OutboundMessage{outboundmessage.AutomationID(id)}, window...)...)
 	credits, err := m.revenues.CohortCreditedToAutomation(ctx, s, id, cohort)

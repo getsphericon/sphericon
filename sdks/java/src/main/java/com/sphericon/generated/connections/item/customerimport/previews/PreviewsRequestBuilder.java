@@ -3,6 +3,7 @@ package com.sphericon.generated.connections.item.customerimport.previews;
 import com.microsoft.kiota.BaseRequestBuilder;
 import com.microsoft.kiota.BaseRequestConfiguration;
 import com.microsoft.kiota.HttpMethod;
+import com.microsoft.kiota.QueryParameters;
 import com.microsoft.kiota.RequestAdapter;
 import com.microsoft.kiota.RequestInformation;
 import com.microsoft.kiota.RequestOption;
@@ -26,7 +27,7 @@ public class PreviewsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PreviewsRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/previews", pathParameters);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/previews?streamId={streamId}", pathParameters);
     }
     /**
      * Instantiates a new {@link PreviewsRequestBuilder} and sets the default values.
@@ -34,7 +35,7 @@ public class PreviewsRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public PreviewsRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/previews", rawUrl);
+        super(requestAdapter, "{+baseurl}/connections/{connectionId}/customer-import/previews?streamId={streamId}", rawUrl);
     }
     /**
      * Preview the fields in a page from the connected store.
@@ -80,7 +81,7 @@ public class PreviewsRequestBuilder extends BaseRequestBuilder {
     public RequestInformation toPostRequestInformation(@jakarta.annotation.Nonnull final CustomerImportPageInput body, @jakarta.annotation.Nullable final java.util.function.Consumer<PostRequestConfiguration> requestConfiguration) {
         Objects.requireNonNull(body);
         final RequestInformation requestInfo = new RequestInformation(HttpMethod.POST, urlTemplate, pathParameters);
-        requestInfo.configure(requestConfiguration, PostRequestConfiguration::new);
+        requestInfo.configure(requestConfiguration, PostRequestConfiguration::new, x -> x.queryParameters);
         requestInfo.headers.tryAdd("Accept", "application/json");
         requestInfo.setContentFromParsable(requestAdapter, "application/json", body);
         return requestInfo;
@@ -96,9 +97,35 @@ public class PreviewsRequestBuilder extends BaseRequestBuilder {
         return new PreviewsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
+     * Preview the fields in a page from the connected store.
+     */
+    @jakarta.annotation.Generated("com.microsoft.kiota")
+    public class PostQueryParameters implements QueryParameters {
+        /**
+         * Stable Import stream identifier declared by the Data source.
+         */
+        @jakarta.annotation.Nullable
+        public String streamId;
+        /**
+         * Extracts the query parameters into a map for the URI template parsing.
+         * @return a {@link Map<String, Object>}
+         */
+        @jakarta.annotation.Nonnull
+        public Map<String, Object> toQueryParameters() {
+            final Map<String, Object> allQueryParams = new HashMap();
+            allQueryParams.put("streamId", streamId);
+            return allQueryParams;
+        }
+    }
+    /**
      * Configuration for the request such as headers, query parameters, and middleware options.
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class PostRequestConfiguration extends BaseRequestConfiguration {
+        /**
+         * Request query parameters
+         */
+        @jakarta.annotation.Nullable
+        public PostQueryParameters queryParameters = new PostQueryParameters();
     }
 }

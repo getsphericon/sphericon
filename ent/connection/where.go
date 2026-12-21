@@ -8,8 +8,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -134,14 +132,24 @@ func ExternalAccount(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldExternalAccount, v))
 }
 
-// OrderSubscriptionURL applies equality check predicate on the "order_subscription_url" field. It's identical to OrderSubscriptionURLEQ.
-func OrderSubscriptionURL(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderSubscriptionURL, v))
+// ProviderAccountID applies equality check predicate on the "provider_account_id" field. It's identical to ProviderAccountIDEQ.
+func ProviderAccountID(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionSince applies equality check predicate on the "order_subscription_since" field. It's identical to OrderSubscriptionSinceEQ.
-func OrderSubscriptionSince(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderSubscriptionSince, v))
+// TopicSubscriptionsEncrypted applies equality check predicate on the "topic_subscriptions_encrypted" field. It's identical to TopicSubscriptionsEncryptedEQ.
+func TopicSubscriptionsEncrypted(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldTopicSubscriptionsEncrypted, v))
+}
+
+// ReceptionKey applies equality check predicate on the "reception_key" field. It's identical to ReceptionKeyEQ.
+func ReceptionKey(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldReceptionKey, v))
+}
+
+// ReceptionVerificationEncrypted applies equality check predicate on the "reception_verification_encrypted" field. It's identical to ReceptionVerificationEncryptedEQ.
+func ReceptionVerificationEncrypted(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldReceptionVerificationEncrypted, v))
 }
 
 // LastStoreSyncAt applies equality check predicate on the "last_store_sync_at" field. It's identical to LastStoreSyncAtEQ.
@@ -152,36 +160,6 @@ func LastStoreSyncAt(v time.Time) predicate.Connection {
 // AuthorizationEncrypted applies equality check predicate on the "authorization_encrypted" field. It's identical to AuthorizationEncryptedEQ.
 func AuthorizationEncrypted(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldAuthorizationEncrypted, v))
-}
-
-// OrderImportBefore applies equality check predicate on the "order_import_before" field. It's identical to OrderImportBeforeEQ.
-func OrderImportBefore(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderImportBefore, v))
-}
-
-// OrderImportCursor applies equality check predicate on the "order_import_cursor" field. It's identical to OrderImportCursorEQ.
-func OrderImportCursor(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderImportCursor, v))
-}
-
-// OrderImportProcessed applies equality check predicate on the "order_import_processed" field. It's identical to OrderImportProcessedEQ.
-func OrderImportProcessed(v int64) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderImportProcessed, v))
-}
-
-// OrderReconcileFrom applies equality check predicate on the "order_reconcile_from" field. It's identical to OrderReconcileFromEQ.
-func OrderReconcileFrom(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderReconcileFrom, v))
-}
-
-// OrderReconcileUntil applies equality check predicate on the "order_reconcile_until" field. It's identical to OrderReconcileUntilEQ.
-func OrderReconcileUntil(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderReconcileUntil, v))
-}
-
-// OrderReconcileCursor applies equality check predicate on the "order_reconcile_cursor" field. It's identical to OrderReconcileCursorEQ.
-func OrderReconcileCursor(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderReconcileCursor, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -748,159 +726,304 @@ func ExternalAccountContainsFold(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldContainsFold(FieldExternalAccount, v))
 }
 
-// OrderSubscriptionURLEQ applies the EQ predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDEQ applies the EQ predicate on the "provider_account_id" field.
+func ProviderAccountIDEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLNEQ applies the NEQ predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLNEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDNEQ applies the NEQ predicate on the "provider_account_id" field.
+func ProviderAccountIDNEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLIn applies the In predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderSubscriptionURL, vs...))
+// ProviderAccountIDIn applies the In predicate on the "provider_account_id" field.
+func ProviderAccountIDIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldProviderAccountID, vs...))
 }
 
-// OrderSubscriptionURLNotIn applies the NotIn predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLNotIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderSubscriptionURL, vs...))
+// ProviderAccountIDNotIn applies the NotIn predicate on the "provider_account_id" field.
+func ProviderAccountIDNotIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldProviderAccountID, vs...))
 }
 
-// OrderSubscriptionURLGT applies the GT predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLGT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDGT applies the GT predicate on the "provider_account_id" field.
+func ProviderAccountIDGT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLGTE applies the GTE predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLGTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDGTE applies the GTE predicate on the "provider_account_id" field.
+func ProviderAccountIDGTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLLT applies the LT predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLLT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDLT applies the LT predicate on the "provider_account_id" field.
+func ProviderAccountIDLT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLLTE applies the LTE predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLLTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDLTE applies the LTE predicate on the "provider_account_id" field.
+func ProviderAccountIDLTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLContains applies the Contains predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLContains(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContains(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDContains applies the Contains predicate on the "provider_account_id" field.
+func ProviderAccountIDContains(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContains(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLHasPrefix applies the HasPrefix predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLHasPrefix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasPrefix(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDHasPrefix applies the HasPrefix predicate on the "provider_account_id" field.
+func ProviderAccountIDHasPrefix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasPrefix(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLHasSuffix applies the HasSuffix predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLHasSuffix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasSuffix(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDHasSuffix applies the HasSuffix predicate on the "provider_account_id" field.
+func ProviderAccountIDHasSuffix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasSuffix(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLIsNil applies the IsNil predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldOrderSubscriptionURL))
+// ProviderAccountIDIsNil applies the IsNil predicate on the "provider_account_id" field.
+func ProviderAccountIDIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldProviderAccountID))
 }
 
-// OrderSubscriptionURLNotNil applies the NotNil predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldOrderSubscriptionURL))
+// ProviderAccountIDNotNil applies the NotNil predicate on the "provider_account_id" field.
+func ProviderAccountIDNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldProviderAccountID))
 }
 
-// OrderSubscriptionURLEqualFold applies the EqualFold predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLEqualFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEqualFold(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDEqualFold applies the EqualFold predicate on the "provider_account_id" field.
+func ProviderAccountIDEqualFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEqualFold(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionURLContainsFold applies the ContainsFold predicate on the "order_subscription_url" field.
-func OrderSubscriptionURLContainsFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContainsFold(FieldOrderSubscriptionURL, v))
+// ProviderAccountIDContainsFold applies the ContainsFold predicate on the "provider_account_id" field.
+func ProviderAccountIDContainsFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContainsFold(FieldProviderAccountID, v))
 }
 
-// OrderSubscriptionStateEQ applies the EQ predicate on the "order_subscription_state" field.
-func OrderSubscriptionStateEQ(v ordersubscription.State) predicate.Connection {
-	vc := v
-	return predicate.Connection(sql.FieldEQ(FieldOrderSubscriptionState, vc))
+// TopicSubscriptionsEncryptedEQ applies the EQ predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionStateNEQ applies the NEQ predicate on the "order_subscription_state" field.
-func OrderSubscriptionStateNEQ(v ordersubscription.State) predicate.Connection {
-	vc := v
-	return predicate.Connection(sql.FieldNEQ(FieldOrderSubscriptionState, vc))
+// TopicSubscriptionsEncryptedNEQ applies the NEQ predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedNEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionStateIn applies the In predicate on the "order_subscription_state" field.
-func OrderSubscriptionStateIn(vs ...ordersubscription.State) predicate.Connection {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Connection(sql.FieldIn(FieldOrderSubscriptionState, v...))
+// TopicSubscriptionsEncryptedIn applies the In predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldTopicSubscriptionsEncrypted, vs...))
 }
 
-// OrderSubscriptionStateNotIn applies the NotIn predicate on the "order_subscription_state" field.
-func OrderSubscriptionStateNotIn(vs ...ordersubscription.State) predicate.Connection {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Connection(sql.FieldNotIn(FieldOrderSubscriptionState, v...))
+// TopicSubscriptionsEncryptedNotIn applies the NotIn predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedNotIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldTopicSubscriptionsEncrypted, vs...))
 }
 
-// OrderSubscriptionSinceEQ applies the EQ predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderSubscriptionSince, v))
+// TopicSubscriptionsEncryptedGT applies the GT predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedGT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionSinceNEQ applies the NEQ predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceNEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderSubscriptionSince, v))
+// TopicSubscriptionsEncryptedGTE applies the GTE predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedGTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionSinceIn applies the In predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderSubscriptionSince, vs...))
+// TopicSubscriptionsEncryptedLT applies the LT predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedLT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionSinceNotIn applies the NotIn predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceNotIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderSubscriptionSince, vs...))
+// TopicSubscriptionsEncryptedLTE applies the LTE predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedLTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionSinceGT applies the GT predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceGT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldOrderSubscriptionSince, v))
+// TopicSubscriptionsEncryptedContains applies the Contains predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedContains(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContains(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionSinceGTE applies the GTE predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceGTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldOrderSubscriptionSince, v))
+// TopicSubscriptionsEncryptedHasPrefix applies the HasPrefix predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedHasPrefix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasPrefix(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionSinceLT applies the LT predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceLT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldOrderSubscriptionSince, v))
+// TopicSubscriptionsEncryptedHasSuffix applies the HasSuffix predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedHasSuffix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasSuffix(FieldTopicSubscriptionsEncrypted, v))
 }
 
-// OrderSubscriptionSinceLTE applies the LTE predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceLTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldOrderSubscriptionSince, v))
+// TopicSubscriptionsEncryptedIsNil applies the IsNil predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldTopicSubscriptionsEncrypted))
 }
 
-// OrderSubscriptionSinceIsNil applies the IsNil predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldOrderSubscriptionSince))
+// TopicSubscriptionsEncryptedNotNil applies the NotNil predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldTopicSubscriptionsEncrypted))
 }
 
-// OrderSubscriptionSinceNotNil applies the NotNil predicate on the "order_subscription_since" field.
-func OrderSubscriptionSinceNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldOrderSubscriptionSince))
+// TopicSubscriptionsEncryptedEqualFold applies the EqualFold predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedEqualFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEqualFold(FieldTopicSubscriptionsEncrypted, v))
+}
+
+// TopicSubscriptionsEncryptedContainsFold applies the ContainsFold predicate on the "topic_subscriptions_encrypted" field.
+func TopicSubscriptionsEncryptedContainsFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContainsFold(FieldTopicSubscriptionsEncrypted, v))
+}
+
+// ReceptionKeyEQ applies the EQ predicate on the "reception_key" field.
+func ReceptionKeyEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldReceptionKey, v))
+}
+
+// ReceptionKeyNEQ applies the NEQ predicate on the "reception_key" field.
+func ReceptionKeyNEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldReceptionKey, v))
+}
+
+// ReceptionKeyIn applies the In predicate on the "reception_key" field.
+func ReceptionKeyIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldReceptionKey, vs...))
+}
+
+// ReceptionKeyNotIn applies the NotIn predicate on the "reception_key" field.
+func ReceptionKeyNotIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldReceptionKey, vs...))
+}
+
+// ReceptionKeyGT applies the GT predicate on the "reception_key" field.
+func ReceptionKeyGT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldReceptionKey, v))
+}
+
+// ReceptionKeyGTE applies the GTE predicate on the "reception_key" field.
+func ReceptionKeyGTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldReceptionKey, v))
+}
+
+// ReceptionKeyLT applies the LT predicate on the "reception_key" field.
+func ReceptionKeyLT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldReceptionKey, v))
+}
+
+// ReceptionKeyLTE applies the LTE predicate on the "reception_key" field.
+func ReceptionKeyLTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldReceptionKey, v))
+}
+
+// ReceptionKeyContains applies the Contains predicate on the "reception_key" field.
+func ReceptionKeyContains(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContains(FieldReceptionKey, v))
+}
+
+// ReceptionKeyHasPrefix applies the HasPrefix predicate on the "reception_key" field.
+func ReceptionKeyHasPrefix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasPrefix(FieldReceptionKey, v))
+}
+
+// ReceptionKeyHasSuffix applies the HasSuffix predicate on the "reception_key" field.
+func ReceptionKeyHasSuffix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasSuffix(FieldReceptionKey, v))
+}
+
+// ReceptionKeyIsNil applies the IsNil predicate on the "reception_key" field.
+func ReceptionKeyIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldReceptionKey))
+}
+
+// ReceptionKeyNotNil applies the NotNil predicate on the "reception_key" field.
+func ReceptionKeyNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldReceptionKey))
+}
+
+// ReceptionKeyEqualFold applies the EqualFold predicate on the "reception_key" field.
+func ReceptionKeyEqualFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEqualFold(FieldReceptionKey, v))
+}
+
+// ReceptionKeyContainsFold applies the ContainsFold predicate on the "reception_key" field.
+func ReceptionKeyContainsFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContainsFold(FieldReceptionKey, v))
+}
+
+// ReceptionVerificationEncryptedEQ applies the EQ predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedNEQ applies the NEQ predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedNEQ(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedIn applies the In predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldReceptionVerificationEncrypted, vs...))
+}
+
+// ReceptionVerificationEncryptedNotIn applies the NotIn predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedNotIn(vs ...string) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldReceptionVerificationEncrypted, vs...))
+}
+
+// ReceptionVerificationEncryptedGT applies the GT predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedGT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedGTE applies the GTE predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedGTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedLT applies the LT predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedLT(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedLTE applies the LTE predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedLTE(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedContains applies the Contains predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedContains(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContains(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedHasPrefix applies the HasPrefix predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedHasPrefix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasPrefix(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedHasSuffix applies the HasSuffix predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedHasSuffix(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldHasSuffix(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedIsNil applies the IsNil predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldReceptionVerificationEncrypted))
+}
+
+// ReceptionVerificationEncryptedNotNil applies the NotNil predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldReceptionVerificationEncrypted))
+}
+
+// ReceptionVerificationEncryptedEqualFold applies the EqualFold predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedEqualFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldEqualFold(FieldReceptionVerificationEncrypted, v))
+}
+
+// ReceptionVerificationEncryptedContainsFold applies the ContainsFold predicate on the "reception_verification_encrypted" field.
+func ReceptionVerificationEncryptedContainsFold(v string) predicate.Connection {
+	return predicate.Connection(sql.FieldContainsFold(FieldReceptionVerificationEncrypted, v))
 }
 
 // LastStoreSyncAtEQ applies the EQ predicate on the "last_store_sync_at" field.
@@ -1018,384 +1141,24 @@ func AuthorizationEncryptedContainsFold(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldContainsFold(FieldAuthorizationEncrypted, v))
 }
 
-// CustomerImportModeEQ applies the EQ predicate on the "customer_import_mode" field.
-func CustomerImportModeEQ(v customerimportmode.Mode) predicate.Connection {
-	vc := v
-	return predicate.Connection(sql.FieldEQ(FieldCustomerImportMode, vc))
+// ImportStreamsIsNil applies the IsNil predicate on the "import_streams" field.
+func ImportStreamsIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldImportStreams))
 }
 
-// CustomerImportModeNEQ applies the NEQ predicate on the "customer_import_mode" field.
-func CustomerImportModeNEQ(v customerimportmode.Mode) predicate.Connection {
-	vc := v
-	return predicate.Connection(sql.FieldNEQ(FieldCustomerImportMode, vc))
+// ImportStreamsNotNil applies the NotNil predicate on the "import_streams" field.
+func ImportStreamsNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldImportStreams))
 }
 
-// CustomerImportModeIn applies the In predicate on the "customer_import_mode" field.
-func CustomerImportModeIn(vs ...customerimportmode.Mode) predicate.Connection {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Connection(sql.FieldIn(FieldCustomerImportMode, v...))
+// OrderReconciliationIsNil applies the IsNil predicate on the "order_reconciliation" field.
+func OrderReconciliationIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldOrderReconciliation))
 }
 
-// CustomerImportModeNotIn applies the NotIn predicate on the "customer_import_mode" field.
-func CustomerImportModeNotIn(vs ...customerimportmode.Mode) predicate.Connection {
-	v := make([]any, len(vs))
-	for i := range v {
-		v[i] = vs[i]
-	}
-	return predicate.Connection(sql.FieldNotIn(FieldCustomerImportMode, v...))
-}
-
-// CustomerImportFieldsIsNil applies the IsNil predicate on the "customer_import_fields" field.
-func CustomerImportFieldsIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldCustomerImportFields))
-}
-
-// CustomerImportFieldsNotNil applies the NotNil predicate on the "customer_import_fields" field.
-func CustomerImportFieldsNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldCustomerImportFields))
-}
-
-// OrderImportBeforeEQ applies the EQ predicate on the "order_import_before" field.
-func OrderImportBeforeEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderImportBefore, v))
-}
-
-// OrderImportBeforeNEQ applies the NEQ predicate on the "order_import_before" field.
-func OrderImportBeforeNEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderImportBefore, v))
-}
-
-// OrderImportBeforeIn applies the In predicate on the "order_import_before" field.
-func OrderImportBeforeIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderImportBefore, vs...))
-}
-
-// OrderImportBeforeNotIn applies the NotIn predicate on the "order_import_before" field.
-func OrderImportBeforeNotIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderImportBefore, vs...))
-}
-
-// OrderImportBeforeGT applies the GT predicate on the "order_import_before" field.
-func OrderImportBeforeGT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldOrderImportBefore, v))
-}
-
-// OrderImportBeforeGTE applies the GTE predicate on the "order_import_before" field.
-func OrderImportBeforeGTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldOrderImportBefore, v))
-}
-
-// OrderImportBeforeLT applies the LT predicate on the "order_import_before" field.
-func OrderImportBeforeLT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldOrderImportBefore, v))
-}
-
-// OrderImportBeforeLTE applies the LTE predicate on the "order_import_before" field.
-func OrderImportBeforeLTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldOrderImportBefore, v))
-}
-
-// OrderImportBeforeIsNil applies the IsNil predicate on the "order_import_before" field.
-func OrderImportBeforeIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldOrderImportBefore))
-}
-
-// OrderImportBeforeNotNil applies the NotNil predicate on the "order_import_before" field.
-func OrderImportBeforeNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldOrderImportBefore))
-}
-
-// OrderImportCursorEQ applies the EQ predicate on the "order_import_cursor" field.
-func OrderImportCursorEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorNEQ applies the NEQ predicate on the "order_import_cursor" field.
-func OrderImportCursorNEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorIn applies the In predicate on the "order_import_cursor" field.
-func OrderImportCursorIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderImportCursor, vs...))
-}
-
-// OrderImportCursorNotIn applies the NotIn predicate on the "order_import_cursor" field.
-func OrderImportCursorNotIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderImportCursor, vs...))
-}
-
-// OrderImportCursorGT applies the GT predicate on the "order_import_cursor" field.
-func OrderImportCursorGT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorGTE applies the GTE predicate on the "order_import_cursor" field.
-func OrderImportCursorGTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorLT applies the LT predicate on the "order_import_cursor" field.
-func OrderImportCursorLT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorLTE applies the LTE predicate on the "order_import_cursor" field.
-func OrderImportCursorLTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorContains applies the Contains predicate on the "order_import_cursor" field.
-func OrderImportCursorContains(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContains(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorHasPrefix applies the HasPrefix predicate on the "order_import_cursor" field.
-func OrderImportCursorHasPrefix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasPrefix(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorHasSuffix applies the HasSuffix predicate on the "order_import_cursor" field.
-func OrderImportCursorHasSuffix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasSuffix(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorIsNil applies the IsNil predicate on the "order_import_cursor" field.
-func OrderImportCursorIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldOrderImportCursor))
-}
-
-// OrderImportCursorNotNil applies the NotNil predicate on the "order_import_cursor" field.
-func OrderImportCursorNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldOrderImportCursor))
-}
-
-// OrderImportCursorEqualFold applies the EqualFold predicate on the "order_import_cursor" field.
-func OrderImportCursorEqualFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEqualFold(FieldOrderImportCursor, v))
-}
-
-// OrderImportCursorContainsFold applies the ContainsFold predicate on the "order_import_cursor" field.
-func OrderImportCursorContainsFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContainsFold(FieldOrderImportCursor, v))
-}
-
-// OrderImportProcessedEQ applies the EQ predicate on the "order_import_processed" field.
-func OrderImportProcessedEQ(v int64) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderImportProcessed, v))
-}
-
-// OrderImportProcessedNEQ applies the NEQ predicate on the "order_import_processed" field.
-func OrderImportProcessedNEQ(v int64) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderImportProcessed, v))
-}
-
-// OrderImportProcessedIn applies the In predicate on the "order_import_processed" field.
-func OrderImportProcessedIn(vs ...int64) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderImportProcessed, vs...))
-}
-
-// OrderImportProcessedNotIn applies the NotIn predicate on the "order_import_processed" field.
-func OrderImportProcessedNotIn(vs ...int64) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderImportProcessed, vs...))
-}
-
-// OrderImportProcessedGT applies the GT predicate on the "order_import_processed" field.
-func OrderImportProcessedGT(v int64) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldOrderImportProcessed, v))
-}
-
-// OrderImportProcessedGTE applies the GTE predicate on the "order_import_processed" field.
-func OrderImportProcessedGTE(v int64) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldOrderImportProcessed, v))
-}
-
-// OrderImportProcessedLT applies the LT predicate on the "order_import_processed" field.
-func OrderImportProcessedLT(v int64) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldOrderImportProcessed, v))
-}
-
-// OrderImportProcessedLTE applies the LTE predicate on the "order_import_processed" field.
-func OrderImportProcessedLTE(v int64) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldOrderImportProcessed, v))
-}
-
-// OrderReconcileFromEQ applies the EQ predicate on the "order_reconcile_from" field.
-func OrderReconcileFromEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderReconcileFrom, v))
-}
-
-// OrderReconcileFromNEQ applies the NEQ predicate on the "order_reconcile_from" field.
-func OrderReconcileFromNEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderReconcileFrom, v))
-}
-
-// OrderReconcileFromIn applies the In predicate on the "order_reconcile_from" field.
-func OrderReconcileFromIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderReconcileFrom, vs...))
-}
-
-// OrderReconcileFromNotIn applies the NotIn predicate on the "order_reconcile_from" field.
-func OrderReconcileFromNotIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderReconcileFrom, vs...))
-}
-
-// OrderReconcileFromGT applies the GT predicate on the "order_reconcile_from" field.
-func OrderReconcileFromGT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldOrderReconcileFrom, v))
-}
-
-// OrderReconcileFromGTE applies the GTE predicate on the "order_reconcile_from" field.
-func OrderReconcileFromGTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldOrderReconcileFrom, v))
-}
-
-// OrderReconcileFromLT applies the LT predicate on the "order_reconcile_from" field.
-func OrderReconcileFromLT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldOrderReconcileFrom, v))
-}
-
-// OrderReconcileFromLTE applies the LTE predicate on the "order_reconcile_from" field.
-func OrderReconcileFromLTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldOrderReconcileFrom, v))
-}
-
-// OrderReconcileFromIsNil applies the IsNil predicate on the "order_reconcile_from" field.
-func OrderReconcileFromIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldOrderReconcileFrom))
-}
-
-// OrderReconcileFromNotNil applies the NotNil predicate on the "order_reconcile_from" field.
-func OrderReconcileFromNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldOrderReconcileFrom))
-}
-
-// OrderReconcileUntilEQ applies the EQ predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderReconcileUntil, v))
-}
-
-// OrderReconcileUntilNEQ applies the NEQ predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilNEQ(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderReconcileUntil, v))
-}
-
-// OrderReconcileUntilIn applies the In predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderReconcileUntil, vs...))
-}
-
-// OrderReconcileUntilNotIn applies the NotIn predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilNotIn(vs ...time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderReconcileUntil, vs...))
-}
-
-// OrderReconcileUntilGT applies the GT predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilGT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldOrderReconcileUntil, v))
-}
-
-// OrderReconcileUntilGTE applies the GTE predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilGTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldOrderReconcileUntil, v))
-}
-
-// OrderReconcileUntilLT applies the LT predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilLT(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldOrderReconcileUntil, v))
-}
-
-// OrderReconcileUntilLTE applies the LTE predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilLTE(v time.Time) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldOrderReconcileUntil, v))
-}
-
-// OrderReconcileUntilIsNil applies the IsNil predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldOrderReconcileUntil))
-}
-
-// OrderReconcileUntilNotNil applies the NotNil predicate on the "order_reconcile_until" field.
-func OrderReconcileUntilNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldOrderReconcileUntil))
-}
-
-// OrderReconcileCursorEQ applies the EQ predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEQ(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorNEQ applies the NEQ predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorNEQ(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldNEQ(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorIn applies the In predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldIn(FieldOrderReconcileCursor, vs...))
-}
-
-// OrderReconcileCursorNotIn applies the NotIn predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorNotIn(vs ...string) predicate.Connection {
-	return predicate.Connection(sql.FieldNotIn(FieldOrderReconcileCursor, vs...))
-}
-
-// OrderReconcileCursorGT applies the GT predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorGT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGT(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorGTE applies the GTE predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorGTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldGTE(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorLT applies the LT predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorLT(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLT(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorLTE applies the LTE predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorLTE(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldLTE(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorContains applies the Contains predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorContains(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContains(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorHasPrefix applies the HasPrefix predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorHasPrefix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasPrefix(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorHasSuffix applies the HasSuffix predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorHasSuffix(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldHasSuffix(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorIsNil applies the IsNil predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorIsNil() predicate.Connection {
-	return predicate.Connection(sql.FieldIsNull(FieldOrderReconcileCursor))
-}
-
-// OrderReconcileCursorNotNil applies the NotNil predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorNotNil() predicate.Connection {
-	return predicate.Connection(sql.FieldNotNull(FieldOrderReconcileCursor))
-}
-
-// OrderReconcileCursorEqualFold applies the EqualFold predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorEqualFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldEqualFold(FieldOrderReconcileCursor, v))
-}
-
-// OrderReconcileCursorContainsFold applies the ContainsFold predicate on the "order_reconcile_cursor" field.
-func OrderReconcileCursorContainsFold(v string) predicate.Connection {
-	return predicate.Connection(sql.FieldContainsFold(FieldOrderReconcileCursor, v))
+// OrderReconciliationNotNil applies the NotNil predicate on the "order_reconciliation" field.
+func OrderReconciliationNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldOrderReconciliation))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

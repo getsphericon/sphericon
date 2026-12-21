@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -27,7 +28,7 @@ import (
 // Integration is found, since it still reads the callbacks of mail sent through it (ADR 0049). The
 // key names the Workspace before any scope exists, so this reads on the raw client and uses it for
 // nothing else (docs/architecture/workspace-scoping.md, Workspace scoping). An unknown key is ErrNotFound.
-func (m *Module) ByIngestKey(ctx context.Context, c *ent.Unscoped, key string) (*ent.Integration, error) {
+func (m *Ingest) ByIngestKey(ctx context.Context, c *ent.Unscoped, key string) (*ent.Integration, error) {
 	row, err := c.Integration.Query().
 		Where(integration.IngestKey(key), integration.HasWorkspaceWith(workspaces.Live())).
 		Only(ctx)
@@ -37,12 +38,22 @@ func (m *Module) ByIngestKey(ctx context.Context, c *ent.Unscoped, key string) (
 	return row, nil
 }
 
+// Get finds the Integration of a callback replayed after it was received.
+func (m *Ingest) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integration, error) {
+	return get(ctx, s, id)
+}
+
 // HookURL is where the provider posts this Integration's callbacks.
 func (m *Module) HookURL(row *ent.Integration) string { return m.hookURL(row.IngestKey) }
 
+// HookURL is the public address of an Integration's Ingest hook.
+func (m *Ingest) HookURL(row *ent.Integration) string { return hookURL(m.appURL, row.IngestKey) }
+
+func (m *Module) hookURL(key string) string { return hookURL(m.appURL, key) }
+
 // hookURL is the hook URL of an ingest key.
-func (m *Module) hookURL(key string) string {
-	return paths.HookEndpoint.Link(key).On(m.appURL)
+func hookURL(appURL origin.Origin, key string) string {
+	return paths.HookEndpoint.Link(key).On(appURL)
 }
 
 // inboundSide is what an Integration write leaves behind on the inbound side: the Inbound adapter

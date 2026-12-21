@@ -3,13 +3,10 @@
 package connection
 
 import (
-	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ordersubscription"
 )
 
 const (
@@ -47,32 +44,22 @@ const (
 	FieldMaxPerDay = "max_per_day"
 	// FieldExternalAccount holds the string denoting the external_account field in the database.
 	FieldExternalAccount = "external_account"
-	// FieldOrderSubscriptionURL holds the string denoting the order_subscription_url field in the database.
-	FieldOrderSubscriptionURL = "order_subscription_url"
-	// FieldOrderSubscriptionState holds the string denoting the order_subscription_state field in the database.
-	FieldOrderSubscriptionState = "order_subscription_state"
-	// FieldOrderSubscriptionSince holds the string denoting the order_subscription_since field in the database.
-	FieldOrderSubscriptionSince = "order_subscription_since"
+	// FieldProviderAccountID holds the string denoting the provider_account_id field in the database.
+	FieldProviderAccountID = "provider_account_id"
+	// FieldTopicSubscriptionsEncrypted holds the string denoting the topic_subscriptions_encrypted field in the database.
+	FieldTopicSubscriptionsEncrypted = "topic_subscriptions_encrypted"
+	// FieldReceptionKey holds the string denoting the reception_key field in the database.
+	FieldReceptionKey = "reception_key"
+	// FieldReceptionVerificationEncrypted holds the string denoting the reception_verification_encrypted field in the database.
+	FieldReceptionVerificationEncrypted = "reception_verification_encrypted"
 	// FieldLastStoreSyncAt holds the string denoting the last_store_sync_at field in the database.
 	FieldLastStoreSyncAt = "last_store_sync_at"
 	// FieldAuthorizationEncrypted holds the string denoting the authorization_encrypted field in the database.
 	FieldAuthorizationEncrypted = "authorization_encrypted"
-	// FieldCustomerImportMode holds the string denoting the customer_import_mode field in the database.
-	FieldCustomerImportMode = "customer_import_mode"
-	// FieldCustomerImportFields holds the string denoting the customer_import_fields field in the database.
-	FieldCustomerImportFields = "customer_import_fields"
-	// FieldOrderImportBefore holds the string denoting the order_import_before field in the database.
-	FieldOrderImportBefore = "order_import_before"
-	// FieldOrderImportCursor holds the string denoting the order_import_cursor field in the database.
-	FieldOrderImportCursor = "order_import_cursor"
-	// FieldOrderImportProcessed holds the string denoting the order_import_processed field in the database.
-	FieldOrderImportProcessed = "order_import_processed"
-	// FieldOrderReconcileFrom holds the string denoting the order_reconcile_from field in the database.
-	FieldOrderReconcileFrom = "order_reconcile_from"
-	// FieldOrderReconcileUntil holds the string denoting the order_reconcile_until field in the database.
-	FieldOrderReconcileUntil = "order_reconcile_until"
-	// FieldOrderReconcileCursor holds the string denoting the order_reconcile_cursor field in the database.
-	FieldOrderReconcileCursor = "order_reconcile_cursor"
+	// FieldImportStreams holds the string denoting the import_streams field in the database.
+	FieldImportStreams = "import_streams"
+	// FieldOrderReconciliation holds the string denoting the order_reconciliation field in the database.
+	FieldOrderReconciliation = "order_reconciliation"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeStoreOrderEvents holds the string denoting the store_order_events edge name in mutations.
@@ -140,19 +127,14 @@ var Columns = []string{
 	FieldMaxPerSecond,
 	FieldMaxPerDay,
 	FieldExternalAccount,
-	FieldOrderSubscriptionURL,
-	FieldOrderSubscriptionState,
-	FieldOrderSubscriptionSince,
+	FieldProviderAccountID,
+	FieldTopicSubscriptionsEncrypted,
+	FieldReceptionKey,
+	FieldReceptionVerificationEncrypted,
 	FieldLastStoreSyncAt,
 	FieldAuthorizationEncrypted,
-	FieldCustomerImportMode,
-	FieldCustomerImportFields,
-	FieldOrderImportBefore,
-	FieldOrderImportCursor,
-	FieldOrderImportProcessed,
-	FieldOrderReconcileFrom,
-	FieldOrderReconcileUntil,
-	FieldOrderReconcileCursor,
+	FieldImportStreams,
+	FieldOrderReconciliation,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -184,31 +166,7 @@ var (
 	MaxPerSecondValidator func(int) error
 	// MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
 	MaxPerDayValidator func(int) error
-	// DefaultOrderImportProcessed holds the default value on creation for the "order_import_processed" field.
-	DefaultOrderImportProcessed int64
-	// OrderImportProcessedValidator is a validator for the "order_import_processed" field. It is called by the builders before save.
-	OrderImportProcessedValidator func(int64) error
 )
-
-// OrderSubscriptionStateValidator is a validator for the "order_subscription_state" field enum values. It is called by the builders before save.
-func OrderSubscriptionStateValidator(oss ordersubscription.State) error {
-	switch oss {
-	case "inactive", "registering", "active", "releasing":
-		return nil
-	default:
-		return fmt.Errorf("connection: invalid enum value for order_subscription_state field: %q", oss)
-	}
-}
-
-// CustomerImportModeValidator is a validator for the "customer_import_mode" field enum values. It is called by the builders before save.
-func CustomerImportModeValidator(cim customerimportmode.Mode) error {
-	switch cim {
-	case "disabled", "all", "manual":
-		return nil
-	default:
-		return fmt.Errorf("connection: invalid enum value for customer_import_mode field: %q", cim)
-	}
-}
 
 // OrderOption defines the ordering options for the Connection queries.
 type OrderOption func(*sql.Selector)
@@ -293,19 +251,24 @@ func ByExternalAccount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExternalAccount, opts...).ToFunc()
 }
 
-// ByOrderSubscriptionURL orders the results by the order_subscription_url field.
-func ByOrderSubscriptionURL(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderSubscriptionURL, opts...).ToFunc()
+// ByProviderAccountID orders the results by the provider_account_id field.
+func ByProviderAccountID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProviderAccountID, opts...).ToFunc()
 }
 
-// ByOrderSubscriptionState orders the results by the order_subscription_state field.
-func ByOrderSubscriptionState(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderSubscriptionState, opts...).ToFunc()
+// ByTopicSubscriptionsEncrypted orders the results by the topic_subscriptions_encrypted field.
+func ByTopicSubscriptionsEncrypted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTopicSubscriptionsEncrypted, opts...).ToFunc()
 }
 
-// ByOrderSubscriptionSince orders the results by the order_subscription_since field.
-func ByOrderSubscriptionSince(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderSubscriptionSince, opts...).ToFunc()
+// ByReceptionKey orders the results by the reception_key field.
+func ByReceptionKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReceptionKey, opts...).ToFunc()
+}
+
+// ByReceptionVerificationEncrypted orders the results by the reception_verification_encrypted field.
+func ByReceptionVerificationEncrypted(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReceptionVerificationEncrypted, opts...).ToFunc()
 }
 
 // ByLastStoreSyncAt orders the results by the last_store_sync_at field.
@@ -316,41 +279,6 @@ func ByLastStoreSyncAt(opts ...sql.OrderTermOption) OrderOption {
 // ByAuthorizationEncrypted orders the results by the authorization_encrypted field.
 func ByAuthorizationEncrypted(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAuthorizationEncrypted, opts...).ToFunc()
-}
-
-// ByCustomerImportMode orders the results by the customer_import_mode field.
-func ByCustomerImportMode(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCustomerImportMode, opts...).ToFunc()
-}
-
-// ByOrderImportBefore orders the results by the order_import_before field.
-func ByOrderImportBefore(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderImportBefore, opts...).ToFunc()
-}
-
-// ByOrderImportCursor orders the results by the order_import_cursor field.
-func ByOrderImportCursor(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderImportCursor, opts...).ToFunc()
-}
-
-// ByOrderImportProcessed orders the results by the order_import_processed field.
-func ByOrderImportProcessed(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderImportProcessed, opts...).ToFunc()
-}
-
-// ByOrderReconcileFrom orders the results by the order_reconcile_from field.
-func ByOrderReconcileFrom(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderReconcileFrom, opts...).ToFunc()
-}
-
-// ByOrderReconcileUntil orders the results by the order_reconcile_until field.
-func ByOrderReconcileUntil(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderReconcileUntil, opts...).ToFunc()
-}
-
-// ByOrderReconcileCursor orders the results by the order_reconcile_cursor field.
-func ByOrderReconcileCursor(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOrderReconcileCursor, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

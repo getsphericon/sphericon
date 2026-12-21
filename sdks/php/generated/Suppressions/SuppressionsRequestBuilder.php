@@ -10,7 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\CreateSuppressionInput;
 use Sphericon\Generated\Models\ProblemDetails;
-use Sphericon\Generated\Models\SuppressionList;
+use Sphericon\Generated\Models\SuppressionPage;
 use Sphericon\Generated\Models\SuppressionResource;
 use Sphericon\Generated\Suppressions\Item\WithSuppressionItemRequestBuilder;
 
@@ -36,7 +36,7 @@ class SuppressionsRequestBuilder extends BaseRequestBuilder
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/suppressions{?cursor,limit}');
+        parent::__construct($requestAdapter, [], '{+baseurl}/suppressions{?page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
@@ -47,7 +47,7 @@ class SuppressionsRequestBuilder extends BaseRequestBuilder
     /**
      * List the Suppressions that stand, a page at a time. A lifted one is not listed. The list has no address filter: an address is looked up with `POST /destination-lookups`.
      * @param SuppressionsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
-     * @return Promise<SuppressionList|null>
+     * @return Promise<SuppressionPage|null>
      * @throws Exception
     */
     public function get(?SuppressionsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
@@ -55,7 +55,7 @@ class SuppressionsRequestBuilder extends BaseRequestBuilder
         $errorMappings = [
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
-        return $this->requestAdapter->sendAsync($requestInfo, [SuppressionList::class, 'createFromDiscriminatorValue'], $errorMappings);
+        return $this->requestAdapter->sendAsync($requestInfo, [SuppressionPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**

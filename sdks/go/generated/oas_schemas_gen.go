@@ -15584,6 +15584,190 @@ func (s *BroadcastsDeleteSegmentNoContent) SetSphericonVersion(val OptAPIVersion
 	s.SphericonVersion = val
 }
 
+// Safe diagnostic for one operation, in the order received.
+// Ref: #/components/schemas/BusinessOperation
+type BusinessOperation struct {
+	Kind    BusinessOperationKind    `json:"kind"`
+	Outcome BusinessOperationOutcome `json:"outcome"`
+	// A safe reason code for an ignored operation.
+	Reason OptString `json:"reason"`
+	// When the current object properties were read. Absent for stored occurrence facts.
+	PropertiesAsOf OptTimestamp `json:"propertiesAsOf"`
+}
+
+// GetKind returns the value of Kind.
+func (s *BusinessOperation) GetKind() BusinessOperationKind {
+	return s.Kind
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *BusinessOperation) GetOutcome() BusinessOperationOutcome {
+	return s.Outcome
+}
+
+// GetReason returns the value of Reason.
+func (s *BusinessOperation) GetReason() OptString {
+	return s.Reason
+}
+
+// GetPropertiesAsOf returns the value of PropertiesAsOf.
+func (s *BusinessOperation) GetPropertiesAsOf() OptTimestamp {
+	return s.PropertiesAsOf
+}
+
+// SetKind sets the value of Kind.
+func (s *BusinessOperation) SetKind(val BusinessOperationKind) {
+	s.Kind = val
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *BusinessOperation) SetOutcome(val BusinessOperationOutcome) {
+	s.Outcome = val
+}
+
+// SetReason sets the value of Reason.
+func (s *BusinessOperation) SetReason(val OptString) {
+	s.Reason = val
+}
+
+// SetPropertiesAsOf sets the value of PropertiesAsOf.
+func (s *BusinessOperation) SetPropertiesAsOf(val OptTimestamp) {
+	s.PropertiesAsOf = val
+}
+
+// Ref: #/components/schemas/BusinessOperationKind
+type BusinessOperationKind string
+
+const (
+	BusinessOperationKindIdentify BusinessOperationKind = "identify"
+	BusinessOperationKindTrack    BusinessOperationKind = "track"
+	BusinessOperationKindOrder    BusinessOperationKind = "order"
+	BusinessOperationKindOther    BusinessOperationKind = "other"
+)
+
+// AllValues returns all BusinessOperationKind values.
+func (BusinessOperationKind) AllValues() []BusinessOperationKind {
+	return []BusinessOperationKind{
+		BusinessOperationKindIdentify,
+		BusinessOperationKindTrack,
+		BusinessOperationKindOrder,
+		BusinessOperationKindOther,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BusinessOperationKind) MarshalText() ([]byte, error) {
+	switch s {
+	case BusinessOperationKindIdentify:
+		return []byte(s), nil
+	case BusinessOperationKindTrack:
+		return []byte(s), nil
+	case BusinessOperationKindOrder:
+		return []byte(s), nil
+	case BusinessOperationKindOther:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BusinessOperationKind) UnmarshalText(data []byte) error {
+	switch BusinessOperationKind(data) {
+	case BusinessOperationKindIdentify:
+		*s = BusinessOperationKindIdentify
+		return nil
+	case BusinessOperationKindTrack:
+		*s = BusinessOperationKindTrack
+		return nil
+	case BusinessOperationKindOrder:
+		*s = BusinessOperationKindOrder
+		return nil
+	case BusinessOperationKindOther:
+		*s = BusinessOperationKindOther
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/BusinessOperationOutcome
+type BusinessOperationOutcome string
+
+const (
+	BusinessOperationOutcomePending   BusinessOperationOutcome = "pending"
+	BusinessOperationOutcomeAccepted  BusinessOperationOutcome = "accepted"
+	BusinessOperationOutcomeIgnored   BusinessOperationOutcome = "ignored"
+	BusinessOperationOutcomeRefused   BusinessOperationOutcome = "refused"
+	BusinessOperationOutcomeConflict  BusinessOperationOutcome = "conflict"
+	BusinessOperationOutcomeFailed    BusinessOperationOutcome = "failed"
+	BusinessOperationOutcomeDiscarded BusinessOperationOutcome = "discarded"
+)
+
+// AllValues returns all BusinessOperationOutcome values.
+func (BusinessOperationOutcome) AllValues() []BusinessOperationOutcome {
+	return []BusinessOperationOutcome{
+		BusinessOperationOutcomePending,
+		BusinessOperationOutcomeAccepted,
+		BusinessOperationOutcomeIgnored,
+		BusinessOperationOutcomeRefused,
+		BusinessOperationOutcomeConflict,
+		BusinessOperationOutcomeFailed,
+		BusinessOperationOutcomeDiscarded,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BusinessOperationOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case BusinessOperationOutcomePending:
+		return []byte(s), nil
+	case BusinessOperationOutcomeAccepted:
+		return []byte(s), nil
+	case BusinessOperationOutcomeIgnored:
+		return []byte(s), nil
+	case BusinessOperationOutcomeRefused:
+		return []byte(s), nil
+	case BusinessOperationOutcomeConflict:
+		return []byte(s), nil
+	case BusinessOperationOutcomeFailed:
+		return []byte(s), nil
+	case BusinessOperationOutcomeDiscarded:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BusinessOperationOutcome) UnmarshalText(data []byte) error {
+	switch BusinessOperationOutcome(data) {
+	case BusinessOperationOutcomePending:
+		*s = BusinessOperationOutcomePending
+		return nil
+	case BusinessOperationOutcomeAccepted:
+		*s = BusinessOperationOutcomeAccepted
+		return nil
+	case BusinessOperationOutcomeIgnored:
+		*s = BusinessOperationOutcomeIgnored
+		return nil
+	case BusinessOperationOutcomeRefused:
+		*s = BusinessOperationOutcomeRefused
+		return nil
+	case BusinessOperationOutcomeConflict:
+		*s = BusinessOperationOutcomeConflict
+		return nil
+	case BusinessOperationOutcomeFailed:
+		*s = BusinessOperationOutcomeFailed
+		return nil
+	case BusinessOperationOutcomeDiscarded:
+		*s = BusinessOperationOutcomeDiscarded
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
 // Ref: #/components/schemas/CallbackSetup
 type CallbackSetup string
@@ -17140,91 +17324,103 @@ func (s *ConditionTruth) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/ConfirmationList
-type ConfirmationList struct {
+// A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/ConfirmationPage
+type ConfirmationPage struct {
+	// The items of the page, in the order of the list.
 	Items []ConfirmationResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *ConfirmationList) GetItems() []ConfirmationResource {
+func (s *ConfirmationPage) GetItems() []ConfirmationResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *ConfirmationList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *ConfirmationPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ConfirmationPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *ConfirmationList) SetItems(val []ConfirmationResource) {
+func (s *ConfirmationPage) SetItems(val []ConfirmationResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *ConfirmationList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *ConfirmationPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// ConfirmationListHeaders wraps ConfirmationList with response headers.
-type ConfirmationListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *ConfirmationPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// ConfirmationPageHeaders wraps ConfirmationPage with response headers.
+type ConfirmationPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           ConfirmationList
+	Response           ConfirmationPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConfirmationListHeaders) GetIdempotentReplayed() OptBool {
+func (s *ConfirmationPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *ConfirmationListHeaders) GetRateLimit() OptString {
+func (s *ConfirmationPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConfirmationListHeaders) GetRateLimitPolicy() OptString {
+func (s *ConfirmationPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConfirmationListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *ConfirmationPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *ConfirmationListHeaders) GetResponse() ConfirmationList {
+func (s *ConfirmationPageHeaders) GetResponse() ConfirmationPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConfirmationListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *ConfirmationPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *ConfirmationListHeaders) SetRateLimit(val OptString) {
+func (s *ConfirmationPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConfirmationListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *ConfirmationPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConfirmationListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *ConfirmationPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *ConfirmationListHeaders) SetResponse(val ConfirmationList) {
+func (s *ConfirmationPageHeaders) SetResponse(val ConfirmationPage) {
 	s.Response = val
 }
 
@@ -17923,8 +18119,8 @@ func (s *ConnectionCheckState) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/ConnectionDependencies
 type ConnectionDependencies struct {
 	Senders []ConnectionSender `json:"senders"`
-	// An order subscription must be released before the Connection can be removed.
-	OrderSubscription bool `json:"orderSubscription"`
+	// Topic subscriptions must be released before the Connection can be removed.
+	TopicSubscriptions bool `json:"topicSubscriptions"`
 }
 
 // GetSenders returns the value of Senders.
@@ -17932,9 +18128,9 @@ func (s *ConnectionDependencies) GetSenders() []ConnectionSender {
 	return s.Senders
 }
 
-// GetOrderSubscription returns the value of OrderSubscription.
-func (s *ConnectionDependencies) GetOrderSubscription() bool {
-	return s.OrderSubscription
+// GetTopicSubscriptions returns the value of TopicSubscriptions.
+func (s *ConnectionDependencies) GetTopicSubscriptions() bool {
+	return s.TopicSubscriptions
 }
 
 // SetSenders sets the value of Senders.
@@ -17942,9 +18138,9 @@ func (s *ConnectionDependencies) SetSenders(val []ConnectionSender) {
 	s.Senders = val
 }
 
-// SetOrderSubscription sets the value of OrderSubscription.
-func (s *ConnectionDependencies) SetOrderSubscription(val bool) {
-	s.OrderSubscription = val
+// SetTopicSubscriptions sets the value of TopicSubscriptions.
+func (s *ConnectionDependencies) SetTopicSubscriptions(val bool) {
+	s.TopicSubscriptions = val
 }
 
 // ConnectionDependenciesHeaders wraps ConnectionDependencies with response headers.
@@ -18414,8 +18610,6 @@ type ConnectionResource struct {
 	CanSetPause bool `json:"canSetPause"`
 	// Whether Workspace managers may remove it when it has no uses.
 	CanDelete bool `json:"canDelete"`
-	// Registration or release may require a retry if the provider call was interrupted.
-	OrderSubscriptionState OrderSubscriptionState `json:"orderSubscriptionState"`
 	// Provider limit set on the Connection: most messages per second, shared by every Integration through
 	// it (ADR 0327); null means none set.
 	MaxPerSecond NilInt32 `json:"maxPerSecond"`
@@ -18473,11 +18667,6 @@ func (s *ConnectionResource) GetCanSetPause() bool {
 // GetCanDelete returns the value of CanDelete.
 func (s *ConnectionResource) GetCanDelete() bool {
 	return s.CanDelete
-}
-
-// GetOrderSubscriptionState returns the value of OrderSubscriptionState.
-func (s *ConnectionResource) GetOrderSubscriptionState() OrderSubscriptionState {
-	return s.OrderSubscriptionState
 }
 
 // GetMaxPerSecond returns the value of MaxPerSecond.
@@ -18543,11 +18732,6 @@ func (s *ConnectionResource) SetCanSetPause(val bool) {
 // SetCanDelete sets the value of CanDelete.
 func (s *ConnectionResource) SetCanDelete(val bool) {
 	s.CanDelete = val
-}
-
-// SetOrderSubscriptionState sets the value of OrderSubscriptionState.
-func (s *ConnectionResource) SetOrderSubscriptionState(val OrderSubscriptionState) {
-	s.OrderSubscriptionState = val
 }
 
 // SetMaxPerSecond sets the value of MaxPerSecond.
@@ -18948,54 +19132,6 @@ func (s *ConnectionsDeleteNoContent) SetRateLimitPolicy(val OptString) {
 
 // SetSphericonVersion sets the value of SphericonVersion.
 func (s *ConnectionsDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// ConnectionsDeleteOrderSubscriptionNoContent is response for ConnectionsDeleteOrderSubscription operation.
-type ConnectionsDeleteOrderSubscriptionNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *ConnectionsDeleteOrderSubscriptionNoContent) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *ConnectionsDeleteOrderSubscriptionNoContent) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
@@ -21068,6 +21204,7 @@ const (
 	ContactExportSourceInstance    ContactExportSource = "instance"
 	ContactExportSourceEventSource ContactExportSource = "event_source"
 	ContactExportSourceOnsiteForm  ContactExportSource = "onsite_form"
+	ContactExportSourceDataSource  ContactExportSource = "data_source"
 )
 
 // AllValues returns all ContactExportSource values.
@@ -21080,6 +21217,7 @@ func (ContactExportSource) AllValues() []ContactExportSource {
 		ContactExportSourceInstance,
 		ContactExportSourceEventSource,
 		ContactExportSourceOnsiteForm,
+		ContactExportSourceDataSource,
 	}
 }
 
@@ -21099,6 +21237,8 @@ func (s ContactExportSource) MarshalText() ([]byte, error) {
 	case ContactExportSourceEventSource:
 		return []byte(s), nil
 	case ContactExportSourceOnsiteForm:
+		return []byte(s), nil
+	case ContactExportSourceDataSource:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -21128,6 +21268,9 @@ func (s *ContactExportSource) UnmarshalText(data []byte) error {
 		return nil
 	case ContactExportSourceOnsiteForm:
 		*s = ContactExportSourceOnsiteForm
+		return nil
+	case ContactExportSourceDataSource:
+		*s = ContactExportSourceDataSource
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -21394,91 +21537,103 @@ func (s *ContactExportVisitor) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/ContactList
-type ContactList struct {
+// A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/ContactPage
+type ContactPage struct {
+	// The items of the page, in the order of the list.
 	Items []ContactResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *ContactList) GetItems() []ContactResource {
+func (s *ContactPage) GetItems() []ContactResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *ContactList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *ContactPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ContactPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *ContactList) SetItems(val []ContactResource) {
+func (s *ContactPage) SetItems(val []ContactResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *ContactList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *ContactPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// ContactListHeaders wraps ContactList with response headers.
-type ContactListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *ContactPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// ContactPageHeaders wraps ContactPage with response headers.
+type ContactPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           ContactList
+	Response           ContactPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *ContactListHeaders) GetIdempotentReplayed() OptBool {
+func (s *ContactPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *ContactListHeaders) GetRateLimit() OptString {
+func (s *ContactPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ContactListHeaders) GetRateLimitPolicy() OptString {
+func (s *ContactPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *ContactListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *ContactPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *ContactListHeaders) GetResponse() ContactList {
+func (s *ContactPageHeaders) GetResponse() ContactPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *ContactListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *ContactPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *ContactListHeaders) SetRateLimit(val OptString) {
+func (s *ContactPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ContactListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *ContactPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *ContactListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *ContactPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *ContactListHeaders) SetResponse(val ContactList) {
+func (s *ContactPageHeaders) SetResponse(val ContactPage) {
 	s.Response = val
 }
 
@@ -21759,6 +21914,107 @@ func (s *ContactResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
 
 // SetResponse sets the value of Response.
 func (s *ContactResourceHeaders) SetResponse(val ContactResource) {
+	s.Response = val
+}
+
+// A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR
+// 0342).
+// Ref: #/components/schemas/ContactTagPage
+type ContactTagPage struct {
+	// The items of the page, in the order of the list.
+	Items []TagResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *ContactTagPage) GetItems() []TagResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *ContactTagPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ContactTagPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *ContactTagPage) SetItems(val []TagResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *ContactTagPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ContactTagPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// ContactTagPageHeaders wraps ContactTagPage with response headers.
+type ContactTagPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           ContactTagPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactTagPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactTagPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactTagPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ContactTagPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactTagPageHeaders) GetResponse() ContactTagPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactTagPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactTagPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactTagPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ContactTagPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactTagPageHeaders) SetResponse(val ContactTagPage) {
 	s.Response = val
 }
 
@@ -24225,91 +24481,104 @@ func (s *CustomFieldLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/CustomFieldList
-type CustomFieldList struct {
+// A page of the Workspace's Custom fields, ascending by id, with the exact totals of the catalogue
+// (ADR 0342).
+// Ref: #/components/schemas/CustomFieldPage
+type CustomFieldPage struct {
+	// The items of the page, in the order of the list.
 	Items []CustomFieldResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *CustomFieldList) GetItems() []CustomFieldResource {
+func (s *CustomFieldPage) GetItems() []CustomFieldResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *CustomFieldList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *CustomFieldPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *CustomFieldPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *CustomFieldList) SetItems(val []CustomFieldResource) {
+func (s *CustomFieldPage) SetItems(val []CustomFieldResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *CustomFieldList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *CustomFieldPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// CustomFieldListHeaders wraps CustomFieldList with response headers.
-type CustomFieldListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *CustomFieldPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// CustomFieldPageHeaders wraps CustomFieldPage with response headers.
+type CustomFieldPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           CustomFieldList
+	Response           CustomFieldPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *CustomFieldListHeaders) GetIdempotentReplayed() OptBool {
+func (s *CustomFieldPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *CustomFieldListHeaders) GetRateLimit() OptString {
+func (s *CustomFieldPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *CustomFieldListHeaders) GetRateLimitPolicy() OptString {
+func (s *CustomFieldPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *CustomFieldListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *CustomFieldPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *CustomFieldListHeaders) GetResponse() CustomFieldList {
+func (s *CustomFieldPageHeaders) GetResponse() CustomFieldPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *CustomFieldListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *CustomFieldPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *CustomFieldListHeaders) SetRateLimit(val OptString) {
+func (s *CustomFieldPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *CustomFieldListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *CustomFieldPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *CustomFieldListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *CustomFieldPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *CustomFieldListHeaders) SetResponse(val CustomFieldList) {
+func (s *CustomFieldPageHeaders) SetResponse(val CustomFieldPage) {
 	s.Response = val
 }
 
@@ -25151,53 +25420,75 @@ func (s *CustomerImportMode) UnmarshalText(data []byte) error {
 	}
 }
 
-// Counts returned for one page of imported contacts.
+// Counts and status of the saved run.
 // Ref: #/components/schemas/CustomerImportPage
 type CustomerImportPage struct {
-	Created       int32  `json:"created"`
-	Updated       int32  `json:"updated"`
-	Skipped       int32  `json:"skipped"`
-	NextPageToken string `json:"nextPageToken"`
+	Started  bool  `json:"started"`
+	Complete bool  `json:"complete"`
+	Failed   bool  `json:"failed"`
+	Created  int64 `json:"created"`
+	Updated  int64 `json:"updated"`
+	Skipped  int64 `json:"skipped"`
+}
+
+// GetStarted returns the value of Started.
+func (s *CustomerImportPage) GetStarted() bool {
+	return s.Started
+}
+
+// GetComplete returns the value of Complete.
+func (s *CustomerImportPage) GetComplete() bool {
+	return s.Complete
+}
+
+// GetFailed returns the value of Failed.
+func (s *CustomerImportPage) GetFailed() bool {
+	return s.Failed
 }
 
 // GetCreated returns the value of Created.
-func (s *CustomerImportPage) GetCreated() int32 {
+func (s *CustomerImportPage) GetCreated() int64 {
 	return s.Created
 }
 
 // GetUpdated returns the value of Updated.
-func (s *CustomerImportPage) GetUpdated() int32 {
+func (s *CustomerImportPage) GetUpdated() int64 {
 	return s.Updated
 }
 
 // GetSkipped returns the value of Skipped.
-func (s *CustomerImportPage) GetSkipped() int32 {
+func (s *CustomerImportPage) GetSkipped() int64 {
 	return s.Skipped
 }
 
-// GetNextPageToken returns the value of NextPageToken.
-func (s *CustomerImportPage) GetNextPageToken() string {
-	return s.NextPageToken
+// SetStarted sets the value of Started.
+func (s *CustomerImportPage) SetStarted(val bool) {
+	s.Started = val
+}
+
+// SetComplete sets the value of Complete.
+func (s *CustomerImportPage) SetComplete(val bool) {
+	s.Complete = val
+}
+
+// SetFailed sets the value of Failed.
+func (s *CustomerImportPage) SetFailed(val bool) {
+	s.Failed = val
 }
 
 // SetCreated sets the value of Created.
-func (s *CustomerImportPage) SetCreated(val int32) {
+func (s *CustomerImportPage) SetCreated(val int64) {
 	s.Created = val
 }
 
 // SetUpdated sets the value of Updated.
-func (s *CustomerImportPage) SetUpdated(val int32) {
+func (s *CustomerImportPage) SetUpdated(val int64) {
 	s.Updated = val
 }
 
 // SetSkipped sets the value of Skipped.
-func (s *CustomerImportPage) SetSkipped(val int32) {
+func (s *CustomerImportPage) SetSkipped(val int64) {
 	s.Skipped = val
-}
-
-// SetNextPageToken sets the value of NextPageToken.
-func (s *CustomerImportPage) SetNextPageToken(val string) {
-	s.NextPageToken = val
 }
 
 // CustomerImportPageHeaders wraps CustomerImportPage with response headers.
@@ -25261,12 +25552,34 @@ func (s *CustomerImportPageHeaders) SetResponse(val CustomerImportPage) {
 
 // Ref: #/components/schemas/CustomerImportPageInput
 type CustomerImportPageInput struct {
-	PageToken OptString `json:"pageToken"`
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	PageToken  OptString              `json:"pageToken"`
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *CustomerImportPageInput) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *CustomerImportPageInput) GetParameters() ImportStreamParameters {
+	return s.Parameters
 }
 
 // GetPageToken returns the value of PageToken.
 func (s *CustomerImportPageInput) GetPageToken() OptString {
 	return s.PageToken
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *CustomerImportPageInput) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *CustomerImportPageInput) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
 }
 
 // SetPageToken sets the value of PageToken.
@@ -25370,11 +25683,14 @@ func (s *CustomerImportPreviewHeaders) SetResponse(val CustomerImportPreview) {
 	s.Response = val
 }
 
-// The saved customer import configuration for a store Connection.
+// Selection and saved progress of a Connection's customer Import stream.
 // Ref: #/components/schemas/CustomerImportSettings
 type CustomerImportSettings struct {
-	Mode   CustomerImportMode `json:"mode"`
-	Fields []string           `json:"fields"`
+	Mode       CustomerImportMode     `json:"mode"`
+	Fields     []string               `json:"fields"`
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	Progress   CustomerImportPage     `json:"progress"`
 }
 
 // GetMode returns the value of Mode.
@@ -25387,6 +25703,21 @@ func (s *CustomerImportSettings) GetFields() []string {
 	return s.Fields
 }
 
+// GetSyncMode returns the value of SyncMode.
+func (s *CustomerImportSettings) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *CustomerImportSettings) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
+// GetProgress returns the value of Progress.
+func (s *CustomerImportSettings) GetProgress() CustomerImportPage {
+	return s.Progress
+}
+
 // SetMode sets the value of Mode.
 func (s *CustomerImportSettings) SetMode(val CustomerImportMode) {
 	s.Mode = val
@@ -25395,6 +25726,21 @@ func (s *CustomerImportSettings) SetMode(val CustomerImportMode) {
 // SetFields sets the value of Fields.
 func (s *CustomerImportSettings) SetFields(val []string) {
 	s.Fields = val
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *CustomerImportSettings) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *CustomerImportSettings) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *CustomerImportSettings) SetProgress(val CustomerImportPage) {
+	s.Progress = val
 }
 
 // CustomerImportSettingsHeaders wraps CustomerImportSettings with response headers.
@@ -28322,91 +28668,104 @@ func (s *EngagementTrackingConsent) SetUpdatedAt(val NilTimestamp) {
 	s.UpdatedAt = val
 }
 
-// A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it
-// counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/EngagementTrackingConsentList
-type EngagementTrackingConsentList struct {
+// A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR
+// 0342).
+// Ref: #/components/schemas/EngagementTrackingConsentPage
+type EngagementTrackingConsentPage struct {
+	// The items of the page, in the order of the list.
 	Items []EngagementTrackingConsentResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *EngagementTrackingConsentList) GetItems() []EngagementTrackingConsentResource {
+func (s *EngagementTrackingConsentPage) GetItems() []EngagementTrackingConsentResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *EngagementTrackingConsentList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *EngagementTrackingConsentPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *EngagementTrackingConsentPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *EngagementTrackingConsentList) SetItems(val []EngagementTrackingConsentResource) {
+func (s *EngagementTrackingConsentPage) SetItems(val []EngagementTrackingConsentResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *EngagementTrackingConsentList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *EngagementTrackingConsentPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// EngagementTrackingConsentListHeaders wraps EngagementTrackingConsentList with response headers.
-type EngagementTrackingConsentListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *EngagementTrackingConsentPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// EngagementTrackingConsentPageHeaders wraps EngagementTrackingConsentPage with response headers.
+type EngagementTrackingConsentPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           EngagementTrackingConsentList
+	Response           EngagementTrackingConsentPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *EngagementTrackingConsentListHeaders) GetIdempotentReplayed() OptBool {
+func (s *EngagementTrackingConsentPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *EngagementTrackingConsentListHeaders) GetRateLimit() OptString {
+func (s *EngagementTrackingConsentPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *EngagementTrackingConsentListHeaders) GetRateLimitPolicy() OptString {
+func (s *EngagementTrackingConsentPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *EngagementTrackingConsentListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *EngagementTrackingConsentPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *EngagementTrackingConsentListHeaders) GetResponse() EngagementTrackingConsentList {
+func (s *EngagementTrackingConsentPageHeaders) GetResponse() EngagementTrackingConsentPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *EngagementTrackingConsentListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *EngagementTrackingConsentPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *EngagementTrackingConsentListHeaders) SetRateLimit(val OptString) {
+func (s *EngagementTrackingConsentPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *EngagementTrackingConsentListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *EngagementTrackingConsentPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *EngagementTrackingConsentListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *EngagementTrackingConsentPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *EngagementTrackingConsentListHeaders) SetResponse(val EngagementTrackingConsentList) {
+func (s *EngagementTrackingConsentPageHeaders) SetResponse(val EngagementTrackingConsentPage) {
 	s.Response = val
 }
 
@@ -31631,6 +31990,222 @@ func NewSentByLeafEventFilterNodeSum(v SentByLeaf) EventFilterNodeSum {
 	return s
 }
 
+// Progress committed for a single historical Event stream.
+// Ref: #/components/schemas/EventImportProgress
+type EventImportProgress struct {
+	Started  bool  `json:"started"`
+	Complete bool  `json:"complete"`
+	Failed   bool  `json:"failed"`
+	Recorded int64 `json:"recorded"`
+	Skipped  int64 `json:"skipped"`
+}
+
+// GetStarted returns the value of Started.
+func (s *EventImportProgress) GetStarted() bool {
+	return s.Started
+}
+
+// GetComplete returns the value of Complete.
+func (s *EventImportProgress) GetComplete() bool {
+	return s.Complete
+}
+
+// GetFailed returns the value of Failed.
+func (s *EventImportProgress) GetFailed() bool {
+	return s.Failed
+}
+
+// GetRecorded returns the value of Recorded.
+func (s *EventImportProgress) GetRecorded() int64 {
+	return s.Recorded
+}
+
+// GetSkipped returns the value of Skipped.
+func (s *EventImportProgress) GetSkipped() int64 {
+	return s.Skipped
+}
+
+// SetStarted sets the value of Started.
+func (s *EventImportProgress) SetStarted(val bool) {
+	s.Started = val
+}
+
+// SetComplete sets the value of Complete.
+func (s *EventImportProgress) SetComplete(val bool) {
+	s.Complete = val
+}
+
+// SetFailed sets the value of Failed.
+func (s *EventImportProgress) SetFailed(val bool) {
+	s.Failed = val
+}
+
+// SetRecorded sets the value of Recorded.
+func (s *EventImportProgress) SetRecorded(val int64) {
+	s.Recorded = val
+}
+
+// SetSkipped sets the value of Skipped.
+func (s *EventImportProgress) SetSkipped(val int64) {
+	s.Skipped = val
+}
+
+// EventImportProgressHeaders wraps EventImportProgress with response headers.
+type EventImportProgressHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           EventImportProgress
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EventImportProgressHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EventImportProgressHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EventImportProgressHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EventImportProgressHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *EventImportProgressHeaders) GetResponse() EventImportProgress {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EventImportProgressHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EventImportProgressHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EventImportProgressHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EventImportProgressHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EventImportProgressHeaders) SetResponse(val EventImportProgress) {
+	s.Response = val
+}
+
+// Saved configuration and progress of a historical Event stream.
+// Ref: #/components/schemas/EventImportSettings
+type EventImportSettings struct {
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	Progress   EventImportProgress    `json:"progress"`
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *EventImportSettings) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *EventImportSettings) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
+// GetProgress returns the value of Progress.
+func (s *EventImportSettings) GetProgress() EventImportProgress {
+	return s.Progress
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *EventImportSettings) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *EventImportSettings) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
+}
+
+// SetProgress sets the value of Progress.
+func (s *EventImportSettings) SetProgress(val EventImportProgress) {
+	s.Progress = val
+}
+
+// EventImportSettingsHeaders wraps EventImportSettings with response headers.
+type EventImportSettingsHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           EventImportSettings
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EventImportSettingsHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EventImportSettingsHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EventImportSettingsHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EventImportSettingsHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *EventImportSettingsHeaders) GetResponse() EventImportSettings {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EventImportSettingsHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EventImportSettingsHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EventImportSettingsHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EventImportSettingsHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EventImportSettingsHeaders) SetResponse(val EventImportSettings) {
+	s.Response = val
+}
+
 // Event payload.
 // Ref: #/components/schemas/EventInput
 type EventInput struct {
@@ -34313,6 +34888,19 @@ func (s *HostUse) UnmarshalText(data []byte) error {
 }
 
 type ImageURL string
+
+// Named string values declared by the Import stream.
+// Ref: #/components/schemas/ImportStreamParameters
+type ImportStreamParameters map[string]string
+
+func (s *ImportStreamParameters) init() ImportStreamParameters {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
 
 // The evidence of consent collected outside sphericon (ADR 0077), with when the person gave it (ADR
 // 0154).
@@ -50348,9 +50936,23 @@ func (s *OrderCountTestMeasure) UnmarshalText(data []byte) error {
 // Saved progress for a Connection's historical order import.
 // Ref: #/components/schemas/OrderImportProgress
 type OrderImportProgress struct {
-	Started   bool  `json:"started"`
-	Complete  bool  `json:"complete"`
-	Processed int64 `json:"processed"`
+	// The saved sync mode. Empty before a run is started.
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	Started    bool                   `json:"started"`
+	Complete   bool                   `json:"complete"`
+	Failed     bool                   `json:"failed"`
+	Processed  int64                  `json:"processed"`
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *OrderImportProgress) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *OrderImportProgress) GetParameters() ImportStreamParameters {
+	return s.Parameters
 }
 
 // GetStarted returns the value of Started.
@@ -50363,9 +50965,24 @@ func (s *OrderImportProgress) GetComplete() bool {
 	return s.Complete
 }
 
+// GetFailed returns the value of Failed.
+func (s *OrderImportProgress) GetFailed() bool {
+	return s.Failed
+}
+
 // GetProcessed returns the value of Processed.
 func (s *OrderImportProgress) GetProcessed() int64 {
 	return s.Processed
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *OrderImportProgress) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *OrderImportProgress) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
 }
 
 // SetStarted sets the value of Started.
@@ -50376,6 +50993,11 @@ func (s *OrderImportProgress) SetStarted(val bool) {
 // SetComplete sets the value of Complete.
 func (s *OrderImportProgress) SetComplete(val bool) {
 	s.Complete = val
+}
+
+// SetFailed sets the value of Failed.
+func (s *OrderImportProgress) SetFailed(val bool) {
+	s.Failed = val
 }
 
 // SetProcessed sets the value of Processed.
@@ -51115,137 +51737,6 @@ func (s *OrderRevenueTestMeasure) UnmarshalText(data []byte) error {
 	switch OrderRevenueTestMeasure(data) {
 	case OrderRevenueTestMeasureRevenue:
 		*s = OrderRevenueTestMeasureRevenue
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Where a Connection's live paid order subscription stands.
-// Ref: #/components/schemas/OrderSubscription
-type OrderSubscription struct {
-	State OrderSubscriptionState `json:"state"`
-}
-
-// GetState returns the value of State.
-func (s *OrderSubscription) GetState() OrderSubscriptionState {
-	return s.State
-}
-
-// SetState sets the value of State.
-func (s *OrderSubscription) SetState(val OrderSubscriptionState) {
-	s.State = val
-}
-
-// OrderSubscriptionHeaders wraps OrderSubscription with response headers.
-type OrderSubscriptionHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           OrderSubscription
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *OrderSubscriptionHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *OrderSubscriptionHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *OrderSubscriptionHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *OrderSubscriptionHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *OrderSubscriptionHeaders) GetResponse() OrderSubscription {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *OrderSubscriptionHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *OrderSubscriptionHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *OrderSubscriptionHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *OrderSubscriptionHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *OrderSubscriptionHeaders) SetResponse(val OrderSubscription) {
-	s.Response = val
-}
-
-// Ref: #/components/schemas/OrderSubscriptionState
-type OrderSubscriptionState string
-
-const (
-	OrderSubscriptionStateInactive    OrderSubscriptionState = "inactive"
-	OrderSubscriptionStateRegistering OrderSubscriptionState = "registering"
-	OrderSubscriptionStateActive      OrderSubscriptionState = "active"
-	OrderSubscriptionStateReleasing   OrderSubscriptionState = "releasing"
-)
-
-// AllValues returns all OrderSubscriptionState values.
-func (OrderSubscriptionState) AllValues() []OrderSubscriptionState {
-	return []OrderSubscriptionState{
-		OrderSubscriptionStateInactive,
-		OrderSubscriptionStateRegistering,
-		OrderSubscriptionStateActive,
-		OrderSubscriptionStateReleasing,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s OrderSubscriptionState) MarshalText() ([]byte, error) {
-	switch s {
-	case OrderSubscriptionStateInactive:
-		return []byte(s), nil
-	case OrderSubscriptionStateRegistering:
-		return []byte(s), nil
-	case OrderSubscriptionStateActive:
-		return []byte(s), nil
-	case OrderSubscriptionStateReleasing:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *OrderSubscriptionState) UnmarshalText(data []byte) error {
-	switch OrderSubscriptionState(data) {
-	case OrderSubscriptionStateInactive:
-		*s = OrderSubscriptionStateInactive
-		return nil
-	case OrderSubscriptionStateRegistering:
-		*s = OrderSubscriptionStateRegistering
-		return nil
-	case OrderSubscriptionStateActive:
-		*s = OrderSubscriptionStateActive
-		return nil
-	case OrderSubscriptionStateReleasing:
-		*s = OrderSubscriptionStateReleasing
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -54600,41 +55091,27 @@ func NewPresenceTestPropertyTestSum(v PresenceTest) PropertyTestSum {
 type ProviderCapability string
 
 const (
-	ProviderCapabilityEventSource       ProviderCapability = "eventSource"
-	ProviderCapabilityCommerceSync      ProviderCapability = "commerceSync"
-	ProviderCapabilityBusinessEvents    ProviderCapability = "businessEvents"
 	ProviderCapabilitySMSSend           ProviderCapability = "smsSend"
 	ProviderCapabilityDeliveryCallbacks ProviderCapability = "deliveryCallbacks"
 	ProviderCapabilityHookSetup         ProviderCapability = "hookSetup"
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
-	ProviderCapabilityHTTPAPIGuide      ProviderCapability = "httpApiGuide"
 )
 
 // AllValues returns all ProviderCapability values.
 func (ProviderCapability) AllValues() []ProviderCapability {
 	return []ProviderCapability{
-		ProviderCapabilityEventSource,
-		ProviderCapabilityCommerceSync,
-		ProviderCapabilityBusinessEvents,
 		ProviderCapabilitySMSSend,
 		ProviderCapabilityDeliveryCallbacks,
 		ProviderCapabilityHookSetup,
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
-		ProviderCapabilityHTTPAPIGuide,
 	}
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (s ProviderCapability) MarshalText() ([]byte, error) {
 	switch s {
-	case ProviderCapabilityEventSource:
-		return []byte(s), nil
-	case ProviderCapabilityCommerceSync:
-		return []byte(s), nil
-	case ProviderCapabilityBusinessEvents:
-		return []byte(s), nil
 	case ProviderCapabilitySMSSend:
 		return []byte(s), nil
 	case ProviderCapabilityDeliveryCallbacks:
@@ -54645,8 +55122,6 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProviderCapabilityEmailSend:
 		return []byte(s), nil
-	case ProviderCapabilityHTTPAPIGuide:
-		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
 	}
@@ -54655,15 +55130,6 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *ProviderCapability) UnmarshalText(data []byte) error {
 	switch ProviderCapability(data) {
-	case ProviderCapabilityEventSource:
-		*s = ProviderCapabilityEventSource
-		return nil
-	case ProviderCapabilityCommerceSync:
-		*s = ProviderCapabilityCommerceSync
-		return nil
-	case ProviderCapabilityBusinessEvents:
-		*s = ProviderCapabilityBusinessEvents
-		return nil
 	case ProviderCapabilitySMSSend:
 		*s = ProviderCapabilitySMSSend
 		return nil
@@ -54679,9 +55145,6 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 	case ProviderCapabilityEmailSend:
 		*s = ProviderCapabilityEmailSend
 		return nil
-	case ProviderCapabilityHTTPAPIGuide:
-		*s = ProviderCapabilityHTTPAPIGuide
-		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
@@ -54692,12 +55155,10 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 type ProviderCatalogEntry struct {
 	IconURL           OptString `json:"iconUrl"`
 	SetupInstructions OptString `json:"setupInstructions"`
-	// The selected adapter is available and supports Event source intake.
-	EventSourceAvailable OptBool `json:"eventSourceAvailable"`
-	ProviderID           string  `json:"providerId"`
-	DisplayName          string  `json:"displayName"`
-	Description          string  `json:"description"`
-	DocumentationURL     string  `json:"documentationUrl"`
+	ProviderID        string    `json:"providerId"`
+	DisplayName       string    `json:"displayName"`
+	Description       string    `json:"description"`
+	DocumentationURL  string    `json:"documentationUrl"`
 	// How far the adapter is along; absent when its manifest names none.
 	Maturity     OptProviderMaturity  `json:"maturity"`
 	Categories   []ProviderCategory   `json:"categories"`
@@ -54716,11 +55177,6 @@ func (s *ProviderCatalogEntry) GetIconURL() OptString {
 // GetSetupInstructions returns the value of SetupInstructions.
 func (s *ProviderCatalogEntry) GetSetupInstructions() OptString {
 	return s.SetupInstructions
-}
-
-// GetEventSourceAvailable returns the value of EventSourceAvailable.
-func (s *ProviderCatalogEntry) GetEventSourceAvailable() OptBool {
-	return s.EventSourceAvailable
 }
 
 // GetProviderID returns the value of ProviderID.
@@ -54781,11 +55237,6 @@ func (s *ProviderCatalogEntry) SetIconURL(val OptString) {
 // SetSetupInstructions sets the value of SetupInstructions.
 func (s *ProviderCatalogEntry) SetSetupInstructions(val OptString) {
 	s.SetupInstructions = val
-}
-
-// SetEventSourceAvailable sets the value of EventSourceAvailable.
-func (s *ProviderCatalogEntry) SetEventSourceAvailable(val OptBool) {
-	s.EventSourceAvailable = val
 }
 
 // SetProviderID sets the value of ProviderID.
@@ -60108,6 +60559,77 @@ func (s *RulesGetOKHeaders) SetResponse(val RuleResource) {
 	s.Response = val
 }
 
+// Ref: #/components/schemas/RunCustomerImportInput
+type RunCustomerImportInput struct {
+	// Start another run when the preceding run completed.
+	Restart OptBool `json:"restart"`
+}
+
+// GetRestart returns the value of Restart.
+func (s *RunCustomerImportInput) GetRestart() OptBool {
+	return s.Restart
+}
+
+// SetRestart sets the value of Restart.
+func (s *RunCustomerImportInput) SetRestart(val OptBool) {
+	s.Restart = val
+}
+
+// Run one page from the saved position.
+// Ref: #/components/schemas/RunEventImportInput
+type RunEventImportInput struct {
+	// Start a new run if the previous run completed.
+	Restart OptBool `json:"restart"`
+}
+
+// GetRestart returns the value of Restart.
+func (s *RunEventImportInput) GetRestart() OptBool {
+	return s.Restart
+}
+
+// SetRestart sets the value of Restart.
+func (s *RunEventImportInput) SetRestart(val OptBool) {
+	s.Restart = val
+}
+
+// Ref: #/components/schemas/RunOrderImportInput
+type RunOrderImportInput struct {
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+	// Start another run when the preceding run completed.
+	Restart OptBool `json:"restart"`
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *RunOrderImportInput) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *RunOrderImportInput) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
+// GetRestart returns the value of Restart.
+func (s *RunOrderImportInput) GetRestart() OptBool {
+	return s.Restart
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *RunOrderImportInput) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *RunOrderImportInput) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
+}
+
+// SetRestart sets the value of Restart.
+func (s *RunOrderImportInput) SetRestart(val OptBool) {
+	s.Restart = val
+}
+
 // SMS's content of a Broadcast as stored.
 // Ref: #/components/schemas/SmsBroadcastContent
 type SMSBroadcastContent struct {
@@ -64221,8 +64743,10 @@ func (s *SetBroadcastSegmentInput) SetSegmentID(val EntityID) {
 
 // Ref: #/components/schemas/SetCustomerImportInput
 type SetCustomerImportInput struct {
-	Mode   CustomerImportMode `json:"mode"`
-	Fields []string           `json:"fields"`
+	Mode       CustomerImportMode     `json:"mode"`
+	Fields     []string               `json:"fields"`
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
 }
 
 // GetMode returns the value of Mode.
@@ -64235,6 +64759,16 @@ func (s *SetCustomerImportInput) GetFields() []string {
 	return s.Fields
 }
 
+// GetSyncMode returns the value of SyncMode.
+func (s *SetCustomerImportInput) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *SetCustomerImportInput) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
 // SetMode sets the value of Mode.
 func (s *SetCustomerImportInput) SetMode(val CustomerImportMode) {
 	s.Mode = val
@@ -64243,6 +64777,43 @@ func (s *SetCustomerImportInput) SetMode(val CustomerImportMode) {
 // SetFields sets the value of Fields.
 func (s *SetCustomerImportInput) SetFields(val []string) {
 	s.Fields = val
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *SetCustomerImportInput) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *SetCustomerImportInput) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
+}
+
+// A source-declared historical Event stream configuration.
+// Ref: #/components/schemas/SetEventImportInput
+type SetEventImportInput struct {
+	SyncMode   string                 `json:"syncMode"`
+	Parameters ImportStreamParameters `json:"parameters"`
+}
+
+// GetSyncMode returns the value of SyncMode.
+func (s *SetEventImportInput) GetSyncMode() string {
+	return s.SyncMode
+}
+
+// GetParameters returns the value of Parameters.
+func (s *SetEventImportInput) GetParameters() ImportStreamParameters {
+	return s.Parameters
+}
+
+// SetSyncMode sets the value of SyncMode.
+func (s *SetEventImportInput) SetSyncMode(val string) {
+	s.SyncMode = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *SetEventImportInput) SetParameters(val ImportStreamParameters) {
+	s.Parameters = val
 }
 
 // An Action that gives one Custom field of the Contact a value, or clears it. It never creates a
@@ -68023,12 +68594,13 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 	}
 }
 
-// Safe processing details for a verified store order delivery.
+// Safe processing details for a verified Business event delivery.
 // Ref: #/components/schemas/StoreOrderEvent
 type StoreOrderEvent struct {
 	ID         EntityID               `json:"id"`
 	Kind       string                 `json:"kind"`
 	Outcome    StoreOrderEventOutcome `json:"outcome"`
+	Operations []BusinessOperation    `json:"operations"`
 	ReceivedAt Timestamp              `json:"receivedAt"`
 	// When a Member acknowledged this Conflict; only a conflicting delivery has it.
 	AcknowledgedAt OptTimestamp `json:"acknowledgedAt"`
@@ -68049,6 +68621,11 @@ func (s *StoreOrderEvent) GetKind() string {
 // GetOutcome returns the value of Outcome.
 func (s *StoreOrderEvent) GetOutcome() StoreOrderEventOutcome {
 	return s.Outcome
+}
+
+// GetOperations returns the value of Operations.
+func (s *StoreOrderEvent) GetOperations() []BusinessOperation {
+	return s.Operations
 }
 
 // GetReceivedAt returns the value of ReceivedAt.
@@ -68079,6 +68656,11 @@ func (s *StoreOrderEvent) SetKind(val string) {
 // SetOutcome sets the value of Outcome.
 func (s *StoreOrderEvent) SetOutcome(val StoreOrderEventOutcome) {
 	s.Outcome = val
+}
+
+// SetOperations sets the value of Operations.
+func (s *StoreOrderEvent) SetOperations(val []BusinessOperation) {
+	s.Operations = val
 }
 
 // SetReceivedAt sets the value of ReceivedAt.
@@ -68190,6 +68772,7 @@ func (s *StoreOrderEventHistoryHeaders) SetResponse(val StoreOrderEventHistory) 
 type StoreOrderEventOutcome string
 
 const (
+	StoreOrderEventOutcomeIgnored   StoreOrderEventOutcome = "ignored"
 	StoreOrderEventOutcomePending   StoreOrderEventOutcome = "pending"
 	StoreOrderEventOutcomeApplied   StoreOrderEventOutcome = "applied"
 	StoreOrderEventOutcomeConflict  StoreOrderEventOutcome = "conflict"
@@ -68201,6 +68784,7 @@ const (
 // AllValues returns all StoreOrderEventOutcome values.
 func (StoreOrderEventOutcome) AllValues() []StoreOrderEventOutcome {
 	return []StoreOrderEventOutcome{
+		StoreOrderEventOutcomeIgnored,
 		StoreOrderEventOutcomePending,
 		StoreOrderEventOutcomeApplied,
 		StoreOrderEventOutcomeConflict,
@@ -68213,6 +68797,8 @@ func (StoreOrderEventOutcome) AllValues() []StoreOrderEventOutcome {
 // MarshalText implements encoding.TextMarshaler.
 func (s StoreOrderEventOutcome) MarshalText() ([]byte, error) {
 	switch s {
+	case StoreOrderEventOutcomeIgnored:
+		return []byte(s), nil
 	case StoreOrderEventOutcomePending:
 		return []byte(s), nil
 	case StoreOrderEventOutcomeApplied:
@@ -68233,6 +68819,9 @@ func (s StoreOrderEventOutcome) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *StoreOrderEventOutcome) UnmarshalText(data []byte) error {
 	switch StoreOrderEventOutcome(data) {
+	case StoreOrderEventOutcomeIgnored:
+		*s = StoreOrderEventOutcomeIgnored
+		return nil
 	case StoreOrderEventOutcomePending:
 		*s = StoreOrderEventOutcomePending
 		return nil
@@ -68306,91 +68895,104 @@ func (s *SuppressionChannel) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222);
-// it counts no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/SuppressionList
-type SuppressionList struct {
+// A page of the Suppressions that stand, newest first by id, with the exact totals of the list (ADR
+// 0342).
+// Ref: #/components/schemas/SuppressionPage
+type SuppressionPage struct {
+	// The items of the page, in the order of the list.
 	Items []SuppressionResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *SuppressionList) GetItems() []SuppressionResource {
+func (s *SuppressionPage) GetItems() []SuppressionResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *SuppressionList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *SuppressionPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SuppressionPage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *SuppressionList) SetItems(val []SuppressionResource) {
+func (s *SuppressionPage) SetItems(val []SuppressionResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *SuppressionList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *SuppressionPage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// SuppressionListHeaders wraps SuppressionList with response headers.
-type SuppressionListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *SuppressionPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SuppressionPageHeaders wraps SuppressionPage with response headers.
+type SuppressionPageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           SuppressionList
+	Response           SuppressionPage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *SuppressionListHeaders) GetIdempotentReplayed() OptBool {
+func (s *SuppressionPageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *SuppressionListHeaders) GetRateLimit() OptString {
+func (s *SuppressionPageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *SuppressionListHeaders) GetRateLimitPolicy() OptString {
+func (s *SuppressionPageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *SuppressionListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *SuppressionPageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *SuppressionListHeaders) GetResponse() SuppressionList {
+func (s *SuppressionPageHeaders) GetResponse() SuppressionPage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *SuppressionListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *SuppressionPageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *SuppressionListHeaders) SetRateLimit(val OptString) {
+func (s *SuppressionPageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *SuppressionListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *SuppressionPageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *SuppressionListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *SuppressionPageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *SuppressionListHeaders) SetResponse(val SuppressionList) {
+func (s *SuppressionPageHeaders) SetResponse(val SuppressionPage) {
 	s.Response = val
 }
 
@@ -69281,94 +69883,6 @@ func (s *TagLeafKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// A page of the Tags a Contact has. Newest first with the id as the tiebreaker (ADR 0222); it counts
-// no total: follow `nextCursor` until it is null.
-// Ref: #/components/schemas/TagList
-type TagList struct {
-	Items []TagResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
-}
-
-// GetItems returns the value of Items.
-func (s *TagList) GetItems() []TagResource {
-	return s.Items
-}
-
-// GetNextCursor returns the value of NextCursor.
-func (s *TagList) GetNextCursor() NilString {
-	return s.NextCursor
-}
-
-// SetItems sets the value of Items.
-func (s *TagList) SetItems(val []TagResource) {
-	s.Items = val
-}
-
-// SetNextCursor sets the value of NextCursor.
-func (s *TagList) SetNextCursor(val NilString) {
-	s.NextCursor = val
-}
-
-// TagListHeaders wraps TagList with response headers.
-type TagListHeaders struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-	Response           TagList
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *TagListHeaders) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *TagListHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *TagListHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *TagListHeaders) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// GetResponse returns the value of Response.
-func (s *TagListHeaders) GetResponse() TagList {
-	return s.Response
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *TagListHeaders) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *TagListHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *TagListHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *TagListHeaders) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
-// SetResponse sets the value of Response.
-func (s *TagListHeaders) SetResponse(val TagList) {
-	s.Response = val
 }
 
 // A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342).
@@ -71913,6 +72427,336 @@ func (s *TopicResourceHeaders) SetResponse(val TopicResource) {
 	s.Response = val
 }
 
+// The desired settings and last confirmed state of a topic.
+// Ref: #/components/schemas/TopicSubscription
+type TopicSubscription struct {
+	ID               string                  `json:"id"`
+	DisplayName      string                  `json:"displayName"`
+	ParametersSchema string                  `json:"parametersSchema"`
+	Parameters       ConnectionSettings      `json:"parameters"`
+	State            TopicSubscriptionState  `json:"state"`
+	Active           bool                    `json:"active"`
+	DesiredActive    bool                    `json:"desiredActive"`
+	Issue            OptConnectionCheckIssue `json:"issue"`
+	CanActivate      bool                    `json:"canActivate"`
+	CanRemove        bool                    `json:"canRemove"`
+}
+
+// GetID returns the value of ID.
+func (s *TopicSubscription) GetID() string {
+	return s.ID
+}
+
+// GetDisplayName returns the value of DisplayName.
+func (s *TopicSubscription) GetDisplayName() string {
+	return s.DisplayName
+}
+
+// GetParametersSchema returns the value of ParametersSchema.
+func (s *TopicSubscription) GetParametersSchema() string {
+	return s.ParametersSchema
+}
+
+// GetParameters returns the value of Parameters.
+func (s *TopicSubscription) GetParameters() ConnectionSettings {
+	return s.Parameters
+}
+
+// GetState returns the value of State.
+func (s *TopicSubscription) GetState() TopicSubscriptionState {
+	return s.State
+}
+
+// GetActive returns the value of Active.
+func (s *TopicSubscription) GetActive() bool {
+	return s.Active
+}
+
+// GetDesiredActive returns the value of DesiredActive.
+func (s *TopicSubscription) GetDesiredActive() bool {
+	return s.DesiredActive
+}
+
+// GetIssue returns the value of Issue.
+func (s *TopicSubscription) GetIssue() OptConnectionCheckIssue {
+	return s.Issue
+}
+
+// GetCanActivate returns the value of CanActivate.
+func (s *TopicSubscription) GetCanActivate() bool {
+	return s.CanActivate
+}
+
+// GetCanRemove returns the value of CanRemove.
+func (s *TopicSubscription) GetCanRemove() bool {
+	return s.CanRemove
+}
+
+// SetID sets the value of ID.
+func (s *TopicSubscription) SetID(val string) {
+	s.ID = val
+}
+
+// SetDisplayName sets the value of DisplayName.
+func (s *TopicSubscription) SetDisplayName(val string) {
+	s.DisplayName = val
+}
+
+// SetParametersSchema sets the value of ParametersSchema.
+func (s *TopicSubscription) SetParametersSchema(val string) {
+	s.ParametersSchema = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *TopicSubscription) SetParameters(val ConnectionSettings) {
+	s.Parameters = val
+}
+
+// SetState sets the value of State.
+func (s *TopicSubscription) SetState(val TopicSubscriptionState) {
+	s.State = val
+}
+
+// SetActive sets the value of Active.
+func (s *TopicSubscription) SetActive(val bool) {
+	s.Active = val
+}
+
+// SetDesiredActive sets the value of DesiredActive.
+func (s *TopicSubscription) SetDesiredActive(val bool) {
+	s.DesiredActive = val
+}
+
+// SetIssue sets the value of Issue.
+func (s *TopicSubscription) SetIssue(val OptConnectionCheckIssue) {
+	s.Issue = val
+}
+
+// SetCanActivate sets the value of CanActivate.
+func (s *TopicSubscription) SetCanActivate(val bool) {
+	s.CanActivate = val
+}
+
+// SetCanRemove sets the value of CanRemove.
+func (s *TopicSubscription) SetCanRemove(val bool) {
+	s.CanRemove = val
+}
+
+// Ref: #/components/schemas/TopicSubscriptionChange
+type TopicSubscriptionChange struct {
+	Active     bool               `json:"active"`
+	Parameters ConnectionSettings `json:"parameters"`
+}
+
+// GetActive returns the value of Active.
+func (s *TopicSubscriptionChange) GetActive() bool {
+	return s.Active
+}
+
+// GetParameters returns the value of Parameters.
+func (s *TopicSubscriptionChange) GetParameters() ConnectionSettings {
+	return s.Parameters
+}
+
+// SetActive sets the value of Active.
+func (s *TopicSubscriptionChange) SetActive(val bool) {
+	s.Active = val
+}
+
+// SetParameters sets the value of Parameters.
+func (s *TopicSubscriptionChange) SetParameters(val ConnectionSettings) {
+	s.Parameters = val
+}
+
+// TopicSubscriptionHeaders wraps TopicSubscription with response headers.
+type TopicSubscriptionHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           TopicSubscription
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TopicSubscriptionHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TopicSubscriptionHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TopicSubscriptionHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TopicSubscriptionHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *TopicSubscriptionHeaders) GetResponse() TopicSubscription {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TopicSubscriptionHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TopicSubscriptionHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TopicSubscriptionHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TopicSubscriptionHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TopicSubscriptionHeaders) SetResponse(val TopicSubscription) {
+	s.Response = val
+}
+
+// Ref: #/components/schemas/TopicSubscriptionList
+type TopicSubscriptionList struct {
+	Items []TopicSubscription `json:"items"`
+}
+
+// GetItems returns the value of Items.
+func (s *TopicSubscriptionList) GetItems() []TopicSubscription {
+	return s.Items
+}
+
+// SetItems sets the value of Items.
+func (s *TopicSubscriptionList) SetItems(val []TopicSubscription) {
+	s.Items = val
+}
+
+// TopicSubscriptionListHeaders wraps TopicSubscriptionList with response headers.
+type TopicSubscriptionListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           TopicSubscriptionList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TopicSubscriptionListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TopicSubscriptionListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TopicSubscriptionListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TopicSubscriptionListHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *TopicSubscriptionListHeaders) GetResponse() TopicSubscriptionList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TopicSubscriptionListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TopicSubscriptionListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TopicSubscriptionListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TopicSubscriptionListHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *TopicSubscriptionListHeaders) SetResponse(val TopicSubscriptionList) {
+	s.Response = val
+}
+
+// Ref: #/components/schemas/TopicSubscriptionState
+type TopicSubscriptionState string
+
+const (
+	TopicSubscriptionStateInactive TopicSubscriptionState = "inactive"
+	TopicSubscriptionStateActive   TopicSubscriptionState = "active"
+	TopicSubscriptionStatePending  TopicSubscriptionState = "pending"
+	TopicSubscriptionStateFailed   TopicSubscriptionState = "failed"
+)
+
+// AllValues returns all TopicSubscriptionState values.
+func (TopicSubscriptionState) AllValues() []TopicSubscriptionState {
+	return []TopicSubscriptionState{
+		TopicSubscriptionStateInactive,
+		TopicSubscriptionStateActive,
+		TopicSubscriptionStatePending,
+		TopicSubscriptionStateFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s TopicSubscriptionState) MarshalText() ([]byte, error) {
+	switch s {
+	case TopicSubscriptionStateInactive:
+		return []byte(s), nil
+	case TopicSubscriptionStateActive:
+		return []byte(s), nil
+	case TopicSubscriptionStatePending:
+		return []byte(s), nil
+	case TopicSubscriptionStateFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *TopicSubscriptionState) UnmarshalText(data []byte) error {
+	switch TopicSubscriptionState(data) {
+	case TopicSubscriptionStateInactive:
+		*s = TopicSubscriptionStateInactive
+		return nil
+	case TopicSubscriptionStateActive:
+		*s = TopicSubscriptionStateActive
+		return nil
+	case TopicSubscriptionStatePending:
+		*s = TopicSubscriptionStatePending
+		return nil
+	case TopicSubscriptionStateFailed:
+		*s = TopicSubscriptionStateFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // TopicsGetOKHeaders wraps TopicResource with response headers.
 type TopicsGetOKHeaders struct {
 	ETag               string
@@ -72629,91 +73473,103 @@ func (s *TriggerSourceKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total:
-// follow `nextCursor` until it is null.
-// Ref: #/components/schemas/UnsubscribeList
-type UnsubscribeList struct {
+// A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342).
+// Ref: #/components/schemas/UnsubscribePage
+type UnsubscribePage struct {
+	// The items of the page, in the order of the list.
 	Items []UnsubscribeResource `json:"items"`
-	// Pass as `cursor` for the next page; null on the last page.
-	NextCursor NilString `json:"nextCursor"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
 }
 
 // GetItems returns the value of Items.
-func (s *UnsubscribeList) GetItems() []UnsubscribeResource {
+func (s *UnsubscribePage) GetItems() []UnsubscribeResource {
 	return s.Items
 }
 
-// GetNextCursor returns the value of NextCursor.
-func (s *UnsubscribeList) GetNextCursor() NilString {
-	return s.NextCursor
+// GetTotalItems returns the value of TotalItems.
+func (s *UnsubscribePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *UnsubscribePage) GetTotalPages() int32 {
+	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *UnsubscribeList) SetItems(val []UnsubscribeResource) {
+func (s *UnsubscribePage) SetItems(val []UnsubscribeResource) {
 	s.Items = val
 }
 
-// SetNextCursor sets the value of NextCursor.
-func (s *UnsubscribeList) SetNextCursor(val NilString) {
-	s.NextCursor = val
+// SetTotalItems sets the value of TotalItems.
+func (s *UnsubscribePage) SetTotalItems(val int32) {
+	s.TotalItems = val
 }
 
-// UnsubscribeListHeaders wraps UnsubscribeList with response headers.
-type UnsubscribeListHeaders struct {
+// SetTotalPages sets the value of TotalPages.
+func (s *UnsubscribePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// UnsubscribePageHeaders wraps UnsubscribePage with response headers.
+type UnsubscribePageHeaders struct {
 	IdempotentReplayed OptBool
 	RateLimit          OptString
 	RateLimitPolicy    OptString
 	SphericonVersion   OptAPIVersion
-	Response           UnsubscribeList
+	Response           UnsubscribePage
 }
 
 // GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *UnsubscribeListHeaders) GetIdempotentReplayed() OptBool {
+func (s *UnsubscribePageHeaders) GetIdempotentReplayed() OptBool {
 	return s.IdempotentReplayed
 }
 
 // GetRateLimit returns the value of RateLimit.
-func (s *UnsubscribeListHeaders) GetRateLimit() OptString {
+func (s *UnsubscribePageHeaders) GetRateLimit() OptString {
 	return s.RateLimit
 }
 
 // GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *UnsubscribeListHeaders) GetRateLimitPolicy() OptString {
+func (s *UnsubscribePageHeaders) GetRateLimitPolicy() OptString {
 	return s.RateLimitPolicy
 }
 
 // GetSphericonVersion returns the value of SphericonVersion.
-func (s *UnsubscribeListHeaders) GetSphericonVersion() OptAPIVersion {
+func (s *UnsubscribePageHeaders) GetSphericonVersion() OptAPIVersion {
 	return s.SphericonVersion
 }
 
 // GetResponse returns the value of Response.
-func (s *UnsubscribeListHeaders) GetResponse() UnsubscribeList {
+func (s *UnsubscribePageHeaders) GetResponse() UnsubscribePage {
 	return s.Response
 }
 
 // SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *UnsubscribeListHeaders) SetIdempotentReplayed(val OptBool) {
+func (s *UnsubscribePageHeaders) SetIdempotentReplayed(val OptBool) {
 	s.IdempotentReplayed = val
 }
 
 // SetRateLimit sets the value of RateLimit.
-func (s *UnsubscribeListHeaders) SetRateLimit(val OptString) {
+func (s *UnsubscribePageHeaders) SetRateLimit(val OptString) {
 	s.RateLimit = val
 }
 
 // SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *UnsubscribeListHeaders) SetRateLimitPolicy(val OptString) {
+func (s *UnsubscribePageHeaders) SetRateLimitPolicy(val OptString) {
 	s.RateLimitPolicy = val
 }
 
 // SetSphericonVersion sets the value of SphericonVersion.
-func (s *UnsubscribeListHeaders) SetSphericonVersion(val OptAPIVersion) {
+func (s *UnsubscribePageHeaders) SetSphericonVersion(val OptAPIVersion) {
 	s.SphericonVersion = val
 }
 
 // SetResponse sets the value of Response.
-func (s *UnsubscribeListHeaders) SetResponse(val UnsubscribeList) {
+func (s *UnsubscribePageHeaders) SetResponse(val UnsubscribePage) {
 	s.Response = val
 }
 

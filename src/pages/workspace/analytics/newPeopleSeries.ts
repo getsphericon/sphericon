@@ -17,6 +17,7 @@ export function useNewPeopleSeries(): { name: Source; label: string; color: stri
       label: t(($) => $.analytics.sources.eventSource),
       color: 'cyan.6',
     },
+    { name: 'dataSource', label: t(($) => $.analytics.sources.dataSource), color: 'indigo.6' },
     { name: 'import', label: t(($) => $.analytics.sources.import), color: 'orange.6' },
   ]
 }

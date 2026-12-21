@@ -2,11 +2,10 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import type { SiteCompleteConnectionOAuthInput } from '../../generated/site-orval/models.ts'
-import { getSiteConnectionsCatalogMockHandler } from '../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteConnectionsCreateOAuthAttemptCompletionUrl } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { Route } from '../../routes/oauth/provider.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { SHOPIFY_SETUP_PROVIDER, testId } from '../../test/payloads.ts'
+import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -27,55 +26,35 @@ test('an interrupted authorization can return to Data sources and restart setup'
   await expectAccessible()
 })
 
-test.each([
-  {
-    capabilities: SHOPIFY_SETUP_PROVIDER.capabilities,
-    path: 'stores/new?providerId=store-provider',
-  },
-  {
-    capabilities: [...SHOPIFY_SETUP_PROVIDER.capabilities, 'eventSource'],
-    path: 'platforms/store-provider',
-  },
-] as const)(
-  'a successful authorization returns the member to $path',
-  async ({ capabilities, path }) => {
-    const id = testId(45)
-    const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
-    worker.use(
-      getSiteConnectionsCatalogMockHandler([
-        {
-          ...SHOPIFY_SETUP_PROVIDER,
+test('a successful authorization returns the member to the Data source', async () => {
+  const id = testId(45)
+  const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
+  worker.use(
+    http.post<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>(
+      getSiteConnectionsCreateOAuthAttemptCompletionUrl(':workspaceId'),
+      async ({ request }) => {
+        expect(await request.json()).toEqual({ callbackQuery })
+        return HttpResponse.json({
+          id,
+          name: 'Test store',
           providerId: 'store-provider',
-          capabilities: [...capabilities],
-        },
-      ]),
-      http.post<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>(
-        getSiteConnectionsCreateOAuthAttemptCompletionUrl(':workspaceId'),
-        async ({ request }) => {
-          expect(await request.json()).toEqual({ callbackQuery })
-          return HttpResponse.json({
-            id,
-            name: 'Test store',
-            providerId: 'store-provider',
-            settingsVersion: 1,
-            paused: false,
-            managed: false,
-            canChangeAuthorization: true,
-            canSetPause: true,
-            canDelete: true,
-            orderSubscriptionState: 'inactive',
-          })
-        },
-      ),
-    )
-    const { screen } = await renderWithRouter(<ProviderOAuthPage />, {
-      route: Route,
-      initialPath: `/oauth/provider?${callbackQuery}`,
-    })
-    await screen.getByRole('button', { name: 'Save authorization' }).click()
-    await expect
-      .element(screen.getByRole('link', { name: 'Open store connections' }))
-      .toHaveAttribute('href', `/workspaces/101/settings/data-sources/${path}`)
-    await expectAccessible()
-  },
-)
+          settingsVersion: 1,
+          paused: false,
+          managed: false,
+          canChangeAuthorization: true,
+          canSetPause: true,
+          canDelete: true,
+        })
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(<ProviderOAuthPage />, {
+    route: Route,
+    initialPath: `/oauth/provider?${callbackQuery}`,
+  })
+  await screen.getByRole('button', { name: 'Save authorization' }).click()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open store connections' }))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/store-provider')
+  await expectAccessible()
+})

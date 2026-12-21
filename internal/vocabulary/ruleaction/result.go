@@ -10,7 +10,7 @@ const (
 	// enrolled), not an error.
 	Skipped Outcome = "skipped"
 	// Pending is an Action handed to a job of its own (an http Action, which is retried for days,
-	// rules.HTTPArgs): it has no outcome yet, and that job records it (rules.Module.ExecuteHTTP).
+	// rules.HTTPArgs): it has no outcome yet, and that job records it (rules.HTTPExecution.ExecuteHTTP).
 	Pending Outcome = "pending"
 )
 

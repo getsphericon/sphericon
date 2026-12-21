@@ -83,23 +83,31 @@ func credited(ctx context.Context, s *ent.Scoped, ids []int64, column string, of
 	if err != nil {
 		return Figures{}, err
 	}
-	out, _, err := creditedRows(ctx, s, ws, ids, column, ofThem, nil, within...)
+	selection := creditedSelection{ids: ids, column: column, orders: ofThem}
+	out, _, err := selection.rows(ctx, s, ws, nil, within...)
 	return out, err
 }
 
-// creditedRows is credited for the Workspace ws the caller has read. ofThem must select credited
+// creditedSelection specifies the Orders to group by their credited source.
+type creditedSelection struct {
+	ids    []int64
+	column string
+	orders predicate.Order
+}
+
+// rows is credited for the Workspace ws the caller has read. orders must select credited
 // Orders only, which every id column of an Order does. extra adds a column to the one aggregate
 // (the per-recipient amount, countedColumn) and the amounts it sums come back by id, nil without it.
-func creditedRows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int64, column string, ofThem predicate.Order, extra func(sel *sql.Selector, o *sql.SelectTable), within ...predicate.OrderMovement) (Figures, map[int64]int64, error) {
-	out := Figures{Currency: ws.ReportingCurrency, AttributionWindowDays: ws.AttributionWindowDays, ByID: make(map[int64]Credited, len(ids))}
-	for _, id := range ids {
+func (c creditedSelection) rows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, extra func(sel *sql.Selector, o *sql.SelectTable), within ...predicate.OrderMovement) (Figures, map[int64]int64, error) {
+	out := Figures{Currency: ws.ReportingCurrency, AttributionWindowDays: ws.AttributionWindowDays, ByID: make(map[int64]Credited, len(c.ids))}
+	for _, id := range c.ids {
 		out.ByID[id] = Credited{}
 	}
 	var summed map[int64]int64
 	if extra != nil {
 		summed = map[int64]int64{}
 	}
-	if out.Currency == nil || len(ids) == 0 {
+	if out.Currency == nil || len(c.ids) == 0 {
 		return out, summed, nil
 	}
 	var rows []struct {
@@ -109,7 +117,7 @@ func creditedRows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []i
 		Counted int64 `sql:"counted"`
 	}
 	err := s.OrderMovement().Query().
-		Where(ordermovement.HasOrderWith(ofThem, order.Currency(*out.Currency))).
+		Where(ordermovement.HasOrderWith(c.orders, order.Currency(*out.Currency))).
 		Where(within...).
 		Modify(func(sel *sql.Selector) {
 			o := sql.Table(order.Table)
@@ -118,7 +126,7 @@ func creditedRows(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []i
 			if extra != nil {
 				extra(sel, o)
 			}
-			sel.AppendSelectAs(o.C(column), "credited_id").GroupBy(o.C(column))
+			sel.AppendSelectAs(o.C(c.column), "credited_id").GroupBy(o.C(c.column))
 		}).Scan(ctx, &rows)
 	if err != nil {
 		return Figures{}, nil, err

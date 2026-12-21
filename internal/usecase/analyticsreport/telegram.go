@@ -43,13 +43,14 @@ func (m *UseCase) Telegram(ctx context.Context, s *ent.Scoped, w Window) (*Teleg
 	if err != nil {
 		return nil, err
 	}
-	current, previous, series, err := channelReport(ctx, s, channels.Telegram, days, nil,
-		func(w reportday.Window, rows []ChannelRow, at side) (TelegramPeriod, error) {
-			return telegramPeriod(w, rows, counts.at(at)), nil
-		}, telegramPoint)
+	rows, err := channelCounts[ChannelRow](ctx, s, []channels.Channel{channels.Telegram}, both(days))
 	if err != nil {
 		return nil, err
 	}
+	current, previous, series := channelReport(days, rows,
+		func(w reportday.Window, rows []ChannelRow, at side) TelegramPeriod {
+			return telegramPeriod(w, rows, counts.at(at))
+		}, telegramPoint)
 	return &TelegramReport{Current: current, Previous: previous, Series: series}, nil
 }
 

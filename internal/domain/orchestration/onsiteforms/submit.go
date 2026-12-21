@@ -65,14 +65,13 @@ type Submissions struct {
 	bus           *events.Bus
 	contacts      *contacts.Module
 	visitors      *visitors.Module
-	consent       *confirmations.Module
 	now           func() time.Time
 	proofSecret   string
-	confirmations *confirmationrequests.Module
+	confirmations *SubmissionConfirmations
 }
 
-func NewSubmissions(bus *events.Bus, people *contacts.Module, visitorStore *visitors.Module, consent *confirmations.Module, requests *confirmationrequests.Module, proofSecret string, now func() time.Time) *Submissions {
-	return &Submissions{bus: bus, contacts: people, visitors: visitorStore, consent: consent, confirmations: requests, now: now, proofSecret: proofSecret}
+func NewSubmissions(bus *events.Bus, people *contacts.Module, visitorStore *visitors.Module, requests *SubmissionConfirmations, proofSecret string, now func() time.Time) *Submissions {
+	return &Submissions{bus: bus, contacts: people, visitors: visitorStore, confirmations: requests, now: now, proofSecret: proofSecret}
 }
 
 func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) error {
@@ -83,7 +82,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	if !m.verifyProof(s, in.Filling, in.Proof) {
 		return ErrProof
 	}
-	admission := m.contacts.EmailAdmission(ctx, in.Email)
+	filling := submittedFilling{module: m, input: in, admission: m.contacts.EmailAdmission(ctx, in.Email)}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		now := m.now()
 		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
@@ -106,7 +105,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 			}
 			var figures Figures
 			figures.Submits = 1
-			if err := m.recordFillingIn(ctx, l.Scope(), version.Content, in, admission, ev, &figures); err != nil {
+			if err := filling.recordIn(ctx, l.Scope(), version.Content, ev, &figures); err != nil {
 				return false, err
 			}
 			if ev.VisitorID != "" {
@@ -114,13 +113,20 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 					return false, err
 				}
 			}
-			err := recordFiguresIn(ctx, l.Scope(), form.ID, version.ID, in.Device, now, figures)
+			err := (figureBucket{form: form.ID, version: version.ID, device: in.Device}).recordIn(ctx, l.Scope(), now, figures)
 			return err == nil, err
 		})
 	})
 }
 
-func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, in Submission, admission contacts.EmailAdmission, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
+type submittedFilling struct {
+	module    *Submissions
+	input     Submission
+	admission contacts.EmailAdmission
+}
+
+func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
+	m, in := f.module, f.input
 	answers, err := content.Answers()
 	if err != nil {
 		return err
@@ -165,7 +171,7 @@ func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, conten
 		}
 	}
 	// A refusal rolls back the receipt reservation too, so the filling can retry with another address.
-	err = m.contacts.AdmitEmailIn(ctx, s, admission)
+	err = m.contacts.AdmitEmailIn(ctx, s, f.admission)
 	if errors.Is(err, contacts.ErrEmailDomainNoMail) {
 		return ErrEmailDomainNoMail
 	}
@@ -204,11 +210,25 @@ func (m *Submissions) recordFillingIn(ctx context.Context, s *ent.Scoped, conten
 	if lo.FromPtr(in.Permission) {
 		target.FormEngagementConsentAt = ev.OccurredAt.Unix()
 	}
-	ask, err := m.consent.ObserveForm(ctx, s, target, ev.OccurredAt)
+	return m.confirmations.observeIn(ctx, s, target, ev.OccurredAt)
+}
+
+// SubmissionConfirmations observes the address from a filling and requests confirmation when required.
+type SubmissionConfirmations struct {
+	consent  *confirmations.Module
+	requests *confirmationrequests.Module
+}
+
+func NewSubmissionConfirmations(consent *confirmations.Module, requests *confirmationrequests.Module) *SubmissionConfirmations {
+	return &SubmissionConfirmations{consent: consent, requests: requests}
+}
+
+func (m *SubmissionConfirmations) observeIn(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, at time.Time) error {
+	ask, err := m.consent.ObserveForm(ctx, s, target, at)
 	if err != nil || !ask {
 		return err
 	}
-	return m.confirmations.AskByFormIn(ctx, s, target)
+	return m.requests.AskByFormIn(ctx, s, target)
 }
 
 // submissionVersion keeps a formerly visible version eligible briefly while its open displays finish.

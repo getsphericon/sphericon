@@ -655,13 +655,6 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/connections/{connectionId}/authorization
 	SiteConnectionsDeleteAuthorization(ctx context.Context, params SiteConnectionsDeleteAuthorizationParams) error
-	// SiteConnectionsDeleteOrderSubscription implements SiteConnections_deleteOrderSubscription operation.
-	//
-	// Release this Connection's live paid order subscription. Releasing an inactive subscription changes
-	// nothing.
-	//
-	// DELETE /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-	SiteConnectionsDeleteOrderSubscription(ctx context.Context, params SiteConnectionsDeleteOrderSubscriptionParams) error
 	// SiteConnectionsDependencies implements SiteConnections_dependencies operation.
 	//
 	// List affected uses and explain what currently blocks deletion.
@@ -687,18 +680,22 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/customer-import
 	SiteConnectionsGetCustomerImport(ctx context.Context, params SiteConnectionsGetCustomerImportParams) (*CustomerImportSettings, error)
+	// SiteConnectionsGetEventImport implements SiteConnections_getEventImport operation.
+	//
+	// Read the saved configuration and progress of a historical Event stream.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/event-import
+	SiteConnectionsGetEventImport(ctx context.Context, params SiteConnectionsGetEventImportParams) (*EventImportSettings, error)
 	// SiteConnectionsGetOrderImport implements SiteConnections_getOrderImport operation.
 	//
 	// Read the saved progress of this store's historical order import.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-import
 	SiteConnectionsGetOrderImport(ctx context.Context, params SiteConnectionsGetOrderImportParams) (*OrderImportProgress, error)
-	// SiteConnectionsGetOrderSubscription implements SiteConnections_getOrderSubscription operation.
+	// SiteConnectionsGetReception implements SiteConnections_getReception operation.
 	//
-	// Read where this Connection's paid order subscription stands.
-	//
-	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-	SiteConnectionsGetOrderSubscription(ctx context.Context, params SiteConnectionsGetOrderSubscriptionParams) (*OrderSubscription, error)
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/reception
+	SiteConnectionsGetReception(ctx context.Context, params SiteConnectionsGetReceptionParams) (*SiteReception, error)
 	// SiteConnectionsList implements SiteConnections_list operation.
 	//
 	// List the Workspace's Connections.
@@ -711,6 +708,10 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
 	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*StoreOrderEventHistory, error)
+	// SiteConnectionsListTopicSubscriptions implements SiteConnections_listTopicSubscriptions operation.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
+	SiteConnectionsListTopicSubscriptions(ctx context.Context, params SiteConnectionsListTopicSubscriptionsParams) ([]SiteTopicSubscription, error)
 	// SiteConnectionsLogo implements SiteConnections_logo operation.
 	//
 	// Fetch an installed adapter's catalog logo.
@@ -723,6 +724,12 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/pause
 	SiteConnectionsPause(ctx context.Context, params SiteConnectionsPauseParams) (*ConnectionResource, error)
+	// SiteConnectionsPreviewAccountOptions implements SiteConnections_previewAccountOptions operation.
+	//
+	// List options for a Data source account setting using the authorization supplied so far.
+	//
+	// POST /workspaces/{workspaceId}/connection-previews/account-options
+	SiteConnectionsPreviewAccountOptions(ctx context.Context, req *PreviewAccountOptionsInput, params SiteConnectionsPreviewAccountOptionsParams) (*ConnectionOptionsPage, error)
 	// SiteConnectionsPreviewSenderOptions implements SiteConnections_previewSenderOptions operation.
 	//
 	// Read the sender choices the given access would offer, before any account is saved: nothing is
@@ -730,13 +737,16 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connection-previews/sender-options
 	SiteConnectionsPreviewSenderOptions(ctx context.Context, req *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams) (*ConnectionOptionsPage, error)
-	// SiteConnectionsPutOrderSubscription implements SiteConnections_putOrderSubscription operation.
+	// SiteConnectionsPutReception implements SiteConnections_putReception operation.
 	//
-	// Register this Connection's live paid order subscription with the Provider. Registering an active
-	// subscription changes nothing.
+	// Save the write-only settings needed to verify direct callbacks.
 	//
-	// PUT /workspaces/{workspaceId}/connections/{connectionId}/order-subscription
-	SiteConnectionsPutOrderSubscription(ctx context.Context, params SiteConnectionsPutOrderSubscriptionParams) (*OrderSubscription, error)
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
+	SiteConnectionsPutReception(ctx context.Context, req *SiteReceptionInput, params SiteConnectionsPutReceptionParams) (*SiteReception, error)
+	// SiteConnectionsPutTopicSubscription implements SiteConnections_putTopicSubscription operation.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions/{topicId}
+	SiteConnectionsPutTopicSubscription(ctx context.Context, req *SiteTopicSubscriptionChange, params SiteConnectionsPutTopicSubscriptionParams) (*SiteTopicSubscription, error)
 	// SiteConnectionsResume implements SiteConnections_resume operation.
 	//
 	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
@@ -756,13 +766,19 @@ type Handler interface {
 	// Import one page of customers using the saved configuration.
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/customer-import/run
-	SiteConnectionsRunCustomerImport(ctx context.Context, req *CustomerImportPageInput, params SiteConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	SiteConnectionsRunCustomerImport(ctx context.Context, req *RunCustomerImportInput, params SiteConnectionsRunCustomerImportParams) (*CustomerImportPage, error)
+	// SiteConnectionsRunEventImport implements SiteConnections_runEventImport operation.
+	//
+	// Import one page of historical Events using the saved configuration.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/event-import/run
+	SiteConnectionsRunEventImport(ctx context.Context, req *RunEventImportInput, params SiteConnectionsRunEventImportParams) (*EventImportProgress, error)
 	// SiteConnectionsRunOrderImport implements SiteConnections_runOrderImport operation.
 	//
 	// Import the next page of historical orders, resuming at the saved checkpoint.
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/order-import/run
-	SiteConnectionsRunOrderImport(ctx context.Context, params SiteConnectionsRunOrderImportParams) (*OrderImportProgress, error)
+	SiteConnectionsRunOrderImport(ctx context.Context, req *RunOrderImportInput, params SiteConnectionsRunOrderImportParams) (*OrderImportProgress, error)
 	// SiteConnectionsSenderOptions implements SiteConnections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -783,6 +799,12 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}/customer-import
 	SiteConnectionsUpdateCustomerImport(ctx context.Context, req *SetCustomerImportInput, params SiteConnectionsUpdateCustomerImportParams) (*CustomerImportSettings, error)
+	// SiteConnectionsUpdateEventImport implements SiteConnections_updateEventImport operation.
+	//
+	// Save the configuration of a historical Event stream.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/event-import
+	SiteConnectionsUpdateEventImport(ctx context.Context, req *SetEventImportInput, params SiteConnectionsUpdateEventImportParams) (*EventImportSettings, error)
 	// SiteContactConsentsGet implements SiteContactConsents_get operation.
 	//
 	// Read the contact's consent on every Channel it has a Destination on: the Channel state, the

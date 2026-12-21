@@ -7,6 +7,7 @@ import type {
   ConnectionCheckState,
   ConnectionHookState,
   ProviderCapability,
+  SiteDataSourceDefinition,
 } from '../../../generated/site-orval/models.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../utils/intlFormats.ts'
@@ -31,10 +32,6 @@ function useCheckWords(report: ConnectionCheck) {
   }
   // Capabilities an account check reports have labels.
   const capabilities: Record<ProviderCapability, string | null> = {
-    eventSource: t(($) => $.settings.eventSources.pageTitle),
-    httpApiGuide: null,
-    commerceSync: t(($) => $.settings.connectionOAuth.commerceSync),
-    businessEvents: t(($) => $.settings.connectionOAuth.businessEvents),
     smsSend: t(($) => $.settings.providerCatalog.smsSend),
     telegramBot: t(($) => $.settings.integrations.providers.telegram),
     emailSend: t(($) => $.settings.providerCatalog.emailSend),
@@ -58,7 +55,13 @@ function useCheckWords(report: ConnectionCheck) {
   return { t, state, issues, capabilities, hooks, balance, permission }
 }
 
-export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
+export function ConnectionCheckReport({
+  report,
+  source,
+}: {
+  report: ConnectionCheck
+  source?: SiteDataSourceDefinition | undefined
+}) {
   const { t, state, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
   return (
     <Stack gap="sm" aria-live="polite">
@@ -79,6 +82,32 @@ export function ConnectionCheckReport({ report }: { report: ConnectionCheck }) {
           <Text fw={500}>{balance}</Text>
         </Group>
       )}
+      {source?.importStreams.map((stream) => {
+        const access = report.importStreams?.find(({ id }) => id === stream.id)
+        return (
+          access && (
+            <Finding
+              key={stream.id}
+              label={stream.displayName}
+              value={state(access.availability)}
+              problem={access.issue ? issues[access.issue] : undefined}
+            />
+          )
+        )
+      })}
+      {source?.subscriptionTopics.map((topic) => {
+        const access = report.subscriptionTopics?.find(({ id }) => id === topic.id)
+        return (
+          access && (
+            <Finding
+              key={topic.id}
+              label={topic.displayName}
+              value={state(access.availability)}
+              problem={access.issue ? issues[access.issue] : undefined}
+            />
+          )
+        )
+      })}
       {report.features.map(
         (feature) =>
           capabilities[feature.capability] && (

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import type {
@@ -7,11 +7,17 @@ import type {
   ConnectionResource,
   OrderImportProgress,
   SiteStartConnectionOAuthInput,
+  SiteProviderCatalogEntry,
+  SiteTopicSubscription,
 } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogMockHandler,
   getSiteConnectionsListMockHandler,
   getSiteConnectionsGetMockHandler,
+  getSiteConnectionsGetReceptionMockHandler,
+  getSiteConnectionsPutReceptionMockHandler,
+  getSiteConnectionsListTopicSubscriptionsMockHandler,
+  getSiteConnectionsPutTopicSubscriptionMockHandler,
   getSiteConnectionsListStoreOrderEventsMockHandler,
   getSiteConnectionsGetOrderImportMockHandler,
   getSiteConnectionsDependenciesMockHandler,
@@ -21,12 +27,13 @@ import {
   getSiteConnectionsListUrl,
   getSiteConnectionsCheckUrl,
   getSiteConnectionsGetUrl,
-  getSiteConnectionsPutOrderSubscriptionUrl,
+  getSiteConnectionsPutTopicSubscriptionUrl,
   getSiteConnectionsGetOrderImportUrl,
   getSiteConnectionsRunOrderImportUrl,
   getSiteConnectionsPauseUrl,
   getSiteConnectionsCreateOAuthAttemptUrl,
   getSiteConnectionsDiscardStoreOrderEventUrl,
+  getSiteConnectionsRetryStoreOrderEventUrl,
   getSiteConnectionsAcknowledgeStoreOrderEventUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
@@ -35,6 +42,7 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/data-sou
 import { inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  SHOPIFY_DATA_SOURCE,
   SHOPIFY_SETUP_PROVIDER,
   noProviderLimit,
   standing,
@@ -57,7 +65,7 @@ const store: ConnectionDetails = {
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
-  orderSubscriptionState: 'inactive',
+
   ...noProviderLimit(),
   standing: standing(),
   waitingOrderEvents: 0,
@@ -69,9 +77,34 @@ const store: ConnectionDetails = {
   },
 }
 
+const activeOrderTopic: SiteTopicSubscription = {
+  id: 'orders',
+  displayName: 'Orders',
+  parametersSchema: '',
+  parameters: {},
+  state: 'active',
+  active: true,
+  desiredActive: true,
+  canActivate: true,
+  canRemove: true,
+}
+
+const inactiveOrderTopic: SiteTopicSubscription = {
+  ...activeOrderTopic,
+  state: 'inactive',
+  active: false,
+  desiredActive: false,
+  canRemove: false,
+}
+
+beforeEach(() => {
+  worker.use(getSiteConnectionsGetReceptionMockHandler({ address: null, consentQuestions: {} }))
+})
+
 test('a paused store says how many deliveries wait for its resume', async () => {
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler({ ...store, paused: true, waitingOrderEvents: 3 }),
@@ -97,6 +130,7 @@ async function openStore(providerId = store.providerId) {
 test('a Member can read store authorization and callback verification rules', async () => {
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
@@ -106,28 +140,31 @@ test('a Member can read store authorization and callback verification rules', as
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText('Account example-store.myshopify.com')).toBeVisible()
   await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
-  await expect
-    .element(screen.getByText(/For Shopify order callbacks, Sphericon verifies the signature/))
-    .toBeVisible()
+  await expect.element(screen.getByText(/Sphericon verifies callbacks from Shopify/)).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Start live orders' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Subscribe' })).not.toBeInTheDocument()
   await expectAccessible()
 })
 
 test('starts live order delivery independently and resumes a failed historical import', async () => {
-  let record = store
-  let progress: OrderImportProgress = { started: true, complete: false, processed: 12 }
+  let subscription = inactiveOrderTopic
+  let progress: OrderImportProgress = {
+    syncMode: 'backfill',
+    parameters: {},
+    started: true,
+    complete: false,
+    failed: false,
+    processed: 12,
+  }
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     http.get<{ workspaceId: string }>(getSiteConnectionsListUrl(':workspaceId'), () =>
-      HttpResponse.json([record]),
+      HttpResponse.json([store]),
     ),
     http.get<{ workspaceId: string; connectionId: string }>(
       getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
-      () => HttpResponse.json(record),
+      () => HttpResponse.json(store),
     ),
     http.post(
       getSiteConnectionsCheckUrl(':workspaceId', ':connectionId'),
@@ -139,7 +176,7 @@ test('starts live order delivery independently and resumes a failed historical i
             warnings: [],
             features: [
               {
-                capability: 'businessEvents',
+                capability: 'deliveryCallbacks',
                 availability: 'unavailable',
                 issue: 'permissionDenied',
               },
@@ -150,31 +187,41 @@ test('starts live order delivery independently and resumes a failed historical i
             access: 'available',
             permissions: [],
             warnings: [],
-            features: [{ capability: 'businessEvents', availability: 'available' }],
+            features: [{ capability: 'deliveryCallbacks', availability: 'available' }],
           }),
       ),
     ),
-    http.put<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsPutOrderSubscriptionUrl(':workspaceId', ':connectionId'),
+    getSiteConnectionsListTopicSubscriptionsMockHandler(() => [subscription]),
+    http.put(
+      getSiteConnectionsPutTopicSubscriptionUrl(':workspaceId', ':connectionId', ':topicId'),
       () => {
-        record = { ...store, orderSubscriptionState: 'active' }
-        return HttpResponse.json({ state: 'active' })
+        subscription = activeOrderTopic
+        return HttpResponse.json(subscription)
       },
     ),
     getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
     http.get<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsGetOrderImportUrl(':workspaceId', ':connectionId'),
+      getSiteConnectionsGetOrderImportUrl(':workspaceId', ':connectionId', {
+        streamId: 'orders',
+      }).replace('?streamId=orders', ''),
       () => HttpResponse.json(progress),
     ),
     http.post<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId'),
-      () => siteRefusal(503, { fields: {}, form: 'The store could not provide orders' }),
+      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId', {
+        streamId: 'orders',
+      }).replace('?streamId=orders', ''),
+      () => {
+        progress = { ...progress, failed: true }
+        return HttpResponse.json(progress)
+      },
       { once: true },
     ),
     http.post<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId'),
+      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId', {
+        streamId: 'orders',
+      }).replace('?streamId=orders', ''),
       () => {
-        progress = { started: true, complete: true, processed: 16 }
+        progress = { ...progress, started: true, complete: true, failed: false, processed: 16 }
         return HttpResponse.json(progress)
       },
     ),
@@ -185,7 +232,6 @@ test('starts live order delivery independently and resumes a failed historical i
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText('read_orders', { exact: true })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Reauthorize' })).toBeVisible()
-  await expect.element(screen.getByText('12 orders processed')).toBeVisible()
   await screen
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'More actions' })
@@ -193,27 +239,26 @@ test('starts live order delivery independently and resumes a failed historical i
   await screen.getByRole('menuitem', { name: 'Test connection' }).click()
   const check = screen.getByRole('dialog', { name: 'Test connection' })
   await expect.element(check.getByText('Unavailable')).toBeVisible()
-  await expect
-    .element(screen.getByRole('button', { name: 'Start live orders', includeHidden: true }))
-    .not.toBeInTheDocument()
   await check.getByRole('button', { name: 'Test again' }).click()
   await expect.element(check.getByText('Unavailable')).not.toBeInTheDocument()
   await userEvent.keyboard('{Escape}')
-  await screen.getByRole('button', { name: 'Start live orders' }).click()
+  await screen.getByRole('button', { name: 'Subscribe' }).click()
   await expect
-    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))
+    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
     .toBeVisible()
+  await screen.getByRole('button', { name: 'Orders', exact: true }).click()
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
 
   await screen.getByRole('button', { name: 'Resume import' }).click()
   await expect.element(screen.getByText('Order import interrupted')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Stop live orders' })).toBeVisible()
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
   await screen.getByRole('button', { name: 'Resume import' }).click()
   await expect.element(screen.getByText('Import complete')).toBeVisible()
   await expect.element(screen.getByText('16 orders processed')).toBeVisible()
+  await expectAccessible()
+  await userEvent.keyboard('{Escape}')
   await expect
-    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))
+    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
     .toBeVisible()
   await expectAccessible()
 })
@@ -222,23 +267,34 @@ test('pausing historical import keeps a live subscription and its event history'
   const nextPage = Promise.withResolvers<Response>()
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
-    getSiteConnectionsGetMockHandler({ ...store, orderSubscriptionState: 'active' }),
+    getSiteConnectionsGetMockHandler(store),
     getSiteConnectionsListStoreOrderEventsMockHandler({
       items: [
         {
           id: testId(56),
           kind: 'orderPaid',
           outcome: 'applied',
+          operations: [{ kind: 'order', outcome: 'accepted' }],
           receivedAt: '2026-12-17T10:00:00Z',
         },
       ],
       nextCursor: null,
     }),
-    getSiteConnectionsGetOrderImportMockHandler({ started: true, complete: false, processed: 12 }),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: true,
+      complete: false,
+      failed: false,
+      processed: 12,
+    }),
     http.post<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId'),
+      getSiteConnectionsRunOrderImportUrl(':workspaceId', ':connectionId', {
+        streamId: 'orders',
+      }).replace('?streamId=orders', ''),
       async () => nextPage.promise,
       { once: true },
     ),
@@ -246,25 +302,31 @@ test('pausing historical import keeps a live subscription and its event history'
 
   const { screen } = await openStore()
   await expect
-    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))
+    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
     .toBeVisible()
-  await expect.element(screen.getByText('Accepted', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Order · Accepted', { exact: true })).toBeVisible()
+  await screen.getByRole('button', { name: 'Orders', exact: true }).click()
   await screen.getByRole('button', { name: 'Resume import' }).click()
   await screen.getByRole('button', { name: 'Pause import' }).click()
-  nextPage.resolve(HttpResponse.json({ started: true, complete: false, processed: 12 }))
+  nextPage.resolve(
+    HttpResponse.json({ started: true, complete: false, failed: false, processed: 12 }),
+  )
 
   await expect.element(screen.getByRole('button', { name: 'Resume import' })).toBeVisible()
   await expect.element(screen.getByText('12 orders processed')).toBeVisible()
+  await expectAccessible()
+  await userEvent.keyboard('{Escape}')
   await expect
-    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Live orders are on'))
+    .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
     .toBeVisible()
-  await expect.element(screen.getByText('Accepted', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Order · Accepted', { exact: true })).toBeVisible()
 })
 
 test('reviews all affected store and sending uses before pausing the account', async () => {
-  let record: ConnectionResource = { ...store, orderSubscriptionState: 'active' }
+  let record: ConnectionResource = store
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     http.get<{ workspaceId: string }>(getSiteConnectionsListUrl(':workspaceId'), () =>
       HttpResponse.json([record]),
@@ -274,10 +336,17 @@ test('reviews all affected store and sending uses before pausing the account', a
       () => HttpResponse.json(record),
     ),
     getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
-    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: false,
+      complete: false,
+      failed: false,
+      processed: 0,
+    }),
     getSiteConnectionsDependenciesMockHandler({
-      orderSubscription: true,
-      deleteBlockedBy: 'orderSubscription',
+      topicSubscriptions: true,
+      deleteBlockedBy: 'topicSubscriptions',
       senders: [
         { id: testId(58), name: 'Primary sender' },
         { id: testId(59), name: 'Secondary sender' },
@@ -293,7 +362,7 @@ test('reviews all affected store and sending uses before pausing the account', a
   )
 
   const { screen } = await openStore()
-  await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
+  await expect.element(screen.getByText('No verified deliveries yet.')).toBeVisible()
   await screen
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'More actions' })
@@ -301,19 +370,19 @@ test('reviews all affected store and sending uses before pausing the account', a
   await screen.getByRole('menuitem', { name: 'Pause all uses' }).click()
   const impact = screen.getByRole('dialog', { name: 'Pause all uses' })
   await expect.element(impact.getByText('Order and customer imports')).toBeVisible()
-  await expect.element(impact.getByText('Live order delivery')).toBeVisible()
+  await expect.element(impact.getByText('Event subscriptions')).toBeVisible()
   await expect.element(impact.getByText('Primary sender')).toBeVisible()
   await expect.element(impact.getByText('Secondary sender')).toBeVisible()
   await expectAccessible()
   await impact.getByRole('button', { name: 'Cancel' }).click()
-  await expect.element(screen.getByRole('button', { name: 'Stop live orders' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Remove subscription' })).toBeVisible()
   await screen
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'More actions' })
     .click()
   await screen.getByRole('menuitem', { name: 'Pause all uses' }).click()
   await impact.getByRole('button', { name: 'Pause all uses' }).click()
-  await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
+  await expect.element(screen.getByText('No verified deliveries yet.')).toBeVisible()
   await screen
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'More actions' })
@@ -325,10 +394,18 @@ test('offers to reauthorize the same store when the connection check reports a m
   const requests: unknown[] = []
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: false,
+      complete: false,
+      failed: false,
+      processed: 0,
+    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
     getSiteConnectionsCheckMockHandler({
       access: 'available',
@@ -348,7 +425,7 @@ test('offers to reauthorize the same store when the connection check reports a m
     ),
   )
   const { screen } = await openStore()
-  await expect.element(screen.getByText('No verified order events yet.')).toBeVisible()
+  await expect.element(screen.getByText('No verified deliveries yet.')).toBeVisible()
   await screen
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'More actions' })
@@ -381,13 +458,21 @@ test('a store the catalog declares by capabilities and setup gets the same scree
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([example]),
     getSiteConnectionsGetMockHandler(example),
-    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([inactiveOrderTopic]),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: false,
+      complete: false,
+      failed: false,
+      processed: 0,
+    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
   )
 
   const { screen } = await openStore(example.providerId)
   await expect
-    .element(screen.getByText(/For Example Shop order callbacks, Sphericon verifies/))
+    .element(screen.getByText(/Sphericon verifies callbacks from Example Shop/))
     .toBeVisible()
   await expect
     .element(
@@ -396,7 +481,7 @@ test('a store the catalog declares by capabilities and setup gets the same scree
       ),
     )
     .toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Start live orders' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Subscribe' })).toBeVisible()
   await screen
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'More actions' })
@@ -417,22 +502,29 @@ test('a store the catalog declares by capabilities and setup gets the same scree
 test('a store whose setup is not OAuth offers no revoke and no callback verification copy', async () => {
   worker.use(
     getSiteConnectionsCatalogMockHandler([
-      { ...SHOPIFY_SETUP_PROVIDER, capabilities: ['commerceSync'], setup: 'accountSchema' },
+      {
+        ...SHOPIFY_SETUP_PROVIDER,
+        dataSource: { ...SHOPIFY_DATA_SOURCE, subscriptionTopics: [] },
+        setup: 'accountSchema',
+      },
     ]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: false,
+      complete: false,
+      failed: false,
+      processed: 0,
+    }),
   )
 
   const { screen } = await openStore()
   await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
-  await expect
-    .element(screen.getByText(/order callbacks, Sphericon verifies/))
-    .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Start live orders' }))
-    .not.toBeInTheDocument()
+  await expect.element(screen.getByText(/Sphericon verifies callbacks/)).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Subscribe' })).not.toBeInTheDocument()
   await screen
     .getByRole('dialog', { name: 'Test store' })
     .getByRole('button', { name: 'More actions' })
@@ -442,20 +534,34 @@ test('a store whose setup is not OAuth offers no revoke and no callback verifica
     .not.toBeInTheDocument()
 })
 
-test('a Member who manages Connections discards a failed delivery and acknowledges a Conflict', async () => {
+test('a Member who manages Connections inspects operation outcomes and recovers a delivery', async () => {
   const settled: string[] = []
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
-    getSiteConnectionsGetMockHandler({ ...store, orderSubscriptionState: 'active' }),
-    getSiteConnectionsGetOrderImportMockHandler({ started: true, complete: true, processed: 12 }),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: true,
+      complete: true,
+      failed: false,
+      processed: 12,
+    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({
       items: [
         {
           id: testId(57),
           kind: 'order.paid',
           outcome: 'failed',
+          operations: [
+            { kind: 'identify', outcome: 'accepted' },
+            { kind: 'other', outcome: 'ignored' },
+            { kind: 'track', outcome: 'refused' },
+            { kind: 'track', outcome: 'failed' },
+          ],
           receivedAt: '2026-12-17T11:00:00Z',
         },
         {
@@ -475,6 +581,13 @@ test('a Member who manages Connections discards a failed delivery and acknowledg
       nextCursor: null,
     }),
     http.post<{ workspaceId: string; orderEventId: string }>(
+      getSiteConnectionsRetryStoreOrderEventUrl(':workspaceId', ':orderEventId'),
+      ({ params }) => {
+        settled.push(`retry ${params.orderEventId}`)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+    http.post<{ workspaceId: string; orderEventId: string }>(
       getSiteConnectionsDiscardStoreOrderEventUrl(':workspaceId', ':orderEventId'),
       ({ params }) => {
         settled.push(`discard ${params.orderEventId}`)
@@ -492,26 +605,43 @@ test('a Member who manages Connections discards a failed delivery and acknowledg
 
   const { screen } = await openStore()
   await expect.element(screen.getByRole('button', { name: 'Acknowledge' })).toBeVisible()
+  await expectAccessible()
   // A discard asks first: cancelling keeps the delivery, confirming drops it.
   const failed = screen.getByRole('row', { name: /Processing retries exhausted/ })
+  await expect.element(failed.getByText('Identify · Accepted')).toBeVisible()
+  await expect.element(failed.getByText('Other operation · Ignored')).toBeVisible()
+  await expect.element(failed.getByText('Track · Refused')).toBeVisible()
+  await expect.element(failed.getByText('Track · Failed')).toBeVisible()
+  await failed.getByRole('button', { name: 'Retry' }).click()
+  await expect.poll(() => settled).toEqual([`retry ${testId(57)}`])
   await failed.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Discard' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
   await screen.getByRole('button', { name: 'Acknowledge' }).click()
-  await expect.poll(() => settled).toEqual([`acknowledge ${testId(56)}`])
+  await expect.poll(() => settled).toEqual([`retry ${testId(57)}`, `acknowledge ${testId(56)}`])
   await failed.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Discard' }).click()
   await screen.getByRole('dialog').getByRole('button', { name: 'Discard' }).click()
-  await expect.poll(() => settled).toEqual([`acknowledge ${testId(56)}`, `discard ${testId(57)}`])
+  await expect
+    .poll(() => settled)
+    .toEqual([`retry ${testId(57)}`, `acknowledge ${testId(56)}`, `discard ${testId(57)}`])
 })
 
 test('a Member without the right to manage Connections sees no delivery to settle', async () => {
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
+    getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsGetOrderImportMockHandler({ started: false, complete: false, processed: 0 }),
+    getSiteConnectionsGetOrderImportMockHandler({
+      syncMode: 'backfill',
+      parameters: {},
+      started: false,
+      complete: false,
+      failed: false,
+      processed: 0,
+    }),
     getSiteConnectionsListStoreOrderEventsMockHandler({
       items: [
         {
@@ -535,4 +665,172 @@ test('a Member without the right to manage Connections sees no delivery to settl
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText('Processing retries exhausted')).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Acknowledge' })).not.toBeInTheDocument()
+})
+
+test('configures and copies the receiving address for a manual callback source', async () => {
+  const provider: SiteProviderCatalogEntry = {
+    ...SHOPIFY_SETUP_PROVIDER,
+    providerId: 'example-direct-feed',
+    displayName: 'Example direct feed',
+    setup: 'accountSchema',
+    accountSchema: '',
+    canAuthorizeAccount: false,
+    capabilities: [],
+    dataSource: {
+      receiveEvents: {
+        mode: 'direct',
+        consentForms: [
+          {
+            id: 'ticket-form',
+            displayName: 'Ticket form',
+            questions: [{ id: 'required', wording: 'I agree to receive updates', required: true }],
+          },
+        ],
+        settingsSchema: JSON.stringify({
+          type: 'object',
+          additionalProperties: false,
+          properties: { token: { type: 'string', title: 'Verification token', writeOnly: true } },
+          required: ['token'],
+        }),
+      },
+      subscriptionTopics: [],
+      importStreams: [],
+    },
+  }
+  const { oauthMetadata: _oauthMetadata, ...baseConnection } = store
+  const connection: ConnectionDetails = {
+    ...baseConnection,
+    name: 'Manual callback',
+    canChangeAuthorization: false,
+    providerId: provider.providerId,
+  }
+  const address = 'https://app.example.com/hooks/events/manual-callback-address'
+  let reception: { address: string | null; consentQuestions: Record<string, string> } = {
+    address: null,
+    consentQuestions: {},
+  }
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([provider]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([connection]),
+    getSiteConnectionsGetMockHandler(connection),
+    getSiteConnectionsGetReceptionMockHandler(() => reception),
+    getSiteConnectionsPutReceptionMockHandler(async ({ request }) => {
+      expect(await request.json()).toEqual({
+        settings: { token: 'verification-test-value' },
+        consentQuestions: { 'ticket-form': 'required' },
+      })
+      reception = { address, consentQuestions: { 'ticket-form': 'required' } }
+      return reception
+    }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+  )
+
+  const { screen } = await openStore(provider.providerId)
+  await expect
+    .element(screen.getByRole('heading', { name: 'Authentication' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Edit callback verification settings' }).click()
+  await screen.getByLabelText(/Verification token/).fill('verification-test-value')
+  await screen.getByRole('combobox', { name: 'Marketing consent question for Ticket form' }).click()
+  await screen.getByRole('option', { name: 'I agree to receive updates' }).click()
+  await expect
+    .element(screen.getByText('This question is required. Its answers cannot record consent.'))
+    .toBeVisible()
+  await expectAccessible()
+  await screen
+    .getByRole('dialog', { name: 'Direct callbacks' })
+    .getByRole('button', { name: 'Save', exact: true })
+    .click()
+  await expect.element(screen.getByLabelText('Receiving address')).toHaveValue(address)
+  await screen.getByRole('button', { name: 'Copy Receiving address' }).click()
+  await expect.element(screen.getByText('No verified deliveries yet.')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Subscribe' })).not.toBeInTheDocument()
+})
+
+test('renders subscription settings and recovers from a failed topic change', async () => {
+  const parametersSchema = JSON.stringify({
+    type: 'object',
+    additionalProperties: false,
+    properties: { queue: { type: 'string', title: 'Queue' } },
+    required: ['queue'],
+  })
+  const provider: SiteProviderCatalogEntry = {
+    ...SHOPIFY_SETUP_PROVIDER,
+    providerId: 'example-helpdesk',
+    displayName: 'Example Helpdesk',
+    setup: 'accountSchema',
+    capabilities: [],
+    dataSource: {
+      receiveEvents: { mode: 'direct', settingsSchema: '' },
+      subscriptionTopics: [{ id: 'ticket-closed', displayName: 'Ticket closed', parametersSchema }],
+      importStreams: [
+        {
+          id: 'closures',
+          displayName: 'Ticket closures',
+          reader: 'events',
+          syncModes: ['backfill'],
+          parametersSchema: '',
+        },
+      ],
+    },
+  }
+  const { oauthMetadata: _oauthMetadata, ...base } = store
+  const connection = { ...base, providerId: provider.providerId }
+  let subscription: SiteTopicSubscription = {
+    id: 'ticket-closed',
+    displayName: 'Ticket closed',
+    parametersSchema,
+    parameters: {},
+    state: 'inactive',
+    active: false,
+    desiredActive: false,
+    canActivate: true,
+    canRemove: false,
+  }
+  const updated: SiteTopicSubscription = {
+    ...subscription,
+    parameters: { queue: 'Customer support' },
+    state: 'active',
+    active: true,
+    desiredActive: true,
+    canRemove: true,
+  }
+  const nextResponse = inTurn<SiteTopicSubscription>(
+    () => ({ ...updated, state: 'failed', active: false, issue: 'temporarilyUnavailable' }),
+    () => updated,
+  )
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([provider]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([connection]),
+    getSiteConnectionsGetMockHandler(connection),
+    getSiteConnectionsListTopicSubscriptionsMockHandler(() => [subscription]),
+    getSiteConnectionsPutTopicSubscriptionMockHandler(async ({ request }) => {
+      expect(await request.json()).toEqual({
+        active: true,
+        parameters: { queue: 'Customer support' },
+      })
+      subscription = nextResponse()
+      return subscription
+    }),
+    getSiteConnectionsListStoreOrderEventsMockHandler({ items: [], nextCursor: null }),
+  )
+  const { screen } = await openStore(provider.providerId)
+  await expect.element(screen.getByRole('heading', { name: 'Ticket closed' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Ticket closures' })).toBeVisible()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Subscribe', exact: true }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Ticket closed' })
+  await dialog.getByLabelText(/Queue/).fill('Customer support')
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.element(screen.getByText('Subscription change failed')).toBeVisible()
+  await screen.getByRole('button', { name: 'Retry subscription change' }).click()
+  await expect.element(dialog.getByLabelText(/Queue/)).toHaveValue('Customer support')
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.element(screen.getByText('Subscribed', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Order import' }))
+    .not.toBeInTheDocument()
 })

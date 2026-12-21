@@ -5,6 +5,9 @@
 package linktarget
 
 import (
+	"errors"
+	"fmt"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -29,21 +32,27 @@ type Unsubscribe struct {
 	OutboundMessageID int64
 }
 
-// UnsubscribeOf is the target of the unsubscribe link in a message sent on channel from source: the
-// one place that decides what the link opts out of. A text opts its number out of every SMS of the
-// Workspace (ADR 0077: on SMS every opt-out is Channel-wide), so its source is everything; any other
-// message opts its destination out of its own Sending source (ADR 0078). contactID and broadcastID
-// are 0 when the message has none.
-func UnsubscribeOf(channel channels.Channel, source sendingsource.Source, destination string, workspaceID, contactID, broadcastID, messageID int64) Unsubscribe {
-	switch channel {
+// ErrInvalidPreference marks a Preference link whose scope or Destination cannot be used.
+var ErrInvalidPreference = errors.New("invalid preference link")
+
+// RequireWorkspace refuses a Preference link scoped to another Workspace.
+func (u Unsubscribe) RequireWorkspace(workspaceID int64) error {
+	if u.WorkspaceID != workspaceID {
+		return fmt.Errorf("%w: workspace does not match the link", ErrInvalidPreference)
+	}
+	return nil
+}
+
+// ForMessage scopes a message's unsubscribe target. A text opts its number out of every SMS of
+// the Workspace (ADR 0077). Any other message opts its destination out of its own Sending source
+// (ADR 0078).
+func (u Unsubscribe) ForMessage() Unsubscribe {
+	switch u.Channel {
 	case channels.SMS:
-		source = sendingsource.Everything()
+		u.Source = sendingsource.Everything()
 	case channels.Email, channels.Telegram: // The link keeps the message's own source.
 	}
-	return Unsubscribe{
-		Channel: channel, Source: source, Destination: destination, WorkspaceID: workspaceID,
-		ContactID: contactID, BroadcastID: broadcastID, OutboundMessageID: messageID,
-	}
+	return u
 }
 
 // Confirmation is the payload a double-opt-in confirmation link carries (ADR

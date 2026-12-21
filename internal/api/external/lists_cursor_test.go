@@ -45,26 +45,12 @@ func sxCursor(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *ext
 
 func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 	env := testhelper.Setup(t)
-	t.Run("Tags of a Contact", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeContactsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.TagList, error) {
-			return c.TagsListForContact(t.Context(), externalapi.TagsListForContactParams{ContactID: entityIDString(fixtures.SxCursorContactAID), Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.TagResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorTagBID, fixtures.SxCursorTagAID)
-	})
 	t.Run("Integrations", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeIntegrationsRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.IntegrationList, error) {
 			return c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
 		}, func(it externalapi.IntegrationResource) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorSmtpID, fixtures.SxCursorInboxID)
-	})
-	t.Run("Custom fields", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeCustomFieldsRead)
-		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.CustomFieldList, error) {
-			return c.CustomFieldsList(t.Context(), externalapi.CustomFieldsListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
-		}, func(it externalapi.CustomFieldResource) externalapi.EntityID { return it.ID },
-			fixtures.SxCursorFieldBID, fixtures.SxCursorFieldAID)
 	})
 	t.Run("Sending domains", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeSendingDomainsRead)

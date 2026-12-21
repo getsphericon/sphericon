@@ -43,11 +43,22 @@ type ReportLink struct {
 	ExpiresAt   time.Time
 }
 
+// Reports issues and follows links to the refused rows of completed imports.
+type Reports struct {
+	imports *Module
+	links   *downloadlinks.Module
+}
+
+// NewReports builds the report downloads over the imports and their download links.
+func NewReports(imports *Module, links *downloadlinks.Module) *Reports {
+	return &Reports{imports: imports, links: links}
+}
+
 // ReportLink issues the link to the refused rows' report of the import id, in the session the
 // request is made in (downloadlinks): an import that has not ended is ErrReportPending, one whose
 // report has no row ErrNoReport.
-func (m *Module) ReportLink(ctx context.Context, s *ent.Scoped, id int64, session string) (ReportLink, error) {
-	v, err := m.Get(ctx, s, id)
+func (m *Reports) ReportLink(ctx context.Context, s *ent.Scoped, id int64, session string) (ReportLink, error) {
+	v, err := m.imports.Get(ctx, s, id)
 	if err != nil {
 		return ReportLink{}, err
 	}
@@ -99,7 +110,7 @@ type Download struct {
 // original cells, in the file's order, with what was refused or dropped and why. The report is
 // deleted by the Download's Delivered, once its driver has delivered it whole, so a stream cut
 // short keeps it. A link that does not stand is downloadlinks.ErrLinkInvalid.
-func (m *Module) Report(ctx context.Context, s *ent.Scoped, in ReportInput) (Download, error) {
+func (m *Reports) Report(ctx context.Context, s *ent.Scoped, in ReportInput) (Download, error) {
 	imp, err := load(ctx, s, in.ImportID)
 	if err != nil {
 		return Download{}, err
@@ -120,7 +131,7 @@ func (m *Module) Report(ctx context.Context, s *ent.Scoped, in ReportInput) (Dow
 }
 
 // reportPages are the pages of imp's report as CSV records, its header first.
-func (m *Module) reportPages(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) iter.Seq2[[][]string, error] {
+func (m *Reports) reportPages(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) iter.Seq2[[][]string, error] {
 	return func(yield func([][]string, error) bool) {
 		page := [][]string{append(append([]string{}, imp.Header...), IssuesHeader)}
 		after := 0
@@ -150,8 +161,8 @@ func (m *Module) reportPages(ctx context.Context, s *ent.Scoped, imp *ent.Contac
 }
 
 // dropReport deletes the report of the import id, delivered whole.
-func (m *Module) dropReport(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+func (m *Reports) dropReport(ctx context.Context, s *ent.Scoped, id int64) error {
+	return m.imports.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if _, err := ts.ContactImportReportRow().Delete().Where(contactimportreportrow.ContactImportID(id)).Exec(ctx); err != nil {
 			return err
 		}

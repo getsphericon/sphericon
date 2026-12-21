@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
-// OrderHooks receives paid order callbacks for Connections with a registered subscription.
+// OrderHooks receives verified Business events for Connections.
 type OrderHooks struct {
 	client      *ent.Unscoped
 	bus         *events.Bus
@@ -32,46 +32,60 @@ func NewOrderHooks(client *ent.Unscoped, bus *events.Bus, accounts *connections.
 	return &OrderHooks{client: client, bus: bus, connections: accounts, recording: recording, callbacks: callbacks, now: now}
 }
 
-// Receive verifies the original request and accepts a paid order before acknowledging its delivery.
-func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (Answer, error) {
+// ReceiveDirect verifies a callback bound to an app-issued address and its saved settings.
+func (m *OrderHooks) ReceiveDirect(ctx context.Context, rawID string, in Callback) (Answer, error) {
 	id, err := strconv.ParseInt(rawID, 10, 64)
-	if err != nil || id < 1 {
+	if err != nil || id < 1 || in.Key == "" {
 		return Answer{}, ErrNoHook
 	}
-	if in.Method != http.MethodPost {
-		return Answer{}, ErrMethod
-	}
-	row, err := m.client.Connection.Query().Where(connection.ID(id), connection.ExternalAccountNotNil(),
-		connection.OrderSubscriptionURLEQ(in.URL), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).Only(ctx)
+	row, err := m.client.Connection.Query().Where(connection.ID(id),
+		connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).Only(ctx)
 	if ent.IsNotFound(err) {
 		return Answer{}, ErrNoHook
 	}
 	if err != nil {
 		return Answer{}, err
 	}
-	if row.ExternalAccount == nil || row.AuthorizationEncrypted == "" {
-		return Answer{}, ErrNoHook
+	address := in.URL
+	if row.ReceptionKey != in.Key {
+		address, err = m.connections.TopicCallbackAddress(row, in.Key)
+		if err != nil {
+			return Answer{}, inboundfacts.ErrUnavailable
+		}
+		if address == "" {
+			return Answer{}, ErrNoHook
+		}
 	}
-	if m.callbacks == nil {
+	settings, headers, err := m.connections.ReceptionVerification(ctx, row)
+	if err != nil || m.callbacks == nil {
 		return Answer{}, inboundfacts.ErrUnavailable
 	}
-	setup, err := m.connections.OrderCallbackSetup(ctx, row)
+	oauth, err := m.connections.TopicOAuthCallback(ctx, row, address)
 	if err != nil {
 		return Answer{}, inboundfacts.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
 		ProviderId: string(row.ProviderID), Method: in.Method, Url: in.URL, Body: in.Body,
-		Oauth: &v1.OAuthCallback{
-			Account: *row.ExternalAccount, ClientSecret: setup.App.ClientSecret, ExpectedUrl: *row.OrderSubscriptionURL,
-		},
+		Oauth: oauth, Settings: settings, Headers: callbackHeaders(in.Header, headers),
 	}
-	for _, name := range setup.CallbackHeaders() {
+	return m.verifyBusinessEvents(ctx, row, req, in.Key)
+}
+
+func callbackHeaders(original http.Header, names []string) []*v1.CallbackHeader {
+	var result []*v1.CallbackHeader
+	for _, name := range names {
 		header := &v1.CallbackHeader{Name: name}
-		for _, value := range in.Header.Values(name) {
+		for _, value := range original.Values(name) {
 			header.Values = append(header.Values, []byte(value))
 		}
-		req.Headers = append(req.Headers, header)
+		result = append(result, header)
 	}
+	return result
+}
+
+func (m *OrderHooks) verifyBusinessEvents(ctx context.Context, row *ent.Connection, req *v1.VerifyCallbackRequest, receivingKey string) (Answer, error) {
+	// The app's account binding grants authority for typed Orders.
+	allowOrder := connections.StableAccountID(row) != ""
 	reply, err := m.callbacks.VerifyCallback(ctx, req)
 	if err != nil {
 		return Answer{}, inboundfacts.ErrUnavailable
@@ -82,14 +96,42 @@ func (m *OrderHooks) Receive(ctx context.Context, rawID string, in Callback) (An
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
 		return Answer{}, inboundfacts.ErrMalformed
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
-		orders, ok := reply.GetResult().(*v1.VerifyCallbackResponse_Orders)
-		if !ok || len(orders.Orders.GetOrders()) != 1 {
+		if challenge := reply.GetChallenge(); challenge != nil {
+			return businessCallbackAnswer(challenge)
+		}
+		answer, err := businessCallbackAnswer(reply.GetAcknowledgement())
+		if err != nil {
+			return Answer{}, err
+		}
+		delivery := reply.GetBusinessEvents()
+		if delivery == nil {
 			return Answer{}, inboundfacts.ErrUnreadable
 		}
-		return Answer{}, m.accept(ctx, row, orders.Orders.GetDeliveryId(), orders.Orders.GetOrders()[0])
+		return answer, m.accept(ctx, row, delivery, receivingKey, allowOrder)
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
 		return Answer{}, nil
 	default:
 		return Answer{}, inboundfacts.ErrUnavailable
 	}
+}
+
+// The adapter can request a small data response. Keep active content off the app origin.
+func businessCallbackAnswer(reply *v1.CallbackChallenge) (Answer, error) {
+	code := reply.GetStatusCode()
+	body := reply.GetBody()
+	if (code != 0 && (code < 200 || code > 299)) || len(body) > 4096 ||
+		((code == http.StatusNoContent || code == http.StatusResetContent) && len(body) != 0) {
+		return Answer{}, inboundfacts.ErrUnreadable
+	}
+	contentType := reply.GetContentType()
+	switch contentType {
+	case "":
+		if len(body) > 0 {
+			contentType = "text/plain"
+		}
+	case "text/plain", "application/json":
+	default:
+		return Answer{}, inboundfacts.ErrUnreadable
+	}
+	return Answer{StatusCode: int(code), ContentType: contentType, Body: body}, nil
 }

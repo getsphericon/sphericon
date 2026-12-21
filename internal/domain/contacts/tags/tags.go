@@ -51,21 +51,8 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, search string, p pagin
 	return pagination.List(ctx, p, q.Order(ent.Asc(tag.FieldName)))
 }
 
-// PageForContact is one page, read by cursor (ADR 0222), of the Tags a Contact has. ErrNotFound when the Workspace has no such
-// Contact.
-func (m *Module) PageForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.NewestParams) (pagination.NewestPage[*ent.Tag], error) {
-	if err := requireContact(ctx, s, contactID); err != nil {
-		return pagination.NewestPage[*ent.Tag]{}, err
-	}
-	return pageOf(ctx, s.Tag().Query().Where(tag.HasContactsWith(contact.ID(contactID))), p)
-}
-
-// pageOf is the page of the Tags q reads, newest first.
-func pageOf(ctx context.Context, q *ent.TagQuery, p pagination.NewestParams) (pagination.NewestPage[*ent.Tag], error) {
-	return pagination.ReadNewest(ctx, q, p, func(r *ent.Tag) pagination.Newest { return pagination.NewestOf(r.CreatedAt, r.ID) })
-}
-
-// ForContact returns one page of the Tags a Contact has, ordered by name.
+// ForContact returns one page of the Tags a Contact has, ordered by name, the one list /site and
+// /api both read (ADR 0342). ErrNotFound when the Workspace has no such Contact.
 func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.Tag], error) {
 	if err := requireContact(ctx, s, contactID); err != nil {
 		return pagination.Page[*ent.Tag]{}, err

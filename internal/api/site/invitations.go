@@ -102,5 +102,5 @@ func (h *Handlers) SitePublicInvitationsAccept(ctx context.Context, req *siteapi
 	// say (a Verified User's address needs neither).
 	in := inputs.InvitationAcceptance(req)
 	in.SessionEmail = sessionEmail
-	return h.Users.AcceptInvitationLink(ctx, params.Token, in)
+	return h.InvitedAccounts.AcceptInvitationLink(ctx, params.Token, in)
 }

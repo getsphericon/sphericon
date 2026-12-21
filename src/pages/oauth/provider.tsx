@@ -1,19 +1,14 @@
 import { Alert, Button, Container, Stack } from '@mantine/core'
-import { useQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
-import {
-  getSiteConnectionsCatalogQueryOptions,
-  useSiteConnectionsCreateOAuthAttemptCompletion,
-} from '../../generated/site-orval/site-connections/site-connections.ts'
+import { useSiteConnectionsCreateOAuthAttemptCompletion } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as dataSourcesRoute } from '../../routes/workspaces/$workspaceId/settings/data-sources/index.tsx'
-import { catalogEntry } from '../../utils/catalogEntry.ts'
-import { dataSourceKind, dataSourceLink } from '../../utils/dataSourceLink.ts'
+import { dataSourceLink } from '../../utils/dataSourceLink.ts'
 import { clearStoreOAuth, readStoreOAuth } from '../../utils/storeOAuth.ts'
 
 export function ProviderOAuthPage() {
@@ -44,19 +39,13 @@ export function ProviderOAuthPage() {
     },
   })
   const providerId = finish.data?.providerId ?? pending?.providerId
-  const catalog = useQuery({
-    ...getSiteConnectionsCatalogQueryOptions(workspaceId ?? ''),
-    enabled: workspaceId !== undefined && providerId !== undefined,
-  })
-  const provider = catalogEntry(catalog.data, providerId)
   const interrupted = query.has('error') || finish.isError
 
   function returnLink(id: string) {
     const params = { workspaceId: id }
-    if (providerId && !catalog.isPending) {
-      const kind = provider ? dataSourceKind(provider) : undefined
+    if (providerId) {
       return (
-        <ButtonLink {...dataSourceLink(id, providerId, kind ?? 'store')} variant="default">
+        <ButtonLink {...dataSourceLink(id, providerId)} variant="default">
           {finish.data ? t(($) => $.settings.store.open) : t(($) => $.settings.store.continue)}
         </ButtonLink>
       )

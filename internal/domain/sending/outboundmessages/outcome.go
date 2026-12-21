@@ -62,11 +62,17 @@ func (m *Module) publishOutcome(ctx context.Context, s *ent.Scoped, id int64, ac
 	return m.bus.PublishIn(ctx, s, outcome)
 }
 
-func (m *Module) moveToOutcome(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, state deliverystate.State, action, reason string, write func(*ent.Scoped, deliverystate.State) error) error {
+type outcomeTransition struct {
+	state  deliverystate.State
+	action string
+	reason string
+}
+
+func (m *Module) moveToOutcome(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, outcome outcomeTransition, write func(*ent.Scoped, deliverystate.State) error) error {
 	return m.withinOutcome(ctx, s, func(ts *ent.Scoped) error {
-		if err := write(ts, state); err != nil {
+		if err := write(ts, outcome.state); err != nil {
 			return err
 		}
-		return m.publishOutcome(ctx, ts, msg.ID, action, reason, "")
+		return m.publishOutcome(ctx, ts, msg.ID, outcome.action, outcome.reason, "")
 	})
 }

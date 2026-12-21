@@ -32,7 +32,7 @@ func TestFirstSendCompletesSetupForAnEventSuppliedRecipient(t *testing.T) {
 	const subject = "Welcome from first send"
 	w.PublishAutomation(Automation{TriggerEvent: event, Subject: subject, Text: "Welcome aboard"})
 	recipient := w.NewRecipient()
-	source := w.connectEventSource("segment")
+	source := w.connectEventSource("segment", "Website")
 	source.deliverSignupEvent(recipient, event)
 
 	msg := w.Inbox.Wait(Match{To: recipient, Subject: subject})

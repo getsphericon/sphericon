@@ -26,7 +26,7 @@ func (h *Handlers) userResource(u *ent.User) *siteapi.SiteUserResource {
 // password change ended every session; the acting one continues under a fresh cookie.
 func (h *Handlers) SiteUserUpdateMe(ctx context.Context, req *siteapi.SiteUpdateMeInput) (*siteapi.SiteUserResourceHeaders, error) {
 	u := auth.GetSiteAuth(ctx).User
-	changed, err := h.Users.ChangeProfile(ctx, u, inputs.ProfileChange(req))
+	changed, err := h.Profile.ChangeProfile(ctx, u, inputs.ProfileChange(req))
 	if err != nil {
 		return nil, err
 	}

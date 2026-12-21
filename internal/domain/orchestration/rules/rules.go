@@ -42,7 +42,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -160,8 +159,6 @@ type Module struct {
 	topics *topics.Module
 	// senders answers for the Broadcasts and Automations an event test's filter names.
 	senders *messagesenders.Module
-	// client makes the call of an http Action.
-	client webhook.Doer
 	// hosts confirms the hosts a Publish approves, and marks those of a review new (ADR 0132).
 	hosts *knownhosts.Module
 	// notify does a notify Action and checks its Members and text.
@@ -175,10 +172,10 @@ type Module struct {
 // and the job that executes it in one transaction, and each move of a Rule's definition
 // (internal/domain/orchestration/versioneddefinition); people is the Contacts module a tag Action changes a
 // Contact's Tags through; hosts is the Known hosts a Publish confirms and a review reads (ADR
-// 0132); client is the protected HTTP client an http Action calls through (ADR 0039). now is the
+// 0132); now is the
 // Instance clock; notify is the Notify module a notify Action is checked and run by.
-func New(cipher *secrets.Cipher, bus *events.Bus, people *contacts.Module, hosts *knownhosts.Module, notify *notifies.Module, client webhook.Doer, now func() time.Time) *Module {
-	m := &Module{cipher: cipher, bus: bus, tags: people, tagCatalogue: tags.New(), client: client, now: now, conditions: condition.New(now), senders: messagesenders.New(), topics: topics.New(now),
+func New(cipher *secrets.Cipher, bus *events.Bus, people *contacts.Module, hosts *knownhosts.Module, notify *notifies.Module, now func() time.Time) *Module {
+	m := &Module{cipher: cipher, bus: bus, tags: people, tagCatalogue: tags.New(), now: now, conditions: condition.New(now), senders: messagesenders.New(), topics: topics.New(now),
 		hosts: hosts, notify: notify}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
@@ -967,7 +964,7 @@ func (r *Runner) Run(ctx context.Context, s *ent.Scoped, firingID int64) error {
 			return err
 		}
 		res.Type = a.Type
-		if results, err = m.record(ctx, s, f.ID, i, res, deferred, len(actions)); err != nil {
+		if results, err = m.record(ctx, s, firingAction{firingID: f.ID, index: i, count: len(actions)}, res, deferred); err != nil {
 			return err
 		}
 	}
@@ -1039,12 +1036,18 @@ func actionResult(err error) (ruleaction.Result, error) {
 	return ruleaction.Result{Status: status, Detail: detail}, nil
 }
 
+type firingAction struct {
+	firingID     int64
+	index, count int
+}
+
 // record stores the Result of the index-th of a Firing's actionCount Actions and finishes the
 // Firing when none is left to run or Pending. It locks the Firing row, because the Actions job and
 // the job of a Pending Action write the same results. A new Result also queues the job deferred
 // (nil: none) its Action was handed to, in the same transaction. A Result already recorded (a retry of the
 // writer) changes nothing. It returns the Firing's results as stored.
-func (m *Module) record(ctx context.Context, s *ent.Scoped, firingID int64, index int, res ruleaction.Result, deferred river.JobArgs, actionCount int) ([]ruleaction.Result, error) {
+func (m *Module) record(ctx context.Context, s *ent.Scoped, action firingAction, res ruleaction.Result, deferred river.JobArgs) ([]ruleaction.Result, error) {
+	firingID, index, actionCount := action.firingID, action.index, action.count
 	var results []ruleaction.Result
 	err := m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 		f, err := ts.RuleFiring().Query().Where(rulefiring.ID(firingID)).ForUpdate().Only(ctx)

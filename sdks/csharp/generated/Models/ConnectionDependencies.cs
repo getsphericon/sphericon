@@ -22,12 +22,6 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>An order subscription must be released before the Connection can be removed.</summary>
-        public bool? OrderSubscription
-        {
-            get { return BackingStore?.Get<bool?>("orderSubscription"); }
-            set { BackingStore?.Set("orderSubscription", value); }
-        }
         /// <summary>The senders property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -44,6 +38,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("senders", value); }
         }
 #endif
+        /// <summary>Topic subscriptions must be released before the Connection can be removed.</summary>
+        public bool? TopicSubscriptions
+        {
+            get { return BackingStore?.Get<bool?>("topicSubscriptions"); }
+            set { BackingStore?.Set("topicSubscriptions", value); }
+        }
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ConnectionDependencies"/> and sets the default values.
         /// </summary>
@@ -70,8 +70,8 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "orderSubscription", n => { OrderSubscription = n.GetBoolValue(); } },
                 { "senders", n => { Senders = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionSender>(global::Sphericon.Generated.Models.ConnectionSender.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "topicSubscriptions", n => { TopicSubscriptions = n.GetBoolValue(); } },
             };
         }
         /// <summary>
@@ -81,8 +81,8 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteBoolValue("orderSubscription", OrderSubscription);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.ConnectionSender>("senders", Senders);
+            writer.WriteBoolValue("topicSubscriptions", TopicSubscriptions);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

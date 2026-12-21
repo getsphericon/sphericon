@@ -53,7 +53,7 @@ import type {
   CapturedMessagePage,
   CapturedMessageResource,
   CapturedMessagesListParams,
-  ConfirmationList,
+  ConfirmationPage,
   ConfirmationRequestResult,
   ConfirmationRequestsCreateHeaders,
   ConfirmationResource,
@@ -65,18 +65,29 @@ import type {
   ConnectionOptionsInput,
   ConnectionOptionsPage,
   ConnectionResource,
+  ConnectionsCreateCustomerImportPreviewParams,
   ConnectionsCreateHeaders,
+  ConnectionsGetCustomerImportParams,
+  ConnectionsGetEventImportParams,
+  ConnectionsGetOrderImportParams,
   ConnectionsListParams,
   ConnectionsListStoreOrderEventsParams,
   ConnectionsPauseHeaders,
   ConnectionsResumeHeaders,
   ConnectionsRetryStoreOrderEventHeaders,
   ConnectionsRunCustomerImportHeaders,
+  ConnectionsRunCustomerImportParams,
+  ConnectionsRunEventImportHeaders,
+  ConnectionsRunEventImportParams,
   ConnectionsRunOrderImportHeaders,
+  ConnectionsRunOrderImportParams,
+  ConnectionsUpdateCustomerImportParams,
+  ConnectionsUpdateEventImportParams,
   ContactConsent,
   ContactExportDocument,
-  ContactList,
+  ContactPage,
   ContactResource,
+  ContactTagPage,
   ContactsBatchUpsertHeaders,
   ContactsCreateHeaders,
   ContactsListParams,
@@ -101,7 +112,7 @@ import type {
   CreateTopicInput,
   CreateUnsubscribeInput,
   CreateWebhookInput,
-  CustomFieldList,
+  CustomFieldPage,
   CustomFieldResource,
   CustomFieldUnreadCount,
   CustomFieldsListParams,
@@ -121,7 +132,7 @@ import type {
   EmailBroadcastsUpdateHeaders,
   EmailSchemaResult,
   EmailsSendHeaders,
-  EngagementTrackingConsentList,
+  EngagementTrackingConsentPage,
   EngagementTrackingConsentResource,
   EngagementTrackingGrantsCreateHeaders,
   EngagementTrackingListParams,
@@ -132,6 +143,8 @@ import type {
   EnrollmentsListParams,
   EntityId,
   EventActionList,
+  EventImportProgress,
+  EventImportSettings,
   EventsCreateHeaders,
   IntegrationList,
   IntegrationResource,
@@ -146,7 +159,6 @@ import type {
   LookupDestinationInput,
   MessageResource,
   OrderImportProgress,
-  OrderSubscription,
   PathPreviewInput,
   PathPreviewResult,
   PreferenceLinkResource,
@@ -173,6 +185,9 @@ import type {
   RulesPublishHeaders,
   RulesRevertHeaders,
   RulesUpdateHeaders,
+  RunCustomerImportInput,
+  RunEventImportInput,
+  RunOrderImportInput,
   ScheduleBroadcastInput,
   SegmentPage,
   SegmentResource,
@@ -196,6 +211,7 @@ import type {
   SendingRules,
   SetBroadcastSegmentInput,
   SetCustomerImportInput,
+  SetEventImportInput,
   SetTrackingDomainInput,
   SkippedEntriesListParams,
   SkippedEntryPage,
@@ -204,11 +220,10 @@ import type {
   SmsBroadcastsTestSendHeaders,
   SmsBroadcastsUpdateHeaders,
   StoreOrderEventHistory,
-  SuppressionList,
+  SuppressionPage,
   SuppressionResource,
   SuppressionsCreateHeaders,
   SuppressionsListParams,
-  TagList,
   TagPage,
   TagResource,
   TagsApplyHeaders,
@@ -232,6 +247,9 @@ import type {
   TokensListParams,
   TopicPage,
   TopicResource,
+  TopicSubscription,
+  TopicSubscriptionChange,
+  TopicSubscriptionList,
   TopicsArchiveHeaders,
   TopicsCreateHeaders,
   TopicsListParams,
@@ -242,7 +260,7 @@ import type {
   TrackingDomainsCreateHeaders,
   TrackingDomainsVerifyHeaders,
   UnsubscribeLiftsCreateHeaders,
-  UnsubscribeList,
+  UnsubscribePage,
   UnsubscribeResource,
   UnsubscribesCreateHeaders,
   UnsubscribesListParams,
@@ -2092,7 +2110,7 @@ export const confirmationsCreate = async (createConfirmationInput: CreateConfirm
 
 
 export type confirmationsListResponse200 = {
-  data: ConfirmationList
+  data: ConfirmationPage
   status: 200
 }
 
@@ -2576,20 +2594,29 @@ export type connectionsGetCustomerImportResponseError = (connectionsGetCustomerI
 
 export type connectionsGetCustomerImportResponse = (connectionsGetCustomerImportResponseSuccess | connectionsGetCustomerImportResponseError)
 
-export const getConnectionsGetCustomerImportUrl = (connectionId: string,) => {
+export const getConnectionsGetCustomerImportUrl = (connectionId: string,
+    params: ConnectionsGetCustomerImportParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import`
 }
 
 /**
  * Read the saved import mode and the fields selected for manual import.
  */
-export const connectionsGetCustomerImport = async (connectionId: string, options?: RequestInit): Promise<connectionsGetCustomerImportResponse> => {
+export const connectionsGetCustomerImport = async (connectionId: string,
+    params: ConnectionsGetCustomerImportParams, options?: RequestInit): Promise<connectionsGetCustomerImportResponse> => {
 
-  const res = await fetch(getConnectionsGetCustomerImportUrl(connectionId),
+  const res = await fetch(getConnectionsGetCustomerImportUrl(connectionId,params),
   {
     ...options,
     method: 'GET',
@@ -2626,21 +2653,30 @@ export type connectionsUpdateCustomerImportResponseError = (connectionsUpdateCus
 
 export type connectionsUpdateCustomerImportResponse = (connectionsUpdateCustomerImportResponseSuccess | connectionsUpdateCustomerImportResponseError)
 
-export const getConnectionsUpdateCustomerImportUrl = (connectionId: string,) => {
+export const getConnectionsUpdateCustomerImportUrl = (connectionId: string,
+    params: ConnectionsUpdateCustomerImportParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import`
 }
 
 /**
  * Save the import mode and the fields selected for manual import. The answer reads back what was saved.
  */
 export const connectionsUpdateCustomerImport = async (connectionId: string,
-    setCustomerImportInput: SetCustomerImportInput, options?: RequestInit): Promise<connectionsUpdateCustomerImportResponse> => {
+    setCustomerImportInput: SetCustomerImportInput,
+    params: ConnectionsUpdateCustomerImportParams, options?: RequestInit): Promise<connectionsUpdateCustomerImportResponse> => {
 
-  const res = await fetch(getConnectionsUpdateCustomerImportUrl(connectionId),
+  const res = await fetch(getConnectionsUpdateCustomerImportUrl(connectionId,params),
   {
     ...options,
     method: 'PATCH',
@@ -2677,21 +2713,30 @@ export type connectionsCreateCustomerImportPreviewResponseError = (connectionsCr
 
 export type connectionsCreateCustomerImportPreviewResponse = (connectionsCreateCustomerImportPreviewResponseSuccess | connectionsCreateCustomerImportPreviewResponseError)
 
-export const getConnectionsCreateCustomerImportPreviewUrl = (connectionId: string,) => {
+export const getConnectionsCreateCustomerImportPreviewUrl = (connectionId: string,
+    params: ConnectionsCreateCustomerImportPreviewParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/previews`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/previews?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/previews`
 }
 
 /**
  * Preview the fields in a page from the connected store.
  */
 export const connectionsCreateCustomerImportPreview = async (connectionId: string,
-    customerImportPageInput: CustomerImportPageInput, options?: RequestInit): Promise<connectionsCreateCustomerImportPreviewResponse> => {
+    customerImportPageInput: CustomerImportPageInput,
+    params: ConnectionsCreateCustomerImportPreviewParams, options?: RequestInit): Promise<connectionsCreateCustomerImportPreviewResponse> => {
 
-  const res = await fetch(getConnectionsCreateCustomerImportPreviewUrl(connectionId),
+  const res = await fetch(getConnectionsCreateCustomerImportPreviewUrl(connectionId,params),
   {
     ...options,
     method: 'POST',
@@ -2728,27 +2773,36 @@ export type connectionsRunCustomerImportResponseError = (connectionsRunCustomerI
 
 export type connectionsRunCustomerImportResponse = (connectionsRunCustomerImportResponseSuccess | connectionsRunCustomerImportResponseError)
 
-export const getConnectionsRunCustomerImportUrl = (connectionId: string,) => {
+export const getConnectionsRunCustomerImportUrl = (connectionId: string,
+    params: ConnectionsRunCustomerImportParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/run`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/run?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/customer-import/run`
 }
 
 /**
  * Import one page of customers using the saved configuration.
  */
 export const connectionsRunCustomerImport = async (connectionId: string,
-    customerImportPageInput: CustomerImportPageInput,
+    runCustomerImportInput: RunCustomerImportInput,
+    params: ConnectionsRunCustomerImportParams,
     headers?: ConnectionsRunCustomerImportHeaders, options?: RequestInit): Promise<connectionsRunCustomerImportResponse> => {
 
-  const res = await fetch(getConnectionsRunCustomerImportUrl(connectionId),
+  const res = await fetch(getConnectionsRunCustomerImportUrl(connectionId,params),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
-    body: JSON.stringify(customerImportPageInput)
+    body: JSON.stringify(runCustomerImportInput)
   }
 )
 
@@ -2807,6 +2861,186 @@ export const connectionsDependencies = async (connectionId: string, options?: Re
 
   const data: connectionsDependenciesResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as connectionsDependenciesResponse
+}
+
+
+
+export type connectionsGetEventImportResponse200 = {
+  data: EventImportSettings
+  status: 200
+}
+
+export type connectionsGetEventImportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type connectionsGetEventImportResponseSuccess = (connectionsGetEventImportResponse200) & {
+  headers: Headers;
+};
+export type connectionsGetEventImportResponseError = (connectionsGetEventImportResponseDefault) & {
+  headers: Headers;
+};
+
+export type connectionsGetEventImportResponse = (connectionsGetEventImportResponseSuccess | connectionsGetEventImportResponseError)
+
+export const getConnectionsGetEventImportUrl = (connectionId: string,
+    params: ConnectionsGetEventImportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import`
+}
+
+/**
+ * Read the saved configuration and progress of a historical Event stream.
+ */
+export const connectionsGetEventImport = async (connectionId: string,
+    params: ConnectionsGetEventImportParams, options?: RequestInit): Promise<connectionsGetEventImportResponse> => {
+
+  const res = await fetch(getConnectionsGetEventImportUrl(connectionId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: connectionsGetEventImportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as connectionsGetEventImportResponse
+}
+
+
+
+export type connectionsUpdateEventImportResponse200 = {
+  data: EventImportSettings
+  status: 200
+}
+
+export type connectionsUpdateEventImportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type connectionsUpdateEventImportResponseSuccess = (connectionsUpdateEventImportResponse200) & {
+  headers: Headers;
+};
+export type connectionsUpdateEventImportResponseError = (connectionsUpdateEventImportResponseDefault) & {
+  headers: Headers;
+};
+
+export type connectionsUpdateEventImportResponse = (connectionsUpdateEventImportResponseSuccess | connectionsUpdateEventImportResponseError)
+
+export const getConnectionsUpdateEventImportUrl = (connectionId: string,
+    params: ConnectionsUpdateEventImportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import`
+}
+
+/**
+ * Save the configuration of a historical Event stream.
+ */
+export const connectionsUpdateEventImport = async (connectionId: string,
+    setEventImportInput: SetEventImportInput,
+    params: ConnectionsUpdateEventImportParams, options?: RequestInit): Promise<connectionsUpdateEventImportResponse> => {
+
+  const res = await fetch(getConnectionsUpdateEventImportUrl(connectionId,params),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
+    body: JSON.stringify(setEventImportInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: connectionsUpdateEventImportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as connectionsUpdateEventImportResponse
+}
+
+
+
+export type connectionsRunEventImportResponse200 = {
+  data: EventImportProgress
+  status: 200
+}
+
+export type connectionsRunEventImportResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type connectionsRunEventImportResponseSuccess = (connectionsRunEventImportResponse200) & {
+  headers: Headers;
+};
+export type connectionsRunEventImportResponseError = (connectionsRunEventImportResponseDefault) & {
+  headers: Headers;
+};
+
+export type connectionsRunEventImportResponse = (connectionsRunEventImportResponseSuccess | connectionsRunEventImportResponseError)
+
+export const getConnectionsRunEventImportUrl = (connectionId: string,
+    params: ConnectionsRunEventImportParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import/run?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/event-import/run`
+}
+
+/**
+ * Import one page of historical Events using the saved configuration.
+ */
+export const connectionsRunEventImport = async (connectionId: string,
+    runEventImportInput: RunEventImportInput,
+    params: ConnectionsRunEventImportParams,
+    headers?: ConnectionsRunEventImportHeaders, options?: RequestInit): Promise<connectionsRunEventImportResponse> => {
+
+  const res = await fetch(getConnectionsRunEventImportUrl(connectionId,params),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(runEventImportInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: connectionsRunEventImportResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as connectionsRunEventImportResponse
 }
 
 
@@ -2889,20 +3123,29 @@ export type connectionsGetOrderImportResponseError = (connectionsGetOrderImportR
 
 export type connectionsGetOrderImportResponse = (connectionsGetOrderImportResponseSuccess | connectionsGetOrderImportResponseError)
 
-export const getConnectionsGetOrderImportUrl = (connectionId: string,) => {
+export const getConnectionsGetOrderImportUrl = (connectionId: string,
+    params: ConnectionsGetOrderImportParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import`
 }
 
 /**
  * Read the saved progress of this store's historical order import.
  */
-export const connectionsGetOrderImport = async (connectionId: string, options?: RequestInit): Promise<connectionsGetOrderImportResponse> => {
+export const connectionsGetOrderImport = async (connectionId: string,
+    params: ConnectionsGetOrderImportParams, options?: RequestInit): Promise<connectionsGetOrderImportResponse> => {
 
-  const res = await fetch(getConnectionsGetOrderImportUrl(connectionId),
+  const res = await fetch(getConnectionsGetOrderImportUrl(connectionId,params),
   {
     ...options,
     method: 'GET',
@@ -2939,26 +3182,36 @@ export type connectionsRunOrderImportResponseError = (connectionsRunOrderImportR
 
 export type connectionsRunOrderImportResponse = (connectionsRunOrderImportResponseSuccess | connectionsRunOrderImportResponseError)
 
-export const getConnectionsRunOrderImportUrl = (connectionId: string,) => {
+export const getConnectionsRunOrderImportUrl = (connectionId: string,
+    params: ConnectionsRunOrderImportParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import/run`
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import/run?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-import/run`
 }
 
 /**
  * Import the next page of historical orders, resuming at the saved checkpoint.
  */
 export const connectionsRunOrderImport = async (connectionId: string,
+    runOrderImportInput: RunOrderImportInput,
+    params: ConnectionsRunOrderImportParams,
     headers?: ConnectionsRunOrderImportHeaders, options?: RequestInit): Promise<connectionsRunOrderImportResponse> => {
 
-  const res = await fetch(getConnectionsRunOrderImportUrl(connectionId),
+  const res = await fetch(getConnectionsRunOrderImportUrl(connectionId,params),
   {
     ...options,
     method: 'POST',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
-
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
+    body: JSON.stringify(runOrderImportInput)
   }
 )
 
@@ -2967,156 +3220,6 @@ export const connectionsRunOrderImport = async (connectionId: string,
 
   const data: connectionsRunOrderImportResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as connectionsRunOrderImportResponse
-}
-
-
-
-export type connectionsGetOrderSubscriptionResponse200 = {
-  data: OrderSubscription
-  status: 200
-}
-
-export type connectionsGetOrderSubscriptionResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type connectionsGetOrderSubscriptionResponseSuccess = (connectionsGetOrderSubscriptionResponse200) & {
-  headers: Headers;
-};
-export type connectionsGetOrderSubscriptionResponseError = (connectionsGetOrderSubscriptionResponseDefault) & {
-  headers: Headers;
-};
-
-export type connectionsGetOrderSubscriptionResponse = (connectionsGetOrderSubscriptionResponseSuccess | connectionsGetOrderSubscriptionResponseError)
-
-export const getConnectionsGetOrderSubscriptionUrl = (connectionId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-subscription`
-}
-
-/**
- * Read where this Connection's paid order subscription stands.
- */
-export const connectionsGetOrderSubscription = async (connectionId: string, options?: RequestInit): Promise<connectionsGetOrderSubscriptionResponse> => {
-
-  const res = await fetch(getConnectionsGetOrderSubscriptionUrl(connectionId),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectionsGetOrderSubscriptionResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsGetOrderSubscriptionResponse
-}
-
-
-
-export type connectionsPutOrderSubscriptionResponse200 = {
-  data: OrderSubscription
-  status: 200
-}
-
-export type connectionsPutOrderSubscriptionResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
-}
-
-export type connectionsPutOrderSubscriptionResponseSuccess = (connectionsPutOrderSubscriptionResponse200) & {
-  headers: Headers;
-};
-export type connectionsPutOrderSubscriptionResponseError = (connectionsPutOrderSubscriptionResponseDefault) & {
-  headers: Headers;
-};
-
-export type connectionsPutOrderSubscriptionResponse = (connectionsPutOrderSubscriptionResponseSuccess | connectionsPutOrderSubscriptionResponseError)
-
-export const getConnectionsPutOrderSubscriptionUrl = (connectionId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-subscription`
-}
-
-/**
- * Register this Connection's live paid order subscription with the Provider. Registering an active subscription changes nothing.
- */
-export const connectionsPutOrderSubscription = async (connectionId: string, options?: RequestInit): Promise<connectionsPutOrderSubscriptionResponse> => {
-
-  const res = await fetch(getConnectionsPutOrderSubscriptionUrl(connectionId),
-  {
-    ...options,
-    method: 'PUT',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectionsPutOrderSubscriptionResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as connectionsPutOrderSubscriptionResponse
-}
-
-
-
-export type connectionsDeleteOrderSubscriptionResponse204 = {
-  data: void
-  status: 204
-}
-
-export type connectionsDeleteOrderSubscriptionResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
-}
-
-export type connectionsDeleteOrderSubscriptionResponseSuccess = (connectionsDeleteOrderSubscriptionResponse204) & {
-  headers: Headers;
-};
-export type connectionsDeleteOrderSubscriptionResponseError = (connectionsDeleteOrderSubscriptionResponseDefault) & {
-  headers: Headers;
-};
-
-export type connectionsDeleteOrderSubscriptionResponse = (connectionsDeleteOrderSubscriptionResponseSuccess | connectionsDeleteOrderSubscriptionResponseError)
-
-export const getConnectionsDeleteOrderSubscriptionUrl = (connectionId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/order-subscription`
-}
-
-/**
- * Release this Connection's live paid order subscription. Releasing an inactive subscription changes nothing.
- */
-export const connectionsDeleteOrderSubscription = async (connectionId: string, options?: RequestInit): Promise<connectionsDeleteOrderSubscriptionResponse> => {
-
-  const res = await fetch(getConnectionsDeleteOrderSubscriptionUrl(connectionId),
-  {
-    ...options,
-    method: 'DELETE',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: connectionsDeleteOrderSubscriptionResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as connectionsDeleteOrderSubscriptionResponse
 }
 
 
@@ -3274,8 +3377,111 @@ export const connectionsSenderOptions = async (connectionId: string,
 
 
 
+export type connectionsListTopicSubscriptionsResponse200 = {
+  data: TopicSubscriptionList
+  status: 200
+}
+
+export type connectionsListTopicSubscriptionsResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type connectionsListTopicSubscriptionsResponseSuccess = (connectionsListTopicSubscriptionsResponse200) & {
+  headers: Headers;
+};
+export type connectionsListTopicSubscriptionsResponseError = (connectionsListTopicSubscriptionsResponseDefault) & {
+  headers: Headers;
+};
+
+export type connectionsListTopicSubscriptionsResponse = (connectionsListTopicSubscriptionsResponseSuccess | connectionsListTopicSubscriptionsResponseError)
+
+export const getConnectionsListTopicSubscriptionsUrl = (connectionId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/topic-subscriptions`
+}
+
+/**
+ * List the account's declared topics and their delivery status.
+ */
+export const connectionsListTopicSubscriptions = async (connectionId: string, options?: RequestInit): Promise<connectionsListTopicSubscriptionsResponse> => {
+
+  const res = await fetch(getConnectionsListTopicSubscriptionsUrl(connectionId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: connectionsListTopicSubscriptionsResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as connectionsListTopicSubscriptionsResponse
+}
+
+
+
+export type connectionsUpdateTopicSubscriptionResponse200 = {
+  data: TopicSubscription
+  status: 200
+}
+
+export type connectionsUpdateTopicSubscriptionResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type connectionsUpdateTopicSubscriptionResponseSuccess = (connectionsUpdateTopicSubscriptionResponse200) & {
+  headers: Headers;
+};
+export type connectionsUpdateTopicSubscriptionResponseError = (connectionsUpdateTopicSubscriptionResponseDefault) & {
+  headers: Headers;
+};
+
+export type connectionsUpdateTopicSubscriptionResponse = (connectionsUpdateTopicSubscriptionResponseSuccess | connectionsUpdateTopicSubscriptionResponseError)
+
+export const getConnectionsUpdateTopicSubscriptionUrl = (connectionId: string,
+    topicId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/topic-subscriptions/${encodeURIComponent(String(topicId))}`
+}
+
+/**
+ * Reconcile a declared topic subscription with the Provider.
+ */
+export const connectionsUpdateTopicSubscription = async (connectionId: string,
+    topicId: string,
+    topicSubscriptionChange: TopicSubscriptionChange, options?: RequestInit): Promise<connectionsUpdateTopicSubscriptionResponse> => {
+
+  const res = await fetch(getConnectionsUpdateTopicSubscriptionUrl(connectionId,topicId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
+    body: JSON.stringify(topicSubscriptionChange)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: connectionsUpdateTopicSubscriptionResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as connectionsUpdateTopicSubscriptionResponse
+}
+
+
+
 export type contactsListResponse200 = {
-  data: ContactList
+  data: ContactPage
   status: 200
 }
 
@@ -3764,7 +3970,7 @@ export const contactDataExportsCreate = async (contactId: string, options?: Requ
 
 
 export type tagsListForContactResponse200 = {
-  data: TagList
+  data: ContactTagPage
   status: 200
 }
 
@@ -3979,7 +4185,7 @@ export const telegramStartLinksIssue = async (contactId: string,
 
 
 export type customFieldsListResponse200 = {
-  data: CustomFieldList
+  data: CustomFieldPage
   status: 200
 }
 
@@ -4013,7 +4219,7 @@ export const getCustomFieldsListUrl = (params?: CustomFieldsListParams,) => {
 }
 
 /**
- * List the workspace's custom field definitions, newest first, a page at a time
+ * List the workspace's custom field definitions, ascending by id, a page at a time
  */
 export const customFieldsList = async (params?: CustomFieldsListParams, options?: RequestInit): Promise<customFieldsListResponse> => {
 
@@ -4630,7 +4836,7 @@ export const emailSchemaGet = async ( options?: RequestInit): Promise<emailSchem
 
 
 export type engagementTrackingListResponse200 = {
-  data: EngagementTrackingConsentList
+  data: EngagementTrackingConsentPage
   status: 200
 }
 
@@ -7550,7 +7756,7 @@ export const suppressionsCreate = async (createSuppressionInput: CreateSuppressi
 
 
 export type suppressionsListResponse200 = {
-  data: SuppressionList
+  data: SuppressionPage
   status: 200
 }
 
@@ -9076,7 +9282,7 @@ export const unsubscribesCreate = async (createUnsubscribeInput: CreateUnsubscri
 
 
 export type unsubscribesListResponse200 = {
-  data: UnsubscribeList
+  data: UnsubscribePage
   status: 200
 }
 

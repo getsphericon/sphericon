@@ -26,14 +26,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
-	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
@@ -50,7 +47,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/localspan"
@@ -110,21 +106,17 @@ func (SendArgs) InsertOpts() river.InsertOpts { return river.InsertOpts{Queue: Q
 // call receives the Workspace-scoped client (ADR 0017) built by the entry point, so
 // the module writes no Workspace predicate and cannot name another Workspace.
 type Module struct {
-	now    func() time.Time
-	bus    *events.Bus
-	out    *outboundmessages.Module
-	clicks *linkclick.Module
+	now func() time.Time
+	bus *events.Bus
+	out *outboundmessages.Module
 	// kits reads the Brand kit, whose style an email Broadcast made without one takes (ADR 0218).
 	kits *brandkits.Module
 	// limits reads the Send cap bucket the scheduled Broadcasts draw from (ScheduledOverSendCap).
 	limits *providerlimit.Module
-	// audiences resolves the Contacts a plan takes; revenues reads what a Broadcast earned.
+	// audiences resolves the Contacts a plan takes.
 	audiences audiences
-	revenues  *orders.Revenues
 	// windows reads the Sending window an audience would meet (OutsideWindow).
 	windows *sendingwindow.Module
-	// split reads the messages sent by the Mailbox provider of their recipient domain.
-	split *mailboxproviders.Split
 	// hosts marks the hosts a review lists new and makes those of a confirmed claim known.
 	hosts *knownhosts.Module
 	// rates reads the busiest day of a Sending domain, the measure a jump in volume is judged by (ADR 0272).
@@ -135,14 +127,11 @@ type Module struct {
 	topics   *topics.Module
 }
 
-// New builds the module. The bus runs a claim and its send job in one transaction; out is Outbound
-// send, whose Send route Schedule asks whether the
-// Broadcast can send and the progress estimate paces by; clicks counts its Link clicks; limits
-// reads the Send cap bucket the scheduled Broadcasts are judged against; hosts marks the hosts a
-// review lists new (ADR 0132); revenues reads what its Broadcasts earned.
-func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module, limits *providerlimit.Module, hosts *knownhosts.Module, revenues *orders.Revenues, rates *reputation.Module, now func() time.Time) *Module {
+// New builds the Broadcast authoring and arming operations. The bus runs a claim and its
+// send job in one transaction, and out supplies the Send route and pacing.
+func New(bus *events.Bus, out *outboundmessages.Module, limits *providerlimit.Module, hosts *knownhosts.Module, rates *reputation.Module, now func() time.Time) *Module {
 	segs := segments.New(bus, now)
-	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), clicks: clicks, limits: limits, audiences: newAudiences(now), revenues: revenues, windows: sendingwindow.New(), hosts: hosts, split: mailboxproviders.NewSplit(), rates: rates, segments: segs, topics: topics.New(now)}
+	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), limits: limits, audiences: newAudiences(now), windows: sendingwindow.New(), hosts: hosts, rates: rates, segments: segs, topics: topics.New(now)}
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues
@@ -154,7 +143,8 @@ func New(bus *events.Bus, out *outboundmessages.Module, clicks *linkclick.Module
 // that cannot send with outboundmessages.ErrRouteHeld, a From on no verified Sending domain with
 // ErrFromNotVerified, and content its Channel cannot send with ErrTextBlank or ErrTextTooLong.
 func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
-	return m.claim(ctx, s, id, revision, triggerSend, clearSchedule, nil, m.armable)
+	claim := sendClaim{module: m, id: id, revision: revision, trigger: triggerSend, write: clearSchedule}
+	return claim.commit(ctx, s, nil, m.armable)
 }
 
 // Schedule moves a draft or scheduled Broadcast to scheduled at the input's ScheduledAt and queues a
@@ -187,7 +177,8 @@ func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in Sched
 		return Scheduled{}, err
 	}
 	when := armed.runAt
-	b, err := m.claim(ctx, s, id, in.Revision, triggerSchedule, armed.write, &when, counted)
+	claim := sendClaim{module: m, id: id, revision: in.Revision, trigger: triggerSchedule, write: armed.write}
+	b, err := claim.commit(ctx, s, &when, counted)
 	if err != nil {
 		return Scheduled{}, err
 	}
@@ -477,7 +468,14 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled
 	return Cancelled{Broadcast: b, Unsent: unsent}, nil
 }
 
-// claim makes a move out of draft or scheduled through the transition table and queues the
+type sendClaim struct {
+	module       *Module
+	id, revision int64
+	trigger      trigger
+	write        update
+}
+
+// commit makes a move out of draft or scheduled through the transition table and queues the
 // send job (at `at`, nil for as soon as possible) in the same transaction. The write is a
 // compare-and-swap on the status, so two racing requests cannot both win, and a job that
 // cannot be queued rolls the claim back with it. The claim approves the Broadcast's authors (ADR
@@ -489,15 +487,15 @@ func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled
 // Broadcast is Live use, so the claim
 // holds the Workspace's lock (ADR 0099): a removal that checks for Live use waits for it, or it for
 // the removal, and the one that waits reads what the other committed.
-func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t trigger, set update, at *time.Time, check func(context.Context, *ent.Scoped, *ent.Broadcast) error) (*ent.Broadcast, error) {
+func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, check func(context.Context, *ent.Scoped, *ent.Broadcast) error) (*ent.Broadcast, error) {
 	var claimed *ent.Broadcast
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
-		if err := m.arm(ctx, wl, id, revision, t, set); err != nil {
+	err := c.module.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+		if err := c.arm(ctx, wl); err != nil {
 			return err
 		}
 		ts := wl.Scope()
 		var err error
-		if claimed, err = ts.Broadcast().Get(ctx, id); err != nil {
+		if claimed, err = ts.Broadcast().Get(ctx, c.id); err != nil {
 			return err
 		}
 		if check != nil {
@@ -505,24 +503,24 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t
 				return err
 			}
 		}
-		if err := m.approve(ctx, ts, id); err != nil {
+		if err := c.module.approve(ctx, ts, c.id); err != nil {
 			return err
 		}
 		hosts, err := hostsOf(claimed)
 		if err != nil {
 			return err
 		}
-		if err := m.hosts.Confirm(ctx, ts, hosts); err != nil {
+		if err := c.module.hosts.Confirm(ctx, ts, hosts); err != nil {
 			return err
 		}
 		var opts *river.InsertOpts
 		if at != nil {
 			opts = &river.InsertOpts{ScheduledAt: *at}
 		}
-		if err := q.Enqueue(ctx, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id, ScheduledAt: at}, opts); err != nil {
+		if err := q.Enqueue(ctx, SendArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: c.id, ScheduledAt: at}, opts); err != nil {
 			return err
 		}
-		return m.out.RecordMarketingArmedIn(ctx, wl, claimed.Channel)
+		return c.module.out.RecordMarketingArmedIn(ctx, wl, claimed.Channel)
 	})
 	if err != nil {
 		return nil, err
@@ -530,18 +528,18 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id, revision int64, t
 	return claimed, nil
 }
 
-// arm moves the Broadcast out of draft or scheduled by t, the move that makes it Live use, so it
+// arm moves the Broadcast out of draft or scheduled by its trigger, the move that makes it Live use, so it
 // takes the Workspace's lock (ADR 0108). The move lands only on a Broadcast that is not archived
-// (ADR 0109) and still at revision (ADR 0119): the table names each refusal (ErrArchived,
+// (ADR 0109) and still at the requested revision (ADR 0119): the table names each refusal (ErrArchived,
 // ErrNotSendable, ErrRevisionChanged, in that order), and the write fences both again.
-func (m *Module) arm(ctx context.Context, wl *ent.WorkspaceLocked, id, revision int64, t trigger, set update) error {
+func (c sendClaim) arm(ctx context.Context, wl *ent.WorkspaceLocked) error {
 	fenced := func(u *ent.BroadcastScopedUpdate) {
-		u.Where(broadcast.ArchivedAtIsNil(), broadcast.Revision(revision))
-		if set != nil {
-			set(u)
+		u.Where(broadcast.ArchivedAtIsNil(), broadcast.Revision(c.revision))
+		if c.write != nil {
+			c.write(u)
 		}
 	}
-	return tableOn(m.bus, m.segments).fire(ctx, wl.Scope(), id, change{trigger: t, revision: &revision}, m.now(), fenced)
+	return tableOn(c.module.bus, c.module.segments).fire(ctx, wl.Scope(), c.id, change{trigger: c.trigger, revision: &c.revision}, c.module.now(), fenced)
 }
 
 // --- Authoring (ADR 0016): drafts, Segment, report ---
@@ -1088,54 +1086,6 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.B
 		return nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	return m.Get(ctx, s, id)
-}
-
-// Report is a Broadcast's delivery report: its status, why it is held and its Figures, the Stats
-// as its Channel reports them. The rates are ratios in [0,1] where a zero denominator yields 0.
-type Report struct {
-	MachineOpens
-	Figures
-	Earned
-	// Due is how a Local-time schedule spread the sending (ADR 0157).
-	Due
-
-	SendState  sendstate.State
-	HoldReason *holdreason.Reason
-	// MailboxProviders is the messages sent, split by the Mailbox provider of their recipient
-	// domain (ADR 0185); nil off email (mailboxProviders).
-	MailboxProviders []mailboxproviders.Figures
-}
-
-// Report reads the Broadcast's delivery figures (see Stats).
-func (m *Module) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, error) {
-	b, err := m.Get(ctx, s, id)
-	if err != nil {
-		return Report{}, err
-	}
-	figures, err := m.StatsFor(ctx, s, b)
-	if err != nil {
-		return Report{}, err
-	}
-	machine, err := m.machineOpens(ctx, s, b)
-	if err != nil {
-		return Report{}, err
-	}
-	providers, err := m.mailboxProviders(ctx, s, b)
-	if err != nil {
-		return Report{}, err
-	}
-	earned, err := m.earned(ctx, s, id, figures[id])
-	if err != nil {
-		return Report{}, err
-	}
-	due, err := m.dueOf(ctx, s, b, m.now())
-	if err != nil {
-		return Report{}, err
-	}
-	return Report{
-		MachineOpens: machine, SendState: b.SendState, HoldReason: b.HoldReason, Figures: figures[id].Figures(), Earned: earned,
-		MailboxProviders: providers, Due: due,
-	}, nil
 }
 
 // editOfDraft is the edit of the Broadcast made on revision (ADR 0119), which writes only while it is

@@ -61,7 +61,7 @@ func (h *Handlers) SitePublicJoinLinksLookup(ctx context.Context, params siteapi
 // SitePublicJoinLinksAccept makes the signed-in Verified User a member of the link's Workspace at
 // once, and answers it. A Deactivated member is not admitted (ADR 0318).
 func (h *Handlers) SitePublicJoinLinksAccept(ctx context.Context, params siteapi.SitePublicJoinLinksAcceptParams) (*siteapi.SiteJoinedWorkspace, error) {
-	ws, err := h.Users.JoinByLink(ctx, params.Token, auth.GetSiteAuth(ctx).User)
+	ws, err := h.Users.Joining.JoinByLink(ctx, params.Token, auth.GetSiteAuth(ctx).User)
 	if err != nil {
 		return nil, err
 	}

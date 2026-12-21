@@ -136,18 +136,6 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     }
 
     /**
-     * Gets the eventSourceAvailable property value. The selected adapter is available and supports Event source intake.
-     * @return bool|null
-    */
-    public function getEventSourceAvailable(): ?bool {
-        $val = $this->getBackingStore()->get('eventSourceAvailable');
-        if (is_null($val) || is_bool($val)) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'eventSourceAvailable'");
-    }
-
-    /**
      * The deserialization information for the current model
      * @return array<string, callable(ParseNode): void>
     */
@@ -160,7 +148,6 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
             'description' => fn(ParseNode $n) => $o->setDescription($n->getStringValue()),
             'displayName' => fn(ParseNode $n) => $o->setDisplayName($n->getStringValue()),
             'documentationUrl' => fn(ParseNode $n) => $o->setDocumentationUrl($n->getStringValue()),
-            'eventSourceAvailable' => fn(ParseNode $n) => $o->setEventSourceAvailable($n->getBooleanValue()),
             'iconUrl' => fn(ParseNode $n) => $o->setIconUrl($n->getStringValue()),
             'maturity' => fn(ParseNode $n) => $o->setMaturity($n->getEnumValue(ProviderMaturity::class)),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
@@ -253,7 +240,6 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
         $writer->writeStringValue('description', $this->getDescription());
         $writer->writeStringValue('displayName', $this->getDisplayName());
         $writer->writeStringValue('documentationUrl', $this->getDocumentationUrl());
-        $writer->writeBooleanValue('eventSourceAvailable', $this->getEventSourceAvailable());
         $writer->writeStringValue('iconUrl', $this->getIconUrl());
         $writer->writeEnumValue('maturity', $this->getMaturity());
         $writer->writeStringValue('providerId', $this->getProviderId());
@@ -325,14 +311,6 @@ class ProviderCatalogEntry implements AdditionalDataHolder, BackedModel, Parsabl
     */
     public function setDocumentationUrl(?string $value): void {
         $this->getBackingStore()->set('documentationUrl', $value);
-    }
-
-    /**
-     * Sets the eventSourceAvailable property value. The selected adapter is available and supports Event source intake.
-     * @param bool|null $value Value to set for the eventSourceAvailable property.
-    */
-    public function setEventSourceAvailable(?bool $value): void {
-        $this->getBackingStore()->set('eventSourceAvailable', $value);
     }
 
     /**

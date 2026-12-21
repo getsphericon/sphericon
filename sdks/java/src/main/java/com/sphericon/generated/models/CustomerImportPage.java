@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * Counts returned for one page of imported contacts.
+ * Counts and status of the saved run.
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class CustomerImportPage implements AdditionalDataHolder, BackedModel, Parsable {
@@ -59,12 +59,28 @@ public class CustomerImportPage implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore;
     }
     /**
-     * Gets the created property value. The created property
-     * @return a {@link Integer}
+     * Gets the complete property value. The complete property
+     * @return a {@link Boolean}
      */
     @jakarta.annotation.Nullable
-    public Integer getCreated() {
+    public Boolean getComplete() {
+        return this.backingStore.get("complete");
+    }
+    /**
+     * Gets the created property value. The created property
+     * @return a {@link Long}
+     */
+    @jakarta.annotation.Nullable
+    public Long getCreated() {
         return this.backingStore.get("created");
+    }
+    /**
+     * Gets the failed property value. The failed property
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getFailed() {
+        return this.backingStore.get("failed");
     }
     /**
      * The deserialization information for the current model
@@ -72,35 +88,37 @@ public class CustomerImportPage implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
-        deserializerMap.put("created", (n) -> { this.setCreated(n.getIntegerValue()); });
-        deserializerMap.put("nextPageToken", (n) -> { this.setNextPageToken(n.getStringValue()); });
-        deserializerMap.put("skipped", (n) -> { this.setSkipped(n.getIntegerValue()); });
-        deserializerMap.put("updated", (n) -> { this.setUpdated(n.getIntegerValue()); });
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        deserializerMap.put("complete", (n) -> { this.setComplete(n.getBooleanValue()); });
+        deserializerMap.put("created", (n) -> { this.setCreated(n.getLongValue()); });
+        deserializerMap.put("failed", (n) -> { this.setFailed(n.getBooleanValue()); });
+        deserializerMap.put("skipped", (n) -> { this.setSkipped(n.getLongValue()); });
+        deserializerMap.put("started", (n) -> { this.setStarted(n.getBooleanValue()); });
+        deserializerMap.put("updated", (n) -> { this.setUpdated(n.getLongValue()); });
         return deserializerMap;
     }
     /**
-     * Gets the nextPageToken property value. The nextPageToken property
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getNextPageToken() {
-        return this.backingStore.get("nextPageToken");
-    }
-    /**
      * Gets the skipped property value. The skipped property
-     * @return a {@link Integer}
+     * @return a {@link Long}
      */
     @jakarta.annotation.Nullable
-    public Integer getSkipped() {
+    public Long getSkipped() {
         return this.backingStore.get("skipped");
     }
     /**
-     * Gets the updated property value. The updated property
-     * @return a {@link Integer}
+     * Gets the started property value. The started property
+     * @return a {@link Boolean}
      */
     @jakarta.annotation.Nullable
-    public Integer getUpdated() {
+    public Boolean getStarted() {
+        return this.backingStore.get("started");
+    }
+    /**
+     * Gets the updated property value. The updated property
+     * @return a {@link Long}
+     */
+    @jakarta.annotation.Nullable
+    public Long getUpdated() {
         return this.backingStore.get("updated");
     }
     /**
@@ -109,10 +127,12 @@ public class CustomerImportPage implements AdditionalDataHolder, BackedModel, Pa
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
-        writer.writeIntegerValue("created", this.getCreated());
-        writer.writeStringValue("nextPageToken", this.getNextPageToken());
-        writer.writeIntegerValue("skipped", this.getSkipped());
-        writer.writeIntegerValue("updated", this.getUpdated());
+        writer.writeBooleanValue("complete", this.getComplete());
+        writer.writeLongValue("created", this.getCreated());
+        writer.writeBooleanValue("failed", this.getFailed());
+        writer.writeLongValue("skipped", this.getSkipped());
+        writer.writeBooleanValue("started", this.getStarted());
+        writer.writeLongValue("updated", this.getUpdated());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -131,31 +151,45 @@ public class CustomerImportPage implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore = value;
     }
     /**
+     * Sets the complete property value. The complete property
+     * @param value Value to set for the complete property.
+     */
+    public void setComplete(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("complete", value);
+    }
+    /**
      * Sets the created property value. The created property
      * @param value Value to set for the created property.
      */
-    public void setCreated(@jakarta.annotation.Nullable final Integer value) {
+    public void setCreated(@jakarta.annotation.Nullable final Long value) {
         this.backingStore.set("created", value);
     }
     /**
-     * Sets the nextPageToken property value. The nextPageToken property
-     * @param value Value to set for the nextPageToken property.
+     * Sets the failed property value. The failed property
+     * @param value Value to set for the failed property.
      */
-    public void setNextPageToken(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("nextPageToken", value);
+    public void setFailed(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("failed", value);
     }
     /**
      * Sets the skipped property value. The skipped property
      * @param value Value to set for the skipped property.
      */
-    public void setSkipped(@jakarta.annotation.Nullable final Integer value) {
+    public void setSkipped(@jakarta.annotation.Nullable final Long value) {
         this.backingStore.set("skipped", value);
+    }
+    /**
+     * Sets the started property value. The started property
+     * @param value Value to set for the started property.
+     */
+    public void setStarted(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("started", value);
     }
     /**
      * Sets the updated property value. The updated property
      * @param value Value to set for the updated property.
      */
-    public void setUpdated(@jakarta.annotation.Nullable final Integer value) {
+    public void setUpdated(@jakarta.annotation.Nullable final Long value) {
         this.backingStore.set("updated", value);
     }
 }

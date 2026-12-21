@@ -105,7 +105,7 @@ func matcherField(i int, key string) string {
 // its Condition is checked as a Branch path's is, bounded as a Rule's (condition.Module
 // .CheckWaitForEvent). A refusal names the matcher's filter or the Condition; one of a Broadcast or Automation the Workspace
 // does not have is ErrUnknownSender (ADR 0153).
-func (m *Module) checkWaits(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+func (m *DefinitionChecks) checkWaits(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
 	for st, w := range automationstep.WaitsForEvents(steps) {
 		for i, matcher := range w.Matchers() {
 			refusal := func(why string) error {
@@ -120,11 +120,12 @@ func (m *Module) checkWaits(ctx context.Context, s *ent.Scoped, steps automation
 		if cond == nil {
 			continue
 		}
-		check := func() error { return m.conditions.CheckWaitForEvent(ctx, s, *cond) }
+		check := func(ctx context.Context, s *ent.Scoped) error { return m.conditions.CheckWaitForEvent(ctx, s, *cond) }
 		refusal := func(why string) error {
 			return refuseAt(st, validation.Nested(fieldname.Awaits, fieldname.Condition), why)
 		}
-		if err := m.checkCondition(ctx, s, st, cond.Group, check, refusal, "", "the condition: "); err != nil {
+		c := conditionCheck{step: st, group: cond.Group, check: check, refusal: refusal, at: "the condition: "}
+		if err := c.validate(ctx, s, m.senders); err != nil {
 			return err
 		}
 	}
@@ -392,7 +393,7 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 			return false, err
 		}
 	}
-	t, ends, err := endingOf(ctx, s, v, owner, arrival.Action, event.ID(arrival.ID), false)
+	t, ends, err := (endingMatch{version: v, automation: owner, action: arrival.Action, row: event.ID(arrival.ID)}).endingOf(ctx, s, false)
 	if err != nil || !ends {
 		return false, err
 	}
@@ -401,7 +402,7 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 		if err != nil || !locked {
 			return err
 		}
-		return move(ctx, ts, pub, run.ID, t, arrival.OccurredAt, eventEndingDetails(t, arrival.Action))
+		return (runTransition{runID: run.ID, trigger: t}).move(ctx, ts, pub, arrival.OccurredAt, eventEndingDetails(t, arrival.Action))
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return true, nil

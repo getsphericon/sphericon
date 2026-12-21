@@ -20224,6 +20224,22 @@ func (c *StoreOrderEventClient) QueryConnection(_m *StoreOrderEvent) *Connection
 	return query
 }
 
+// QueryIdentifiedPerson queries the identified_person edge of a StoreOrderEvent.
+func (c *StoreOrderEventClient) QueryIdentifiedPerson(_m *StoreOrderEvent) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, storeorderevent.IdentifiedPersonTable, storeorderevent.IdentifiedPersonColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryConflictAcknowledger queries the conflict_acknowledger edge of a StoreOrderEvent.
 func (c *StoreOrderEventClient) QueryConflictAcknowledger(_m *StoreOrderEvent) *UserQuery {
 	query := (&UserClient{config: c.config}).Query()

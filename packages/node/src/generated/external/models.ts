@@ -7088,6 +7088,41 @@ export interface LocalTimeScheduleInput {
  */
 export type BroadcastScheduleInput = MomentScheduleInput | LocalTimeScheduleInput;
 
+export type BusinessOperationKind = typeof BusinessOperationKind[keyof typeof BusinessOperationKind];
+
+
+export const BusinessOperationKind = {
+  identify: 'identify',
+  track: 'track',
+  order: 'order',
+  other: 'other',
+} as const;
+
+export type BusinessOperationOutcome = typeof BusinessOperationOutcome[keyof typeof BusinessOperationOutcome];
+
+
+export const BusinessOperationOutcome = {
+  pending: 'pending',
+  accepted: 'accepted',
+  ignored: 'ignored',
+  refused: 'refused',
+  conflict: 'conflict',
+  failed: 'failed',
+  discarded: 'discarded',
+} as const;
+
+/**
+ * Safe diagnostic for one operation, in the order received.
+ */
+export interface BusinessOperation {
+  kind: BusinessOperationKind;
+  outcome: BusinessOperationOutcome;
+  /** A safe reason code for an ignored operation. */
+  reason?: string;
+  /** When the current object properties were read. Absent for stored occurrence facts. */
+  propertiesAsOf?: Timestamp;
+}
+
 /**
  * How an SMS sender's callbacks reach the Integration's hook (ADR 0308).
  */
@@ -7593,12 +7628,15 @@ export interface ConfirmationResource {
 }
 
 /**
- * A page of Confirmations. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of Confirmations, newest first by id, with the exact totals of the list (ADR 0342)
  */
-export interface ConfirmationList {
+export interface ConfirmationPage {
+  /** The items of the page, in the order of the list */
   items: ConfirmationResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -7663,15 +7701,11 @@ export type ProviderCapability = typeof ProviderCapability[keyof typeof Provider
 
 
 export const ProviderCapability = {
-  eventSource: 'eventSource',
-  commerceSync: 'commerceSync',
-  businessEvents: 'businessEvents',
   smsSend: 'smsSend',
   deliveryCallbacks: 'deliveryCallbacks',
   hookSetup: 'hookSetup',
   telegramBot: 'telegramBot',
   emailSend: 'emailSend',
-  httpApiGuide: 'httpApiGuide',
 } as const;
 
 /**
@@ -7741,19 +7775,9 @@ export interface ConnectionSender {
  */
 export interface ConnectionDependencies {
   senders: ConnectionSender[];
-  /** An order subscription must be released before the Connection can be removed. */
-  orderSubscription: boolean;
+  /** Topic subscriptions must be released before the Connection can be removed. */
+  topicSubscriptions: boolean;
 }
-
-export type OrderSubscriptionState = typeof OrderSubscriptionState[keyof typeof OrderSubscriptionState];
-
-
-export const OrderSubscriptionState = {
-  inactive: 'inactive',
-  registering: 'registering',
-  active: 'active',
-  releasing: 'releasing',
-} as const;
 
 /**
  * Where an effective Provider limit comes from
@@ -7869,8 +7893,6 @@ export interface ConnectionResource {
   canSetPause: boolean;
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
-  /** Registration or release may require a retry if the provider call was interrupted. */
-  orderSubscriptionState: OrderSubscriptionState;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: number | null;
   /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
@@ -8296,6 +8318,7 @@ export const ContactExportSource = {
   instance: 'instance',
   event_source: 'event_source',
   onsite_form: 'onsite_form',
+  data_source: 'data_source',
 } as const;
 
 export interface ContactCreatedEventProperties {
@@ -8867,81 +8890,6 @@ export interface ContactFieldChangedWebhookEvent {
   data: ContactFieldChangedWebhookData;
 }
 
-/**
- * @maxLength 320
- */
-export type EmailAddress = string;
-
-export type TimeZoneName = string;
-
-/**
- * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
- * @pattern ^[A-Z]{2}$
- */
-export type CountryCode = string;
-
-/**
- * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
- * @maxLength 35
- * @pattern ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$
- */
-export type LocaleTag = string;
-
-/**
- * The https URL of an image
- * @maxLength 2048
- * @pattern ^https://\S+$
- */
-export type ImageUrl = string;
-
-/**
- * Contact resource
- */
-export interface ContactResource {
-  /** Unique identifier */
-  id: EntityId;
-  /** The customer's own user id — an alias key. May be null. */
-  subjectId: string | null;
-  /** Email address — an alias key. May be null for anonymous contacts. */
-  email: EmailAddress | null;
-  /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
-  phone: string | null;
-  /** First name */
-  firstName: string | null;
-  /** Last name */
-  lastName: string | null;
-  /** IANA time zone identifier */
-  timeZone: TimeZoneName | null;
-  /** ISO 3166-1 alpha-2 country code */
-  country: CountryCode | null;
-  /** BCP 47 language tag of the language the contact reads in */
-  locale: LocaleTag | null;
-  /** Date of birth */
-  birthday: string | null;
-  /** City */
-  city: ContactCity | null;
-  /** https URL of the contact's photo */
-  avatar: ImageUrl | null;
-  /** Typed custom field values keyed by the field's machine key */
-  customFields: JsonObject | null;
-  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
-  revision: Revision;
-  /** Creation timestamp */
-  createdAt: Timestamp;
-  /** Last update timestamp */
-  updatedAt: Timestamp;
-}
-
-/**
- * A page of the Workspace's Contacts, newest first with the id as the tiebreaker (ADR 0222). It
- * counts no total: follow `nextCursor` until it is null.
- */
-export interface ContactList {
-  items: ContactResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
-
 export type ContactOptOutsCarriedHistoryEventAction = typeof ContactOptOutsCarriedHistoryEventAction[keyof typeof ContactOptOutsCarriedHistoryEventAction];
 
 
@@ -9015,8 +8963,106 @@ export interface ContactOptOutsCarriedWebhookEvent {
   data: OptOutsCarriedWebhookData;
 }
 
+/**
+ * @maxLength 320
+ */
+export type EmailAddress = string;
+
+export type TimeZoneName = string;
+
+/**
+ * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
+ * @pattern ^[A-Z]{2}$
+ */
+export type CountryCode = string;
+
+/**
+ * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
+ * @maxLength 35
+ * @pattern ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$
+ */
+export type LocaleTag = string;
+
+/**
+ * The https URL of an image
+ * @maxLength 2048
+ * @pattern ^https://\S+$
+ */
+export type ImageUrl = string;
+
+/**
+ * Contact resource
+ */
+export interface ContactResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The customer's own user id — an alias key. May be null. */
+  subjectId: string | null;
+  /** Email address — an alias key. May be null for anonymous contacts. */
+  email: EmailAddress | null;
+  /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
+  phone: string | null;
+  /** First name */
+  firstName: string | null;
+  /** Last name */
+  lastName: string | null;
+  /** IANA time zone identifier */
+  timeZone: TimeZoneName | null;
+  /** ISO 3166-1 alpha-2 country code */
+  country: CountryCode | null;
+  /** BCP 47 language tag of the language the contact reads in */
+  locale: LocaleTag | null;
+  /** Date of birth */
+  birthday: string | null;
+  /** City */
+  city: ContactCity | null;
+  /** https URL of the contact's photo */
+  avatar: ImageUrl | null;
+  /** Typed custom field values keyed by the field's machine key */
+  customFields: JsonObject | null;
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342)
+ */
+export interface ContactPage {
+  /** The items of the page, in the order of the list */
+  items: ContactResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
 export interface ContactTagEventProperties {
   tag: string;
+}
+
+export interface TagResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** The label; unique per workspace */
+  name: string;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+}
+
+/**
+ * A page of the Tags a Contact has, ordered by name, with the exact totals of the Contact's Tags (ADR 0342)
+ */
+export interface ContactTagPage {
+  /** The items of the page, in the order of the list */
+  items: TagResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -10197,12 +10243,15 @@ export interface CustomFieldResource {
 }
 
 /**
- * A page of Custom fields. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Workspace's Custom fields, ascending by id, with the exact totals of the catalogue (ADR 0342)
  */
-export interface CustomFieldList {
+export interface CustomFieldPage {
+  /** The items of the page, in the order of the list */
   items: CustomFieldResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -10246,25 +10295,37 @@ export const CustomerImportMode = {
 } as const;
 
 /**
- * Counts returned for one page of imported contacts.
+ * Counts and status of the saved run.
  */
 export interface CustomerImportPage {
+  started: boolean;
+  complete: boolean;
+  failed: boolean;
   created: number;
   updated: number;
   skipped: number;
-  nextPageToken: string;
 }
 
+/**
+ * Named string values declared by the Import stream.
+ */
+export interface ImportStreamParameters {[key: string]: string}
+
 export interface CustomerImportPageInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
   pageToken?: string;
 }
 
 /**
- * The saved customer import configuration for a store Connection.
+ * Selection and saved progress of a Connection's customer Import stream.
  */
 export interface CustomerImportSettings {
   mode: CustomerImportMode;
   fields: string[];
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  progress: CustomerImportPage;
 }
 
 export interface CustomerImportPreview {
@@ -11368,12 +11429,15 @@ export interface EngagementTrackingConsentResource {
 }
 
 /**
- * A page of Engagement tracking consents. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of Engagement tracking consents, newest first by id, with the exact totals of the list (ADR 0342)
  */
-export interface EngagementTrackingConsentList {
+export interface EngagementTrackingConsentPage {
+  /** The items of the page, in the order of the list */
   items: EngagementTrackingConsentResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -11801,6 +11865,26 @@ export interface SystemEventSelection {
  * A deliberate choice of Event action.
  */
 export type EventActionSelection = SystemEventSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+/**
+ * Progress committed for a single historical Event stream.
+ */
+export interface EventImportProgress {
+  started: boolean;
+  complete: boolean;
+  failed: boolean;
+  recorded: number;
+  skipped: number;
+}
+
+/**
+ * Saved configuration and progress of a historical Event stream.
+ */
+export interface EventImportSettings {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  progress: EventImportProgress;
+}
 
 /**
  * Event payload
@@ -13076,16 +13160,13 @@ export interface OperationalWebhookSelection {
  * Saved progress for a Connection's historical order import.
  */
 export interface OrderImportProgress {
+  /** The saved sync mode. Empty before a run is started. */
+  syncMode: string;
+  parameters: ImportStreamParameters;
   started: boolean;
   complete: boolean;
+  failed: boolean;
   processed: number;
-}
-
-/**
- * Where a Connection's live paid order subscription stands.
- */
-export interface OrderSubscription {
-  state: OrderSubscriptionState;
 }
 
 export type PathPreviewVersion = typeof PathPreviewVersion[keyof typeof PathPreviewVersion];
@@ -13401,8 +13482,6 @@ export interface ProviderUnsupported {
 export interface ProviderCatalogEntry {
   iconUrl?: string;
   setupInstructions?: string;
-  /** The selected adapter is available and supports Event source intake. */
-  eventSourceAvailable?: boolean;
   providerId: string;
   displayName: string;
   description: string;
@@ -13879,6 +13958,26 @@ export interface RulePage {
   totalPages: number;
 }
 
+export interface RunCustomerImportInput {
+  /** Start another run when the preceding run completed. */
+  restart?: boolean;
+}
+
+/**
+ * Run one page from the saved position.
+ */
+export interface RunEventImportInput {
+  /** Start a new run if the previous run completed. */
+  restart?: boolean;
+}
+
+export interface RunOrderImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
+  /** Start another run when the preceding run completed. */
+  restart?: boolean;
+}
+
 /**
  * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
@@ -14258,6 +14357,16 @@ export interface SetBroadcastSegmentInput {
 export interface SetCustomerImportInput {
   mode: CustomerImportMode;
   fields: string[];
+  syncMode: string;
+  parameters: ImportStreamParameters;
+}
+
+/**
+ * A source-declared historical Event stream configuration.
+ */
+export interface SetEventImportInput {
+  syncMode: string;
+  parameters: ImportStreamParameters;
 }
 
 /**
@@ -14770,6 +14879,7 @@ export type StoreOrderEventOutcome = typeof StoreOrderEventOutcome[keyof typeof 
 
 
 export const StoreOrderEventOutcome = {
+  ignored: 'ignored',
   pending: 'pending',
   applied: 'applied',
   conflict: 'conflict',
@@ -14779,12 +14889,13 @@ export const StoreOrderEventOutcome = {
 } as const;
 
 /**
- * Safe processing details for a verified store order delivery.
+ * Safe processing details for a verified Business event delivery.
  */
 export interface StoreOrderEvent {
   id: EntityId;
   kind: string;
   outcome: StoreOrderEventOutcome;
+  operations?: BusinessOperation[];
   receivedAt: Timestamp;
   /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
   acknowledgedAt?: Timestamp;
@@ -14888,12 +14999,15 @@ export interface SuppressionLiftedWebhookEvent {
 }
 
 /**
- * A page of Suppressions, the ones that stand. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of the Suppressions that stand, newest first by id, with the exact totals of the list (ADR 0342)
  */
-export interface SuppressionList {
+export interface SuppressionPage {
+  /** The items of the page, in the order of the list */
   items: SuppressionResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 export type TelegramBoundHistoryEventAction = typeof TelegramBoundHistoryEventAction[keyof typeof TelegramBoundHistoryEventAction];
@@ -15111,24 +15225,6 @@ export interface TelegramEngagementTrackingDeniedHistoryEvent {
  * System events projected by an available producer.
  */
 export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
-
-export interface TagResource {
-  /** Unique identifier */
-  id: EntityId;
-  /** The label; unique per workspace */
-  name: string;
-  /** Creation timestamp */
-  createdAt: Timestamp;
-}
-
-/**
- * A page of the Tags a Contact has. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
- */
-export interface TagList {
-  items: TagResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
-}
 
 /**
  * A page of the Workspace's Tags, ordered by name, with the exact totals of the catalogue (ADR 0342)
@@ -15652,6 +15748,41 @@ export interface TopicPage {
   totalPages: number;
 }
 
+export type TopicSubscriptionState = typeof TopicSubscriptionState[keyof typeof TopicSubscriptionState];
+
+
+export const TopicSubscriptionState = {
+  inactive: 'inactive',
+  active: 'active',
+  pending: 'pending',
+  failed: 'failed',
+} as const;
+
+/**
+ * The desired settings and last confirmed state of a topic.
+ */
+export interface TopicSubscription {
+  id: string;
+  displayName: string;
+  parametersSchema: string;
+  parameters: ConnectionSettings;
+  state: TopicSubscriptionState;
+  active: boolean;
+  desiredActive: boolean;
+  issue?: ConnectionCheckIssue;
+  canActivate: boolean;
+  canRemove: boolean;
+}
+
+export interface TopicSubscriptionChange {
+  active: boolean;
+  parameters: ConnectionSettings;
+}
+
+export interface TopicSubscriptionList {
+  items: TopicSubscription[];
+}
+
 /**
  * What a Tracking domain does for the Workspace (ADR 0071): `current` is used for new mail and the
  * snippet while it is `serving`; `replacement` takes over once it is `serving`; `retired` serves only
@@ -15730,12 +15861,15 @@ export interface TrackingDomainList {
 }
 
 /**
- * A page of Unsubscribes. Newest first with the id as the tiebreaker (ADR 0222); it counts no total: follow `nextCursor` until it is null.
+ * A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342)
  */
-export interface UnsubscribeList {
+export interface UnsubscribePage {
+  /** The items of the page, in the order of the list */
   items: UnsubscribeResource[];
-  /** Pass as `cursor` for the next page; null on the last page */
-  nextCursor: string | null;
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -16582,14 +16716,17 @@ export type ConfirmationsCreateHeaders = {
 };
 
 export type ConfirmationsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ConnectionsListParams = {
@@ -16612,7 +16749,51 @@ export type ConnectionsCreateHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
+export type ConnectionsGetCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsUpdateCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsCreateCustomerImportPreviewParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsRunCustomerImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
 export type ConnectionsRunCustomerImportHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type ConnectionsGetEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsUpdateEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsRunEventImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsRunEventImportHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1
@@ -16630,6 +16811,16 @@ export type ConnectionsListStoreOrderEventsParams = {
    * @maximum 100
    */
   limit?: number;
+};
+
+export type ConnectionsGetOrderImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
+};
+
+export type ConnectionsRunOrderImportParams = {
+  /** Stable Import stream identifier declared by the Data source. */
+  streamId: string;
 };
 
 export type ConnectionsRunOrderImportHeaders = {
@@ -16660,14 +16851,17 @@ export type ConnectionsResumeHeaders = {
 };
 
 export type ContactsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type ContactsCreateHeaders = {
@@ -16707,14 +16901,17 @@ export type ConfirmationRequestsCreateHeaders = {
 };
 
 export type TagsListForContactParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type TagsApplyHeaders = {
@@ -16736,14 +16933,17 @@ export type TelegramStartLinksIssueHeaders = {
 };
 
 export type CustomFieldsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type CustomFieldsUpdateHeaders = {
@@ -16797,14 +16997,17 @@ export type EmailsSendHeaders = {
 };
 
 export type EngagementTrackingListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type EngagementTrackingGrantsCreateHeaders = {
@@ -17125,14 +17328,17 @@ export type SuppressionsCreateHeaders = {
 };
 
 export type SuppressionsListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type TagsListParams = {
@@ -17310,14 +17516,17 @@ export type UnsubscribesCreateHeaders = {
 };
 
 export type UnsubscribesListParams = {
-  /** The `nextCursor` of the page before, opaque; absent for the first page */
-  cursor?: string;
   /**
-   * Most items on the page: 25 when absent, at most 100; a larger limit is refused
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
    * @minimum 1
    * @maximum 100
    */
-  limit?: number;
+  pageSize?: number;
 };
 
 export type VisitorsDeleteParams = {
