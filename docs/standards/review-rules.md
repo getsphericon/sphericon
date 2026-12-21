@@ -239,6 +239,11 @@ or `AGENTS.md`.
     A screen overrides no library default (a component's behavior or look) and adds no behavior
     over a library to meet a rule.
 
+For the Site Topics reference, check the [generated operations and review steps](../agents/topics-reference.md).
+A rejected save puts matching field errors on the form and preserves the edits. A refusal of a
+field-free action shows its reason once and uses the shared recovery and refresh behavior.
+Site, external API and Staff each own their transport models and render their own errors.
+
 ## Isolation
 
 18. **A Workspace's data is reached only through its scope** (ADR 0017). Every read and write of a

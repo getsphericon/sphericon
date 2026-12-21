@@ -22,18 +22,12 @@ import { isSecondFactorRequiredError } from '../../utils/apiErrors.ts'
 type TopicToRename = Pick<SiteTopicResource, 'id' | 'name'>
 
 export function TopicModal({
-  opened,
   topic,
   onClose,
 }: {
-  opened: boolean
   topic: TopicToRename | null
   onClose: () => void
 }) {
-  return opened && <TopicForm key={topic?.id ?? 'new'} topic={topic} onClose={onClose} />
-}
-
-function TopicForm({ topic, onClose }: { topic: TopicToRename | null; onClose: () => void }) {
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const notify = useNotify()

@@ -5,7 +5,9 @@ never edited by hand, is [`.gitattributes`](../../.gitattributes) (`linguist-gen
 
 ```
 typespec/{site,external,collect,forms,staff,staffee,service,telemetry}   ──tsp compile──▶  openapi/*.openapi.json
-  openapi/site      ──ogen──▶ gen/site       (Go server)   ──openapi-ts──▶ src/generated/site (TS client + react-query + zod)
+  openapi/site      ──ogen──▶ gen/site       (Go server)
+  openapi/site      ──Orval──▶ src/generated/site-orval (Site Topics Fetch, React Query, Zod and MSW)
+  openapi/site      ──openapi-ts──▶ src/generated/site (other Site tags)
   openapi/site      ──openapi-ts──▶ libs/email-editor/editor/src/generated (EmailBlock and MessageStyle with their value types)
   openapi/external  ──ogen──▶ gen/external    (Go server, `ogen.external.yml`; its document embedded as `externalapi.SpecJSON`, which MCP projects)  ──openapi-ts──▶ packages/node/src/generated/external (TS client + SDK, `@sphericon/node`, private)
   openapi/external  ──ogen (client only)──▶ sdks/go/generated
@@ -185,13 +187,12 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   Go type per surface (`JSONObject`, `OptNilJSONObject`, …), so one converter extend per type
   serves every field; an inline record would get a type, and an extend, of its own per field.
 
-- **A model /site and /api show or take the same way is declared once** (ADR 0111), in
-  `typespec/common/<topic>.tsp`, named without a surface prefix and imported by the `main.tsp` of
-  each surface that uses it, before its resources (an enum first checked through a template of
-  another file loses its doc). Every declared model is emitted, so a surface never imports a topic
-  it does not use. A resource /site routes under the Workspace takes its parent in /site's own
-  file (`@@parentResource(SendingDomainResource, SiteWorkspaceResource)`). A model whose fields
-  differ between the surfaces (an `@untrusted` mark, a field only one shows) stays each one's own.
+- **Each API surface owns its transport models** (ADR 0331). Declare the resource, input and
+  error DTOs in the surface that uses them, even when another surface has the same fields. A
+  connector maps the shared Go operation's result to its own surface. Use
+  `mise run check:surface-boundaries` to check TypeSpec model dependencies and Go driver imports.
+  Retire an exception by removing the dependency and then deleting its matching entry. See the
+  [Topics reference](topics-reference.md) for the browser generator split and its verification.
 
 - **Contract decorators** (ADR 0069): every `x-*` extension a Go reader depends on is written by
   a typed decorator, never by a raw `@extension`, which `tsp compile` refuses for these keys.

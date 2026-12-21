@@ -28,8 +28,7 @@ import { isSecondFactorRequiredError } from '../../utils/apiErrors.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { TopicModal } from './TopicModal.tsx'
 
-// What a modal over the list is for: a new Topic (no record) or the rename of one.
-type Editing = { record: SiteTopicResource | null } | null
+type Editing = SiteTopicResource | 'new' | null
 
 // The Topics of the Workspace (ADR 0276): created and renamed in a modal, archived and restored
 // from a row, never deleted. An archived Topic is read-only until it is restored (ADR 0100).
@@ -72,7 +71,7 @@ export function TopicsListPage() {
         ),
     },
   })
-  const openCreate = () => setEditing({ record: null })
+  const openCreate = () => setEditing('new')
 
   return (
     <Stack flex={1}>
@@ -101,7 +100,7 @@ export function TopicsListPage() {
         rowClick={{
           open: (record) => {
             if (!record.archivedAt) {
-              setEditing({ record })
+              setEditing(record)
             }
           },
         }}
@@ -113,7 +112,7 @@ export function TopicsListPage() {
               record.archivedAt ? (
                 record.name
               ) : (
-                <RowButton onClick={() => setEditing({ record })}>{record.name}</RowButton>
+                <RowButton onClick={() => setEditing(record)}>{record.name}</RowButton>
               ),
           },
           {
@@ -193,7 +192,7 @@ export function TopicsListPage() {
                   <>
                     <Menu.Item
                       leftSection={<IconPencil size={16} />}
-                      onClick={() => setEditing({ record })}
+                      onClick={() => setEditing(record)}
                     >
                       {t(($) => $.topics.rename)}
                     </Menu.Item>
@@ -210,11 +209,13 @@ export function TopicsListPage() {
           },
         ]}
       />
-      <TopicModal
-        opened={editing !== null}
-        topic={editing?.record ?? null}
-        onClose={() => setEditing(null)}
-      />
+      {editing !== null && (
+        <TopicModal
+          key={editing === 'new' ? editing : editing.id}
+          topic={editing === 'new' ? null : editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </Stack>
   )
 }

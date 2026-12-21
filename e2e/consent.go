@@ -360,3 +360,33 @@ func (w *Workspace) requireEverythingWidening(visitor *siteapi.Client, token str
 	require.Equal(w.t, want, got)
 	return page
 }
+
+// RecordEmailOptOutOfTopic records the Contact's opt-out through the console's API.
+func (w *Workspace) RecordEmailOptOutOfTopic(contactID, topicID externalapi.EntityID) {
+	w.t.Helper()
+	err := w.site.SiteContactOptOutsCreate(w.t.Context(), &siteapi.ContactOptOutInput{
+		Channel: siteapi.ChannelStateChannelEmail,
+		SendingSource: siteapi.SendingSourceInput{
+			Kind: siteapi.SendingSourceKindTopic, TopicID: siteapi.NewOptEntityID(siteapi.EntityID(topicID)),
+		},
+	}, siteapi.SiteContactOptOutsCreateParams{WorkspaceID: w.workspaceID, ContactID: siteapi.EntityID(contactID)})
+	require.NoError(w.t, err, "record the Topic opt-out")
+}
+
+// ArchiveTopic archives a Topic through the console's API.
+func (w *Workspace) ArchiveTopic(topicID externalapi.EntityID) {
+	w.t.Helper()
+	err := w.site.SiteTopicsArchive(w.t.Context(), siteapi.SiteTopicsArchiveParams{
+		WorkspaceID: w.workspaceID, TopicID: siteapi.EntityID(topicID),
+	})
+	require.NoError(w.t, err, "archive Topic")
+}
+
+// RestoreTopic restores an archived Topic through the console's API.
+func (w *Workspace) RestoreTopic(topicID externalapi.EntityID) {
+	w.t.Helper()
+	err := w.site.SiteTopicsUnarchive(w.t.Context(), siteapi.SiteTopicsUnarchiveParams{
+		WorkspaceID: w.workspaceID, TopicID: siteapi.EntityID(topicID),
+	})
+	require.NoError(w.t, err, "restore Topic")
+}

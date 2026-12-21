@@ -36,7 +36,7 @@ Layers are checked by easement (`easement.yml`, `mise run check:arch`): `src/com
 `hooks`, `layouts` and `utils` never import a page; a page never imports a `*.lazy.tsx`; only
 `*.lazy.tsx` route files import a page; a feature directory under `src/pages` never imports another
 feature's (what two features share, such as the Condition builder, lives in `src/components`);
-`src/generated` imports nothing of ours. Something a route's search schema needs lives in
+`src/generated` imports only generated code. Something a route's search schema needs lives in
 `src/utils`, not next to its page. Every file under `src/` must belong to a component (`strict`),
 so a new top-level directory is added to `easement.yml`.
 
@@ -48,18 +48,22 @@ for now and is revisited once more Channels exist.
 
 ## Forms
 
+The Site Topics tag is the Orval reference. Use each generated write schema and mutation together
+and pass the form values to the operation. Topic create and rename each accept a name. They have
+separate request models so either operation can evolve independently. The table reads a projection
+with report links, and the selector reads paged ID, name and archive state. A saved Topic is looked
+up by ID to preserve its label and eligibility when the list changes.
+
 A console form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useAppForm` binds the
 Mantine inputs once (`createFormHook`), `SaveForm` submits the form and disables it while its write
 is pending. A write of a form is its submit: the form's async submit validator makes it
 (`refusedBy`), and a refusal comes back as field errors the library holds, under the fields they name. Every form has one validation mode, set once
 in `useAppForm` (ADR 0228): quiet until the first submit, then checked on each change; the schema is
-the form's `onDynamic` validator, and no form or field sets a timing of its own. No layer converts between the API and a form
-(ADR 0206): an edit form's values are the resource as `/site` reads it, a create form starts from
-the create model's defaults, the form's schema is the generated schema of the write, and the server
-trims text, fills its defaults and names a problem's fields as the form does (`entries[1].name`).
+the form's `onDynamic` validator, and no form or field sets a timing of its own. No layer converts between the API and a form (ADR 0206). Use the generated write schema and
+initialize the editable values from the read or from the create defaults. The server trims text,
+fills its defaults and names refused fields as the form does (`entries[1].name`).
 Only a widget keeps a shape of its own: the Condition builder's tree, the Automation canvas's flow,
-a `NumberInput`'s blank as `null`. After a Save the form is reset to the resource the server
-answered. A page writes its form in the open, as [UI standards](../standards/ui.md) ("Forms and
+a `NumberInput`'s blank as `null`. After a Save the form closes or resets to the saved values, according to the workflow. A page writes its form in the open, as [UI standards](../standards/ui.md) ("Forms and
 validation", "Editors") says. A manifest's JSON Schema (a Provider's account fields) is drawn by react-jsonschema-form as the
 value of one field of the form, `field.SchemaField` (ADR 0307). A form a person can leave half-typed renders `LeaveDialog`.
 
@@ -94,7 +98,9 @@ fits neither (a list that needs another way to page, filter or order) changes th
 not the console.
 
 A paged list loads in its route's `loader`: `loaderDeps` is the route's search and the loader
-`preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`. A
+`preload`s the list query of it (`src/utils/listQueries.ts`), which the page hands `PagedTable`. The Topics route normalizes its search once through
+`topicListParams`. The loader and table use these parameters with the same generated query
+options. A
 new page, view or filter is a navigation, and the router keeps the page on screen, rows or empty
 state, until the next list is in. A query that local state changes (a report's period) changes in
 `startTransition`. No `keepPreviousData` and no deferred copies: the old data under the new props

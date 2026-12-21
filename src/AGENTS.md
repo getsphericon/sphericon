@@ -1,7 +1,9 @@
 # Working in src/
 
-- The site client is the generated `@hey-api/openapi-ts` fetch client + react-query hooks in
-  `src/generated/site/` (consume these, don't hand-write fetch calls).
+- Use the generated fetch client and React Query operations. The Site Topics tag uses Orval in
+  `src/generated/site-orval/`. Other Site tags use Hey API in `src/generated/site/`. The tag list in
+  `orval-tags.ts` controls both generators during the migration. The
+  [Topics reference](../docs/agents/topics-reference.md) shows how to exercise both clients.
 - The architecture of the console (routes and search params, layers, forms, data loading and the
   query cache, lists, the per-Channel Broadcast pages) is
   [docs/architecture/frontend.md](../docs/architecture/frontend.md): read it before you add a
