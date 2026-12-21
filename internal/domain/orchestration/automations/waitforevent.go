@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -44,15 +45,15 @@ import (
 // kernel's form); and it awaits at least one Event matcher, each one a matcher an
 // Automation may wait on, and none twice. What the matchers' filters and
 // its Condition name in the Workspace is checkWaits'. Whether its name is its own across the
-// Automation is checkStepNames' and checkStepNamesHeld's, and whether an exit or goal ends the
+// Automation is stepcheck.Names' and checkStepNamesHeld's, and whether an exit or goal ends the
 // Enrollment on what it awaits is checkAwaitedEndings'. One on an Event takes no unknown path, which
 // it could never take; whether the message one on an open or a click names can come before it is
-// checkStepMessages', and its unknown path is Publish's (checkUnknownPaths).
+// stepcheck.Messages', and its unknown path is Publish's (stepcheck.UnknownPaths).
 func validateWaitForEvent(st *automationstep.Step, w automationstep.WaitForEvent) error {
 	if w.TimeoutSeconds < automationversionbounds.WaitForEventTimeoutMin {
 		return refuseAt(st, fieldname.TimeoutSeconds, fmt.Sprintf("the timeout is %d seconds, and a wait for event waits at least %d", w.TimeoutSeconds, automationversionbounds.WaitForEventTimeoutMin))
 	}
-	if err := validateStepName(st, w.Name); err != nil {
+	if err := refuseRule(stepcheck.Name(st, w.Name)); err != nil {
 		return err
 	}
 	switch a := w.Awaits.(type) {
@@ -128,34 +129,6 @@ func (m *DefinitionChecks) checkWaits(ctx context.Context, s *ent.Scoped, steps 
 		if err := c.validate(ctx, s, m.senders); err != nil {
 			return err
 		}
-	}
-	return nil
-}
-
-// validateStepName checks the name of a Wait for event or an HTTP step on its own: within the
-// contract's bounds (automationversionbounds.StepName), the form later Steps read it by (ADR 0136, ADR 0161).
-func validateStepName(st *automationstep.Step, name string) error {
-	for _, err := range []error{
-		validation.MaxLength(fieldname.Name, name, automationversionbounds.StepNameMaxLength),
-		validation.Pattern(fieldname.Name, name, automationversionbounds.StepNamePattern),
-	} {
-		if bound, ok := boundRefusal(err); ok {
-			return &stepRefusalError{step: st.ID, bound: bound, boundAt: bound.Field()}
-		}
-	}
-	return nil
-}
-
-// checkStepNames refuses, naming the second, two named Steps of the tree with one name, Wait for
-// events and HTTP steps alike (ADR 0136, ADR 0161): a name means one Step of the Automation.
-func checkStepNames(steps automationstep.Path) error {
-	named := map[string]automationstep.ID{}
-	for st, n := range automationstep.NamedSteps(steps) {
-		name := n.StepName()
-		if held, ok := named[name]; ok {
-			return refuseAt(st, fieldname.Name, fmt.Sprintf("the name %q is step %s's", name, held))
-		}
-		named[name] = st.ID
 	}
 	return nil
 }

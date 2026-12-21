@@ -17,7 +17,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"unicode/utf8"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -38,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -65,7 +65,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
-	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
 
@@ -145,11 +144,6 @@ func refuse(st *automationstep.Step, why string) error { return refuseAt(st, "",
 // shows it under the field's input.
 func refuseAt(st *automationstep.Step, at, why string) error {
 	return &stepRefusalError{step: st.ID, detail: fmt.Sprintf("step %s (%s): %s", st.ID, st.Kind(), why), why: why, at: at}
-}
-
-// pathField is the field of the Step the key of its i-th path is, `paths[1].weight`.
-func pathField(i int, key string) string {
-	return validation.Nested(fieldpath.Index(fieldname.Paths, i), key)
 }
 
 // stepRefusalError is ErrInvalidStep of one Step, which its detail names by its id and kind, reported
@@ -256,6 +250,19 @@ func refusePart(st *automationstep.Step, within string, err error) error {
 	return &stepRefusalError{step: st.ID, bound: bound, boundAt: at}
 }
 
+// refuseRule is the refusal of the Step a rule of stepcheck found wrong; any other error, what the
+// shell bound to the rule answered, is as it is.
+func refuseRule(err error) error {
+	wrong, ok := errors.AsType[*stepcheck.StepError](err)
+	switch {
+	case !ok:
+		return err
+	case wrong.Err != nil:
+		return refusePart(wrong.Step, wrong.At, wrong.Err)
+	}
+	return refuseAt(wrong.Step, wrong.At, wrong.Why)
+}
+
 // placeStep places a refusal of one of the steps a save writes at the Step's location in the
 // request (`steps.steps[1]`), where a client shows it beside the Step; any other error is as it is.
 func placeStep(err error, steps automationstep.Path) error {
@@ -272,143 +279,33 @@ func placeStep(err error, steps automationstep.Path) error {
 	return &placed
 }
 
-// MaxStepsPerVersion bounds a version's tree (ADR 0122, ADR 0124): its Steps over all paths. The
-// paths of one fork are the contract's (automationversionbounds.BranchPaths, automationversionbounds.SplitPaths); nesting has no bound
-// of its own.
-const MaxStepsPerVersion = 100
-
-// validate checks each step on its own, at any depth of the tree, and the tree's bounds; the steps
-// carry their ids (identify). linkLength is the length of the Workspace's short tracked links, what
-// an SMS step's links count as.
-func validate(steps automationstep.Path, linkLength int) error {
-	for pos, st := range automationstep.All(steps) {
-		if pos >= MaxStepsPerVersion {
-			return refuse(st, fmt.Sprintf("a version has at most %d steps over all its paths", MaxStepsPerVersion))
-		}
-		if err := validateStep(st, linkLength); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// validateStep checks the Step st on its own, by its kind; linkLength is as validate's.
-func validateStep(st *automationstep.Step, linkLength int) error {
-	switch s := st.Payload.(type) {
-	case automationstep.Email, automationstep.Telegram, automationstep.SMS:
+// ownedChecks are the checks of a Step's message and of a Wait for event stepcheck.Each takes from
+// the modules that own them; linkLength is the length of the Workspace's short tracked links, what an
+// SMS step's links count as.
+func ownedChecks(linkLength int) stepcheck.Owned {
+	return stepcheck.Owned{
 		// A send step's message is held to its content's own rules (ADR 0078), as a Broadcast's
 		// is; that it has something to send is Publish's to check (CheckWritten).
-		content, err := SendStep{Step: *st}.Content()
-		if err != nil {
-			return err
-		}
-		if parts := outboundmessages.Parts(content.Check(linkLength)); len(parts) > 0 {
-			return refusePart(st, "", parts[0].Err)
-		}
-	case automationstep.HTTP:
-		if err := validateStepName(st, s.Name); err != nil {
-			return err
-		}
-	case automationstep.Wait:
-		if s.Seconds < automationversionbounds.WaitSecondsMin {
-			return refuseAt(st, fieldname.Seconds, fmt.Sprintf("a wait lasts at least %d seconds", automationversionbounds.WaitSecondsMin))
-		}
-	case automationstep.WaitUntil:
-		if err := checkUntil(s.Until); err != nil {
-			return refusePart(st, fieldname.Until, err)
-		}
-	case automationstep.Tagging:
-		if utf8.RuneCountInString(strings.TrimSpace(s.TagName())) < automationversionbounds.TagStepTagMinLength {
-			return refuseAt(st, fieldname.Tag, "a tag step needs a tag name")
-		}
-	case automationstep.Enroll:
-		if s.AutomationID < 1 {
-			return refuseAt(st, fieldname.AutomationID, "an enroll step names the automation to enroll in")
-		}
-	case automationstep.SetField:
-		if err := validateSetField(st, s); err != nil {
-			return err
-		}
-	case automationstep.Notify:
-		// Its Members and text are checked against the Workspace (checkEffects).
-	case automationstep.OptOut:
-		if err := validateOptOut(st, s); err != nil {
-			return err
-		}
-	case automationstep.End:
-	case automationstep.Branch:
-		if err := validateBranch(st, s); err != nil {
-			return err
-		}
-	case automationstep.Split:
-		if err := validateSplit(st, s); err != nil {
-			return err
-		}
-	case automationstep.WaitForEvent:
-		if err := validateWaitForEvent(st, s); err != nil {
-			return err
-		}
-	default:
-		return refuse(st, "the step has no known kind")
+		Message: func(st *automationstep.Step) error {
+			content, err := SendStep{Step: *st}.Content()
+			if err != nil {
+				return err
+			}
+			if parts := outboundmessages.Parts(content.Check(linkLength)); len(parts) > 0 {
+				return refusePart(st, "", parts[0].Err)
+			}
+			return nil
+		},
+		WaitForEvent: validateWaitForEvent,
 	}
-	return nil
 }
 
-// checkUntil refuses a Wait until's moment out of its bounds (decision 6 of #1613): a malformed
-// local time, an unknown or a repeated weekday, each named; and a date the date Trigger's rules
-// that need no catalogue refuse (dateProblem). Whether its Custom field is in the catalogue is
-// checkDateFields'.
-func checkUntil(u automationstep.Until) error {
-	switch u := u.(type) {
-	case automationstep.TimeOfDay:
-		_, err := validation.ParseTimeOfDay(u.LocalTime, u.Weekdays)
-		return err
-	case automationstep.OnDate:
-		return dateProblem(u.Date)
-	case nil:
-		return errors.New("a wait until needs the moment it waits for")
-	}
-	return nil
-}
-
-// dateProblem is why the date a date Trigger or a Wait until names cannot be stored (ADR 0126), by
-// the rules that need no catalogue: its schedule out of the calendar's bounds
-// (validation.ParseSchedule, a bound of the contract in the kernel's form), a field of no known
-// kind or a Custom field without a key, and `once` on the birthday, which is always past (decision
-// 5 of #1613). Nil when it can.
-func dateProblem(d datetrigger.Date) error {
-	if _, err := validation.ParseSchedule(d.Recurrence, d.OffsetDays, d.LocalTime); err != nil {
-		return err
-	}
-	switch d.Field.Kind {
-	case datetrigger.Birthday:
-		if d.Recurrence == localcalendar.Once {
-			return errors.New("a birthday is always past, so it is only yearly")
-		}
-		return nil
-	case datetrigger.CustomField:
-		if d.Field.Key == "" {
-			return errors.New("the custom field has no key")
-		}
-		return nil
-	}
-	return fmt.Errorf("%q is not a date field", d.Field.Kind)
-}
-
-// validateBranch checks the shape of a Branch (ADR 0124): the contract's count of listed paths
-// besides otherwise (automationversionbounds.BranchPaths), and a Condition that tests something on each path.
-// Whether each Condition names what the Workspace holds is checkBranches'.
-func validateBranch(st *automationstep.Step, b automationstep.Branch) error {
-	if n := len(b.Paths); n < automationversionbounds.BranchPathsMinItems || n > automationversionbounds.BranchPathsMaxItems {
-		return refuse(st, fmt.Sprintf("a branch has %d to %d paths besides otherwise, this one has %d",
-			automationversionbounds.BranchPathsMinItems, automationversionbounds.BranchPathsMaxItems, n))
-	}
-	for i, p := range b.Paths {
-		if !p.Condition.Tests() {
-			return refuseAt(st, pathField(i, fieldname.Condition), fmt.Sprintf("path %d has no condition", i+1))
-		}
-	}
-	return nil
+// messageTests are the Condition's tests of the Enrollment's own messages (ADR 0122), as
+// stepcheck.Messages reads them.
+func messageTests(c conditiontree.Branch) []automationstep.AwaitedMessage {
+	return lo.Map(condition.StepMessageTests(c.Group), func(t condition.StepMessageTest, _ int) automationstep.AwaitedMessage {
+		return automationstep.AwaitedMessage{Step: t.Step, Engagement: t.Engagement}
+	})
 }
 
 // NeedsUnknownPath reports whether a Branch whose listed paths hold these Conditions needs an
@@ -419,98 +316,6 @@ func NeedsUnknownPath(conditions []conditiontree.Branch) bool {
 	return slices.ContainsFunc(conditions, func(c conditiontree.Branch) bool { return condition.CanBeUnknown(c.Group) })
 }
 
-// checkUnknownPaths refuses, naming it, a Branch of the tree whose Conditions can be unknown for a
-// Contact (NeedsUnknownPath) and that has no unknown path, and
-// a Branch whose Conditions cannot be unknown and that has one (ADR 0124); and a Wait for event on
-// an open or a click without its unknown path. A save keeps either, so the author can build the
-// Step up; Publish arms it.
-func checkUnknownPaths(steps automationstep.Path) error {
-	for _, st := range automationstep.All(steps) {
-		if w, ok := st.Payload.(automationstep.WaitForEvent); ok {
-			if _, onMessage := w.Message(); onMessage && w.Unknown == nil {
-				return refuse(st, "a wait for an open or a click needs an unknown path, taken when the app cannot know whether one happened")
-			}
-			continue
-		}
-		b, ok := st.Payload.(automationstep.Branch)
-		if !ok {
-			continue
-		}
-		needs := NeedsUnknownPath(b.Conditions())
-		switch {
-		case needs && b.Unknown == nil:
-			return refuse(st, "a branch whose conditions count an open or a click, or test a message of the enrollment, needs an unknown path, taken when one is unknown for the contact")
-		case !needs && b.Unknown != nil:
-			return refuse(st, "a branch whose conditions count no open or click and test no message of the enrollment is never unknown, so it takes no unknown path")
-		}
-	}
-	return nil
-}
-
-// checkStepMessages refuses, naming the Branch and its path, a test of the Enrollment's own message
-// (ADR 0122), and, naming it, a Wait for event on an open or a click (ADR 0124), that names a Step
-// which is not a send Step that can come before the Branch or the wait (automationstep.Before):
-// one after it, in its own paths, in another path of a fork it stands in, or one the version does
-// not hold, so a send Step either names cannot be removed; and either of an open of a message that
-// is no email, the one Channel whose opens are tracked. A click is tracked on every Channel. The
-// steps carry their ids (identify).
-func checkStepMessages(steps automationstep.Path) error {
-	for _, st := range automationstep.All(steps) {
-		before := func() map[automationstep.ID]*automationstep.Step {
-			passed := automationstep.Before(steps, st.ID)
-			return lo.KeyBy(passed, func(s *automationstep.Step) automationstep.ID { return s.ID })
-		}
-		switch p := st.Payload.(type) {
-		case automationstep.Branch:
-			passed := before()
-			for i, path := range p.Paths {
-				for _, test := range condition.StepMessageTests(path.Condition.Group) {
-					refusal := messageRefusal{names: "the message test names step", before: "the branch"}
-					if why := refusal.problem(passed[test.Step], test.Step, test.Engagement); why != "" {
-						return refuseAt(st, pathField(i, fieldname.Condition), fmt.Sprintf("path %d: %s", i+1, why))
-					}
-				}
-			}
-		case automationstep.WaitForEvent:
-			m, ok := p.Message()
-			if !ok {
-				continue
-			}
-			refusal := messageRefusal{names: "it waits for the message of step", before: "it"}
-			if why := refusal.problem(before()[m.Step], m.Step, m.Engagement); why != "" {
-				return refuse(st, why)
-			}
-		}
-	}
-	return nil
-}
-
-// messageRefusal is how the refusal of a Step that reads the message of a send Step before it words
-// that send Step (names) and the Step itself (before).
-type messageRefusal struct {
-	names, before string
-}
-
-// problem is why the reader cannot read the open or click (e) of the message of the Step named,
-// which is sent, one of the Steps before the reader (nil for none of them); "" when it can.
-func (r messageRefusal) problem(sent *automationstep.Step, named automationstep.ID, e conditiontree.Engagement) string {
-	if sent == nil {
-		return fmt.Sprintf("%s %s, which is no send step before %s", r.names, named, r.before)
-	}
-	ch, sends := sent.Kind().Channel()
-	if !sends {
-		return fmt.Sprintf("%s %s (%s), which sends no message", r.names, sent.ID, sent.Kind())
-	}
-	switch e {
-	case conditiontree.MessageOpened:
-		if ch != channels.Email {
-			return fmt.Sprintf("only an email step's message is opened, step %s sends %s", sent.ID, ch)
-		}
-	case conditiontree.MessageClicked:
-	}
-	return ""
-}
-
 // identify gives the path and each step without an id one, keeping the ids sent; a malformed id
 // or one used twice in the version refuses the save, naming the Step or the path (ADR 0122).
 func identify(steps automationstep.Path) (automationstep.Path, error) {
@@ -519,15 +324,6 @@ func identify(steps automationstep.Path) (automationstep.Path, error) {
 		return automationstep.Path{}, ErrInvalidStep.With(bad.Detail)
 	}
 	return out, err
-}
-
-// checkEnds refuses a Step that follows an End in its path, naming it by its id and kind: an End
-// finishes its path (ADR 0124), so the Step would never run. The steps carry their ids (identify).
-func checkEnds(steps automationstep.Path) error {
-	if st, after := automationstep.AfterEnd(steps); after {
-		return refuse(st, "it comes after an end step, which finishes its path")
-	}
-	return nil
 }
 
 // SendStep is a send step of a version: the Step, named by its id, and what it sends through.
@@ -705,32 +501,6 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 	})
 }
 
-// validateSplit checks the shape of a Split (ADR 0124): the contract's count of paths
-// (automationversionbounds.SplitPaths), its Conversion window (automationversionbounds.SplitConversionWindow, ADR 0192) and least
-// weight (automationversionbounds.SplitWeight), and the weights summing to 100.
-func validateSplit(st *automationstep.Step, sp automationstep.Split) error {
-	if n := len(sp.Paths); n < automationversionbounds.SplitPathsMinItems || n > automationversionbounds.SplitPathsMaxItems {
-		return refuse(st, fmt.Sprintf("a split has %d to %d paths, this one has %d", automationversionbounds.SplitPathsMinItems, automationversionbounds.SplitPathsMaxItems, n))
-	}
-	if d := sp.ConversionWindowDays; d < automationversionbounds.SplitConversionWindowMin || d > automationversionbounds.SplitConversionWindowMax {
-		return refuseAt(st, fieldname.ConversionWindowDays, fmt.Sprintf("the conversion window is %d days, and a split's is %d to %d", d, automationversionbounds.SplitConversionWindowMin, automationversionbounds.SplitConversionWindowMax))
-	}
-	sum := 0
-	for i, p := range sp.Paths {
-		if p.Weight < automationversionbounds.SplitWeightMin {
-			return refuseAt(st, pathField(i, fieldname.Weight), fmt.Sprintf("path %d: a weight is at least %d, this one is %d", i+1, automationversionbounds.SplitWeightMin, p.Weight))
-		}
-		sum += p.Weight
-	}
-	if sum != splitWhole {
-		return refuse(st, fmt.Sprintf("the weights of a split sum to %d, these sum to %d", splitWhole, sum))
-	}
-	return nil
-}
-
-// splitWhole is what a Split's weights sum to: each is a percentage of the Contacts that reach it.
-const splitWhole = 100
-
 // checkBranches checks the Condition of each path of each Branch of the tree as a Rule's is
 // checked (condition.Module.CheckBranch), bounded as a Rule's: it reads as a Branch path's tree,
 // and names only the Custom fields the Workspace holds, by tests their types take. A refusal names
@@ -745,7 +515,7 @@ func (m *DefinitionChecks) checkBranches(ctx context.Context, s *ent.Scoped, ste
 		for i, p := range b.Paths {
 			at := fmt.Sprintf("path %d: ", i+1)
 			check := func(ctx context.Context, s *ent.Scoped) error { return m.conditions.CheckBranch(ctx, s, p.Condition) }
-			refusal := func(why string) error { return refuseAt(st, pathField(i, fieldname.Condition), why) }
+			refusal := func(why string) error { return refuseAt(st, stepcheck.PathField(i, fieldname.Condition), why) }
 			c := conditionCheck{step: st, group: p.Condition.Group, check: check, refusal: refusal, at: at, sizeAt: at}
 			if err := c.validate(ctx, s, m.senders); err != nil {
 				return err
@@ -929,11 +699,11 @@ func triggerColumns(t Trigger) (action string, selectedChannels []channels.Chann
 // a date Trigger, which has none (ADR 0126).
 const errDateTriggerEntry = "a date trigger takes no entry policy, cooldown or enrollment key"
 
-// checkDate refuses a date Trigger whose date cannot be stored (dateProblem), or whose Custom field
+// checkDate refuses a date Trigger whose date cannot be stored (stepcheck.Date), or whose Custom field
 // the Workspace's catalogue cannot hold (dateFieldProblem): such a Trigger would never fire. A Wait
-// until's date form is held to the same checks (checkUntil, checkDateFields).
+// until's date form is held to the same checks (stepcheck.Each, checkDateFields).
 func (m *DefinitionChecks) checkDate(ctx context.Context, s *ent.Scoped, d datetrigger.Date) error {
-	if err := dateProblem(d); err != nil {
+	if err := stepcheck.Date(d); err != nil {
 		if bound, ok := boundRefusal(err); ok {
 			return bound.On(validation.Nested(fieldname.Trigger, bound.Field()))
 		}
@@ -1445,16 +1215,16 @@ func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored
 	if err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := validate(steps, linkLength); err != nil {
+	if err := refuseRule(stepcheck.Each(steps, ownedChecks(linkLength))); err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := checkEnds(steps); err != nil {
+	if err := refuseRule(stepcheck.Ends(steps)); err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := checkStepNames(steps); err != nil {
+	if err := refuseRule(stepcheck.Names(steps)); err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := checkStepMessages(steps); err != nil {
+	if err := refuseRule(stepcheck.Messages(steps, messageTests)); err != nil {
 		return automationstep.Path{}, err
 	}
 	if err := checkAwaitedTests(steps); err != nil {
@@ -1645,7 +1415,7 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 // while the Workspace has no postal
 // address for its footer (outboundmessages.ErrPostalAddressRequired, ADR 0156), or while the From
 // of its Integration is on no verified Sending domain (ErrUnverifiedFrom, ADR 0233). A Branch needs an
-// unknown path exactly when its Conditions can be unknown (checkUnknownPaths).
+// unknown path exactly when its Conditions can be unknown (stepcheck.UnknownPaths).
 func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
 	ts := l.Scope()
 	if err := v.m.refuseOfArchivedTopic(ctx, ts, owner); err != nil {
@@ -1685,7 +1455,7 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 			return err
 		}
 	}
-	if err := checkUnknownPaths(version.Steps); err != nil {
+	if err := refuseRule(stepcheck.UnknownPaths(version.Steps, NeedsUnknownPath)); err != nil {
 		return err
 	}
 	if err := checkEnrollTargets(ctx, ts, version.AutomationID, version.Steps, true); err != nil {
