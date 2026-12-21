@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ordercustomer"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -72,7 +73,7 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, eventID st
 		create := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
 			SetNormalizedOrder(body).SetProcessingState(storeorderprocessing.Pending)
 		// The customer is found by a digest of their email while the delivery is unsettled (ADR 0337).
-		if customer := CustomerHash(ts.WorkspaceID(), order.GetEmail()); customer != "" {
+		if customer, named := ordercustomer.Of(ts.WorkspaceID(), order); named {
 			create.SetCustomerEmailHash(customer)
 		}
 		id, err := create.

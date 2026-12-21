@@ -21,7 +21,7 @@
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
 # Initech's store holds unsettled deliveries, each with its order and the digest of its customer's email
-# (callbackinterpretation.CustomerHash), for the Erasure tests (ADR 0337).
+# (ordercustomer.Digest), for the Erasure tests (ADR 0337).
 # ContactErasable's order, waiting behind the paused store.
 - id: 985010 # fixture: StoreOrderEventErasableWaiting
   workspace_id: 3

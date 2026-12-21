@@ -15,7 +15,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -52,20 +51,8 @@ func TestAnArrivingStoreOrderKeepsTheDigestOfItsCustomer(t *testing.T) {
 	kept, err := env.DB.Scoped(fixtures.AcmeID).StoreOrderEvent().Query().
 		Where(storeorderevent.ConnectionID(fixtures.ConnectionAcmeSubscribedShopifyID)).Only(t.Context())
 	require.NoError(t, err)
-	want := callbackinterpretation.CustomerHash(fixtures.AcmeID, customer)
+	// The digest of buyer@example.com in Acme (Workspace 1), as ordercustomer's tests pin it.
+	want := "957459442970dad84b764cbb2a1f210468a5883894847f83bc39da445747b0f8"
 	assert.Equal(t, storeorderprocessing.Pending, kept.ProcessingState)
 	assert.Equal(t, &want, kept.CustomerEmailHash)
-}
-
-// The digest names the address in its Email case and in its Workspace: another case of it hashes the
-// same, the same address in another Workspace apart, and what is no address has none.
-func TestTheCustomerDigestIsOfTheAddressInItsWorkspace(t *testing.T) {
-	acme := callbackinterpretation.CustomerHash(fixtures.AcmeID, "buyer@example.com")
-	padded := callbackinterpretation.CustomerHash(fixtures.AcmeID, " buyer@EXAMPLE.com ")
-	globex := callbackinterpretation.CustomerHash(fixtures.GlobexID, "buyer@example.com")
-	none := callbackinterpretation.CustomerHash(fixtures.AcmeID, "not an address")
-
-	assert.Equal(t, acme, padded)
-	assert.NotEqual(t, acme, globex)
-	assert.Empty(t, none)
 }

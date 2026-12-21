@@ -37,9 +37,8 @@ function privacyLookupOptions(workspaceId: string, address: string) {
 
 // The two decisions the lookup drives. Erase is possible exactly while Erasure would find
 // something: a Contact, delivery records, captured messages or unsettled store order deliveries
-// hold the address (kept
-// opt-outs alone do not count). Nothing is held when every count is zero, no Contact exists and
-// no tracking refusal stands (one is kept without a count of its own).
+// hold the address (kept opt-outs alone do not count). Nothing is held when every count is zero,
+// no Contact exists and no tracking refusal stands (one is kept without a count of its own).
 function canErase(held: SiteContactHoldings): boolean {
   return (
     held.contactHeld ||

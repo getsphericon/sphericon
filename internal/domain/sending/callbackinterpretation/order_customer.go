@@ -1,22 +1,15 @@
 package callbackinterpretation
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"fmt"
-
+	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ordercustomer"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-// CustomerHash is the digest a store order delivery keeps of its customer's email while it waits or
-// has failed, by which an Erasure and a Privacy request find it (ADR 0337): the hex SHA-256 of the
-// Workspace and the address in its Email case, so the same address hashes apart in two Workspaces.
-// An address that does not parse names no customer it could be found by, and has no digest ("").
-func CustomerHash(workspaceID int64, address string) string {
-	parsed, err := emailaddress.Parse(address)
-	if err != nil {
-		return ""
-	}
-	sum := sha256.Sum256(fmt.Appendf(nil, "%d:%s", workspaceID, parsed))
-	return hex.EncodeToString(sum[:])
+// UnsettledDeliveriesOf matches the store order deliveries of the Workspace that wait or have failed
+// with address as their customer: only those keep the digest of their customer's email, which a
+// delivery drops when it settles (ADR 0337).
+func UnsettledDeliveriesOf(workspaceID int64, address emailaddress.Address) predicate.StoreOrderEvent {
+	return storeorderevent.CustomerEmailHash(ordercustomer.Digest(workspaceID, address))
 }

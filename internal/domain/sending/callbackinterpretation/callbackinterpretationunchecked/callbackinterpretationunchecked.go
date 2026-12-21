@@ -8,13 +8,11 @@ package callbackinterpretationunchecked
 import (
 	"context"
 
-	"google.golang.org/protobuf/proto"
-
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ordercustomer"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Module holds the store order delivery part of a Contact's Erasure; the use case that runs it builds
@@ -29,25 +27,26 @@ func New() *Module { return &Module{} }
 // lines, amounts and order id, and its state. It settles as any other, its Order then one of no known
 // Contact (ADR 0064). Its digest goes with the customer, so the address finds it no more. A settled
 // delivery keeps no order and no digest, so it is never found. Run it inside the Erasure's transaction.
-func (m *Module) EraseCustomer(ctx context.Context, s *ent.Scoped, address string) error {
-	customer := callbackinterpretation.CustomerHash(s.WorkspaceID(), address)
-	if customer == "" {
-		return nil
-	}
-	held, err := s.StoreOrderEvent().Query().Where(storeorderevent.CustomerEmailHash(customer)).
+//
+// It takes no Workspace lock: a delivery being processed meanwhile may still apply the order it read
+// with the email. Its Order then holds the Contact only until the Erasure deletes it, whose key to the
+// Orders sets null, so it ends one of no known Contact either way; the conditional write leaves a
+// delivery that settled meanwhile as it is.
+func (m *Module) EraseCustomer(ctx context.Context, s *ent.Scoped, address emailaddress.Address) error {
+	unsettled := callbackinterpretation.UnsettledDeliveriesOf(s.WorkspaceID(), address)
+	held, err := s.StoreOrderEvent().Query().Where(unsettled).
 		Select(storeorderevent.FieldID, storeorderevent.FieldNormalizedOrder).All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, delivery := range held {
 		update := s.StoreOrderEvent().Update().
-			Where(storeorderevent.ID(delivery.ID), storeorderevent.CustomerEmailHash(customer)).
+			Where(storeorderevent.ID(delivery.ID), unsettled).
 			ClearCustomerEmailHash()
-		if body, ok := withoutCustomer(delivery.NormalizedOrder); ok {
+		if body, ok := ordercustomer.Forget(delivery.NormalizedOrder); ok {
 			update.SetNormalizedOrder(body)
 		} else {
-			// An order that does not read keeps nothing that could be cleared field by field; its
-			// delivery, processed, is refused as invalid.
+			// Processed, an empty order is refused as invalid: it has no time it occurred at.
 			update.ClearNormalizedOrder()
 		}
 		if _, err := update.Save(ctx); err != nil {
@@ -55,16 +54,4 @@ func (m *Module) EraseCustomer(ctx context.Context, s *ent.Scoped, address strin
 		}
 	}
 	return nil
-}
-
-// withoutCustomer is the normalized order with every field that names its customer cleared: the email,
-// and any field this build does not know, which may name them too.
-func withoutCustomer(body []byte) ([]byte, bool) {
-	var order v1.Order
-	if err := (proto.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(body, &order); err != nil {
-		return nil, false
-	}
-	order.Email = ""
-	out, err := proto.MarshalOptions{Deterministic: true}.Marshal(&order)
-	return out, err == nil
 }
