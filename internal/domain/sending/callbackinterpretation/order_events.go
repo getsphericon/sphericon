@@ -34,6 +34,9 @@ import (
 
 var errOrderEventNotFound = validation.NotFound("store order event not found", i18n.ErrorsNotFound)
 
+// ErrBadCursor is a cursor of the order event history that no page handed out.
+var ErrBadCursor = validation.InvalidReference("callbackinterpretation: invalid cursor", i18n.ErrorsListCursorInvalid)
+
 var _ = db.Declare(
 	db.Fault("storeorderevent_workspace_id_connection_id_delivery_key", "callback intake inserts ON CONFLICT DO NOTHING for a delivery key"),
 	db.Fault("store_order_events_connections_store_order_events", "callback intake holds the Workspace lock and verifies the Connection before writing an event"),
@@ -95,11 +98,11 @@ type StoreOrderEventHistory struct {
 }
 
 // EventHistory reads a page of delivery metadata for the scoped Connection. A cursor no page handed
-// out is pagination.ErrBadCursor.
+// out is ErrBadCursor.
 func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, in HistoryInput) (StoreOrderEventHistory, error) {
 	before, ok := pagination.ParseIDCursor(in.Cursor)
 	if !ok {
-		return StoreOrderEventHistory{}, pagination.ErrBadCursor
+		return StoreOrderEventHistory{}, ErrBadCursor
 	}
 	if _, err := m.connections.OrderImport(ctx, s, in.ConnectionID); err != nil {
 		return StoreOrderEventHistory{}, err
