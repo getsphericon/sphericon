@@ -51,8 +51,10 @@ func (u *Hand) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOptOu
 }
 
 func (u *Hand) checkActionSource(ctx context.Context, s *ent.Scoped, in ActionOptOutInput) error {
-	if in.Channel == channels.Email {
+	switch in.Channel {
+	case channels.Email:
 		return u.checkEmailHandSource(ctx, s, in.Source)
+	case channels.SMS, channels.Telegram:
 	}
 	return u.checkSource(ctx, s, in.Source)
 }

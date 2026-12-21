@@ -194,8 +194,9 @@ func (m *Module) RequireHandTopic(ctx context.Context, s *ent.Scoped, source sen
 // RecordAutomationEmailByHand records the checked Automation's email opt-out. Only the unchecked
 // subpackage can supply a checked Automation source, after the use case validates it.
 func (m *Module) RecordAutomationEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop, checked automationstop.Checked) error {
-	if !checked.Matches(in.Source) {
-		return validation.ErrSendingSourceInvalid
+	in.Source = checked.SourceFor(in.Source)
+	if err := validation.RequireSendingSource(in.Source); err != nil {
+		return err
 	}
 	in.At = m.now()
 	return m.recordEmailHand(ctx, s, in)
