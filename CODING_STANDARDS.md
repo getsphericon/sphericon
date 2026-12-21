@@ -312,7 +312,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `ent` package itself. Update by id through the scoped client instead: `s.Tag().UpdateOneID(id)`.
 - **Rule 5, `argument-limit` (revive, ADR 0338).** Go functions and methods may take at most six
   parameters, including constructors and the context and scope. The limit covers
-  `internal/testhelper` and skips `_test.go` files.
+  `internal/testhelper` and skips `_test.go` files. Revive counts named parameters on function
+  and method declarations. Review covers unnamed parameters and function literals.
 - **Rule 5, `callshape`.** An operation is called one way: a use case's (ADR 0104) and a domain
   module's (ADR 0167). In a package of the use case tier (`internal/usecase`, `ee/usecase`) or the domain
   tier (`internal/domain`, `ee/domain`), test files not read, the analyzer refuses, on an exported
