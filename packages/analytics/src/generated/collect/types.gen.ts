@@ -449,6 +449,35 @@ export type RateLimitHeaders = {
 export type RegionalFormat = string;
 
 /**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export const ReservedActionPrefix = {
+  EMAIL: 'email.',
+  MARKETING: 'marketing.',
+  CONTACT: 'contact.',
+  AUTOMATION: 'automation.',
+  TELEGRAM: 'telegram.',
+  SMS: 'sms.',
+  MESSAGE: 'message.',
+  ONSITE_FORM: 'onsite_form.',
+  AUDIT: 'audit.',
+  NEEDS_ATTENTION: 'needs_attention.',
+  SUPPRESSION: 'suppression.',
+  INSTANCE_ACTIVITY: 'instance_activity.'
+} as const;
+
+/**
+ * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
+ * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
+ * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
+ * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
+ */
+export type ReservedActionPrefix = typeof ReservedActionPrefix[keyof typeof ReservedActionPrefix];
+
+/**
  * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
  * shows moves it, a background job's record of its own (a delivery failure, a provider's reading)
  * does not.

@@ -1003,6 +1003,24 @@
         "maxLength": 35,
         "description": "A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and\nnumbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400)."
       },
+      "ReservedActionPrefix": {
+        "type": "string",
+        "enum": [
+          "email.",
+          "marketing.",
+          "contact.",
+          "automation.",
+          "telegram.",
+          "sms.",
+          "message.",
+          "onsite_form.",
+          "audit.",
+          "needs_attention.",
+          "suppression.",
+          "instance_activity."
+        ],
+        "description": "The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer's action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`."
+      },
       "Revision": {
         "type": "integer",
         "minimum": 1,

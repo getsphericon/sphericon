@@ -146,6 +146,21 @@ var SystemEventActions = Table{
 	}.Decls,
 }
 
+// ReservedActionPrefixes is the namespaces of an Event's action that belong to the system, from the
+// contract's ReservedActionPrefix enum, which the console reads too. Untyped, like the actions they
+// prefix.
+var ReservedActionPrefixes = Table{
+	Spec:    siteSpec,
+	Out:     "internal/vocabulary/systemevent/reserved_gen.go",
+	Package: "systemevent",
+	Decls: Enum{
+		Schema:  "ReservedActionPrefix",
+		Prefix:  "ReservedPrefix",
+		List:    "ReservedPrefixes",
+		ListDoc: []string{"ReservedPrefixes is every namespace a customer's action may not start with, in the contract's order."},
+	}.Decls,
+}
+
 // InstanceActivityActions is the actions of the Events the Instance records about its own Users and Workspaces.
 var InstanceActivityActions = Table{
 	Spec:    siteSpec,
