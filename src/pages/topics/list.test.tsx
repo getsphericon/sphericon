@@ -11,7 +11,6 @@ import {
 import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { problem } from '../../test/problem.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -172,24 +171,56 @@ test('the archived filter lists archived topics and restores one', async () => {
   await expect.element(screen.getByText('Topic restored')).toBeInTheDocument()
 })
 
-// A restore the server refuses because the name was taken since says so and keeps the row.
-test('a restore refused for a taken name says why', async () => {
+const restoreRefusal = 'A topic with this name already exists. Rename it before restoring.'
+
+test.each([
+  { kind: 'general', body: { fields: {}, form: restoreRefusal } },
+  { kind: 'field', body: { fields: { name: restoreRefusal } } },
+])(
+  'a blocked restore shows its $kind reason once and refreshes the archived list',
+  async ({ body }) => {
+    const archived = { ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }
+    let listed = [archived]
+    worker.use(
+      handleSiteTopicsList(() => HttpResponse.json(page(listed))),
+      handleSiteTopicsUnarchive(() => {
+        listed = [archived, { ...UPDATES, archivedAt: archived.archivedAt }]
+        return HttpResponse.json(body, { status: 409 })
+      }),
+    )
+    const { screen } = await renderWithRouter(<TopicsListPage />, ARCHIVED_ROUTE)
+
+    await screen.getByRole('button', { name: 'More actions' }).click()
+    await screen.getByRole('menuitem', { name: 'Restore' }).click()
+
+    await expect.element(screen.getByText('Failed to restore topic', { exact: true })).toBeVisible()
+    await expect.element(screen.getByText(restoreRefusal, { exact: true })).toBeVisible()
+    await expect
+      .element(screen.getByText('Topic restored', { exact: true }))
+      .not.toBeInTheDocument()
+    await expect.element(screen.getByText('Promotions')).toBeVisible()
+    await expect.element(screen.getByText('Product updates')).toBeVisible()
+  },
+)
+
+test.each([
+  {
+    reason: 'an unreadable response',
+    response: () => HttpResponse.text('Unavailable', { status: 502 }),
+  },
+  { reason: 'a network failure', response: () => HttpResponse.error() },
+])('a restore receiving $reason shows an error and keeps the row', async ({ response }) => {
   worker.use(
     handleSiteTopicsList({ body: page([{ ...PROMOTIONS, archivedAt: '2026-01-01T00:00:00Z' }]) }),
-    handleSiteTopicsUnarchive(() =>
-      problem(409, {
-        detail: 'a topic named "Promotions" has been made since this one was archived',
-      }),
-    ),
+    handleSiteTopicsUnarchive(response),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, ARCHIVED_ROUTE)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
 
-  await expect.element(screen.getByText('Failed to restore topic')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/has been made since this one was archived/))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Promotions')).toBeInTheDocument()
+  await expect.element(screen.getByText('Failed to restore topic', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Something went wrong. Please try again.')).toBeVisible()
+  await expect.element(screen.getByText('Topic restored', { exact: true })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Promotions')).toBeVisible()
 })

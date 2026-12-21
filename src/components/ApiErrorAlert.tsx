@@ -7,6 +7,7 @@ import { ProblemDebugPanel } from './ProblemDebugPanel.tsx'
 interface ApiErrorAlertProps {
   error: unknown
   title: ReactNode
+  severity?: 'error' | 'warning'
   // What the body says when the error carries no message of its own. Without it the title
   // alone tells what failed.
   fallback?: string
@@ -17,13 +18,20 @@ interface ApiErrorAlertProps {
 
 // ApiErrorAlert shows a failed call: the title, the API's own message under it (or the
 // fallback), and the fault a development server attaches.
-export function ApiErrorAlert({ error, title, fallback, message: part }: ApiErrorAlertProps) {
+export function ApiErrorAlert({
+  error,
+  title,
+  fallback,
+  message: part,
+  severity = 'error',
+}: ApiErrorAlertProps) {
+  const color = severity === 'warning' ? 'yellow' : 'red'
   const message = part ?? getProblemMessage(error) ?? fallback
   if (message === undefined && getProblemDebug(error) === undefined) {
-    return <Alert color="red" title={title} />
+    return <Alert color={color} title={title} />
   }
   return (
-    <Alert color="red" title={title}>
+    <Alert color={color} title={title}>
       <Stack gap="xs">
         {message}
         <ProblemDebugPanel error={error} />

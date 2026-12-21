@@ -177,7 +177,9 @@ function PagedTableBody<TPage extends Page, TError extends ApiErrorLike, TKey ex
         ) : null}
       </VisuallyHidden>
       {/* A failed refresh keeps the rows under the alert; a failed first load is the boundary's. */}
-      {list.isError ? <ApiErrorAlert error={list.error} title={loadErrorTitle} /> : null}
+      {list.isError ? (
+        <ApiErrorAlert error={list.error} title={loadErrorTitle} severity="warning" />
+      ) : null}
       <DataTable<TPage['items'][number]>
         // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
         striped

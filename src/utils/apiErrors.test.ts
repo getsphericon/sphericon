@@ -4,8 +4,10 @@ import {
   getApiErrorMessage,
   getProblemFieldErrors,
   getRateLimitWait,
+  isEmailVerificationRequiredError,
   isForbiddenError,
   isRateLimitedError,
+  isSecondFactorRequiredError,
 } from './apiErrors.ts'
 
 describe('getApiErrorMessage', () => {
@@ -59,6 +61,33 @@ describe('isForbiddenError', () => {
     expect(isForbiddenError({ fields: {}, form: 'no status' })).toBe(false)
     expect(isForbiddenError(null)).toBe(false)
   })
+})
+
+test.each([
+  {
+    response: { status: 403, code: 'second_factor_required' },
+    enrollment: true,
+    verification: false,
+  },
+  {
+    response: { status: 403, code: 'email_verification_required' },
+    enrollment: false,
+    verification: true,
+  },
+  { response: { status: 403 }, enrollment: false, verification: false },
+  {
+    response: { status: 409, code: 'second_factor_required' },
+    enrollment: false,
+    verification: false,
+  },
+])('matches the recovery flow for $response', ({ response, enrollment, verification }) => {
+  const error = {
+    ...response,
+    fields: {},
+    form: 'You must set up two-factor authentication or verify your email address',
+  }
+  expect(isSecondFactorRequiredError(error)).toBe(enrollment)
+  expect(isEmailVerificationRequiredError(error)).toBe(verification)
 })
 
 describe('getProblemFieldErrors', () => {

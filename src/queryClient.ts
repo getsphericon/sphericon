@@ -38,6 +38,11 @@ function isStaffKey(key: readonly unknown[] | undefined) {
   return typeof head === 'object' && head !== null && 'baseUrl' in head && head.baseUrl === '/staff'
 }
 
+// The Staff guard discards its session data without affecting a signed-in Site user.
+export function clearStaffQueries(client: QueryClient) {
+  client.removeQueries({ predicate: (query) => isStaffKey(query.queryKey) })
+}
+
 // The router is made over this client (its context) and the client's cache callbacks need the
 // router: the cycle is broken by late binding, once, here. A handler passed to createQueryClient
 // would have to name the router before it exists, which `no-use-before-define` refuses.
@@ -108,7 +113,7 @@ export function createQueryClient(defaultOptions: DefaultOptions = {}) {
     }
   }
   function onRefusal(error: Error, staff: boolean) {
-    if (isSecondFactorRequiredError(error)) {
+    if (!staff && isSecondFactorRequiredError(error)) {
       void queryClient.invalidateQueries({ queryKey: siteWorkspacesListQueryKey() })
     }
     if (staff && hasStaffErrorStatus(error, [401])) {
