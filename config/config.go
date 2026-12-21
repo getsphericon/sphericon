@@ -504,9 +504,14 @@ func (c *Config) TrackerOrigin() origin.Origin { return cmp.Or(c.TrackerURL, c.A
 func (c *Config) FormOrigin() origin.Origin { return cmp.Or(c.FormURL, c.AppURL) }
 
 // UseListener points the public URL and PORT at a listener the caller opened, so
-// links built from AppURL reach that listener.
+// links built from AppURL reach that listener. The scheme stays the configured one: a caller that
+// serves TLS on the listener configures an https URL.
 func (c *Config) UseListener(addr net.Addr) {
-	c.AppURL = origin.Origin("http://" + addr.String())
+	scheme := "http://"
+	if c.AppURL.Secure() {
+		scheme = "https://"
+	}
+	c.AppURL = origin.Origin(scheme + addr.String())
 	if _, port, err := net.SplitHostPort(addr.String()); err == nil {
 		c.Port = port
 	}
