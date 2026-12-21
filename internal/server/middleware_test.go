@@ -35,6 +35,7 @@ type serviceFake struct{ handler http.Handler }
 func (f serviceFake) Server(...serviceapi.ServerOption) (http.Handler, error) { return f.handler, nil }
 
 func (serviceFake) WriteFailure(ctx context.Context, w http.ResponseWriter, failure response.Failure) {
+	w.Header().Set("X-Test-Renderer", "service")
 	problem.WriteFailure(ctx, w, failure)
 }
 

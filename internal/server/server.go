@@ -210,7 +210,8 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 	// timeout's; CORS precedes the limiter so a 429 still reaches the browser; guard
 	// sits inside CORS so preflights are answered before the check. The instrumentation
 	// (ADR 0204) wraps them all, so it measures what the client got, a recovered panic too.
-	outer := chi.Middlewares{recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
+	failures := requestFailures{}
+	outer := chi.Middlewares{failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
 	if cfg.IsDev {
 		// Development only: a 500 carries what failed, for the page to show (devdebug.go).
 		outer = append(chi.Middlewares{problem.DevDebug}, outer...)
@@ -225,7 +226,7 @@ func New(cfg *config.Config, db *sql.DB, schema PendingMigrations, site *apisite
 		outer = append(outer, SchemaGuard(schema))
 	}
 	files := NewUploads(siteSrv, cfg.BodyLimits)
-	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, limitRequests(limiter), Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
+	inner := chi.Middlewares{clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), Timeouts(files, site.Clock), bodyLimit(cfg.BodyLimits, files), failures.noNUL(files), collectEventLimit(cfg.BodyLimits.CollectEvent), guard}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, mux, surfaces.Links)), nil
 }
 
@@ -336,7 +337,8 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		}
 		mux.Handle(paths.Service+"/", problem.Middleware[serviceapi.Handler](srv))
 	}
-	return chi.Chain(instrument(cfg.AppURL, false), recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, limitInternalRequests(limiter, surface), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), noNUL(Uploads{})).Handler(mux), nil
+	failures := requestFailures{service: surface}
+	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{})).Handler(mux), nil
 }
 
 // --- cross-cutting net/http middleware ---
@@ -379,12 +381,12 @@ func SchemaGuard(watch PendingMigrations) func(http.Handler) http.Handler {
 				"The database is %d migration(s) behind this build. Run `sphericon migrate` (in development `mise run db:migrate`), then reload.",
 				pending))
 			failure.Code = validation.CodeMigrationsPending
-			writeFailure(r.Context(), w, r, failure)
+			requestFailures{}.write(r.Context(), w, r, failure)
 		})
 	}
 }
 
-func recoverer(next http.Handler) http.Handler {
+func (failures requestFailures) recoverer(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func(ctx context.Context) {
 			if rec := recover(); rec != nil {
@@ -409,7 +411,7 @@ func recoverer(next http.Handler) http.Handler {
 				))
 				failure := response.Body(http.StatusInternalServerError, "internal server error")
 				failure.Debug = response.Debug(r, w, message, stack)
-				writeFailure(ctx, w, r, failure)
+				failures.write(ctx, w, r, failure)
 			}
 		}(r.Context())
 		next.ServeHTTP(w, r)

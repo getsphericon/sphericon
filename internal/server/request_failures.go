@@ -24,9 +24,16 @@ func externalRequest(r *http.Request) bool {
 	return strings.HasPrefix(r.URL.Path, paths.API+"/")
 }
 
-// writeFailure renders failures from middleware that runs before the surface handler.
-func writeFailure(ctx context.Context, w http.ResponseWriter, r *http.Request, f response.Failure) {
+// The internal listener mounts the Service renderer only when its surface is present.
+type requestFailures struct {
+	service ServiceSurface
+}
+
+// write renders failures from middleware that runs before the surface handler.
+func (failures requestFailures) write(ctx context.Context, w http.ResponseWriter, r *http.Request, f response.Failure) {
 	switch {
+	case failures.service != nil && strings.HasPrefix(r.URL.Path, paths.Service+"/"):
+		failures.service.WriteFailure(ctx, w, f)
 	case siteRequest(r):
 		siteerror.Write(ctx, w, f)
 	case externalRequest(r):
@@ -43,18 +50,8 @@ func writeFailure(ctx context.Context, w http.ResponseWriter, r *http.Request, f
 }
 
 // limitRequests sends a pre-handler refusal through its surface's renderer.
-func limitRequests(limiter *ratelimit.Limiter) func(http.Handler) http.Handler {
+func (failures requestFailures) limitRequests(limiter *ratelimit.Limiter) func(http.Handler) http.Handler {
 	return limiter.Middleware(func(w http.ResponseWriter, r *http.Request) {
-		writeFailure(r.Context(), w, r, response.RateLimited(w.Header()))
-	})
-}
-
-func limitInternalRequests(limiter *ratelimit.Limiter, surface ServiceSurface) func(http.Handler) http.Handler {
-	return limiter.Middleware(func(w http.ResponseWriter, r *http.Request) {
-		if surface != nil && strings.HasPrefix(r.URL.Path, paths.Service+"/") {
-			surface.WriteFailure(r.Context(), w, response.RateLimited(w.Header()))
-			return
-		}
-		problem.WriteRateLimited(r.Context(), w)
+		failures.write(r.Context(), w, r, response.RateLimited(w.Header()))
 	})
 }

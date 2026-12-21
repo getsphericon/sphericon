@@ -7,7 +7,6 @@
 package ee
 
 import (
-	"context"
 	"errors"
 	"net/http"
 	"time"
@@ -23,9 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
-	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
-	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
@@ -152,10 +149,7 @@ func (e *Edition) StaffSections() interface {
 // Service is the service endpoints of the Staff surface (ADR 0026) for the
 // composition root to mount on the internal listener, or nil without the `staff`
 // license, in which case no listener is bound and nothing is served.
-func (e *Edition) Service() interface {
-	Server(opts ...serviceapi.ServerOption) (http.Handler, error)
-	WriteFailure(context.Context, http.ResponseWriter, response.Failure)
-} {
+func (e *Edition) Service() *service.ServiceSurface {
 	if e.staffSessions == nil {
 		return nil
 	}

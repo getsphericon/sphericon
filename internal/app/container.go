@@ -1586,7 +1586,11 @@ var surfacesPackage = do.Package(
 	// The handler of the internal listener (ADR 0026): the service endpoints of the
 	// Staff surface (with the `staff` license) and the edge's TLS ask (always).
 	do.Lazy(func(i do.Injector) (InternalHandler, error) {
-		surface := do.MustInvoke[*ee.Edition](i).Service()
+		// Keep the interface nil when the Edition has no Service listener.
+		var surface server.ServiceSurface
+		if s := do.MustInvoke[*ee.Edition](i).Service(); s != nil {
+			surface = s
+		}
 		// The edge's on-demand TLS question (ADR 0038, internal/api/tlsask).
 		ask := tlsask.New(do.MustInvoke[*trackingdomains.Module](i))
 		h, err := server.NewInternal(do.MustInvoke[*config.Config](i), ask, do.MustInvoke[*ratelimit.Limiter](i), surface)

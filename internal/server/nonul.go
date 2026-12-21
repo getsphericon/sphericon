@@ -15,12 +15,12 @@ import (
 // sit in a stored document until a later cast over it (an erasure's jsonb lookup) fails.
 // The body of a binary upload (a picture, Uploads) is not read: it holds NUL bytes as data and
 // never reaches a text column. Run it after bodyLimit: the body it reads is already capped.
-func noNUL(files Uploads) func(http.Handler) http.Handler {
+func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if strings.ContainsRune(r.URL.Path, 0) || strings.Contains(r.URL.RawQuery, "%00") {
 				countRefusedRequest(r.Context(), r, nil)
-				writeFailure(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
+				failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
 				return
 			}
 			upload, isUpload := files.of(r)
@@ -30,12 +30,12 @@ func noNUL(files Uploads) func(http.Handler) http.Handler {
 				body, err := io.ReadAll(r.Body)
 				if err != nil {
 					countRefusedRequest(r.Context(), r, nil)
-					writeFailure(r.Context(), w, r, response.Of(r.Context(), err))
+					failures.write(r.Context(), w, r, response.Of(r.Context(), err))
 					return
 				}
 				if containsNUL(body) {
 					countRefusedRequest(r.Context(), r, body)
-					writeFailure(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
+					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
 					return
 				}
 				r.Body = io.NopCloser(bytes.NewReader(body))
