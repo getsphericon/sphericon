@@ -11,12 +11,52 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\TelegramBroadcastResource;
 use Sphericon\Generated\Models\UpdateTelegramBroadcastInput;
+use Sphericon\Generated\TelegramBroadcasts\Item\Archive\ArchiveRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Cancel\CancelRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Schedule\ScheduleRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Unarchive\UnarchiveRequestBuilder;
+use Sphericon\Generated\TelegramBroadcasts\Item\Unschedule\UnscheduleRequestBuilder;
 
 /**
  * Builds and executes requests for operations under /telegram-broadcasts/{broadcastId}
 */
 class WithBroadcastItemRequestBuilder extends BaseRequestBuilder 
 {
+    /**
+     * The archive property
+    */
+    public function archive(): ArchiveRequestBuilder {
+        return new ArchiveRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The cancel property
+    */
+    public function cancel(): CancelRequestBuilder {
+        return new CancelRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The schedule property
+    */
+    public function schedule(): ScheduleRequestBuilder {
+        return new ScheduleRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The unarchive property
+    */
+    public function unarchive(): UnarchiveRequestBuilder {
+        return new UnarchiveRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The unschedule property
+    */
+    public function unschedule(): UnscheduleRequestBuilder {
+        return new UnscheduleRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * Instantiates a new WithBroadcastItemRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
