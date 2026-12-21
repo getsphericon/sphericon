@@ -24,20 +24,20 @@ func decodeSiteAgentConnectionsDeleteResponse(resp *http.Response) (res *SiteAge
 		return &SiteAgentConnectionsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -63,7 +63,7 @@ func decodeSiteAgentConnectionsDeleteResponse(resp *http.Response) (res *SiteAge
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -262,20 +262,20 @@ func decodeSiteAgentConnectionsListResponse(resp *http.Response) (res []SiteAgen
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -301,7 +301,7 @@ func decodeSiteAgentConnectionsListResponse(resp *http.Response) (res []SiteAgen
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -475,20 +475,20 @@ func decodeSiteAnalyticsClicksByLinkResponse(resp *http.Response) (res *SiteAnal
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -514,7 +514,7 @@ func decodeSiteAnalyticsClicksByLinkResponse(resp *http.Response) (res *SiteAnal
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -688,20 +688,20 @@ func decodeSiteAnalyticsDeliverabilityResponse(resp *http.Response) (res *SiteAn
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -727,7 +727,7 @@ func decodeSiteAnalyticsDeliverabilityResponse(resp *http.Response) (res *SiteAn
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -901,20 +901,20 @@ func decodeSiteAnalyticsEmailReportResponse(resp *http.Response) (res *SiteAnaly
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -940,7 +940,7 @@ func decodeSiteAnalyticsEmailReportResponse(resp *http.Response) (res *SiteAnaly
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -1114,20 +1114,20 @@ func decodeSiteAnalyticsEventsResponse(resp *http.Response) (res *SiteAnalyticsE
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1153,7 +1153,7 @@ func decodeSiteAnalyticsEventsResponse(resp *http.Response) (res *SiteAnalyticsE
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -1327,20 +1327,20 @@ func decodeSiteAnalyticsNewPeopleResponse(resp *http.Response) (res *SiteNewPeop
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1366,7 +1366,7 @@ func decodeSiteAnalyticsNewPeopleResponse(resp *http.Response) (res *SiteNewPeop
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -1540,20 +1540,20 @@ func decodeSiteAnalyticsOpensByHourResponse(resp *http.Response) (res *SiteAnaly
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1579,7 +1579,7 @@ func decodeSiteAnalyticsOpensByHourResponse(resp *http.Response) (res *SiteAnaly
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -1753,20 +1753,20 @@ func decodeSiteAnalyticsOverviewResponse(resp *http.Response) (res *SiteAnalytic
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -1792,7 +1792,7 @@ func decodeSiteAnalyticsOverviewResponse(resp *http.Response) (res *SiteAnalytic
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -1966,20 +1966,20 @@ func decodeSiteAnalyticsRecentActivityResponse(resp *http.Response) (res *SiteRe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2005,7 +2005,7 @@ func decodeSiteAnalyticsRecentActivityResponse(resp *http.Response) (res *SiteRe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -2179,20 +2179,20 @@ func decodeSiteAnalyticsRevenueResponse(resp *http.Response) (res *SiteAnalytics
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2218,7 +2218,7 @@ func decodeSiteAnalyticsRevenueResponse(resp *http.Response) (res *SiteAnalytics
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -2392,20 +2392,20 @@ func decodeSiteAnalyticsSMSReportResponse(resp *http.Response) (res *SiteAnalyti
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2431,7 +2431,7 @@ func decodeSiteAnalyticsSMSReportResponse(resp *http.Response) (res *SiteAnalyti
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -2605,20 +2605,20 @@ func decodeSiteAnalyticsSubscribedPeopleResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2644,7 +2644,7 @@ func decodeSiteAnalyticsSubscribedPeopleResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -2818,20 +2818,20 @@ func decodeSiteAnalyticsTelegramReportResponse(resp *http.Response) (res *SiteAn
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -2857,7 +2857,7 @@ func decodeSiteAnalyticsTelegramReportResponse(resp *http.Response) (res *SiteAn
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -3031,20 +3031,20 @@ func decodeSiteAttentionGetResponse(resp *http.Response) (res *SiteAttentionList
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3070,7 +3070,7 @@ func decodeSiteAttentionGetResponse(resp *http.Response) (res *SiteAttentionList
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -3254,20 +3254,20 @@ func decodeSiteAuditExportResponse(resp *http.Response) (res *SiteAuditExportOKH
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3293,7 +3293,7 @@ func decodeSiteAuditExportResponse(resp *http.Response) (res *SiteAuditExportOKH
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -3467,20 +3467,20 @@ func decodeSiteAuditFacetsResponse(resp *http.Response) (res *SiteAuditFacets, _
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3506,7 +3506,7 @@ func decodeSiteAuditFacetsResponse(resp *http.Response) (res *SiteAuditFacets, _
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -3680,20 +3680,20 @@ func decodeSiteAuditGetRetentionResponse(resp *http.Response) (res *SiteAuditRet
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3719,7 +3719,7 @@ func decodeSiteAuditGetRetentionResponse(resp *http.Response) (res *SiteAuditRet
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -3893,20 +3893,20 @@ func decodeSiteAuditListResponse(resp *http.Response) (res *AuditEntryList, _ er
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -3932,7 +3932,7 @@ func decodeSiteAuditListResponse(resp *http.Response) (res *AuditEntryList, _ er
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -4106,20 +4106,20 @@ func decodeSiteAuditSetRetentionResponse(resp *http.Response) (res *SiteAuditRet
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -4145,7 +4145,7 @@ func decodeSiteAuditSetRetentionResponse(resp *http.Response) (res *SiteAuditRet
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -4317,20 +4317,20 @@ func decodeSiteAuthEmailChangeConfirmationsCreateResponse(resp *http.Response) (
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -4356,7 +4356,7 @@ func decodeSiteAuthEmailChangeConfirmationsCreateResponse(resp *http.Response) (
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -4489,20 +4489,20 @@ func decodeSiteAuthEmailChangeReversalsCreateResponse(resp *http.Response) (res 
 		return &SiteAuthEmailChangeReversalsCreateOK{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -4528,7 +4528,7 @@ func decodeSiteAuthEmailChangeReversalsCreateResponse(resp *http.Response) (res 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -4737,20 +4737,20 @@ func decodeSiteAuthEmailVerificationsCreateResponse(resp *http.Response) (res *S
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -4776,7 +4776,7 @@ func decodeSiteAuthEmailVerificationsCreateResponse(resp *http.Response) (res *S
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -4909,20 +4909,20 @@ func decodeSiteAuthLinkedIdentityRevocationsCreateResponse(resp *http.Response) 
 		return &SiteAuthLinkedIdentityRevocationsCreateOK{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -4948,7 +4948,7 @@ func decodeSiteAuthLinkedIdentityRevocationsCreateResponse(resp *http.Response) 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -5081,20 +5081,20 @@ func decodeSiteAuthPasswordResetsCreateResponse(resp *http.Response) (res *SiteA
 		return &SiteAuthPasswordResetsCreateAccepted{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5120,7 +5120,7 @@ func decodeSiteAuthPasswordResetsCreateResponse(resp *http.Response) (res *SiteA
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -5253,20 +5253,20 @@ func decodeSiteAuthPasswordUpdateResponse(resp *http.Response) (res *SiteAuthPas
 		return &SiteAuthPasswordUpdateOK{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5292,7 +5292,7 @@ func decodeSiteAuthPasswordUpdateResponse(resp *http.Response) (res *SiteAuthPas
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -5459,20 +5459,20 @@ func decodeSiteAuthPendingSignUpAcceptResponse(resp *http.Response) (res *SiteAu
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5498,7 +5498,7 @@ func decodeSiteAuthPendingSignUpAcceptResponse(resp *http.Response) (res *SiteAu
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -5631,20 +5631,20 @@ func decodeSiteAuthPendingSignUpDeclineResponse(resp *http.Response) (res *SiteA
 		return &SiteAuthPendingSignUpDeclineNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5670,7 +5670,7 @@ func decodeSiteAuthPendingSignUpDeclineResponse(resp *http.Response) (res *SiteA
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -5844,20 +5844,20 @@ func decodeSiteAuthPendingSignUpGetResponse(resp *http.Response) (res *SitePendi
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -5883,7 +5883,7 @@ func decodeSiteAuthPendingSignUpGetResponse(resp *http.Response) (res *SitePendi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -6097,20 +6097,20 @@ func decodeSiteAuthSessionCreateResponse(resp *http.Response) (res *SiteLoginRes
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -6136,7 +6136,7 @@ func decodeSiteAuthSessionCreateResponse(resp *http.Response) (res *SiteLoginRes
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -6303,20 +6303,20 @@ func decodeSiteAuthSessionDeleteResponse(resp *http.Response) (res *SiteAuthSess
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -6342,7 +6342,7 @@ func decodeSiteAuthSessionDeleteResponse(resp *http.Response) (res *SiteAuthSess
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -6551,20 +6551,20 @@ func decodeSiteAuthSessionPasskeyChallengeCreateResponse(resp *http.Response) (r
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -6590,7 +6590,7 @@ func decodeSiteAuthSessionPasskeyChallengeCreateResponse(resp *http.Response) (r
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -6804,20 +6804,20 @@ func decodeSiteAuthSessionPasskeyCreateResponse(resp *http.Response) (res *SiteL
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -6843,7 +6843,7 @@ func decodeSiteAuthSessionPasskeyCreateResponse(resp *http.Response) (res *SiteL
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -7057,20 +7057,20 @@ func decodeSiteAuthSessionSecondFactorCreateResponse(resp *http.Response) (res *
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -7096,7 +7096,7 @@ func decodeSiteAuthSessionSecondFactorCreateResponse(resp *http.Response) (res *
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -7295,20 +7295,20 @@ func decodeSiteAuthSignInProviderAuthorizationGetResponse(resp *http.Response) (
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -7334,7 +7334,7 @@ func decodeSiteAuthSignInProviderAuthorizationGetResponse(resp *http.Response) (
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -7538,20 +7538,20 @@ func decodeSiteAuthSignInProviderCallbackResponse(resp *http.Response) (res *Sit
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -7577,7 +7577,7 @@ func decodeSiteAuthSignInProviderCallbackResponse(resp *http.Response) (res *Sit
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -7751,20 +7751,20 @@ func decodeSiteAuthSignInProvidersListResponse(resp *http.Response) (res *SiteSi
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -7790,7 +7790,7 @@ func decodeSiteAuthSignInProvidersListResponse(resp *http.Response) (res *SiteSi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -7995,20 +7995,20 @@ func decodeSiteAuthSignUpsCreateResponse(resp *http.Response) (res *SiteVerifica
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -8034,7 +8034,7 @@ func decodeSiteAuthSignUpsCreateResponse(resp *http.Response) (res *SiteVerifica
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -8199,20 +8199,20 @@ func decodeSiteAuthVerificationEmailsCreateResponse(resp *http.Response) (res *S
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -8238,7 +8238,7 @@ func decodeSiteAuthVerificationEmailsCreateResponse(resp *http.Response) (res *S
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -8412,20 +8412,20 @@ func decodeSiteAutomationEnrollmentTargetsGetResponse(resp *http.Response) (res 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -8451,7 +8451,7 @@ func decodeSiteAutomationEnrollmentTargetsGetResponse(resp *http.Response) (res 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -8625,20 +8625,20 @@ func decodeSiteAutomationEnrollmentTargetsListResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -8664,7 +8664,7 @@ func decodeSiteAutomationEnrollmentTargetsListResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -8838,20 +8838,20 @@ func decodeSiteAutomationPathPreviewsPreviewResponse(resp *http.Response) (res *
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -8877,7 +8877,7 @@ func decodeSiteAutomationPathPreviewsPreviewResponse(resp *http.Response) (res *
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -9051,20 +9051,20 @@ func decodeSiteAutomationReportsGetResponse(resp *http.Response) (res *Automatio
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9090,7 +9090,7 @@ func decodeSiteAutomationReportsGetResponse(resp *http.Response) (res *Automatio
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -9264,20 +9264,20 @@ func decodeSiteAutomationsArchiveResponse(resp *http.Response) (res *SiteAutomat
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9303,7 +9303,7 @@ func decodeSiteAutomationsArchiveResponse(resp *http.Response) (res *SiteAutomat
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -9468,20 +9468,20 @@ func decodeSiteAutomationsCheckUnknownPathResponse(resp *http.Response) (res *Br
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9507,7 +9507,7 @@ func decodeSiteAutomationsCheckUnknownPathResponse(resp *http.Response) (res *Br
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -9681,20 +9681,20 @@ func decodeSiteAutomationsCreateResponse(resp *http.Response) (res *SiteAutomati
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9720,7 +9720,7 @@ func decodeSiteAutomationsCreateResponse(resp *http.Response) (res *SiteAutomati
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -9894,20 +9894,20 @@ func decodeSiteAutomationsDeactivateResponse(resp *http.Response) (res *SiteAuto
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -9933,7 +9933,7 @@ func decodeSiteAutomationsDeactivateResponse(resp *http.Response) (res *SiteAuto
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -10107,20 +10107,20 @@ func decodeSiteAutomationsGetResponse(resp *http.Response) (res *SiteAutomationR
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -10146,7 +10146,7 @@ func decodeSiteAutomationsGetResponse(resp *http.Response) (res *SiteAutomationR
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -10320,20 +10320,20 @@ func decodeSiteAutomationsListResponse(resp *http.Response) (res *SiteAutomation
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -10359,7 +10359,7 @@ func decodeSiteAutomationsListResponse(resp *http.Response) (res *SiteAutomation
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -10533,20 +10533,20 @@ func decodeSiteAutomationsPreviewHTTPStepResponse(resp *http.Response) (res *Dry
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -10572,7 +10572,7 @@ func decodeSiteAutomationsPreviewHTTPStepResponse(resp *http.Response) (res *Dry
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -10746,20 +10746,20 @@ func decodeSiteAutomationsPublishResponse(resp *http.Response) (res *SiteAutomat
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -10785,7 +10785,7 @@ func decodeSiteAutomationsPublishResponse(resp *http.Response) (res *SiteAutomat
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -10959,20 +10959,20 @@ func decodeSiteAutomationsRevertResponse(resp *http.Response) (res *SiteAutomati
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -10998,7 +10998,7 @@ func decodeSiteAutomationsRevertResponse(resp *http.Response) (res *SiteAutomati
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -11172,20 +11172,20 @@ func decodeSiteAutomationsReviewResponse(resp *http.Response) (res *SiteAutomati
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -11211,7 +11211,7 @@ func decodeSiteAutomationsReviewResponse(resp *http.Response) (res *SiteAutomati
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -11385,20 +11385,20 @@ func decodeSiteAutomationsUnarchiveResponse(resp *http.Response) (res *SiteAutom
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -11424,7 +11424,7 @@ func decodeSiteAutomationsUnarchiveResponse(resp *http.Response) (res *SiteAutom
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -11598,20 +11598,20 @@ func decodeSiteAutomationsUpdateResponse(resp *http.Response) (res *SiteAutomati
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -11637,7 +11637,7 @@ func decodeSiteAutomationsUpdateResponse(resp *http.Response) (res *SiteAutomati
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -11811,20 +11811,20 @@ func decodeSiteBrandKitGetResponse(resp *http.Response) (res *BrandKitResource, 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -11850,7 +11850,7 @@ func decodeSiteBrandKitGetResponse(resp *http.Response) (res *BrandKitResource, 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -12049,20 +12049,20 @@ func decodeSiteBrandKitRecreateStarterTemplatesResponse(resp *http.Response) (re
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -12088,7 +12088,7 @@ func decodeSiteBrandKitRecreateStarterTemplatesResponse(resp *http.Response) (re
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -12262,20 +12262,20 @@ func decodeSiteBrandKitSaveResponse(resp *http.Response) (res *BrandKitResource,
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -12301,7 +12301,7 @@ func decodeSiteBrandKitSaveResponse(resp *http.Response) (res *BrandKitResource,
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -12475,20 +12475,20 @@ func decodeSiteBroadcastLinksListResponse(resp *http.Response) (res *SiteBroadca
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -12514,7 +12514,7 @@ func decodeSiteBroadcastLinksListResponse(resp *http.Response) (res *SiteBroadca
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -12688,20 +12688,20 @@ func decodeSiteBroadcastsArchiveResponse(resp *http.Response) (res *SiteBroadcas
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -12727,7 +12727,7 @@ func decodeSiteBroadcastsArchiveResponse(resp *http.Response) (res *SiteBroadcas
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -12901,20 +12901,20 @@ func decodeSiteBroadcastsCancelResponse(resp *http.Response) (res *SiteBroadcast
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -12940,7 +12940,7 @@ func decodeSiteBroadcastsCancelResponse(resp *http.Response) (res *SiteBroadcast
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -13114,20 +13114,20 @@ func decodeSiteBroadcastsContinueResponse(resp *http.Response) (res *SiteBroadca
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -13153,7 +13153,7 @@ func decodeSiteBroadcastsContinueResponse(resp *http.Response) (res *SiteBroadca
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -13327,20 +13327,20 @@ func decodeSiteBroadcastsGetResponse(resp *http.Response) (res *SiteBroadcastSum
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -13366,7 +13366,7 @@ func decodeSiteBroadcastsGetResponse(resp *http.Response) (res *SiteBroadcastSum
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -13540,20 +13540,20 @@ func decodeSiteBroadcastsListResponse(resp *http.Response) (res *SiteBroadcastsL
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -13579,7 +13579,7 @@ func decodeSiteBroadcastsListResponse(resp *http.Response) (res *SiteBroadcastsL
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -13753,20 +13753,20 @@ func decodeSiteBroadcastsReviewResponse(resp *http.Response) (res *BroadcastRevi
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -13792,7 +13792,7 @@ func decodeSiteBroadcastsReviewResponse(resp *http.Response) (res *BroadcastRevi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -13966,20 +13966,20 @@ func decodeSiteBroadcastsScheduleResponse(resp *http.Response) (res *SiteBroadca
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -14005,7 +14005,7 @@ func decodeSiteBroadcastsScheduleResponse(resp *http.Response) (res *SiteBroadca
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -14179,20 +14179,20 @@ func decodeSiteBroadcastsSendResponse(resp *http.Response) (res *SiteBroadcastSu
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -14218,7 +14218,7 @@ func decodeSiteBroadcastsSendResponse(resp *http.Response) (res *SiteBroadcastSu
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -14392,20 +14392,20 @@ func decodeSiteBroadcastsUnarchiveResponse(resp *http.Response) (res *SiteBroadc
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -14431,7 +14431,7 @@ func decodeSiteBroadcastsUnarchiveResponse(resp *http.Response) (res *SiteBroadc
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -14564,20 +14564,20 @@ func decodeSiteCapturedMessagesDeleteResponse(resp *http.Response) (res *SiteCap
 		return &SiteCapturedMessagesDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -14603,7 +14603,7 @@ func decodeSiteCapturedMessagesDeleteResponse(resp *http.Response) (res *SiteCap
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -14736,20 +14736,20 @@ func decodeSiteCapturedMessagesDeleteAllResponse(resp *http.Response) (res *Site
 		return &SiteCapturedMessagesDeleteAllNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -14775,7 +14775,7 @@ func decodeSiteCapturedMessagesDeleteAllResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -14949,20 +14949,20 @@ func decodeSiteCapturedMessagesGetResponse(resp *http.Response) (res *SiteCaptur
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -14988,7 +14988,7 @@ func decodeSiteCapturedMessagesGetResponse(resp *http.Response) (res *SiteCaptur
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -15162,20 +15162,20 @@ func decodeSiteCapturedMessagesListResponse(resp *http.Response) (res *SiteCaptu
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -15201,7 +15201,7 @@ func decodeSiteCapturedMessagesListResponse(resp *http.Response) (res *SiteCaptu
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -15375,20 +15375,20 @@ func decodeSiteConfirmationRequestsCreateResponse(resp *http.Response) (res *Con
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -15414,7 +15414,7 @@ func decodeSiteConfirmationRequestsCreateResponse(resp *http.Response) (res *Con
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -15785,20 +15785,20 @@ func decodeSiteConnectionsCatalogResponse(resp *http.Response) (res []SiteProvid
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -15824,7 +15824,7 @@ func decodeSiteConnectionsCatalogResponse(resp *http.Response) (res []SiteProvid
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -15998,20 +15998,20 @@ func decodeSiteConnectionsCheckResponse(resp *http.Response) (res *ConnectionChe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -16037,7 +16037,7 @@ func decodeSiteConnectionsCheckResponse(resp *http.Response) (res *ConnectionChe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -16211,20 +16211,20 @@ func decodeSiteConnectionsCreateResponse(resp *http.Response) (res *ConnectionRe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -16250,7 +16250,7 @@ func decodeSiteConnectionsCreateResponse(resp *http.Response) (res *ConnectionRe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -16424,20 +16424,20 @@ func decodeSiteConnectionsCreateCustomerImportPreviewResponse(resp *http.Respons
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -16463,7 +16463,7 @@ func decodeSiteConnectionsCreateCustomerImportPreviewResponse(resp *http.Respons
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -16628,20 +16628,20 @@ func decodeSiteConnectionsCreateOAuthAttemptResponse(resp *http.Response) (res *
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -16667,7 +16667,7 @@ func decodeSiteConnectionsCreateOAuthAttemptResponse(resp *http.Response) (res *
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -16841,20 +16841,20 @@ func decodeSiteConnectionsCreateOAuthAttemptCompletionResponse(resp *http.Respon
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -16880,7 +16880,7 @@ func decodeSiteConnectionsCreateOAuthAttemptCompletionResponse(resp *http.Respon
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -17013,20 +17013,20 @@ func decodeSiteConnectionsDeleteResponse(resp *http.Response) (res *SiteConnecti
 		return &SiteConnectionsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -17052,7 +17052,7 @@ func decodeSiteConnectionsDeleteResponse(resp *http.Response) (res *SiteConnecti
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -17185,20 +17185,20 @@ func decodeSiteConnectionsDeleteAuthorizationResponse(resp *http.Response) (res 
 		return &SiteConnectionsDeleteAuthorizationNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -17224,7 +17224,7 @@ func decodeSiteConnectionsDeleteAuthorizationResponse(resp *http.Response) (res 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -17357,20 +17357,20 @@ func decodeSiteConnectionsDeleteOrderSubscriptionResponse(resp *http.Response) (
 		return &SiteConnectionsDeleteOrderSubscriptionNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -17396,7 +17396,7 @@ func decodeSiteConnectionsDeleteOrderSubscriptionResponse(resp *http.Response) (
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -17570,20 +17570,20 @@ func decodeSiteConnectionsDependenciesResponse(resp *http.Response) (res *SiteCo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -17609,7 +17609,7 @@ func decodeSiteConnectionsDependenciesResponse(resp *http.Response) (res *SiteCo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -17955,20 +17955,20 @@ func decodeSiteConnectionsGetResponse(resp *http.Response) (res *ConnectionDetai
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -17994,7 +17994,7 @@ func decodeSiteConnectionsGetResponse(resp *http.Response) (res *ConnectionDetai
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -18168,20 +18168,20 @@ func decodeSiteConnectionsGetCustomerImportResponse(resp *http.Response) (res *C
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -18207,7 +18207,7 @@ func decodeSiteConnectionsGetCustomerImportResponse(resp *http.Response) (res *C
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -18372,20 +18372,20 @@ func decodeSiteConnectionsGetOrderImportResponse(resp *http.Response) (res *Orde
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -18411,7 +18411,7 @@ func decodeSiteConnectionsGetOrderImportResponse(resp *http.Response) (res *Orde
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -18585,20 +18585,20 @@ func decodeSiteConnectionsGetOrderSubscriptionResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -18624,7 +18624,7 @@ func decodeSiteConnectionsGetOrderSubscriptionResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -18823,20 +18823,20 @@ func decodeSiteConnectionsListResponse(resp *http.Response) (res []ConnectionRes
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -18862,7 +18862,7 @@ func decodeSiteConnectionsListResponse(resp *http.Response) (res []ConnectionRes
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -19036,20 +19036,20 @@ func decodeSiteConnectionsListStoreOrderEventsResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -19075,7 +19075,7 @@ func decodeSiteConnectionsListStoreOrderEventsResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -19360,20 +19360,20 @@ func decodeSiteConnectionsLogoResponse(resp *http.Response) (res SiteConnections
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -19399,7 +19399,7 @@ func decodeSiteConnectionsLogoResponse(resp *http.Response) (res SiteConnections
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -19573,20 +19573,20 @@ func decodeSiteConnectionsPauseResponse(resp *http.Response) (res *ConnectionRes
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -19612,7 +19612,7 @@ func decodeSiteConnectionsPauseResponse(resp *http.Response) (res *ConnectionRes
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -19786,20 +19786,20 @@ func decodeSiteConnectionsPreviewSenderOptionsResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -19825,7 +19825,7 @@ func decodeSiteConnectionsPreviewSenderOptionsResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -19999,20 +19999,20 @@ func decodeSiteConnectionsPutOrderSubscriptionResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -20038,7 +20038,7 @@ func decodeSiteConnectionsPutOrderSubscriptionResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -20212,20 +20212,20 @@ func decodeSiteConnectionsResumeResponse(resp *http.Response) (res *ConnectionRe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -20251,7 +20251,7 @@ func decodeSiteConnectionsResumeResponse(resp *http.Response) (res *ConnectionRe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -20384,20 +20384,20 @@ func decodeSiteConnectionsRetryStoreOrderEventResponse(resp *http.Response) (res
 		return &SiteConnectionsRetryStoreOrderEventNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -20423,7 +20423,7 @@ func decodeSiteConnectionsRetryStoreOrderEventResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -20588,20 +20588,20 @@ func decodeSiteConnectionsRunCustomerImportResponse(resp *http.Response) (res *C
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -20627,7 +20627,7 @@ func decodeSiteConnectionsRunCustomerImportResponse(resp *http.Response) (res *C
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -20792,20 +20792,20 @@ func decodeSiteConnectionsRunOrderImportResponse(resp *http.Response) (res *Orde
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -20831,7 +20831,7 @@ func decodeSiteConnectionsRunOrderImportResponse(resp *http.Response) (res *Orde
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -21005,20 +21005,20 @@ func decodeSiteConnectionsSenderOptionsResponse(resp *http.Response) (res *Conne
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -21044,7 +21044,7 @@ func decodeSiteConnectionsSenderOptionsResponse(resp *http.Response) (res *Conne
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -21218,20 +21218,20 @@ func decodeSiteConnectionsUpdateResponse(resp *http.Response) (res *ConnectionRe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -21257,7 +21257,7 @@ func decodeSiteConnectionsUpdateResponse(resp *http.Response) (res *ConnectionRe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -21431,20 +21431,20 @@ func decodeSiteConnectionsUpdateCustomerImportResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -21470,7 +21470,7 @@ func decodeSiteConnectionsUpdateCustomerImportResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -21644,20 +21644,20 @@ func decodeSiteContactConsentsGetResponse(resp *http.Response) (res *ContactCons
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -21683,7 +21683,7 @@ func decodeSiteContactConsentsGetResponse(resp *http.Response) (res *ContactCons
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -21848,20 +21848,20 @@ func decodeSiteContactCsvExportsCreateResponse(resp *http.Response) (res *SiteCo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -21887,7 +21887,7 @@ func decodeSiteContactCsvExportsCreateResponse(resp *http.Response) (res *SiteCo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -22071,20 +22071,20 @@ func decodeSiteContactCsvExportsDownloadResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -22110,7 +22110,7 @@ func decodeSiteContactCsvExportsDownloadResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -22363,20 +22363,20 @@ func decodeSiteContactDataExportsCreateResponse(resp *http.Response) (res SiteCo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -22402,7 +22402,7 @@ func decodeSiteContactDataExportsCreateResponse(resp *http.Response) (res SiteCo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -22576,20 +22576,20 @@ func decodeSiteContactImportsCancelResponse(resp *http.Response) (res *SiteConta
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -22615,7 +22615,7 @@ func decodeSiteContactImportsCancelResponse(resp *http.Response) (res *SiteConta
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -22789,20 +22789,20 @@ func decodeSiteContactImportsGetResponse(resp *http.Response) (res *SiteContactI
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -22828,7 +22828,7 @@ func decodeSiteContactImportsGetResponse(resp *http.Response) (res *SiteContactI
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -23002,20 +23002,20 @@ func decodeSiteContactImportsPreviewResponse(resp *http.Response) (res *SiteCont
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -23041,7 +23041,7 @@ func decodeSiteContactImportsPreviewResponse(resp *http.Response) (res *SiteCont
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -23225,20 +23225,20 @@ func decodeSiteContactImportsReportResponse(resp *http.Response) (res *SiteConta
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -23264,7 +23264,7 @@ func decodeSiteContactImportsReportResponse(resp *http.Response) (res *SiteConta
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -23429,20 +23429,20 @@ func decodeSiteContactImportsReportLinkResponse(resp *http.Response) (res *Downl
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -23468,7 +23468,7 @@ func decodeSiteContactImportsReportLinkResponse(resp *http.Response) (res *Downl
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -23642,20 +23642,20 @@ func decodeSiteContactImportsRunResponse(resp *http.Response) (res *SiteContactI
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -23681,7 +23681,7 @@ func decodeSiteContactImportsRunResponse(resp *http.Response) (res *SiteContactI
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -23855,20 +23855,20 @@ func decodeSiteContactImportsSaveMappingResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -23894,7 +23894,7 @@ func decodeSiteContactImportsSaveMappingResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -24068,20 +24068,20 @@ func decodeSiteContactImportsUploadResponse(resp *http.Response) (res *SiteConta
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -24107,7 +24107,7 @@ func decodeSiteContactImportsUploadResponse(resp *http.Response) (res *SiteConta
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -24240,20 +24240,20 @@ func decodeSiteContactOptOutsCreateResponse(resp *http.Response) (res *SiteConta
 		return &SiteContactOptOutsCreateNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -24279,7 +24279,7 @@ func decodeSiteContactOptOutsCreateResponse(resp *http.Response) (res *SiteConta
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -24453,20 +24453,20 @@ func decodeSiteContactTimelinesGetResponse(resp *http.Response) (res *SiteContac
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -24492,7 +24492,7 @@ func decodeSiteContactTimelinesGetResponse(resp *http.Response) (res *SiteContac
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -24666,20 +24666,20 @@ func decodeSiteContactsCreateResponse(resp *http.Response) (res *SiteContactReso
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -24705,7 +24705,7 @@ func decodeSiteContactsCreateResponse(resp *http.Response) (res *SiteContactReso
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -24838,20 +24838,20 @@ func decodeSiteContactsDeleteResponse(resp *http.Response) (res *SiteContactsDel
 		return &SiteContactsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -24877,7 +24877,7 @@ func decodeSiteContactsDeleteResponse(resp *http.Response) (res *SiteContactsDel
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -25051,20 +25051,20 @@ func decodeSiteContactsGetResponse(resp *http.Response) (res *SiteContactResourc
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -25090,7 +25090,7 @@ func decodeSiteContactsGetResponse(resp *http.Response) (res *SiteContactResourc
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -25264,20 +25264,20 @@ func decodeSiteContactsListResponse(resp *http.Response) (res *SiteContactsListO
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -25303,7 +25303,7 @@ func decodeSiteContactsListResponse(resp *http.Response) (res *SiteContactsListO
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -25477,20 +25477,20 @@ func decodeSiteContactsUpdateResponse(resp *http.Response) (res *SiteContactReso
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -25516,7 +25516,7 @@ func decodeSiteContactsUpdateResponse(resp *http.Response) (res *SiteContactReso
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -25690,20 +25690,20 @@ func decodeSiteCustomFieldsGetResponse(resp *http.Response) (res *SiteCustomFiel
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -25729,7 +25729,7 @@ func decodeSiteCustomFieldsGetResponse(resp *http.Response) (res *SiteCustomFiel
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -25903,20 +25903,20 @@ func decodeSiteCustomFieldsListResponse(resp *http.Response) (res *SiteCustomFie
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -25942,7 +25942,7 @@ func decodeSiteCustomFieldsListResponse(resp *http.Response) (res *SiteCustomFie
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -26107,20 +26107,20 @@ func decodeSiteCustomFieldsUnreadCountResponse(resp *http.Response) (res *Custom
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -26146,7 +26146,7 @@ func decodeSiteCustomFieldsUnreadCountResponse(resp *http.Response) (res *Custom
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -26320,20 +26320,20 @@ func decodeSiteCustomFieldsUpdateResponse(resp *http.Response) (res *SiteCustomF
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -26359,7 +26359,7 @@ func decodeSiteCustomFieldsUpdateResponse(resp *http.Response) (res *SiteCustomF
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -26558,20 +26558,20 @@ func decodeSiteDataSourcesListResponse(resp *http.Response) (res []SiteDataSourc
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -26597,7 +26597,7 @@ func decodeSiteDataSourcesListResponse(resp *http.Response) (res []SiteDataSourc
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -26771,20 +26771,20 @@ func decodeSiteDomainJoinGetResponse(resp *http.Response) (res *SiteDomainJoinRe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -26810,7 +26810,7 @@ func decodeSiteDomainJoinGetResponse(resp *http.Response) (res *SiteDomainJoinRe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -26984,20 +26984,20 @@ func decodeSiteDomainJoinSetResponse(resp *http.Response) (res *SiteDomainJoinRe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -27023,7 +27023,7 @@ func decodeSiteDomainJoinSetResponse(resp *http.Response) (res *SiteDomainJoinRe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -27197,20 +27197,20 @@ func decodeSiteEmailBroadcastsCreateResponse(resp *http.Response) (res *SiteEmai
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -27236,7 +27236,7 @@ func decodeSiteEmailBroadcastsCreateResponse(resp *http.Response) (res *SiteEmai
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -27410,20 +27410,20 @@ func decodeSiteEmailBroadcastsGetResponse(resp *http.Response) (res *SiteEmailBr
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -27449,7 +27449,7 @@ func decodeSiteEmailBroadcastsGetResponse(resp *http.Response) (res *SiteEmailBr
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -27623,20 +27623,20 @@ func decodeSiteEmailBroadcastsTestSendResponse(resp *http.Response) (res *TestSe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -27662,7 +27662,7 @@ func decodeSiteEmailBroadcastsTestSendResponse(resp *http.Response) (res *TestSe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -27836,20 +27836,20 @@ func decodeSiteEmailBroadcastsUpdateResponse(resp *http.Response) (res *SiteEmai
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -27875,7 +27875,7 @@ func decodeSiteEmailBroadcastsUpdateResponse(resp *http.Response) (res *SiteEmai
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -28040,20 +28040,20 @@ func decodeSiteEmailPreviewRenderResponse(resp *http.Response) (res *SitePreview
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -28079,7 +28079,7 @@ func decodeSiteEmailPreviewRenderResponse(resp *http.Response) (res *SitePreview
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -28253,20 +28253,20 @@ func decodeSiteEngagementTrackingGrantsCreateResponse(resp *http.Response) (res 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -28292,7 +28292,7 @@ func decodeSiteEngagementTrackingGrantsCreateResponse(resp *http.Response) (res 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -28466,20 +28466,20 @@ func decodeSiteEngagementTrackingRefusalsCreateResponse(resp *http.Response) (re
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -28505,7 +28505,7 @@ func decodeSiteEngagementTrackingRefusalsCreateResponse(resp *http.Response) (re
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -28679,20 +28679,20 @@ func decodeSiteEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResou
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -28718,7 +28718,7 @@ func decodeSiteEnrollmentsGetResponse(resp *http.Response) (res *EnrollmentResou
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -28892,20 +28892,20 @@ func decodeSiteEnrollmentsListResponse(resp *http.Response) (res *SiteEnrollment
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -28931,7 +28931,7 @@ func decodeSiteEnrollmentsListResponse(resp *http.Response) (res *SiteEnrollment
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -29105,20 +29105,20 @@ func decodeSiteEventSourcesAddInputResponse(resp *http.Response) (res *SiteEvent
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -29144,7 +29144,7 @@ func decodeSiteEventSourcesAddInputResponse(resp *http.Response) (res *SiteEvent
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -29277,20 +29277,20 @@ func decodeSiteEventSourcesArchiveResponse(resp *http.Response) (res *SiteEventS
 		return &SiteEventSourcesArchiveNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -29316,7 +29316,7 @@ func decodeSiteEventSourcesArchiveResponse(resp *http.Response) (res *SiteEventS
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -29449,20 +29449,20 @@ func decodeSiteEventSourcesDisableResponse(resp *http.Response) (res *SiteEventS
 		return &SiteEventSourcesDisableNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -29488,7 +29488,7 @@ func decodeSiteEventSourcesDisableResponse(resp *http.Response) (res *SiteEventS
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -29621,20 +29621,20 @@ func decodeSiteEventSourcesEnableResponse(resp *http.Response) (res *SiteEventSo
 		return &SiteEventSourcesEnableNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -29660,7 +29660,7 @@ func decodeSiteEventSourcesEnableResponse(resp *http.Response) (res *SiteEventSo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -29834,20 +29834,20 @@ func decodeSiteEventSourcesIssueKeyResponse(resp *http.Response) (res *SiteEvent
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -29873,7 +29873,7 @@ func decodeSiteEventSourcesIssueKeyResponse(resp *http.Response) (res *SiteEvent
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -30072,20 +30072,20 @@ func decodeSiteEventSourcesListResponse(resp *http.Response) (res []SiteEventSou
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -30111,7 +30111,7 @@ func decodeSiteEventSourcesListResponse(resp *http.Response) (res []SiteEventSou
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -30310,20 +30310,20 @@ func decodeSiteEventSourcesListKeysResponse(resp *http.Response) (res []SiteEven
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -30349,7 +30349,7 @@ func decodeSiteEventSourcesListKeysResponse(resp *http.Response) (res []SiteEven
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -30482,20 +30482,20 @@ func decodeSiteEventSourcesRetireKeyResponse(resp *http.Response) (res *SiteEven
 		return &SiteEventSourcesRetireKeyNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -30521,7 +30521,7 @@ func decodeSiteEventSourcesRetireKeyResponse(resp *http.Response) (res *SiteEven
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -30654,20 +30654,20 @@ func decodeSiteEventSourcesRevokeKeysResponse(resp *http.Response) (res *SiteEve
 		return &SiteEventSourcesRevokeKeysNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -30693,7 +30693,7 @@ func decodeSiteEventSourcesRevokeKeysResponse(resp *http.Response) (res *SiteEve
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -30867,20 +30867,20 @@ func decodeSiteEventSourcesRotateKeyResponse(resp *http.Response) (res *SiteEven
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -30906,7 +30906,7 @@ func decodeSiteEventSourcesRotateKeyResponse(resp *http.Response) (res *SiteEven
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -31039,20 +31039,20 @@ func decodeSiteEventSourcesUnarchiveResponse(resp *http.Response) (res *SiteEven
 		return &SiteEventSourcesUnarchiveNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -31078,7 +31078,7 @@ func decodeSiteEventSourcesUnarchiveResponse(resp *http.Response) (res *SiteEven
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -31252,20 +31252,20 @@ func decodeSiteEventSourcesUpdateResponse(resp *http.Response) (res *SiteEventSo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -31291,7 +31291,7 @@ func decodeSiteEventSourcesUpdateResponse(resp *http.Response) (res *SiteEventSo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -31465,20 +31465,20 @@ func decodeSiteEventsActionsResponse(resp *http.Response) (res *SiteEventActions
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -31504,7 +31504,7 @@ func decodeSiteEventsActionsResponse(resp *http.Response) (res *SiteEventActions
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -31678,20 +31678,20 @@ func decodeSiteEventsListResponse(resp *http.Response) (res *SiteEventsListOK, _
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -31717,7 +31717,7 @@ func decodeSiteEventsListResponse(resp *http.Response) (res *SiteEventsListOK, _
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -31891,20 +31891,20 @@ func decodeSiteEventsPropertyKeysResponse(resp *http.Response) (res *SiteEventPr
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -31930,7 +31930,7 @@ func decodeSiteEventsPropertyKeysResponse(resp *http.Response) (res *SiteEventPr
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -32130,20 +32130,20 @@ func decodeSiteIdentitiesLinksCreateResponse(resp *http.Response) (res *SiteIden
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -32169,7 +32169,7 @@ func decodeSiteIdentitiesLinksCreateResponse(resp *http.Response) (res *SiteIden
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -32343,20 +32343,20 @@ func decodeSiteIdentitiesListResponse(resp *http.Response) (res *SiteLinkedIdent
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -32382,7 +32382,7 @@ func decodeSiteIdentitiesListResponse(resp *http.Response) (res *SiteLinkedIdent
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -32549,20 +32549,20 @@ func decodeSiteIdentitiesUnlinkResponse(resp *http.Response) (res *SiteIdentitie
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -32588,7 +32588,7 @@ func decodeSiteIdentitiesUnlinkResponse(resp *http.Response) (res *SiteIdentitie
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -32753,20 +32753,20 @@ func decodeSiteIdentitySecretGetResponse(resp *http.Response) (res *SiteIdentity
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -32792,7 +32792,7 @@ func decodeSiteIdentitySecretGetResponse(resp *http.Response) (res *SiteIdentity
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -32957,20 +32957,20 @@ func decodeSiteIdentitySecretRegenerateResponse(resp *http.Response) (res *SiteI
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -32996,7 +32996,7 @@ func decodeSiteIdentitySecretRegenerateResponse(resp *http.Response) (res *SiteI
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -33170,20 +33170,20 @@ func decodeSiteImagesListResponse(resp *http.Response) (res *SiteImagesListOK, _
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -33209,7 +33209,7 @@ func decodeSiteImagesListResponse(resp *http.Response) (res *SiteImagesListOK, _
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -33383,20 +33383,20 @@ func decodeSiteImagesUploadResponse(resp *http.Response) (res *SiteImage, _ erro
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -33422,7 +33422,7 @@ func decodeSiteImagesUploadResponse(resp *http.Response) (res *SiteImage, _ erro
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -33587,20 +33587,20 @@ func decodeSiteInstanceGetReleaseResponse(resp *http.Response) (res *SiteInstanc
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -33626,7 +33626,7 @@ func decodeSiteInstanceGetReleaseResponse(resp *http.Response) (res *SiteInstanc
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -33800,20 +33800,20 @@ func decodeSiteIntegrationsCreateResponse(resp *http.Response) (res *SiteIntegra
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -33839,7 +33839,7 @@ func decodeSiteIntegrationsCreateResponse(resp *http.Response) (res *SiteIntegra
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -33972,20 +33972,20 @@ func decodeSiteIntegrationsDeleteResponse(resp *http.Response) (res *SiteIntegra
 		return &SiteIntegrationsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -34011,7 +34011,7 @@ func decodeSiteIntegrationsDeleteResponse(resp *http.Response) (res *SiteIntegra
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -34185,20 +34185,20 @@ func decodeSiteIntegrationsGetResponse(resp *http.Response) (res *SiteIntegratio
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -34224,7 +34224,7 @@ func decodeSiteIntegrationsGetResponse(resp *http.Response) (res *SiteIntegratio
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -34423,20 +34423,20 @@ func decodeSiteIntegrationsListResponse(resp *http.Response) (res []SiteIntegrat
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -34462,7 +34462,7 @@ func decodeSiteIntegrationsListResponse(resp *http.Response) (res []SiteIntegrat
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -34636,20 +34636,20 @@ func decodeSiteIntegrationsRegenerateKeyResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -34675,7 +34675,7 @@ func decodeSiteIntegrationsRegenerateKeyResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -34849,20 +34849,20 @@ func decodeSiteIntegrationsSaveCredentialsResponse(resp *http.Response) (res *Si
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -34888,7 +34888,7 @@ func decodeSiteIntegrationsSaveCredentialsResponse(resp *http.Response) (res *Si
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -35062,20 +35062,20 @@ func decodeSiteIntegrationsTestSendResponse(resp *http.Response) (res *TestSendE
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -35101,7 +35101,7 @@ func decodeSiteIntegrationsTestSendResponse(resp *http.Response) (res *TestSendE
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -35275,20 +35275,20 @@ func decodeSiteIntegrationsUpdateResponse(resp *http.Response) (res *SiteIntegra
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -35314,7 +35314,7 @@ func decodeSiteIntegrationsUpdateResponse(resp *http.Response) (res *SiteIntegra
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -35488,20 +35488,20 @@ func decodeSiteInvitationsCreateResponse(resp *http.Response) (res *SiteCreateIn
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -35527,7 +35527,7 @@ func decodeSiteInvitationsCreateResponse(resp *http.Response) (res *SiteCreateIn
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -35660,20 +35660,20 @@ func decodeSiteInvitationsDeleteResponse(resp *http.Response) (res *SiteInvitati
 		return &SiteInvitationsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -35699,7 +35699,7 @@ func decodeSiteInvitationsDeleteResponse(resp *http.Response) (res *SiteInvitati
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -35898,20 +35898,20 @@ func decodeSiteInvitationsListResponse(resp *http.Response) (res []SiteInvitatio
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -35937,7 +35937,7 @@ func decodeSiteInvitationsListResponse(resp *http.Response) (res []SiteInvitatio
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -36111,20 +36111,20 @@ func decodeSiteInvitationsResendResponse(resp *http.Response) (res *SiteIssuedIn
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -36150,7 +36150,7 @@ func decodeSiteInvitationsResendResponse(resp *http.Response) (res *SiteIssuedIn
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -36324,20 +36324,20 @@ func decodeSiteJoinDomainsAddResponse(resp *http.Response) (res *SiteJoinDomainR
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -36363,7 +36363,7 @@ func decodeSiteJoinDomainsAddResponse(resp *http.Response) (res *SiteJoinDomainR
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -36562,20 +36562,20 @@ func decodeSiteJoinDomainsListResponse(resp *http.Response) (res []SiteJoinDomai
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -36601,7 +36601,7 @@ func decodeSiteJoinDomainsListResponse(resp *http.Response) (res []SiteJoinDomai
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -36734,20 +36734,20 @@ func decodeSiteJoinDomainsRemoveResponse(resp *http.Response) (res *SiteJoinDoma
 		return &SiteJoinDomainsRemoveNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -36773,7 +36773,7 @@ func decodeSiteJoinDomainsRemoveResponse(resp *http.Response) (res *SiteJoinDoma
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -36947,20 +36947,20 @@ func decodeSiteJoinDomainsVerifyResponse(resp *http.Response) (res *SiteJoinDoma
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -36986,7 +36986,7 @@ func decodeSiteJoinDomainsVerifyResponse(resp *http.Response) (res *SiteJoinDoma
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -37151,20 +37151,20 @@ func decodeSiteJoinLinkCreateResponse(resp *http.Response) (res *SiteJoinLinkRes
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -37190,7 +37190,7 @@ func decodeSiteJoinLinkCreateResponse(resp *http.Response) (res *SiteJoinLinkRes
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -37355,20 +37355,20 @@ func decodeSiteJoinLinkGetResponse(resp *http.Response) (res *SiteJoinLinkResour
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -37394,7 +37394,7 @@ func decodeSiteJoinLinkGetResponse(resp *http.Response) (res *SiteJoinLinkResour
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -37527,20 +37527,20 @@ func decodeSiteJoinLinkRevokeResponse(resp *http.Response) (res *SiteJoinLinkRev
 		return &SiteJoinLinkRevokeNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -37566,7 +37566,7 @@ func decodeSiteJoinLinkRevokeResponse(resp *http.Response) (res *SiteJoinLinkRev
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -37740,20 +37740,20 @@ func decodeSiteLegalDocumentsGetResponse(resp *http.Response) (res *SiteLegalDoc
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -37779,7 +37779,7 @@ func decodeSiteLegalDocumentsGetResponse(resp *http.Response) (res *SiteLegalDoc
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -37953,20 +37953,20 @@ func decodeSiteLegalDocumentsSignUpItemsListResponse(resp *http.Response) (res *
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -37992,7 +37992,7 @@ func decodeSiteLegalDocumentsSignUpItemsListResponse(resp *http.Response) (res *
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -38166,20 +38166,20 @@ func decodeSiteLiveEventsListResponse(resp *http.Response) (res *SiteLiveEventsL
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -38205,7 +38205,7 @@ func decodeSiteLiveEventsListResponse(resp *http.Response) (res *SiteLiveEventsL
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -38379,20 +38379,20 @@ func decodeSiteMembershipsDeactivateResponse(resp *http.Response) (res *SiteMemb
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -38418,7 +38418,7 @@ func decodeSiteMembershipsDeactivateResponse(resp *http.Response) (res *SiteMemb
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -38551,20 +38551,20 @@ func decodeSiteMembershipsDeleteResponse(resp *http.Response) (res *SiteMembersh
 		return &SiteMembershipsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -38590,7 +38590,7 @@ func decodeSiteMembershipsDeleteResponse(resp *http.Response) (res *SiteMembersh
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -38789,20 +38789,20 @@ func decodeSiteMembershipsListResponse(resp *http.Response) (res []SiteMembershi
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -38828,7 +38828,7 @@ func decodeSiteMembershipsListResponse(resp *http.Response) (res []SiteMembershi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -39002,20 +39002,20 @@ func decodeSiteMembershipsReactivateResponse(resp *http.Response) (res *SiteMemb
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -39041,7 +39041,7 @@ func decodeSiteMembershipsReactivateResponse(resp *http.Response) (res *SiteMemb
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -39174,20 +39174,20 @@ func decodeSiteMembershipsResetSecondFactorResponse(resp *http.Response) (res *S
 		return &SiteMembershipsResetSecondFactorNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -39213,7 +39213,7 @@ func decodeSiteMembershipsResetSecondFactorResponse(resp *http.Response) (res *S
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -39387,20 +39387,20 @@ func decodeSiteMembershipsUpdateResponse(resp *http.Response) (res *SiteMembersh
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -39426,7 +39426,7 @@ func decodeSiteMembershipsUpdateResponse(resp *http.Response) (res *SiteMembersh
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -39591,20 +39591,20 @@ func decodeSiteOAuthDecideResponse(resp *http.Response) (res *SiteOAuthDecisionR
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -39630,7 +39630,7 @@ func decodeSiteOAuthDecideResponse(resp *http.Response) (res *SiteOAuthDecisionR
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -39804,20 +39804,20 @@ func decodeSiteOAuthDescribeResponse(resp *http.Response) (res *SiteOAuthAuthori
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -39843,7 +39843,7 @@ func decodeSiteOAuthDescribeResponse(resp *http.Response) (res *SiteOAuthAuthori
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -40017,20 +40017,20 @@ func decodeSiteOnsiteFormReportsGetResponse(resp *http.Response) (res *OnsiteFor
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -40056,7 +40056,7 @@ func decodeSiteOnsiteFormReportsGetResponse(resp *http.Response) (res *OnsiteFor
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -40230,20 +40230,20 @@ func decodeSiteOnsiteFormsArchiveResponse(resp *http.Response) (res *SiteOnsiteF
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -40269,7 +40269,7 @@ func decodeSiteOnsiteFormsArchiveResponse(resp *http.Response) (res *SiteOnsiteF
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -40443,20 +40443,20 @@ func decodeSiteOnsiteFormsCreateResponse(resp *http.Response) (res *SiteOnsiteFo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -40482,7 +40482,7 @@ func decodeSiteOnsiteFormsCreateResponse(resp *http.Response) (res *SiteOnsiteFo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -40656,20 +40656,20 @@ func decodeSiteOnsiteFormsDeactivateResponse(resp *http.Response) (res *SiteOnsi
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -40695,7 +40695,7 @@ func decodeSiteOnsiteFormsDeactivateResponse(resp *http.Response) (res *SiteOnsi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -40869,20 +40869,20 @@ func decodeSiteOnsiteFormsGetResponse(resp *http.Response) (res *SiteOnsiteFormD
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -40908,7 +40908,7 @@ func decodeSiteOnsiteFormsGetResponse(resp *http.Response) (res *SiteOnsiteFormD
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -41082,20 +41082,20 @@ func decodeSiteOnsiteFormsListResponse(resp *http.Response) (res *SiteOnsiteForm
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -41121,7 +41121,7 @@ func decodeSiteOnsiteFormsListResponse(resp *http.Response) (res *SiteOnsiteForm
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -41286,20 +41286,20 @@ func decodeSiteOnsiteFormsPreviewResponse(resp *http.Response) (res *SiteOnsiteF
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -41325,7 +41325,7 @@ func decodeSiteOnsiteFormsPreviewResponse(resp *http.Response) (res *SiteOnsiteF
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -41499,20 +41499,20 @@ func decodeSiteOnsiteFormsPublishResponse(resp *http.Response) (res *SiteOnsiteF
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -41538,7 +41538,7 @@ func decodeSiteOnsiteFormsPublishResponse(resp *http.Response) (res *SiteOnsiteF
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -41712,20 +41712,20 @@ func decodeSiteOnsiteFormsRevertResponse(resp *http.Response) (res *SiteOnsiteFo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -41751,7 +41751,7 @@ func decodeSiteOnsiteFormsRevertResponse(resp *http.Response) (res *SiteOnsiteFo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -41925,20 +41925,20 @@ func decodeSiteOnsiteFormsReviewResponse(resp *http.Response) (res *SiteOnsiteFo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -41964,7 +41964,7 @@ func decodeSiteOnsiteFormsReviewResponse(resp *http.Response) (res *SiteOnsiteFo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -42138,20 +42138,20 @@ func decodeSiteOnsiteFormsUnarchiveResponse(resp *http.Response) (res *SiteOnsit
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -42177,7 +42177,7 @@ func decodeSiteOnsiteFormsUnarchiveResponse(resp *http.Response) (res *SiteOnsit
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -42351,20 +42351,20 @@ func decodeSiteOnsiteFormsUpdateResponse(resp *http.Response) (res *SiteOnsiteFo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -42390,7 +42390,7 @@ func decodeSiteOnsiteFormsUpdateResponse(resp *http.Response) (res *SiteOnsiteFo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -42564,20 +42564,20 @@ func decodeSiteOptionalConsentsAcceptResponse(resp *http.Response) (res *SiteOpt
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -42603,7 +42603,7 @@ func decodeSiteOptionalConsentsAcceptResponse(resp *http.Response) (res *SiteOpt
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -42777,20 +42777,20 @@ func decodeSiteOptionalConsentsListResponse(resp *http.Response) (res *SiteOptio
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -42816,7 +42816,7 @@ func decodeSiteOptionalConsentsListResponse(resp *http.Response) (res *SiteOptio
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -42990,20 +42990,20 @@ func decodeSiteOptionalConsentsWithdrawResponse(resp *http.Response) (res *SiteO
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -43029,7 +43029,7 @@ func decodeSiteOptionalConsentsWithdrawResponse(resp *http.Response) (res *SiteO
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -43238,20 +43238,20 @@ func decodeSitePasskeysChallengeCreateResponse(resp *http.Response) (res *SitePa
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -43277,7 +43277,7 @@ func decodeSitePasskeysChallengeCreateResponse(resp *http.Response) (res *SitePa
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -43486,20 +43486,20 @@ func decodeSitePasskeysCheckChallengeCreateResponse(resp *http.Response) (res *S
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -43525,7 +43525,7 @@ func decodeSitePasskeysCheckChallengeCreateResponse(resp *http.Response) (res *S
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -43692,20 +43692,20 @@ func decodeSitePasskeysChecksCreateResponse(resp *http.Response) (res *SitePassk
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -43731,7 +43731,7 @@ func decodeSitePasskeysChecksCreateResponse(resp *http.Response) (res *SitePassk
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -43905,20 +43905,20 @@ func decodeSitePasskeysCreateResponse(resp *http.Response) (res *SitePasskey, _ 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -43944,7 +43944,7 @@ func decodeSitePasskeysCreateResponse(resp *http.Response) (res *SitePasskey, _ 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -44118,20 +44118,20 @@ func decodeSitePasskeysListResponse(resp *http.Response) (res *SitePasskeyList, 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -44157,7 +44157,7 @@ func decodeSitePasskeysListResponse(resp *http.Response) (res *SitePasskeyList, 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -44324,20 +44324,20 @@ func decodeSitePasskeysRemoveResponse(resp *http.Response) (res *SitePasskeysRem
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -44363,7 +44363,7 @@ func decodeSitePasskeysRemoveResponse(resp *http.Response) (res *SitePasskeysRem
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -44537,20 +44537,20 @@ func decodeSitePasskeysRenameResponse(resp *http.Response) (res *SitePasskey, _ 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -44576,7 +44576,7 @@ func decodeSitePasskeysRenameResponse(resp *http.Response) (res *SitePasskey, _ 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -44750,20 +44750,20 @@ func decodeSitePersonalTokensCreateResponse(resp *http.Response) (res *SiteCreat
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -44789,7 +44789,7 @@ func decodeSitePersonalTokensCreateResponse(resp *http.Response) (res *SiteCreat
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -44922,20 +44922,20 @@ func decodeSitePersonalTokensDeleteResponse(resp *http.Response) (res *SitePerso
 		return &SitePersonalTokensDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -44961,7 +44961,7 @@ func decodeSitePersonalTokensDeleteResponse(resp *http.Response) (res *SitePerso
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -45160,20 +45160,20 @@ func decodeSitePersonalTokensGrantableScopesResponse(resp *http.Response) (res [
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -45199,7 +45199,7 @@ func decodeSitePersonalTokensGrantableScopesResponse(resp *http.Response) (res [
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -45398,20 +45398,20 @@ func decodeSitePersonalTokensListResponse(resp *http.Response) (res []SitePerson
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -45437,7 +45437,7 @@ func decodeSitePersonalTokensListResponse(resp *http.Response) (res []SitePerson
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -45611,20 +45611,20 @@ func decodeSitePostalAddressFormatsGetResponse(resp *http.Response) (res *Postal
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -45650,7 +45650,7 @@ func decodeSitePostalAddressFormatsGetResponse(resp *http.Response) (res *Postal
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -45824,20 +45824,20 @@ func decodeSitePostalAddressFormatsListCountriesResponse(resp *http.Response) (r
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -45863,7 +45863,7 @@ func decodeSitePostalAddressFormatsListCountriesResponse(resp *http.Response) (r
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -46116,20 +46116,20 @@ func decodeSitePrivacyDataExportsCreateResponse(resp *http.Response) (res SitePr
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -46155,7 +46155,7 @@ func decodeSitePrivacyDataExportsCreateResponse(resp *http.Response) (res SitePr
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -46288,20 +46288,20 @@ func decodeSitePrivacyErasuresCreateResponse(resp *http.Response) (res *SitePriv
 		return &SitePrivacyErasuresCreateNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -46327,7 +46327,7 @@ func decodeSitePrivacyErasuresCreateResponse(resp *http.Response) (res *SitePriv
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -46501,20 +46501,20 @@ func decodeSitePrivacyLookupsCreateResponse(resp *http.Response) (res *SiteConta
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -46540,7 +46540,7 @@ func decodeSitePrivacyLookupsCreateResponse(resp *http.Response) (res *SiteConta
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -46673,20 +46673,20 @@ func decodeSitePublicConfirmationsPerformResponse(resp *http.Response) (res *Sit
 		return &SitePublicConfirmationsPerformNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -46712,7 +46712,7 @@ func decodeSitePublicConfirmationsPerformResponse(resp *http.Response) (res *Sit
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -46877,20 +46877,20 @@ func decodeSitePublicConfirmationsReadResponse(resp *http.Response) (res *SiteCo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -46916,7 +46916,7 @@ func decodeSitePublicConfirmationsReadResponse(resp *http.Response) (res *SiteCo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -47090,20 +47090,20 @@ func decodeSitePublicConfirmationsRenewResponse(resp *http.Response) (res *Confi
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -47129,7 +47129,7 @@ func decodeSitePublicConfirmationsRenewResponse(resp *http.Response) (res *Confi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -47262,20 +47262,20 @@ func decodeSitePublicInvitationsAcceptResponse(resp *http.Response) (res *SitePu
 		return &SitePublicInvitationsAcceptOK{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -47301,7 +47301,7 @@ func decodeSitePublicInvitationsAcceptResponse(resp *http.Response) (res *SitePu
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -47475,20 +47475,20 @@ func decodeSitePublicInvitationsLookupResponse(resp *http.Response) (res *SiteIn
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -47514,7 +47514,7 @@ func decodeSitePublicInvitationsLookupResponse(resp *http.Response) (res *SiteIn
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -47688,20 +47688,20 @@ func decodeSitePublicJoinLinksAcceptResponse(resp *http.Response) (res *SiteJoin
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -47727,7 +47727,7 @@ func decodeSitePublicJoinLinksAcceptResponse(resp *http.Response) (res *SiteJoin
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -47892,20 +47892,20 @@ func decodeSitePublicJoinLinksLookupResponse(resp *http.Response) (res *SiteJoin
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -47931,7 +47931,7 @@ func decodeSitePublicJoinLinksLookupResponse(resp *http.Response) (res *SiteJoin
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -48096,20 +48096,20 @@ func decodeSitePublicPreferencesGrantTrackingResponse(resp *http.Response) (res 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -48135,7 +48135,7 @@ func decodeSitePublicPreferencesGrantTrackingResponse(resp *http.Response) (res 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -48300,20 +48300,20 @@ func decodeSitePublicPreferencesOptOutResponse(resp *http.Response) (res *SitePr
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -48339,7 +48339,7 @@ func decodeSitePublicPreferencesOptOutResponse(resp *http.Response) (res *SitePr
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -48513,20 +48513,20 @@ func decodeSitePublicPreferencesReadResponse(resp *http.Response) (res *SitePref
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -48552,7 +48552,7 @@ func decodeSitePublicPreferencesReadResponse(resp *http.Response) (res *SitePref
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -48717,20 +48717,20 @@ func decodeSitePublicPreferencesRefuseTrackingResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -48756,7 +48756,7 @@ func decodeSitePublicPreferencesRefuseTrackingResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -48921,20 +48921,20 @@ func decodeSitePublicPreferencesRequestConfirmationResponse(resp *http.Response)
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -48960,7 +48960,7 @@ func decodeSitePublicPreferencesRequestConfirmationResponse(resp *http.Response)
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -49125,20 +49125,20 @@ func decodeSitePublicPreferencesRequestFreshLinkResponse(resp *http.Response) (r
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -49164,7 +49164,7 @@ func decodeSitePublicPreferencesRequestFreshLinkResponse(resp *http.Response) (r
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -49329,20 +49329,20 @@ func decodeSitePublicPreferencesReturnToSourceResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -49368,7 +49368,7 @@ func decodeSitePublicPreferencesReturnToSourceResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -49542,20 +49542,20 @@ func decodeSiteRuleFiringsListResponse(resp *http.Response) (res *SiteRuleFiring
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -49581,7 +49581,7 @@ func decodeSiteRuleFiringsListResponse(resp *http.Response) (res *SiteRuleFiring
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -49755,20 +49755,20 @@ func decodeSiteRulesCreateResponse(resp *http.Response) (res *SiteRuleResource, 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -49794,7 +49794,7 @@ func decodeSiteRulesCreateResponse(resp *http.Response) (res *SiteRuleResource, 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -49968,20 +49968,20 @@ func decodeSiteRulesDeactivateResponse(resp *http.Response) (res *SiteRuleResour
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -50007,7 +50007,7 @@ func decodeSiteRulesDeactivateResponse(resp *http.Response) (res *SiteRuleResour
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -50140,20 +50140,20 @@ func decodeSiteRulesDeleteResponse(resp *http.Response) (res *SiteRulesDeleteNoC
 		return &SiteRulesDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -50179,7 +50179,7 @@ func decodeSiteRulesDeleteResponse(resp *http.Response) (res *SiteRulesDeleteNoC
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -50353,20 +50353,20 @@ func decodeSiteRulesGetResponse(resp *http.Response) (res *SiteRuleResource, _ e
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -50392,7 +50392,7 @@ func decodeSiteRulesGetResponse(resp *http.Response) (res *SiteRuleResource, _ e
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -50566,20 +50566,20 @@ func decodeSiteRulesListResponse(resp *http.Response) (res *SiteRulesListOK, _ e
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -50605,7 +50605,7 @@ func decodeSiteRulesListResponse(resp *http.Response) (res *SiteRulesListOK, _ e
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -50779,20 +50779,20 @@ func decodeSiteRulesPreviewFiringResponse(resp *http.Response) (res *RuleDryRunR
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -50818,7 +50818,7 @@ func decodeSiteRulesPreviewFiringResponse(resp *http.Response) (res *RuleDryRunR
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -50992,20 +50992,20 @@ func decodeSiteRulesPublishResponse(resp *http.Response) (res *SiteRuleResource,
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -51031,7 +51031,7 @@ func decodeSiteRulesPublishResponse(resp *http.Response) (res *SiteRuleResource,
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -51205,20 +51205,20 @@ func decodeSiteRulesRevertResponse(resp *http.Response) (res *SiteRuleResource, 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -51244,7 +51244,7 @@ func decodeSiteRulesRevertResponse(resp *http.Response) (res *SiteRuleResource, 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -51418,20 +51418,20 @@ func decodeSiteRulesReviewResponse(resp *http.Response) (res *SiteRuleDraftRevie
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -51457,7 +51457,7 @@ func decodeSiteRulesReviewResponse(resp *http.Response) (res *SiteRuleDraftRevie
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -51631,20 +51631,20 @@ func decodeSiteRulesUpdateResponse(resp *http.Response) (res *SiteRuleResource, 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -51670,7 +51670,7 @@ func decodeSiteRulesUpdateResponse(resp *http.Response) (res *SiteRuleResource, 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -51844,20 +51844,20 @@ func decodeSiteSMSBroadcastsCreateResponse(resp *http.Response) (res *SiteSMSBro
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -51883,7 +51883,7 @@ func decodeSiteSMSBroadcastsCreateResponse(resp *http.Response) (res *SiteSMSBro
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -52057,20 +52057,20 @@ func decodeSiteSMSBroadcastsGetResponse(resp *http.Response) (res *SiteSMSBroadc
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -52096,7 +52096,7 @@ func decodeSiteSMSBroadcastsGetResponse(resp *http.Response) (res *SiteSMSBroadc
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -52229,20 +52229,20 @@ func decodeSiteSMSBroadcastsTestSendResponse(resp *http.Response) (res *SiteSMSB
 		return &SiteSMSBroadcastsTestSendNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -52268,7 +52268,7 @@ func decodeSiteSMSBroadcastsTestSendResponse(resp *http.Response) (res *SiteSMSB
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -52442,20 +52442,20 @@ func decodeSiteSMSBroadcastsUpdateResponse(resp *http.Response) (res *SiteSMSBro
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -52481,7 +52481,7 @@ func decodeSiteSMSBroadcastsUpdateResponse(resp *http.Response) (res *SiteSMSBro
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -52655,20 +52655,20 @@ func decodeSiteSMSConsentsConfirmResponse(resp *http.Response) (res *SMSConsent,
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -52694,7 +52694,7 @@ func decodeSiteSMSConsentsConfirmResponse(resp *http.Response) (res *SMSConsent,
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -52859,20 +52859,20 @@ func decodeSiteSMSPreviewRenderResponse(resp *http.Response) (res *SitePreviewSM
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -52898,7 +52898,7 @@ func decodeSiteSMSPreviewRenderResponse(resp *http.Response) (res *SitePreviewSM
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -53031,20 +53031,20 @@ func decodeSiteSchemaApplyMigrationsResponse(resp *http.Response) (res *SiteSche
 		return &SiteSchemaApplyMigrationsNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -53070,7 +53070,7 @@ func decodeSiteSchemaApplyMigrationsResponse(resp *http.Response) (res *SiteSche
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -53279,20 +53279,20 @@ func decodeSiteSecondFactorConfirmEnrollmentResponse(resp *http.Response) (res *
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -53318,7 +53318,7 @@ func decodeSiteSecondFactorConfirmEnrollmentResponse(resp *http.Response) (res *
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -53485,20 +53485,20 @@ func decodeSiteSecondFactorDisableResponse(resp *http.Response) (res *SiteSecond
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -53524,7 +53524,7 @@ func decodeSiteSecondFactorDisableResponse(resp *http.Response) (res *SiteSecond
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -53689,20 +53689,20 @@ func decodeSiteSecondFactorGetStatusResponse(resp *http.Response) (res *SiteSeco
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -53728,7 +53728,7 @@ func decodeSiteSecondFactorGetStatusResponse(resp *http.Response) (res *SiteSeco
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -53937,20 +53937,20 @@ func decodeSiteSecondFactorRegenerateRecoveryCodesResponse(resp *http.Response) 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -53976,7 +53976,7 @@ func decodeSiteSecondFactorRegenerateRecoveryCodesResponse(resp *http.Response) 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -54150,20 +54150,20 @@ func decodeSiteSecondFactorStartEnrollmentResponse(resp *http.Response) (res *Si
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -54189,7 +54189,7 @@ func decodeSiteSecondFactorStartEnrollmentResponse(resp *http.Response) (res *Si
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -54363,20 +54363,20 @@ func decodeSiteSegmentContactsListResponse(resp *http.Response) (res *SiteSegmen
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -54402,7 +54402,7 @@ func decodeSiteSegmentContactsListResponse(resp *http.Response) (res *SiteSegmen
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -54576,20 +54576,20 @@ func decodeSiteSegmentErasureJobsGetResponse(resp *http.Response) (res *SiteSegm
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -54615,7 +54615,7 @@ func decodeSiteSegmentErasureJobsGetResponse(resp *http.Response) (res *SiteSegm
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -54789,20 +54789,20 @@ func decodeSiteSegmentErasureJobsStopResponse(resp *http.Response) (res *SiteSeg
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -54828,7 +54828,7 @@ func decodeSiteSegmentErasureJobsStopResponse(resp *http.Response) (res *SiteSeg
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -55002,20 +55002,20 @@ func decodeSiteSegmentErasurePreviewsGetResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -55041,7 +55041,7 @@ func decodeSiteSegmentErasurePreviewsGetResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -55215,20 +55215,20 @@ func decodeSiteSegmentErasuresStartResponse(resp *http.Response) (res *SiteSegme
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -55254,7 +55254,7 @@ func decodeSiteSegmentErasuresStartResponse(resp *http.Response) (res *SiteSegme
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -55428,20 +55428,20 @@ func decodeSiteSegmentUsesListResponse(resp *http.Response) (res *SegmentUseList
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -55467,7 +55467,7 @@ func decodeSiteSegmentUsesListResponse(resp *http.Response) (res *SegmentUseList
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -55641,20 +55641,20 @@ func decodeSiteSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVers
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -55680,7 +55680,7 @@ func decodeSiteSegmentVersionsGetResponse(resp *http.Response) (res *SegmentVers
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -55854,20 +55854,20 @@ func decodeSiteSegmentVersionsListResponse(resp *http.Response) (res *SiteSegmen
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -55893,7 +55893,7 @@ func decodeSiteSegmentVersionsListResponse(resp *http.Response) (res *SiteSegmen
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -56067,20 +56067,20 @@ func decodeSiteSegmentsArchiveResponse(resp *http.Response) (res *SiteSegmentRes
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -56106,7 +56106,7 @@ func decodeSiteSegmentsArchiveResponse(resp *http.Response) (res *SiteSegmentRes
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -56280,20 +56280,20 @@ func decodeSiteSegmentsCreateResponse(resp *http.Response) (res *SiteSegmentReso
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -56319,7 +56319,7 @@ func decodeSiteSegmentsCreateResponse(resp *http.Response) (res *SiteSegmentReso
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -56493,20 +56493,20 @@ func decodeSiteSegmentsGetResponse(resp *http.Response) (res *SiteSegmentResourc
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -56532,7 +56532,7 @@ func decodeSiteSegmentsGetResponse(resp *http.Response) (res *SiteSegmentResourc
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -56706,20 +56706,20 @@ func decodeSiteSegmentsListResponse(resp *http.Response) (res *SiteSegmentsListO
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -56745,7 +56745,7 @@ func decodeSiteSegmentsListResponse(resp *http.Response) (res *SiteSegmentsListO
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -56910,20 +56910,20 @@ func decodeSiteSegmentsPreviewResponse(resp *http.Response) (res *SitePreviewSeg
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -56949,7 +56949,7 @@ func decodeSiteSegmentsPreviewResponse(resp *http.Response) (res *SitePreviewSeg
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -57123,20 +57123,20 @@ func decodeSiteSegmentsUnarchiveResponse(resp *http.Response) (res *SiteSegmentR
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -57162,7 +57162,7 @@ func decodeSiteSegmentsUnarchiveResponse(resp *http.Response) (res *SiteSegmentR
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -57336,20 +57336,20 @@ func decodeSiteSegmentsUpdateResponse(resp *http.Response) (res *SiteSegmentReso
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -57375,7 +57375,7 @@ func decodeSiteSegmentsUpdateResponse(resp *http.Response) (res *SiteSegmentReso
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -57549,20 +57549,20 @@ func decodeSiteSendingDomainsCreateResponse(resp *http.Response) (res *SendingDo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -57588,7 +57588,7 @@ func decodeSiteSendingDomainsCreateResponse(resp *http.Response) (res *SendingDo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -57721,20 +57721,20 @@ func decodeSiteSendingDomainsDeleteResponse(resp *http.Response) (res *SiteSendi
 		return &SiteSendingDomainsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -57760,7 +57760,7 @@ func decodeSiteSendingDomainsDeleteResponse(resp *http.Response) (res *SiteSendi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -57934,20 +57934,20 @@ func decodeSiteSendingDomainsGetResponse(resp *http.Response) (res *SiteSendingD
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -57973,7 +57973,7 @@ func decodeSiteSendingDomainsGetResponse(resp *http.Response) (res *SiteSendingD
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -58147,20 +58147,20 @@ func decodeSiteSendingDomainsListResponse(resp *http.Response) (res *SiteSending
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -58186,7 +58186,7 @@ func decodeSiteSendingDomainsListResponse(resp *http.Response) (res *SiteSending
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -58360,20 +58360,20 @@ func decodeSiteSendingDomainsUpdateResponse(resp *http.Response) (res *SendingDo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -58399,7 +58399,7 @@ func decodeSiteSendingDomainsUpdateResponse(resp *http.Response) (res *SendingDo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -58573,20 +58573,20 @@ func decodeSiteSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -58612,7 +58612,7 @@ func decodeSiteSendingDomainsVerifyResponse(resp *http.Response) (res *SendingDo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -58786,20 +58786,20 @@ func decodeSiteSendingWindowForecastsCreateResponse(resp *http.Response) (res *S
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -58825,7 +58825,7 @@ func decodeSiteSendingWindowForecastsCreateResponse(resp *http.Response) (res *S
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -58958,20 +58958,20 @@ func decodeSiteSetupChecklistDismissResponse(resp *http.Response) (res *SiteSetu
 		return &SiteSetupChecklistDismissNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -58997,7 +58997,7 @@ func decodeSiteSetupChecklistDismissResponse(resp *http.Response) (res *SiteSetu
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -59171,20 +59171,20 @@ func decodeSiteSetupChecklistGetResponse(resp *http.Response) (res *SiteSetupPro
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -59210,7 +59210,7 @@ func decodeSiteSetupChecklistGetResponse(resp *http.Response) (res *SiteSetupPro
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -59343,20 +59343,20 @@ func decodeSiteSignupSurveyCreateResponse(resp *http.Response) (res *SiteSignupS
 		return &SiteSignupSurveyCreateNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -59382,7 +59382,7 @@ func decodeSiteSignupSurveyCreateResponse(resp *http.Response) (res *SiteSignupS
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -59556,20 +59556,20 @@ func decodeSiteSkippedEntriesListResponse(resp *http.Response) (res *SiteSkipped
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -59595,7 +59595,7 @@ func decodeSiteSkippedEntriesListResponse(resp *http.Response) (res *SiteSkipped
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -59769,20 +59769,20 @@ func decodeSiteSuppressionsCreateResponse(resp *http.Response) (res *SiteSuppres
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -59808,7 +59808,7 @@ func decodeSiteSuppressionsCreateResponse(resp *http.Response) (res *SiteSuppres
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -59941,20 +59941,20 @@ func decodeSiteSuppressionsDeleteResponse(resp *http.Response) (res *SiteSuppres
 		return &SiteSuppressionsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -59980,7 +59980,7 @@ func decodeSiteSuppressionsDeleteResponse(resp *http.Response) (res *SiteSuppres
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -60154,20 +60154,20 @@ func decodeSiteSuppressionsListResponse(resp *http.Response) (res *SiteSuppressi
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -60193,7 +60193,7 @@ func decodeSiteSuppressionsListResponse(resp *http.Response) (res *SiteSuppressi
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -60367,20 +60367,20 @@ func decodeSiteTagsApplyResponse(resp *http.Response) (res *SiteTagResource, _ e
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -60406,7 +60406,7 @@ func decodeSiteTagsApplyResponse(resp *http.Response) (res *SiteTagResource, _ e
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -60539,20 +60539,20 @@ func decodeSiteTagsDeleteResponse(resp *http.Response) (res *SiteTagsDeleteNoCon
 		return &SiteTagsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -60578,7 +60578,7 @@ func decodeSiteTagsDeleteResponse(resp *http.Response) (res *SiteTagsDeleteNoCon
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -60752,20 +60752,20 @@ func decodeSiteTagsListResponse(resp *http.Response) (res *SiteTagsListOK, _ err
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -60791,7 +60791,7 @@ func decodeSiteTagsListResponse(resp *http.Response) (res *SiteTagsListOK, _ err
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -60965,20 +60965,20 @@ func decodeSiteTagsListForContactResponse(resp *http.Response) (res *SiteTagsLis
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -61004,7 +61004,7 @@ func decodeSiteTagsListForContactResponse(resp *http.Response) (res *SiteTagsLis
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -61137,20 +61137,20 @@ func decodeSiteTagsRemoveResponse(resp *http.Response) (res *SiteTagsRemoveNoCon
 		return &SiteTagsRemoveNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -61176,7 +61176,7 @@ func decodeSiteTagsRemoveResponse(resp *http.Response) (res *SiteTagsRemoveNoCon
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -61350,20 +61350,20 @@ func decodeSiteTelegramBroadcastsCreateResponse(resp *http.Response) (res *SiteT
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -61389,7 +61389,7 @@ func decodeSiteTelegramBroadcastsCreateResponse(resp *http.Response) (res *SiteT
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -61563,20 +61563,20 @@ func decodeSiteTelegramBroadcastsGetResponse(resp *http.Response) (res *SiteTele
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -61602,7 +61602,7 @@ func decodeSiteTelegramBroadcastsGetResponse(resp *http.Response) (res *SiteTele
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -61776,20 +61776,20 @@ func decodeSiteTelegramBroadcastsUpdateResponse(resp *http.Response) (res *SiteT
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -61815,7 +61815,7 @@ func decodeSiteTelegramBroadcastsUpdateResponse(resp *http.Response) (res *SiteT
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -61980,20 +61980,20 @@ func decodeSiteTelegramIssueStartLinkResponse(resp *http.Response) (res *Telegra
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -62019,7 +62019,7 @@ func decodeSiteTelegramIssueStartLinkResponse(resp *http.Response) (res *Telegra
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -62218,20 +62218,20 @@ func decodeSiteTelegramListBindingsResponse(resp *http.Response) (res []SiteBind
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -62257,7 +62257,7 @@ func decodeSiteTelegramListBindingsResponse(resp *http.Response) (res []SiteBind
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -62422,20 +62422,20 @@ func decodeSiteTelegramPreviewRenderResponse(resp *http.Response) (res *SitePrev
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -62461,7 +62461,7 @@ func decodeSiteTelegramPreviewRenderResponse(resp *http.Response) (res *SitePrev
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -62635,20 +62635,20 @@ func decodeSiteTemplatesCreateResponse(resp *http.Response) (res *SiteEmailTempl
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -62674,7 +62674,7 @@ func decodeSiteTemplatesCreateResponse(resp *http.Response) (res *SiteEmailTempl
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -62807,20 +62807,20 @@ func decodeSiteTemplatesDeleteResponse(resp *http.Response) (res *SiteTemplatesD
 		return &SiteTemplatesDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -62846,7 +62846,7 @@ func decodeSiteTemplatesDeleteResponse(resp *http.Response) (res *SiteTemplatesD
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -63020,20 +63020,20 @@ func decodeSiteTemplatesGetResponse(resp *http.Response) (res *SiteEmailTemplate
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -63059,7 +63059,7 @@ func decodeSiteTemplatesGetResponse(resp *http.Response) (res *SiteEmailTemplate
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -63233,20 +63233,20 @@ func decodeSiteTemplatesListResponse(resp *http.Response) (res *SiteTemplatesLis
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -63272,7 +63272,7 @@ func decodeSiteTemplatesListResponse(resp *http.Response) (res *SiteTemplatesLis
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -63446,20 +63446,20 @@ func decodeSiteTemplatesUpdateResponse(resp *http.Response) (res *SiteEmailTempl
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -63485,7 +63485,7 @@ func decodeSiteTemplatesUpdateResponse(resp *http.Response) (res *SiteEmailTempl
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -63659,20 +63659,20 @@ func decodeSiteTokensCreateResponse(resp *http.Response) (res *SiteCreateTokenRe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -63698,7 +63698,7 @@ func decodeSiteTokensCreateResponse(resp *http.Response) (res *SiteCreateTokenRe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -63831,20 +63831,20 @@ func decodeSiteTokensDeleteResponse(resp *http.Response) (res *SiteTokensDeleteN
 		return &SiteTokensDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -63870,7 +63870,7 @@ func decodeSiteTokensDeleteResponse(resp *http.Response) (res *SiteTokensDeleteN
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -64069,20 +64069,20 @@ func decodeSiteTokensListResponse(resp *http.Response) (res []SiteAPITokenResour
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -64108,7 +64108,7 @@ func decodeSiteTokensListResponse(resp *http.Response) (res []SiteAPITokenResour
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -64282,20 +64282,20 @@ func decodeSiteTokensUpdateResponse(resp *http.Response) (res *SiteAPITokenResou
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -64321,7 +64321,7 @@ func decodeSiteTokensUpdateResponse(resp *http.Response) (res *SiteAPITokenResou
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -64495,20 +64495,20 @@ func decodeSiteTopicsArchiveResponse(resp *http.Response) (res *SiteTopicResourc
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -64534,7 +64534,7 @@ func decodeSiteTopicsArchiveResponse(resp *http.Response) (res *SiteTopicResourc
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -64708,20 +64708,20 @@ func decodeSiteTopicsCreateResponse(resp *http.Response) (res *SiteTopicResource
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -64747,7 +64747,7 @@ func decodeSiteTopicsCreateResponse(resp *http.Response) (res *SiteTopicResource
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -64921,20 +64921,20 @@ func decodeSiteTopicsGetResponse(resp *http.Response) (res *SiteTopicResource, _
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -64960,7 +64960,7 @@ func decodeSiteTopicsGetResponse(resp *http.Response) (res *SiteTopicResource, _
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -65134,20 +65134,20 @@ func decodeSiteTopicsListResponse(resp *http.Response) (res *SiteTopicsListOK, _
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -65173,7 +65173,7 @@ func decodeSiteTopicsListResponse(resp *http.Response) (res *SiteTopicsListOK, _
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -65347,20 +65347,20 @@ func decodeSiteTopicsUnarchiveResponse(resp *http.Response) (res *SiteTopicResou
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -65386,7 +65386,7 @@ func decodeSiteTopicsUnarchiveResponse(resp *http.Response) (res *SiteTopicResou
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -65560,20 +65560,20 @@ func decodeSiteTopicsUpdateResponse(resp *http.Response) (res *SiteTopicResource
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -65599,7 +65599,7 @@ func decodeSiteTopicsUpdateResponse(resp *http.Response) (res *SiteTopicResource
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -65798,20 +65798,20 @@ func decodeSiteTrackingDomainsListResponse(resp *http.Response) (res []TrackingD
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -65837,7 +65837,7 @@ func decodeSiteTrackingDomainsListResponse(resp *http.Response) (res []TrackingD
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -65970,20 +65970,20 @@ func decodeSiteTrackingDomainsRemoveResponse(resp *http.Response) (res *SiteTrac
 		return &SiteTrackingDomainsRemoveNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -66009,7 +66009,7 @@ func decodeSiteTrackingDomainsRemoveResponse(resp *http.Response) (res *SiteTrac
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -66183,20 +66183,20 @@ func decodeSiteTrackingDomainsSetResponse(resp *http.Response) (res *TrackingDom
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -66222,7 +66222,7 @@ func decodeSiteTrackingDomainsSetResponse(resp *http.Response) (res *TrackingDom
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -66396,20 +66396,20 @@ func decodeSiteTrackingDomainsVerifyResponse(resp *http.Response) (res *Tracking
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -66435,7 +66435,7 @@ func decodeSiteTrackingDomainsVerifyResponse(resp *http.Response) (res *Tracking
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -66609,20 +66609,20 @@ func decodeSiteTransactionalEmailsListResponse(resp *http.Response) (res *SiteTr
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -66648,7 +66648,7 @@ func decodeSiteTransactionalEmailsListResponse(resp *http.Response) (res *SiteTr
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -66815,20 +66815,20 @@ func decodeSiteUserDeleteMeResponse(resp *http.Response) (res *SiteUserDeleteMeN
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -66854,7 +66854,7 @@ func decodeSiteUserDeleteMeResponse(resp *http.Response) (res *SiteUserDeleteMeN
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -67021,20 +67021,20 @@ func decodeSiteUserDeletionLinkProofsCreateResponse(resp *http.Response) (res *S
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -67060,7 +67060,7 @@ func decodeSiteUserDeletionLinkProofsCreateResponse(resp *http.Response) (res *S
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -67193,20 +67193,20 @@ func decodeSiteUserDeletionLinksCreateResponse(resp *http.Response) (res *SiteUs
 		return &SiteUserDeletionLinksCreateAccepted{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -67232,7 +67232,7 @@ func decodeSiteUserDeletionLinksCreateResponse(resp *http.Response) (res *SiteUs
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -67365,20 +67365,20 @@ func decodeSiteUserEmailChangesCreateResponse(resp *http.Response) (res *SiteUse
 		return &SiteUserEmailChangesCreateAccepted{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -67404,7 +67404,7 @@ func decodeSiteUserEmailChangesCreateResponse(resp *http.Response) (res *SiteUse
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -67578,20 +67578,20 @@ func decodeSiteUserGetMeResponse(resp *http.Response) (res *SiteUserResource, _ 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -67617,7 +67617,7 @@ func decodeSiteUserGetMeResponse(resp *http.Response) (res *SiteUserResource, _ 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -67784,20 +67784,20 @@ func decodeSiteUserPasswordProofsCreateResponse(resp *http.Response) (res *SiteU
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -67823,7 +67823,7 @@ func decodeSiteUserPasswordProofsCreateResponse(resp *http.Response) (res *SiteU
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -67990,20 +67990,20 @@ func decodeSiteUserSessionsDeleteResponse(resp *http.Response) (res *SiteUserSes
 		return &wrapper, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -68029,7 +68029,7 @@ func decodeSiteUserSessionsDeleteResponse(resp *http.Response) (res *SiteUserSes
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -68243,20 +68243,20 @@ func decodeSiteUserUpdateMeResponse(resp *http.Response) (res *SiteUserResourceH
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -68282,7 +68282,7 @@ func decodeSiteUserUpdateMeResponse(resp *http.Response) (res *SiteUserResourceH
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -68456,20 +68456,20 @@ func decodeSiteWebhooksCreateResponse(resp *http.Response) (res *SiteWebhookEndp
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -68495,7 +68495,7 @@ func decodeSiteWebhooksCreateResponse(resp *http.Response) (res *SiteWebhookEndp
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -68628,20 +68628,20 @@ func decodeSiteWebhooksDeleteResponse(resp *http.Response) (res *SiteWebhooksDel
 		return &SiteWebhooksDeleteNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -68667,7 +68667,7 @@ func decodeSiteWebhooksDeleteResponse(resp *http.Response) (res *SiteWebhooksDel
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -68841,20 +68841,20 @@ func decodeSiteWebhooksGetResponse(resp *http.Response) (res *SiteWebhookEndpoin
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -68880,7 +68880,7 @@ func decodeSiteWebhooksGetResponse(resp *http.Response) (res *SiteWebhookEndpoin
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -69054,20 +69054,20 @@ func decodeSiteWebhooksListResponse(resp *http.Response) (res *SiteWebhooksListO
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -69093,7 +69093,7 @@ func decodeSiteWebhooksListResponse(resp *http.Response) (res *SiteWebhooksListO
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -69267,20 +69267,20 @@ func decodeSiteWebhooksRegenerateSecretResponse(resp *http.Response) (res *SiteW
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -69306,7 +69306,7 @@ func decodeSiteWebhooksRegenerateSecretResponse(resp *http.Response) (res *SiteW
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -69480,20 +69480,20 @@ func decodeSiteWebhooksTestResponse(resp *http.Response) (res *WebhookTestResult
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -69519,7 +69519,7 @@ func decodeSiteWebhooksTestResponse(resp *http.Response) (res *WebhookTestResult
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -69693,20 +69693,20 @@ func decodeSiteWebhooksUpdateResponse(resp *http.Response) (res *SiteWebhookEndp
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -69732,7 +69732,7 @@ func decodeSiteWebhooksUpdateResponse(resp *http.Response) (res *SiteWebhookEndp
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -69931,20 +69931,20 @@ func decodeSiteWorkspaceDeletionsListResponse(resp *http.Response) (res []SiteDe
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -69970,7 +69970,7 @@ func decodeSiteWorkspaceDeletionsListResponse(resp *http.Response) (res []SiteDe
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -70144,20 +70144,20 @@ func decodeSiteWorkspaceDeletionsRestoreResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -70183,7 +70183,7 @@ func decodeSiteWorkspaceDeletionsRestoreResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -70357,20 +70357,20 @@ func decodeSiteWorkspacesCreateResponse(resp *http.Response) (res *SiteWorkspace
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -70396,7 +70396,7 @@ func decodeSiteWorkspacesCreateResponse(resp *http.Response) (res *SiteWorkspace
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -70570,20 +70570,20 @@ func decodeSiteWorkspacesDeleteResponse(resp *http.Response) (res *SiteDeletedWo
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -70609,7 +70609,7 @@ func decodeSiteWorkspacesDeleteResponse(resp *http.Response) (res *SiteDeletedWo
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -70783,20 +70783,20 @@ func decodeSiteWorkspacesGetResponse(resp *http.Response) (res *SiteWorkspaceRes
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -70822,7 +70822,7 @@ func decodeSiteWorkspacesGetResponse(resp *http.Response) (res *SiteWorkspaceRes
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -70996,20 +70996,20 @@ func decodeSiteWorkspacesGetConfirmedOptInResponse(resp *http.Response) (res *Si
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -71035,7 +71035,7 @@ func decodeSiteWorkspacesGetConfirmedOptInResponse(resp *http.Response) (res *Si
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -71209,20 +71209,20 @@ func decodeSiteWorkspacesGetControlGroupResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -71248,7 +71248,7 @@ func decodeSiteWorkspacesGetControlGroupResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -71422,20 +71422,20 @@ func decodeSiteWorkspacesGetControlGroupReportResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -71461,7 +71461,7 @@ func decodeSiteWorkspacesGetControlGroupReportResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -71635,20 +71635,20 @@ func decodeSiteWorkspacesGetEngagementTrackingDefaultResponse(resp *http.Respons
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -71674,7 +71674,7 @@ func decodeSiteWorkspacesGetEngagementTrackingDefaultResponse(resp *http.Respons
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -71848,20 +71848,20 @@ func decodeSiteWorkspacesGetLinkIdentityResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -71887,7 +71887,7 @@ func decodeSiteWorkspacesGetLinkIdentityResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -72061,20 +72061,20 @@ func decodeSiteWorkspacesGetRevenueSettingsResponse(resp *http.Response) (res *S
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -72100,7 +72100,7 @@ func decodeSiteWorkspacesGetRevenueSettingsResponse(resp *http.Response) (res *S
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -72274,20 +72274,20 @@ func decodeSiteWorkspacesGetSecondFactorRequirementResponse(resp *http.Response)
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -72313,7 +72313,7 @@ func decodeSiteWorkspacesGetSecondFactorRequirementResponse(resp *http.Response)
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -72487,20 +72487,20 @@ func decodeSiteWorkspacesGetSendingRulesResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -72526,7 +72526,7 @@ func decodeSiteWorkspacesGetSendingRulesResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -72700,20 +72700,20 @@ func decodeSiteWorkspacesGetTrackerConsentResponse(resp *http.Response) (res *Si
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -72739,7 +72739,7 @@ func decodeSiteWorkspacesGetTrackerConsentResponse(resp *http.Response) (res *Si
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -72872,20 +72872,20 @@ func decodeSiteWorkspacesLeaveResponse(resp *http.Response) (res *SiteWorkspaces
 		return &SiteWorkspacesLeaveNoContent{}, nil
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -72911,7 +72911,7 @@ func decodeSiteWorkspacesLeaveResponse(resp *http.Response) (res *SiteWorkspaces
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -73085,20 +73085,20 @@ func decodeSiteWorkspacesLiftSecondFactorRequirementResponse(resp *http.Response
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -73124,7 +73124,7 @@ func decodeSiteWorkspacesLiftSecondFactorRequirementResponse(resp *http.Response
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -73323,20 +73323,20 @@ func decodeSiteWorkspacesListResponse(resp *http.Response) (res []SiteWorkspaceR
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -73362,7 +73362,7 @@ func decodeSiteWorkspacesListResponse(resp *http.Response) (res []SiteWorkspaceR
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -73527,20 +73527,20 @@ func decodeSiteWorkspacesMintAccountLinkTokenResponse(resp *http.Response) (res 
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -73566,7 +73566,7 @@ func decodeSiteWorkspacesMintAccountLinkTokenResponse(resp *http.Response) (res 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -73740,20 +73740,20 @@ func decodeSiteWorkspacesReplaceSendingRulesResponse(resp *http.Response) (res *
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -73779,7 +73779,7 @@ func decodeSiteWorkspacesReplaceSendingRulesResponse(resp *http.Response) (res *
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -73953,20 +73953,20 @@ func decodeSiteWorkspacesRequireSecondFactorResponse(resp *http.Response) (res *
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -73992,7 +73992,7 @@ func decodeSiteWorkspacesRequireSecondFactorResponse(resp *http.Response) (res *
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -74166,20 +74166,20 @@ func decodeSiteWorkspacesSetConfirmedOptInResponse(resp *http.Response) (res *Si
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -74205,7 +74205,7 @@ func decodeSiteWorkspacesSetConfirmedOptInResponse(resp *http.Response) (res *Si
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -74379,20 +74379,20 @@ func decodeSiteWorkspacesSetEngagementTrackingDefaultResponse(resp *http.Respons
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -74418,7 +74418,7 @@ func decodeSiteWorkspacesSetEngagementTrackingDefaultResponse(resp *http.Respons
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -74592,20 +74592,20 @@ func decodeSiteWorkspacesSetLinkIdentityResponse(resp *http.Response) (res *Site
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -74631,7 +74631,7 @@ func decodeSiteWorkspacesSetLinkIdentityResponse(resp *http.Response) (res *Site
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -74805,20 +74805,20 @@ func decodeSiteWorkspacesSetTrackerConsentResponse(resp *http.Response) (res *Si
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -74844,7 +74844,7 @@ func decodeSiteWorkspacesSetTrackerConsentResponse(resp *http.Response) (res *Si
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -75018,20 +75018,20 @@ func decodeSiteWorkspacesStateConsentResponse(resp *http.Response) (res *SiteCon
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -75057,7 +75057,7 @@ func decodeSiteWorkspacesStateConsentResponse(resp *http.Response) (res *SiteCon
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -75231,20 +75231,20 @@ func decodeSiteWorkspacesUpdateResponse(resp *http.Response) (res *SiteWorkspace
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -75270,7 +75270,7 @@ func decodeSiteWorkspacesUpdateResponse(resp *http.Response) (res *SiteWorkspace
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -75444,20 +75444,20 @@ func decodeSiteWorkspacesUpdateControlGroupResponse(resp *http.Response) (res *S
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -75483,7 +75483,7 @@ func decodeSiteWorkspacesUpdateControlGroupResponse(resp *http.Response) (res *S
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)
@@ -75657,20 +75657,20 @@ func decodeSiteWorkspacesUpdateRevenueSettingsResponse(resp *http.Response) (res
 		}
 	}
 	// Convenient error response.
-	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
 		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 		if err != nil {
 			return res, errors.Wrap(err, "parse media type")
 		}
 		switch {
-		case ct == "application/problem+json":
+		case ct == "application/json":
 			buf, err := io.ReadAll(resp.Body)
 			if err != nil {
 				return res, err
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ProblemDetails
+			var response SiteError
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -75696,7 +75696,7 @@ func decodeSiteWorkspacesUpdateRevenueSettingsResponse(resp *http.Response) (res
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ProblemDetailsStatusCodeWithHeaders
+			var wrapper SiteErrorStatusCodeWithHeaders
 			wrapper.Response = response
 			wrapper.StatusCode = resp.StatusCode
 			h := uri.NewHeaderDecoder(resp.Header)

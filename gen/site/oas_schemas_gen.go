@@ -12,7 +12,7 @@ import (
 	"github.com/go-faster/jx"
 )
 
-func (s *ProblemDetailsStatusCodeWithHeaders) Error() string {
+func (s *SiteErrorStatusCodeWithHeaders) Error() string {
 	return fmt.Sprintf("code %d: %+v", s.StatusCode, s.Response)
 }
 
@@ -365,47 +365,6 @@ func (s *APITokenScope) UnmarshalText(data []byte) error {
 		return nil
 	case APITokenScopeAuditRead:
 		*s = APITokenScopeAuditRead
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
-// last is the current one. A client names the version it speaks in the `Sphericon-Version` request
-// header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the current
-// one when they are created. A version is added here and nowhere else: the server and its SDKs read it
-// from this enum. It lives in the common contract because the `unknown_api_version` refusal lists the
-// served ones in `ProblemDetails.servedVersions`; only /api sends it.
-// Ref: #/components/schemas/ApiVersion
-type APIVersion string
-
-const (
-	APIVersion20261210 APIVersion = "2026-12-10"
-)
-
-// AllValues returns all APIVersion values.
-func (APIVersion) AllValues() []APIVersion {
-	return []APIVersion{
-		APIVersion20261210,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s APIVersion) MarshalText() ([]byte, error) {
-	switch s {
-	case APIVersion20261210:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *APIVersion) UnmarshalText(data []byte) error {
-	switch APIVersion(data) {
-	case APIVersion20261210:
-		*s = APIVersion20261210
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -31917,48 +31876,6 @@ func (s *EventTriggerKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// One field of the request a problem is about (ADR 0222).
-// Ref: #/components/schemas/FieldProblem
-type FieldProblem struct {
-	// A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`,
-	// `/entries/1/name`; an empty string is the body itself.
-	Pointer string `json:"pointer"`
-	// Why the field is refused: one value of the error catalog.
-	Code ProblemCode `json:"code"`
-	// A human-readable explanation of this field's refusal.
-	Detail string `json:"detail"`
-}
-
-// GetPointer returns the value of Pointer.
-func (s *FieldProblem) GetPointer() string {
-	return s.Pointer
-}
-
-// GetCode returns the value of Code.
-func (s *FieldProblem) GetCode() ProblemCode {
-	return s.Code
-}
-
-// GetDetail returns the value of Detail.
-func (s *FieldProblem) GetDetail() string {
-	return s.Detail
-}
-
-// SetPointer sets the value of Pointer.
-func (s *FieldProblem) SetPointer(val string) {
-	s.Pointer = val
-}
-
-// SetCode sets the value of Code.
-func (s *FieldProblem) SetCode(val ProblemCode) {
-	s.Code = val
-}
-
-// SetDetail sets the value of Detail.
-func (s *FieldProblem) SetDetail(val string) {
-	s.Detail = val
-}
-
 // How reliably a reported figure describes a recipient's engagement.
 // Ref: #/components/schemas/FigureConfidence
 type FigureConfidence string
@@ -51078,71 +50995,6 @@ func (o OptPreviewWaitOutcomes) Ptr() *PreviewWaitOutcomes {
 	return &v
 }
 
-// NewOptProblemDebug returns new OptProblemDebug with value set to v.
-func NewOptProblemDebug(v ProblemDebug) OptProblemDebug {
-	return OptProblemDebug{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptProblemDebug is optional ProblemDebug.
-type OptProblemDebug struct {
-	Value ProblemDebug
-	Set   bool
-}
-
-// IsSet returns true if OptProblemDebug was set.
-func (o OptProblemDebug) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptProblemDebug) Reset() {
-	var v ProblemDebug
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptProblemDebug) SetTo(v ProblemDebug) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptProblemDebug) Get() (v ProblemDebug, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptProblemDebug) Or(d ProblemDebug) ProblemDebug {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptProblemDebugFromPtr returns new OptProblemDebug with value set to *v.
-//
-// A nil v is not set.
-func NewOptProblemDebugFromPtr(v *ProblemDebug) OptProblemDebug {
-	if v == nil {
-		return OptProblemDebug{}
-	}
-	return NewOptProblemDebug(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptProblemDebug) Ptr() *ProblemDebug {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptProviderMaturity returns new OptProviderMaturity with value set to v.
 func NewOptProviderMaturity(v ProviderMaturity) OptProviderMaturity {
 	return OptProviderMaturity{
@@ -52241,6 +52093,71 @@ func NewOptSiteBroadcastsOrderFromPtr(v *SiteBroadcastsOrder) OptSiteBroadcastsO
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteBroadcastsOrder) Ptr() *SiteBroadcastsOrder {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteErrorCode returns new OptSiteErrorCode with value set to v.
+func NewOptSiteErrorCode(v SiteErrorCode) OptSiteErrorCode {
+	return OptSiteErrorCode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteErrorCode is optional SiteErrorCode.
+type OptSiteErrorCode struct {
+	Value SiteErrorCode
+	Set   bool
+}
+
+// IsSet returns true if OptSiteErrorCode was set.
+func (o OptSiteErrorCode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteErrorCode) Reset() {
+	var v SiteErrorCode
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteErrorCode) SetTo(v SiteErrorCode) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteErrorCode) Get() (v SiteErrorCode, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteErrorCode) Or(d SiteErrorCode) SiteErrorCode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteErrorCodeFromPtr returns new OptSiteErrorCode with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteErrorCodeFromPtr(v *SiteErrorCode) OptSiteErrorCode {
+	if v == nil {
+		return OptSiteErrorCode{}
+	}
+	return NewOptSiteErrorCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteErrorCode) Ptr() *SiteErrorCode {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -59710,310 +59627,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
-}
-
-// What a development server adds to a 500 so the page can show the fault; a production Instance never
-// sends it.
-// Ref: #/components/schemas/ProblemDebug
-type ProblemDebug struct {
-	// The error that failed the request, or the panic value.
-	Error string `json:"error"`
-	// The goroutine stack of a panic; absent for an error a handler returned.
-	Stack OptString `json:"stack"`
-	// The request id the server log carries for this request.
-	RequestID OptString `json:"requestId"`
-	// The HTTP method of the failed request.
-	Method string `json:"method"`
-	// The path of the failed request.
-	Path string `json:"path"`
-}
-
-// GetError returns the value of Error.
-func (s *ProblemDebug) GetError() string {
-	return s.Error
-}
-
-// GetStack returns the value of Stack.
-func (s *ProblemDebug) GetStack() OptString {
-	return s.Stack
-}
-
-// GetRequestID returns the value of RequestID.
-func (s *ProblemDebug) GetRequestID() OptString {
-	return s.RequestID
-}
-
-// GetMethod returns the value of Method.
-func (s *ProblemDebug) GetMethod() string {
-	return s.Method
-}
-
-// GetPath returns the value of Path.
-func (s *ProblemDebug) GetPath() string {
-	return s.Path
-}
-
-// SetError sets the value of Error.
-func (s *ProblemDebug) SetError(val string) {
-	s.Error = val
-}
-
-// SetStack sets the value of Stack.
-func (s *ProblemDebug) SetStack(val OptString) {
-	s.Stack = val
-}
-
-// SetRequestID sets the value of RequestID.
-func (s *ProblemDebug) SetRequestID(val OptString) {
-	s.RequestID = val
-}
-
-// SetMethod sets the value of Method.
-func (s *ProblemDebug) SetMethod(val string) {
-	s.Method = val
-}
-
-// SetPath sets the value of Path.
-func (s *ProblemDebug) SetPath(val string) {
-	s.Path = val
-}
-
-// RFC 9457 Problem Details.
-// Ref: #/components/schemas/ProblemDetails
-type ProblemDetails struct {
-	// Why the request was refused: one value of the error catalog, on every problem.
-	Code ProblemCode `json:"code"`
-	// A URI reference that identifies the problem type.
-	Type OptString `json:"type"`
-	// A short, human-readable summary of the problem type.
-	Title OptString `json:"title"`
-	// HTTP status code.
-	Status OptInt32 `json:"status"`
-	// A human-readable explanation specific to this occurrence.
-	Detail OptString `json:"detail"`
-	// A URI reference that identifies the specific occurrence.
-	Instance OptString `json:"instance"`
-	// Each field of the request body the problem is about, with why; empty or absent when the problem is
-	// about no field.
-	Errors []FieldProblem `json:"errors"`
-	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
-	RetryAfter OptInt32 `json:"retryAfter"`
-	// When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up address
-	// wait of a verification mail request (ADR 0223).
-	NextRequestAt OptTimestamp `json:"nextRequestAt"`
-	// How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a
-	// value of `OptOutVia` of the consent contracts.
-	Via OptString `json:"via"`
-	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
-	Debug OptProblemDebug `json:"debug"`
-	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
-	// never empty.
-	UsedBy []UsedBy `json:"usedBy"`
-	// A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each handed
-	// over or deleted first; empty when the refusal is another rule's.
-	Workspaces []SoleOwnedWorkspace `json:"workspaces"`
-	// The versions of the API this instance serves, oldest first, sent only by `unknown_api_version` (ADR
-	// 0222): what the client can name in `Sphericon-Version` instead.
-	ServedVersions []APIVersion `json:"servedVersions"`
-}
-
-// GetCode returns the value of Code.
-func (s *ProblemDetails) GetCode() ProblemCode {
-	return s.Code
-}
-
-// GetType returns the value of Type.
-func (s *ProblemDetails) GetType() OptString {
-	return s.Type
-}
-
-// GetTitle returns the value of Title.
-func (s *ProblemDetails) GetTitle() OptString {
-	return s.Title
-}
-
-// GetStatus returns the value of Status.
-func (s *ProblemDetails) GetStatus() OptInt32 {
-	return s.Status
-}
-
-// GetDetail returns the value of Detail.
-func (s *ProblemDetails) GetDetail() OptString {
-	return s.Detail
-}
-
-// GetInstance returns the value of Instance.
-func (s *ProblemDetails) GetInstance() OptString {
-	return s.Instance
-}
-
-// GetErrors returns the value of Errors.
-func (s *ProblemDetails) GetErrors() []FieldProblem {
-	return s.Errors
-}
-
-// GetRetryAfter returns the value of RetryAfter.
-func (s *ProblemDetails) GetRetryAfter() OptInt32 {
-	return s.RetryAfter
-}
-
-// GetNextRequestAt returns the value of NextRequestAt.
-func (s *ProblemDetails) GetNextRequestAt() OptTimestamp {
-	return s.NextRequestAt
-}
-
-// GetVia returns the value of Via.
-func (s *ProblemDetails) GetVia() OptString {
-	return s.Via
-}
-
-// GetDebug returns the value of Debug.
-func (s *ProblemDetails) GetDebug() OptProblemDebug {
-	return s.Debug
-}
-
-// GetUsedBy returns the value of UsedBy.
-func (s *ProblemDetails) GetUsedBy() []UsedBy {
-	return s.UsedBy
-}
-
-// GetWorkspaces returns the value of Workspaces.
-func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
-	return s.Workspaces
-}
-
-// GetServedVersions returns the value of ServedVersions.
-func (s *ProblemDetails) GetServedVersions() []APIVersion {
-	return s.ServedVersions
-}
-
-// SetCode sets the value of Code.
-func (s *ProblemDetails) SetCode(val ProblemCode) {
-	s.Code = val
-}
-
-// SetType sets the value of Type.
-func (s *ProblemDetails) SetType(val OptString) {
-	s.Type = val
-}
-
-// SetTitle sets the value of Title.
-func (s *ProblemDetails) SetTitle(val OptString) {
-	s.Title = val
-}
-
-// SetStatus sets the value of Status.
-func (s *ProblemDetails) SetStatus(val OptInt32) {
-	s.Status = val
-}
-
-// SetDetail sets the value of Detail.
-func (s *ProblemDetails) SetDetail(val OptString) {
-	s.Detail = val
-}
-
-// SetInstance sets the value of Instance.
-func (s *ProblemDetails) SetInstance(val OptString) {
-	s.Instance = val
-}
-
-// SetErrors sets the value of Errors.
-func (s *ProblemDetails) SetErrors(val []FieldProblem) {
-	s.Errors = val
-}
-
-// SetRetryAfter sets the value of RetryAfter.
-func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
-	s.RetryAfter = val
-}
-
-// SetNextRequestAt sets the value of NextRequestAt.
-func (s *ProblemDetails) SetNextRequestAt(val OptTimestamp) {
-	s.NextRequestAt = val
-}
-
-// SetVia sets the value of Via.
-func (s *ProblemDetails) SetVia(val OptString) {
-	s.Via = val
-}
-
-// SetDebug sets the value of Debug.
-func (s *ProblemDetails) SetDebug(val OptProblemDebug) {
-	s.Debug = val
-}
-
-// SetUsedBy sets the value of UsedBy.
-func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
-	s.UsedBy = val
-}
-
-// SetWorkspaces sets the value of Workspaces.
-func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
-	s.Workspaces = val
-}
-
-// SetServedVersions sets the value of ServedVersions.
-func (s *ProblemDetails) SetServedVersions(val []APIVersion) {
-	s.ServedVersions = val
-}
-
-// ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
-type ProblemDetailsStatusCodeWithHeaders struct {
-	StatusCode      int
-	RateLimit       OptString
-	RateLimitPolicy OptString
-	RetryAfter      OptInt32
-	Response        ProblemDetails
-}
-
-// GetStatusCode returns the value of StatusCode.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetStatusCode() int {
-	return s.StatusCode
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetRetryAfter returns the value of RetryAfter.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetRetryAfter() OptInt32 {
-	return s.RetryAfter
-}
-
-// GetResponse returns the value of Response.
-func (s *ProblemDetailsStatusCodeWithHeaders) GetResponse() ProblemDetails {
-	return s.Response
-}
-
-// SetStatusCode sets the value of StatusCode.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetStatusCode(val int) {
-	s.StatusCode = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetRetryAfter sets the value of RetryAfter.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetRetryAfter(val OptInt32) {
-	s.RetryAfter = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
-	s.Response = val
 }
 
 // What a property test asks of the property's value, by `kind`. A key the Event lacks fails every
@@ -78507,6 +78120,401 @@ func (s *SiteEnrollmentsListOK) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SiteEnrollmentsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// The console's validation result. The HTTP response supplies the status.
+// Ref: #/components/schemas/SiteError
+type SiteError struct {
+	// Messages by form field name, including bracket indexes such as `entries[0].name`.
+	Fields SiteErrorFields `json:"fields"`
+	// A general refusal the console can show to the user.
+	Form OptString        `json:"form"`
+	Code OptSiteErrorCode `json:"code"`
+	// The wait displayed on a rate-limited form.
+	RetryAfter OptInt32 `json:"retryAfter"`
+	// The next time a verification email can be requested.
+	NextRequestAt OptTimestamp `json:"nextRequestAt"`
+	// Live work the user must change before removing a resource.
+	UsedBy []SiteErrorUsedBy `json:"usedBy"`
+	// Workspaces the user needs to hand over before deleting their account.
+	Workspaces []SiteErrorWorkspace `json:"workspaces"`
+}
+
+// GetFields returns the value of Fields.
+func (s *SiteError) GetFields() SiteErrorFields {
+	return s.Fields
+}
+
+// GetForm returns the value of Form.
+func (s *SiteError) GetForm() OptString {
+	return s.Form
+}
+
+// GetCode returns the value of Code.
+func (s *SiteError) GetCode() OptSiteErrorCode {
+	return s.Code
+}
+
+// GetRetryAfter returns the value of RetryAfter.
+func (s *SiteError) GetRetryAfter() OptInt32 {
+	return s.RetryAfter
+}
+
+// GetNextRequestAt returns the value of NextRequestAt.
+func (s *SiteError) GetNextRequestAt() OptTimestamp {
+	return s.NextRequestAt
+}
+
+// GetUsedBy returns the value of UsedBy.
+func (s *SiteError) GetUsedBy() []SiteErrorUsedBy {
+	return s.UsedBy
+}
+
+// GetWorkspaces returns the value of Workspaces.
+func (s *SiteError) GetWorkspaces() []SiteErrorWorkspace {
+	return s.Workspaces
+}
+
+// SetFields sets the value of Fields.
+func (s *SiteError) SetFields(val SiteErrorFields) {
+	s.Fields = val
+}
+
+// SetForm sets the value of Form.
+func (s *SiteError) SetForm(val OptString) {
+	s.Form = val
+}
+
+// SetCode sets the value of Code.
+func (s *SiteError) SetCode(val OptSiteErrorCode) {
+	s.Code = val
+}
+
+// SetRetryAfter sets the value of RetryAfter.
+func (s *SiteError) SetRetryAfter(val OptInt32) {
+	s.RetryAfter = val
+}
+
+// SetNextRequestAt sets the value of NextRequestAt.
+func (s *SiteError) SetNextRequestAt(val OptTimestamp) {
+	s.NextRequestAt = val
+}
+
+// SetUsedBy sets the value of UsedBy.
+func (s *SiteError) SetUsedBy(val []SiteErrorUsedBy) {
+	s.UsedBy = val
+}
+
+// SetWorkspaces sets the value of Workspaces.
+func (s *SiteError) SetWorkspaces(val []SiteErrorWorkspace) {
+	s.Workspaces = val
+}
+
+// A distinction a console workflow needs in addition to the HTTP status and message.
+// Ref: #/components/schemas/SiteErrorCode
+type SiteErrorCode string
+
+const (
+	SiteErrorCodeInvalidReference          SiteErrorCode = "invalid_reference"
+	SiteErrorCodeSecondFactorRequired      SiteErrorCode = "second_factor_required"
+	SiteErrorCodeEmailVerificationRequired SiteErrorCode = "email_verification_required"
+	SiteErrorCodeMigrationsPending         SiteErrorCode = "migrations_pending"
+	SiteErrorCodePostalAddressRequired     SiteErrorCode = "postal_address_required"
+	SiteErrorCodeConsentStatementRequired  SiteErrorCode = "consent_statement_required"
+	SiteErrorCodeLocalTimePassed           SiteErrorCode = "local_time_passed"
+	SiteErrorCodeUnverifiedFrom            SiteErrorCode = "unverified_from"
+)
+
+// AllValues returns all SiteErrorCode values.
+func (SiteErrorCode) AllValues() []SiteErrorCode {
+	return []SiteErrorCode{
+		SiteErrorCodeInvalidReference,
+		SiteErrorCodeSecondFactorRequired,
+		SiteErrorCodeEmailVerificationRequired,
+		SiteErrorCodeMigrationsPending,
+		SiteErrorCodePostalAddressRequired,
+		SiteErrorCodeConsentStatementRequired,
+		SiteErrorCodeLocalTimePassed,
+		SiteErrorCodeUnverifiedFrom,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteErrorCode) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteErrorCodeInvalidReference:
+		return []byte(s), nil
+	case SiteErrorCodeSecondFactorRequired:
+		return []byte(s), nil
+	case SiteErrorCodeEmailVerificationRequired:
+		return []byte(s), nil
+	case SiteErrorCodeMigrationsPending:
+		return []byte(s), nil
+	case SiteErrorCodePostalAddressRequired:
+		return []byte(s), nil
+	case SiteErrorCodeConsentStatementRequired:
+		return []byte(s), nil
+	case SiteErrorCodeLocalTimePassed:
+		return []byte(s), nil
+	case SiteErrorCodeUnverifiedFrom:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteErrorCode) UnmarshalText(data []byte) error {
+	switch SiteErrorCode(data) {
+	case SiteErrorCodeInvalidReference:
+		*s = SiteErrorCodeInvalidReference
+		return nil
+	case SiteErrorCodeSecondFactorRequired:
+		*s = SiteErrorCodeSecondFactorRequired
+		return nil
+	case SiteErrorCodeEmailVerificationRequired:
+		*s = SiteErrorCodeEmailVerificationRequired
+		return nil
+	case SiteErrorCodeMigrationsPending:
+		*s = SiteErrorCodeMigrationsPending
+		return nil
+	case SiteErrorCodePostalAddressRequired:
+		*s = SiteErrorCodePostalAddressRequired
+		return nil
+	case SiteErrorCodeConsentStatementRequired:
+		*s = SiteErrorCodeConsentStatementRequired
+		return nil
+	case SiteErrorCodeLocalTimePassed:
+		*s = SiteErrorCodeLocalTimePassed
+		return nil
+	case SiteErrorCodeUnverifiedFrom:
+		*s = SiteErrorCodeUnverifiedFrom
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Messages by form field name, including bracket indexes such as `entries[0].name`.
+type SiteErrorFields map[string]string
+
+func (s *SiteErrorFields) init() SiteErrorFields {
+	m := *s
+	if m == nil {
+		m = map[string]string{}
+		*s = m
+	}
+	return m
+}
+
+// SiteErrorStatusCodeWithHeaders wraps SiteError with status code and response headers.
+type SiteErrorStatusCodeWithHeaders struct {
+	StatusCode      int
+	RateLimit       OptString
+	RateLimitPolicy OptString
+	RetryAfter      OptInt32
+	Response        SiteError
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *SiteErrorStatusCodeWithHeaders) GetStatusCode() int {
+	return s.StatusCode
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *SiteErrorStatusCodeWithHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *SiteErrorStatusCodeWithHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetRetryAfter returns the value of RetryAfter.
+func (s *SiteErrorStatusCodeWithHeaders) GetRetryAfter() OptInt32 {
+	return s.RetryAfter
+}
+
+// GetResponse returns the value of Response.
+func (s *SiteErrorStatusCodeWithHeaders) GetResponse() SiteError {
+	return s.Response
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *SiteErrorStatusCodeWithHeaders) SetStatusCode(val int) {
+	s.StatusCode = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *SiteErrorStatusCodeWithHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *SiteErrorStatusCodeWithHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetRetryAfter sets the value of RetryAfter.
+func (s *SiteErrorStatusCodeWithHeaders) SetRetryAfter(val OptInt32) {
+	s.RetryAfter = val
+}
+
+// SetResponse sets the value of Response.
+func (s *SiteErrorStatusCodeWithHeaders) SetResponse(val SiteError) {
+	s.Response = val
+}
+
+// Ref: #/components/schemas/SiteErrorUsedBy
+type SiteErrorUsedBy struct {
+	Kind  SiteErrorUsedByKind `json:"kind"`
+	ID    EntityID            `json:"id"`
+	Name  string              `json:"name"`
+	Count OptInt32            `json:"count"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteErrorUsedBy) GetKind() SiteErrorUsedByKind {
+	return s.Kind
+}
+
+// GetID returns the value of ID.
+func (s *SiteErrorUsedBy) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteErrorUsedBy) GetName() string {
+	return s.Name
+}
+
+// GetCount returns the value of Count.
+func (s *SiteErrorUsedBy) GetCount() OptInt32 {
+	return s.Count
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteErrorUsedBy) SetKind(val SiteErrorUsedByKind) {
+	s.Kind = val
+}
+
+// SetID sets the value of ID.
+func (s *SiteErrorUsedBy) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteErrorUsedBy) SetName(val string) {
+	s.Name = val
+}
+
+// SetCount sets the value of Count.
+func (s *SiteErrorUsedBy) SetCount(val OptInt32) {
+	s.Count = val
+}
+
+// Ref: #/components/schemas/SiteErrorUsedByKind
+type SiteErrorUsedByKind string
+
+const (
+	SiteErrorUsedByKindBroadcast      SiteErrorUsedByKind = "broadcast"
+	SiteErrorUsedByKindAutomation     SiteErrorUsedByKind = "automation"
+	SiteErrorUsedByKindSegment        SiteErrorUsedByKind = "segment"
+	SiteErrorUsedByKindSegmentErasure SiteErrorUsedByKind = "segmentErasure"
+	SiteErrorUsedByKindRule           SiteErrorUsedByKind = "rule"
+	SiteErrorUsedByKindEnrollment     SiteErrorUsedByKind = "enrollment"
+	SiteErrorUsedByKindOnsiteForm     SiteErrorUsedByKind = "onsiteForm"
+)
+
+// AllValues returns all SiteErrorUsedByKind values.
+func (SiteErrorUsedByKind) AllValues() []SiteErrorUsedByKind {
+	return []SiteErrorUsedByKind{
+		SiteErrorUsedByKindBroadcast,
+		SiteErrorUsedByKindAutomation,
+		SiteErrorUsedByKindSegment,
+		SiteErrorUsedByKindSegmentErasure,
+		SiteErrorUsedByKindRule,
+		SiteErrorUsedByKindEnrollment,
+		SiteErrorUsedByKindOnsiteForm,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteErrorUsedByKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteErrorUsedByKindBroadcast:
+		return []byte(s), nil
+	case SiteErrorUsedByKindAutomation:
+		return []byte(s), nil
+	case SiteErrorUsedByKindSegment:
+		return []byte(s), nil
+	case SiteErrorUsedByKindSegmentErasure:
+		return []byte(s), nil
+	case SiteErrorUsedByKindRule:
+		return []byte(s), nil
+	case SiteErrorUsedByKindEnrollment:
+		return []byte(s), nil
+	case SiteErrorUsedByKindOnsiteForm:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteErrorUsedByKind) UnmarshalText(data []byte) error {
+	switch SiteErrorUsedByKind(data) {
+	case SiteErrorUsedByKindBroadcast:
+		*s = SiteErrorUsedByKindBroadcast
+		return nil
+	case SiteErrorUsedByKindAutomation:
+		*s = SiteErrorUsedByKindAutomation
+		return nil
+	case SiteErrorUsedByKindSegment:
+		*s = SiteErrorUsedByKindSegment
+		return nil
+	case SiteErrorUsedByKindSegmentErasure:
+		*s = SiteErrorUsedByKindSegmentErasure
+		return nil
+	case SiteErrorUsedByKindRule:
+		*s = SiteErrorUsedByKindRule
+		return nil
+	case SiteErrorUsedByKindEnrollment:
+		*s = SiteErrorUsedByKindEnrollment
+		return nil
+	case SiteErrorUsedByKindOnsiteForm:
+		*s = SiteErrorUsedByKindOnsiteForm
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SiteErrorWorkspace
+type SiteErrorWorkspace struct {
+	ID   EntityID `json:"id"`
+	Name string   `json:"name"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteErrorWorkspace) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteErrorWorkspace) GetName() string {
+	return s.Name
+}
+
+// SetID sets the value of ID.
+func (s *SiteErrorWorkspace) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteErrorWorkspace) SetName(val string) {
+	s.Name = val
 }
 
 // Distinct event actions seen in a workspace (for segment/filter pickers).
@@ -98942,35 +98950,6 @@ func (s *SkippedReasonCount) SetCount(val int32) {
 	s.Count = val
 }
 
-// A Workspace the User is the only Owner of, which blocks User deletion.
-// Ref: #/components/schemas/SoleOwnedWorkspace
-type SoleOwnedWorkspace struct {
-	// The Workspace id.
-	ID EntityID `json:"id"`
-	// Display name.
-	Name string `json:"name"`
-}
-
-// GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() EntityID {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SoleOwnedWorkspace) GetName() string {
-	return s.Name
-}
-
-// SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val EntityID) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SoleOwnedWorkspace) SetName(val string) {
-	s.Name = val
-}
-
 // Direction of a list's order. Only the surfaces with a sortable list import this file, so the others
 // do not carry an unused schema.
 // Ref: #/components/schemas/SortDirection
@@ -105594,60 +105573,6 @@ func (s *UpdateSiteSendingDomainInput) GetDefaultReplyTo() OptNilEmailAddress {
 // SetDefaultReplyTo sets the value of DefaultReplyTo.
 func (s *UpdateSiteSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
 	s.DefaultReplyTo = val
-}
-
-// A row that uses the one a removal was refused for: what a client shows to say what to change first.
-// Ref: #/components/schemas/UsedBy
-type UsedBy struct {
-	// What kind of row it is.
-	Kind UsedByKind `json:"kind"`
-	// Its id.
-	ID EntityID `json:"id"`
-	// Its name.
-	Name string `json:"name"`
-	// How many rows the entry stands for; absent means one. An `enrollment` entry names the Automation
-	// (id, name) and counts its active Enrollments.
-	Count OptInt32 `json:"count"`
-}
-
-// GetKind returns the value of Kind.
-func (s *UsedBy) GetKind() UsedByKind {
-	return s.Kind
-}
-
-// GetID returns the value of ID.
-func (s *UsedBy) GetID() EntityID {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *UsedBy) GetName() string {
-	return s.Name
-}
-
-// GetCount returns the value of Count.
-func (s *UsedBy) GetCount() OptInt32 {
-	return s.Count
-}
-
-// SetKind sets the value of Kind.
-func (s *UsedBy) SetKind(val UsedByKind) {
-	s.Kind = val
-}
-
-// SetID sets the value of ID.
-func (s *UsedBy) SetID(val EntityID) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *UsedBy) SetName(val string) {
-	s.Name = val
-}
-
-// SetCount sets the value of Count.
-func (s *UsedBy) SetCount(val OptInt32) {
-	s.Count = val
 }
 
 // What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind of live

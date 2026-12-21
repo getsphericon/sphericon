@@ -7471,7 +7471,7 @@ func encodeSiteWorkspacesUpdateRevenueSettingsResponse(response *SiteRevenueSett
 	return nil
 }
 
-func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeErrorResponse(response *SiteErrorStatusCodeWithHeaders, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -7480,7 +7480,7 @@ func encodeErrorResponse(response *ProblemDetailsStatusCodeWithHeaders, w http.R
 	}(); err != nil {
 		return errors.Wrap(err, "validate")
 	}
-	w.Header().Set("Content-Type", "application/problem+json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Access-Control-Expose-Headers", "Ratelimit,Ratelimit-Policy,Retry-After")
 	// Encoding response headers.
 	{

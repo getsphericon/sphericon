@@ -5,9 +5,7 @@ package mapping
 
 import (
 	"fmt"
-	ent "github.com/getsphericon/sphericon/ent"
 	collect "github.com/getsphericon/sphericon/gen/collect"
-	external "github.com/getsphericon/sphericon/gen/external"
 	forms "github.com/getsphericon/sphericon/gen/forms"
 	service "github.com/getsphericon/sphericon/gen/service"
 	site "github.com/getsphericon/sphericon/gen/site"
@@ -15,6 +13,7 @@ import (
 	staffee "github.com/getsphericon/sphericon/gen/staffee"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	validation "github.com/getsphericon/sphericon/internal/kernel/validation"
+	"time"
 )
 
 type ConverterImpl struct{}
@@ -111,1349 +110,1013 @@ func (c *ConverterImpl) Code(source validation.Code) site.ProblemCode {
 	}
 	return siteapiProblemCode
 }
-func (c *ConverterImpl) Collect(source *site.ProblemDetails) collect.ProblemDetails {
+func (c *ConverterImpl) Collect(source *Legacy) collect.ProblemDetails {
 	var collectapiProblemDetails collect.ProblemDetails
 	if source != nil {
 		collectapiProblemDetails.Code = c.CollectCode((*source).Code)
-		collectapiProblemDetails.Type = c.siteapiOptStringToCollectapiOptString((*source).Type)
-		collectapiProblemDetails.Title = c.siteapiOptStringToCollectapiOptString((*source).Title)
-		collectapiProblemDetails.Status = c.siteapiOptInt32ToCollectapiOptInt32((*source).Status)
-		collectapiProblemDetails.Detail = c.siteapiOptStringToCollectapiOptString((*source).Detail)
-		collectapiProblemDetails.Instance = c.siteapiOptStringToCollectapiOptString((*source).Instance)
+		collectapiProblemDetails.Type = c.mappingOptionalToCollectapiOptString((*source).Type)
+		collectapiProblemDetails.Title = c.mappingOptionalToCollectapiOptString((*source).Title)
+		collectapiProblemDetails.Status = c.mappingOptionalToCollectapiOptInt32((*source).Status)
+		collectapiProblemDetails.Detail = c.mappingOptionalToCollectapiOptString((*source).Detail)
+		collectapiProblemDetails.Instance = c.mappingOptionalToCollectapiOptString((*source).Instance)
 		if (*source).Errors != nil {
 			collectapiProblemDetails.Errors = make([]collect.FieldProblem, len((*source).Errors))
 			for i := 0; i < len((*source).Errors); i++ {
-				collectapiProblemDetails.Errors[i] = c.siteapiFieldProblemToCollectapiFieldProblem((*source).Errors[i])
+				collectapiProblemDetails.Errors[i] = c.mappingFieldToCollectapiFieldProblem((*source).Errors[i])
 			}
 		}
-		collectapiProblemDetails.RetryAfter = c.siteapiOptInt32ToCollectapiOptInt32((*source).RetryAfter)
-		collectapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToCollectapiOptTimestamp((*source).NextRequestAt)
-		collectapiProblemDetails.Via = c.siteapiOptStringToCollectapiOptString((*source).Via)
-		collectapiProblemDetails.Debug = c.siteapiOptProblemDebugToCollectapiOptProblemDebug((*source).Debug)
+		collectapiProblemDetails.RetryAfter = c.mappingOptionalToCollectapiOptInt32((*source).RetryAfter)
+		collectapiProblemDetails.NextRequestAt = c.mappingOptionalToCollectapiOptTimestamp((*source).NextRequestAt)
+		collectapiProblemDetails.Via = c.mappingOptionalToCollectapiOptString((*source).Via)
+		collectapiProblemDetails.Debug = c.mappingOptionalToCollectapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			collectapiProblemDetails.UsedBy = make([]collect.UsedBy, len((*source).UsedBy))
 			for j := 0; j < len((*source).UsedBy); j++ {
-				collectapiProblemDetails.UsedBy[j] = c.siteapiUsedByToCollectapiUsedBy((*source).UsedBy[j])
+				collectapiProblemDetails.UsedBy[j] = c.mappingUsedByToCollectapiUsedBy((*source).UsedBy[j])
 			}
 		}
 		if (*source).Workspaces != nil {
 			collectapiProblemDetails.Workspaces = make([]collect.SoleOwnedWorkspace, len((*source).Workspaces))
 			for k := 0; k < len((*source).Workspaces); k++ {
-				collectapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToCollectapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
-		if (*source).ServedVersions != nil {
-			collectapiProblemDetails.ServedVersions = make([]collect.APIVersion, len((*source).ServedVersions))
-			for l := 0; l < len((*source).ServedVersions); l++ {
-				collectapiProblemDetails.ServedVersions[l] = c.CollectAPIVersion((*source).ServedVersions[l])
+				collectapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToCollectapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
 	}
 	return collectapiProblemDetails
 }
-func (c *ConverterImpl) CollectAPIVersion(source site.APIVersion) collect.APIVersion {
-	var collectapiAPIVersion collect.APIVersion
-	switch source {
-	case site.APIVersion20261210:
-		collectapiAPIVersion = collect.APIVersion20261210
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return collectapiAPIVersion
-}
-func (c *ConverterImpl) CollectCode(source site.ProblemCode) collect.ProblemCode {
+func (c *ConverterImpl) CollectCode(source validation.Code) collect.ProblemCode {
 	var collectapiProblemCode collect.ProblemCode
 	switch source {
-	case site.ProblemCodeAlreadyExists:
+	case validation.CodeAlreadyExists:
 		collectapiProblemCode = collect.ProblemCodeAlreadyExists
-	case site.ProblemCodeArchived:
+	case validation.CodeArchived:
 		collectapiProblemCode = collect.ProblemCodeArchived
-	case site.ProblemCodeBotCheckFailed:
+	case validation.CodeBotCheckFailed:
 		collectapiProblemCode = collect.ProblemCodeBotCheckFailed
-	case site.ProblemCodeBotCheckUnavailable:
+	case validation.CodeBotCheckUnavailable:
 		collectapiProblemCode = collect.ProblemCodeBotCheckUnavailable
-	case site.ProblemCodeConfirmationEmailRequired:
+	case validation.CodeConfirmationEmailRequired:
 		collectapiProblemCode = collect.ProblemCodeConfirmationEmailRequired
-	case site.ProblemCodeConsentStatementRequired:
+	case validation.CodeConsentStatementRequired:
 		collectapiProblemCode = collect.ProblemCodeConsentStatementRequired
-	case site.ProblemCodeEmailVerificationRequired:
+	case validation.CodeEmailVerificationRequired:
 		collectapiProblemCode = collect.ProblemCodeEmailVerificationRequired
-	case site.ProblemCodeForbidden:
+	case validation.CodeForbidden:
 		collectapiProblemCode = collect.ProblemCodeForbidden
-	case site.ProblemCodeGone:
+	case validation.CodeGone:
 		collectapiProblemCode = collect.ProblemCodeGone
-	case site.ProblemCodeIdempotencyKeyInUse:
+	case validation.CodeIdempotencyKeyInUse:
 		collectapiProblemCode = collect.ProblemCodeIdempotencyKeyInUse
-	case site.ProblemCodeIdempotencyKeyReused:
+	case validation.CodeIdempotencyKeyReused:
 		collectapiProblemCode = collect.ProblemCodeIdempotencyKeyReused
-	case site.ProblemCodeImageStorageNotConfigured:
+	case validation.CodeImageStorageNotConfigured:
 		collectapiProblemCode = collect.ProblemCodeImageStorageNotConfigured
-	case site.ProblemCodeInUse:
+	case validation.CodeInUse:
 		collectapiProblemCode = collect.ProblemCodeInUse
-	case site.ProblemCodeInputRequired:
+	case validation.CodeInputRequired:
 		collectapiProblemCode = collect.ProblemCodeInputRequired
-	case site.ProblemCodeInternalError:
+	case validation.CodeInternalError:
 		collectapiProblemCode = collect.ProblemCodeInternalError
-	case site.ProblemCodeInvalidReference:
+	case validation.CodeInvalidReference:
 		collectapiProblemCode = collect.ProblemCodeInvalidReference
-	case site.ProblemCodeInvalidRequest:
+	case validation.CodeInvalidRequest:
 		collectapiProblemCode = collect.ProblemCodeInvalidRequest
-	case site.ProblemCodeInvalidState:
+	case validation.CodeInvalidState:
 		collectapiProblemCode = collect.ProblemCodeInvalidState
-	case site.ProblemCodeInvalidType:
+	case validation.CodeInvalidType:
 		collectapiProblemCode = collect.ProblemCodeInvalidType
-	case site.ProblemCodeInvalidValue:
+	case validation.CodeInvalidValue:
 		collectapiProblemCode = collect.ProblemCodeInvalidValue
-	case site.ProblemCodeLicenseRequired:
+	case validation.CodeLicenseRequired:
 		collectapiProblemCode = collect.ProblemCodeLicenseRequired
-	case site.ProblemCodeLocalTimePassed:
+	case validation.CodeLocalTimePassed:
 		collectapiProblemCode = collect.ProblemCodeLocalTimePassed
-	case site.ProblemCodeMigrationsPending:
+	case validation.CodeMigrationsPending:
 		collectapiProblemCode = collect.ProblemCodeMigrationsPending
-	case site.ProblemCodeNotFound:
+	case validation.CodeNotFound:
 		collectapiProblemCode = collect.ProblemCodeNotFound
-	case site.ProblemCodePayloadTooLarge:
+	case validation.CodePayloadTooLarge:
 		collectapiProblemCode = collect.ProblemCodePayloadTooLarge
-	case site.ProblemCodePermissionRequired:
+	case validation.CodePermissionRequired:
 		collectapiProblemCode = collect.ProblemCodePermissionRequired
-	case site.ProblemCodePostalAddressRequired:
+	case validation.CodePostalAddressRequired:
 		collectapiProblemCode = collect.ProblemCodePostalAddressRequired
-	case site.ProblemCodePreconditionRequired:
+	case validation.CodePreconditionRequired:
 		collectapiProblemCode = collect.ProblemCodePreconditionRequired
-	case site.ProblemCodeRateLimited:
+	case validation.CodeRateLimited:
 		collectapiProblemCode = collect.ProblemCodeRateLimited
-	case site.ProblemCodeRequired:
+	case validation.CodeRequired:
 		collectapiProblemCode = collect.ProblemCodeRequired
-	case site.ProblemCodeRevisionChanged:
+	case validation.CodeRevisionChanged:
 		collectapiProblemCode = collect.ProblemCodeRevisionChanged
-	case site.ProblemCodeSecondFactorRequired:
+	case validation.CodeSecondFactorRequired:
 		collectapiProblemCode = collect.ProblemCodeSecondFactorRequired
-	case site.ProblemCodeSignupClosed:
+	case validation.CodeSignupClosed:
 		collectapiProblemCode = collect.ProblemCodeSignupClosed
-	case site.ProblemCodeStaffTotpReconfirmationRequired:
+	case validation.CodeStaffTotpReconfirmationRequired:
 		collectapiProblemCode = collect.ProblemCodeStaffTotpReconfirmationRequired
-	case site.ProblemCodeTopicArchived:
+	case validation.CodeTopicArchived:
 		collectapiProblemCode = collect.ProblemCodeTopicArchived
-	case site.ProblemCodeTopicFixed:
+	case validation.CodeTopicFixed:
 		collectapiProblemCode = collect.ProblemCodeTopicFixed
-	case site.ProblemCodeUnauthorized:
+	case validation.CodeUnauthorized:
 		collectapiProblemCode = collect.ProblemCodeUnauthorized
-	case site.ProblemCodeUnavailable:
+	case validation.CodeUnavailable:
 		collectapiProblemCode = collect.ProblemCodeUnavailable
-	case site.ProblemCodeUnknownAPIVersion:
+	case validation.CodeUnknownAPIVersion:
 		collectapiProblemCode = collect.ProblemCodeUnknownAPIVersion
-	case site.ProblemCodeUnknownProperty:
+	case validation.CodeUnknownProperty:
 		collectapiProblemCode = collect.ProblemCodeUnknownProperty
-	case site.ProblemCodeUnsubscribeNotLiftable:
+	case validation.CodeUnsubscribeNotLiftable:
 		collectapiProblemCode = collect.ProblemCodeUnsubscribeNotLiftable
-	case site.ProblemCodeUnverifiedFrom:
+	case validation.CodeUnverifiedFrom:
 		collectapiProblemCode = collect.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return collectapiProblemCode
 }
-func (c *ConverterImpl) CollectUsedByKind(source site.UsedByKind) collect.UsedByKind {
+func (c *ConverterImpl) CollectUsedByKind(source liveuse.Kind) collect.UsedByKind {
 	var collectapiUsedByKind collect.UsedByKind
 	switch source {
-	case site.UsedByKindAutomation:
+	case liveuse.Automation:
 		collectapiUsedByKind = collect.UsedByKindAutomation
-	case site.UsedByKindBroadcast:
+	case liveuse.Broadcast:
 		collectapiUsedByKind = collect.UsedByKindBroadcast
-	case site.UsedByKindEnrollment:
+	case liveuse.Enrollment:
 		collectapiUsedByKind = collect.UsedByKindEnrollment
-	case site.UsedByKindOnsiteForm:
+	case liveuse.OnsiteForm:
 		collectapiUsedByKind = collect.UsedByKindOnsiteForm
-	case site.UsedByKindRule:
+	case liveuse.Rule:
 		collectapiUsedByKind = collect.UsedByKindRule
-	case site.UsedByKindSegment:
+	case liveuse.Segment:
 		collectapiUsedByKind = collect.UsedByKindSegment
-	case site.UsedByKindSegmentErasure:
+	case liveuse.SegmentErasure:
 		collectapiUsedByKind = collect.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return collectapiUsedByKind
 }
-func (c *ConverterImpl) External(source *site.ProblemDetails) external.ProblemDetails {
-	var externalapiProblemDetails external.ProblemDetails
-	if source != nil {
-		externalapiProblemDetails.Code = c.ExternalCode((*source).Code)
-		externalapiProblemDetails.Type = c.siteapiOptStringToExternalapiOptString((*source).Type)
-		externalapiProblemDetails.Title = c.siteapiOptStringToExternalapiOptString((*source).Title)
-		externalapiProblemDetails.Status = c.siteapiOptInt32ToExternalapiOptInt32((*source).Status)
-		externalapiProblemDetails.Detail = c.siteapiOptStringToExternalapiOptString((*source).Detail)
-		externalapiProblemDetails.Instance = c.siteapiOptStringToExternalapiOptString((*source).Instance)
-		if (*source).Errors != nil {
-			externalapiProblemDetails.Errors = make([]external.FieldProblem, len((*source).Errors))
-			for i := 0; i < len((*source).Errors); i++ {
-				externalapiProblemDetails.Errors[i] = c.siteapiFieldProblemToExternalapiFieldProblem((*source).Errors[i])
-			}
-		}
-		externalapiProblemDetails.RetryAfter = c.siteapiOptInt32ToExternalapiOptInt32((*source).RetryAfter)
-		externalapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToExternalapiOptTimestamp((*source).NextRequestAt)
-		externalapiProblemDetails.Via = c.siteapiOptStringToExternalapiOptString((*source).Via)
-		externalapiProblemDetails.Debug = c.siteapiOptProblemDebugToExternalapiOptProblemDebug((*source).Debug)
-		if (*source).UsedBy != nil {
-			externalapiProblemDetails.UsedBy = make([]external.UsedBy, len((*source).UsedBy))
-			for j := 0; j < len((*source).UsedBy); j++ {
-				externalapiProblemDetails.UsedBy[j] = c.siteapiUsedByToExternalapiUsedBy((*source).UsedBy[j])
-			}
-		}
-		if (*source).Workspaces != nil {
-			externalapiProblemDetails.Workspaces = make([]external.SoleOwnedWorkspace, len((*source).Workspaces))
-			for k := 0; k < len((*source).Workspaces); k++ {
-				externalapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToExternalapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
-		if (*source).ServedVersions != nil {
-			externalapiProblemDetails.ServedVersions = make([]external.APIVersion, len((*source).ServedVersions))
-			for l := 0; l < len((*source).ServedVersions); l++ {
-				externalapiProblemDetails.ServedVersions[l] = c.ExternalAPIVersion((*source).ServedVersions[l])
-			}
-		}
-	}
-	return externalapiProblemDetails
-}
-func (c *ConverterImpl) ExternalAPIVersion(source site.APIVersion) external.APIVersion {
-	var externalapiAPIVersion external.APIVersion
-	switch source {
-	case site.APIVersion20261210:
-		externalapiAPIVersion = external.APIVersion20261210
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiAPIVersion
-}
-func (c *ConverterImpl) ExternalCode(source site.ProblemCode) external.ProblemCode {
-	var externalapiProblemCode external.ProblemCode
-	switch source {
-	case site.ProblemCodeAlreadyExists:
-		externalapiProblemCode = external.ProblemCodeAlreadyExists
-	case site.ProblemCodeArchived:
-		externalapiProblemCode = external.ProblemCodeArchived
-	case site.ProblemCodeBotCheckFailed:
-		externalapiProblemCode = external.ProblemCodeBotCheckFailed
-	case site.ProblemCodeBotCheckUnavailable:
-		externalapiProblemCode = external.ProblemCodeBotCheckUnavailable
-	case site.ProblemCodeConfirmationEmailRequired:
-		externalapiProblemCode = external.ProblemCodeConfirmationEmailRequired
-	case site.ProblemCodeConsentStatementRequired:
-		externalapiProblemCode = external.ProblemCodeConsentStatementRequired
-	case site.ProblemCodeEmailVerificationRequired:
-		externalapiProblemCode = external.ProblemCodeEmailVerificationRequired
-	case site.ProblemCodeForbidden:
-		externalapiProblemCode = external.ProblemCodeForbidden
-	case site.ProblemCodeGone:
-		externalapiProblemCode = external.ProblemCodeGone
-	case site.ProblemCodeIdempotencyKeyInUse:
-		externalapiProblemCode = external.ProblemCodeIdempotencyKeyInUse
-	case site.ProblemCodeIdempotencyKeyReused:
-		externalapiProblemCode = external.ProblemCodeIdempotencyKeyReused
-	case site.ProblemCodeImageStorageNotConfigured:
-		externalapiProblemCode = external.ProblemCodeImageStorageNotConfigured
-	case site.ProblemCodeInUse:
-		externalapiProblemCode = external.ProblemCodeInUse
-	case site.ProblemCodeInputRequired:
-		externalapiProblemCode = external.ProblemCodeInputRequired
-	case site.ProblemCodeInternalError:
-		externalapiProblemCode = external.ProblemCodeInternalError
-	case site.ProblemCodeInvalidReference:
-		externalapiProblemCode = external.ProblemCodeInvalidReference
-	case site.ProblemCodeInvalidRequest:
-		externalapiProblemCode = external.ProblemCodeInvalidRequest
-	case site.ProblemCodeInvalidState:
-		externalapiProblemCode = external.ProblemCodeInvalidState
-	case site.ProblemCodeInvalidType:
-		externalapiProblemCode = external.ProblemCodeInvalidType
-	case site.ProblemCodeInvalidValue:
-		externalapiProblemCode = external.ProblemCodeInvalidValue
-	case site.ProblemCodeLicenseRequired:
-		externalapiProblemCode = external.ProblemCodeLicenseRequired
-	case site.ProblemCodeLocalTimePassed:
-		externalapiProblemCode = external.ProblemCodeLocalTimePassed
-	case site.ProblemCodeMigrationsPending:
-		externalapiProblemCode = external.ProblemCodeMigrationsPending
-	case site.ProblemCodeNotFound:
-		externalapiProblemCode = external.ProblemCodeNotFound
-	case site.ProblemCodePayloadTooLarge:
-		externalapiProblemCode = external.ProblemCodePayloadTooLarge
-	case site.ProblemCodePermissionRequired:
-		externalapiProblemCode = external.ProblemCodePermissionRequired
-	case site.ProblemCodePostalAddressRequired:
-		externalapiProblemCode = external.ProblemCodePostalAddressRequired
-	case site.ProblemCodePreconditionRequired:
-		externalapiProblemCode = external.ProblemCodePreconditionRequired
-	case site.ProblemCodeRateLimited:
-		externalapiProblemCode = external.ProblemCodeRateLimited
-	case site.ProblemCodeRequired:
-		externalapiProblemCode = external.ProblemCodeRequired
-	case site.ProblemCodeRevisionChanged:
-		externalapiProblemCode = external.ProblemCodeRevisionChanged
-	case site.ProblemCodeSecondFactorRequired:
-		externalapiProblemCode = external.ProblemCodeSecondFactorRequired
-	case site.ProblemCodeSignupClosed:
-		externalapiProblemCode = external.ProblemCodeSignupClosed
-	case site.ProblemCodeStaffTotpReconfirmationRequired:
-		externalapiProblemCode = external.ProblemCodeStaffTotpReconfirmationRequired
-	case site.ProblemCodeTopicArchived:
-		externalapiProblemCode = external.ProblemCodeTopicArchived
-	case site.ProblemCodeTopicFixed:
-		externalapiProblemCode = external.ProblemCodeTopicFixed
-	case site.ProblemCodeUnauthorized:
-		externalapiProblemCode = external.ProblemCodeUnauthorized
-	case site.ProblemCodeUnavailable:
-		externalapiProblemCode = external.ProblemCodeUnavailable
-	case site.ProblemCodeUnknownAPIVersion:
-		externalapiProblemCode = external.ProblemCodeUnknownAPIVersion
-	case site.ProblemCodeUnknownProperty:
-		externalapiProblemCode = external.ProblemCodeUnknownProperty
-	case site.ProblemCodeUnsubscribeNotLiftable:
-		externalapiProblemCode = external.ProblemCodeUnsubscribeNotLiftable
-	case site.ProblemCodeUnverifiedFrom:
-		externalapiProblemCode = external.ProblemCodeUnverifiedFrom
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiProblemCode
-}
-func (c *ConverterImpl) ExternalUsedByKind(source site.UsedByKind) external.UsedByKind {
-	var externalapiUsedByKind external.UsedByKind
-	switch source {
-	case site.UsedByKindAutomation:
-		externalapiUsedByKind = external.UsedByKindAutomation
-	case site.UsedByKindBroadcast:
-		externalapiUsedByKind = external.UsedByKindBroadcast
-	case site.UsedByKindEnrollment:
-		externalapiUsedByKind = external.UsedByKindEnrollment
-	case site.UsedByKindOnsiteForm:
-		externalapiUsedByKind = external.UsedByKindOnsiteForm
-	case site.UsedByKindRule:
-		externalapiUsedByKind = external.UsedByKindRule
-	case site.UsedByKindSegment:
-		externalapiUsedByKind = external.UsedByKindSegment
-	case site.UsedByKindSegmentErasure:
-		externalapiUsedByKind = external.UsedByKindSegmentErasure
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiUsedByKind
-}
-func (c *ConverterImpl) Forms(source *site.ProblemDetails) forms.ProblemDetails {
+func (c *ConverterImpl) Forms(source *Legacy) forms.ProblemDetails {
 	var formsapiProblemDetails forms.ProblemDetails
 	if source != nil {
 		formsapiProblemDetails.Code = c.FormsCode((*source).Code)
-		formsapiProblemDetails.Type = c.siteapiOptStringToFormsapiOptString((*source).Type)
-		formsapiProblemDetails.Title = c.siteapiOptStringToFormsapiOptString((*source).Title)
-		formsapiProblemDetails.Status = c.siteapiOptInt32ToFormsapiOptInt32((*source).Status)
-		formsapiProblemDetails.Detail = c.siteapiOptStringToFormsapiOptString((*source).Detail)
-		formsapiProblemDetails.Instance = c.siteapiOptStringToFormsapiOptString((*source).Instance)
+		formsapiProblemDetails.Type = c.mappingOptionalToFormsapiOptString((*source).Type)
+		formsapiProblemDetails.Title = c.mappingOptionalToFormsapiOptString((*source).Title)
+		formsapiProblemDetails.Status = c.mappingOptionalToFormsapiOptInt32((*source).Status)
+		formsapiProblemDetails.Detail = c.mappingOptionalToFormsapiOptString((*source).Detail)
+		formsapiProblemDetails.Instance = c.mappingOptionalToFormsapiOptString((*source).Instance)
 		if (*source).Errors != nil {
 			formsapiProblemDetails.Errors = make([]forms.FieldProblem, len((*source).Errors))
 			for i := 0; i < len((*source).Errors); i++ {
-				formsapiProblemDetails.Errors[i] = c.siteapiFieldProblemToFormsapiFieldProblem((*source).Errors[i])
+				formsapiProblemDetails.Errors[i] = c.mappingFieldToFormsapiFieldProblem((*source).Errors[i])
 			}
 		}
-		formsapiProblemDetails.RetryAfter = c.siteapiOptInt32ToFormsapiOptInt32((*source).RetryAfter)
-		formsapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToFormsapiOptTimestamp((*source).NextRequestAt)
-		formsapiProblemDetails.Via = c.siteapiOptStringToFormsapiOptString((*source).Via)
-		formsapiProblemDetails.Debug = c.siteapiOptProblemDebugToFormsapiOptProblemDebug((*source).Debug)
+		formsapiProblemDetails.RetryAfter = c.mappingOptionalToFormsapiOptInt32((*source).RetryAfter)
+		formsapiProblemDetails.NextRequestAt = c.mappingOptionalToFormsapiOptTimestamp((*source).NextRequestAt)
+		formsapiProblemDetails.Via = c.mappingOptionalToFormsapiOptString((*source).Via)
+		formsapiProblemDetails.Debug = c.mappingOptionalToFormsapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			formsapiProblemDetails.UsedBy = make([]forms.UsedBy, len((*source).UsedBy))
 			for j := 0; j < len((*source).UsedBy); j++ {
-				formsapiProblemDetails.UsedBy[j] = c.siteapiUsedByToFormsapiUsedBy((*source).UsedBy[j])
+				formsapiProblemDetails.UsedBy[j] = c.mappingUsedByToFormsapiUsedBy((*source).UsedBy[j])
 			}
 		}
 		if (*source).Workspaces != nil {
 			formsapiProblemDetails.Workspaces = make([]forms.SoleOwnedWorkspace, len((*source).Workspaces))
 			for k := 0; k < len((*source).Workspaces); k++ {
-				formsapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToFormsapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
-		if (*source).ServedVersions != nil {
-			formsapiProblemDetails.ServedVersions = make([]forms.APIVersion, len((*source).ServedVersions))
-			for l := 0; l < len((*source).ServedVersions); l++ {
-				formsapiProblemDetails.ServedVersions[l] = c.FormsAPIVersion((*source).ServedVersions[l])
+				formsapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToFormsapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
 	}
 	return formsapiProblemDetails
 }
-func (c *ConverterImpl) FormsAPIVersion(source site.APIVersion) forms.APIVersion {
-	var formsapiAPIVersion forms.APIVersion
-	switch source {
-	case site.APIVersion20261210:
-		formsapiAPIVersion = forms.APIVersion20261210
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return formsapiAPIVersion
-}
-func (c *ConverterImpl) FormsCode(source site.ProblemCode) forms.ProblemCode {
+func (c *ConverterImpl) FormsCode(source validation.Code) forms.ProblemCode {
 	var formsapiProblemCode forms.ProblemCode
 	switch source {
-	case site.ProblemCodeAlreadyExists:
+	case validation.CodeAlreadyExists:
 		formsapiProblemCode = forms.ProblemCodeAlreadyExists
-	case site.ProblemCodeArchived:
+	case validation.CodeArchived:
 		formsapiProblemCode = forms.ProblemCodeArchived
-	case site.ProblemCodeBotCheckFailed:
+	case validation.CodeBotCheckFailed:
 		formsapiProblemCode = forms.ProblemCodeBotCheckFailed
-	case site.ProblemCodeBotCheckUnavailable:
+	case validation.CodeBotCheckUnavailable:
 		formsapiProblemCode = forms.ProblemCodeBotCheckUnavailable
-	case site.ProblemCodeConfirmationEmailRequired:
+	case validation.CodeConfirmationEmailRequired:
 		formsapiProblemCode = forms.ProblemCodeConfirmationEmailRequired
-	case site.ProblemCodeConsentStatementRequired:
+	case validation.CodeConsentStatementRequired:
 		formsapiProblemCode = forms.ProblemCodeConsentStatementRequired
-	case site.ProblemCodeEmailVerificationRequired:
+	case validation.CodeEmailVerificationRequired:
 		formsapiProblemCode = forms.ProblemCodeEmailVerificationRequired
-	case site.ProblemCodeForbidden:
+	case validation.CodeForbidden:
 		formsapiProblemCode = forms.ProblemCodeForbidden
-	case site.ProblemCodeGone:
+	case validation.CodeGone:
 		formsapiProblemCode = forms.ProblemCodeGone
-	case site.ProblemCodeIdempotencyKeyInUse:
+	case validation.CodeIdempotencyKeyInUse:
 		formsapiProblemCode = forms.ProblemCodeIdempotencyKeyInUse
-	case site.ProblemCodeIdempotencyKeyReused:
+	case validation.CodeIdempotencyKeyReused:
 		formsapiProblemCode = forms.ProblemCodeIdempotencyKeyReused
-	case site.ProblemCodeImageStorageNotConfigured:
+	case validation.CodeImageStorageNotConfigured:
 		formsapiProblemCode = forms.ProblemCodeImageStorageNotConfigured
-	case site.ProblemCodeInUse:
+	case validation.CodeInUse:
 		formsapiProblemCode = forms.ProblemCodeInUse
-	case site.ProblemCodeInputRequired:
+	case validation.CodeInputRequired:
 		formsapiProblemCode = forms.ProblemCodeInputRequired
-	case site.ProblemCodeInternalError:
+	case validation.CodeInternalError:
 		formsapiProblemCode = forms.ProblemCodeInternalError
-	case site.ProblemCodeInvalidReference:
+	case validation.CodeInvalidReference:
 		formsapiProblemCode = forms.ProblemCodeInvalidReference
-	case site.ProblemCodeInvalidRequest:
+	case validation.CodeInvalidRequest:
 		formsapiProblemCode = forms.ProblemCodeInvalidRequest
-	case site.ProblemCodeInvalidState:
+	case validation.CodeInvalidState:
 		formsapiProblemCode = forms.ProblemCodeInvalidState
-	case site.ProblemCodeInvalidType:
+	case validation.CodeInvalidType:
 		formsapiProblemCode = forms.ProblemCodeInvalidType
-	case site.ProblemCodeInvalidValue:
+	case validation.CodeInvalidValue:
 		formsapiProblemCode = forms.ProblemCodeInvalidValue
-	case site.ProblemCodeLicenseRequired:
+	case validation.CodeLicenseRequired:
 		formsapiProblemCode = forms.ProblemCodeLicenseRequired
-	case site.ProblemCodeLocalTimePassed:
+	case validation.CodeLocalTimePassed:
 		formsapiProblemCode = forms.ProblemCodeLocalTimePassed
-	case site.ProblemCodeMigrationsPending:
+	case validation.CodeMigrationsPending:
 		formsapiProblemCode = forms.ProblemCodeMigrationsPending
-	case site.ProblemCodeNotFound:
+	case validation.CodeNotFound:
 		formsapiProblemCode = forms.ProblemCodeNotFound
-	case site.ProblemCodePayloadTooLarge:
+	case validation.CodePayloadTooLarge:
 		formsapiProblemCode = forms.ProblemCodePayloadTooLarge
-	case site.ProblemCodePermissionRequired:
+	case validation.CodePermissionRequired:
 		formsapiProblemCode = forms.ProblemCodePermissionRequired
-	case site.ProblemCodePostalAddressRequired:
+	case validation.CodePostalAddressRequired:
 		formsapiProblemCode = forms.ProblemCodePostalAddressRequired
-	case site.ProblemCodePreconditionRequired:
+	case validation.CodePreconditionRequired:
 		formsapiProblemCode = forms.ProblemCodePreconditionRequired
-	case site.ProblemCodeRateLimited:
+	case validation.CodeRateLimited:
 		formsapiProblemCode = forms.ProblemCodeRateLimited
-	case site.ProblemCodeRequired:
+	case validation.CodeRequired:
 		formsapiProblemCode = forms.ProblemCodeRequired
-	case site.ProblemCodeRevisionChanged:
+	case validation.CodeRevisionChanged:
 		formsapiProblemCode = forms.ProblemCodeRevisionChanged
-	case site.ProblemCodeSecondFactorRequired:
+	case validation.CodeSecondFactorRequired:
 		formsapiProblemCode = forms.ProblemCodeSecondFactorRequired
-	case site.ProblemCodeSignupClosed:
+	case validation.CodeSignupClosed:
 		formsapiProblemCode = forms.ProblemCodeSignupClosed
-	case site.ProblemCodeStaffTotpReconfirmationRequired:
+	case validation.CodeStaffTotpReconfirmationRequired:
 		formsapiProblemCode = forms.ProblemCodeStaffTotpReconfirmationRequired
-	case site.ProblemCodeTopicArchived:
+	case validation.CodeTopicArchived:
 		formsapiProblemCode = forms.ProblemCodeTopicArchived
-	case site.ProblemCodeTopicFixed:
+	case validation.CodeTopicFixed:
 		formsapiProblemCode = forms.ProblemCodeTopicFixed
-	case site.ProblemCodeUnauthorized:
+	case validation.CodeUnauthorized:
 		formsapiProblemCode = forms.ProblemCodeUnauthorized
-	case site.ProblemCodeUnavailable:
+	case validation.CodeUnavailable:
 		formsapiProblemCode = forms.ProblemCodeUnavailable
-	case site.ProblemCodeUnknownAPIVersion:
+	case validation.CodeUnknownAPIVersion:
 		formsapiProblemCode = forms.ProblemCodeUnknownAPIVersion
-	case site.ProblemCodeUnknownProperty:
+	case validation.CodeUnknownProperty:
 		formsapiProblemCode = forms.ProblemCodeUnknownProperty
-	case site.ProblemCodeUnsubscribeNotLiftable:
+	case validation.CodeUnsubscribeNotLiftable:
 		formsapiProblemCode = forms.ProblemCodeUnsubscribeNotLiftable
-	case site.ProblemCodeUnverifiedFrom:
+	case validation.CodeUnverifiedFrom:
 		formsapiProblemCode = forms.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return formsapiProblemCode
 }
-func (c *ConverterImpl) FormsUsedByKind(source site.UsedByKind) forms.UsedByKind {
+func (c *ConverterImpl) FormsUsedByKind(source liveuse.Kind) forms.UsedByKind {
 	var formsapiUsedByKind forms.UsedByKind
 	switch source {
-	case site.UsedByKindAutomation:
+	case liveuse.Automation:
 		formsapiUsedByKind = forms.UsedByKindAutomation
-	case site.UsedByKindBroadcast:
+	case liveuse.Broadcast:
 		formsapiUsedByKind = forms.UsedByKindBroadcast
-	case site.UsedByKindEnrollment:
+	case liveuse.Enrollment:
 		formsapiUsedByKind = forms.UsedByKindEnrollment
-	case site.UsedByKindOnsiteForm:
+	case liveuse.OnsiteForm:
 		formsapiUsedByKind = forms.UsedByKindOnsiteForm
-	case site.UsedByKindRule:
+	case liveuse.Rule:
 		formsapiUsedByKind = forms.UsedByKindRule
-	case site.UsedByKindSegment:
+	case liveuse.Segment:
 		formsapiUsedByKind = forms.UsedByKindSegment
-	case site.UsedByKindSegmentErasure:
+	case liveuse.SegmentErasure:
 		formsapiUsedByKind = forms.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return formsapiUsedByKind
 }
-func (c *ConverterImpl) Service(source *site.ProblemDetails) service.ProblemDetails {
+func (c *ConverterImpl) Service(source *Legacy) service.ProblemDetails {
 	var serviceapiProblemDetails service.ProblemDetails
 	if source != nil {
 		serviceapiProblemDetails.Code = c.ServiceCode((*source).Code)
-		serviceapiProblemDetails.Type = c.siteapiOptStringToServiceapiOptString((*source).Type)
-		serviceapiProblemDetails.Title = c.siteapiOptStringToServiceapiOptString((*source).Title)
-		serviceapiProblemDetails.Status = c.siteapiOptInt32ToServiceapiOptInt32((*source).Status)
-		serviceapiProblemDetails.Detail = c.siteapiOptStringToServiceapiOptString((*source).Detail)
-		serviceapiProblemDetails.Instance = c.siteapiOptStringToServiceapiOptString((*source).Instance)
+		serviceapiProblemDetails.Type = c.mappingOptionalToServiceapiOptString((*source).Type)
+		serviceapiProblemDetails.Title = c.mappingOptionalToServiceapiOptString((*source).Title)
+		serviceapiProblemDetails.Status = c.mappingOptionalToServiceapiOptInt32((*source).Status)
+		serviceapiProblemDetails.Detail = c.mappingOptionalToServiceapiOptString((*source).Detail)
+		serviceapiProblemDetails.Instance = c.mappingOptionalToServiceapiOptString((*source).Instance)
 		if (*source).Errors != nil {
 			serviceapiProblemDetails.Errors = make([]service.FieldProblem, len((*source).Errors))
 			for i := 0; i < len((*source).Errors); i++ {
-				serviceapiProblemDetails.Errors[i] = c.siteapiFieldProblemToServiceapiFieldProblem((*source).Errors[i])
+				serviceapiProblemDetails.Errors[i] = c.mappingFieldToServiceapiFieldProblem((*source).Errors[i])
 			}
 		}
-		serviceapiProblemDetails.RetryAfter = c.siteapiOptInt32ToServiceapiOptInt32((*source).RetryAfter)
-		serviceapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToServiceapiOptTimestamp((*source).NextRequestAt)
-		serviceapiProblemDetails.Via = c.siteapiOptStringToServiceapiOptString((*source).Via)
-		serviceapiProblemDetails.Debug = c.siteapiOptProblemDebugToServiceapiOptProblemDebug((*source).Debug)
+		serviceapiProblemDetails.RetryAfter = c.mappingOptionalToServiceapiOptInt32((*source).RetryAfter)
+		serviceapiProblemDetails.NextRequestAt = c.mappingOptionalToServiceapiOptTimestamp((*source).NextRequestAt)
+		serviceapiProblemDetails.Via = c.mappingOptionalToServiceapiOptString((*source).Via)
+		serviceapiProblemDetails.Debug = c.mappingOptionalToServiceapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			serviceapiProblemDetails.UsedBy = make([]service.UsedBy, len((*source).UsedBy))
 			for j := 0; j < len((*source).UsedBy); j++ {
-				serviceapiProblemDetails.UsedBy[j] = c.siteapiUsedByToServiceapiUsedBy((*source).UsedBy[j])
+				serviceapiProblemDetails.UsedBy[j] = c.mappingUsedByToServiceapiUsedBy((*source).UsedBy[j])
 			}
 		}
 		if (*source).Workspaces != nil {
 			serviceapiProblemDetails.Workspaces = make([]service.SoleOwnedWorkspace, len((*source).Workspaces))
 			for k := 0; k < len((*source).Workspaces); k++ {
-				serviceapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToServiceapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
-		if (*source).ServedVersions != nil {
-			serviceapiProblemDetails.ServedVersions = make([]service.APIVersion, len((*source).ServedVersions))
-			for l := 0; l < len((*source).ServedVersions); l++ {
-				serviceapiProblemDetails.ServedVersions[l] = c.ServiceAPIVersion((*source).ServedVersions[l])
+				serviceapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToServiceapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
 	}
 	return serviceapiProblemDetails
 }
-func (c *ConverterImpl) ServiceAPIVersion(source site.APIVersion) service.APIVersion {
-	var serviceapiAPIVersion service.APIVersion
-	switch source {
-	case site.APIVersion20261210:
-		serviceapiAPIVersion = service.APIVersion20261210
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return serviceapiAPIVersion
-}
-func (c *ConverterImpl) ServiceCode(source site.ProblemCode) service.ProblemCode {
+func (c *ConverterImpl) ServiceCode(source validation.Code) service.ProblemCode {
 	var serviceapiProblemCode service.ProblemCode
 	switch source {
-	case site.ProblemCodeAlreadyExists:
+	case validation.CodeAlreadyExists:
 		serviceapiProblemCode = service.ProblemCodeAlreadyExists
-	case site.ProblemCodeArchived:
+	case validation.CodeArchived:
 		serviceapiProblemCode = service.ProblemCodeArchived
-	case site.ProblemCodeBotCheckFailed:
+	case validation.CodeBotCheckFailed:
 		serviceapiProblemCode = service.ProblemCodeBotCheckFailed
-	case site.ProblemCodeBotCheckUnavailable:
+	case validation.CodeBotCheckUnavailable:
 		serviceapiProblemCode = service.ProblemCodeBotCheckUnavailable
-	case site.ProblemCodeConfirmationEmailRequired:
+	case validation.CodeConfirmationEmailRequired:
 		serviceapiProblemCode = service.ProblemCodeConfirmationEmailRequired
-	case site.ProblemCodeConsentStatementRequired:
+	case validation.CodeConsentStatementRequired:
 		serviceapiProblemCode = service.ProblemCodeConsentStatementRequired
-	case site.ProblemCodeEmailVerificationRequired:
+	case validation.CodeEmailVerificationRequired:
 		serviceapiProblemCode = service.ProblemCodeEmailVerificationRequired
-	case site.ProblemCodeForbidden:
+	case validation.CodeForbidden:
 		serviceapiProblemCode = service.ProblemCodeForbidden
-	case site.ProblemCodeGone:
+	case validation.CodeGone:
 		serviceapiProblemCode = service.ProblemCodeGone
-	case site.ProblemCodeIdempotencyKeyInUse:
+	case validation.CodeIdempotencyKeyInUse:
 		serviceapiProblemCode = service.ProblemCodeIdempotencyKeyInUse
-	case site.ProblemCodeIdempotencyKeyReused:
+	case validation.CodeIdempotencyKeyReused:
 		serviceapiProblemCode = service.ProblemCodeIdempotencyKeyReused
-	case site.ProblemCodeImageStorageNotConfigured:
+	case validation.CodeImageStorageNotConfigured:
 		serviceapiProblemCode = service.ProblemCodeImageStorageNotConfigured
-	case site.ProblemCodeInUse:
+	case validation.CodeInUse:
 		serviceapiProblemCode = service.ProblemCodeInUse
-	case site.ProblemCodeInputRequired:
+	case validation.CodeInputRequired:
 		serviceapiProblemCode = service.ProblemCodeInputRequired
-	case site.ProblemCodeInternalError:
+	case validation.CodeInternalError:
 		serviceapiProblemCode = service.ProblemCodeInternalError
-	case site.ProblemCodeInvalidReference:
+	case validation.CodeInvalidReference:
 		serviceapiProblemCode = service.ProblemCodeInvalidReference
-	case site.ProblemCodeInvalidRequest:
+	case validation.CodeInvalidRequest:
 		serviceapiProblemCode = service.ProblemCodeInvalidRequest
-	case site.ProblemCodeInvalidState:
+	case validation.CodeInvalidState:
 		serviceapiProblemCode = service.ProblemCodeInvalidState
-	case site.ProblemCodeInvalidType:
+	case validation.CodeInvalidType:
 		serviceapiProblemCode = service.ProblemCodeInvalidType
-	case site.ProblemCodeInvalidValue:
+	case validation.CodeInvalidValue:
 		serviceapiProblemCode = service.ProblemCodeInvalidValue
-	case site.ProblemCodeLicenseRequired:
+	case validation.CodeLicenseRequired:
 		serviceapiProblemCode = service.ProblemCodeLicenseRequired
-	case site.ProblemCodeLocalTimePassed:
+	case validation.CodeLocalTimePassed:
 		serviceapiProblemCode = service.ProblemCodeLocalTimePassed
-	case site.ProblemCodeMigrationsPending:
+	case validation.CodeMigrationsPending:
 		serviceapiProblemCode = service.ProblemCodeMigrationsPending
-	case site.ProblemCodeNotFound:
+	case validation.CodeNotFound:
 		serviceapiProblemCode = service.ProblemCodeNotFound
-	case site.ProblemCodePayloadTooLarge:
+	case validation.CodePayloadTooLarge:
 		serviceapiProblemCode = service.ProblemCodePayloadTooLarge
-	case site.ProblemCodePermissionRequired:
+	case validation.CodePermissionRequired:
 		serviceapiProblemCode = service.ProblemCodePermissionRequired
-	case site.ProblemCodePostalAddressRequired:
+	case validation.CodePostalAddressRequired:
 		serviceapiProblemCode = service.ProblemCodePostalAddressRequired
-	case site.ProblemCodePreconditionRequired:
+	case validation.CodePreconditionRequired:
 		serviceapiProblemCode = service.ProblemCodePreconditionRequired
-	case site.ProblemCodeRateLimited:
+	case validation.CodeRateLimited:
 		serviceapiProblemCode = service.ProblemCodeRateLimited
-	case site.ProblemCodeRequired:
+	case validation.CodeRequired:
 		serviceapiProblemCode = service.ProblemCodeRequired
-	case site.ProblemCodeRevisionChanged:
+	case validation.CodeRevisionChanged:
 		serviceapiProblemCode = service.ProblemCodeRevisionChanged
-	case site.ProblemCodeSecondFactorRequired:
+	case validation.CodeSecondFactorRequired:
 		serviceapiProblemCode = service.ProblemCodeSecondFactorRequired
-	case site.ProblemCodeSignupClosed:
+	case validation.CodeSignupClosed:
 		serviceapiProblemCode = service.ProblemCodeSignupClosed
-	case site.ProblemCodeStaffTotpReconfirmationRequired:
+	case validation.CodeStaffTotpReconfirmationRequired:
 		serviceapiProblemCode = service.ProblemCodeStaffTotpReconfirmationRequired
-	case site.ProblemCodeTopicArchived:
+	case validation.CodeTopicArchived:
 		serviceapiProblemCode = service.ProblemCodeTopicArchived
-	case site.ProblemCodeTopicFixed:
+	case validation.CodeTopicFixed:
 		serviceapiProblemCode = service.ProblemCodeTopicFixed
-	case site.ProblemCodeUnauthorized:
+	case validation.CodeUnauthorized:
 		serviceapiProblemCode = service.ProblemCodeUnauthorized
-	case site.ProblemCodeUnavailable:
+	case validation.CodeUnavailable:
 		serviceapiProblemCode = service.ProblemCodeUnavailable
-	case site.ProblemCodeUnknownAPIVersion:
+	case validation.CodeUnknownAPIVersion:
 		serviceapiProblemCode = service.ProblemCodeUnknownAPIVersion
-	case site.ProblemCodeUnknownProperty:
+	case validation.CodeUnknownProperty:
 		serviceapiProblemCode = service.ProblemCodeUnknownProperty
-	case site.ProblemCodeUnsubscribeNotLiftable:
+	case validation.CodeUnsubscribeNotLiftable:
 		serviceapiProblemCode = service.ProblemCodeUnsubscribeNotLiftable
-	case site.ProblemCodeUnverifiedFrom:
+	case validation.CodeUnverifiedFrom:
 		serviceapiProblemCode = service.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return serviceapiProblemCode
 }
-func (c *ConverterImpl) ServiceUsedByKind(source site.UsedByKind) service.UsedByKind {
+func (c *ConverterImpl) ServiceUsedByKind(source liveuse.Kind) service.UsedByKind {
 	var serviceapiUsedByKind service.UsedByKind
 	switch source {
-	case site.UsedByKindAutomation:
+	case liveuse.Automation:
 		serviceapiUsedByKind = service.UsedByKindAutomation
-	case site.UsedByKindBroadcast:
+	case liveuse.Broadcast:
 		serviceapiUsedByKind = service.UsedByKindBroadcast
-	case site.UsedByKindEnrollment:
+	case liveuse.Enrollment:
 		serviceapiUsedByKind = service.UsedByKindEnrollment
-	case site.UsedByKindOnsiteForm:
+	case liveuse.OnsiteForm:
 		serviceapiUsedByKind = service.UsedByKindOnsiteForm
-	case site.UsedByKindRule:
+	case liveuse.Rule:
 		serviceapiUsedByKind = service.UsedByKindRule
-	case site.UsedByKindSegment:
+	case liveuse.Segment:
 		serviceapiUsedByKind = service.UsedByKindSegment
-	case site.UsedByKindSegmentErasure:
+	case liveuse.SegmentErasure:
 		serviceapiUsedByKind = service.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return serviceapiUsedByKind
 }
-func (c *ConverterImpl) SoleOwnedWorkspace(source *ent.Workspace) site.SoleOwnedWorkspace {
-	var siteapiSoleOwnedWorkspace site.SoleOwnedWorkspace
-	if source != nil {
-		siteapiSoleOwnedWorkspace.ID = SiteEntityID((*source).ID)
-		siteapiSoleOwnedWorkspace.Name = (*source).Name
-	}
-	return siteapiSoleOwnedWorkspace
-}
-func (c *ConverterImpl) SoleOwnedWorkspaces(source []*ent.Workspace) []site.SoleOwnedWorkspace {
-	var siteapiSoleOwnedWorkspaceList []site.SoleOwnedWorkspace
-	siteapiSoleOwnedWorkspaceList = make([]site.SoleOwnedWorkspace, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiSoleOwnedWorkspaceList[i] = c.SoleOwnedWorkspace(source[i])
-	}
-	return siteapiSoleOwnedWorkspaceList
-}
-func (c *ConverterImpl) Staff(source *site.ProblemDetails) staff.ProblemDetails {
+func (c *ConverterImpl) Staff(source *Legacy) staff.ProblemDetails {
 	var staffapiProblemDetails staff.ProblemDetails
 	if source != nil {
 		staffapiProblemDetails.Code = c.StaffCode((*source).Code)
-		staffapiProblemDetails.Type = c.siteapiOptStringToStaffapiOptString((*source).Type)
-		staffapiProblemDetails.Title = c.siteapiOptStringToStaffapiOptString((*source).Title)
-		staffapiProblemDetails.Status = c.siteapiOptInt32ToStaffapiOptInt32((*source).Status)
-		staffapiProblemDetails.Detail = c.siteapiOptStringToStaffapiOptString((*source).Detail)
-		staffapiProblemDetails.Instance = c.siteapiOptStringToStaffapiOptString((*source).Instance)
+		staffapiProblemDetails.Type = c.mappingOptionalToStaffapiOptString((*source).Type)
+		staffapiProblemDetails.Title = c.mappingOptionalToStaffapiOptString((*source).Title)
+		staffapiProblemDetails.Status = c.mappingOptionalToStaffapiOptInt32((*source).Status)
+		staffapiProblemDetails.Detail = c.mappingOptionalToStaffapiOptString((*source).Detail)
+		staffapiProblemDetails.Instance = c.mappingOptionalToStaffapiOptString((*source).Instance)
 		if (*source).Errors != nil {
 			staffapiProblemDetails.Errors = make([]staff.FieldProblem, len((*source).Errors))
 			for i := 0; i < len((*source).Errors); i++ {
-				staffapiProblemDetails.Errors[i] = c.siteapiFieldProblemToStaffapiFieldProblem((*source).Errors[i])
+				staffapiProblemDetails.Errors[i] = c.mappingFieldToStaffapiFieldProblem((*source).Errors[i])
 			}
 		}
-		staffapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffapiOptInt32((*source).RetryAfter)
-		staffapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToStaffapiOptTimestamp((*source).NextRequestAt)
-		staffapiProblemDetails.Via = c.siteapiOptStringToStaffapiOptString((*source).Via)
-		staffapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffapiOptProblemDebug((*source).Debug)
+		staffapiProblemDetails.RetryAfter = c.mappingOptionalToStaffapiOptInt32((*source).RetryAfter)
+		staffapiProblemDetails.NextRequestAt = c.mappingOptionalToStaffapiOptTimestamp((*source).NextRequestAt)
+		staffapiProblemDetails.Via = c.mappingOptionalToStaffapiOptString((*source).Via)
+		staffapiProblemDetails.Debug = c.mappingOptionalToStaffapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			staffapiProblemDetails.UsedBy = make([]staff.UsedBy, len((*source).UsedBy))
 			for j := 0; j < len((*source).UsedBy); j++ {
-				staffapiProblemDetails.UsedBy[j] = c.siteapiUsedByToStaffapiUsedBy((*source).UsedBy[j])
+				staffapiProblemDetails.UsedBy[j] = c.mappingUsedByToStaffapiUsedBy((*source).UsedBy[j])
 			}
 		}
 		if (*source).Workspaces != nil {
 			staffapiProblemDetails.Workspaces = make([]staff.SoleOwnedWorkspace, len((*source).Workspaces))
 			for k := 0; k < len((*source).Workspaces); k++ {
-				staffapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToStaffapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
-		if (*source).ServedVersions != nil {
-			staffapiProblemDetails.ServedVersions = make([]staff.APIVersion, len((*source).ServedVersions))
-			for l := 0; l < len((*source).ServedVersions); l++ {
-				staffapiProblemDetails.ServedVersions[l] = c.StaffAPIVersion((*source).ServedVersions[l])
+				staffapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToStaffapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
 	}
 	return staffapiProblemDetails
 }
-func (c *ConverterImpl) StaffAPIVersion(source site.APIVersion) staff.APIVersion {
-	var staffapiAPIVersion staff.APIVersion
-	switch source {
-	case site.APIVersion20261210:
-		staffapiAPIVersion = staff.APIVersion20261210
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return staffapiAPIVersion
-}
-func (c *ConverterImpl) StaffCode(source site.ProblemCode) staff.ProblemCode {
+func (c *ConverterImpl) StaffCode(source validation.Code) staff.ProblemCode {
 	var staffapiProblemCode staff.ProblemCode
 	switch source {
-	case site.ProblemCodeAlreadyExists:
+	case validation.CodeAlreadyExists:
 		staffapiProblemCode = staff.ProblemCodeAlreadyExists
-	case site.ProblemCodeArchived:
+	case validation.CodeArchived:
 		staffapiProblemCode = staff.ProblemCodeArchived
-	case site.ProblemCodeBotCheckFailed:
+	case validation.CodeBotCheckFailed:
 		staffapiProblemCode = staff.ProblemCodeBotCheckFailed
-	case site.ProblemCodeBotCheckUnavailable:
+	case validation.CodeBotCheckUnavailable:
 		staffapiProblemCode = staff.ProblemCodeBotCheckUnavailable
-	case site.ProblemCodeConfirmationEmailRequired:
+	case validation.CodeConfirmationEmailRequired:
 		staffapiProblemCode = staff.ProblemCodeConfirmationEmailRequired
-	case site.ProblemCodeConsentStatementRequired:
+	case validation.CodeConsentStatementRequired:
 		staffapiProblemCode = staff.ProblemCodeConsentStatementRequired
-	case site.ProblemCodeEmailVerificationRequired:
+	case validation.CodeEmailVerificationRequired:
 		staffapiProblemCode = staff.ProblemCodeEmailVerificationRequired
-	case site.ProblemCodeForbidden:
+	case validation.CodeForbidden:
 		staffapiProblemCode = staff.ProblemCodeForbidden
-	case site.ProblemCodeGone:
+	case validation.CodeGone:
 		staffapiProblemCode = staff.ProblemCodeGone
-	case site.ProblemCodeIdempotencyKeyInUse:
+	case validation.CodeIdempotencyKeyInUse:
 		staffapiProblemCode = staff.ProblemCodeIdempotencyKeyInUse
-	case site.ProblemCodeIdempotencyKeyReused:
+	case validation.CodeIdempotencyKeyReused:
 		staffapiProblemCode = staff.ProblemCodeIdempotencyKeyReused
-	case site.ProblemCodeImageStorageNotConfigured:
+	case validation.CodeImageStorageNotConfigured:
 		staffapiProblemCode = staff.ProblemCodeImageStorageNotConfigured
-	case site.ProblemCodeInUse:
+	case validation.CodeInUse:
 		staffapiProblemCode = staff.ProblemCodeInUse
-	case site.ProblemCodeInputRequired:
+	case validation.CodeInputRequired:
 		staffapiProblemCode = staff.ProblemCodeInputRequired
-	case site.ProblemCodeInternalError:
+	case validation.CodeInternalError:
 		staffapiProblemCode = staff.ProblemCodeInternalError
-	case site.ProblemCodeInvalidReference:
+	case validation.CodeInvalidReference:
 		staffapiProblemCode = staff.ProblemCodeInvalidReference
-	case site.ProblemCodeInvalidRequest:
+	case validation.CodeInvalidRequest:
 		staffapiProblemCode = staff.ProblemCodeInvalidRequest
-	case site.ProblemCodeInvalidState:
+	case validation.CodeInvalidState:
 		staffapiProblemCode = staff.ProblemCodeInvalidState
-	case site.ProblemCodeInvalidType:
+	case validation.CodeInvalidType:
 		staffapiProblemCode = staff.ProblemCodeInvalidType
-	case site.ProblemCodeInvalidValue:
+	case validation.CodeInvalidValue:
 		staffapiProblemCode = staff.ProblemCodeInvalidValue
-	case site.ProblemCodeLicenseRequired:
+	case validation.CodeLicenseRequired:
 		staffapiProblemCode = staff.ProblemCodeLicenseRequired
-	case site.ProblemCodeLocalTimePassed:
+	case validation.CodeLocalTimePassed:
 		staffapiProblemCode = staff.ProblemCodeLocalTimePassed
-	case site.ProblemCodeMigrationsPending:
+	case validation.CodeMigrationsPending:
 		staffapiProblemCode = staff.ProblemCodeMigrationsPending
-	case site.ProblemCodeNotFound:
+	case validation.CodeNotFound:
 		staffapiProblemCode = staff.ProblemCodeNotFound
-	case site.ProblemCodePayloadTooLarge:
+	case validation.CodePayloadTooLarge:
 		staffapiProblemCode = staff.ProblemCodePayloadTooLarge
-	case site.ProblemCodePermissionRequired:
+	case validation.CodePermissionRequired:
 		staffapiProblemCode = staff.ProblemCodePermissionRequired
-	case site.ProblemCodePostalAddressRequired:
+	case validation.CodePostalAddressRequired:
 		staffapiProblemCode = staff.ProblemCodePostalAddressRequired
-	case site.ProblemCodePreconditionRequired:
+	case validation.CodePreconditionRequired:
 		staffapiProblemCode = staff.ProblemCodePreconditionRequired
-	case site.ProblemCodeRateLimited:
+	case validation.CodeRateLimited:
 		staffapiProblemCode = staff.ProblemCodeRateLimited
-	case site.ProblemCodeRequired:
+	case validation.CodeRequired:
 		staffapiProblemCode = staff.ProblemCodeRequired
-	case site.ProblemCodeRevisionChanged:
+	case validation.CodeRevisionChanged:
 		staffapiProblemCode = staff.ProblemCodeRevisionChanged
-	case site.ProblemCodeSecondFactorRequired:
+	case validation.CodeSecondFactorRequired:
 		staffapiProblemCode = staff.ProblemCodeSecondFactorRequired
-	case site.ProblemCodeSignupClosed:
+	case validation.CodeSignupClosed:
 		staffapiProblemCode = staff.ProblemCodeSignupClosed
-	case site.ProblemCodeStaffTotpReconfirmationRequired:
+	case validation.CodeStaffTotpReconfirmationRequired:
 		staffapiProblemCode = staff.ProblemCodeStaffTotpReconfirmationRequired
-	case site.ProblemCodeTopicArchived:
+	case validation.CodeTopicArchived:
 		staffapiProblemCode = staff.ProblemCodeTopicArchived
-	case site.ProblemCodeTopicFixed:
+	case validation.CodeTopicFixed:
 		staffapiProblemCode = staff.ProblemCodeTopicFixed
-	case site.ProblemCodeUnauthorized:
+	case validation.CodeUnauthorized:
 		staffapiProblemCode = staff.ProblemCodeUnauthorized
-	case site.ProblemCodeUnavailable:
+	case validation.CodeUnavailable:
 		staffapiProblemCode = staff.ProblemCodeUnavailable
-	case site.ProblemCodeUnknownAPIVersion:
+	case validation.CodeUnknownAPIVersion:
 		staffapiProblemCode = staff.ProblemCodeUnknownAPIVersion
-	case site.ProblemCodeUnknownProperty:
+	case validation.CodeUnknownProperty:
 		staffapiProblemCode = staff.ProblemCodeUnknownProperty
-	case site.ProblemCodeUnsubscribeNotLiftable:
+	case validation.CodeUnsubscribeNotLiftable:
 		staffapiProblemCode = staff.ProblemCodeUnsubscribeNotLiftable
-	case site.ProblemCodeUnverifiedFrom:
+	case validation.CodeUnverifiedFrom:
 		staffapiProblemCode = staff.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffapiProblemCode
 }
-func (c *ConverterImpl) StaffUsedByKind(source site.UsedByKind) staff.UsedByKind {
+func (c *ConverterImpl) StaffUsedByKind(source liveuse.Kind) staff.UsedByKind {
 	var staffapiUsedByKind staff.UsedByKind
 	switch source {
-	case site.UsedByKindAutomation:
+	case liveuse.Automation:
 		staffapiUsedByKind = staff.UsedByKindAutomation
-	case site.UsedByKindBroadcast:
+	case liveuse.Broadcast:
 		staffapiUsedByKind = staff.UsedByKindBroadcast
-	case site.UsedByKindEnrollment:
+	case liveuse.Enrollment:
 		staffapiUsedByKind = staff.UsedByKindEnrollment
-	case site.UsedByKindOnsiteForm:
+	case liveuse.OnsiteForm:
 		staffapiUsedByKind = staff.UsedByKindOnsiteForm
-	case site.UsedByKindRule:
+	case liveuse.Rule:
 		staffapiUsedByKind = staff.UsedByKindRule
-	case site.UsedByKindSegment:
+	case liveuse.Segment:
 		staffapiUsedByKind = staff.UsedByKindSegment
-	case site.UsedByKindSegmentErasure:
+	case liveuse.SegmentErasure:
 		staffapiUsedByKind = staff.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffapiUsedByKind
 }
-func (c *ConverterImpl) Staffee(source *site.ProblemDetails) staffee.ProblemDetails {
+func (c *ConverterImpl) Staffee(source *Legacy) staffee.ProblemDetails {
 	var staffeeapiProblemDetails staffee.ProblemDetails
 	if source != nil {
 		staffeeapiProblemDetails.Code = c.StaffeeCode((*source).Code)
-		staffeeapiProblemDetails.Type = c.siteapiOptStringToStaffeeapiOptString((*source).Type)
-		staffeeapiProblemDetails.Title = c.siteapiOptStringToStaffeeapiOptString((*source).Title)
-		staffeeapiProblemDetails.Status = c.siteapiOptInt32ToStaffeeapiOptInt32((*source).Status)
-		staffeeapiProblemDetails.Detail = c.siteapiOptStringToStaffeeapiOptString((*source).Detail)
-		staffeeapiProblemDetails.Instance = c.siteapiOptStringToStaffeeapiOptString((*source).Instance)
+		staffeeapiProblemDetails.Type = c.mappingOptionalToStaffeeapiOptString((*source).Type)
+		staffeeapiProblemDetails.Title = c.mappingOptionalToStaffeeapiOptString((*source).Title)
+		staffeeapiProblemDetails.Status = c.mappingOptionalToStaffeeapiOptInt32((*source).Status)
+		staffeeapiProblemDetails.Detail = c.mappingOptionalToStaffeeapiOptString((*source).Detail)
+		staffeeapiProblemDetails.Instance = c.mappingOptionalToStaffeeapiOptString((*source).Instance)
 		if (*source).Errors != nil {
 			staffeeapiProblemDetails.Errors = make([]staffee.FieldProblem, len((*source).Errors))
 			for i := 0; i < len((*source).Errors); i++ {
-				staffeeapiProblemDetails.Errors[i] = c.siteapiFieldProblemToStaffeeapiFieldProblem((*source).Errors[i])
+				staffeeapiProblemDetails.Errors[i] = c.mappingFieldToStaffeeapiFieldProblem((*source).Errors[i])
 			}
 		}
-		staffeeapiProblemDetails.RetryAfter = c.siteapiOptInt32ToStaffeeapiOptInt32((*source).RetryAfter)
-		staffeeapiProblemDetails.NextRequestAt = c.siteapiOptTimestampToStaffeeapiOptTimestamp((*source).NextRequestAt)
-		staffeeapiProblemDetails.Via = c.siteapiOptStringToStaffeeapiOptString((*source).Via)
-		staffeeapiProblemDetails.Debug = c.siteapiOptProblemDebugToStaffeeapiOptProblemDebug((*source).Debug)
+		staffeeapiProblemDetails.RetryAfter = c.mappingOptionalToStaffeeapiOptInt32((*source).RetryAfter)
+		staffeeapiProblemDetails.NextRequestAt = c.mappingOptionalToStaffeeapiOptTimestamp((*source).NextRequestAt)
+		staffeeapiProblemDetails.Via = c.mappingOptionalToStaffeeapiOptString((*source).Via)
+		staffeeapiProblemDetails.Debug = c.mappingOptionalToStaffeeapiOptProblemDebug((*source).Debug)
 		if (*source).UsedBy != nil {
 			staffeeapiProblemDetails.UsedBy = make([]staffee.UsedBy, len((*source).UsedBy))
 			for j := 0; j < len((*source).UsedBy); j++ {
-				staffeeapiProblemDetails.UsedBy[j] = c.siteapiUsedByToStaffeeapiUsedBy((*source).UsedBy[j])
+				staffeeapiProblemDetails.UsedBy[j] = c.mappingUsedByToStaffeeapiUsedBy((*source).UsedBy[j])
 			}
 		}
 		if (*source).Workspaces != nil {
 			staffeeapiProblemDetails.Workspaces = make([]staffee.SoleOwnedWorkspace, len((*source).Workspaces))
 			for k := 0; k < len((*source).Workspaces); k++ {
-				staffeeapiProblemDetails.Workspaces[k] = c.siteapiSoleOwnedWorkspaceToStaffeeapiSoleOwnedWorkspace((*source).Workspaces[k])
-			}
-		}
-		if (*source).ServedVersions != nil {
-			staffeeapiProblemDetails.ServedVersions = make([]staffee.APIVersion, len((*source).ServedVersions))
-			for l := 0; l < len((*source).ServedVersions); l++ {
-				staffeeapiProblemDetails.ServedVersions[l] = c.StaffeeAPIVersion((*source).ServedVersions[l])
+				staffeeapiProblemDetails.Workspaces[k] = c.mappingWorkspaceToStaffeeapiSoleOwnedWorkspace((*source).Workspaces[k])
 			}
 		}
 	}
 	return staffeeapiProblemDetails
 }
-func (c *ConverterImpl) StaffeeAPIVersion(source site.APIVersion) staffee.APIVersion {
-	var staffeeapiAPIVersion staffee.APIVersion
-	switch source {
-	case site.APIVersion20261210:
-		staffeeapiAPIVersion = staffee.APIVersion20261210
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return staffeeapiAPIVersion
-}
-func (c *ConverterImpl) StaffeeCode(source site.ProblemCode) staffee.ProblemCode {
+func (c *ConverterImpl) StaffeeCode(source validation.Code) staffee.ProblemCode {
 	var staffeeapiProblemCode staffee.ProblemCode
 	switch source {
-	case site.ProblemCodeAlreadyExists:
+	case validation.CodeAlreadyExists:
 		staffeeapiProblemCode = staffee.ProblemCodeAlreadyExists
-	case site.ProblemCodeArchived:
+	case validation.CodeArchived:
 		staffeeapiProblemCode = staffee.ProblemCodeArchived
-	case site.ProblemCodeBotCheckFailed:
+	case validation.CodeBotCheckFailed:
 		staffeeapiProblemCode = staffee.ProblemCodeBotCheckFailed
-	case site.ProblemCodeBotCheckUnavailable:
+	case validation.CodeBotCheckUnavailable:
 		staffeeapiProblemCode = staffee.ProblemCodeBotCheckUnavailable
-	case site.ProblemCodeConfirmationEmailRequired:
+	case validation.CodeConfirmationEmailRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeConfirmationEmailRequired
-	case site.ProblemCodeConsentStatementRequired:
+	case validation.CodeConsentStatementRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeConsentStatementRequired
-	case site.ProblemCodeEmailVerificationRequired:
+	case validation.CodeEmailVerificationRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeEmailVerificationRequired
-	case site.ProblemCodeForbidden:
+	case validation.CodeForbidden:
 		staffeeapiProblemCode = staffee.ProblemCodeForbidden
-	case site.ProblemCodeGone:
+	case validation.CodeGone:
 		staffeeapiProblemCode = staffee.ProblemCodeGone
-	case site.ProblemCodeIdempotencyKeyInUse:
+	case validation.CodeIdempotencyKeyInUse:
 		staffeeapiProblemCode = staffee.ProblemCodeIdempotencyKeyInUse
-	case site.ProblemCodeIdempotencyKeyReused:
+	case validation.CodeIdempotencyKeyReused:
 		staffeeapiProblemCode = staffee.ProblemCodeIdempotencyKeyReused
-	case site.ProblemCodeImageStorageNotConfigured:
+	case validation.CodeImageStorageNotConfigured:
 		staffeeapiProblemCode = staffee.ProblemCodeImageStorageNotConfigured
-	case site.ProblemCodeInUse:
+	case validation.CodeInUse:
 		staffeeapiProblemCode = staffee.ProblemCodeInUse
-	case site.ProblemCodeInputRequired:
+	case validation.CodeInputRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeInputRequired
-	case site.ProblemCodeInternalError:
+	case validation.CodeInternalError:
 		staffeeapiProblemCode = staffee.ProblemCodeInternalError
-	case site.ProblemCodeInvalidReference:
+	case validation.CodeInvalidReference:
 		staffeeapiProblemCode = staffee.ProblemCodeInvalidReference
-	case site.ProblemCodeInvalidRequest:
+	case validation.CodeInvalidRequest:
 		staffeeapiProblemCode = staffee.ProblemCodeInvalidRequest
-	case site.ProblemCodeInvalidState:
+	case validation.CodeInvalidState:
 		staffeeapiProblemCode = staffee.ProblemCodeInvalidState
-	case site.ProblemCodeInvalidType:
+	case validation.CodeInvalidType:
 		staffeeapiProblemCode = staffee.ProblemCodeInvalidType
-	case site.ProblemCodeInvalidValue:
+	case validation.CodeInvalidValue:
 		staffeeapiProblemCode = staffee.ProblemCodeInvalidValue
-	case site.ProblemCodeLicenseRequired:
+	case validation.CodeLicenseRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeLicenseRequired
-	case site.ProblemCodeLocalTimePassed:
+	case validation.CodeLocalTimePassed:
 		staffeeapiProblemCode = staffee.ProblemCodeLocalTimePassed
-	case site.ProblemCodeMigrationsPending:
+	case validation.CodeMigrationsPending:
 		staffeeapiProblemCode = staffee.ProblemCodeMigrationsPending
-	case site.ProblemCodeNotFound:
+	case validation.CodeNotFound:
 		staffeeapiProblemCode = staffee.ProblemCodeNotFound
-	case site.ProblemCodePayloadTooLarge:
+	case validation.CodePayloadTooLarge:
 		staffeeapiProblemCode = staffee.ProblemCodePayloadTooLarge
-	case site.ProblemCodePermissionRequired:
+	case validation.CodePermissionRequired:
 		staffeeapiProblemCode = staffee.ProblemCodePermissionRequired
-	case site.ProblemCodePostalAddressRequired:
+	case validation.CodePostalAddressRequired:
 		staffeeapiProblemCode = staffee.ProblemCodePostalAddressRequired
-	case site.ProblemCodePreconditionRequired:
+	case validation.CodePreconditionRequired:
 		staffeeapiProblemCode = staffee.ProblemCodePreconditionRequired
-	case site.ProblemCodeRateLimited:
+	case validation.CodeRateLimited:
 		staffeeapiProblemCode = staffee.ProblemCodeRateLimited
-	case site.ProblemCodeRequired:
+	case validation.CodeRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeRequired
-	case site.ProblemCodeRevisionChanged:
+	case validation.CodeRevisionChanged:
 		staffeeapiProblemCode = staffee.ProblemCodeRevisionChanged
-	case site.ProblemCodeSecondFactorRequired:
+	case validation.CodeSecondFactorRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeSecondFactorRequired
-	case site.ProblemCodeSignupClosed:
+	case validation.CodeSignupClosed:
 		staffeeapiProblemCode = staffee.ProblemCodeSignupClosed
-	case site.ProblemCodeStaffTotpReconfirmationRequired:
+	case validation.CodeStaffTotpReconfirmationRequired:
 		staffeeapiProblemCode = staffee.ProblemCodeStaffTotpReconfirmationRequired
-	case site.ProblemCodeTopicArchived:
+	case validation.CodeTopicArchived:
 		staffeeapiProblemCode = staffee.ProblemCodeTopicArchived
-	case site.ProblemCodeTopicFixed:
+	case validation.CodeTopicFixed:
 		staffeeapiProblemCode = staffee.ProblemCodeTopicFixed
-	case site.ProblemCodeUnauthorized:
+	case validation.CodeUnauthorized:
 		staffeeapiProblemCode = staffee.ProblemCodeUnauthorized
-	case site.ProblemCodeUnavailable:
+	case validation.CodeUnavailable:
 		staffeeapiProblemCode = staffee.ProblemCodeUnavailable
-	case site.ProblemCodeUnknownAPIVersion:
+	case validation.CodeUnknownAPIVersion:
 		staffeeapiProblemCode = staffee.ProblemCodeUnknownAPIVersion
-	case site.ProblemCodeUnknownProperty:
+	case validation.CodeUnknownProperty:
 		staffeeapiProblemCode = staffee.ProblemCodeUnknownProperty
-	case site.ProblemCodeUnsubscribeNotLiftable:
+	case validation.CodeUnsubscribeNotLiftable:
 		staffeeapiProblemCode = staffee.ProblemCodeUnsubscribeNotLiftable
-	case site.ProblemCodeUnverifiedFrom:
+	case validation.CodeUnverifiedFrom:
 		staffeeapiProblemCode = staffee.ProblemCodeUnverifiedFrom
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffeeapiProblemCode
 }
-func (c *ConverterImpl) StaffeeUsedByKind(source site.UsedByKind) staffee.UsedByKind {
+func (c *ConverterImpl) StaffeeUsedByKind(source liveuse.Kind) staffee.UsedByKind {
 	var staffeeapiUsedByKind staffee.UsedByKind
 	switch source {
-	case site.UsedByKindAutomation:
+	case liveuse.Automation:
 		staffeeapiUsedByKind = staffee.UsedByKindAutomation
-	case site.UsedByKindBroadcast:
+	case liveuse.Broadcast:
 		staffeeapiUsedByKind = staffee.UsedByKindBroadcast
-	case site.UsedByKindEnrollment:
+	case liveuse.Enrollment:
 		staffeeapiUsedByKind = staffee.UsedByKindEnrollment
-	case site.UsedByKindOnsiteForm:
+	case liveuse.OnsiteForm:
 		staffeeapiUsedByKind = staffee.UsedByKindOnsiteForm
-	case site.UsedByKindRule:
+	case liveuse.Rule:
 		staffeeapiUsedByKind = staffee.UsedByKindRule
-	case site.UsedByKindSegment:
+	case liveuse.Segment:
 		staffeeapiUsedByKind = staffee.UsedByKindSegment
-	case site.UsedByKindSegmentErasure:
+	case liveuse.SegmentErasure:
 		staffeeapiUsedByKind = staffee.UsedByKindSegmentErasure
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return staffeeapiUsedByKind
 }
-func (c *ConverterImpl) UsedByKind(source liveuse.Kind) site.UsedByKind {
-	var siteapiUsedByKind site.UsedByKind
-	switch source {
-	case liveuse.Automation:
-		siteapiUsedByKind = site.UsedByKindAutomation
-	case liveuse.Broadcast:
-		siteapiUsedByKind = site.UsedByKindBroadcast
-	case liveuse.Enrollment:
-		siteapiUsedByKind = site.UsedByKindEnrollment
-	case liveuse.OnsiteForm:
-		siteapiUsedByKind = site.UsedByKindOnsiteForm
-	case liveuse.Rule:
-		siteapiUsedByKind = site.UsedByKindRule
-	case liveuse.Segment:
-		siteapiUsedByKind = site.UsedByKindSegment
-	case liveuse.SegmentErasure:
-		siteapiUsedByKind = site.UsedByKindSegmentErasure
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiUsedByKind
+func (c *ConverterImpl) mappingDebugToCollectapiProblemDebug(source Debug) collect.ProblemDebug {
+	var collectapiProblemDebug collect.ProblemDebug
+	collectapiProblemDebug.Error = source.Error
+	collectapiProblemDebug.Stack = c.mappingOptionalToCollectapiOptString(source.Stack)
+	collectapiProblemDebug.RequestID = c.mappingOptionalToCollectapiOptString(source.RequestID)
+	collectapiProblemDebug.Method = source.Method
+	collectapiProblemDebug.Path = source.Path
+	return collectapiProblemDebug
 }
-func (c *ConverterImpl) siteapiFieldProblemToCollectapiFieldProblem(source site.FieldProblem) collect.FieldProblem {
+func (c *ConverterImpl) mappingDebugToFormsapiProblemDebug(source Debug) forms.ProblemDebug {
+	var formsapiProblemDebug forms.ProblemDebug
+	formsapiProblemDebug.Error = source.Error
+	formsapiProblemDebug.Stack = c.mappingOptionalToFormsapiOptString(source.Stack)
+	formsapiProblemDebug.RequestID = c.mappingOptionalToFormsapiOptString(source.RequestID)
+	formsapiProblemDebug.Method = source.Method
+	formsapiProblemDebug.Path = source.Path
+	return formsapiProblemDebug
+}
+func (c *ConverterImpl) mappingDebugToServiceapiProblemDebug(source Debug) service.ProblemDebug {
+	var serviceapiProblemDebug service.ProblemDebug
+	serviceapiProblemDebug.Error = source.Error
+	serviceapiProblemDebug.Stack = c.mappingOptionalToServiceapiOptString(source.Stack)
+	serviceapiProblemDebug.RequestID = c.mappingOptionalToServiceapiOptString(source.RequestID)
+	serviceapiProblemDebug.Method = source.Method
+	serviceapiProblemDebug.Path = source.Path
+	return serviceapiProblemDebug
+}
+func (c *ConverterImpl) mappingDebugToStaffapiProblemDebug(source Debug) staff.ProblemDebug {
+	var staffapiProblemDebug staff.ProblemDebug
+	staffapiProblemDebug.Error = source.Error
+	staffapiProblemDebug.Stack = c.mappingOptionalToStaffapiOptString(source.Stack)
+	staffapiProblemDebug.RequestID = c.mappingOptionalToStaffapiOptString(source.RequestID)
+	staffapiProblemDebug.Method = source.Method
+	staffapiProblemDebug.Path = source.Path
+	return staffapiProblemDebug
+}
+func (c *ConverterImpl) mappingDebugToStaffeeapiProblemDebug(source Debug) staffee.ProblemDebug {
+	var staffeeapiProblemDebug staffee.ProblemDebug
+	staffeeapiProblemDebug.Error = source.Error
+	staffeeapiProblemDebug.Stack = c.mappingOptionalToStaffeeapiOptString(source.Stack)
+	staffeeapiProblemDebug.RequestID = c.mappingOptionalToStaffeeapiOptString(source.RequestID)
+	staffeeapiProblemDebug.Method = source.Method
+	staffeeapiProblemDebug.Path = source.Path
+	return staffeeapiProblemDebug
+}
+func (c *ConverterImpl) mappingFieldToCollectapiFieldProblem(source Field) collect.FieldProblem {
 	var collectapiFieldProblem collect.FieldProblem
 	collectapiFieldProblem.Pointer = source.Pointer
 	collectapiFieldProblem.Code = c.CollectCode(source.Code)
 	collectapiFieldProblem.Detail = source.Detail
 	return collectapiFieldProblem
 }
-func (c *ConverterImpl) siteapiFieldProblemToExternalapiFieldProblem(source site.FieldProblem) external.FieldProblem {
-	var externalapiFieldProblem external.FieldProblem
-	externalapiFieldProblem.Pointer = source.Pointer
-	externalapiFieldProblem.Code = c.ExternalCode(source.Code)
-	externalapiFieldProblem.Detail = source.Detail
-	return externalapiFieldProblem
-}
-func (c *ConverterImpl) siteapiFieldProblemToFormsapiFieldProblem(source site.FieldProblem) forms.FieldProblem {
+func (c *ConverterImpl) mappingFieldToFormsapiFieldProblem(source Field) forms.FieldProblem {
 	var formsapiFieldProblem forms.FieldProblem
 	formsapiFieldProblem.Pointer = source.Pointer
 	formsapiFieldProblem.Code = c.FormsCode(source.Code)
 	formsapiFieldProblem.Detail = source.Detail
 	return formsapiFieldProblem
 }
-func (c *ConverterImpl) siteapiFieldProblemToServiceapiFieldProblem(source site.FieldProblem) service.FieldProblem {
+func (c *ConverterImpl) mappingFieldToServiceapiFieldProblem(source Field) service.FieldProblem {
 	var serviceapiFieldProblem service.FieldProblem
 	serviceapiFieldProblem.Pointer = source.Pointer
 	serviceapiFieldProblem.Code = c.ServiceCode(source.Code)
 	serviceapiFieldProblem.Detail = source.Detail
 	return serviceapiFieldProblem
 }
-func (c *ConverterImpl) siteapiFieldProblemToStaffapiFieldProblem(source site.FieldProblem) staff.FieldProblem {
+func (c *ConverterImpl) mappingFieldToStaffapiFieldProblem(source Field) staff.FieldProblem {
 	var staffapiFieldProblem staff.FieldProblem
 	staffapiFieldProblem.Pointer = source.Pointer
 	staffapiFieldProblem.Code = c.StaffCode(source.Code)
 	staffapiFieldProblem.Detail = source.Detail
 	return staffapiFieldProblem
 }
-func (c *ConverterImpl) siteapiFieldProblemToStaffeeapiFieldProblem(source site.FieldProblem) staffee.FieldProblem {
+func (c *ConverterImpl) mappingFieldToStaffeeapiFieldProblem(source Field) staffee.FieldProblem {
 	var staffeeapiFieldProblem staffee.FieldProblem
 	staffeeapiFieldProblem.Pointer = source.Pointer
 	staffeeapiFieldProblem.Code = c.StaffeeCode(source.Code)
 	staffeeapiFieldProblem.Detail = source.Detail
 	return staffeeapiFieldProblem
 }
-func (c *ConverterImpl) siteapiOptInt32ToCollectapiOptInt32(source site.OptInt32) collect.OptInt32 {
+func (c *ConverterImpl) mappingOptionalToCollectapiOptInt32(source Optional[int32]) collect.OptInt32 {
 	var collectapiOptInt32 collect.OptInt32
 	collectapiOptInt32.Value = source.Value
 	collectapiOptInt32.Set = source.Set
 	return collectapiOptInt32
 }
-func (c *ConverterImpl) siteapiOptInt32ToExternalapiOptInt32(source site.OptInt32) external.OptInt32 {
-	var externalapiOptInt32 external.OptInt32
-	externalapiOptInt32.Value = source.Value
-	externalapiOptInt32.Set = source.Set
-	return externalapiOptInt32
-}
-func (c *ConverterImpl) siteapiOptInt32ToFormsapiOptInt32(source site.OptInt32) forms.OptInt32 {
-	var formsapiOptInt32 forms.OptInt32
-	formsapiOptInt32.Value = source.Value
-	formsapiOptInt32.Set = source.Set
-	return formsapiOptInt32
-}
-func (c *ConverterImpl) siteapiOptInt32ToServiceapiOptInt32(source site.OptInt32) service.OptInt32 {
-	var serviceapiOptInt32 service.OptInt32
-	serviceapiOptInt32.Value = source.Value
-	serviceapiOptInt32.Set = source.Set
-	return serviceapiOptInt32
-}
-func (c *ConverterImpl) siteapiOptInt32ToStaffapiOptInt32(source site.OptInt32) staff.OptInt32 {
-	var staffapiOptInt32 staff.OptInt32
-	staffapiOptInt32.Value = source.Value
-	staffapiOptInt32.Set = source.Set
-	return staffapiOptInt32
-}
-func (c *ConverterImpl) siteapiOptInt32ToStaffeeapiOptInt32(source site.OptInt32) staffee.OptInt32 {
-	var staffeeapiOptInt32 staffee.OptInt32
-	staffeeapiOptInt32.Value = source.Value
-	staffeeapiOptInt32.Set = source.Set
-	return staffeeapiOptInt32
-}
-func (c *ConverterImpl) siteapiOptProblemDebugToCollectapiOptProblemDebug(source site.OptProblemDebug) collect.OptProblemDebug {
+func (c *ConverterImpl) mappingOptionalToCollectapiOptProblemDebug(source Optional[Debug]) collect.OptProblemDebug {
 	var collectapiOptProblemDebug collect.OptProblemDebug
-	collectapiOptProblemDebug.Value = c.siteapiProblemDebugToCollectapiProblemDebug(source.Value)
+	collectapiOptProblemDebug.Value = c.mappingDebugToCollectapiProblemDebug(source.Value)
 	collectapiOptProblemDebug.Set = source.Set
 	return collectapiOptProblemDebug
 }
-func (c *ConverterImpl) siteapiOptProblemDebugToExternalapiOptProblemDebug(source site.OptProblemDebug) external.OptProblemDebug {
-	var externalapiOptProblemDebug external.OptProblemDebug
-	externalapiOptProblemDebug.Value = c.siteapiProblemDebugToExternalapiProblemDebug(source.Value)
-	externalapiOptProblemDebug.Set = source.Set
-	return externalapiOptProblemDebug
-}
-func (c *ConverterImpl) siteapiOptProblemDebugToFormsapiOptProblemDebug(source site.OptProblemDebug) forms.OptProblemDebug {
-	var formsapiOptProblemDebug forms.OptProblemDebug
-	formsapiOptProblemDebug.Value = c.siteapiProblemDebugToFormsapiProblemDebug(source.Value)
-	formsapiOptProblemDebug.Set = source.Set
-	return formsapiOptProblemDebug
-}
-func (c *ConverterImpl) siteapiOptProblemDebugToServiceapiOptProblemDebug(source site.OptProblemDebug) service.OptProblemDebug {
-	var serviceapiOptProblemDebug service.OptProblemDebug
-	serviceapiOptProblemDebug.Value = c.siteapiProblemDebugToServiceapiProblemDebug(source.Value)
-	serviceapiOptProblemDebug.Set = source.Set
-	return serviceapiOptProblemDebug
-}
-func (c *ConverterImpl) siteapiOptProblemDebugToStaffapiOptProblemDebug(source site.OptProblemDebug) staff.OptProblemDebug {
-	var staffapiOptProblemDebug staff.OptProblemDebug
-	staffapiOptProblemDebug.Value = c.siteapiProblemDebugToStaffapiProblemDebug(source.Value)
-	staffapiOptProblemDebug.Set = source.Set
-	return staffapiOptProblemDebug
-}
-func (c *ConverterImpl) siteapiOptProblemDebugToStaffeeapiOptProblemDebug(source site.OptProblemDebug) staffee.OptProblemDebug {
-	var staffeeapiOptProblemDebug staffee.OptProblemDebug
-	staffeeapiOptProblemDebug.Value = c.siteapiProblemDebugToStaffeeapiProblemDebug(source.Value)
-	staffeeapiOptProblemDebug.Set = source.Set
-	return staffeeapiOptProblemDebug
-}
-func (c *ConverterImpl) siteapiOptStringToCollectapiOptString(source site.OptString) collect.OptString {
+func (c *ConverterImpl) mappingOptionalToCollectapiOptString(source Optional[string]) collect.OptString {
 	var collectapiOptString collect.OptString
 	collectapiOptString.Value = source.Value
 	collectapiOptString.Set = source.Set
 	return collectapiOptString
 }
-func (c *ConverterImpl) siteapiOptStringToExternalapiOptString(source site.OptString) external.OptString {
-	var externalapiOptString external.OptString
-	externalapiOptString.Value = source.Value
-	externalapiOptString.Set = source.Set
-	return externalapiOptString
-}
-func (c *ConverterImpl) siteapiOptStringToFormsapiOptString(source site.OptString) forms.OptString {
-	var formsapiOptString forms.OptString
-	formsapiOptString.Value = source.Value
-	formsapiOptString.Set = source.Set
-	return formsapiOptString
-}
-func (c *ConverterImpl) siteapiOptStringToServiceapiOptString(source site.OptString) service.OptString {
-	var serviceapiOptString service.OptString
-	serviceapiOptString.Value = source.Value
-	serviceapiOptString.Set = source.Set
-	return serviceapiOptString
-}
-func (c *ConverterImpl) siteapiOptStringToStaffapiOptString(source site.OptString) staff.OptString {
-	var staffapiOptString staff.OptString
-	staffapiOptString.Value = source.Value
-	staffapiOptString.Set = source.Set
-	return staffapiOptString
-}
-func (c *ConverterImpl) siteapiOptStringToStaffeeapiOptString(source site.OptString) staffee.OptString {
-	var staffeeapiOptString staffee.OptString
-	staffeeapiOptString.Value = source.Value
-	staffeeapiOptString.Set = source.Set
-	return staffeeapiOptString
-}
-func (c *ConverterImpl) siteapiOptTimestampToCollectapiOptTimestamp(source site.OptTimestamp) collect.OptTimestamp {
+func (c *ConverterImpl) mappingOptionalToCollectapiOptTimestamp(source Optional[time.Time]) collect.OptTimestamp {
 	var collectapiOptTimestamp collect.OptTimestamp
 	collectapiOptTimestamp.Value = collectTimestamp(source.Value)
 	collectapiOptTimestamp.Set = source.Set
 	return collectapiOptTimestamp
 }
-func (c *ConverterImpl) siteapiOptTimestampToExternalapiOptTimestamp(source site.OptTimestamp) external.OptTimestamp {
-	var externalapiOptTimestamp external.OptTimestamp
-	externalapiOptTimestamp.Value = externalTimestamp(source.Value)
-	externalapiOptTimestamp.Set = source.Set
-	return externalapiOptTimestamp
+func (c *ConverterImpl) mappingOptionalToFormsapiOptInt32(source Optional[int32]) forms.OptInt32 {
+	var formsapiOptInt32 forms.OptInt32
+	formsapiOptInt32.Value = source.Value
+	formsapiOptInt32.Set = source.Set
+	return formsapiOptInt32
 }
-func (c *ConverterImpl) siteapiOptTimestampToFormsapiOptTimestamp(source site.OptTimestamp) forms.OptTimestamp {
+func (c *ConverterImpl) mappingOptionalToFormsapiOptProblemDebug(source Optional[Debug]) forms.OptProblemDebug {
+	var formsapiOptProblemDebug forms.OptProblemDebug
+	formsapiOptProblemDebug.Value = c.mappingDebugToFormsapiProblemDebug(source.Value)
+	formsapiOptProblemDebug.Set = source.Set
+	return formsapiOptProblemDebug
+}
+func (c *ConverterImpl) mappingOptionalToFormsapiOptString(source Optional[string]) forms.OptString {
+	var formsapiOptString forms.OptString
+	formsapiOptString.Value = source.Value
+	formsapiOptString.Set = source.Set
+	return formsapiOptString
+}
+func (c *ConverterImpl) mappingOptionalToFormsapiOptTimestamp(source Optional[time.Time]) forms.OptTimestamp {
 	var formsapiOptTimestamp forms.OptTimestamp
 	formsapiOptTimestamp.Value = formsTimestamp(source.Value)
 	formsapiOptTimestamp.Set = source.Set
 	return formsapiOptTimestamp
 }
-func (c *ConverterImpl) siteapiOptTimestampToServiceapiOptTimestamp(source site.OptTimestamp) service.OptTimestamp {
+func (c *ConverterImpl) mappingOptionalToServiceapiOptInt32(source Optional[int32]) service.OptInt32 {
+	var serviceapiOptInt32 service.OptInt32
+	serviceapiOptInt32.Value = source.Value
+	serviceapiOptInt32.Set = source.Set
+	return serviceapiOptInt32
+}
+func (c *ConverterImpl) mappingOptionalToServiceapiOptProblemDebug(source Optional[Debug]) service.OptProblemDebug {
+	var serviceapiOptProblemDebug service.OptProblemDebug
+	serviceapiOptProblemDebug.Value = c.mappingDebugToServiceapiProblemDebug(source.Value)
+	serviceapiOptProblemDebug.Set = source.Set
+	return serviceapiOptProblemDebug
+}
+func (c *ConverterImpl) mappingOptionalToServiceapiOptString(source Optional[string]) service.OptString {
+	var serviceapiOptString service.OptString
+	serviceapiOptString.Value = source.Value
+	serviceapiOptString.Set = source.Set
+	return serviceapiOptString
+}
+func (c *ConverterImpl) mappingOptionalToServiceapiOptTimestamp(source Optional[time.Time]) service.OptTimestamp {
 	var serviceapiOptTimestamp service.OptTimestamp
 	serviceapiOptTimestamp.Value = serviceTimestamp(source.Value)
 	serviceapiOptTimestamp.Set = source.Set
 	return serviceapiOptTimestamp
 }
-func (c *ConverterImpl) siteapiOptTimestampToStaffapiOptTimestamp(source site.OptTimestamp) staff.OptTimestamp {
+func (c *ConverterImpl) mappingOptionalToStaffapiOptInt32(source Optional[int32]) staff.OptInt32 {
+	var staffapiOptInt32 staff.OptInt32
+	staffapiOptInt32.Value = source.Value
+	staffapiOptInt32.Set = source.Set
+	return staffapiOptInt32
+}
+func (c *ConverterImpl) mappingOptionalToStaffapiOptProblemDebug(source Optional[Debug]) staff.OptProblemDebug {
+	var staffapiOptProblemDebug staff.OptProblemDebug
+	staffapiOptProblemDebug.Value = c.mappingDebugToStaffapiProblemDebug(source.Value)
+	staffapiOptProblemDebug.Set = source.Set
+	return staffapiOptProblemDebug
+}
+func (c *ConverterImpl) mappingOptionalToStaffapiOptString(source Optional[string]) staff.OptString {
+	var staffapiOptString staff.OptString
+	staffapiOptString.Value = source.Value
+	staffapiOptString.Set = source.Set
+	return staffapiOptString
+}
+func (c *ConverterImpl) mappingOptionalToStaffapiOptTimestamp(source Optional[time.Time]) staff.OptTimestamp {
 	var staffapiOptTimestamp staff.OptTimestamp
 	staffapiOptTimestamp.Value = staffTimestamp(source.Value)
 	staffapiOptTimestamp.Set = source.Set
 	return staffapiOptTimestamp
 }
-func (c *ConverterImpl) siteapiOptTimestampToStaffeeapiOptTimestamp(source site.OptTimestamp) staffee.OptTimestamp {
+func (c *ConverterImpl) mappingOptionalToStaffeeapiOptInt32(source Optional[int32]) staffee.OptInt32 {
+	var staffeeapiOptInt32 staffee.OptInt32
+	staffeeapiOptInt32.Value = source.Value
+	staffeeapiOptInt32.Set = source.Set
+	return staffeeapiOptInt32
+}
+func (c *ConverterImpl) mappingOptionalToStaffeeapiOptProblemDebug(source Optional[Debug]) staffee.OptProblemDebug {
+	var staffeeapiOptProblemDebug staffee.OptProblemDebug
+	staffeeapiOptProblemDebug.Value = c.mappingDebugToStaffeeapiProblemDebug(source.Value)
+	staffeeapiOptProblemDebug.Set = source.Set
+	return staffeeapiOptProblemDebug
+}
+func (c *ConverterImpl) mappingOptionalToStaffeeapiOptString(source Optional[string]) staffee.OptString {
+	var staffeeapiOptString staffee.OptString
+	staffeeapiOptString.Value = source.Value
+	staffeeapiOptString.Set = source.Set
+	return staffeeapiOptString
+}
+func (c *ConverterImpl) mappingOptionalToStaffeeapiOptTimestamp(source Optional[time.Time]) staffee.OptTimestamp {
 	var staffeeapiOptTimestamp staffee.OptTimestamp
 	staffeeapiOptTimestamp.Value = staffeeTimestamp(source.Value)
 	staffeeapiOptTimestamp.Set = source.Set
 	return staffeeapiOptTimestamp
 }
-func (c *ConverterImpl) siteapiProblemDebugToCollectapiProblemDebug(source site.ProblemDebug) collect.ProblemDebug {
-	var collectapiProblemDebug collect.ProblemDebug
-	collectapiProblemDebug.Error = source.Error
-	collectapiProblemDebug.Stack = c.siteapiOptStringToCollectapiOptString(source.Stack)
-	collectapiProblemDebug.RequestID = c.siteapiOptStringToCollectapiOptString(source.RequestID)
-	collectapiProblemDebug.Method = source.Method
-	collectapiProblemDebug.Path = source.Path
-	return collectapiProblemDebug
+func (c *ConverterImpl) mappingUsedByToCollectapiUsedBy(source UsedBy) collect.UsedBy {
+	var collectapiUsedBy collect.UsedBy
+	collectapiUsedBy.Kind = c.CollectUsedByKind(source.Kind)
+	collectapiUsedBy.ID = collect.EntityID(source.ID)
+	collectapiUsedBy.Name = source.Name
+	collectapiUsedBy.Count = c.mappingOptionalToCollectapiOptInt32(source.Count)
+	return collectapiUsedBy
 }
-func (c *ConverterImpl) siteapiProblemDebugToExternalapiProblemDebug(source site.ProblemDebug) external.ProblemDebug {
-	var externalapiProblemDebug external.ProblemDebug
-	externalapiProblemDebug.Error = source.Error
-	externalapiProblemDebug.Stack = c.siteapiOptStringToExternalapiOptString(source.Stack)
-	externalapiProblemDebug.RequestID = c.siteapiOptStringToExternalapiOptString(source.RequestID)
-	externalapiProblemDebug.Method = source.Method
-	externalapiProblemDebug.Path = source.Path
-	return externalapiProblemDebug
+func (c *ConverterImpl) mappingUsedByToFormsapiUsedBy(source UsedBy) forms.UsedBy {
+	var formsapiUsedBy forms.UsedBy
+	formsapiUsedBy.Kind = c.FormsUsedByKind(source.Kind)
+	formsapiUsedBy.ID = forms.EntityID(source.ID)
+	formsapiUsedBy.Name = source.Name
+	formsapiUsedBy.Count = c.mappingOptionalToFormsapiOptInt32(source.Count)
+	return formsapiUsedBy
 }
-func (c *ConverterImpl) siteapiProblemDebugToFormsapiProblemDebug(source site.ProblemDebug) forms.ProblemDebug {
-	var formsapiProblemDebug forms.ProblemDebug
-	formsapiProblemDebug.Error = source.Error
-	formsapiProblemDebug.Stack = c.siteapiOptStringToFormsapiOptString(source.Stack)
-	formsapiProblemDebug.RequestID = c.siteapiOptStringToFormsapiOptString(source.RequestID)
-	formsapiProblemDebug.Method = source.Method
-	formsapiProblemDebug.Path = source.Path
-	return formsapiProblemDebug
+func (c *ConverterImpl) mappingUsedByToServiceapiUsedBy(source UsedBy) service.UsedBy {
+	var serviceapiUsedBy service.UsedBy
+	serviceapiUsedBy.Kind = c.ServiceUsedByKind(source.Kind)
+	serviceapiUsedBy.ID = service.EntityID(source.ID)
+	serviceapiUsedBy.Name = source.Name
+	serviceapiUsedBy.Count = c.mappingOptionalToServiceapiOptInt32(source.Count)
+	return serviceapiUsedBy
 }
-func (c *ConverterImpl) siteapiProblemDebugToServiceapiProblemDebug(source site.ProblemDebug) service.ProblemDebug {
-	var serviceapiProblemDebug service.ProblemDebug
-	serviceapiProblemDebug.Error = source.Error
-	serviceapiProblemDebug.Stack = c.siteapiOptStringToServiceapiOptString(source.Stack)
-	serviceapiProblemDebug.RequestID = c.siteapiOptStringToServiceapiOptString(source.RequestID)
-	serviceapiProblemDebug.Method = source.Method
-	serviceapiProblemDebug.Path = source.Path
-	return serviceapiProblemDebug
+func (c *ConverterImpl) mappingUsedByToStaffapiUsedBy(source UsedBy) staff.UsedBy {
+	var staffapiUsedBy staff.UsedBy
+	staffapiUsedBy.Kind = c.StaffUsedByKind(source.Kind)
+	staffapiUsedBy.ID = staff.EntityID(source.ID)
+	staffapiUsedBy.Name = source.Name
+	staffapiUsedBy.Count = c.mappingOptionalToStaffapiOptInt32(source.Count)
+	return staffapiUsedBy
 }
-func (c *ConverterImpl) siteapiProblemDebugToStaffapiProblemDebug(source site.ProblemDebug) staff.ProblemDebug {
-	var staffapiProblemDebug staff.ProblemDebug
-	staffapiProblemDebug.Error = source.Error
-	staffapiProblemDebug.Stack = c.siteapiOptStringToStaffapiOptString(source.Stack)
-	staffapiProblemDebug.RequestID = c.siteapiOptStringToStaffapiOptString(source.RequestID)
-	staffapiProblemDebug.Method = source.Method
-	staffapiProblemDebug.Path = source.Path
-	return staffapiProblemDebug
+func (c *ConverterImpl) mappingUsedByToStaffeeapiUsedBy(source UsedBy) staffee.UsedBy {
+	var staffeeapiUsedBy staffee.UsedBy
+	staffeeapiUsedBy.Kind = c.StaffeeUsedByKind(source.Kind)
+	staffeeapiUsedBy.ID = staffee.EntityID(source.ID)
+	staffeeapiUsedBy.Name = source.Name
+	staffeeapiUsedBy.Count = c.mappingOptionalToStaffeeapiOptInt32(source.Count)
+	return staffeeapiUsedBy
 }
-func (c *ConverterImpl) siteapiProblemDebugToStaffeeapiProblemDebug(source site.ProblemDebug) staffee.ProblemDebug {
-	var staffeeapiProblemDebug staffee.ProblemDebug
-	staffeeapiProblemDebug.Error = source.Error
-	staffeeapiProblemDebug.Stack = c.siteapiOptStringToStaffeeapiOptString(source.Stack)
-	staffeeapiProblemDebug.RequestID = c.siteapiOptStringToStaffeeapiOptString(source.RequestID)
-	staffeeapiProblemDebug.Method = source.Method
-	staffeeapiProblemDebug.Path = source.Path
-	return staffeeapiProblemDebug
-}
-func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToCollectapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) collect.SoleOwnedWorkspace {
+func (c *ConverterImpl) mappingWorkspaceToCollectapiSoleOwnedWorkspace(source Workspace) collect.SoleOwnedWorkspace {
 	var collectapiSoleOwnedWorkspace collect.SoleOwnedWorkspace
 	collectapiSoleOwnedWorkspace.ID = collect.EntityID(source.ID)
 	collectapiSoleOwnedWorkspace.Name = source.Name
 	return collectapiSoleOwnedWorkspace
 }
-func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToExternalapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) external.SoleOwnedWorkspace {
-	var externalapiSoleOwnedWorkspace external.SoleOwnedWorkspace
-	externalapiSoleOwnedWorkspace.ID = external.EntityID(source.ID)
-	externalapiSoleOwnedWorkspace.Name = source.Name
-	return externalapiSoleOwnedWorkspace
-}
-func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToFormsapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) forms.SoleOwnedWorkspace {
+func (c *ConverterImpl) mappingWorkspaceToFormsapiSoleOwnedWorkspace(source Workspace) forms.SoleOwnedWorkspace {
 	var formsapiSoleOwnedWorkspace forms.SoleOwnedWorkspace
 	formsapiSoleOwnedWorkspace.ID = forms.EntityID(source.ID)
 	formsapiSoleOwnedWorkspace.Name = source.Name
 	return formsapiSoleOwnedWorkspace
 }
-func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToServiceapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) service.SoleOwnedWorkspace {
+func (c *ConverterImpl) mappingWorkspaceToServiceapiSoleOwnedWorkspace(source Workspace) service.SoleOwnedWorkspace {
 	var serviceapiSoleOwnedWorkspace service.SoleOwnedWorkspace
 	serviceapiSoleOwnedWorkspace.ID = service.EntityID(source.ID)
 	serviceapiSoleOwnedWorkspace.Name = source.Name
 	return serviceapiSoleOwnedWorkspace
 }
-func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToStaffapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) staff.SoleOwnedWorkspace {
+func (c *ConverterImpl) mappingWorkspaceToStaffapiSoleOwnedWorkspace(source Workspace) staff.SoleOwnedWorkspace {
 	var staffapiSoleOwnedWorkspace staff.SoleOwnedWorkspace
 	staffapiSoleOwnedWorkspace.ID = staff.EntityID(source.ID)
 	staffapiSoleOwnedWorkspace.Name = source.Name
 	return staffapiSoleOwnedWorkspace
 }
-func (c *ConverterImpl) siteapiSoleOwnedWorkspaceToStaffeeapiSoleOwnedWorkspace(source site.SoleOwnedWorkspace) staffee.SoleOwnedWorkspace {
+func (c *ConverterImpl) mappingWorkspaceToStaffeeapiSoleOwnedWorkspace(source Workspace) staffee.SoleOwnedWorkspace {
 	var staffeeapiSoleOwnedWorkspace staffee.SoleOwnedWorkspace
 	staffeeapiSoleOwnedWorkspace.ID = staffee.EntityID(source.ID)
 	staffeeapiSoleOwnedWorkspace.Name = source.Name
 	return staffeeapiSoleOwnedWorkspace
-}
-func (c *ConverterImpl) siteapiUsedByToCollectapiUsedBy(source site.UsedBy) collect.UsedBy {
-	var collectapiUsedBy collect.UsedBy
-	collectapiUsedBy.Kind = c.CollectUsedByKind(source.Kind)
-	collectapiUsedBy.ID = collect.EntityID(source.ID)
-	collectapiUsedBy.Name = source.Name
-	collectapiUsedBy.Count = c.siteapiOptInt32ToCollectapiOptInt32(source.Count)
-	return collectapiUsedBy
-}
-func (c *ConverterImpl) siteapiUsedByToExternalapiUsedBy(source site.UsedBy) external.UsedBy {
-	var externalapiUsedBy external.UsedBy
-	externalapiUsedBy.Kind = c.ExternalUsedByKind(source.Kind)
-	externalapiUsedBy.ID = external.EntityID(source.ID)
-	externalapiUsedBy.Name = source.Name
-	externalapiUsedBy.Count = c.siteapiOptInt32ToExternalapiOptInt32(source.Count)
-	return externalapiUsedBy
-}
-func (c *ConverterImpl) siteapiUsedByToFormsapiUsedBy(source site.UsedBy) forms.UsedBy {
-	var formsapiUsedBy forms.UsedBy
-	formsapiUsedBy.Kind = c.FormsUsedByKind(source.Kind)
-	formsapiUsedBy.ID = forms.EntityID(source.ID)
-	formsapiUsedBy.Name = source.Name
-	formsapiUsedBy.Count = c.siteapiOptInt32ToFormsapiOptInt32(source.Count)
-	return formsapiUsedBy
-}
-func (c *ConverterImpl) siteapiUsedByToServiceapiUsedBy(source site.UsedBy) service.UsedBy {
-	var serviceapiUsedBy service.UsedBy
-	serviceapiUsedBy.Kind = c.ServiceUsedByKind(source.Kind)
-	serviceapiUsedBy.ID = service.EntityID(source.ID)
-	serviceapiUsedBy.Name = source.Name
-	serviceapiUsedBy.Count = c.siteapiOptInt32ToServiceapiOptInt32(source.Count)
-	return serviceapiUsedBy
-}
-func (c *ConverterImpl) siteapiUsedByToStaffapiUsedBy(source site.UsedBy) staff.UsedBy {
-	var staffapiUsedBy staff.UsedBy
-	staffapiUsedBy.Kind = c.StaffUsedByKind(source.Kind)
-	staffapiUsedBy.ID = staff.EntityID(source.ID)
-	staffapiUsedBy.Name = source.Name
-	staffapiUsedBy.Count = c.siteapiOptInt32ToStaffapiOptInt32(source.Count)
-	return staffapiUsedBy
-}
-func (c *ConverterImpl) siteapiUsedByToStaffeeapiUsedBy(source site.UsedBy) staffee.UsedBy {
-	var staffeeapiUsedBy staffee.UsedBy
-	staffeeapiUsedBy.Kind = c.StaffeeUsedByKind(source.Kind)
-	staffeeapiUsedBy.ID = staffee.EntityID(source.ID)
-	staffeeapiUsedBy.Name = source.Name
-	staffeeapiUsedBy.Count = c.siteapiOptInt32ToStaffeeapiOptInt32(source.Count)
-	return staffeeapiUsedBy
 }
