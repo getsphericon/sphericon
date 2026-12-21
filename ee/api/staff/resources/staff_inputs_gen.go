@@ -38,6 +38,12 @@ func (c *StaffInputsImpl) ClearHold(source staffee.StaffWorkspacesClearHoldParam
 	workspaceoversightClearStaffHoldInput.Key = source.HoldKey
 	return workspaceoversightClearStaffHoldInput
 }
+func (c *StaffInputsImpl) GetHold(source staffee.StaffWorkspacesGetHoldParams) workspaceoversight.GetStaffHoldInput {
+	var workspaceoversightGetStaffHoldInput workspaceoversight.GetStaffHoldInput
+	// workspaceoversightGetStaffHoldInput.By: ignore
+	workspaceoversightGetStaffHoldInput.Key = source.HoldKey
+	return workspaceoversightGetStaffHoldInput
+}
 func (c *StaffInputsImpl) HoldSet(source *staffee.HoldInput) holds.Input {
 	var holdsInput holds.Input
 	if source != nil {

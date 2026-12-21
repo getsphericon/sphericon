@@ -17,7 +17,7 @@ import (
 // defaultID is the id of the one row of the default Send cap.
 const defaultID int64 = 1
 
-// ErrNoSendCaps refuses a change of the default Send cap on an Instance that has no Send caps.
+// ErrNoSendCaps refuses a read or a change of the default Send cap on an Instance that has no Send caps.
 var ErrNoSendCaps = validation.NotFound("suspension: this instance has no send caps", i18n.ErrorsSendCapsAbsent)
 
 // DefaultSendCap is the default Send cap (ADR 0067, ADR 0146): the Send cap every Workspace
@@ -58,6 +58,15 @@ func (d *DefaultSendCap) Get(ctx context.Context) (Setting, error) {
 		return Setting{}, err
 	}
 	return Setting{SendCaps: true, PerDay: perDay}, nil
+}
+
+// Current is the default as it stands, nil when none is set: ErrNoSendCaps on an Instance that has
+// no Send caps, where there is no default to read.
+func (d *DefaultSendCap) Current(ctx context.Context) (*int, error) {
+	if !d.Available() {
+		return nil, ErrNoSendCaps
+	}
+	return storedIn(ctx, d.ent)
 }
 
 // StartingIn is the Send cap a Workspace created now starts with, read on tx, the transaction

@@ -38,6 +38,9 @@ type StaffInputs interface {
 	// goverter:map HoldKey Key
 	// goverter:ignore By
 	ClearHold(source staffeeapi.StaffWorkspacesClearHoldParams) workspaceoversight.ClearStaffHoldInput
+	// goverter:map HoldKey Key
+	// goverter:ignore By
+	GetHold(source staffeeapi.StaffWorkspacesGetHoldParams) workspaceoversight.GetStaffHoldInput
 
 	// goverter:map Search | staffSearchIn
 	// goverter:map Review Reviews | staffReviewsIn

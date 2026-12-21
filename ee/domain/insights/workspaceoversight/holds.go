@@ -67,10 +67,16 @@ func (m *Module) ClearHold(ctx context.Context, workspaceID int64, in ClearHoldI
 // ErrHoldNotFound is a key under which the Staff member holds nothing active.
 var ErrHoldNotFound = validation.NotFound("staff: hold not found", i18n.ErrorsHoldNotFound)
 
-// GetStaffHold is the active hold the Staff member by set under key on the Workspace.
+// GetStaffHoldInput identifies the acting Staff member and the key of the hold they read.
+type GetStaffHoldInput struct {
+	By  *ent.StaffMember
+	Key string
+}
+
+// GetStaffHold is the active hold the Staff member in.By set under in.Key on the Workspace.
 // ErrHoldNotFound when there is none or it lapsed; ErrWorkspaceNotFound for an unknown Workspace.
-func (m *Module) GetStaffHold(ctx context.Context, workspaceID int64, by *ent.StaffMember, key string) (*ent.Hold, error) {
-	s, err := m.staffHoldScope(ctx, workspaceID, by.ID)
+func (m *Module) GetStaffHold(ctx context.Context, workspaceID int64, in GetStaffHoldInput) (*ent.Hold, error) {
+	s, err := m.staffHoldScope(ctx, workspaceID, in.By.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +85,7 @@ func (m *Module) GetStaffHold(ctx context.Context, workspaceID int64, by *ent.St
 		return nil, err
 	}
 	i := slices.IndexFunc(rows, func(row *ent.Hold) bool {
-		return row.Key == key && row.StaffMemberID != nil && *row.StaffMemberID == by.ID
+		return row.Key == in.Key && row.StaffMemberID != nil && *row.StaffMemberID == in.By.ID
 	})
 	if i < 0 {
 		return nil, ErrHoldNotFound
