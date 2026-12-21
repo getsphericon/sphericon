@@ -70,8 +70,7 @@ func TestSiteErrorsBeforeBusinessHandlersUseTheSiteContract(t *testing.T) {
 	unsigned := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/site/me", nil))
 	assert.Equal(t, http.StatusUnauthorized, unsigned.Code)
 	assert.Contains(t, unsigned.Header().Get("Content-Type"), "application/json")
-	assert.Contains(t, unsigned.Body.String(), `"fields":{}`)
-	assert.NotContains(t, unsigned.Body.String(), `"status":`)
+	assert.JSONEq(t, `{"fields":{},"form":"Unauthorized"}`, unsigned.Body.String())
 
 	large := postJSON(t, env, "/site/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
 	assert.Equal(t, http.StatusRequestEntityTooLarge, large.Code)

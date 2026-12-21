@@ -28,9 +28,12 @@ func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, e
 
 func classify(ctx context.Context, err error) response.Failure {
 	failure := response.Of(ctx, err)
-	if _, ok := errors.AsType[*ogenerrors.DecodeRequestError](err); ok && failure.Status == http.StatusBadRequest {
-		// Ogen's wrapped error includes internal operation and Go type names. The classified fields
-		// carry the reason the user can act on, and response.Of already logged the full error.
+	_, decoding := errors.AsType[*ogenerrors.DecodeRequestError](err)
+	_, security := errors.AsType[*ogenerrors.SecurityError](err)
+	// Ogen wraps early errors with operation and Go type names. The classified fields carry any
+	// field reason the user can act on, and response.Of already logged the original error.
+	if (decoding && failure.Status == http.StatusBadRequest) ||
+		(security && failure.Status == http.StatusUnauthorized) {
 		failure.Detail = nil
 	}
 	return failure

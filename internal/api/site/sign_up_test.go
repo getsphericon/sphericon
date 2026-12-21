@@ -778,7 +778,7 @@ func TestASignUpSetsAScopedStrictHttpOnlyCookieForTheLifeOfTheLink(t *testing.T)
 	assert.NotEmpty(t, cookie.Value)
 	assert.True(t, cookie.HttpOnly)
 	assert.Equal(t, http.SameSiteStrictMode, cookie.SameSite)
-	assert.Equal(t, "site", cookie.Path)
+	assert.Equal(t, "/site", cookie.Path)
 	assert.Equal(t, 24*60*60, cookie.MaxAge)
 }
 
