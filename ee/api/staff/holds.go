@@ -10,12 +10,13 @@ import (
 
 // StaffWorkspacesGetHold is the hold the signed-in Staff member set under the key.
 func (h *Handlers) StaffWorkspacesGetHold(ctx context.Context, params staffeeapi.StaffWorkspacesGetHoldParams) (*staffeeapi.StaffHold, error) {
-	staff := auth.StaffMember(ctx)
-	row, err := h.module.GetStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceID), staff, params.HoldKey)
+	in := staffInputs.GetHold(params)
+	in.By = auth.StaffMember(ctx)
+	row, err := h.module.GetStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in)
 	if err != nil {
 		return nil, err
 	}
-	return new(staffMapper.HoldToResource(row, staff.ID)), nil
+	return new(staffMapper.HoldToResource(row, in.By.ID)), nil
 }
 
 // StaffWorkspacesSetHold sets or renews a hold for the signed-in Staff member.
