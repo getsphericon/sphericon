@@ -95732,6 +95732,24 @@ func (x *StoreOrderEventScopedCreate) SetNillableConflictAcknowledgedBy(v *int64
 
 const RoleOf_StoreOrderEventScopedCreate_SetNillableConflictAcknowledgedBy = RoleStep
 
+// SetSettledAt sets the "settled_at" field.
+func (x *StoreOrderEventScopedCreate) SetSettledAt(v time.Time) *StoreOrderEventScopedCreate {
+	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetSettledAt(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetSettledAt = RoleStep
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (x *StoreOrderEventScopedCreate) SetNillableSettledAt(v *time.Time) *StoreOrderEventScopedCreate {
+	if v != nil {
+		x.SetSettledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedCreate_SetNillableSettledAt = RoleStep
+
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *StoreOrderEventScopedCreate) SetConnection(v *Connection) *StoreOrderEventScopedCreate {
 	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConnection(v) })
@@ -96008,6 +96026,30 @@ func (u *StoreOrderEventScopedUpsert) ClearConflictAcknowledgedBy() *StoreOrderE
 }
 
 const RoleOf_StoreOrderEventScopedUpsert_ClearConflictAcknowledgedBy = RoleStep
+
+// SetSettledAt sets the "settled_at" field.
+func (u *StoreOrderEventScopedUpsert) SetSettledAt(v time.Time) *StoreOrderEventScopedUpsert {
+	u.u.Set(storeorderevent.FieldSettledAt, v)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_SetSettledAt = RoleStep
+
+// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
+func (u *StoreOrderEventScopedUpsert) UpdateSettledAt() *StoreOrderEventScopedUpsert {
+	u.u.SetExcluded(storeorderevent.FieldSettledAt)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_UpdateSettledAt = RoleStep
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (u *StoreOrderEventScopedUpsert) ClearSettledAt() *StoreOrderEventScopedUpsert {
+	u.u.SetNull(storeorderevent.FieldSettledAt)
+	return u
+}
+
+const RoleOf_StoreOrderEventScopedUpsert_ClearSettledAt = RoleStep
 
 // StoreOrderEventScopedUpsertOne is the "upsert" of one StoreOrderEvent: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -96314,6 +96356,32 @@ func (x *StoreOrderEventScopedUpdateOne) ClearConflictAcknowledgedBy() *StoreOrd
 
 const RoleOf_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledgedBy = RoleStep
 
+// SetSettledAt sets the "settled_at" field.
+func (x *StoreOrderEventScopedUpdateOne) SetSettledAt(v time.Time) *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetSettledAt(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetSettledAt = RoleStep
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdateOne) SetNillableSettledAt(v *time.Time) *StoreOrderEventScopedUpdateOne {
+	if v != nil {
+		x.SetSettledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableSettledAt = RoleStep
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (x *StoreOrderEventScopedUpdateOne) ClearSettledAt() *StoreOrderEventScopedUpdateOne {
+	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearSettledAt() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdateOne_ClearSettledAt = RoleStep
+
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedUpdateOne {
 	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledgerID(id) })
@@ -96559,6 +96627,32 @@ func (x *StoreOrderEventScopedUpdate) ClearConflictAcknowledgedBy() *StoreOrderE
 }
 
 const RoleOf_StoreOrderEventScopedUpdate_ClearConflictAcknowledgedBy = RoleStep
+
+// SetSettledAt sets the "settled_at" field.
+func (x *StoreOrderEventScopedUpdate) SetSettledAt(v time.Time) *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetSettledAt(v) })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetSettledAt = RoleStep
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (x *StoreOrderEventScopedUpdate) SetNillableSettledAt(v *time.Time) *StoreOrderEventScopedUpdate {
+	if v != nil {
+		x.SetSettledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_SetNillableSettledAt = RoleStep
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (x *StoreOrderEventScopedUpdate) ClearSettledAt() *StoreOrderEventScopedUpdate {
+	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearSettledAt() })
+	return x
+}
+
+const RoleOf_StoreOrderEventScopedUpdate_ClearSettledAt = RoleStep
 
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedUpdate {

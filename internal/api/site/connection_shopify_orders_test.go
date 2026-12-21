@@ -25,12 +25,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 type failStoreOrderEffects struct{ events.JobQueue }
@@ -474,6 +476,14 @@ func assertSettledStoreOrdersEndAfterThirtyDays(t *testing.T, env *testhelper.Te
 		env.EnqueueJob(t, jobs.PruneStoreOrderEventsArgs{})
 		env.PerformEnqueuedJobs(t, jobs.PruneStoreOrderEventsArgs{})
 	}
+	deliveries := env.Unscoped.StoreOrderEvent.Query().Where(storeorderevent.ConnectionID(testhelper.Key(historyParams.ConnectionID)))
+	rows, err := deliveries.Clone().All(ctx)
+	require.NoError(t, err)
+	for _, row := range rows {
+		settled := row.ProcessingState == storeorderprocessing.Applied || row.ProcessingState == storeorderprocessing.Discarded ||
+			row.ConflictAcknowledgedAt != nil
+		assert.Equal(t, settled, row.SettledAt != nil, "delivery %d in %s records when it settled only once it has", row.ID, row.ProcessingState)
+	}
 
 	// The rest of the flow runs on the day it began: the sweep runs on days after it.
 	defer clock.Set(clock.Now())
@@ -484,6 +494,10 @@ func assertSettledStoreOrdersEndAfterThirtyDays(t *testing.T, env *testhelper.Te
 	require.NoError(t, err)
 	younger := lo.Map(history.Items, func(item siteapi.StoreOrderEvent, _ int) siteapi.EntityID { return item.ID })
 	assert.Equal(t, kept, younger)
+	// test writes: a settled delivery written again keeps the moment it settled, and the sweep reads that moment.
+	_, err = env.Unscoped.StoreOrderEvent.Update().Where(storeorderevent.ConnectionID(testhelper.Key(historyParams.ConnectionID)),
+		storeorderevent.SettledAtNotNil()).SetUpdatedAt(clock.Now()).Save(ctx)
+	require.NoError(t, err)
 
 	// test writes: 31 days after, the settled ones are gone; the failed one and the unacknowledged Conflict stay.
 	clock.Advance(2 * 24 * time.Hour)

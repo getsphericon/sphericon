@@ -123,6 +123,26 @@ func (_u *StoreOrderEventUpdate) ClearConflictAcknowledgedBy() *StoreOrderEventU
 	return _u
 }
 
+// SetSettledAt sets the "settled_at" field.
+func (_u *StoreOrderEventUpdate) SetSettledAt(v time.Time) *StoreOrderEventUpdate {
+	_u.mutation.SetSettledAt(v)
+	return _u
+}
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (_u *StoreOrderEventUpdate) SetNillableSettledAt(v *time.Time) *StoreOrderEventUpdate {
+	if v != nil {
+		_u.SetSettledAt(*v)
+	}
+	return _u
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (_u *StoreOrderEventUpdate) ClearSettledAt() *StoreOrderEventUpdate {
+	_u.mutation.ClearSettledAt()
+	return _u
+}
+
 // SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
 func (_u *StoreOrderEventUpdate) SetConflictAcknowledgerID(id int64) *StoreOrderEventUpdate {
 	_u.mutation.SetConflictAcknowledgerID(id)
@@ -246,6 +266,12 @@ func (_u *StoreOrderEventUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.ConflictAcknowledgedAtCleared() {
 		_spec.ClearField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SettledAt(); ok {
+		_spec.SetField(storeorderevent.FieldSettledAt, field.TypeTime, value)
+	}
+	if _u.mutation.SettledAtCleared() {
+		_spec.ClearField(storeorderevent.FieldSettledAt, field.TypeTime)
 	}
 	if _u.mutation.ConflictAcknowledgerCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -387,6 +413,26 @@ func (_u *StoreOrderEventUpdateOne) SetNillableConflictAcknowledgedBy(v *int64) 
 // ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
 func (_u *StoreOrderEventUpdateOne) ClearConflictAcknowledgedBy() *StoreOrderEventUpdateOne {
 	_u.mutation.ClearConflictAcknowledgedBy()
+	return _u
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (_u *StoreOrderEventUpdateOne) SetSettledAt(v time.Time) *StoreOrderEventUpdateOne {
+	_u.mutation.SetSettledAt(v)
+	return _u
+}
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (_u *StoreOrderEventUpdateOne) SetNillableSettledAt(v *time.Time) *StoreOrderEventUpdateOne {
+	if v != nil {
+		_u.SetSettledAt(*v)
+	}
+	return _u
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (_u *StoreOrderEventUpdateOne) ClearSettledAt() *StoreOrderEventUpdateOne {
+	_u.mutation.ClearSettledAt()
 	return _u
 }
 
@@ -543,6 +589,12 @@ func (_u *StoreOrderEventUpdateOne) sqlSave(ctx context.Context) (_node *StoreOr
 	}
 	if _u.mutation.ConflictAcknowledgedAtCleared() {
 		_spec.ClearField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SettledAt(); ok {
+		_spec.SetField(storeorderevent.FieldSettledAt, field.TypeTime, value)
+	}
+	if _u.mutation.SettledAtCleared() {
+		_spec.ClearField(storeorderevent.FieldSettledAt, field.TypeTime)
 	}
 	if _u.mutation.ConflictAcknowledgerCleared() {
 		edge := &sqlgraph.EdgeSpec{

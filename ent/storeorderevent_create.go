@@ -126,6 +126,20 @@ func (_c *StoreOrderEventCreate) SetNillableConflictAcknowledgedBy(v *int64) *St
 	return _c
 }
 
+// SetSettledAt sets the "settled_at" field.
+func (_c *StoreOrderEventCreate) SetSettledAt(v time.Time) *StoreOrderEventCreate {
+	_c.mutation.SetSettledAt(v)
+	return _c
+}
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (_c *StoreOrderEventCreate) SetNillableSettledAt(v *time.Time) *StoreOrderEventCreate {
+	if v != nil {
+		_c.SetSettledAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *StoreOrderEventCreate) SetID(v int64) *StoreOrderEventCreate {
 	_c.mutation.SetID(v)
@@ -297,6 +311,10 @@ func (_c *StoreOrderEventCreate) createSpec() (*StoreOrderEvent, *sqlgraph.Creat
 	if value, ok := _c.mutation.ConflictAcknowledgedAt(); ok {
 		_spec.SetField(storeorderevent.FieldConflictAcknowledgedAt, field.TypeTime, value)
 		_node.ConflictAcknowledgedAt = &value
+	}
+	if value, ok := _c.mutation.SettledAt(); ok {
+		_spec.SetField(storeorderevent.FieldSettledAt, field.TypeTime, value)
+		_node.SettledAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -497,6 +515,24 @@ func (u *StoreOrderEventUpsert) ClearConflictAcknowledgedBy() *StoreOrderEventUp
 	return u
 }
 
+// SetSettledAt sets the "settled_at" field.
+func (u *StoreOrderEventUpsert) SetSettledAt(v time.Time) *StoreOrderEventUpsert {
+	u.Set(storeorderevent.FieldSettledAt, v)
+	return u
+}
+
+// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsert) UpdateSettledAt() *StoreOrderEventUpsert {
+	u.SetExcluded(storeorderevent.FieldSettledAt)
+	return u
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (u *StoreOrderEventUpsert) ClearSettledAt() *StoreOrderEventUpsert {
+	u.SetNull(storeorderevent.FieldSettledAt)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -666,6 +702,27 @@ func (u *StoreOrderEventUpsertOne) UpdateConflictAcknowledgedBy() *StoreOrderEve
 func (u *StoreOrderEventUpsertOne) ClearConflictAcknowledgedBy() *StoreOrderEventUpsertOne {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.ClearConflictAcknowledgedBy()
+	})
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (u *StoreOrderEventUpsertOne) SetSettledAt(v time.Time) *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetSettledAt(v)
+	})
+}
+
+// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertOne) UpdateSettledAt() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateSettledAt()
+	})
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (u *StoreOrderEventUpsertOne) ClearSettledAt() *StoreOrderEventUpsertOne {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearSettledAt()
 	})
 }
 
@@ -1004,6 +1061,27 @@ func (u *StoreOrderEventUpsertBulk) UpdateConflictAcknowledgedBy() *StoreOrderEv
 func (u *StoreOrderEventUpsertBulk) ClearConflictAcknowledgedBy() *StoreOrderEventUpsertBulk {
 	return u.Update(func(s *StoreOrderEventUpsert) {
 		s.ClearConflictAcknowledgedBy()
+	})
+}
+
+// SetSettledAt sets the "settled_at" field.
+func (u *StoreOrderEventUpsertBulk) SetSettledAt(v time.Time) *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.SetSettledAt(v)
+	})
+}
+
+// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
+func (u *StoreOrderEventUpsertBulk) UpdateSettledAt() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.UpdateSettledAt()
+	})
+}
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (u *StoreOrderEventUpsertBulk) ClearSettledAt() *StoreOrderEventUpsertBulk {
+	return u.Update(func(s *StoreOrderEventUpsert) {
+		s.ClearSettledAt()
 	})
 }
 

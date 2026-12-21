@@ -34,6 +34,10 @@ func (StoreOrderEvent) Fields() []ent.Field {
 		// the User, so the key clears when they are erased.
 		field.Time("conflict_acknowledged_at").Annotations(Latch()).Optional().Nillable(),
 		field.Int64("conflict_acknowledged_by").Optional().Nillable(),
+		// When the delivery settled: applied, refused as invalid, discarded, or its Conflict acknowledged. The daily
+		// sweep ends it 30 days later (ADR 0324); a waiting, failed or unacknowledged Conflict delivery has none.
+		field.Time("settled_at").Optional().Nillable().
+			Annotations(Attribute("the clock of the processing move or the Conflict acknowledgement that settled the delivery, written by the same update")),
 	}
 }
 
@@ -61,8 +65,8 @@ func (StoreOrderEvent) Indexes() []ent.Index {
 		index.Fields("workspace_id", "connection_id").
 			Annotations(entsql.IndexWhere("processing_state = 'failed' OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NULL)")),
 		// The settled deliveries, in the order the daily sweep ends them by when they settled (ADR 0324).
-		index.Fields("updated_at").
-			Annotations(entsql.IndexWhere("processing_state IN ('applied', 'invalid', 'discarded') OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NOT NULL)")),
+		index.Fields("settled_at").
+			Annotations(entsql.IndexWhere("settled_at IS NOT NULL")),
 	}
 }
 

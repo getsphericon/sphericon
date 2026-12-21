@@ -6792,6 +6792,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ConflictAcknowledgedBy != nil {
 					b.SetConflictAcknowledgedBy(*src.ConflictAcknowledgedBy)
 				}
+				if src.SettledAt != nil {
+					b.SetSettledAt(*src.SettledAt)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.StoreOrderEvent().CreateBulk(b).Save(ctx)
