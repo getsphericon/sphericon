@@ -1,1 +1,0 @@
-# Existing ADR 0331 violations. Remove each entry when its dependency is retired.
