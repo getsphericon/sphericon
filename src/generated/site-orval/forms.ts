@@ -5259,13 +5259,6 @@ export const CreateTemplateInput = zod.object({
 export type CreateTemplateInput = zod.input<typeof CreateTemplateInput>;
 export type CreateTemplateInputOutput = zod.output<typeof CreateTemplateInput>;
 
-export const CreateTopicInput = zod.object({
-  "name": Name.describe('The name a person reads when they leave the topic; unique among the workspace\'s topics that are not archived')
-}).describe('Request body for creating a topic');
-
-export type CreateTopicInput = zod.input<typeof CreateTopicInput>;
-export type CreateTopicInputOutput = zod.output<typeof CreateTopicInput>;
-
 export const SystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed', 'contact.erased', 'contact.consent_superseded', 'contact.opt_outs_carried']).describe('The action of an Event that Sphericon records.');
 
 export type SystemEventAction = zod.input<typeof SystemEventAction>;
@@ -12539,13 +12532,6 @@ export const UpdateTemplateInput = zod.object({
 
 export type UpdateTemplateInput = zod.input<typeof UpdateTemplateInput>;
 export type UpdateTemplateInputOutput = zod.output<typeof UpdateTemplateInput>;
-
-export const UpdateTopicInput = zod.object({
-  "name": Name.exactOptional().describe('The name a person reads when they leave the topic; unique among the workspace\'s topics that are not archived')
-}).describe('Request body for renaming a topic');
-
-export type UpdateTopicInput = zod.input<typeof UpdateTopicInput>;
-export type UpdateTopicInputOutput = zod.output<typeof UpdateTopicInput>;
 
 export const UpdateWebhookInput = zod.object({
   "url": zod.string().exactOptional().describe('Destination URL (absolute http or https)'),

@@ -49,7 +49,6 @@ import "./transport/enrollments.tsp";
 import "./transport/conditions.tsp";
 import "./transport/rules.tsp";
 import "./transport/segments.tsp";
-import "./transport/topics.tsp";
 import "./transport/suppressions.tsp";
 import "./transport/contact-consent.tsp";
 import "./transport/workspaces.tsp";

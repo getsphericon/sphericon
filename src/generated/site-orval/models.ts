@@ -8852,14 +8852,6 @@ export interface CreateTemplateInput {
   doc?: EmailBlock[];
 }
 
-/**
- * Request body for creating a topic
- */
-export interface CreateTopicInput {
-  /** The name a person reads when they leave the topic; unique among the workspace's topics that are not archived */
-  name: Name;
-}
-
 export type SystemWebhookSelectionInputKind = typeof SystemWebhookSelectionInputKind[keyof typeof SystemWebhookSelectionInputKind];
 
 
@@ -20531,14 +20523,6 @@ export interface UpdateTemplateInput {
   style?: MessageStyleInput;
   /** The message's document of Email blocks (ADR 0218). The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. */
   doc?: EmailBlock[];
-}
-
-/**
- * Request body for renaming a topic
- */
-export interface UpdateTopicInput {
-  /** The name a person reads when they leave the topic; unique among the workspace's topics that are not archived */
-  name?: Name;
 }
 
 /**

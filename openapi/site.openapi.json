@@ -34219,22 +34219,6 @@
           }
         ]
       },
-      "CreateTopicInput": {
-        "type": "object",
-        "required": ["name"],
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/Name",
-            "description": "The name a person reads when they leave the topic; unique among the workspace's topics that are not archived"
-          }
-        },
-        "description": "Request body for creating a topic",
-        "examples": [
-          {
-            "name": "Promotions"
-          }
-        ]
-      },
       "CreateWebhookInput": {
         "type": "object",
         "required": ["url"],
@@ -61015,21 +60999,6 @@
         "examples": [
           {
             "subject": "Welcome aboard, {{ firstName }}"
-          }
-        ]
-      },
-      "UpdateTopicInput": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "$ref": "#/components/schemas/Name",
-            "description": "The name a person reads when they leave the topic; unique among the workspace's topics that are not archived"
-          }
-        },
-        "description": "Request body for renaming a topic",
-        "examples": [
-          {
-            "name": "Offers and promotions"
           }
         ]
       },
