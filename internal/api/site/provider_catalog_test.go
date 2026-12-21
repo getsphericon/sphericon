@@ -211,10 +211,10 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 		"$schema":"https://json-schema.org/draft/2020-12/schema",
 		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret","region"],
 		"properties":{
-			"apiKey":"type":"string","writeOnly":true,"minLength":1,"default":"private-default",
-			"apiSecret":"type":"string","writeOnly":true,"minLength":1,"pattern":"^[a-z-]+$",
+			"apiKey":{"type":"string","writeOnly":true,"minLength":1,"default":"private-default"},
+			"apiSecret":{"type":"string","writeOnly":true,"minLength":1,"pattern":"^[a-z-]+$"},
 			"region":{"type":"string","oneOf":[{"const":"eu","title":"Europe"},{"const":"us","title":"United States"}]},
-			"optional":"type":"string","maxLength":0,"default":"",
+			"optional":{"type":"string","maxLength":0,"default":""},
 			"alias":{"type":"string","maxLength":1,"examples":["😀"]}
 		}
 	}`
@@ -281,8 +281,8 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 		"type":"object","additionalProperties":false,"x-identity":["apiKey"],"required":["apiKey","apiSecret"],
 		"not":{"required":["apiKey"],"properties":{"apiKey":{"const":"reserved"}}},
 		"properties":{
-			"apiKey":"type":"string","writeOnly":true,
-			"apiSecret":"type":"string","writeOnly":true,
+			"apiKey":{"type":"string","writeOnly":true},
+			"apiSecret":{"type":"string","writeOnly":true},
 			"contact":{"type":"string","title":"Contact email","format":"email"}
 		}
 	}`

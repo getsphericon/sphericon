@@ -20,6 +20,7 @@ func entityID(key int64) string { return convert.ID[string](key) }
 // Converter maps the legacy envelope to each remaining Problem Details contract.
 //
 // goverter:converter
+// goverter:matchIgnoreCase
 // goverter:output:file ./converter_gen.go
 // goverter:enum:unknown @panic
 // goverter:extend collectTimestamp
@@ -32,15 +33,10 @@ type Converter interface {
 	// goverter:enum:transform value
 	Code(source validation.Code) siteapi.ProblemCode
 
-	// goverter:ignore Type Instance
 	Collect(source *Legacy) collectapi.ProblemDetails
-	// goverter:ignore Type Instance
 	Forms(source *Legacy) formsapi.ProblemDetails
-	// goverter:ignore Type Instance
 	Staff(source *Legacy) staffapi.ProblemDetails
-	// goverter:ignore Type Instance
 	Staffee(source *Legacy) staffeeapi.ProblemDetails
-	// goverter:ignore Type Instance
 	Service(source *Legacy) serviceapi.ProblemDetails
 
 	// goverter:enum:transform value

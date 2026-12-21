@@ -252,25 +252,25 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 		},
 		{
 			name: "executable markup", capture: `{"type":"Text","props":{"id":"text","text":"<img src=x onerror=alert(1)>"}}`,
-			field: "/definition/content/root/props/capture/0/props",
+			field: "definition.content.root.props.capture[0].props",
 		},
 		{
 			name: "unsafe capture image", capture: email + "," + button + `,{"type":"Image","props":{"id":"image","alt":"Offer","url":"data:image/svg+xml,invalid"}}`,
 			success: thanks,
-			field:   "/definition/content/root/props/capture/2/props/url",
+			field:   "definition.content.root.props.capture[2].props.url",
 		},
 		{
 			name: "unsafe success link", capture: email + "," + button,
 			success: `{"type":"UrlButton","props":{"id":"next","label":"Next","url":"https://trusted.example@other.example/"}}`,
-			field:   "/definition/content/root/props/success/0/props/url",
+			field:   "definition.content.root.props.success[0].props.url",
 		},
 		{
 			name: "missing submit", capture: email, success: thanks,
-			field: "/definition/content/root/props/capture",
+			field: "definition.content.root.props.capture",
 		},
 		{
 			name: "duplicate email", capture: email + `,{"type":"Email","props":{"id":"second","label":"Another email"}},` + button, success: thanks,
-			field: "/definition/content/root/props/capture/1",
+			field: "definition.content.root.props.capture[1]",
 		},
 		{
 			name: "duplicate first name",
@@ -280,7 +280,7 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 				`{"type":"FirstName","props":{"id":"second","label":"Given name"}}`,
 				button,
 			}, ","), success: thanks,
-			field: "/definition/content/root/props/capture/2",
+			field: "definition.content.root.props.capture[2]",
 		},
 		{
 			name: "duplicate permission",
@@ -290,7 +290,7 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 				`{"type":"Permission","props":{"id":"second","label":"Measure opens and clicks"}}`,
 				button,
 			}, ","), success: thanks,
-			field: "/definition/content/root/props/capture/2",
+			field: "definition.content.root.props.capture[2]",
 		},
 		{
 			name:    "empty permission statement",

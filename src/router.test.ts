@@ -3,12 +3,14 @@ import { createMemoryHistory } from '@tanstack/react-router'
 import { HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { siteUserGetMeQueryKey } from './generated/site/@tanstack/react-query.gen.ts'
 import {
   handleSiteIntegrationsList,
   handleSiteUserGetMe,
   handleSiteWorkspacesList,
 } from './generated/site/msw.gen.ts'
 import { zIntegrationChannel } from './generated/site/zod.gen.ts'
+import { staffMeGetQueryKey } from './generated/staff/@tanstack/react-query.gen.ts'
 import { handleStaffInstanceGetLicense, handleStaffMeGet } from './generated/staff/msw.gen.ts'
 import { StaffLicenseFeature, StaffPermission } from './generated/staff/types.gen.ts'
 import { handleStaffWorkspacesList } from './generated/staffee/msw.gen.ts'
@@ -101,6 +103,16 @@ test('the index route sends an unauthorized user to login', async () => {
   await router.navigate({ to: indexRoute.to })
 
   expect(router.state.location.pathname).toBe(loginRoute.to)
+})
+
+test('a protected route preserves the return path when an expired Site session has no error body', async () => {
+  const router = newRouter()
+  worker.use(handleSiteUserGetMe(() => new HttpResponse(null, { status: 401 })))
+
+  await router.navigate({ to: workspaceRoute.to, params: { workspaceId: '1' } })
+
+  expect(router.state.location.pathname).toBe(loginRoute.to)
+  expect(router.state.location.search).toMatchObject({ redirect: '/workspaces/1' })
 })
 
 test('an unknown workspace workspaceId falls back to the first workspace', async () => {
@@ -270,6 +282,29 @@ const user = (signupSurveyDue: boolean) => ({
   regionalFormat: null,
   signupSurveyDue,
   createdAt: '2026-01-01T00:00:00Z',
+})
+
+test('a refused Staff session clears Staff data while retaining the signed-in Site user', async () => {
+  const router = newRouter()
+  const { queryClient } = router.options.context
+  serveWorkspaces(['1'])
+  worker.use(
+    handleSiteUserGetMe({ body: user(false) }, { baseUrl: '/site' }),
+    handleStaffMeGet({ body: staffMe() }, { baseUrl: '/staff' }),
+    instanceWith(),
+  )
+  await router.navigate({ to: indexRoute.to })
+  const siteUser = queryClient.getQueryData(siteUserGetMeQueryKey())
+  expect(siteUser).toMatchObject({ emailVerified: true })
+
+  await router.navigate({ to: consoleHomeRoute.to })
+  expect(queryClient.getQueryData(staffMeGetQueryKey())).toBeDefined()
+  worker.use(handleStaffMeGet(() => staffProblem(401), { baseUrl: '/staff' }))
+  await router.invalidate()
+
+  expect(router.state.location.pathname).toBe(consoleLoginRoute.fullPath)
+  expect(queryClient.getQueryData(staffMeGetQueryKey())).toBeUndefined()
+  expect(queryClient.getQueryData(siteUserGetMeQueryKey())).toEqual(siteUser)
 })
 
 test('a user who owes the Sign-up survey is sent to it from the index route', async () => {

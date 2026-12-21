@@ -234,13 +234,13 @@ func TestSiteIntegrationIsUsedByTheVersionAnUnfinishedEnrollmentStandsOn(t *test
 }
 
 // The site independently keeps its response to invalid input and the refusal to remove a Tag in use.
-func TestSiteWireRefusalsPreserveProblemDetails(t *testing.T) {
+func TestSiteWireRefusalsUseFormValidation(t *testing.T) {
 	env := testhelper.Setup(t)
 	capture := func(inner ht.Client) ht.Client {
 		return &http.Client{Transport: connectionCheckTransport(func(r *http.Request) (*http.Response, error) {
 			res, err := inner.Do(r)
 			if err == nil {
-				assert.Equal(t, "application/problem+json", res.Header.Get("Content-Type"))
+				assert.Contains(t, res.Header.Get("Content-Type"), "application/json")
 				assert.Empty(t, res.Header.Get("Retry-After"))
 			}
 			return res, err

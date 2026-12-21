@@ -374,7 +374,7 @@ func TestSuppressionAndAFreezeApplyToTheTestInboxAsToAnyIntegration(t *testing.T
 
 	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, suppressedResult.DeliveryState)
 	heldResult := testhelper.ExternalRefusal(t, frozen, http.StatusBadRequest)
-	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", testhelper.SiteMessage(heldResult))
+	assert.Equal(t, "the message was not sent: sending is suspended for this workspace", heldResult.Detail.Value)
 	captured := newInboxFirstCaptures(t, env)
 	assert.Empty(t, captured, "neither message reached the inbox")
 }

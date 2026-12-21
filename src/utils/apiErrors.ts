@@ -34,21 +34,18 @@ export function isForbiddenError(error: unknown) {
   return getSiteError(error)?.status === 403
 }
 
-// Whether the error is a problem answering the status with the code.
-function isProblem(error: unknown, status: number, code: SiteErrorCode) {
+// Match a distinction used by a Site recovery flow.
+function hasSiteCode(error: unknown, status: number, code: SiteErrorCode) {
   const problem = getSiteError(error)
   return problem?.status === status && problem.code === code
 }
 
-// A 400 problem with code invalid_reference: a reference the request carries does not stand (a
-// mailed link that is forged, expired or spent, a pending sign-up that is gone), unlike an input a
-// rule refused, which is a 400 with another code and its fields in `errors` (ADR 0222).
+// An invalid reference describes a link or pending sign-up that cannot be used.
 export function isInvalidReferenceError(error: unknown) {
-  return isProblem(error, 400, SiteErrorCode.INVALID_REFERENCE)
+  return hasSiteCode(error, 400, SiteErrorCode.INVALID_REFERENCE)
 }
 
-// A 410 problem with code gone: a mailed link that only aged out, which its page offers to replace
-// (ADRs 0013, 0229), unlike one that is forged or spent (invalid_reference).
+// A 410 describes a mailed link that aged out and can be requested again (ADRs 0013, 0229).
 export function isGoneError(error: unknown) {
   return hasErrorStatus(error, [410])
 }
@@ -57,24 +54,22 @@ export function isGoneError(error: unknown) {
 // factor and the User's grace is over (ADR 0020). Any request to that Workspace
 // answers it until the User enrolls one.
 export function isSecondFactorRequiredError(error: unknown) {
-  return isProblem(error, 403, SiteErrorCode.SECOND_FACTOR_REQUIRED)
+  return hasSiteCode(error, 403, SiteErrorCode.SECOND_FACTOR_REQUIRED)
 }
 
 // A 403 problem with code email_verification_required: login refused an Unverified
 // User until the emailed link is followed (ADR 0030).
 export function isEmailVerificationRequiredError(error: unknown) {
-  return isProblem(error, 403, SiteErrorCode.EMAIL_VERIFICATION_REQUIRED)
+  return hasSiteCode(error, 403, SiteErrorCode.EMAIL_VERIFICATION_REQUIRED)
 }
 
 // A 503 problem with code migrations_pending: a development server's database has not run the
 // migrations its build needs (ADR 0033), and the error page offers to run them.
 export function isMigrationsPendingError(error: unknown) {
-  return isProblem(error, 503, SiteErrorCode.MIGRATIONS_PENDING)
+  return hasSiteCode(error, 503, SiteErrorCode.MIGRATIONS_PENDING)
 }
 
-// A 429 problem body carries `status: 429` (RFC 7807): a rate limit was hit
-// (ADR 0025). The generated client types it, so callers branch on the status, not
-// on the English detail.
+// Both consoles use HTTP 429 for a rate limit (ADR 0025).
 export function isRateLimitedError(error: unknown) {
   return hasErrorStatus(error, [429]) || hasStaffErrorStatus(error, [429])
 }
@@ -105,9 +100,7 @@ export function getProblemMessage(error: unknown) {
   return staff?.detail ?? staff?.title
 }
 
-// The refusals a Broadcast's review lists at a field (ADR 0272), as the error the refused write would
-// have been: a 400 problem listing each field in `errors`, so a form places them as it places the
-// refusal of a Save (src/forms/refusals.ts). The review answers 200, so nothing else raises them.
+// Turn a successful Broadcast review's refusals into the validation result used by the form.
 export function refusedAtFields(refusals: readonly ReviewRefusal[]) {
   const fields = Object.fromEntries(
     refusals.flatMap(({ field, message }) => (field ? [[fieldNameOf(field), message]] : [])),
@@ -134,8 +127,7 @@ export function getProblemStatusLine(error: unknown) {
   return undefined
 }
 
-// What a development server adds to a 500 (the `debug` member of the problem): the error, the
-// stack of a panic and the request. A production Instance never sends it.
+// The diagnostic block a development instance can send on the Staff surface.
 export function getProblemDebug(error: unknown) {
   return asStaffProblem(error)?.debug
 }
@@ -209,24 +201,24 @@ export function fieldNameOfPath(keys: readonly string[]) {
 // A 409 problem with code postal_address_required: marketing email was not armed because the
 // Workspace has no postal address (ADR 0156); the refusal points the person to the setting.
 export function isPostalAddressRequiredError(error: unknown) {
-  return isProblem(error, 409, SiteErrorCode.POSTAL_ADDRESS_REQUIRED)
+  return hasSiteCode(error, 409, SiteErrorCode.POSTAL_ADDRESS_REQUIRED)
 }
 
 // A 409 problem with code consent_statement_required: marketing email was not armed because the
 // Workspace has not stated that its list consented (ADR 0268); the refusal points the person to the
 // setting.
 export function isConsentStatementRequiredError(error: unknown) {
-  return isProblem(error, 409, SiteErrorCode.CONSENT_STATEMENT_REQUIRED)
+  return hasSiteCode(error, 409, SiteErrorCode.CONSENT_STATEMENT_REQUIRED)
 }
 
 // A 409 problem with code local_time_passed: the local time of a Local-time schedule has already come
 // in the first time zone to reach it (ADR 0157); its detail names the earliest date it can still take.
 export function isLocalTimePassedError(error: unknown) {
-  return isProblem(error, 409, SiteErrorCode.LOCAL_TIME_PASSED)
+  return hasSiteCode(error, 409, SiteErrorCode.LOCAL_TIME_PASSED)
 }
 
 // A 409 problem with code unverified_from: a send step sends from a From on no verified Sending
 // domain (ADR 0233); the refusal points the person to Domains.
 export function isUnverifiedFromError(error: unknown) {
-  return isProblem(error, 409, SiteErrorCode.UNVERIFIED_FROM)
+  return hasSiteCode(error, 409, SiteErrorCode.UNVERIFIED_FROM)
 }

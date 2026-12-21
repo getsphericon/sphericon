@@ -17,6 +17,8 @@ type Legacy struct {
 	Code          validation.Code `json:"code"`
 	Title         OptionalString  `json:"title,omitzero"`
 	Status        OptionalInt32   `json:"status,omitzero"`
+	Type          OptionalString  `json:"type,omitzero"`
+	Instance      OptionalString  `json:"instance,omitzero"`
 	Detail        OptionalString  `json:"detail,omitzero"`
 	Errors        []Field         `json:"errors,omitempty"`
 	RetryAfter    OptionalInt32   `json:"retryAfter,omitzero"`
@@ -52,7 +54,7 @@ type Workspace struct {
 type Debug struct {
 	Error     string         `json:"error"`
 	Stack     OptionalString `json:"stack,omitzero"`
-	RequestId OptionalString `json:"requestId,omitzero"`
+	RequestID OptionalString `json:"requestId,omitzero"`
 	Method    string         `json:"method"`
 	Path      string         `json:"path"`
 }
@@ -99,7 +101,7 @@ func NewLegacy(f response.Failure) *Legacy {
 			d.Stack = optional(&f.Debug.Stack)
 		}
 		if f.Debug.RequestID != "" {
-			d.RequestId = optional(&f.Debug.RequestID)
+			d.RequestID = optional(&f.Debug.RequestID)
 		}
 		p.Debug = optional(&d)
 	}
