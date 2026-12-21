@@ -88,7 +88,7 @@ func body(f response.Failure) *siteapi.SiteError {
 	for _, user := range f.UsedBy {
 		used := siteapi.SiteErrorUsedBy{
 			Kind: siteapi.SiteErrorUsedByKind(user.Kind),
-			ID:   convert.ID[siteapi.EntityId](user.ID),
+			ID:   convert.ID[siteapi.EntityID](user.ID),
 			Name: user.Name,
 		}
 		if user.Count > 0 {
@@ -101,7 +101,7 @@ func body(f response.Failure) *siteapi.SiteError {
 	}
 	for _, ws := range f.Workspaces {
 		p.Workspaces = append(p.Workspaces, siteapi.SiteErrorWorkspace{
-			ID: convert.ID[siteapi.EntityId](ws.ID), Name: ws.Name,
+			ID: convert.ID[siteapi.EntityID](ws.ID), Name: ws.Name,
 		})
 	}
 	return p

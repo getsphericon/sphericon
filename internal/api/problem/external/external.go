@@ -83,7 +83,7 @@ func render(f response.Failure) externalapi.ProblemDetails {
 			debug.Stack = externalapi.NewOptString(d.Stack)
 		}
 		if d.RequestID != "" {
-			debug.RequestId = externalapi.NewOptString(d.RequestID)
+			debug.RequestID = externalapi.NewOptString(d.RequestID)
 		}
 		p.Debug = externalapi.NewOptProblemDebug(debug)
 	}
@@ -91,7 +91,7 @@ func render(f response.Failure) externalapi.ProblemDetails {
 		p.Errors = append(p.Errors, externalapi.FieldProblem{Pointer: field.Path.Pointer(), Code: mapper.Code(field.Code), Detail: field.Detail})
 	}
 	for _, u := range f.UsedBy {
-		by := externalapi.UsedBy{Kind: mapper.UsedByKind(u.Kind), ID: convert.ID[externalapi.EntityId](u.ID), Name: u.Name}
+		by := externalapi.UsedBy{Kind: mapper.UsedByKind(u.Kind), ID: convert.ID[externalapi.EntityID](u.ID), Name: u.Name}
 		if u.Count > 0 {
 			by.Count = externalapi.NewOptInt32(narrow.Int32(u.Count))
 		}

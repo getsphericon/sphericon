@@ -8,14 +8,14 @@ Go ee/api/staff/holds.go -> gen/service#ServiceHoldsClearParams
 Go ee/api/staff/holds.go -> gen/service#ServiceHoldsListParams
 Go ee/api/staff/holds.go -> gen/service#ServiceHoldsSetParams
 Go ee/api/staff/resources/inputs.go -> gen/service
-Go ee/api/staff/resources/inputs.go -> gen/service#HoldActionUrl
+Go ee/api/staff/resources/inputs.go -> gen/service#HoldActionURL
 Go ee/api/staff/resources/inputs.go -> gen/service#HoldInput
-Go ee/api/staff/resources/inputs.go -> gen/service#OptNilHoldActionUrl
+Go ee/api/staff/resources/inputs.go -> gen/service#OptNilHoldActionURL
 Go ee/api/staff/resources/inputs.go -> gen/service#ServiceHoldsClearParams
 Go ee/api/staff/resources/inputs.go -> gen/service#Timestamp
 Go ee/api/staff/resources/resources.go -> gen/service
 Go ee/api/staff/resources/resources.go -> gen/service#EmailAddress
-Go ee/api/staff/resources/resources.go -> gen/service#EntityId
+Go ee/api/staff/resources/resources.go -> gen/service#EntityID
 Go ee/api/staff/resources/resources.go -> gen/service#HoldClearResult
 Go ee/api/staff/resources/resources.go -> gen/service#HoldList
 Go ee/api/staff/resources/resources.go -> gen/service#HoldResource
@@ -46,7 +46,7 @@ Go ee/api/staff/resources/resources.go -> gen/service#WorkspaceUsageResource
 Go ee/api/staff/service_usage.go -> ee/api/staff/resources
 Go ee/api/staff/service_usage.go -> ee/api/staff/resources#ServiceEntityKey
 Go internal/api/auth/auth.go -> gen/collect
-Go internal/api/auth/auth.go -> gen/collect#ApiKeyAuth
+Go internal/api/auth/auth.go -> gen/collect#APIKeyAuth
 Go internal/api/auth/auth.go -> gen/collect#OperationName
 Go internal/api/auth/auth.go -> gen/collect#SecurityHandler
 Go internal/api/auth/auth.go -> gen/external
@@ -55,7 +55,7 @@ Go internal/api/auth/auth.go -> gen/external#BootstrapTokenAuth
 Go internal/api/auth/auth.go -> gen/external#OperationName
 Go internal/api/auth/auth.go -> gen/external#SecurityHandler
 Go internal/api/auth/auth.go -> gen/site
-Go internal/api/auth/auth.go -> gen/site#ApiKeyAuth
+Go internal/api/auth/auth.go -> gen/site#APIKeyAuth
 Go internal/api/auth/auth.go -> gen/site#OperationName
 Go internal/api/auth/auth.go -> gen/site#SecurityHandler
 Go internal/api/auth/auth.go -> gen/site#SitePublicInvitationsAcceptOperation
@@ -104,7 +104,7 @@ Go internal/api/problem/refusal.go -> gen/site
 Go internal/api/problem/refusal.go -> gen/site#NewOptString
 Go internal/api/problem/refusal.go -> gen/site#ReviewRefusal
 Go internal/server/forms.go -> gen/collect
-Go internal/server/forms.go -> gen/collect#ApiKeyAuth
+Go internal/server/forms.go -> gen/collect#APIKeyAuth
 TypeSpec collect/resources/events.tsp#CollectEventInput.properties -> common/scalars.tsp#JsonObject
 TypeSpec collect/resources/events.tsp#CollectEvents.create -> common/errors.tsp#Problem
 TypeSpec collect/resources/identify.tsp#CollectIdentify.create -> common/errors.tsp#Problem

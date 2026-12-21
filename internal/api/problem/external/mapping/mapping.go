@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
-func entityID(key int64) externalapi.EntityId { return convert.ID[externalapi.EntityId](key) }
+func entityID(key int64) externalapi.EntityID { return convert.ID[externalapi.EntityID](key) }
 
 // Converter maps classified refusal details to external API DTOs.
 //

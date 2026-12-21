@@ -18,7 +18,7 @@ import (
 func listTopicNames(t *testing.T, c *siteapi.Client, archived bool) []string {
 	t.Helper()
 	list, err := c.SiteTopicsList(t.Context(), siteapi.SiteTopicsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		PageSize:    siteapi.NewOptInt32(100),
 		Archived:    siteapi.NewOptBool(archived),
 	})
@@ -44,11 +44,11 @@ func createTopic(t *testing.T, c *siteapi.Client, name string) (*siteapi.SiteTop
 	t.Helper()
 	// test writes: the callers check the Topic this creates, or the refusal of its name
 	return c.SiteTopicsCreate(t.Context(), &siteapi.CreateTopicInput{Name: siteapi.Name(name)},
-		siteapi.SiteTopicsCreateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID)})
+		siteapi.SiteTopicsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 }
 
 func topicParams(id int64) siteapi.SiteTopicsUpdateParams {
-	return siteapi.SiteTopicsUpdateParams{WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.AcmeID), TopicId: idStr(id)}
+	return siteapi.SiteTopicsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TopicID: idStr(id)}
 }
 
 // Any Member manages Topics in the console: one is created, renamed, archived and restored, and the
@@ -192,7 +192,7 @@ func TestSiteATopicListsItsBroadcasts(t *testing.T) {
 	c := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
 
 	list, err := c.SiteTopicsList(t.Context(), siteapi.SiteTopicsListParams{
-		WorkspaceId: testhelper.EID[siteapi.EntityId](fixtures.BcTopicID), PageSize: siteapi.NewOptInt32(100),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.BcTopicID), PageSize: siteapi.NewOptInt32(100),
 	})
 	require.NoError(t, err)
 
@@ -212,19 +212,19 @@ func TestSiteADraftOfAnArchivedTopicIsRefusedSchedulingAndSendingNow(t *testing.
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
 	ctx := t.Context()
-	id := testhelper.EID[siteapi.EntityId](fixtures.BroadcastBcTopicDraftArchivedTopicID)
-	workspace := testhelper.EID[siteapi.EntityId](fixtures.BcTopicID)
+	id := testhelper.EID[siteapi.EntityID](fixtures.BroadcastBcTopicDraftArchivedTopicID)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.BcTopicID)
 	revision := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastBcTopicDraftArchivedTopicID))
 
 	_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceId: workspace, BroadcastId: id})
+		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: workspace, BroadcastID: id})
 	scheduleProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision}, siteapi.SiteBroadcastsSendParams{WorkspaceId: workspace, BroadcastId: id})
+	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision}, siteapi.SiteBroadcastsSendParams{WorkspaceID: workspace, BroadcastID: id})
 	sendProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 
 	assert.Contains(t, map[string]string(scheduleProblem.Fields), "topicId", "the refusal is placed on topicId")
 	assert.Contains(t, map[string]string(sendProblem.Fields), "topicId", "the refusal is placed on topicId")
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceId: workspace, BroadcastId: id})
+	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: workspace, BroadcastID: id})
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateDraft, got.SendState)
 }
