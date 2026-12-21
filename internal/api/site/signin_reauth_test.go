@@ -18,7 +18,7 @@ const (
 	enrollmentPath = "/site/me/second-factor/enrollment"
 	confirmPath    = "/site/me/second-factor/enrollment/confirm"
 	regeneratePath = "/site/me/second-factor/recovery-codes"
-	disablePath    = "/site/me/second-factor/disable"
+	disablePath    = "/site/me/second-factor"
 	statusPath     = "/site/me/second-factor"
 )
 
@@ -81,7 +81,7 @@ func TestReauthAPasswordlessUserWithAFreshProviderLoginEnrollsRegeneratesAndDisa
 	require.Equal(t, http.StatusOK, code, raw)
 	require.NotEmpty(t, session)
 	r.clock.Advance(time.Minute) // a code works once: the next one is of the next step
-	code, _, raw = r.call(t, http.MethodPost, disablePath, session, `{"code":"`+r.totp(t, secret)+`"}`)
+	code, _, raw = r.call(t, http.MethodDelete, disablePath, session, `{"code":"`+r.totp(t, secret)+`"}`)
 	assert.Equal(t, http.StatusNoContent, code, raw)
 }
 

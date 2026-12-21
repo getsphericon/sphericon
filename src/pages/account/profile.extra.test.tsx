@@ -3,9 +3,9 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteSecondFactorGetStatus,
-  handleSiteUserEmailChange,
+  handleSiteUserEmailChangesCreate,
   handleSiteUserGetMe,
-  handleSiteUserSignOutEverywhere,
+  handleSiteUserSessionsDelete,
   handleSiteUserUpdateMe,
   handleSiteWorkspaceDeletionsList,
 } from '../../generated/site/msw.gen.ts'
@@ -67,8 +67,10 @@ function serveProfile(
     }),
     handleSiteWorkspaceDeletionsList({ body: [] }),
     handleSiteUserUpdateMe(async ({ request }) => serve('update', json)(request)),
-    handleSiteUserEmailChange(async ({ request }) => serve('emailChange', noContent)(request)),
-    handleSiteUserSignOutEverywhere(async ({ request }) =>
+    handleSiteUserEmailChangesCreate(async ({ request }) =>
+      serve('emailChange', noContent)(request),
+    ),
+    handleSiteUserSessionsDelete(async ({ request }) =>
       serve('signOutEverywhere', noContent)(request),
     ),
   )

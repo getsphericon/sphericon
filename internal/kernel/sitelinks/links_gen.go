@@ -382,9 +382,9 @@ func LegalDocumentsGet(key string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/legal-documents/{key}").Link(key)
 }
 
-// LegalDocumentsSignupItems is the link of GET /site/signup-items (SiteLegalDocuments_signupItems).
-func LegalDocumentsSignupItems() applink.Link {
-	return applink.NewEndpoint(paths.Site + "/signup-items").Link()
+// LegalDocumentsSignUpItemsList is the link of GET /site/sign-up-items (SiteLegalDocuments_signUpItemsList).
+func LegalDocumentsSignUpItemsList() applink.Link {
+	return applink.NewEndpoint(paths.Site + "/sign-up-items").Link()
 }
 
 // LiveEventsList is the link of GET /site/workspaces/{workspaceId}/live-events (SiteLiveEvents_list).

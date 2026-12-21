@@ -58,7 +58,7 @@ func validAnswers() *siteapi.SiteSignupSurveyInput {
 func submitSurvey(t *testing.T, c *siteapi.Client, in *siteapi.SiteSignupSurveyInput) error {
 	t.Helper()
 	// test writes: the survey submit is the operation under test: every caller asserts the answers it stores or refuses
-	return c.SiteSignupSurveySubmit(t.Context(), in)
+	return c.SiteSignupSurveyCreate(t.Context(), in)
 }
 
 func responseOf(t *testing.T, env *testhelper.TestEnv, email string) *ent.SignupSurveyResponse {
@@ -251,7 +251,7 @@ func TestASubmitOutsideTheContractStoresNothingAndKeepsTheSurveyDue(t *testing.T
 			env := surveyOn(t)
 			newcomer := signUpForSurvey(t, env)
 
-			err := newcomer.SiteSignupSurveySubmit(t.Context(), in)
+			err := newcomer.SiteSignupSurveyCreate(t.Context(), in)
 
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			answered := hasResponse(t, env, surveyEmail)
@@ -280,7 +280,7 @@ func TestDeletingTheUserRemovesTheirSurveyAnswers(t *testing.T) {
 	env := surveyOn(t)
 	ann := env.SiteActor(t, fixtures.SurveyAnsweredAnnEmail)
 
-	err := deleteUser(t, ann, &siteapi.SiteDeleteUserInput{
+	err := deleteUser(t, env, ann, &deleteUserInput{
 		Email:           fixtures.SurveyAnsweredAnnEmail,
 		CurrentPassword: siteapi.NewOptString("password"),
 	})

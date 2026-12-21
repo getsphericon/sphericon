@@ -145,11 +145,13 @@ model SitePasskeyRegistrationInput {
   credential: SitePasskeyRegistrationResponse;
 }
 
-@route("/me/passkeys")
+// A ceremony is a challenge and the Passkey it ends in, as the session's are.
+@route("/me")
 @tag("Site Passkeys")
 namespace SitePasskeys {
   /** List the authenticated User's Passkeys */
   @get
+  @route("/passkeys")
   op list():
     | {
         @statusCode statusCode: 200;
@@ -161,8 +163,8 @@ namespace SitePasskeys {
    * in a signed, httpOnly cookie. Nothing is written: the ceremony is stateless until it
    * finishes (ADR 0051). The options exclude the Passkeys the User already holds. */
   @post
-  @route("/registration")
-  op beginRegistration():
+  @route("/passkey-challenge")
+  op challengeCreate():
     | {
         @statusCode statusCode: 200;
 
@@ -180,11 +182,11 @@ namespace SitePasskeys {
    * or spent challenge, a response the library refuses, an authenticator that did not verify
    * the user, or a credential already registered. */
   @post
-  @route("/registration/finish")
-  op finishRegistration(
+  @route("/passkeys")
+  op create(
     @body body: SitePasskeyRegistrationInput,
 
-    /** The ceremony cookie set by `beginRegistration` */
+    /** The ceremony cookie set by `challengeCreate` */
     @cookie("PASSKEY") ceremony?: string,
   ):
     | {
@@ -198,8 +200,8 @@ namespace SitePasskeys {
    * stands in for the password of a User who has none (ADR 0052). 404 when Passkeys are
    * unavailable or the User holds none. */
   @post
-  @route("/check")
-  op beginCheck():
+  @route("/passkey-check-challenge")
+  op checkChallengeCreate():
     | {
         @statusCode statusCode: 200;
 
@@ -215,11 +217,11 @@ namespace SitePasskeys {
    * reissued carrying the time of the check, which counts as the proof of identity for the
    * next few minutes; no session ends. 403 for any response that does not verify. */
   @post
-  @route("/check/finish")
-  op finishCheck(
+  @route("/passkey-checks")
+  op checksCreate(
     @body body: SitePasskeyCheckInput,
 
-    /** The ceremony cookie set by `beginCheck` */
+    /** The ceremony cookie set by `checkChallengeCreate` */
     @cookie("PASSKEY") ceremony?: string,
   ):
     | {
@@ -233,7 +235,7 @@ namespace SitePasskeys {
   /** Rename a Passkey of the authenticated User. 404 for an unknown Passkey or another User's,
    * 400 for a name that is empty or longer than 100 characters. */
   @patch
-  @route("/{passkeyId}")
+  @route("/passkeys/{passkeyId}")
   op rename(@path passkeyId: EntityId, @body body: SitePasskeyRenameInput):
     | {
         @statusCode statusCode: 200;
@@ -248,7 +250,7 @@ namespace SitePasskeys {
    * 409 when it is the last way the User can sign in: no password, no Linked identity and no
    * other Passkey. */
   @delete
-  @route("/{passkeyId}")
+  @route("/passkeys/{passkeyId}")
   op remove(@path passkeyId: EntityId, @body body: SitePasskeyRemoveInput):
     | {
         @statusCode statusCode: 204;

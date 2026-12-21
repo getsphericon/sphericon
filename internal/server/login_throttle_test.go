@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -239,12 +240,15 @@ func TestSecondFactorPasswordChecksFeedTheLoginThrottle(t *testing.T) {
 	}
 
 	assert.Equal(t, http.StatusTooManyRequests, regenerate(fixtures.SecondFactorSamPassword))
-	for path, body := range map[string]string{
-		"/site/me/second-factor/disable":    fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamRecoveryCode),
-		"/site/me/second-factor/enrollment": fmt.Sprintf(`{"currentPassword":%q}`, fixtures.SecondFactorSamPassword),
+	for _, call := range []struct{ method, path, body string }{
+		{http.MethodDelete, "/site/me/second-factor", fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamRecoveryCode)},
+		{http.MethodPost, "/site/me/second-factor/enrollment", fmt.Sprintf(`{"currentPassword":%q}`, fixtures.SecondFactorSamPassword)},
 	} {
-		rec := postJSON(t, env, path, body, cookie)
-		assert.Equal(t, http.StatusTooManyRequests, rec.Code, path)
+		req := httptest.NewRequestWithContext(t.Context(), call.method, call.path, strings.NewReader(call.body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Cookie", cookie["Cookie"])
+		rec := env.Serve(req)
+		assert.Equal(t, http.StatusTooManyRequests, rec.Code, call.path)
 	}
 	rec := login(t, env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
 	assert.Equal(t, http.StatusTooManyRequests, rec.Code, "one counter with the login")

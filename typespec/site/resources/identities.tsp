@@ -45,11 +45,13 @@ model SiteIdentityLinkStarted {
   redirectUrl: string;
 }
 
-@route("/me/identities")
+// A link is a noun of its own, next to the identities it adds.
+@route("/me")
 @tag("Site Linked Identities")
 namespace SiteIdentities {
   /** List the authenticated User's Linked identities */
   @get
+  @route("/identities")
   op list():
     | {
         @statusCode statusCode: 200;
@@ -68,8 +70,8 @@ namespace SiteIdentities {
    * none, no fresh proof, 404 for a provider that is not
    * configured. */
   @post
-  @route("/link")
-  op link(@body body: SiteIdentityLinkInput):
+  @route("/identity-links")
+  op linksCreate(@body body: SiteIdentityLinkInput):
     | {
         @statusCode statusCode: 200;
 
@@ -84,7 +86,7 @@ namespace SiteIdentities {
    * and no other identity). Every other session ends; the acting one continues under the
    * cookie set here. */
   @delete
-  @route("/{identityId}")
+  @route("/identities/{identityId}")
   op unlink(@path identityId: EntityId):
     | {
         @statusCode statusCode: 204;

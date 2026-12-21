@@ -192,7 +192,7 @@ func renameAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, name st
 func deleteSelf(t *testing.T, env *testhelper.TestEnv, email, password string) {
 	t.Helper()
 	// test writes: the user deletion is the operation under test: the caller asserts the review still shows the author who is gone
-	_, err := env.SiteActor(t, email).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{Email: siteapi.EmailAddress(email), CurrentPassword: siteapi.NewOptString(password)})
+	err := deleteUser(t, env, env.SiteActor(t, email), &deleteUserInput{Email: email, CurrentPassword: siteapi.NewOptString(password)})
 	require.NoError(t, err)
 }
 

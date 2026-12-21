@@ -5,7 +5,7 @@ import {
   handleSiteAuthPendingSignUpGet,
   handleSiteAuthPendingSignUpDecline,
   handleSiteAuthPendingSignUpAccept,
-  handleSiteLegalDocumentsSignupItems,
+  handleSiteLegalDocumentsSignUpItemsList,
 } from '../../generated/site/msw.gen.ts'
 import { SignupItemKind } from '../../generated/site/types.gen.ts'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
@@ -42,7 +42,7 @@ function pendingSignup() {
     handleSiteAuthPendingSignUpGet({
       body: { provider: 'Google', email: 'nina@gmail.com', name: 'Nina' },
     }),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
   )
 }
 
@@ -92,7 +92,7 @@ test('the Sign-up items are read while the pending sign-up is', async () => {
       await held.promise
       return HttpResponse.json({ provider: 'Google', email: 'nina@gmail.com', name: 'Nina' })
     }),
-    handleSiteLegalDocumentsSignupItems(() => {
+    handleSiteLegalDocumentsSignUpItemsList(() => {
       reads.push('items')
       return HttpResponse.json({ items: SIGNUP_ITEMS })
     }),
@@ -153,7 +153,7 @@ test('an expired sign-up says so and offers to start again', async () => {
     handleSiteAuthPendingSignUpGet(() =>
       problem(400, { code: 'invalid_reference', detail: 'this sign-up has expired' }),
     ),
-    handleSiteLegalDocumentsSignupItems({ body: { items: SIGNUP_ITEMS } }),
+    handleSiteLegalDocumentsSignUpItemsList({ body: { items: SIGNUP_ITEMS } }),
   )
   const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 

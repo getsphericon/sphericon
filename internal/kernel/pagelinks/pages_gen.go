@@ -169,9 +169,9 @@ func SignUpPending() applink.Link {
 	return applink.NewEndpoint("/sign-up/pending").Link()
 }
 
-// SignupSurvey is the link of the app's page /signup-survey.
-func SignupSurvey() applink.Link {
-	return applink.NewEndpoint("/signup-survey").Link()
+// SignUpSurvey is the link of the app's page /sign-up/survey.
+func SignUpSurvey() applink.Link {
+	return applink.NewEndpoint("/sign-up/survey").Link()
 }
 
 // UndoEmailChange is the link of the app's page /undo-email-change.

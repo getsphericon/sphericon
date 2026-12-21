@@ -53,7 +53,7 @@ var (
 	// ErrNotActive: the User has no confirmed Second factor, so their own step that needs one
 	// (regenerating the Recovery codes, disabling) has nothing to act on.
 	ErrNotActive = validation.Conflict("secondfactor: no active second factor", i18n.ErrorsSecondFactorNotActive)
-	// ErrDeletionCodeInvalid: the code that confirms the User's own deletion is wrong. Like a
+	// ErrDeletionCodeInvalid: the code that proves the User for their own deletion is wrong. Like a
 	// wrong password it fails the proof of who asks (403), and the caller counts it on the
 	// Login throttle (ADR 0025).
 	ErrDeletionCodeInvalid = validation.Denied("secondfactor: invalid deletion code", i18n.ErrorsSecondFactorCodeInvalid)
@@ -354,27 +354,28 @@ func (m *Module) Verify(ctx context.Context, pending login.Pending[*ent.User], c
 	return method, err
 }
 
-// DeletionCode spends code on the transaction tx of User deletion (ADR 0050, the use case
-// internal/usecase/userdeletion), a transaction of the module's bus whose User row locked the caller
-// has locked and freshly read: with a Second factor the code must be a current TOTP code or an
-// unused Recovery code (ErrDeletionCodeInvalid otherwise), and it is spent, its use recorded, only if
-// the deletion commits; without one it confirms nothing. A blank code is never the User's, so it is
-// refused under its field (ErrInvalidCode), which the caller does not count: the contract cannot
-// refuse it, since a User without a Second factor sends none. It keeps the lock order of every
-// change of the factor: the User row, the factor row, then the codes.
-func (m *Module) DeletionCode(ctx context.Context, tx *ent.Client, locked *ent.User, code string) error {
-	f, err := factorOf(ctx, tx, locked.ID)
-	if err != nil || !active(f) {
+// ProveCode proves the User's possession for a fresh proof (ADR 0176, ADR 0050): with a Second
+// factor the code must be a current TOTP code or an unused Recovery code (ErrDeletionCodeInvalid
+// otherwise), and it is spent, its use recorded, in a transaction of its own; without one it
+// proves nothing and asks nothing. A blank code is never the User's, so it is refused under its
+// field (ErrInvalidCode), which the caller does not count: the contract cannot refuse it, since a
+// User without a Second factor sends none. It keeps the lock order of every change of the factor:
+// the User row, the factor row, then the codes.
+func (m *Module) ProveCode(ctx context.Context, userID int64, code string) error {
+	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		before, err := m.lockedIn(ctx, tx, userID)
+		if err != nil || !active(before.Factor) {
+			return err
+		}
+		if code == "" {
+			return ErrInvalidCode
+		}
+		_, _, err = m.verify(ctx, tx, before, code)
+		if errors.Is(err, ErrInvalidCode) {
+			return ErrDeletionCodeInvalid
+		}
 		return err
-	}
-	if code == "" {
-		return ErrInvalidCode
-	}
-	_, _, err = m.verify(ctx, tx, snapshot{User: locked, Factor: f}, code)
-	if errors.Is(err, ErrInvalidCode) {
-		return ErrDeletionCodeInvalid
-	}
-	return err
+	})
 }
 
 // ChallengeBinding is the value a login challenge (ADR 0020) is keyed to: it

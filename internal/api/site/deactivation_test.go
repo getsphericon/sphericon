@@ -122,7 +122,7 @@ func TestUserDeletionDeletesADeactivatedMembership(t *testing.T) {
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
 	// test writes: the user deletion is the operation under test
-	_, err := env.SiteActor(t, fixtures.InitechLapsedLouEmail).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{
+	err := deleteUser(t, env, env.SiteActor(t, fixtures.InitechLapsedLouEmail), &deleteUserInput{
 		Email: fixtures.InitechLapsedLouEmail, CurrentPassword: siteapi.NewOptString(fixtures.InitechLapsedLouPassword),
 	})
 	require.NoError(t, err)

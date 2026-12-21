@@ -195,7 +195,7 @@ func TestInvitingAnUnreachableAddressIsRefused(t *testing.T) {
 func TestChangingTheEmailToAnUnreachableAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+	err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
 		NewEmail: "john@example", CurrentPassword: fixtures.OwnerJohnPassword,
 	})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)

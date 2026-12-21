@@ -19,7 +19,6 @@ import (
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	consentrecords "github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	joinlinks "github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	memberships "github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -53,7 +52,6 @@ import (
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
-	userdeletion "github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -1425,15 +1423,6 @@ func (c *InputsImpl) OnsiteFormVisit(source site.FormVisitKind) onsiteformdef.Vi
 	}
 	return onsiteformdefVisit
 }
-func (c *InputsImpl) OptionalConsentChange(source *site.SiteOptionalConsentChange) consentrecords.SetOptionalConsentInput {
-	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
-	if source != nil {
-		// consentrecordsSetOptionalConsentInput.Key: ignore
-		consentrecordsSetOptionalConsentInput.Version = string((*source).Version)
-		consentrecordsSetOptionalConsentInput.Accepted = (*source).Accepted
-	}
-	return consentrecordsSetOptionalConsentInput
-}
 func (c *InputsImpl) OrderFeedIn(source site.OrderFeed) orderorigin.Feed {
 	var orderoriginFeed orderorigin.Feed
 	switch source {
@@ -2479,17 +2468,6 @@ func (c *InputsImpl) TransactionalStatus(source site.SiteTransactionalEmailDeliv
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return deliverystateState
-}
-func (c *InputsImpl) UserDeletion(source *site.SiteDeleteUserInput) userdeletion.Request {
-	var userdeletionRequest userdeletion.Request
-	if source != nil {
-		// userdeletionRequest.UserID: ignore
-		userdeletionRequest.Email = string((*source).Email)
-		userdeletionRequest.Password = stringIn((*source).CurrentPassword)
-		userdeletionRequest.Token = stringIn((*source).Token)
-		userdeletionRequest.Code = stringIn((*source).Code)
-	}
-	return userdeletionRequest
 }
 func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.VerifyEmailLinkInput {
 	var signupVerifyEmailLinkInput signup.VerifyEmailLinkInput

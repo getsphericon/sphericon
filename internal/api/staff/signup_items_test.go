@@ -63,7 +63,7 @@ func published(t *testing.T, c *staffapi.Client, id staffapi.EntityId, label str
 // visibleItems is what a visitor's sign-up form reads.
 func (h *harness) visibleItems(t *testing.T) []siteapi.SiteSignupItem {
 	t.Helper()
-	res, err := h.env.SiteAnonymous(t).SiteLegalDocumentsSignupItems(t.Context())
+	res, err := h.env.SiteAnonymous(t).SiteLegalDocumentsSignUpItemsList(t.Context())
 	require.NoError(t, err)
 	return res.Items
 }

@@ -114,8 +114,8 @@ func TestADeletionLinkIsAskedOnlyByAUserWithNoPassword(t *testing.T) {
 	env := testhelper.Setup(t)
 	r := requests(env)
 
-	require.NoError(t, r.DeletionLink(t.Context(), fixtures.ProviderOnlyPiaID, fixtures.ProviderOnlyPiaEmail))
-	err := r.DeletionLink(t.Context(), fixtures.OwnerJohnID, fixtures.OwnerJohnEmail)
+	require.NoError(t, r.DeletionLink(t.Context(), fixtures.ProviderOnlyPiaID))
+	err := r.DeletionLink(t.Context(), fixtures.OwnerJohnID)
 
 	require.ErrorIs(t, err, users.ErrDeletionUsePassword)
 	queued := published(t, env)

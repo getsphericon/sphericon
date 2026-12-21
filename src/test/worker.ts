@@ -5,7 +5,7 @@ import {
   handleSiteAuthSignInProvidersList,
   handleSiteBrandKitGet,
   handleSiteIdentitiesList,
-  handleSiteLegalDocumentsSignupItems,
+  handleSiteLegalDocumentsSignUpItemsList,
   handleSiteOptionalConsentsList,
   handleSiteOnsiteFormReportsGet,
   handleSiteAuthSessionPasskeyChallengeCreate,
@@ -54,7 +54,7 @@ export const worker = setupWorker(
   // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.
   handleSiteAuthSignInProvidersList({ body: { items: [], signUpOpen: true } }),
   // The sign-up form asks the Sign-up items in effect; by default the Instance has none.
-  handleSiteLegalDocumentsSignupItems({ body: { items: [] } }),
+  handleSiteLegalDocumentsSignUpItemsList({ body: { items: [] } }),
   // Account settings list the optional consents in effect; by default the Instance has none.
   handleSiteOptionalConsentsList({ body: { items: [] } }),
   // The account security page lists the User's Linked identities; by default there are none,

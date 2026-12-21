@@ -75558,78 +75558,6 @@ func (s *SiteDataSourceSummary) SetStoreActivity(val []SiteStoreActivity) {
 	s.StoreActivity = val
 }
 
-// Confirmation of User deletion (ADR 0050): the User's own email typed in, their password (a User with
-// no password sends the token of the mailed link instead) and, when a Second factor is enrolled, a
-// current code.
-// Ref: #/components/schemas/SiteDeleteUserInput
-type SiteDeleteUserInput struct {
-	// The User's own email address, typed in.
-	Email EmailAddress `json:"email"`
-	// Current password; required of a User who has one.
-	CurrentPassword OptString `json:"currentPassword"`
-	// The token of the one-time link mailed to a User with no password; required of that User.
-	Token OptString `json:"token"`
-	// A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled.
-	Code OptString `json:"code"`
-}
-
-// GetEmail returns the value of Email.
-func (s *SiteDeleteUserInput) GetEmail() EmailAddress {
-	return s.Email
-}
-
-// GetCurrentPassword returns the value of CurrentPassword.
-func (s *SiteDeleteUserInput) GetCurrentPassword() OptString {
-	return s.CurrentPassword
-}
-
-// GetToken returns the value of Token.
-func (s *SiteDeleteUserInput) GetToken() OptString {
-	return s.Token
-}
-
-// GetCode returns the value of Code.
-func (s *SiteDeleteUserInput) GetCode() OptString {
-	return s.Code
-}
-
-// SetEmail sets the value of Email.
-func (s *SiteDeleteUserInput) SetEmail(val EmailAddress) {
-	s.Email = val
-}
-
-// SetCurrentPassword sets the value of CurrentPassword.
-func (s *SiteDeleteUserInput) SetCurrentPassword(val OptString) {
-	s.CurrentPassword = val
-}
-
-// SetToken sets the value of Token.
-func (s *SiteDeleteUserInput) SetToken(val OptString) {
-	s.Token = val
-}
-
-// SetCode sets the value of Code.
-func (s *SiteDeleteUserInput) SetCode(val OptString) {
-	s.Code = val
-}
-
-// The request for the one-time deletion link of a User with no password (ADR 0050).
-// Ref: #/components/schemas/SiteDeleteUserLinkInput
-type SiteDeleteUserLinkInput struct {
-	// The User's own email address, typed in.
-	Email EmailAddress `json:"email"`
-}
-
-// GetEmail returns the value of Email.
-func (s *SiteDeleteUserLinkInput) GetEmail() EmailAddress {
-	return s.Email
-}
-
-// SetEmail sets the value of Email.
-func (s *SiteDeleteUserLinkInput) SetEmail(val EmailAddress) {
-	s.Email = val
-}
-
 // A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and hidden,
 // restorable until its data is erased.
 // Ref: #/components/schemas/SiteDeletedWorkspaceResource
@@ -75695,6 +75623,36 @@ func (s *SiteDeletedWorkspaceResource) SetEraseAt(val Timestamp) {
 // SetOnlyOwner sets the value of OnlyOwner.
 func (s *SiteDeletedWorkspaceResource) SetOnlyOwner(val bool) {
 	s.OnlyOwner = val
+}
+
+// A fresh proof of a User with no password (ADR 0176, ADR 0330): the token of the one-time deletion
+// link mailed to them and, when a Second factor is enrolled, a current code.
+// Ref: #/components/schemas/SiteDeletionLinkProofInput
+type SiteDeletionLinkProofInput struct {
+	// The token of the mailed deletion link.
+	Token string `json:"token"`
+	// A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled.
+	Code OptString `json:"code"`
+}
+
+// GetToken returns the value of Token.
+func (s *SiteDeletionLinkProofInput) GetToken() string {
+	return s.Token
+}
+
+// GetCode returns the value of Code.
+func (s *SiteDeletionLinkProofInput) GetCode() OptString {
+	return s.Code
+}
+
+// SetToken sets the value of Token.
+func (s *SiteDeletionLinkProofInput) SetToken(val string) {
+	s.Token = val
+}
+
+// SetCode sets the value of Code.
+func (s *SiteDeletionLinkProofInput) SetCode(val OptString) {
+	s.Code = val
 }
 
 // Whether the Workspace admits Users by Join domain.
@@ -82105,33 +82063,21 @@ func (s *SiteOptionalConsent) SetDecidedAt(val OptTimestamp) {
 	s.DecidedAt = val
 }
 
-// A change of the User's answer to an optional consent.
-// Ref: #/components/schemas/SiteOptionalConsentChange
-type SiteOptionalConsentChange struct {
+// The User's acceptance of an optional consent.
+// Ref: #/components/schemas/SiteOptionalConsentAcceptance
+type SiteOptionalConsentAcceptance struct {
 	// The label of the version the page showed; one that is no longer current refuses the change.
 	Version LegalDocumentLabel `json:"version"`
-	// True gives the consent, false withdraws it.
-	Accepted bool `json:"accepted"`
 }
 
 // GetVersion returns the value of Version.
-func (s *SiteOptionalConsentChange) GetVersion() LegalDocumentLabel {
+func (s *SiteOptionalConsentAcceptance) GetVersion() LegalDocumentLabel {
 	return s.Version
 }
 
-// GetAccepted returns the value of Accepted.
-func (s *SiteOptionalConsentChange) GetAccepted() bool {
-	return s.Accepted
-}
-
 // SetVersion sets the value of Version.
-func (s *SiteOptionalConsentChange) SetVersion(val LegalDocumentLabel) {
+func (s *SiteOptionalConsentAcceptance) SetVersion(val LegalDocumentLabel) {
 	s.Version = val
-}
-
-// SetAccepted sets the value of Accepted.
-func (s *SiteOptionalConsentChange) SetAccepted(val bool) {
-	s.Accepted = val
 }
 
 // A User's current answer to an optional consent: the decision of their latest Consent record on it
@@ -82199,6 +82145,23 @@ func (s *SiteOptionalConsentList) GetItems() []SiteOptionalConsent {
 // SetItems sets the value of Items.
 func (s *SiteOptionalConsentList) SetItems(val []SiteOptionalConsent) {
 	s.Items = val
+}
+
+// The User's withdrawal of an optional consent.
+// Ref: #/components/schemas/SiteOptionalConsentWithdrawal
+type SiteOptionalConsentWithdrawal struct {
+	// The label of the version the page showed; one that is no longer current refuses the change.
+	Version LegalDocumentLabel `json:"version"`
+}
+
+// GetVersion returns the value of Version.
+func (s *SiteOptionalConsentWithdrawal) GetVersion() LegalDocumentLabel {
+	return s.Version
+}
+
+// SetVersion sets the value of Version.
+func (s *SiteOptionalConsentWithdrawal) SetVersion(val LegalDocumentLabel) {
+	s.Version = val
 }
 
 // Select the authoritative feed for one external system and its stable store or account.
@@ -83399,18 +83362,18 @@ func (s *SitePasskeyUserEntity) SetDisplayName(val string) {
 	s.DisplayName = val
 }
 
-// SitePasskeysFinishCheckNoContent is response for SitePasskeysFinishCheck operation.
-type SitePasskeysFinishCheckNoContent struct {
+// SitePasskeysChecksCreateNoContent is response for SitePasskeysChecksCreate operation.
+type SitePasskeysChecksCreateNoContent struct {
 	SetCookie string
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SitePasskeysFinishCheckNoContent) GetSetCookie() string {
+func (s *SitePasskeysChecksCreateNoContent) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SitePasskeysFinishCheckNoContent) SetSetCookie(val string) {
+func (s *SitePasskeysChecksCreateNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
@@ -83427,6 +83390,36 @@ func (s *SitePasskeysRemoveNoContent) GetSetCookie() string {
 // SetSetCookie sets the value of SetCookie.
 func (s *SitePasskeysRemoveNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
+}
+
+// A fresh proof of a User with a password (ADR 0176, ADR 0330): the password and, when a Second factor
+// is enrolled, a current code.
+// Ref: #/components/schemas/SitePasswordProofInput
+type SitePasswordProofInput struct {
+	// Current password.
+	CurrentPassword string `json:"currentPassword"`
+	// A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled.
+	Code OptString `json:"code"`
+}
+
+// GetCurrentPassword returns the value of CurrentPassword.
+func (s *SitePasswordProofInput) GetCurrentPassword() string {
+	return s.CurrentPassword
+}
+
+// GetCode returns the value of Code.
+func (s *SitePasswordProofInput) GetCode() OptString {
+	return s.Code
+}
+
+// SetCurrentPassword sets the value of CurrentPassword.
+func (s *SitePasswordProofInput) SetCurrentPassword(val string) {
+	s.CurrentPassword = val
+}
+
+// SetCode sets the value of Code.
+func (s *SitePasswordProofInput) SetCode(val OptString) {
+	s.Code = val
 }
 
 // A Sign-in provider's sign-up held for the Sign-up items (ADR 0062): who the provider proved, for the
@@ -89282,6 +89275,9 @@ func (s *SiteSignupItemList) SetItems(val []SiteSignupItem) {
 	s.Items = val
 }
 
+// SiteSignupSurveyCreateNoContent is response for SiteSignupSurveyCreate operation.
+type SiteSignupSurveyCreateNoContent struct{}
+
 // The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize` and
 // `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each `…Other`
 // text is kept only with its question's `other` choice and ignored otherwise; it is trimmed, and a
@@ -89385,9 +89381,6 @@ func (s *SiteSignupSurveyInput) SetHeardFrom(val OptNilSignupSource) {
 func (s *SiteSignupSurveyInput) SetHeardFromOther(val OptString) {
 	s.HeardFromOther = val
 }
-
-// SiteSignupSurveySubmitNoContent is response for SiteSignupSurveySubmit operation.
-type SiteSignupSurveySubmitNoContent struct{}
 
 // Paginated response.
 type SiteSkippedEntriesListOK struct {
@@ -95656,26 +95649,56 @@ func (s *SiteUpdateWorkspaceInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
-// SiteUserDeleteUserLinkAccepted is response for SiteUserDeleteUserLink operation.
-type SiteUserDeleteUserLinkAccepted struct{}
-
-// SiteUserDeleteUserNoContent is response for SiteUserDeleteUser operation.
-type SiteUserDeleteUserNoContent struct {
+// SiteUserDeleteMeNoContent is response for SiteUserDeleteMe operation.
+type SiteUserDeleteMeNoContent struct {
 	SetCookie string
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteUserDeleteUserNoContent) GetSetCookie() string {
+func (s *SiteUserDeleteMeNoContent) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteUserDeleteUserNoContent) SetSetCookie(val string) {
+func (s *SiteUserDeleteMeNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 
-// SiteUserEmailChangeAccepted is response for SiteUserEmailChange operation.
-type SiteUserEmailChangeAccepted struct{}
+// SiteUserDeletionLinkProofsCreateNoContent is response for SiteUserDeletionLinkProofsCreate operation.
+type SiteUserDeletionLinkProofsCreateNoContent struct {
+	SetCookie string
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *SiteUserDeletionLinkProofsCreateNoContent) GetSetCookie() string {
+	return s.SetCookie
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *SiteUserDeletionLinkProofsCreateNoContent) SetSetCookie(val string) {
+	s.SetCookie = val
+}
+
+// SiteUserDeletionLinksCreateAccepted is response for SiteUserDeletionLinksCreate operation.
+type SiteUserDeletionLinksCreateAccepted struct{}
+
+// SiteUserEmailChangesCreateAccepted is response for SiteUserEmailChangesCreate operation.
+type SiteUserEmailChangesCreateAccepted struct{}
+
+// SiteUserPasswordProofsCreateNoContent is response for SiteUserPasswordProofsCreate operation.
+type SiteUserPasswordProofsCreateNoContent struct {
+	SetCookie string
+}
+
+// GetSetCookie returns the value of SetCookie.
+func (s *SiteUserPasswordProofsCreateNoContent) GetSetCookie() string {
+	return s.SetCookie
+}
+
+// SetSetCookie sets the value of SetCookie.
+func (s *SiteUserPasswordProofsCreateNoContent) SetSetCookie(val string) {
+	s.SetCookie = val
+}
 
 // The authenticated dashboard user.
 // Ref: #/components/schemas/SiteUserResource
@@ -95810,18 +95833,18 @@ func (s *SiteUserResourceHeaders) SetResponse(val SiteUserResource) {
 	s.Response = val
 }
 
-// SiteUserSignOutEverywhereNoContent is response for SiteUserSignOutEverywhere operation.
-type SiteUserSignOutEverywhereNoContent struct {
+// SiteUserSessionsDeleteNoContent is response for SiteUserSessionsDelete operation.
+type SiteUserSessionsDeleteNoContent struct {
 	SetCookie string
 }
 
 // GetSetCookie returns the value of SetCookie.
-func (s *SiteUserSignOutEverywhereNoContent) GetSetCookie() string {
+func (s *SiteUserSessionsDeleteNoContent) GetSetCookie() string {
 	return s.SetCookie
 }
 
 // SetSetCookie sets the value of SetCookie.
-func (s *SiteUserSignOutEverywhereNoContent) SetSetCookie(val string) {
+func (s *SiteUserSessionsDeleteNoContent) SetSetCookie(val string) {
 	s.SetCookie = val
 }
 

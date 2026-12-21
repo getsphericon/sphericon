@@ -7,7 +7,10 @@ import { useTranslation } from 'react-i18next'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { ErrorText, PasswordField } from '../../forms/fields.tsx'
 import { sitePasskeysListOptions } from '../../generated/site/@tanstack/react-query.gen.ts'
-import { sitePasskeysBeginCheck, sitePasskeysFinishCheck } from '../../generated/site/sdk.gen.ts'
+import {
+  sitePasskeysCheckChallengeCreate,
+  sitePasskeysChecksCreate,
+} from '../../generated/site/sdk.gen.ts'
 import type { SiteSecondFactorStatus } from '../../generated/site/types.gen.ts'
 import { useResourceMutation } from '../../hooks/useResourceMutation.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
@@ -16,9 +19,9 @@ import { Route as securityRoute } from '../../routes/account/security.tsx'
 // the User's own Passkeys, go to the authenticator and its answer goes back. The server then
 // reissues the session with the check, which counts as the proof for a few minutes.
 async function checkPasskey() {
-  const begun = await sitePasskeysBeginCheck({ throwOnError: true })
+  const begun = await sitePasskeysCheckChallengeCreate({ throwOnError: true })
   const credential = await startAuthentication({ optionsJSON: begun.data.options })
-  return sitePasskeysFinishCheck({ body: { credential: { ...credential } }, throwOnError: true })
+  return sitePasskeysChecksCreate({ body: { credential: { ...credential } }, throwOnError: true })
 }
 
 // The proof a User with no password gives where others type the password: a fresh Passkey check

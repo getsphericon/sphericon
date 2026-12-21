@@ -115,8 +115,8 @@ func TestDeletingTheUserWhoStatedTheConsentKeepsTheStatementAndItsDate(t *testin
 	require.NoError(t, err)
 	statement := *stated
 	// test writes: deleting the User who stated the consent is the operation under test
-	_, err = env.SiteActor(t, fixtures.UnstatedAdminEmail).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{
-		Email: siteapi.EmailAddress(fixtures.UnstatedAdminEmail), CurrentPassword: siteapi.NewOptString(fixtures.UnstatedAdminPassword),
+	err = deleteUser(t, env, env.SiteActor(t, fixtures.UnstatedAdminEmail), &deleteUserInput{
+		Email: fixtures.UnstatedAdminEmail, CurrentPassword: siteapi.NewOptString(fixtures.UnstatedAdminPassword),
 	})
 	require.NoError(t, err)
 

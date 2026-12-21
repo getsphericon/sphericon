@@ -342,7 +342,7 @@ func TestTheAddressIsProvenByEveryLinkItIsMailedTo(t *testing.T) {
 	})
 	t.Run("a confirmed email change", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+		err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
 			NewEmail: "moved@example.com", CurrentPassword: fixtures.OwnerJohnPassword,
 		})
 		require.NoError(t, err)

@@ -125,18 +125,18 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 	})
 }
 
-func TestSiteUserEmailChangeEdgeCases(t *testing.T) {
+func TestSiteUserEmailChangesCreateEdgeCases(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 
-	err := c.SiteUserEmailChange(ctx, &siteapi.SiteEmailChangeInput{
+	err := c.SiteUserEmailChangesCreate(ctx, &siteapi.SiteEmailChangeInput{
 		NewEmail: siteapi.EmailAddress(fixtures.OwnerJohnEmail), CurrentPassword: fixtures.OwnerJohnPassword,
 	})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "the new address must differ")
 	assert.Empty(t, env.SystemMail.Messages())
 
 	anon := env.SiteAnonymous(t)
-	err = anon.SiteUserEmailChange(ctx, &siteapi.SiteEmailChangeInput{NewEmail: "x@example.com", CurrentPassword: "x"})
+	err = anon.SiteUserEmailChangesCreate(ctx, &siteapi.SiteEmailChangeInput{NewEmail: "x@example.com", CurrentPassword: "x"})
 	require.Error(t, err)
 }

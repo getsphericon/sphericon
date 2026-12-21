@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteAuthSignInProvidersList,
-  handleSiteIdentitiesLink,
+  handleSiteIdentitiesLinksCreate,
   handleSiteIdentitiesList,
   handleSiteIdentitiesUnlink,
   handleSitePasskeysList,
@@ -74,7 +74,7 @@ test('connecting a provider asks for the password and starts the link with it', 
   serve(NONE_LINKED)
   const sent: unknown[] = []
   worker.use(
-    handleSiteIdentitiesLink(async ({ request }) => {
+    handleSiteIdentitiesLinksCreate(async ({ request }) => {
       sent.push(await request.json())
       // Stay on the page: the test only inspects the link that was started.
       return HttpResponse.json({ redirectUrl: '#done' })
@@ -94,7 +94,7 @@ test('connecting a provider asks for the password and starts the link with it', 
 test('a User with no password and a fresh proof connects without typing one', async () => {
   serve({ items: [], passwordSet: false, identityProofFresh: true })
   const sent: unknown[] = []
-  worker.use(handleSiteIdentitiesLink(recording(sent, { redirectUrl: '#done' })))
+  worker.use(handleSiteIdentitiesLinksCreate(recording(sent, { redirectUrl: '#done' })))
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await screen.getByRole('button', { name: 'Connect' }).click()
@@ -124,7 +124,9 @@ test('a User with no password whose proof is stale is sent to a fresh check firs
 
 test('a link the server refuses is reported', async () => {
   serve(NONE_LINKED)
-  worker.use(handleSiteIdentitiesLink(() => problem(403, 'the current password is incorrect')))
+  worker.use(
+    handleSiteIdentitiesLinksCreate(() => problem(403, 'the current password is incorrect')),
+  )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await screen.getByRole('button', { name: 'Connect' }).click()

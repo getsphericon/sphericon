@@ -165,12 +165,12 @@ func (r *Requests) EmailChange(ctx context.Context, u *ent.User, in EmailChangeI
 	return nil
 }
 
-// DeletionLink asks for the one-time deletion link of the User userID, who typed their address
-// (DeletionSubject) and has no password (ConfirmsDeletionByLink), to that Verified address. Like
+// DeletionLink asks for the one-time deletion link of the User userID, who has no password
+// (ConfirmsDeletionByLink), to their Verified address. Like
 // the email change, every request takes a slot of the address's budget; a spent budget publishes
 // the request undelivered.
-func (r *Requests) DeletionLink(ctx context.Context, userID int64, typed string) error {
-	u, err := r.users.DeletionSubject(ctx, userID, typed)
+func (r *Requests) DeletionLink(ctx context.Context, userID int64) error {
+	u, err := r.users.User(ctx, userID)
 	if err != nil {
 		return err
 	}

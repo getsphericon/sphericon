@@ -112,7 +112,7 @@ func TestEmailChangeRequiresCurrentPassword(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := c.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+	err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
 		NewEmail:        "new@example.com",
 		CurrentPassword: "wrong",
 	})
@@ -125,7 +125,7 @@ func TestEmailChangeMailsTheTypedAddressWithoutTheSpacesAfterIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := c.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+	err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
 		NewEmail:        "new@example.com  ",
 		CurrentPassword: fixtures.OwnerJohnPassword,
 	})
@@ -143,7 +143,7 @@ func TestEmailChangeToATakenAddressAnswersLikeAFreeOneAndNoticesItsOwner(t *test
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	for _, target := range []string{"free@example.com", fixtures.MemberMaryEmail} {
-		err := c.SiteUserEmailChange(ctx, &siteapi.SiteEmailChangeInput{
+		err := c.SiteUserEmailChangesCreate(ctx, &siteapi.SiteEmailChangeInput{
 			NewEmail:        siteapi.EmailAddress(target),
 			CurrentPassword: fixtures.OwnerJohnPassword,
 		})
@@ -163,7 +163,7 @@ func TestEmailChangeStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	for range limit + 2 {
-		err := c.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+		err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
 			NewEmail:        fixtures.MemberMaryEmail,
 			CurrentPassword: fixtures.OwnerJohnPassword,
 		})
@@ -181,7 +181,7 @@ func TestEmailChangeLinkDiesWithTheSessionsThatAskedForIt(t *testing.T) {
 	cases := map[string]func(t *testing.T, c *siteapi.Client){
 		"signing out everywhere": func(t *testing.T, c *siteapi.Client) {
 			t.Helper()
-			_, err := c.SiteUserSignOutEverywhere(t.Context())
+			_, err := c.SiteUserSessionsDelete(t.Context())
 			require.NoError(t, err)
 		},
 		"a password change": func(t *testing.T, c *siteapi.Client) {
@@ -196,7 +196,7 @@ func TestEmailChangeLinkDiesWithTheSessionsThatAskedForIt(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			authed := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			err := authed.SiteUserEmailChange(t.Context(), &siteapi.SiteEmailChangeInput{
+			err := authed.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
 				NewEmail: "moved@example.com", CurrentPassword: fixtures.OwnerJohnPassword,
 			})
 			require.NoError(t, err)
@@ -220,7 +220,7 @@ func TestEmailChangeConfirmSwapsEmail(t *testing.T) {
 	pub := env.SiteAnonymous(t)
 	ctx := t.Context()
 
-	err := authed.SiteUserEmailChange(ctx, &siteapi.SiteEmailChangeInput{
+	err := authed.SiteUserEmailChangesCreate(ctx, &siteapi.SiteEmailChangeInput{
 		NewEmail:        "moved@example.com",
 		CurrentPassword: fixtures.OwnerJohnPassword,
 	})

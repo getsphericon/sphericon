@@ -272,7 +272,6 @@ var (
 	ErrorsCustomFieldWriteUnknown                         = ID{key: "errors.custom_field_write_unknown"}
 	ErrorsCustomerImportDisabled                          = ID{key: "errors.customer_import_disabled"}
 	ErrorsDeactivatedMember                               = ID{key: "errors.deactivated_member"}
-	ErrorsDeleteUserEmailMismatch                         = ID{key: "errors.delete_user_email_mismatch"}
 	ErrorsDeleteUserOnlyOwner                             = ID{key: "errors.delete_user_only_owner"}
 	ErrorsDeleteUserProofStale                            = ID{key: "errors.delete_user_proof_stale"}
 	ErrorsDeleteUserUsePassword                           = ID{key: "errors.delete_user_use_password"}

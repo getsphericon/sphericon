@@ -193,7 +193,7 @@ func wrong(c string) string {
 
 func (s *secondFactorEnv) disable(t *testing.T, session, password, code string) (status int, raw string) {
 	t.Helper()
-	return s.send(t, http.MethodPost, "/site/me/second-factor/disable", session,
+	return s.send(t, http.MethodDelete, "/site/me/second-factor", session,
 		`{"currentPassword":"`+password+`","code":"`+code+`"}`, nil)
 }
 

@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	passkeyCheckBeginPath  = "/site/me/passkeys/check"
-	passkeyCheckFinishPath = "/site/me/passkeys/check/finish"
+	passkeyCheckBeginPath  = "/site/me/passkey-check-challenge"
+	passkeyCheckFinishPath = "/site/me/passkey-checks"
 	startEnrollmentPath    = "/site/me/second-factor/enrollment"
 )
 

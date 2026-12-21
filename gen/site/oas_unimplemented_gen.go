@@ -1579,7 +1579,7 @@ func (UnimplementedHandler) SiteEventsPropertyKeys(ctx context.Context, params S
 	return r, ht.ErrNotImplemented
 }
 
-// SiteIdentitiesLink implements SiteIdentities_link operation.
+// SiteIdentitiesLinksCreate implements SiteIdentities_linksCreate operation.
 //
 // Start linking another Sign-in provider account to the authenticated User, proving the password (or a
 // fresh provider login or Passkey check) as adding a Passkey does. Works like `start` of a sign-in,
@@ -1590,8 +1590,8 @@ func (UnimplementedHandler) SiteEventsPropertyKeys(ctx context.Context, params S
 // 403 on a wrong password (it feeds the Login throttle: 429 while its delay runs) or, for a User with
 // none, no fresh proof, 404 for a provider that is not configured.
 //
-// POST /me/identities/link
-func (UnimplementedHandler) SiteIdentitiesLink(ctx context.Context, req *SiteIdentityLinkInput) (r *SiteIdentityLinkStartedHeaders, _ error) {
+// POST /me/identity-links
+func (UnimplementedHandler) SiteIdentitiesLinksCreate(ctx context.Context, req *SiteIdentityLinkInput) (r *SiteIdentityLinkStartedHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -1866,13 +1866,13 @@ func (UnimplementedHandler) SiteLegalDocumentsGet(ctx context.Context, params Si
 	return r, ht.ErrNotImplemented
 }
 
-// SiteLegalDocumentsSignupItems implements SiteLegalDocuments_signupItems operation.
+// SiteLegalDocumentsSignUpItemsList implements SiteLegalDocuments_signUpItemsList operation.
 //
 // The Sign-up items in effect: those not deleted that have a published version, with that version's
 // label. Public; empty when the Instance has none.
 //
-// GET /signup-items
-func (UnimplementedHandler) SiteLegalDocumentsSignupItems(ctx context.Context) (r *SiteSignupItemList, _ error) {
+// GET /sign-up-items
+func (UnimplementedHandler) SiteLegalDocumentsSignUpItemsList(ctx context.Context) (r *SiteSignupItemList, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2078,6 +2078,18 @@ func (UnimplementedHandler) SiteOnsiteFormsUpdate(ctx context.Context, req *Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteOptionalConsentsAccept implements SiteOptionalConsents_accept operation.
+//
+// Give an optional consent: records `accepted` on the current version, with the source account
+// settings; accepting one already given records nothing. 404 for an item not in effect. 400 for a
+// required acceptance or a notice, which cannot be changed here, and for a version that is not the
+// current one (field `version`).
+//
+// PUT /me/optional-consents/{key}
+func (UnimplementedHandler) SiteOptionalConsentsAccept(ctx context.Context, req *SiteOptionalConsentAcceptance, params SiteOptionalConsentsAcceptParams) (r *SiteOptionalConsent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteOptionalConsentsList implements SiteOptionalConsents_list operation.
 //
 // The optional consents in effect (not deleted, with a published version) and the User's current
@@ -2089,55 +2101,52 @@ func (UnimplementedHandler) SiteOptionalConsentsList(ctx context.Context) (r *Si
 	return r, ht.ErrNotImplemented
 }
 
-// SiteOptionalConsentsSet implements SiteOptionalConsents_set operation.
+// SiteOptionalConsentsWithdraw implements SiteOptionalConsents_withdraw operation.
 //
-// Give or withdraw an optional consent. Giving it records `accepted` on the current version,
-// withdrawing a given one records `withdrawn`, both with the source account settings; a change that
-// leaves the answer as it is records nothing. 404 for an item not in effect. 400 for a required
-// acceptance or a notice, which cannot be changed here, and for a version that is not the current one
-// (field `version`).
+// Withdraw an optional consent: records `withdrawn` on the current version, with the source account
+// settings; withdrawing one that is not given records nothing. Errors are those of `accept`.
 //
-// PUT /me/optional-consents/{key}
-func (UnimplementedHandler) SiteOptionalConsentsSet(ctx context.Context, req *SiteOptionalConsentChange, params SiteOptionalConsentsSetParams) (r *SiteOptionalConsent, _ error) {
+// DELETE /me/optional-consents/{key}
+func (UnimplementedHandler) SiteOptionalConsentsWithdraw(ctx context.Context, req *SiteOptionalConsentWithdrawal, params SiteOptionalConsentsWithdrawParams) (r *SiteOptionalConsent, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// SitePasskeysBeginCheck implements SitePasskeys_beginCheck operation.
+// SitePasskeysChallengeCreate implements SitePasskeys_challengeCreate operation.
+//
+// Begin registering a Passkey: the creation options for the browser, with the challenge in a signed,
+// httpOnly cookie. Nothing is written: the ceremony is stateless until it finishes (ADR 0051). The
+// options exclude the Passkeys the User already holds.
+//
+// POST /me/passkey-challenge
+func (UnimplementedHandler) SitePasskeysChallengeCreate(ctx context.Context) (r *SitePasskeyRegistrationBegunHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SitePasskeysCheckChallengeCreate implements SitePasskeys_checkChallengeCreate operation.
 //
 // Begin a fresh Passkey check: the request options for the browser, naming the User's own Passkeys,
 // with the challenge in a signed, httpOnly cookie. Nothing is written. The check stands in for the
 // password of a User who has none (ADR 0052). 404 when Passkeys are unavailable or the User holds
 // none.
 //
-// POST /me/passkeys/check
-func (UnimplementedHandler) SitePasskeysBeginCheck(ctx context.Context) (r *SitePasskeyCheckBegunHeaders, _ error) {
+// POST /me/passkey-check-challenge
+func (UnimplementedHandler) SitePasskeysCheckChallengeCreate(ctx context.Context) (r *SitePasskeyCheckBegunHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// SitePasskeysBeginRegistration implements SitePasskeys_beginRegistration operation.
-//
-// Begin registering a Passkey: the creation options for the browser, with the challenge in a signed,
-// httpOnly cookie. Nothing is written: the ceremony is stateless until it finishes (ADR 0051). The
-// options exclude the Passkeys the User already holds.
-//
-// POST /me/passkeys/registration
-func (UnimplementedHandler) SitePasskeysBeginRegistration(ctx context.Context) (r *SitePasskeyRegistrationBegunHeaders, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// SitePasskeysFinishCheck implements SitePasskeys_finishCheck operation.
+// SitePasskeysChecksCreate implements SitePasskeys_checksCreate operation.
 //
 // Finish a Passkey check. The authenticator must have verified the person, by a Passkey of the
 // session's own User, against a challenge not used before. The acting session is reissued carrying the
 // time of the check, which counts as the proof of identity for the next few minutes; no session ends.
 // 403 for any response that does not verify.
 //
-// POST /me/passkeys/check/finish
-func (UnimplementedHandler) SitePasskeysFinishCheck(ctx context.Context, req *SitePasskeyCheckInput, params SitePasskeysFinishCheckParams) (r *SitePasskeysFinishCheckNoContent, _ error) {
+// POST /me/passkey-checks
+func (UnimplementedHandler) SitePasskeysChecksCreate(ctx context.Context, req *SitePasskeyCheckInput, params SitePasskeysChecksCreateParams) (r *SitePasskeysChecksCreateNoContent, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// SitePasskeysFinishRegistration implements SitePasskeys_finishRegistration operation.
+// SitePasskeysCreate implements SitePasskeys_create operation.
 //
 // Finish registering a Passkey, proving the password (or a fresh provider login or Passkey check). The
 // authenticator must have verified the user and the challenge must not have been used before. On
@@ -2146,8 +2155,8 @@ func (UnimplementedHandler) SitePasskeysFinishCheck(ctx context.Context, req *Si
 // expired or spent challenge, a response the library refuses, an authenticator that did not verify the
 // user, or a credential already registered.
 //
-// POST /me/passkeys/registration/finish
-func (UnimplementedHandler) SitePasskeysFinishRegistration(ctx context.Context, req *SitePasskeyRegistrationInput, params SitePasskeysFinishRegistrationParams) (r *SitePasskey, _ error) {
+// POST /me/passkeys
+func (UnimplementedHandler) SitePasskeysCreate(ctx context.Context, req *SitePasskeyRegistrationInput, params SitePasskeysCreateParams) (r *SitePasskey, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2550,7 +2559,7 @@ func (UnimplementedHandler) SiteSecondFactorConfirmEnrollment(ctx context.Contex
 // acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
 // throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
 //
-// POST /me/second-factor/disable
+// DELETE /me/second-factor
 func (UnimplementedHandler) SiteSecondFactorDisable(ctx context.Context, req *SiteSecondFactorDisableInput) (r *SiteSecondFactorDisableNoContent, _ error) {
 	return r, ht.ErrNotImplemented
 }
@@ -2819,7 +2828,7 @@ func (UnimplementedHandler) SiteSetupChecklistGet(ctx context.Context, params Si
 	return r, ht.ErrNotImplemented
 }
 
-// SiteSignupSurveySubmit implements SiteSignupSurvey_submit operation.
+// SiteSignupSurveyCreate implements SiteSignupSurvey_create operation.
 //
 // Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
@@ -2827,8 +2836,8 @@ func (UnimplementedHandler) SiteSetupChecklistGet(ctx context.Context, params Si
 // joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
 // `…Other` text over its length. Nothing is stored for a refused request.
 //
-// POST /me/signup-survey
-func (UnimplementedHandler) SiteSignupSurveySubmit(ctx context.Context, req *SiteSignupSurveyInput) error {
+// POST /me/sign-up-survey-answers
+func (UnimplementedHandler) SiteSignupSurveyCreate(ctx context.Context, req *SiteSignupSurveyInput) error {
 	return ht.ErrNotImplemented
 }
 
@@ -3224,43 +3233,54 @@ func (UnimplementedHandler) SiteTransactionalEmailsList(ctx context.Context, par
 	return r, ht.ErrNotImplemented
 }
 
-// SiteUserDeleteUser implements SiteUser_deleteUser operation.
+// SiteUserDeleteMe implements SiteUser_deleteMe operation.
 //
 // Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership, Linked
 // identity, the Second factor and the Recovery codes go, every session ends (the cookie is cleared
-// here) and one email tells the address. Needs the User's own email, the password (a User with no
-// password, signed in only through a Sign-in provider, sends the token of the link mailed by
-// `deleteUserLink` instead: 400 when it is expired, used, or was issued to another User) and, with a
-// Second factor, a current code. 403 on a wrong password or code (both feed the Login throttle: 429
-// while its delay runs). 400 when the typed email is not the User's, or while the User is the only
-// Owner of a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
-// deleted. A Workspace in its deletion window does not block.
+// here) and one email tells the address. It takes no body: the proof is the session's own, a fresh
+// Passkey check, Sign-in provider login, or the proof of `passwordProofsCreate` or
+// `deletionLinkProofsCreate` (ADR 0176); the typed email is the console dialog's alone. 403 without a
+// fresh proof. 400 while the User is the only Owner of a Workspace that is not in its deletion window:
+// the Workspaces are listed and nothing is deleted. A Workspace in its deletion window does not block.
 //
-// POST /me/delete
-func (UnimplementedHandler) SiteUserDeleteUser(ctx context.Context, req *SiteDeleteUserInput) (r *SiteUserDeleteUserNoContent, _ error) {
+// DELETE /me
+func (UnimplementedHandler) SiteUserDeleteMe(ctx context.Context) (r *SiteUserDeleteMeNoContent, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
-// SiteUserDeleteUserLink implements SiteUser_deleteUserLink operation.
+// SiteUserDeletionLinkProofsCreate implements SiteUser_deletionLinkProofsCreate operation.
+//
+// Prove the mailbox of a User with no password with the token of the deletion link mailed by
+// `deletionLinksCreate` and, with a Second factor, a current code (ADR 0176, ADR 0050): the acting
+// session is reissued carrying the time of the proof, as `passwordProofsCreate` does. 400 when the
+// token is expired, used, or was issued to another User; 403 on a wrong code (it feeds the Login
+// throttle: 429 while its delay runs).
+//
+// POST /me/deletion-link-proofs
+func (UnimplementedHandler) SiteUserDeletionLinkProofsCreate(ctx context.Context, req *SiteDeletionLinkProofInput) (r *SiteUserDeletionLinkProofsCreateNoContent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteUserDeletionLinksCreate implements SiteUser_deletionLinksCreate operation.
 //
 // Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the User's
 // Verified email, is bound to the User (not the address), expires after an hour and works once. 202
-// whether or not a mail is due (a mail flood is throttled silently). 400 when the typed email is not
-// the User's, or when the User has a password and confirms with it instead.
+// whether or not a mail is due (a mail flood is throttled silently). 400 when the User has a password
+// and proves it instead.
 //
-// POST /me/delete/link
-func (UnimplementedHandler) SiteUserDeleteUserLink(ctx context.Context, req *SiteDeleteUserLinkInput) error {
+// POST /me/deletion-links
+func (UnimplementedHandler) SiteUserDeletionLinksCreate(ctx context.Context) error {
 	return ht.ErrNotImplemented
 }
 
-// SiteUserEmailChange implements SiteUser_emailChange operation.
+// SiteUserEmailChangesCreate implements SiteUser_emailChangesCreate operation.
 //
 // Request an email change; sends a confirmation link to the new address. Requires the current
 // password. A taken address answers 202 like a free one: its owner gets a notice by mail instead of
 // the link (ADR 0031).
 //
-// POST /me/email-change
-func (UnimplementedHandler) SiteUserEmailChange(ctx context.Context, req *SiteEmailChangeInput) error {
+// POST /me/email-changes
+func (UnimplementedHandler) SiteUserEmailChangesCreate(ctx context.Context, req *SiteEmailChangeInput) error {
 	return ht.ErrNotImplemented
 }
 
@@ -3273,13 +3293,26 @@ func (UnimplementedHandler) SiteUserGetMe(ctx context.Context) (r *SiteUserResou
 	return r, ht.ErrNotImplemented
 }
 
-// SiteUserSignOutEverywhere implements SiteUser_signOutEverywhere operation.
+// SiteUserPasswordProofsCreate implements SiteUser_passwordProofsCreate operation.
+//
+// Prove the User's password, and with a Second factor a current code, for the steps that ask a fresh
+// proof (ADR 0176): the acting session is reissued carrying the time of the proof, which counts for a
+// few minutes; no session ends. 403 on a wrong password (or none set) or a wrong code (both feed the
+// Login throttle: 429 while its delay runs), 400 for a blank password or a blank code of a User with a
+// Second factor.
+//
+// POST /me/password-proofs
+func (UnimplementedHandler) SiteUserPasswordProofsCreate(ctx context.Context, req *SitePasswordProofInput) (r *SiteUserPasswordProofsCreateNoContent, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteUserSessionsDelete implements SiteUser_sessionsDelete operation.
 //
 // Sign out everywhere: end every session of the user, on every device, including the one making the
 // request (its cookie is cleared).
 //
-// POST /me/sign-out-everywhere
-func (UnimplementedHandler) SiteUserSignOutEverywhere(ctx context.Context) (r *SiteUserSignOutEverywhereNoContent, _ error) {
+// DELETE /me/sessions
+func (UnimplementedHandler) SiteUserSessionsDelete(ctx context.Context) (r *SiteUserSessionsDeleteNoContent, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -10,7 +10,7 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { siteSignupSurveySubmitMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
+import { siteSignupSurveyCreateMutation } from '../../generated/site/@tanstack/react-query.gen.ts'
 import {
   SignupCompanySize,
   SignupGoal,
@@ -102,7 +102,7 @@ export function SignupSurveyPage() {
   ]
 
   const submit = useResourceMutation({
-    mutation: siteSignupSurveySubmitMutation(),
+    mutation: siteSignupSurveyCreateMutation(),
     // The route guards read the current user from the cache, which the QueryClient reads again
     // after the answer, accepted or refused, before the page leaves.
     errorTitle: t(($) => $.signupSurvey.errorTitle),

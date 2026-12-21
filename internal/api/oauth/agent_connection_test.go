@@ -238,10 +238,7 @@ func TestUserDeletionEndsTheUsersAgentConnections(t *testing.T) {
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
 	// test writes: deleting the User is the operation whose end of the Agent connection the test checks
-	_, err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{
-		Email:           fixtures.VehementMemberMelEmail,
-		CurrentPassword: siteapi.NewOptString(fixtures.VehementMemberMelPassword),
-	})
+	_, err := env.SiteActorProven(t, fixtures.VehementMemberMelEmail).SiteUserDeleteMe(t.Context())
 	require.NoError(t, err)
 
 	assertMelsAgentConnectionEnded(t, env)

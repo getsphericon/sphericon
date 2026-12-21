@@ -29648,12 +29648,12 @@ func decodeSiteOnsiteFormsUpdateParams(args [2]string, argsEscaped bool, r *http
 	return params, nil
 }
 
-// SiteOptionalConsentsSetParams is parameters of SiteOptionalConsents_set operation.
-type SiteOptionalConsentsSetParams struct {
+// SiteOptionalConsentsAcceptParams is parameters of SiteOptionalConsents_accept operation.
+type SiteOptionalConsentsAcceptParams struct {
 	Key SignupItemKey
 }
 
-func unpackSiteOptionalConsentsSetParams(packed middleware.Parameters) (params SiteOptionalConsentsSetParams) {
+func unpackSiteOptionalConsentsAcceptParams(packed middleware.Parameters) (params SiteOptionalConsentsAcceptParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "key",
@@ -29664,7 +29664,7 @@ func unpackSiteOptionalConsentsSetParams(packed middleware.Parameters) (params S
 	return params
 }
 
-func decodeSiteOptionalConsentsSetParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteOptionalConsentsSetParams, _ error) {
+func decodeSiteOptionalConsentsAcceptParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteOptionalConsentsAcceptParams, _ error) {
 	// Decode path: key.
 	if err := func() error {
 		param := args[0]
@@ -29728,13 +29728,93 @@ func decodeSiteOptionalConsentsSetParams(args [1]string, argsEscaped bool, r *ht
 	return params, nil
 }
 
-// SitePasskeysFinishCheckParams is parameters of SitePasskeys_finishCheck operation.
-type SitePasskeysFinishCheckParams struct {
-	// The ceremony cookie set by `beginCheck`.
+// SiteOptionalConsentsWithdrawParams is parameters of SiteOptionalConsents_withdraw operation.
+type SiteOptionalConsentsWithdrawParams struct {
+	Key SignupItemKey
+}
+
+func unpackSiteOptionalConsentsWithdrawParams(packed middleware.Parameters) (params SiteOptionalConsentsWithdrawParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "key",
+			In:   "path",
+		}
+		params.Key = packed[key].(SignupItemKey)
+	}
+	return params
+}
+
+func decodeSiteOptionalConsentsWithdrawParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteOptionalConsentsWithdrawParams, _ error) {
+	// Decode path: key.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "key",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotKeyVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotKeyVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Key = SignupItemKey(paramsDotKeyVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.Key.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "key",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SitePasskeysChecksCreateParams is parameters of SitePasskeys_checksCreate operation.
+type SitePasskeysChecksCreateParams struct {
+	// The ceremony cookie set by `checkChallengeCreate`.
 	PASSKEY OptString `json:",omitempty,omitzero"`
 }
 
-func unpackSitePasskeysFinishCheckParams(packed middleware.Parameters) (params SitePasskeysFinishCheckParams) {
+func unpackSitePasskeysChecksCreateParams(packed middleware.Parameters) (params SitePasskeysChecksCreateParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "PASSKEY",
@@ -29747,7 +29827,7 @@ func unpackSitePasskeysFinishCheckParams(packed middleware.Parameters) (params S
 	return params
 }
 
-func decodeSitePasskeysFinishCheckParams(args [0]string, argsEscaped bool, r *http.Request) (params SitePasskeysFinishCheckParams, _ error) {
+func decodeSitePasskeysChecksCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SitePasskeysChecksCreateParams, _ error) {
 	c := uri.NewCookieDecoder(r)
 	// Decode cookie: PASSKEY.
 	if err := func() error {
@@ -29791,13 +29871,13 @@ func decodeSitePasskeysFinishCheckParams(args [0]string, argsEscaped bool, r *ht
 	return params, nil
 }
 
-// SitePasskeysFinishRegistrationParams is parameters of SitePasskeys_finishRegistration operation.
-type SitePasskeysFinishRegistrationParams struct {
-	// The ceremony cookie set by `beginRegistration`.
+// SitePasskeysCreateParams is parameters of SitePasskeys_create operation.
+type SitePasskeysCreateParams struct {
+	// The ceremony cookie set by `challengeCreate`.
 	PASSKEY OptString `json:",omitempty,omitzero"`
 }
 
-func unpackSitePasskeysFinishRegistrationParams(packed middleware.Parameters) (params SitePasskeysFinishRegistrationParams) {
+func unpackSitePasskeysCreateParams(packed middleware.Parameters) (params SitePasskeysCreateParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "PASSKEY",
@@ -29810,7 +29890,7 @@ func unpackSitePasskeysFinishRegistrationParams(packed middleware.Parameters) (p
 	return params
 }
 
-func decodeSitePasskeysFinishRegistrationParams(args [0]string, argsEscaped bool, r *http.Request) (params SitePasskeysFinishRegistrationParams, _ error) {
+func decodeSitePasskeysCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SitePasskeysCreateParams, _ error) {
 	c := uri.NewCookieDecoder(r)
 	// Decode cookie: PASSKEY.
 	if err := func() error {

@@ -3,7 +3,9 @@ import { expect, test } from 'vitest'
 
 import {
   handleSiteSecondFactorGetStatus,
-  handleSiteUserDeleteUser,
+  handleSiteUserDeleteMe,
+  handleSiteUserDeletionLinkProofsCreate,
+  handleSiteUserGetMe,
   handleSiteWorkspaceDeletionsList,
 } from '../../generated/site/msw.gen.ts'
 import type { SiteDeletedWorkspaceResource } from '../../generated/site/types.gen.ts'
@@ -38,14 +40,27 @@ function serve(bodies: unknown[], enabled: boolean, deleted: SiteDeletedWorkspac
       }),
     ),
     handleSiteWorkspaceDeletionsList(() => HttpResponse.json(deleted)),
-    handleSiteUserDeleteUser(async ({ request }) => {
+    handleSiteUserGetMe(() =>
+      HttpResponse.json({
+        id: '1',
+        name: 'John',
+        email: 'info@getsphericon.com',
+        emailVerified: true,
+        timezone: null,
+        regionalFormat: null,
+        signupSurveyDue: false,
+        createdAt: '2026-01-01T00:00:00Z',
+      }),
+    ),
+    handleSiteUserDeletionLinkProofsCreate(async ({ request }) => {
       bodies.push(await request.clone().json())
       return new Response(null, { status: 204 })
     }),
+    handleSiteUserDeleteMe(() => new Response(null, { status: 204 })),
   )
 }
 
-test('the link token and the typed email finish the deletion', async () => {
+test('the link token proves, then the deletion finishes with the typed email checked on the page the deletion', async () => {
   const bodies: unknown[] = []
   serve(bodies, false)
   const { screen, router } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
@@ -54,11 +69,7 @@ test('the link token and the typed email finish the deletion', async () => {
   await screen.getByRole('button', { name: 'Delete my user' }).click()
 
   // The fields the form does not show go blank: the server reads a blank one as not given.
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      { email: 'info@getsphericon.com', currentPassword: '', code: '', token: 'link-token' },
-    ])
+  await expect.poll(() => bodies).toEqual([{ token: 'link-token', code: '' }])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
 })
 
@@ -71,11 +82,7 @@ test('a user with a second factor also sends a code', async () => {
   await screen.getByLabelText(/^Second factor code/).fill('123456')
   await screen.getByRole('button', { name: 'Delete my user' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      { email: 'info@getsphericon.com', currentPassword: '', code: '123456', token: 'link-token' },
-    ])
+  await expect.poll(() => bodies).toEqual([{ token: 'link-token', code: '123456' }])
   // The deletion's success refetches the page's reads and leaves for the login screen; the test
   // ends only after, so no read reaches the worker once its handlers are reset.
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)

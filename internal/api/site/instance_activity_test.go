@@ -262,8 +262,8 @@ func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
 
 	owner := env.SiteActor(t, address)
 	deleteWorkspace(t, owner, testhelper.Key(first))
-	err := deleteUser(t, owner, &siteapi.SiteDeleteUserInput{
-		Email: siteapi.EmailAddress(address), CurrentPassword: siteapi.NewOptString(formPassword),
+	err := deleteUser(t, env, owner, &deleteUserInput{
+		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
 	})
 	require.NoError(t, err)
 
@@ -414,8 +414,8 @@ func deleteActivityUser(t *testing.T, env *testhelper.TestEnv, address string) {
 	t.Helper()
 	owner := env.SiteActor(t, address)
 	deleteWorkspace(t, owner, testhelper.Key(firstWorkspaceID(t, env, address)))
-	err := deleteUser(t, owner, &siteapi.SiteDeleteUserInput{
-		Email: siteapi.EmailAddress(address), CurrentPassword: siteapi.NewOptString(formPassword),
+	err := deleteUser(t, env, owner, &deleteUserInput{
+		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
 	})
 	require.NoError(t, err)
 }

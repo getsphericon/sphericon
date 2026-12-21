@@ -178,7 +178,7 @@ func TestADeletedOwnerLeavesTheFeedAndTheirWorkspaceComesBackWithoutThem(t *test
 	_, saved := feedFrom(t, c, "")
 
 	// test writes: the deletion of the Owner is the operation under test: the feed must drop them and keep the Workspace
-	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), userdeletion.Request{UserID: fixtures.InitechCoOwnerOwenID, Email: fixtures.InitechCoOwnerOwenEmail, Password: fixtures.InitechCoOwnerOwenPassword})
+	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), fixtures.InitechCoOwnerOwenID)
 	require.NoError(t, err)
 
 	got, _ := feedFrom(t, c, saved)

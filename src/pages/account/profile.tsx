@@ -13,9 +13,9 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  siteUserEmailChangeMutation,
+  siteUserEmailChangesCreateMutation,
   siteUserGetMeOptions,
-  siteUserSignOutEverywhereMutation,
+  siteUserSessionsDeleteMutation,
   siteUserUpdateMeMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
 import type { SiteUserResource } from '../../generated/site/types.gen.ts'
@@ -170,7 +170,7 @@ function EmailForm({ onClose }: { onClose: () => void }) {
     },
   })
   const changeMutation = useResourceMutation({
-    mutation: siteUserEmailChangeMutation(),
+    mutation: siteUserEmailChangesCreateMutation(),
     successMessage: t(($) => $.profile.changeEmailSuccess),
     errorTitle: t(($) => $.profile.changeEmailErrorTitle),
     form,
@@ -248,7 +248,7 @@ function SessionsSection() {
   const queryClient = useQueryClient()
 
   const signOut = useResourceMutation({
-    mutation: siteUserSignOutEverywhereMutation(),
+    mutation: siteUserSessionsDeleteMutation(),
     // The session ends: nothing of it is refreshed, the cache is cleared below.
     invalidate: false,
     errorTitle: t(($) => $.profile.signOutEverywhereErrorTitle),

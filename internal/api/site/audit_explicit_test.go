@@ -410,7 +410,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	unlinked := b.Delete(t, identitiesPath+"/"+identities.Items[0].ID) // user.identity_unlink
 	require.Equal(t, http.StatusNoContent, unlinked.StatusCode)
 
-	_, err = owner.SiteUserSignOutEverywhere(ctx) // user.sign_out_everywhere
+	_, err = owner.SiteUserSessionsDelete(ctx) // user.sign_out_everywhere
 	require.NoError(t, err)
 
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)

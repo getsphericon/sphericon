@@ -218,7 +218,7 @@ func TestAPersonalTokenEndsWithItsMembership(t *testing.T) {
 		},
 		"user deletion": func(t *testing.T, env *testhelper.TestEnv) {
 			t.Helper()
-			_, err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteUserDeleteUser(t.Context(), &siteapi.SiteDeleteUserInput{
+			err := deleteUser(t, env, env.SiteActor(t, fixtures.VehementMemberMelEmail), &deleteUserInput{
 				Email:           fixtures.VehementMemberMelEmail,
 				CurrentPassword: siteapi.NewOptString(fixtures.VehementMemberMelPassword),
 			})

@@ -11,7 +11,7 @@ import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import {
   siteAuthSignUpsCreateMutation,
-  siteLegalDocumentsSignupItemsOptions,
+  siteLegalDocumentsSignUpItemsListOptions,
 } from '../generated/site/@tanstack/react-query.gen.ts'
 import { zSiteSignUpInput } from '../generated/site/zod.gen.ts'
 import { useBotCheck } from '../hooks/useBotCheck.tsx'
@@ -42,7 +42,7 @@ export interface SignUpFormProps {
 
 export function SignUpForm({ email, verificationRequired, onSignedUp, joinLink }: SignUpFormProps) {
   const { t } = useTranslation()
-  const { items } = useSuspenseQuery(siteLegalDocumentsSignupItemsOptions()).data
+  const { items } = useSuspenseQuery(siteLegalDocumentsSignUpItemsListOptions()).data
   // The confirmation must repeat the password. It is checked with the form, so a change of the
   // password checks it again and leaves the password's own error; while another field is invalid
   // too.

@@ -17,10 +17,10 @@ import (
 )
 
 // requestLink asks for the deletion link and returns the token of the mail it sent.
-func requestLink(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, email string) string {
+func requestLink(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, _ string) string {
 	t.Helper()
 	// test writes: the request of the deletion link is the operation under test: every caller asserts the link it mails, its use or its refusal
-	err := c.SiteUserDeleteUserLink(t.Context(), &siteapi.SiteDeleteUserLinkInput{Email: siteapi.EmailAddress(email)})
+	err := c.SiteUserDeletionLinksCreate(t.Context())
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	return tokenFromEmail(t, body)
@@ -36,7 +36,7 @@ func TestAProviderOnlyUserDeletesThemselfThroughTheMailedLink(t *testing.T) {
 	assert.Contains(t, subject, "Confirm")
 	assert.Equal(t, fixtures.ProviderOnlyPiaEmail, env.SystemMail.Messages()[0].To)
 
-	err := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
+	err := deleteUser(t, env, pia, &deleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 	require.NoError(t, err)
 
 	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
@@ -50,7 +50,7 @@ func TestAProviderOnlyUserWithoutTheTokenIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 
-	err := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail})
+	err := deleteUser(t, env, pia, &deleteUserInput{Email: fixtures.ProviderOnlyPiaEmail})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
@@ -62,14 +62,14 @@ func TestAProviderOnlyUserWithASecondFactorNeedsTheCodeToo(t *testing.T) {
 	pax := env.SiteActor(t, fixtures.ProviderOnlyPaxEmail)
 	token := requestLink(t, env, pax, fixtures.ProviderOnlyPaxEmail)
 
-	missing := deleteUser(t, pax, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPaxEmail, Token: siteapi.NewOptString(token)})
+	missing := deleteUser(t, env, pax, &deleteUserInput{Email: fixtures.ProviderOnlyPaxEmail, Token: siteapi.NewOptString(token)})
 	testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
 	exists := userExists(t, env, fixtures.ProviderOnlyPaxEmail)
 	assert.True(t, exists, "the link alone does not delete")
 
 	code, err := totp.GenerateCode(fixtures.SamSecondFactorTotpSecret, time.Now())
 	require.NoError(t, err)
-	done := deleteUser(t, pax, &siteapi.SiteDeleteUserInput{
+	done := deleteUser(t, env, pax, &deleteUserInput{
 		Email: fixtures.ProviderOnlyPaxEmail, Token: siteapi.NewOptString(token), Code: siteapi.NewOptString(code),
 	})
 	require.NoError(t, done, "a refused code leaves the link usable")
@@ -81,7 +81,7 @@ func TestAUsedLinkIsRefused(t *testing.T) {
 	env, fake := signinEnv(t)
 	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 	token := requestLink(t, env, pia, fixtures.ProviderOnlyPiaEmail)
-	first := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
+	first := deleteUser(t, env, pia, &deleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 	require.NoError(t, first)
 	// The same address signs up again as a new User; the old link is bound to the old id.
 	// The same address comes back through a Sign-in provider, which gives it no password, as the first Pia had none.
@@ -91,7 +91,7 @@ func TestAUsedLinkIsRefused(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, answered.StatusCode, answered.Body)
 	again := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 
-	err := deleteUser(t, again, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
+	err := deleteUser(t, env, again, &deleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a link issued to a deleted User cannot act on its successor")
 	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
@@ -105,7 +105,7 @@ func TestAnExpiredLinkIsRefused(t *testing.T) {
 	token := requestLink(t, env, pia, fixtures.ProviderOnlyPiaEmail)
 	now = now.Add(time.Hour + time.Second)
 
-	err := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
+	err := deleteUser(t, env, pia, &deleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
@@ -117,7 +117,7 @@ func TestAnotherUsersLinkIsRefused(t *testing.T) {
 	token := requestLink(t, env, env.SiteActor(t, fixtures.ProviderOnlyPaxEmail), fixtures.ProviderOnlyPaxEmail)
 	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 
-	err := deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
+	err := deleteUser(t, env, pia, &deleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
@@ -128,37 +128,20 @@ func TestALinkDiesWhenTheUserSignsOutEverywhere(t *testing.T) {
 	env := testhelper.Setup(t)
 	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 	token := requestLink(t, env, pia, fixtures.ProviderOnlyPiaEmail)
-	_, err := pia.SiteUserSignOutEverywhere(t.Context())
+	_, err := pia.SiteUserSessionsDelete(t.Context())
 	require.NoError(t, err)
 	fresh := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
 
-	err = deleteUser(t, fresh, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
+	err = deleteUser(t, env, fresh, &deleteUserInput{Email: fixtures.ProviderOnlyPiaEmail, Token: siteapi.NewOptString(token)})
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
-
-func TestAWrongTypedEmailIsRefusedAtTheLinkAndAtTheDeletion(t *testing.T) {
-	env := testhelper.Setup(t)
-	pia := env.SiteActor(t, fixtures.ProviderOnlyPiaEmail)
-	token := requestLink(t, env, pia, fixtures.ProviderOnlyPiaEmail)
-	linkMail := noticeHeaders(env.SystemMail.Messages())
-
-	err := pia.SiteUserDeleteUserLink(t.Context(), &siteapi.SiteDeleteUserLinkInput{Email: fixtures.OwnerJohnEmail})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	sent := noticeHeaders(env.SystemMail.Messages())
-	assert.Equal(t, linkMail, sent, "no second mail")
-
-	err = deleteUser(t, pia, &siteapi.SiteDeleteUserInput{Email: fixtures.OwnerJohnEmail, Token: siteapi.NewOptString(token)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	exists := userExists(t, env, fixtures.ProviderOnlyPiaEmail)
-	assert.True(t, exists)
 }
 
 func TestAUserWithAPasswordGetsNoLink(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	err := mary.SiteUserDeleteUserLink(t.Context(), &siteapi.SiteDeleteUserLinkInput{Email: fixtures.MemberMaryEmail})
+	err := mary.SiteUserDeletionLinksCreate(t.Context())
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Empty(t, env.SystemMail.Messages())
@@ -168,20 +151,20 @@ func TestWrongCodesOfAProviderOnlyUserAreThrottledOnTheLoginBudget(t *testing.T)
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
 	pax := env.SiteActor(t, fixtures.ProviderOnlyPaxEmail)
 	token := requestLink(t, env, pax, fixtures.ProviderOnlyPaxEmail)
-	input := func(code string) *siteapi.SiteDeleteUserInput {
-		return &siteapi.SiteDeleteUserInput{
+	input := func(code string) *deleteUserInput {
+		return &deleteUserInput{
 			Email: fixtures.ProviderOnlyPaxEmail, Token: siteapi.NewOptString(token), Code: siteapi.NewOptString(code),
 		}
 	}
 
 	for range 3 {
-		wrong := deleteUser(t, pax, input("000000"))
+		wrong := deleteUser(t, env, pax, input("000000"))
 		testhelper.SiteRefusal(t, wrong, http.StatusForbidden)
 	}
 	right, err := totp.GenerateCode(fixtures.PaxSecondFactorTotpSecret, time.Now())
 	require.NoError(t, err)
 
-	err = deleteUser(t, pax, input(right))
+	err = deleteUser(t, env, pax, input(right))
 
 	testhelper.SiteRefusal(t, err, http.StatusTooManyRequests, "three wrong codes took the delay, even the right code waits")
 	exists := userExists(t, env, fixtures.ProviderOnlyPaxEmail)
@@ -193,7 +176,7 @@ func TestAProviderOnlySoleOwnerOfALiveWorkspaceIsRefusedEvenWithTheLink(t *testi
 	pru := env.SiteActor(t, fixtures.ProviderOnlyOwnerPruEmail)
 	token := requestLink(t, env, pru, fixtures.ProviderOnlyOwnerPruEmail)
 
-	err := deleteUser(t, pru, &siteapi.SiteDeleteUserInput{Email: fixtures.ProviderOnlyOwnerPruEmail, Token: siteapi.NewOptString(token)})
+	err := deleteUser(t, env, pru, &deleteUserInput{Email: fixtures.ProviderOnlyOwnerPruEmail, Token: siteapi.NewOptString(token)})
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	listed := lo.Map(refused.Workspaces, func(w siteapi.SoleOwnedWorkspace, _ int) string { return w.Name })

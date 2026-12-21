@@ -74,27 +74,24 @@ model SiteUpdateMeInput {
   newPassword?: string;
 }
 
-/** Confirmation of User deletion (ADR 0050): the User's own email typed in, their password
- * (a User with no password sends the token of the mailed link instead) and, when a Second
+/** A fresh proof of a User with a password (ADR 0176, ADR 0330): the password and, when a Second
  * factor is enrolled, a current code. */
-model SiteDeleteUserInput {
-  /** The User's own email address, typed in */
-  email: EmailAddress;
-
-  /** Current password; required of a User who has one */
-  currentPassword?: string;
-
-  /** The token of the one-time link mailed to a User with no password; required of that User */
-  token?: string;
+model SitePasswordProofInput {
+  /** Current password */
+  currentPassword: string;
 
   /** A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled */
   code?: string;
 }
 
-/** The request for the one-time deletion link of a User with no password (ADR 0050) */
-model SiteDeleteUserLinkInput {
-  /** The User's own email address, typed in */
-  email: EmailAddress;
+/** A fresh proof of a User with no password (ADR 0176, ADR 0330): the token of the one-time
+ * deletion link mailed to them and, when a Second factor is enrolled, a current code. */
+model SiteDeletionLinkProofInput {
+  /** The token of the mailed deletion link */
+  token: string;
+
+  /** A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled */
+  code?: string;
 }
 
 @route("/me")
@@ -129,14 +126,16 @@ namespace SiteUser {
    * Requires the current password. A taken address answers 202 like a free one: its
    * owner gets a notice by mail instead of the link (ADR 0031). */
   @post
-  @route("/email-change")
-  op emailChange(@body body: SiteEmailChangeInput): AcceptedResponse | Problem;
+  @route("/email-changes")
+  op emailChangesCreate(@body body: SiteEmailChangeInput):
+    | AcceptedResponse
+    | Problem;
 
   /** Sign out everywhere: end every session of the user, on every device,
    * including the one making the request (its cookie is cleared). */
-  @post
-  @route("/sign-out-everywhere")
-  op signOutEverywhere():
+  @delete
+  @route("/sessions")
+  op sessionsDelete():
     | {
         @statusCode statusCode: 204;
 
@@ -145,19 +144,48 @@ namespace SiteUser {
       }
     | Problem;
 
+  /** Prove the User's password, and with a Second factor a current code, for the steps that ask
+   * a fresh proof (ADR 0176): the acting session is reissued carrying the time of the proof,
+   * which counts for a few minutes; no session ends. 403 on a wrong password (or none set) or a
+   * wrong code (both feed the Login throttle: 429 while its delay runs), 400 for a blank password
+   * or a blank code of a User with a Second factor. */
+  @post
+  @route("/password-proofs")
+  op passwordProofsCreate(@body body: SitePasswordProofInput):
+    | {
+        @statusCode statusCode: 204;
+
+        /** The acting session reissued with the proof */
+        @header("Set-Cookie") setCookie: string;
+      }
+    | Problem;
+
+  /** Prove the mailbox of a User with no password with the token of the deletion link mailed by
+   * `deletionLinksCreate` and, with a Second factor, a current code (ADR 0176, ADR 0050): the
+   * acting session is reissued carrying the time of the proof, as `passwordProofsCreate`
+   * does. 400 when the token is expired, used, or was issued to another User; 403 on a wrong
+   * code (it feeds the Login throttle: 429 while its delay runs). */
+  @post
+  @route("/deletion-link-proofs")
+  op deletionLinkProofsCreate(@body body: SiteDeletionLinkProofInput):
+    | {
+        @statusCode statusCode: 204;
+
+        /** The acting session reissued with the proof */
+        @header("Set-Cookie") setCookie: string;
+      }
+    | Problem;
+
   /** Delete the User, immediately and irreversibly (User deletion, ADR 0050): every Membership,
    * Linked identity, the Second factor and the Recovery codes go, every session ends (the
-   * cookie is cleared here) and one email tells the address. Needs the User's own email, the
-   * password (a User with no password, signed in only through a Sign-in provider, sends the
-   * token of the link mailed by `deleteUserLink` instead: 400 when it is expired, used, or
-   * was issued to another User) and, with a Second factor, a current code. 403 on a wrong
-   * password or code (both feed the Login throttle: 429 while its delay runs). 400 when the typed email is not the
-   * User's, or while the User is the only Owner of a Workspace that is not in its deletion
-   * window: the Workspaces are listed and nothing is deleted. A Workspace in its deletion
-   * window does not block. */
-  @post
-  @route("/delete")
-  op deleteUser(@body body: SiteDeleteUserInput):
+   * cookie is cleared here) and one email tells the address. It takes no body: the proof is the
+   * session's own, a fresh Passkey check, Sign-in provider login, or the proof of
+   * `passwordProofsCreate` or `deletionLinkProofsCreate` (ADR 0176); the typed email is the
+   * console dialog's alone. 403 without a fresh proof. 400 while the User is the only Owner of
+   * a Workspace that is not in its deletion window: the Workspaces are listed and nothing is
+   * deleted. A Workspace in its deletion window does not block. */
+  @delete
+  op deleteMe():
     | {
         @statusCode statusCode: 204;
 
@@ -169,11 +197,8 @@ namespace SiteUser {
   /** Mail the one-time deletion link to a User with no password (ADR 0050): it goes to the
    * User's Verified email, is bound to the User (not the address), expires after an hour and
    * works once. 202 whether or not a mail is due (a mail flood is throttled silently). 400
-   * when the typed email is not the User's, or when the User has a password and confirms with
-   * it instead. */
+   * when the User has a password and proves it instead. */
   @post
-  @route("/delete/link")
-  op deleteUserLink(@body body: SiteDeleteUserLinkInput):
-    | AcceptedResponse
-    | Problem;
+  @route("/deletion-links")
+  op deletionLinksCreate(): AcceptedResponse | Problem;
 }

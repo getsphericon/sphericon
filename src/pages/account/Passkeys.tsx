@@ -15,10 +15,7 @@ import {
   sitePasskeysRemoveMutation,
   sitePasskeysRenameMutation,
 } from '../../generated/site/@tanstack/react-query.gen.ts'
-import {
-  sitePasskeysBeginRegistration,
-  sitePasskeysFinishRegistration,
-} from '../../generated/site/sdk.gen.ts'
+import { sitePasskeysChallengeCreate, sitePasskeysCreate } from '../../generated/site/sdk.gen.ts'
 import type { SitePasskey, SitePasskeyList } from '../../generated/site/types.gen.ts'
 import { zName } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
@@ -35,9 +32,9 @@ interface AddPasskey {
 // The browser's side of a registration (ADR 0052): the server's creation options go to the
 // authenticator and its answer goes back, with the name and the proof of identity.
 async function addPasskey(input: AddPasskey) {
-  const begun = await sitePasskeysBeginRegistration({ throwOnError: true })
+  const begun = await sitePasskeysChallengeCreate({ throwOnError: true })
   const credential = await startRegistration({ optionsJSON: begun.data.options })
-  return sitePasskeysFinishRegistration({
+  return sitePasskeysCreate({
     body: { ...input, credential: { ...credential } },
     throwOnError: true,
   })

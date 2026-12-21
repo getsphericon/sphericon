@@ -21,7 +21,6 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password.tsx'
 import { Route as SignInRouteImport } from './routes/sign-in.tsx'
 import { Route as SignInNotMeRouteImport } from './routes/sign-in-not-me.tsx'
 import { Route as SignUpRouteImport } from './routes/sign-up.tsx'
-import { Route as SignupSurveyRouteImport } from './routes/signup-survey.tsx'
 import { Route as UndoEmailChangeRouteImport } from './routes/undo-email-change.tsx'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email.tsx'
 import { Route as AccountIndexRouteImport } from './routes/account/index.tsx'
@@ -39,6 +38,7 @@ import { Route as SignInSecondFactorRouteImport } from './routes/sign-in_/second
 import { Route as SignUpIndexRouteImport } from './routes/sign-up/index.tsx'
 import { Route as SignUpCheckEmailRouteImport } from './routes/sign-up/check-email.tsx'
 import { Route as SignUpPendingRouteImport } from './routes/sign-up/pending.tsx'
+import { Route as SignUpSurveyRouteImport } from './routes/sign-up_/survey.tsx'
 import { Route as WorkspacesWorkspaceIdRouteRouteImport } from './routes/workspaces/$workspaceId/route.tsx'
 import { Route as WorkspacesNewRouteImport } from './routes/workspaces/new.tsx'
 import { Route as ConsoleAuthedIndexRouteImport } from './routes/console/_authed/index.tsx'
@@ -211,13 +211,6 @@ const SignUpRoute = SignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SignupSurveyRoute = SignupSurveyRouteImport.update({
-  id: '/signup-survey',
-  path: '/signup-survey',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/signup-survey.lazy.tsx').then((d) => d.Route),
-)
 const UndoEmailChangeRoute = UndoEmailChangeRouteImport.update({
   id: '/undo-email-change',
   path: '/undo-email-change',
@@ -338,6 +331,13 @@ const SignUpPendingRoute = SignUpPendingRouteImport.update({
   getParentRoute: () => SignUpRoute,
 } as any).lazy(() =>
   import('./routes/sign-up/pending.lazy.tsx').then((d) => d.Route),
+)
+const SignUpSurveyRoute = SignUpSurveyRouteImport.update({
+  id: '/sign-up_/survey',
+  path: '/sign-up/survey',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/sign-up_/survey.lazy.tsx').then((d) => d.Route),
 )
 const WorkspacesWorkspaceIdRouteRoute =
   WorkspacesWorkspaceIdRouteRouteImport.update({
@@ -1306,7 +1306,6 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/sign-in-not-me': typeof SignInNotMeRoute
   '/sign-up': typeof SignUpRouteWithChildren
-  '/signup-survey': typeof SignupSurveyRoute
   '/undo-email-change': typeof UndoEmailChangeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/workspaces/$workspaceId': typeof WorkspacesWorkspaceIdRouteRouteWithChildren
@@ -1322,6 +1321,7 @@ export interface FileRoutesByFullPath {
   '/sign-in/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
+  '/sign-up/survey': typeof SignUpSurveyRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
@@ -1431,7 +1431,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/sign-in': typeof SignInRoute
   '/sign-in-not-me': typeof SignInNotMeRoute
-  '/signup-survey': typeof SignupSurveyRoute
   '/undo-email-change': typeof UndoEmailChangeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/account/security': typeof AccountSecurityRoute
@@ -1446,6 +1445,7 @@ export interface FileRoutesByTo {
   '/sign-in/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
+  '/sign-up/survey': typeof SignUpSurveyRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account': typeof AccountIndexRoute
   '/sign-up': typeof SignUpIndexRoute
@@ -1554,7 +1554,6 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/sign-in-not-me': typeof SignInNotMeRoute
   '/sign-up': typeof SignUpRouteWithChildren
-  '/signup-survey': typeof SignupSurveyRoute
   '/undo-email-change': typeof UndoEmailChangeRoute
   '/verify-email': typeof VerifyEmailRoute
   '/console/_authed': typeof ConsoleAuthedRouteRouteWithChildren
@@ -1571,6 +1570,7 @@ export interface FileRoutesById {
   '/sign-in_/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
+  '/sign-up_/survey': typeof SignUpSurveyRoute
   '/workspaces/new': typeof WorkspacesNewRoute
   '/account/': typeof AccountIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
@@ -1685,7 +1685,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-in-not-me'
     | '/sign-up'
-    | '/signup-survey'
     | '/undo-email-change'
     | '/verify-email'
     | '/workspaces/$workspaceId'
@@ -1701,6 +1700,7 @@ export interface FileRouteTypes {
     | '/sign-in/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
+    | '/sign-up/survey'
     | '/workspaces/new'
     | '/account/'
     | '/sign-up/'
@@ -1810,7 +1810,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-in'
     | '/sign-in-not-me'
-    | '/signup-survey'
     | '/undo-email-change'
     | '/verify-email'
     | '/account/security'
@@ -1825,6 +1824,7 @@ export interface FileRouteTypes {
     | '/sign-in/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
+    | '/sign-up/survey'
     | '/workspaces/new'
     | '/account'
     | '/sign-up'
@@ -1932,7 +1932,6 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-in-not-me'
     | '/sign-up'
-    | '/signup-survey'
     | '/undo-email-change'
     | '/verify-email'
     | '/console/_authed'
@@ -1949,6 +1948,7 @@ export interface FileRouteTypes {
     | '/sign-in_/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
+    | '/sign-up_/survey'
     | '/workspaces/new'
     | '/account/'
     | '/sign-up/'
@@ -2062,7 +2062,6 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignInNotMeRoute: typeof SignInNotMeRoute
   SignUpRoute: typeof SignUpRouteWithChildren
-  SignupSurveyRoute: typeof SignupSurveyRoute
   UndoEmailChangeRoute: typeof UndoEmailChangeRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   WorkspacesWorkspaceIdRouteRoute: typeof WorkspacesWorkspaceIdRouteRouteWithChildren
@@ -2073,6 +2072,7 @@ export interface RootRouteChildren {
   OauthConsentRoute: typeof OauthConsentRoute
   OauthProviderRoute: typeof OauthProviderRoute
   SignInSecondFactorRoute: typeof SignInSecondFactorRoute
+  SignUpSurveyRoute: typeof SignUpSurveyRoute
   WorkspacesNewRoute: typeof WorkspacesNewRoute
 }
 
@@ -2160,13 +2160,6 @@ declare module '@tanstack/react-router' {
       path: '/sign-up'
       fullPath: '/sign-up'
       preLoaderRoute: typeof SignUpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/signup-survey': {
-      id: '/signup-survey'
-      path: '/signup-survey'
-      fullPath: '/signup-survey'
-      preLoaderRoute: typeof SignupSurveyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/undo-email-change': {
@@ -2287,6 +2280,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-up/pending'
       preLoaderRoute: typeof SignUpPendingRouteImport
       parentRoute: typeof SignUpRoute
+    }
+    '/sign-up_/survey': {
+      id: '/sign-up_/survey'
+      path: '/sign-up/survey'
+      fullPath: '/sign-up/survey'
+      preLoaderRoute: typeof SignUpSurveyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/workspaces/$workspaceId': {
       id: '/workspaces/$workspaceId'
@@ -3378,7 +3378,6 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignInNotMeRoute: SignInNotMeRoute,
   SignUpRoute: SignUpRouteWithChildren,
-  SignupSurveyRoute: SignupSurveyRoute,
   UndoEmailChangeRoute: UndoEmailChangeRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   WorkspacesWorkspaceIdRouteRoute: WorkspacesWorkspaceIdRouteRouteWithChildren,
@@ -3389,6 +3388,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthConsentRoute: OauthConsentRoute,
   OauthProviderRoute: OauthProviderRoute,
   SignInSecondFactorRoute: SignInSecondFactorRoute,
+  SignUpSurveyRoute: SignUpSurveyRoute,
   WorkspacesNewRoute: WorkspacesNewRoute,
 }
 export const routeTree = rootRouteImport
