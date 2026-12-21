@@ -67,17 +67,18 @@ func siteAccess(op Operation) (string, error) {
 	}
 	key := "siteapi." + op.Name() + "Operation"
 	var fields []string
-	if deleted {
+	switch {
+	case deleted:
 		// A Workspace in its deletion window has no Membership to admit: it declares no Permissions
 		// and is no operation of a Workspace for Access.
 		if declared || withheld || !op.HasPathParam(workspaceParam) {
 			return "", fmt.Errorf("%s is of a deleted Workspace: it names %s in its path and declares no Permissions", op, workspaceParam)
 		}
-	} else if !op.HasPathParam(workspaceParam) {
+	case !op.HasPathParam(workspaceParam):
 		if declared {
 			return "", fmt.Errorf("%s declares %s but has no %s in its path: only an operation of a Workspace declares Permissions", op, permissionsExtension, workspaceParam)
 		}
-	} else {
+	default:
 		if !declared {
 			return "", fmt.Errorf("%s declares no %s: declare its Permissions in TypeSpec, an empty list for any member", op, permissionsExtension)
 		}
