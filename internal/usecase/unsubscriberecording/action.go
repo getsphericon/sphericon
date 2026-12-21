@@ -37,7 +37,7 @@ func (u *Hand) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOptOu
 	if len(destinations) == 0 {
 		return ErrNoDestination
 	}
-	if err := u.checkSource(ctx, s, in.Source); err != nil {
+	if err := u.checkActionSource(ctx, s, in); err != nil {
 		return err
 	}
 	// Each opt-out is its own transaction and idempotent, so a retry after a failure part way
@@ -48,6 +48,13 @@ func (u *Hand) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOptOu
 		}
 	}
 	return nil
+}
+
+func (u *Hand) checkActionSource(ctx context.Context, s *ent.Scoped, in ActionOptOutInput) error {
+	if in.Channel == channels.Email {
+		return u.checkEmailHandSource(ctx, s, in.Source)
+	}
+	return u.checkSource(ctx, s, in.Source)
 }
 
 // optOutByAction records the opt-out of one Destination of the Channel as OptOutByAction says.

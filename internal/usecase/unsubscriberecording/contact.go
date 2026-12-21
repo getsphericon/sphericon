@@ -90,7 +90,7 @@ func (u *Hand) checkOffered(ctx context.Context, s *ent.Scoped, ch channels.Chan
 	case channels.Email:
 	}
 	if !isAutomation {
-		return u.checkSource(ctx, s, source)
+		return nil // Channel stops hold a Topic to the Workspace when recording the email opt-out.
 	}
 	sends, err := u.automations.KeptEmailSender(ctx, s, automationID)
 	if err != nil || sends {

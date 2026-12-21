@@ -20,16 +20,17 @@ import (
 
 // Hand records opt-outs from authenticated callers, including a member or a Rule action.
 type Hand struct {
-	stops       *channelstop.Module
-	unsubs      *unsubscribes.Module
-	returns     *unsubscribes.Returns
-	consent     *contactconsent.Module
-	automations *automations.Module
+	stops           *channelstop.Module
+	automationStops *channelstopunchecked.Module
+	unsubs          *unsubscribes.Module
+	returns         *unsubscribes.Returns
+	consent         *contactconsent.Module
+	automations     *automations.Module
 }
 
 // NewHand builds recording for an opt-out by hand and lifting an API-recorded opt-out.
 func NewHand(stops *channelstop.Module, unsubs *unsubscribes.Module, returns *unsubscribes.Returns, consent *contactconsent.Module, enrollments *automations.Module) *Hand {
-	return &Hand{stops: stops, unsubs: unsubs, returns: returns, consent: consent, automations: enrollments}
+	return &Hand{stops: stops, automationStops: channelstopunchecked.New(stops), unsubs: unsubs, returns: returns, consent: consent, automations: enrollments}
 }
 
 // Intake: opt-outs recorded by an authenticated caller (an API token, an agent over MCP) rather
@@ -86,7 +87,7 @@ func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination str
 	if err != nil {
 		return nil, err
 	}
-	if err := u.checkSource(ctx, s, source); err != nil {
+	if err := u.checkEmailHandSource(ctx, s, source); err != nil {
 		return nil, err
 	}
 	if err := u.unsubscribeChecked(ctx, s, dest, source, via); err != nil {
@@ -100,7 +101,7 @@ func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination str
 func (u *Hand) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source, via string) error {
 	in := channelstop.HandStop{Destination: dest, Source: source, Via: via}
 	if _, ok := source.AutomationID(); ok {
-		return channelstopunchecked.RecordAutomationEmail(ctx, s, u.stops, in)
+		return u.automationStops.RecordAutomationEmail(ctx, s, in)
 	}
 	return u.stops.RecordEmailByHand(ctx, s, in)
 }
@@ -111,6 +112,14 @@ func (u *Hand) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest strin
 // (validation.ErrSendingSourceInvalid): the Automations are above the opt-outs' context, so the use
 // case asks them.
 func (u *Hand) checkSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
+	if err := u.checkEmailHandSource(ctx, s, source); err != nil {
+		return err
+	}
+	return u.stops.RequireHandTopic(ctx, s, source)
+}
+
+// checkEmailHandSource holds the sources Channel stops cannot check before recording an email opt-out.
+func (u *Hand) checkEmailHandSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
 	if err := validation.RequireSendingSource(source); err != nil {
 		return err
 	}
@@ -123,7 +132,7 @@ func (u *Hand) checkSource(ctx context.Context, s *ent.Scoped, source sendingsou
 			return ErrUnknownAutomation
 		}
 	}
-	return u.stops.RequireHandTopic(ctx, s, source)
+	return nil
 }
 
 // LiftOptOut lifts, now, the email opt-out of the destination from the source, which an API token
