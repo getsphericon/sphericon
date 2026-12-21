@@ -147,7 +147,7 @@ test('a pending search keeps old topic rows visible and suspends their actions',
     await expect.element(search).toBeEnabled()
     await topic.click({ force: true })
     await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-    await search.focus()
+    search.element().focus()
     actionButton.focus()
     await expect.element(search).toHaveFocus()
   } finally {

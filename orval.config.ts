@@ -28,6 +28,22 @@ const browserInput = defineTransformer((document) => {
   }
   return document
 })
+
+// Recursive Zod members are lazy or typed as ZodType. Neither exposes a
+// discriminator to Zod. A regular union still checks each member's literal tag.
+const formsInput = defineTransformer(async (document) => {
+  for (const [name, schema] of Object.entries(document.components?.schemas ?? {})) {
+    if (
+      /(?:ConditionNode|FilterNode|PathStep|AutomationStep)(?:Input)?$/u.test(name) &&
+      typeof schema === 'object' &&
+      'discriminator' in schema
+    ) {
+      delete schema.discriminator
+    }
+  }
+  return browserInput(document)
+})
+
 const readPost = { query: { useQuery: true, useMutation: false, useSuspenseQuery: true } }
 const infinite = (parameter: string) => ({
   query: { useQuery: true, useInfinite: true, useInfiniteQueryParam: parameter },
@@ -68,7 +84,7 @@ function browserClient(
       },
     },
     [`${name}Forms`]: {
-      input,
+      input: { ...input, override: { transformer: formsInput } },
       output: {
         ...project,
         client: 'zod' as const,
