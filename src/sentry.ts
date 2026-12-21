@@ -22,10 +22,6 @@ export function startReporting({
     dsn: dsn === '' ? undefined : dsn,
     spotlight: spotlight === '' ? false : spotlight,
   })
-  const report = Sentry.reactErrorHandler()
-  // React types the component stack as optional, Sentry's as nullable.
-  const handler = (error: unknown, info: { componentStack?: string | undefined }) => {
-    report(error, { componentStack: info.componentStack ?? null })
-  }
+  const handler = Sentry.reactErrorHandler<{ componentStack?: string | undefined }>()
   return { onCaughtError: handler, onUncaughtError: handler, onRecoverableError: handler }
 }
