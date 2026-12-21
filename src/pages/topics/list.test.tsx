@@ -109,10 +109,13 @@ test('a refusal shows the general and unmatched messages alongside the field err
   worker.use(
     handleSiteTopicsList({ body: page([PROMOTIONS]) }),
     handleSiteTopicsCreate(() =>
-      problem(409, {
-        form: 'The topic could not be saved.',
-        fields: { name: taken, revision: 'The topic was changed by another user.' },
-      }),
+      HttpResponse.json(
+        {
+          form: 'The topic could not be saved.',
+          fields: { name: taken, revision: 'The topic was changed by another user.' },
+        },
+        { status: 409 },
+      ),
     ),
   )
   const { screen } = await renderWithRouter(<TopicsListPage />, LIST_ROUTE)
