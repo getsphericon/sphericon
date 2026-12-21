@@ -22,11 +22,11 @@ func TestStaffCoreReadPermissionsDoNotGrantWritesOrAuditAccess(t *testing.T) {
 
 	_, err := c.StaffInstanceGetState(t.Context())
 	require.NoError(t, err)
-	_, err = c.StaffSignupItemsList(t.Context())
+	_, err = c.StaffSignUpItemsList(t.Context())
 	require.NoError(t, err)
 	requireProblem(t, testhelper.ErrOf(c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{})), http.StatusForbidden)
 	requireProblem(t, setTelemetry(t, c, false), http.StatusForbidden)
-	requireProblem(t, testhelper.ErrOf(c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{
+	requireProblem(t, testhelper.ErrOf(c.StaffSignUpItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{
 		Key: "example", Title: "Example", Kind: staffapi.SignupItemKindNotice,
 	})), http.StatusForbidden)
 }
@@ -60,7 +60,7 @@ func TestStaffCanReadTheInstanceAuditLogWithoutReadingItsSettings(t *testing.T) 
 	_, err = c.StaffInstanceListAuditEntries(t.Context(), staffapi.StaffInstanceListAuditEntriesParams{})
 	require.NoError(t, err)
 	requireProblem(t, testhelper.ErrOf(c.StaffInstanceGetState(t.Context())), http.StatusForbidden)
-	requireProblem(t, testhelper.ErrOf(c.StaffSignupItemsList(t.Context())), http.StatusForbidden)
+	requireProblem(t, testhelper.ErrOf(c.StaffSignUpItemsList(t.Context())), http.StatusForbidden)
 }
 
 func TestStaffReconfirmationRefreshesOnlyTheCallingSessionAndRejectsReplay(t *testing.T) {

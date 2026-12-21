@@ -59485,7 +59485,7 @@ func (s *Server) handleSiteSetupChecklistGetRequest(args [1]string, argsEscaped 
 	}
 }
 
-// handleSiteSignupSurveyCreateRequest handles SiteSignupSurvey_create operation.
+// handleSiteSignUpSurveyAnswersCreateRequest handles SiteSignUpSurveyAnswers_create operation.
 //
 // Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
@@ -59494,14 +59494,14 @@ func (s *Server) handleSiteSetupChecklistGetRequest(args [1]string, argsEscaped 
 // `…Other` text over its length. Nothing is stored for a refused request.
 //
 // POST /me/sign-up-survey-answers
-func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleSiteSignUpSurveyAnswersCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/me/sign-up-survey-answers"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSignupSurvey_create"),
+		otelogen.OperationID("SiteSignUpSurveyAnswers_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.HTTPRouteKey.String("/me/sign-up-survey-answers"),
 	}
@@ -59509,7 +59509,7 @@ func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSignupSurveyCreateOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteSignUpSurveyAnswersCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -59564,15 +59564,15 @@ func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteSignupSurveyCreateOperation,
-			ID:   "SiteSignupSurvey_create",
+			Name: SiteSignUpSurveyAnswersCreateOperation,
+			ID:   "SiteSignUpSurveyAnswers_create",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteSignupSurveyCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteSignUpSurveyAnswersCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -59616,7 +59616,7 @@ func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteSignupSurveyCreateRequest(r)
+	request, rawBody, close, err := s.decodeSiteSignUpSurveyAnswersCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -59633,13 +59633,13 @@ func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped
 		}
 	}()
 
-	var response *SiteSignupSurveyCreateNoContent
+	var response *SiteSignUpSurveyAnswersCreateNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteSignupSurveyCreateOperation,
+			OperationName:    SiteSignUpSurveyAnswersCreateOperation,
 			OperationSummary: "",
-			OperationID:      "SiteSignupSurvey_create",
+			OperationID:      "SiteSignUpSurveyAnswers_create",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -59650,7 +59650,7 @@ func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped
 		type (
 			Request  = *SiteSignupSurveyInput
 			Params   = struct{}
-			Response = *SiteSignupSurveyCreateNoContent
+			Response = *SiteSignUpSurveyAnswersCreateNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -59661,12 +59661,12 @@ func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteSignupSurveyCreate(ctx, request)
+				err = s.h.SiteSignUpSurveyAnswersCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteSignupSurveyCreate(ctx, request)
+		err = s.h.SiteSignUpSurveyAnswersCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -59685,7 +59685,7 @@ func (s *Server) handleSiteSignupSurveyCreateRequest(args [0]string, argsEscaped
 		return
 	}
 
-	if err := encodeSiteSignupSurveyCreateResponse(response, w, span); err != nil {
+	if err := encodeSiteSignUpSurveyAnswersCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -71433,6 +71433,213 @@ func (s *Server) handleSiteWorkspacesDeleteRequest(args [1]string, argsEscaped b
 	}
 }
 
+// handleSiteWorkspacesDeleteMembershipRequest handles SiteWorkspaces_deleteMembership operation.
+//
+// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
+// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
+// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
+//
+// DELETE /workspaces/{workspaceId}/membership
+func (s *Server) handleSiteWorkspacesDeleteMembershipRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/membership"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_deleteMembership"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/membership"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesDeleteMembershipOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteWorkspacesDeleteMembershipOperation,
+			ID:   "SiteWorkspaces_deleteMembership",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteWorkspacesDeleteMembershipOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "APIKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:APIKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteWorkspacesDeleteMembershipParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteWorkspacesDeleteMembershipNoContent
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteWorkspacesDeleteMembershipOperation,
+			OperationSummary: "",
+			OperationID:      "SiteWorkspaces_deleteMembership",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteWorkspacesDeleteMembershipParams
+			Response = *SiteWorkspacesDeleteMembershipNoContent
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteWorkspacesDeleteMembershipParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				err = s.h.SiteWorkspacesDeleteMembership(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		err = s.h.SiteWorkspacesDeleteMembership(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteWorkspacesDeleteMembershipResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSiteWorkspacesGetRequest handles SiteWorkspaces_get operation.
 //
 // Read one Workspace the caller is a member of, as the list shows it: what its settings pages edit,
@@ -73484,213 +73691,6 @@ func (s *Server) handleSiteWorkspacesGetTrackerConsentRequest(args [1]string, ar
 	}
 
 	if err := encodeSiteWorkspacesGetTrackerConsentResponse(response, w, span); err != nil {
-		defer recordError("EncodeResponse", err)
-		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-		}
-		return
-	}
-}
-
-// handleSiteWorkspacesLeaveRequest handles SiteWorkspaces_leave operation.
-//
-// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
-// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
-// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
-//
-// DELETE /workspaces/{workspaceId}/membership
-func (s *Server) handleSiteWorkspacesLeaveRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
-	// Set the matched route, so that instrumentation like otelhttp can use it
-	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/membership"
-	statusWriter := &codeRecorder{ResponseWriter: w}
-	w = statusWriter
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_leave"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/membership"),
-	}
-	// Add attributes from config.
-	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
-
-	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesLeaveOperation,
-		trace.WithAttributes(otelAttrs...),
-		serverSpanKind,
-	)
-	defer span.End()
-
-	// Add Labeler to context.
-	labeler := &Labeler{attrs: otelAttrs}
-	ctx = contextWithLabeler(ctx, labeler)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		elapsedDuration := time.Since(startTime)
-
-		attrSet := labeler.AttributeSet()
-		attrs := attrSet.ToSlice()
-		code := statusWriter.status
-		if code != 0 {
-			codeAttr := semconv.HTTPResponseStatusCode(code)
-			attrs = append(attrs, codeAttr)
-			span.SetAttributes(attrs...)
-		}
-		attrOpt := metric.WithAttributes(attrs...)
-
-		// Increment request counter.
-		s.requests.Add(ctx, 1, attrOpt)
-
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
-	}()
-
-	var (
-		recordError = func(stage string, err error) {
-			span.RecordError(err)
-
-			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
-			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
-			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
-			// max redirects exceeded), in which case status MUST be set to Error.
-			code := statusWriter.status
-			if code < 100 || code >= 500 {
-				span.SetStatus(codes.Error, stage)
-			}
-
-			attrSet := labeler.AttributeSet()
-			attrs := attrSet.ToSlice()
-			if code != 0 {
-				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
-			}
-
-			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
-		}
-		err          error
-		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesLeaveOperation,
-			ID:   "SiteWorkspaces_leave",
-		}
-	)
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteWorkspacesLeaveOperation, r)
-			if err != nil {
-				err = &ogenerrors.SecurityError{
-					OperationContext: opErrContext,
-					Security:         "APIKeyAuth",
-					Err:              err,
-				}
-				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-					defer recordError("Security:APIKeyAuth", err)
-				}
-				return
-			}
-			if ok {
-				satisfied[0] |= 1 << 0
-				ctx = sctx
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			err = &ogenerrors.SecurityError{
-				OperationContext: opErrContext,
-				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
-			}
-			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-				defer recordError("Security", err)
-			}
-			return
-		}
-	}
-	params, err := decodeSiteWorkspacesLeaveParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
-
-	var rawBody []byte
-
-	var response *SiteWorkspacesLeaveNoContent
-	if m := s.cfg.Middleware; m != nil {
-		mreq := middleware.Request{
-			Context:          ctx,
-			OperationName:    SiteWorkspacesLeaveOperation,
-			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_leave",
-			Body:             nil,
-			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "workspaceId",
-					In:   "path",
-				}: params.WorkspaceID,
-			},
-			ParamsStruct: params,
-			Raw:          r,
-		}
-
-		type (
-			Request  = struct{}
-			Params   = SiteWorkspacesLeaveParams
-			Response = *SiteWorkspacesLeaveNoContent
-		)
-		response, err = middleware.HookMiddleware[
-			Request,
-			Params,
-			Response,
-		](
-			m,
-			mreq,
-			unpackSiteWorkspacesLeaveParams,
-			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteWorkspacesLeave(ctx, params)
-				return response, err
-			},
-		)
-	} else {
-		err = s.h.SiteWorkspacesLeave(ctx, params)
-	}
-	if err != nil {
-		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
-			if err := encodeErrorResponse(errRes, w, span); err != nil {
-				defer recordError("Internal", err)
-			}
-			return
-		}
-		if errors.Is(err, ht.ErrNotImplemented) {
-			s.cfg.ErrorHandler(ctx, w, r, err)
-			return
-		}
-		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
-			defer recordError("Internal", err)
-		}
-		return
-	}
-
-	if err := encodeSiteWorkspacesLeaveResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

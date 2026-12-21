@@ -146,7 +146,7 @@ func TestTokensOfOneWorkspaceShareTheBudgetAndAnotherWorkspaceIsUnaffected(t *te
 }
 
 func whoami(session *mcp.ClientSession) error {
-	_, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "whoami"})
+	_, err := session.CallTool(context.Background(), &mcp.CallToolParams{Name: "me_get"})
 	return err
 }
 
@@ -253,9 +253,9 @@ func TestTheGeneratedExternalClientTypesTheRateLimitResponse(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{APIPerMinute: 1}))
 	client := env.ExternalAnchor(t)
 
-	_, err := client.AuthMeGet(t.Context())
+	_, err := client.MeGet(t.Context())
 	require.NoError(t, err)
-	_, err = client.AuthMeGet(t.Context())
+	_, err = client.MeGet(t.Context())
 
 	limited := testhelper.ExternalRefusal(t, err, http.StatusTooManyRequests)
 	assert.Equal(t, int32(60), limited.RetryAfter.Value)

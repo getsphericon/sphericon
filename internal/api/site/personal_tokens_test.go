@@ -209,7 +209,7 @@ func TestAPersonalTokenEndsWithItsMembership(t *testing.T) {
 	for name, end := range map[string]func(t *testing.T, env *testhelper.TestEnv){
 		"leaving": func(t *testing.T, env *testhelper.TestEnv) {
 			t.Helper()
-			err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VehementID)})
+			err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VehementID)})
 			require.NoError(t, err)
 		},
 		"user deletion": func(t *testing.T, env *testhelper.TestEnv) {

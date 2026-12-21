@@ -105,9 +105,35 @@ type ConverterImpl struct{}
 
 func (c *ConverterImpl) APITokenList(source pagination.NewestPage[*ent.APIToken]) *external.APITokenList {
 	var externalapiAPITokenList external.APITokenList
-	externalapiAPITokenList.Items = c.ApiTokensToInfos(source.Items)
+	externalapiAPITokenList.Items = c.APITokensToInfos(source.Items)
 	externalapiAPITokenList.NextCursor = omitEmpty(source.Next)
 	return &externalapiAPITokenList
+}
+func (c *ConverterImpl) APITokenToInfo(source *ent.APIToken) external.APITokenInfo {
+	var externalapiAPITokenInfo external.APITokenInfo
+	if source != nil {
+		externalapiAPITokenInfo.ID = EntityID((*source).ID)
+		externalapiAPITokenInfo.Name = (*source).Name
+		externalapiAPITokenInfo.Scopes = make([]external.APITokenScope, len((*source).Scopes))
+		for i := 0; i < len((*source).Scopes); i++ {
+			externalapiAPITokenInfo.Scopes[i] = external.APITokenScope((*source).Scopes[i])
+		}
+		externalapiAPITokenInfo.APIVersion = external.PinnedAPIVersion((*source).APIVersion)
+		externalapiAPITokenInfo.ExpiresAt = nilTimestamp((*source).ExpiresAt)
+		externalapiAPITokenInfo.RevokedAt = nilTimestamp((*source).RevokedAt)
+		externalapiAPITokenInfo.LastUsedAt = nilTimestamp((*source).LastUsedAt)
+		externalapiAPITokenInfo.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiAPITokenInfo.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiAPITokenInfo
+}
+func (c *ConverterImpl) APITokensToInfos(source []*ent.APIToken) []external.APITokenInfo {
+	var externalapiAPITokenInfoList []external.APITokenInfo
+	externalapiAPITokenInfoList = make([]external.APITokenInfo, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiAPITokenInfoList[i] = c.APITokenToInfo(source[i])
+	}
+	return externalapiAPITokenInfoList
 }
 func (c *ConverterImpl) AbsentFigureReasonToResource(source automations.AbsentReason) external.AbsentFigureReason {
 	var externalapiAbsentFigureReason external.AbsentFigureReason
@@ -153,32 +179,6 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external
 	externalapiPostalAddress.Region = optNonEmpty(source.Region)
 	externalapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
 	return externalapiPostalAddress
-}
-func (c *ConverterImpl) ApiTokenToInfo(source *ent.APIToken) external.APITokenInfo {
-	var externalapiAPITokenInfo external.APITokenInfo
-	if source != nil {
-		externalapiAPITokenInfo.ID = EntityID((*source).ID)
-		externalapiAPITokenInfo.Name = (*source).Name
-		externalapiAPITokenInfo.Scopes = make([]external.APITokenScope, len((*source).Scopes))
-		for i := 0; i < len((*source).Scopes); i++ {
-			externalapiAPITokenInfo.Scopes[i] = external.APITokenScope((*source).Scopes[i])
-		}
-		externalapiAPITokenInfo.APIVersion = external.PinnedAPIVersion((*source).APIVersion)
-		externalapiAPITokenInfo.ExpiresAt = nilTimestamp((*source).ExpiresAt)
-		externalapiAPITokenInfo.RevokedAt = nilTimestamp((*source).RevokedAt)
-		externalapiAPITokenInfo.LastUsedAt = nilTimestamp((*source).LastUsedAt)
-		externalapiAPITokenInfo.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiAPITokenInfo.UpdatedAt = timestamp((*source).UpdatedAt)
-	}
-	return externalapiAPITokenInfo
-}
-func (c *ConverterImpl) ApiTokensToInfos(source []*ent.APIToken) []external.APITokenInfo {
-	var externalapiAPITokenInfoList []external.APITokenInfo
-	externalapiAPITokenInfoList = make([]external.APITokenInfo, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiAPITokenInfoList[i] = c.ApiTokenToInfo(source[i])
-	}
-	return externalapiAPITokenInfoList
 }
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) external.ApplyTagStep {
 	var externalapiApplyTagStep external.ApplyTagStep
@@ -3004,7 +3004,7 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 func (c *ConverterImpl) MintedToResponse(source apitokens.Minted) external.CreateAPITokenResponse {
 	var externalapiCreateAPITokenResponse external.CreateAPITokenResponse
 	externalapiCreateAPITokenResponse.Token = source.Value
-	externalapiCreateAPITokenResponse.TokenInfo = c.ApiTokenToInfo(source.Token)
+	externalapiCreateAPITokenResponse.TokenInfo = c.APITokenToInfo(source.Token)
 	return externalapiCreateAPITokenResponse
 }
 func (c *ConverterImpl) MomentOperatorToResource(source conditiontree.MomentOperator) external.MomentOperator {
@@ -3120,6 +3120,15 @@ func (c *ConverterImpl) OrderSubscriptionStateToResource(source ordersubscriptio
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiOrderSubscriptionState
+}
+func (c *ConverterImpl) OrderSubscriptionToResource(source *ent.Connection) *external.OrderSubscription {
+	var pExternalapiOrderSubscription *external.OrderSubscription
+	if source != nil {
+		var externalapiOrderSubscription external.OrderSubscription
+		externalapiOrderSubscription.State = c.OrderSubscriptionStateToResource((*source).OrderSubscriptionState)
+		pExternalapiOrderSubscription = &externalapiOrderSubscription
+	}
+	return pExternalapiOrderSubscription
 }
 func (c *ConverterImpl) OutboundMessageToExport(source *ent.OutboundMessage) external.ContactExportOutboundMessage {
 	var externalapiContactExportOutboundMessage external.ContactExportOutboundMessage

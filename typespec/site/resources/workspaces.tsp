@@ -703,7 +703,9 @@ namespace SiteWorkspaces {
   @delete
   @route("/{workspaceId}/membership")
   @requiresPermissions(#[])
-  op leave(@path workspaceId: EntityId): NoContentResponse | SiteErrorResponse;
+  op deleteMembership(@path workspaceId: EntityId):
+    | NoContentResponse
+    | SiteErrorResponse;
 
   /** Read one Workspace the caller is a member of, as the list shows it: what its settings pages
    * edit, with its revision (ADR 0119). */

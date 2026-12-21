@@ -38,6 +38,8 @@ import type {
   HoldInput,
   ProblemDetails,
   StaffAuditEntryList,
+  StaffHold,
+  StaffSendCap,
   StaffSendCapInput,
   StaffSuspendInput,
   StaffWorkspaceAuditListParams,
@@ -814,7 +816,218 @@ export const useStaffWorkspacesExempt = <TError = globalThis.Error & { info?: Pr
       > => {
       return useMutation(getStaffWorkspacesExemptMutationOptions(options), queryClient);
     }
-    export const getStaffWorkspacesSetHoldUrl = (workspaceId: EntityId,
+    export const getStaffWorkspacesGetHoldUrl = (workspaceId: EntityId,
+    holdKey: string,) => {
+
+
+
+
+  return `/staff/workspaces/${workspaceId}/holds/${holdKey}`
+}
+
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export const staffWorkspacesGetHold = async (workspaceId: EntityId,
+    holdKey: string, options?: RequestInit): Promise<StaffHold> => {
+
+  const res = await fetch(getStaffWorkspacesGetHoldUrl(workspaceId,holdKey),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: StaffHold, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: StaffHold = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getStaffWorkspacesGetHoldQueryKey = (workspaceId: EntityId,
+    holdKey: string,) => {
+    const queryKey = [
+    `/staff/workspaces/${workspaceId}/holds/${holdKey}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
+    }
+
+
+export const getStaffWorkspacesGetHoldQueryOptions = <TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(workspaceId: EntityId,
+    holdKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffWorkspacesGetHoldQueryKey(workspaceId,holdKey);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffWorkspacesGetHold>>> = ({ signal }) => staffWorkspacesGetHold(workspaceId,holdKey, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && holdKey !== null && holdKey !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> }
+}
+
+export type StaffWorkspacesGetHoldQueryResult = NonNullable<Awaited<ReturnType<typeof staffWorkspacesGetHold>>>
+export type StaffWorkspacesGetHoldQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export function useStaffWorkspacesGetHold<TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    holdKey: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffWorkspacesGetHold>>,
+          TError,
+          Awaited<ReturnType<typeof staffWorkspacesGetHold>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> }
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export function useStaffWorkspacesGetHold<TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    holdKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffWorkspacesGetHold>>,
+          TError,
+          Awaited<ReturnType<typeof staffWorkspacesGetHold>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> }
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export function useStaffWorkspacesGetHold<TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    holdKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> }
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export function useStaffWorkspacesGetHold<TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    holdKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> } {
+
+  const queryOptions = getStaffWorkspacesGetHoldQueryOptions(workspaceId,holdKey,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffWorkspacesGetHoldSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(workspaceId: EntityId,
+    holdKey: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffWorkspacesGetHoldQueryKey(workspaceId,holdKey);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffWorkspacesGetHold>>> = ({ signal }) => staffWorkspacesGetHold(workspaceId,holdKey, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffWorkspacesGetHoldSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffWorkspacesGetHold>>>
+export type StaffWorkspacesGetHoldSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export function useStaffWorkspacesGetHoldSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    holdKey: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> }
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export function useStaffWorkspacesGetHoldSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    holdKey: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> }
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export function useStaffWorkspacesGetHoldSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    holdKey: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> }
+/**
+ * Read the hold the signed-in Staff member set under this key; not found when there is none
+ * (or it lapsed).
+ */
+export function useStaffWorkspacesGetHoldSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId,
+    holdKey: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> } {
+
+  const queryOptions = getStaffWorkspacesGetHoldSuspenseQueryOptions(workspaceId,holdKey,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetHold>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffWorkspacesSetHoldUrl = (workspaceId: EntityId,
     holdKey: string,) => {
 
 
@@ -995,7 +1208,205 @@ export const useStaffWorkspacesClearHold = <TError = globalThis.Error & { info?:
       > => {
       return useMutation(getStaffWorkspacesClearHoldMutationOptions(options), queryClient);
     }
-    export const getStaffWorkspacesSetSendCapUrl = (workspaceId: EntityId,) => {
+    export const getStaffWorkspacesGetSendCapUrl = (workspaceId: EntityId,) => {
+
+
+
+
+  return `/staff/workspaces/${workspaceId}/send-cap`
+}
+
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export const staffWorkspacesGetSendCap = async (workspaceId: EntityId, options?: RequestInit): Promise<StaffSendCap> => {
+
+  const res = await fetch(getStaffWorkspacesGetSendCapUrl(workspaceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: StaffSendCap, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: StaffSendCap = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getStaffWorkspacesGetSendCapQueryKey = (workspaceId: EntityId,) => {
+    const queryKey = [
+    `/staff/workspaces/${workspaceId}/send-cap`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
+    }
+
+
+export const getStaffWorkspacesGetSendCapQueryOptions = <TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffWorkspacesGetSendCapQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>> = ({ signal }) => staffWorkspacesGetSendCap(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> }
+}
+
+export type StaffWorkspacesGetSendCapQueryResult = NonNullable<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>>
+export type StaffWorkspacesGetSendCapQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export function useStaffWorkspacesGetSendCap<TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>,
+          TError,
+          Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> }
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export function useStaffWorkspacesGetSendCap<TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>,
+          TError,
+          Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> }
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export function useStaffWorkspacesGetSendCap<TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> }
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export function useStaffWorkspacesGetSendCap<TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> } {
+
+  const queryOptions = getStaffWorkspacesGetSendCapQueryOptions(workspaceId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffWorkspacesGetSendCapSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffWorkspacesGetSendCapQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>> = ({ signal }) => staffWorkspacesGetSendCap(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffWorkspacesGetSendCapSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>>
+export type StaffWorkspacesGetSendCapSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export function useStaffWorkspacesGetSendCapSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> }
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export function useStaffWorkspacesGetSendCapSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> }
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export function useStaffWorkspacesGetSendCapSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> }
+/**
+ * Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+ * when it has none. Not found on an Instance that has no Send caps.
+ */
+export function useStaffWorkspacesGetSendCapSuspense<TData = Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> } {
+
+  const queryOptions = getStaffWorkspacesGetSendCapSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffWorkspacesGetSendCap>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffWorkspacesSetSendCapUrl = (workspaceId: EntityId,) => {
 
 
 

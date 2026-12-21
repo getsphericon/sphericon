@@ -14,7 +14,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeStaffSignupSurveyCountsResponse(response *StaffSignupSurveyCounts, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpSurveyCountsResponse(response *StaffSignupSurveyCounts, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -35,7 +35,7 @@ func encodeStaffSignupSurveyCountsResponse(response *StaffSignupSurveyCounts, w 
 	return nil
 }
 
-func encodeStaffSignupSurveyGetResponse(response *StaffSignupSurveyResponseResource, w http.ResponseWriter, span trace.Span) error {
+func encodeStaffSignUpSurveyGetResponse(response *StaffSignupSurveyResponseResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -117,6 +117,48 @@ func encodeStaffWorkspacesExemptResponse(response *StaffWorkspaceChange, w http.
 }
 
 func encodeStaffWorkspacesGetResponse(response *StaffWorkspaceDetailResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeStaffWorkspacesGetHoldResponse(response *StaffHold, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeStaffWorkspacesGetSendCapResponse(response *StaffSendCap, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

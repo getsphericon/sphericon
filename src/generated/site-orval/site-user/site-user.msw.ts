@@ -167,7 +167,7 @@ export const getSiteUserSessionsDeleteMockHandler = (overrideResponse?: void | (
   }, options)
 }
 
-export const getSiteSignupSurveyCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteSignupSurveyInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+export const getSiteSignUpSurveyAnswersCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<PathParams, SiteSignupSurveyInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
   return http.post<PathParams, SiteSignupSurveyInput>('*/site/me/sign-up-survey-answers', async (info: Parameters<HttpResponseResolver<PathParams, SiteSignupSurveyInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
@@ -188,5 +188,5 @@ export const getSiteUserMock = () => [
   getSiteOptionalConsentsWithdrawMockHandler(),
   getSiteUserPasswordProofsCreateMockHandler(),
   getSiteUserSessionsDeleteMockHandler(),
-  getSiteSignupSurveyCreateMockHandler()
+  getSiteSignUpSurveyAnswersCreateMockHandler()
 ]

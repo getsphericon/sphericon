@@ -248,12 +248,12 @@ func TestExternalEmailLintTakesADocument(t *testing.T) {
 		HeadingFont: "Georgia, serif", BodyFont: "Arial, sans-serif", ButtonRadius: 6,
 	}
 
-	res, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{
+	res, err := c.EmailLintReportsCreate(ctx, &externalapi.LintEmailInput{
 		Subject: externalapi.NewOptString("Hello"), PreviewText: externalapi.NewOptPreviewText("A note for {{ first_name }}"),
 		Style: externalapi.NewOptMessageStyleInput(style), Doc: paragraph,
 	})
 	require.NoError(t, err)
-	got, err := c.EmailLintLint(ctx, &externalapi.LintEmailInput{Doc: heading})
+	got, err := c.EmailLintReportsCreate(ctx, &externalapi.LintEmailInput{Doc: heading})
 	require.NoError(t, err)
 
 	assert.Empty(t, res.Errors)

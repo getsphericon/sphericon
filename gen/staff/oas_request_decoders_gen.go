@@ -1009,7 +1009,7 @@ func (s *Server) decodeStaffSessionTotpConfirmationCreateRequest(r *http.Request
 	}
 }
 
-func (s *Server) decodeStaffSignupItemOrderingReplaceRequest(r *http.Request) (
+func (s *Server) decodeStaffSignUpItemOrderReplaceRequest(r *http.Request) (
 	req *StaffSignupItemOrder,
 	rawBody []byte,
 	close func() error,
@@ -1088,7 +1088,7 @@ func (s *Server) decodeStaffSignupItemOrderingReplaceRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeStaffSignupItemsCreateRequest(r *http.Request) (
+func (s *Server) decodeStaffSignUpItemsCreateRequest(r *http.Request) (
 	req *StaffSignupItemInput,
 	rawBody []byte,
 	close func() error,
@@ -1167,7 +1167,7 @@ func (s *Server) decodeStaffSignupItemsCreateRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeStaffSignupItemsPublishRequest(r *http.Request) (
+func (s *Server) decodeStaffSignUpItemsPublishRequest(r *http.Request) (
 	req *StaffLegalDocumentPublishInput,
 	rawBody []byte,
 	close func() error,
@@ -1246,7 +1246,7 @@ func (s *Server) decodeStaffSignupItemsPublishRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeStaffSignupItemsSaveDraftRequest(r *http.Request) (
+func (s *Server) decodeStaffSignUpItemsSaveDraftRequest(r *http.Request) (
 	req *StaffLegalDocumentDraftInput,
 	rawBody []byte,
 	close func() error,
@@ -1325,7 +1325,7 @@ func (s *Server) decodeStaffSignupItemsSaveDraftRequest(r *http.Request) (
 	}
 }
 
-func (s *Server) decodeStaffSignupItemsUpdateRequest(r *http.Request) (
+func (s *Server) decodeStaffSignUpItemsUpdateRequest(r *http.Request) (
 	req *StaffSignupItemUpdate,
 	rawBody []byte,
 	close func() error,

@@ -16,7 +16,7 @@
   "paths": {
     "/sign-up-survey": {
       "get": {
-        "operationId": "StaffSignupSurvey_counts",
+        "operationId": "StaffSignUpSurvey_counts",
         "description": "The Sign-up survey answers, counted per question. Read only.",
         "parameters": [],
         "responses": {
@@ -71,7 +71,7 @@
     },
     "/sign-up-survey/users/{userId}": {
       "get": {
-        "operationId": "StaffSignupSurvey_get",
+        "operationId": "StaffSignUpSurvey_get",
         "description": "One User's answers. 404 when the User is unknown or has not answered the survey.",
         "parameters": [
           {
@@ -459,6 +459,76 @@
       }
     },
     "/workspaces/{workspaceId}/holds/{holdKey}": {
+      "get": {
+        "operationId": "StaffWorkspaces_getHold",
+        "description": "Read the hold the signed-in Staff member set under this key; not found when there is none\n(or it lapsed).",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "holdKey",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffHold"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspaces.read"]
+      },
       "put": {
         "operationId": "StaffWorkspaces_setHold",
         "description": "Set or renew a hold under a Workspace key owned by the signed-in Staff member.",
@@ -611,6 +681,68 @@
       }
     },
     "/workspaces/{workspaceId}/send-cap": {
+      "get": {
+        "operationId": "StaffWorkspaces_getSendCap",
+        "description": "Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null\nwhen it has none. Not found on an Instance that has no Send caps.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffSendCap"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Workspaces"],
+        "x-required-permissions": ["workspaces.read"]
+      },
       "put": {
         "operationId": "StaffWorkspaces_setSendCap",
         "description": "Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a\nrolling 24 hours are deferred, not refused. Audited. Idempotent. Not found on an Instance that\nhas no Send caps.",

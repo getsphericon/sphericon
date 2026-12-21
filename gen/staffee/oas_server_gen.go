@@ -8,18 +8,18 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
-	// StaffSignupSurveyCounts implements StaffSignupSurvey_counts operation.
+	// StaffSignUpSurveyCounts implements StaffSignUpSurvey_counts operation.
 	//
 	// The Sign-up survey answers, counted per question. Read only.
 	//
 	// GET /sign-up-survey
-	StaffSignupSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error)
-	// StaffSignupSurveyGet implements StaffSignupSurvey_get operation.
+	StaffSignUpSurveyCounts(ctx context.Context) (*StaffSignupSurveyCounts, error)
+	// StaffSignUpSurveyGet implements StaffSignUpSurvey_get operation.
 	//
 	// One User's answers. 404 when the User is unknown or has not answered the survey.
 	//
 	// GET /sign-up-survey/users/{userId}
-	StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams) (*StaffSignupSurveyResponseResource, error)
+	StaffSignUpSurveyGet(ctx context.Context, params StaffSignUpSurveyGetParams) (*StaffSignupSurveyResponseResource, error)
 	// StaffWorkspaceAuditList implements StaffWorkspaceAudit_list operation.
 	//
 	// One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing
@@ -54,6 +54,20 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}
 	StaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams) (*StaffWorkspaceDetailResource, error)
+	// StaffWorkspacesGetHold implements StaffWorkspaces_getHold operation.
+	//
+	// Read the hold the signed-in Staff member set under this key; not found when there is none (or it
+	// lapsed).
+	//
+	// GET /workspaces/{workspaceId}/holds/{holdKey}
+	StaffWorkspacesGetHold(ctx context.Context, params StaffWorkspacesGetHoldParams) (*StaffHold, error)
+	// StaffWorkspacesGetSendCap implements StaffWorkspaces_getSendCap operation.
+	//
+	// Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null when
+	// it has none. Not found on an Instance that has no Send caps.
+	//
+	// GET /workspaces/{workspaceId}/send-cap
+	StaffWorkspacesGetSendCap(ctx context.Context, params StaffWorkspacesGetSendCapParams) (*StaffSendCap, error)
 	// StaffWorkspacesList implements StaffWorkspaces_list operation.
 	//
 	// List all Workspaces, newest first, optionally narrowed by an id or name search.

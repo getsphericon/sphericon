@@ -137,13 +137,16 @@ interface Automations
     ...IdempotencyKeyHeader,
     ...ResourceParameters<AutomationResource>,
   ): ETagged<AutomationResource> | ApiProblem;
+}
 
+@route("/http-step-previews")
+@tag("Automations")
+namespace HttpStepPreviews {
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
-  @route("/http-step-previews")
   @post
   @requiresScopes(#[ApiTokenScope.automationsWrite, ApiTokenScope.contactsRead])
   @effect(Effect.read)
-  previewHttpStep(@body body: DryRunHttpStepInput):
+  op create(@body body: DryRunHttpStepInput):
     | RateLimited<DryRunHttpStepResult>
     | ApiProblem;
 }

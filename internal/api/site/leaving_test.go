@@ -25,7 +25,7 @@ func TestLeavingAsMemberRemovesTheWorkspaceFromTheirList(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	err := mary.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	err := mary.SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	workspaces := workspaceIDs(t, mary)
@@ -36,7 +36,7 @@ func TestLeavingAsAdminRemovesTheMembershipFromTheMembersList(t *testing.T) {
 	env := testhelper.Setup(t)
 	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
 
-	err := alice.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	err := alice.SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
 	items, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
@@ -49,7 +49,7 @@ func TestLeavingAsACoOwnerKeepsTheOtherOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 	owen := env.SiteActor(t, fixtures.InitechCoOwnerOwenEmail)
 
-	err := owen.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
+	err := owen.SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	require.NoError(t, err)
 
 	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
@@ -61,7 +61,7 @@ func TestLeavingAsTheOnlyOwnerIsRefusedAndNothingIsRemoved(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := john.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	err := john.SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, map[string]string(refused.Fields)["workspace"], "another member an owner")
 
@@ -73,13 +73,13 @@ func TestLeavingAWorkspaceTheUserDoesNotBelongToIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := john.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
+	err := john.SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 func TestLeavingIsAuditedWithTheUserAsActor(t *testing.T) {
 	env := testhelper.Setup(t)
-	err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 

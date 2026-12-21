@@ -208,9 +208,9 @@ func (h *Handlers) SiteWorkspacesDelete(ctx context.Context, _ siteapi.SiteWorks
 	return new(mapper.DeletedWorkspaceToResource(d)), nil
 }
 
-// SiteWorkspacesLeave removes the caller's own Membership (Leaving, ADR 0050). Any Role may
+// SiteWorkspacesDeleteMembership removes the caller's own Membership (Leaving, ADR 0050). Any Role may
 // leave; the only Owner is refused.
-func (h *Handlers) SiteWorkspacesLeave(ctx context.Context, _ siteapi.SiteWorkspacesLeaveParams) error {
+func (h *Handlers) SiteWorkspacesDeleteMembership(ctx context.Context, _ siteapi.SiteWorkspacesDeleteMembershipParams) error {
 	s := workspaceScope(ctx)
 	userID := auth.GetSiteAuth(ctx).User.ID
 	return h.TeamMembers.Leave(ctx, s, userID)

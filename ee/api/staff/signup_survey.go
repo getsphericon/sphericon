@@ -8,8 +8,8 @@ import (
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 )
 
-// StaffSignupSurveyCounts is the Sign-up survey answers counted per question.
-func (h *Handlers) StaffSignupSurveyCounts(ctx context.Context) (*staffeeapi.StaffSignupSurveyCounts, error) {
+// StaffSignUpSurveyCounts is the Sign-up survey answers counted per question.
+func (h *Handlers) StaffSignUpSurveyCounts(ctx context.Context) (*staffeeapi.StaffSignupSurveyCounts, error) {
 	c, err := h.module.SignupSurveyCounts(ctx)
 	if err != nil {
 		return nil, err
@@ -18,8 +18,8 @@ func (h *Handlers) StaffSignupSurveyCounts(ctx context.Context) (*staffeeapi.Sta
 	return &res, nil
 }
 
-// StaffSignupSurveyGet is one User's Sign-up survey answers.
-func (h *Handlers) StaffSignupSurveyGet(ctx context.Context, params staffeeapi.StaffSignupSurveyGetParams) (*staffeeapi.StaffSignupSurveyResponseResource, error) {
+// StaffSignUpSurveyGet is one User's Sign-up survey answers.
+func (h *Handlers) StaffSignUpSurveyGet(ctx context.Context, params staffeeapi.StaffSignUpSurveyGetParams) (*staffeeapi.StaffSignupSurveyResponseResource, error) {
 	row, err := h.module.SignupSurveyResponse(ctx, resources.StaffeeEntityKey(params.UserID))
 	if err != nil {
 		return nil, err

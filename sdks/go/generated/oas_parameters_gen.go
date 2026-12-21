@@ -29,32 +29,6 @@ type AuditEntriesListParams struct {
 	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
-// AuthTokensCreateParams is parameters of Auth_tokensCreate operation.
-type AuthTokensCreateParams struct {
-	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
-	IdempotencyKey OptString `json:",omitempty,omitzero"`
-}
-
-// AuthTokensDeleteParams is parameters of Auth_tokensDelete operation.
-type AuthTokensDeleteParams struct {
-	// The id of the API token.
-	TokenID EntityID
-}
-
-// AuthTokensGetParams is parameters of Auth_tokensGet operation.
-type AuthTokensGetParams struct {
-	// The id of the API token.
-	TokenID EntityID
-}
-
-// AuthTokensListParams is parameters of Auth_tokensList operation.
-type AuthTokensListParams struct {
-	// The `nextCursor` of the page before, opaque; absent for the first page.
-	Cursor OptString `json:",omitempty,omitzero"`
-	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
-	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
 // AutomationPathPreviewsPreviewParams is parameters of AutomationPathPreviews_preview operation.
 type AutomationPathPreviewsPreviewParams struct {
 	// The Automation whose version to preview.
@@ -638,6 +612,12 @@ type EventsCreateParams struct {
 	IdempotencyKey OptString `json:",omitempty,omitzero"`
 }
 
+// FiringPreviewsCreateParams is parameters of FiringPreviews_create operation.
+type FiringPreviewsCreateParams struct {
+	// The id of the Rule to dry-run.
+	RuleID EntityID
+}
+
 // IntegrationsCreateParams is parameters of Integrations_create operation.
 type IntegrationsCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
@@ -742,12 +722,6 @@ type RulesListParams struct {
 	Cursor OptString `json:",omitempty,omitzero"`
 	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
 	Limit OptInt32 `json:",omitempty,omitzero"`
-}
-
-// RulesPreviewFiringParams is parameters of Rules_previewFiring operation.
-type RulesPreviewFiringParams struct {
-	// The id of the Rule to dry-run.
-	RuleID EntityID
 }
 
 // RulesPublishParams is parameters of Rules_publish operation.
@@ -1076,6 +1050,32 @@ type TemplatesUpdateParams struct {
 	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
 	// moved since.
 	IfMatch string
+}
+
+// TokensCreateParams is parameters of Tokens_create operation.
+type TokensCreateParams struct {
+	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.
+	IdempotencyKey OptString `json:",omitempty,omitzero"`
+}
+
+// TokensDeleteParams is parameters of Tokens_delete operation.
+type TokensDeleteParams struct {
+	// The id of the API token.
+	TokenID EntityID
+}
+
+// TokensGetParams is parameters of Tokens_get operation.
+type TokensGetParams struct {
+	// The id of the API token.
+	TokenID EntityID
+}
+
+// TokensListParams is parameters of Tokens_list operation.
+type TokensListParams struct {
+	// The `nextCursor` of the page before, opaque; absent for the first page.
+	Cursor OptString `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger limit is refused.
+	Limit OptInt32 `json:",omitempty,omitzero"`
 }
 
 // TopicsArchiveParams is parameters of Topics_archive operation.

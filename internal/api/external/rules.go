@@ -105,9 +105,9 @@ func (h *Handlers) RulesDeactivate(ctx context.Context, params externalapi.Rules
 	return answered(mapper.RuleETagged(r))
 }
 
-// RulesPreviewFiring reports what a stored Event would do to the Rule. It writes and runs nothing, so
+// FiringPreviewsCreate reports what a stored Event would do to the Rule. It writes and runs nothing, so
 // reading scope is enough.
-func (h *Handlers) RulesPreviewFiring(ctx context.Context, req *externalapi.DryRunRuleInput, params externalapi.RulesPreviewFiringParams) (*externalapi.RuleDryRunResource, error) {
+func (h *Handlers) FiringPreviewsCreate(ctx context.Context, req *externalapi.DryRunRuleInput, params externalapi.FiringPreviewsCreateParams) (*externalapi.RuleDryRunResource, error) {
 	dry, err := h.Rules.DryRun(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.RuleID), resources.EntityKey(req.EventID))
 	if err != nil {
 		return nil, err

@@ -2076,7 +2076,7 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/setup-checklist
 	SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams) (*SiteSetupProgress, error)
-	// SiteSignupSurveyCreate implements SiteSignupSurvey_create operation.
+	// SiteSignUpSurveyAnswersCreate implements SiteSignUpSurveyAnswers_create operation.
 	//
 	// Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 	// and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
@@ -2085,7 +2085,7 @@ type Handler interface {
 	// `…Other` text over its length. Nothing is stored for a refused request.
 	//
 	// POST /me/sign-up-survey-answers
-	SiteSignupSurveyCreate(ctx context.Context, req *SiteSignupSurveyInput) error
+	SiteSignUpSurveyAnswersCreate(ctx context.Context, req *SiteSignupSurveyInput) error
 	// SiteSkippedEntriesList implements SiteSkippedEntries_list operation.
 	//
 	// List an automation's skipped entries, newest first: the entries its entry checks refused, each with
@@ -2468,6 +2468,14 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}
 	SiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams) (*SiteDeletedWorkspaceResource, error)
+	// SiteWorkspacesDeleteMembership implements SiteWorkspaces_deleteMembership operation.
+	//
+	// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
+	// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
+	// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
+	//
+	// DELETE /workspaces/{workspaceId}/membership
+	SiteWorkspacesDeleteMembership(ctx context.Context, params SiteWorkspacesDeleteMembershipParams) error
 	// SiteWorkspacesGet implements SiteWorkspaces_get operation.
 	//
 	// Read one Workspace the caller is a member of, as the list shows it: what its settings pages edit,
@@ -2537,14 +2545,6 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/tracker-consent
 	SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams) (*SiteTrackerConsentResource, error)
-	// SiteWorkspacesLeave implements SiteWorkspaces_leave operation.
-	//
-	// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
-	// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
-	// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
-	//
-	// DELETE /workspaces/{workspaceId}/membership
-	SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams) error
 	// SiteWorkspacesLiftSecondFactorRequirement implements SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
 	// Switch the Two-factor requirement off (owner and admin only). It is the one operation a User

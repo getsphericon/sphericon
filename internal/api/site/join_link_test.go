@@ -509,7 +509,7 @@ func TestAMemberWhoLeftRejoinsByTheLinkThatIsStillValid(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	// test writes: leaving and following the link are the operations under test
-	require.NoError(t, mary.SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: acmeID}))
+	require.NoError(t, mary.SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: acmeID}))
 	before := workspaceIDs(t, mary)
 	require.NotContains(t, before, acmeID)
 

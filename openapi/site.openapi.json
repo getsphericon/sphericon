@@ -2574,7 +2574,7 @@
     },
     "/me/sign-up-survey-answers": {
       "post": {
-        "operationId": "SiteSignupSurvey_create",
+        "operationId": "SiteSignUpSurveyAnswers_create",
         "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 400 for a missing required\nanswer, a value outside the lists or an `…Other` text over its length. Nothing is stored for\na refused request.",
         "parameters": [],
         "responses": {
@@ -16609,7 +16609,7 @@
     },
     "/workspaces/{workspaceId}/membership": {
       "delete": {
-        "operationId": "SiteWorkspaces_leave",
+        "operationId": "SiteWorkspaces_deleteMembership",
         "description": "Leave a Workspace (any Role): the caller's own Membership is removed at once, with no\nOwner involved (Leaving, ADR 0050). 409 when the caller is the only Owner: another\nMember must become Owner, or the Workspace be deleted, first. Recorded as an Audit\nentry with the caller as actor.",
         "parameters": [
           {

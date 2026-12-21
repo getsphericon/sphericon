@@ -13007,9 +13007,9 @@ export const SiteUserSessionsDeleteResponse = zod.void()
  * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
  * a refused request.
  */
-export const SiteSignupSurveyCreateBody = SiteSignupSurveyInput
+export const SiteSignUpSurveyAnswersCreateBody = SiteSignupSurveyInput
 
-export const SiteSignupSurveyCreateResponse = zod.void()
+export const SiteSignUpSurveyAnswersCreateResponse = zod.void()
 
 
 /**
@@ -15870,11 +15870,11 @@ export const SiteLiveEventsListResponse = zod.object({
  * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
  * entry with the caller as actor.
  */
-export const SiteWorkspacesLeaveParams = zod.object({
+export const SiteWorkspacesDeleteMembershipParams = zod.object({
   "workspaceId": EntityId
 })
 
-export const SiteWorkspacesLeaveResponse = zod.void()
+export const SiteWorkspacesDeleteMembershipResponse = zod.void()
 
 
 /**

@@ -1388,7 +1388,7 @@ func encodeSiteSendingWindowForecastsCreateRequest(
 	return nil
 }
 
-func encodeSiteSignupSurveyCreateRequest(
+func encodeSiteSignUpSurveyAnswersCreateRequest(
 	req *SiteSignupSurveyInput,
 	r *http.Request,
 ) error {

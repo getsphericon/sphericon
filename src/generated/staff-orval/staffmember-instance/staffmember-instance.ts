@@ -39,6 +39,7 @@ import type {
   StaffActivityDestination,
   StaffActivityDestinationInput,
   StaffActivityWorkspaceList,
+  StaffDefaultSendCap,
   StaffDefaultSendCapChange,
   StaffDefaultSendCapInput,
   StaffInstanceAuditEntryList,
@@ -1085,6 +1086,204 @@ export function useStaffInstanceListAuditEntriesSuspense<TData = Awaited<ReturnT
   const queryOptions = getStaffInstanceListAuditEntriesSuspenseQueryOptions(params,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceListAuditEntries>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffInstanceGetDefaultSendCapUrl = () => {
+
+
+
+
+  return `/staff/instance/default-send-cap`
+}
+
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export const staffInstanceGetDefaultSendCap = async ( options?: RequestInit): Promise<StaffDefaultSendCap> => {
+
+  const res = await fetch(getStaffInstanceGetDefaultSendCapUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: StaffDefaultSendCap, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: StaffDefaultSendCap = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getStaffInstanceGetDefaultSendCapQueryKey = () => {
+    const queryKey = [
+    `/staff/instance/default-send-cap`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
+    }
+
+
+export const getStaffInstanceGetDefaultSendCapQueryOptions = <TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffInstanceGetDefaultSendCapQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>> = ({ signal }) => staffInstanceGetDefaultSendCap({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> }
+}
+
+export type StaffInstanceGetDefaultSendCapQueryResult = NonNullable<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>>
+export type StaffInstanceGetDefaultSendCapQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export function useStaffInstanceGetDefaultSendCap<TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>,
+          TError,
+          Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> }
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export function useStaffInstanceGetDefaultSendCap<TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>,
+          TError,
+          Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> }
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export function useStaffInstanceGetDefaultSendCap<TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> }
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export function useStaffInstanceGetDefaultSendCap<TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> } {
+
+  const queryOptions = getStaffInstanceGetDefaultSendCapQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getStaffInstanceGetDefaultSendCapSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStaffInstanceGetDefaultSendCapQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>> = ({ signal }) => staffInstanceGetDefaultSendCap({ ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type StaffInstanceGetDefaultSendCapSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>>
+export type StaffInstanceGetDefaultSendCapSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+
+
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export function useStaffInstanceGetDefaultSendCapSuspense<TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> }
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export function useStaffInstanceGetDefaultSendCapSuspense<TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> }
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export function useStaffInstanceGetDefaultSendCapSuspense<TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> }
+/**
+ * The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+ * Send cap. Not found on an Instance that has no Send caps.
+ */
+export function useStaffInstanceGetDefaultSendCapSuspense<TData = Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> } {
+
+  const queryOptions = getStaffInstanceGetDefaultSendCapSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffInstanceGetDefaultSendCap>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

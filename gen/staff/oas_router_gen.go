@@ -389,11 +389,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								switch r.Method {
 								case "DELETE":
 									s.handleStaffInstanceClearDefaultSendCapRequest([0]string{}, elemIsEscaped, w, r)
+								case "GET":
+									s.handleStaffInstanceGetDefaultSendCapRequest([0]string{}, elemIsEscaped, w, r)
 								case "PUT":
 									s.handleStaffInstanceSetDefaultSendCapRequest([0]string{}, elemIsEscaped, w, r)
 								default:
 									s.notAllowed(w, r, notAllowedParams{
-										allowedMethods: "DELETE,PUT",
+										allowedMethods: "DELETE,GET,PUT",
 										allowedHeaders: rn10AllowedHeaders,
 										acceptPost:     "",
 										acceptPatch:    "",
@@ -1323,7 +1325,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							// Leaf node.
 							switch r.Method {
 							case "PUT":
-								s.handleStaffSignupItemOrderingReplaceRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleStaffSignUpItemOrderReplaceRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "PUT",
@@ -1347,9 +1349,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						if len(elem) == 0 {
 							switch r.Method {
 							case "GET":
-								s.handleStaffSignupItemsListRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleStaffSignUpItemsListRequest([0]string{}, elemIsEscaped, w, r)
 							case "POST":
-								s.handleStaffSignupItemsCreateRequest([0]string{}, elemIsEscaped, w, r)
+								s.handleStaffSignUpItemsCreateRequest([0]string{}, elemIsEscaped, w, r)
 							default:
 								s.notAllowed(w, r, notAllowedParams{
 									allowedMethods: "GET,POST",
@@ -1370,7 +1372,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 								break
 							}
 
-							// Param: "signupItemId"
+							// Param: "signUpItemId"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -1382,15 +1384,15 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 							if len(elem) == 0 {
 								switch r.Method {
 								case "DELETE":
-									s.handleStaffSignupItemsDeleteRequest([1]string{
+									s.handleStaffSignUpItemsDeleteRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								case "GET":
-									s.handleStaffSignupItemsGetRequest([1]string{
+									s.handleStaffSignUpItemsGetRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								case "PATCH":
-									s.handleStaffSignupItemsUpdateRequest([1]string{
+									s.handleStaffSignUpItemsUpdateRequest([1]string{
 										args[0],
 									}, elemIsEscaped, w, r)
 								default:
@@ -1429,7 +1431,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "PUT":
-											s.handleStaffSignupItemsSaveDraftRequest([1]string{
+											s.handleStaffSignUpItemsSaveDraftRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
@@ -1456,11 +1458,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										// Leaf node.
 										switch r.Method {
 										case "GET":
-											s.handleStaffSignupItemsListVersionsRequest([1]string{
+											s.handleStaffSignUpItemsListVersionsRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										case "POST":
-											s.handleStaffSignupItemsPublishRequest([1]string{
+											s.handleStaffSignUpItemsPublishRequest([1]string{
 												args[0],
 											}, elemIsEscaped, w, r)
 										default:
@@ -1872,6 +1874,15 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									r.name = StaffInstanceClearDefaultSendCapOperation
 									r.summary = ""
 									r.operationID = "StaffInstance_clearDefaultSendCap"
+									r.operationGroup = ""
+									r.pathPattern = "/instance/default-send-cap"
+									r.args = args
+									r.count = 0
+									return r, true
+								case "GET":
+									r.name = StaffInstanceGetDefaultSendCapOperation
+									r.summary = ""
+									r.operationID = "StaffInstance_getDefaultSendCap"
 									r.operationGroup = ""
 									r.pathPattern = "/instance/default-send-cap"
 									r.args = args
@@ -2829,9 +2840,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							// Leaf node.
 							switch method {
 							case "PUT":
-								r.name = StaffSignupItemOrderingReplaceOperation
+								r.name = StaffSignUpItemOrderReplaceOperation
 								r.summary = ""
-								r.operationID = "StaffSignupItemOrdering_replace"
+								r.operationID = "StaffSignUpItemOrder_replace"
 								r.operationGroup = ""
 								r.pathPattern = "/sign-up-item-order"
 								r.args = args
@@ -2853,18 +2864,18 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						if len(elem) == 0 {
 							switch method {
 							case "GET":
-								r.name = StaffSignupItemsListOperation
+								r.name = StaffSignUpItemsListOperation
 								r.summary = ""
-								r.operationID = "StaffSignupItems_list"
+								r.operationID = "StaffSignUpItems_list"
 								r.operationGroup = ""
 								r.pathPattern = "/sign-up-items"
 								r.args = args
 								r.count = 0
 								return r, true
 							case "POST":
-								r.name = StaffSignupItemsCreateOperation
+								r.name = StaffSignUpItemsCreateOperation
 								r.summary = ""
-								r.operationID = "StaffSignupItems_create"
+								r.operationID = "StaffSignUpItems_create"
 								r.operationGroup = ""
 								r.pathPattern = "/sign-up-items"
 								r.args = args
@@ -2883,7 +2894,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								break
 							}
 
-							// Param: "signupItemId"
+							// Param: "signUpItemId"
 							// Match until "/"
 							idx := strings.IndexByte(elem, '/')
 							if idx < 0 {
@@ -2895,29 +2906,29 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							if len(elem) == 0 {
 								switch method {
 								case "DELETE":
-									r.name = StaffSignupItemsDeleteOperation
+									r.name = StaffSignUpItemsDeleteOperation
 									r.summary = ""
-									r.operationID = "StaffSignupItems_delete"
+									r.operationID = "StaffSignUpItems_delete"
 									r.operationGroup = ""
-									r.pathPattern = "/sign-up-items/{signupItemId}"
+									r.pathPattern = "/sign-up-items/{signUpItemId}"
 									r.args = args
 									r.count = 1
 									return r, true
 								case "GET":
-									r.name = StaffSignupItemsGetOperation
+									r.name = StaffSignUpItemsGetOperation
 									r.summary = ""
-									r.operationID = "StaffSignupItems_get"
+									r.operationID = "StaffSignUpItems_get"
 									r.operationGroup = ""
-									r.pathPattern = "/sign-up-items/{signupItemId}"
+									r.pathPattern = "/sign-up-items/{signUpItemId}"
 									r.args = args
 									r.count = 1
 									return r, true
 								case "PATCH":
-									r.name = StaffSignupItemsUpdateOperation
+									r.name = StaffSignUpItemsUpdateOperation
 									r.summary = ""
-									r.operationID = "StaffSignupItems_update"
+									r.operationID = "StaffSignUpItems_update"
 									r.operationGroup = ""
-									r.pathPattern = "/sign-up-items/{signupItemId}"
+									r.pathPattern = "/sign-up-items/{signUpItemId}"
 									r.args = args
 									r.count = 1
 									return r, true
@@ -2950,11 +2961,11 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "PUT":
-											r.name = StaffSignupItemsSaveDraftOperation
+											r.name = StaffSignUpItemsSaveDraftOperation
 											r.summary = ""
-											r.operationID = "StaffSignupItems_saveDraft"
+											r.operationID = "StaffSignUpItems_saveDraft"
 											r.operationGroup = ""
-											r.pathPattern = "/sign-up-items/{signupItemId}/draft"
+											r.pathPattern = "/sign-up-items/{signUpItemId}/draft"
 											r.args = args
 											r.count = 1
 											return r, true
@@ -2975,20 +2986,20 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										// Leaf node.
 										switch method {
 										case "GET":
-											r.name = StaffSignupItemsListVersionsOperation
+											r.name = StaffSignUpItemsListVersionsOperation
 											r.summary = ""
-											r.operationID = "StaffSignupItems_listVersions"
+											r.operationID = "StaffSignUpItems_listVersions"
 											r.operationGroup = ""
-											r.pathPattern = "/sign-up-items/{signupItemId}/versions"
+											r.pathPattern = "/sign-up-items/{signUpItemId}/versions"
 											r.args = args
 											r.count = 1
 											return r, true
 										case "POST":
-											r.name = StaffSignupItemsPublishOperation
+											r.name = StaffSignUpItemsPublishOperation
 											r.summary = ""
-											r.operationID = "StaffSignupItems_publish"
+											r.operationID = "StaffSignUpItems_publish"
 											r.operationGroup = ""
-											r.pathPattern = "/sign-up-items/{signupItemId}/versions"
+											r.pathPattern = "/sign-up-items/{signUpItemId}/versions"
 											r.args = args
 											r.count = 1
 											return r, true

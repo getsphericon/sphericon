@@ -6,13 +6,15 @@ package staffeeapi
 type OperationName = string
 
 const (
-	StaffSignupSurveyCountsOperation     OperationName = "StaffSignupSurveyCounts"
-	StaffSignupSurveyGetOperation        OperationName = "StaffSignupSurveyGet"
+	StaffSignUpSurveyCountsOperation     OperationName = "StaffSignUpSurveyCounts"
+	StaffSignUpSurveyGetOperation        OperationName = "StaffSignUpSurveyGet"
 	StaffWorkspaceAuditListOperation     OperationName = "StaffWorkspaceAuditList"
 	StaffWorkspacesClearHoldOperation    OperationName = "StaffWorkspacesClearHold"
 	StaffWorkspacesClearSendCapOperation OperationName = "StaffWorkspacesClearSendCap"
 	StaffWorkspacesExemptOperation       OperationName = "StaffWorkspacesExempt"
 	StaffWorkspacesGetOperation          OperationName = "StaffWorkspacesGet"
+	StaffWorkspacesGetHoldOperation      OperationName = "StaffWorkspacesGetHold"
+	StaffWorkspacesGetSendCapOperation   OperationName = "StaffWorkspacesGetSendCap"
 	StaffWorkspacesListOperation         OperationName = "StaffWorkspacesList"
 	StaffWorkspacesSetHoldOperation      OperationName = "StaffWorkspacesSetHold"
 	StaffWorkspacesSetSendCapOperation   OperationName = "StaffWorkspacesSetSendCap"

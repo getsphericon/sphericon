@@ -8,11 +8,11 @@ namespace Sphericon;
 // in snake_case, e.g. `contacts_list`).
 
 // API token management is never an agent capability.
-@@mcp(Auth.tokensCreate, #{ hidden: true });
-@@mcp(Auth.tokensList, #{ hidden: true });
-@@mcp(Auth.tokensGet, #{ hidden: true });
-@@mcp(Auth.tokensDelete, #{ hidden: true });
-@@mcp(Auth.initialTokensCreate, #{ hidden: true });
+@@mcp(Tokens.create, #{ hidden: true });
+@@mcp(Tokens.list, #{ hidden: true });
+@@mcp(Tokens.get, #{ hidden: true });
+@@mcp(Tokens.delete, #{ hidden: true });
+@@mcp(InitialTokens.create, #{ hidden: true });
 
 // Regenerating an Integration's hook key breaks a working URL and needs a person (ADR 0037).
 @@mcp(Integrations.regenerateKey, #{ hidden: true });
@@ -35,13 +35,11 @@ namespace Sphericon;
 
 // Names in sphericon vocabulary where the default would read poorly.
 @@mcp(ConfirmationRequests.create, #{ name: "contacts_confirmation_request" });
-@@mcp(Auth.meGet, #{ name: "whoami" });
 @@mcp(Events.create, #{ name: "events_record" });
 @@mcp(EventActions.list, #{ name: "events_actions_list" });
 @@mcp(SkippedEntries.list, #{ name: "automations_skipped_entries_list" });
 @@mcp(ContactsBatch.upsert, #{ name: "contacts_upsert_batch" });
 
-@@mcp(EmailLint.lint, #{ name: "email_lint" });
 @@mcp(EmailSchema.get, #{ name: "email_schema" });
 @@mcp(BrandKit.get, #{ name: "brand_get" });
 

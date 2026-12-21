@@ -521,7 +521,7 @@ var TransportOnly = []TransportBound{
 	{Spec: external, Operation: "EngagementTracking_list", Parameter: limit, Doc: "is the size of a page of the Engagement tracking consents a read returns."},
 	{Spec: external, Operation: "Suppressions_list", Parameter: limit, Doc: "is the size of a page of the Suppressions a read returns."},
 	{Spec: external, Operation: "Unsubscribes_list", Parameter: limit, Doc: "is the size of a page of the Unsubscribes a read returns."},
-	{Spec: external, Operation: "Auth_tokensList", Parameter: limit, Doc: "is the size of a page of the API tokens a read returns."},
+	{Spec: external, Operation: "Tokens_list", Parameter: limit, Doc: "is the size of a page of the API tokens a read returns."},
 	{Spec: external, Operation: "Automations_list", Parameter: limit, Doc: "is the size of a page of the Automations a read returns."},
 	{Spec: external, Operation: "Broadcasts_list", Parameter: limit, Doc: "is the size of a page of the Broadcasts a read returns."},
 	{Spec: external, Operation: "CapturedMessages_list", Parameter: limit, Doc: "is the size of a page of the Captured messages a read returns."},

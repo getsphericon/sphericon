@@ -128,6 +128,7 @@
   "errors.control_group_turned_off": "a change that turns the control group off cannot also reset it or change its share",
   "errors.signup_survey_response_not_found": "no sign-up survey answers for this user",
   "errors.suspension_reason_required": "a reason is required to suspend a workspace",
+  "errors.hold_not_found": "hold not found",
   "errors.hold_expiry_in_past": "a hold's expiry must be in the future",
   "errors.hold_too_long": "a hold's expiry is too far ahead",
   "errors.hold_action_url_invalid": "a hold's action URL must be an absolute https URL",

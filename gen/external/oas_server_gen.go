@@ -20,45 +20,6 @@ type Handler interface {
 	//
 	// GET /audit-entries
 	AuditEntriesList(ctx context.Context, params AuditEntriesListParams) (*AuditEntryList, error)
-	// AuthInitialTokensCreate implements Auth_initialTokensCreate operation.
-	//
-	// Create the first API token of a Workspace from its one-time bootstrap token, without any other
-	// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
-	// none.
-	//
-	// POST /initial-tokens
-	AuthInitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (*CreateAPITokenResponseHeaders, error)
-	// AuthMeGet implements Auth_meGet operation.
-	//
-	// Read the API token the call is made with: its name, scopes and when it was last used.
-	//
-	// GET /me
-	AuthMeGet(ctx context.Context) (*APITokenInfo, error)
-	// AuthTokensCreate implements Auth_tokensCreate operation.
-	//
-	// Create an API token for the Workspace; its secret is shown once, in this answer.
-	//
-	// POST /tokens
-	AuthTokensCreate(ctx context.Context, req *CreateAPITokenInput, params AuthTokensCreateParams) (*CreateAPITokenResponseHeaders, error)
-	// AuthTokensDelete implements Auth_tokensDelete operation.
-	//
-	// Revoke and delete an API token of the Workspace by id.
-	//
-	// DELETE /tokens/{tokenId}
-	AuthTokensDelete(ctx context.Context, params AuthTokensDeleteParams) error
-	// AuthTokensGet implements Auth_tokensGet operation.
-	//
-	// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
-	// its secret.
-	//
-	// GET /tokens/{tokenId}
-	AuthTokensGet(ctx context.Context, params AuthTokensGetParams) (*APITokenInfo, error)
-	// AuthTokensList implements Auth_tokensList operation.
-	//
-	// List the Workspace's API tokens, newest first, a page at a time.
-	//
-	// GET /tokens
-	AuthTokensList(ctx context.Context, params AuthTokensListParams) (*APITokenList, error)
 	// AutomationPathPreviewsPreview implements AutomationPathPreviews_preview operation.
 	//
 	// Preview one Contact's path through a draft or live Automation without running it.
@@ -100,12 +61,6 @@ type Handler interface {
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationList, error)
-	// AutomationsPreviewHTTPStep implements Automations_previewHttpStep operation.
-	//
-	// Render an HTTP step's body for a Contact and validate it, calling nothing.
-	//
-	// POST /http-step-previews
-	AutomationsPreviewHTTPStep(ctx context.Context, req *DryRunHTTPStepInput) (*DryRunHTTPStepResult, error)
 	// AutomationsPublish implements Automations_publish operation.
 	//
 	// Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has
@@ -632,7 +587,7 @@ type Handler interface {
 	//
 	// PATCH /email-broadcasts/{broadcastId}
 	EmailBroadcastsUpdate(ctx context.Context, req *UpdateEmailBroadcastInput, params EmailBroadcastsUpdateParams) (*EmailBroadcastsGetOKHeaders, error)
-	// EmailLintLint implements EmailLint_lint operation.
+	// EmailLintReportsCreate implements EmailLintReports_create operation.
 	//
 	// Lint a message before a person sees it: the same lint that runs when a message is saved and when a
 	// send is planned, plus warnings about a missing image description, low contrast, text hidden from the
@@ -642,7 +597,7 @@ type Handler interface {
 	// result.
 	//
 	// POST /email-lint-reports
-	EmailLintLint(ctx context.Context, req *LintEmailInput) (*LintEmailResult, error)
+	EmailLintReportsCreate(ctx context.Context, req *LintEmailInput) (*LintEmailResult, error)
 	// EmailSchemaGet implements EmailSchema_get operation.
 	//
 	// Read the JSON Schema of an email's document and of its style, with the rules they leave to words and
@@ -737,6 +692,27 @@ type Handler interface {
 	//
 	// POST /events
 	EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (*RecordEventsResult, error)
+	// FiringPreviewsCreate implements FiringPreviews_create operation.
+	//
+	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
+	// nothing. Needs the automations:read scope.
+	//
+	// POST /rules/{ruleId}/firing-previews
+	FiringPreviewsCreate(ctx context.Context, req *DryRunRuleInput, params FiringPreviewsCreateParams) (*RuleDryRunResource, error)
+	// HTTPStepPreviewsCreate implements HttpStepPreviews_create operation.
+	//
+	// Render an HTTP step's body for a Contact and validate it, calling nothing.
+	//
+	// POST /http-step-previews
+	HTTPStepPreviewsCreate(ctx context.Context, req *DryRunHTTPStepInput) (*DryRunHTTPStepResult, error)
+	// InitialTokensCreate implements InitialTokens_create operation.
+	//
+	// Create the first API token of a Workspace from its one-time bootstrap token, without any other
+	// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
+	// none.
+	//
+	// POST /initial-tokens
+	InitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (*CreateAPITokenResponseHeaders, error)
 	// IntegrationsCreate implements Integrations_create operation.
 	//
 	// Create an integration.
@@ -778,6 +754,12 @@ type Handler interface {
 	//
 	// PATCH /integrations/{integrationId}
 	IntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationsGetOKHeaders, error)
+	// MeGet implements Me_get operation.
+	//
+	// Read the API token the call is made with: its name, scopes and when it was last used.
+	//
+	// GET /me
+	MeGet(ctx context.Context) (*APITokenInfo, error)
 	// MessagesGet implements Messages_get operation.
 	//
 	// Read one Message with its current delivery state. A Message of another Workspace answers 404.
@@ -849,13 +831,6 @@ type Handler interface {
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (*RuleList, error)
-	// RulesPreviewFiring implements Rules_previewFiring operation.
-	//
-	// Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs
-	// nothing. Needs the automations:read scope.
-	//
-	// POST /rules/{ruleId}/firing-previews
-	RulesPreviewFiring(ctx context.Context, req *DryRunRuleInput, params RulesPreviewFiringParams) (*RuleDryRunResource, error)
 	// RulesPublish implements Rules_publish operation.
 	//
 	// Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its
@@ -1152,6 +1127,31 @@ type Handler interface {
 	//
 	// PATCH /templates/{templateId}
 	TemplatesUpdate(ctx context.Context, req *UpdateTemplateInput, params TemplatesUpdateParams) (*TemplatesGetOKHeaders, error)
+	// TokensCreate implements Tokens_create operation.
+	//
+	// Create an API token for the Workspace; its secret is shown once, in this answer.
+	//
+	// POST /tokens
+	TokensCreate(ctx context.Context, req *CreateAPITokenInput, params TokensCreateParams) (*CreateAPITokenResponseHeaders, error)
+	// TokensDelete implements Tokens_delete operation.
+	//
+	// Revoke and delete an API token of the Workspace by id.
+	//
+	// DELETE /tokens/{tokenId}
+	TokensDelete(ctx context.Context, params TokensDeleteParams) error
+	// TokensGet implements Tokens_get operation.
+	//
+	// Read an API token of the Workspace by id: what it is named, may do and when it was last used, never
+	// its secret.
+	//
+	// GET /tokens/{tokenId}
+	TokensGet(ctx context.Context, params TokensGetParams) (*APITokenInfo, error)
+	// TokensList implements Tokens_list operation.
+	//
+	// List the Workspace's API tokens, newest first, a page at a time.
+	//
+	// GET /tokens
+	TokensList(ctx context.Context, params TokensListParams) (*APITokenList, error)
 	// TopicsArchive implements Topics_archive operation.
 	//
 	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused

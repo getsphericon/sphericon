@@ -1447,24 +1447,24 @@ func decodeStaffMembersRevokeParams(args [2]string, argsEscaped bool, r *http.Re
 	return params, nil
 }
 
-// StaffSignupItemsDeleteParams is parameters of StaffSignupItems_delete operation.
-type StaffSignupItemsDeleteParams struct {
-	SignupItemID EntityID
+// StaffSignUpItemsDeleteParams is parameters of StaffSignUpItems_delete operation.
+type StaffSignUpItemsDeleteParams struct {
+	SignUpItemID EntityID
 }
 
-func unpackStaffSignupItemsDeleteParams(packed middleware.Parameters) (params StaffSignupItemsDeleteParams) {
+func unpackStaffSignUpItemsDeleteParams(packed middleware.Parameters) (params StaffSignUpItemsDeleteParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 		}
-		params.SignupItemID = packed[key].(EntityID)
+		params.SignUpItemID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeStaffSignupItemsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignupItemsDeleteParams, _ error) {
-	// Decode path: signupItemId.
+func decodeStaffSignUpItemsDeleteParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignUpItemsDeleteParams, _ error) {
+	// Decode path: signUpItemId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1476,14 +1476,14 @@ func decodeStaffSignupItemsDeleteParams(args [1]string, argsEscaped bool, r *htt
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "signupItemId",
+				Param:   "signUpItemId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIDVal string
+				var paramsDotSignUpItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1495,18 +1495,18 @@ func decodeStaffSignupItemsDeleteParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotSignupItemIDVal = c
+					paramsDotSignUpItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
+				params.SignUpItemID = EntityID(paramsDotSignUpItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemID.Validate(); err != nil {
+				if err := params.SignUpItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1519,7 +1519,7 @@ func decodeStaffSignupItemsDeleteParams(args [1]string, argsEscaped bool, r *htt
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1527,24 +1527,24 @@ func decodeStaffSignupItemsDeleteParams(args [1]string, argsEscaped bool, r *htt
 	return params, nil
 }
 
-// StaffSignupItemsGetParams is parameters of StaffSignupItems_get operation.
-type StaffSignupItemsGetParams struct {
-	SignupItemID EntityID
+// StaffSignUpItemsGetParams is parameters of StaffSignUpItems_get operation.
+type StaffSignUpItemsGetParams struct {
+	SignUpItemID EntityID
 }
 
-func unpackStaffSignupItemsGetParams(packed middleware.Parameters) (params StaffSignupItemsGetParams) {
+func unpackStaffSignUpItemsGetParams(packed middleware.Parameters) (params StaffSignUpItemsGetParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 		}
-		params.SignupItemID = packed[key].(EntityID)
+		params.SignUpItemID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeStaffSignupItemsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignupItemsGetParams, _ error) {
-	// Decode path: signupItemId.
+func decodeStaffSignUpItemsGetParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignUpItemsGetParams, _ error) {
+	// Decode path: signUpItemId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1556,14 +1556,14 @@ func decodeStaffSignupItemsGetParams(args [1]string, argsEscaped bool, r *http.R
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "signupItemId",
+				Param:   "signUpItemId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIDVal string
+				var paramsDotSignUpItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1575,18 +1575,18 @@ func decodeStaffSignupItemsGetParams(args [1]string, argsEscaped bool, r *http.R
 						return err
 					}
 
-					paramsDotSignupItemIDVal = c
+					paramsDotSignUpItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
+				params.SignUpItemID = EntityID(paramsDotSignUpItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemID.Validate(); err != nil {
+				if err := params.SignUpItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1599,7 +1599,7 @@ func decodeStaffSignupItemsGetParams(args [1]string, argsEscaped bool, r *http.R
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1607,24 +1607,24 @@ func decodeStaffSignupItemsGetParams(args [1]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
-// StaffSignupItemsListVersionsParams is parameters of StaffSignupItems_listVersions operation.
-type StaffSignupItemsListVersionsParams struct {
-	SignupItemID EntityID
+// StaffSignUpItemsListVersionsParams is parameters of StaffSignUpItems_listVersions operation.
+type StaffSignUpItemsListVersionsParams struct {
+	SignUpItemID EntityID
 }
 
-func unpackStaffSignupItemsListVersionsParams(packed middleware.Parameters) (params StaffSignupItemsListVersionsParams) {
+func unpackStaffSignUpItemsListVersionsParams(packed middleware.Parameters) (params StaffSignUpItemsListVersionsParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 		}
-		params.SignupItemID = packed[key].(EntityID)
+		params.SignUpItemID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeStaffSignupItemsListVersionsParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignupItemsListVersionsParams, _ error) {
-	// Decode path: signupItemId.
+func decodeStaffSignUpItemsListVersionsParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignUpItemsListVersionsParams, _ error) {
+	// Decode path: signUpItemId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1636,14 +1636,14 @@ func decodeStaffSignupItemsListVersionsParams(args [1]string, argsEscaped bool, 
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "signupItemId",
+				Param:   "signUpItemId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIDVal string
+				var paramsDotSignUpItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1655,18 +1655,18 @@ func decodeStaffSignupItemsListVersionsParams(args [1]string, argsEscaped bool, 
 						return err
 					}
 
-					paramsDotSignupItemIDVal = c
+					paramsDotSignUpItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
+				params.SignUpItemID = EntityID(paramsDotSignUpItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemID.Validate(); err != nil {
+				if err := params.SignUpItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1679,7 +1679,7 @@ func decodeStaffSignupItemsListVersionsParams(args [1]string, argsEscaped bool, 
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1687,24 +1687,24 @@ func decodeStaffSignupItemsListVersionsParams(args [1]string, argsEscaped bool, 
 	return params, nil
 }
 
-// StaffSignupItemsPublishParams is parameters of StaffSignupItems_publish operation.
-type StaffSignupItemsPublishParams struct {
-	SignupItemID EntityID
+// StaffSignUpItemsPublishParams is parameters of StaffSignUpItems_publish operation.
+type StaffSignUpItemsPublishParams struct {
+	SignUpItemID EntityID
 }
 
-func unpackStaffSignupItemsPublishParams(packed middleware.Parameters) (params StaffSignupItemsPublishParams) {
+func unpackStaffSignUpItemsPublishParams(packed middleware.Parameters) (params StaffSignUpItemsPublishParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 		}
-		params.SignupItemID = packed[key].(EntityID)
+		params.SignUpItemID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeStaffSignupItemsPublishParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignupItemsPublishParams, _ error) {
-	// Decode path: signupItemId.
+func decodeStaffSignUpItemsPublishParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignUpItemsPublishParams, _ error) {
+	// Decode path: signUpItemId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1716,14 +1716,14 @@ func decodeStaffSignupItemsPublishParams(args [1]string, argsEscaped bool, r *ht
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "signupItemId",
+				Param:   "signUpItemId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIDVal string
+				var paramsDotSignUpItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1735,18 +1735,18 @@ func decodeStaffSignupItemsPublishParams(args [1]string, argsEscaped bool, r *ht
 						return err
 					}
 
-					paramsDotSignupItemIDVal = c
+					paramsDotSignUpItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
+				params.SignUpItemID = EntityID(paramsDotSignUpItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemID.Validate(); err != nil {
+				if err := params.SignUpItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1759,7 +1759,7 @@ func decodeStaffSignupItemsPublishParams(args [1]string, argsEscaped bool, r *ht
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1767,24 +1767,24 @@ func decodeStaffSignupItemsPublishParams(args [1]string, argsEscaped bool, r *ht
 	return params, nil
 }
 
-// StaffSignupItemsSaveDraftParams is parameters of StaffSignupItems_saveDraft operation.
-type StaffSignupItemsSaveDraftParams struct {
-	SignupItemID EntityID
+// StaffSignUpItemsSaveDraftParams is parameters of StaffSignUpItems_saveDraft operation.
+type StaffSignUpItemsSaveDraftParams struct {
+	SignUpItemID EntityID
 }
 
-func unpackStaffSignupItemsSaveDraftParams(packed middleware.Parameters) (params StaffSignupItemsSaveDraftParams) {
+func unpackStaffSignUpItemsSaveDraftParams(packed middleware.Parameters) (params StaffSignUpItemsSaveDraftParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 		}
-		params.SignupItemID = packed[key].(EntityID)
+		params.SignUpItemID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeStaffSignupItemsSaveDraftParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignupItemsSaveDraftParams, _ error) {
-	// Decode path: signupItemId.
+func decodeStaffSignUpItemsSaveDraftParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignUpItemsSaveDraftParams, _ error) {
+	// Decode path: signUpItemId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1796,14 +1796,14 @@ func decodeStaffSignupItemsSaveDraftParams(args [1]string, argsEscaped bool, r *
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "signupItemId",
+				Param:   "signUpItemId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIDVal string
+				var paramsDotSignUpItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1815,18 +1815,18 @@ func decodeStaffSignupItemsSaveDraftParams(args [1]string, argsEscaped bool, r *
 						return err
 					}
 
-					paramsDotSignupItemIDVal = c
+					paramsDotSignUpItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
+				params.SignUpItemID = EntityID(paramsDotSignUpItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemID.Validate(); err != nil {
+				if err := params.SignUpItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1839,7 +1839,7 @@ func decodeStaffSignupItemsSaveDraftParams(args [1]string, argsEscaped bool, r *
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 			Err:  err,
 		}
@@ -1847,24 +1847,24 @@ func decodeStaffSignupItemsSaveDraftParams(args [1]string, argsEscaped bool, r *
 	return params, nil
 }
 
-// StaffSignupItemsUpdateParams is parameters of StaffSignupItems_update operation.
-type StaffSignupItemsUpdateParams struct {
-	SignupItemID EntityID
+// StaffSignUpItemsUpdateParams is parameters of StaffSignUpItems_update operation.
+type StaffSignUpItemsUpdateParams struct {
+	SignUpItemID EntityID
 }
 
-func unpackStaffSignupItemsUpdateParams(packed middleware.Parameters) (params StaffSignupItemsUpdateParams) {
+func unpackStaffSignUpItemsUpdateParams(packed middleware.Parameters) (params StaffSignUpItemsUpdateParams) {
 	{
 		key := middleware.ParameterKey{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 		}
-		params.SignupItemID = packed[key].(EntityID)
+		params.SignUpItemID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeStaffSignupItemsUpdateParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignupItemsUpdateParams, _ error) {
-	// Decode path: signupItemId.
+func decodeStaffSignUpItemsUpdateParams(args [1]string, argsEscaped bool, r *http.Request) (params StaffSignUpItemsUpdateParams, _ error) {
+	// Decode path: signUpItemId.
 	if err := func() error {
 		param := args[0]
 		if argsEscaped {
@@ -1876,14 +1876,14 @@ func decodeStaffSignupItemsUpdateParams(args [1]string, argsEscaped bool, r *htt
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "signupItemId",
+				Param:   "signUpItemId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotSignupItemIDVal string
+				var paramsDotSignUpItemIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -1895,18 +1895,18 @@ func decodeStaffSignupItemsUpdateParams(args [1]string, argsEscaped bool, r *htt
 						return err
 					}
 
-					paramsDotSignupItemIDVal = c
+					paramsDotSignUpItemIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.SignupItemID = EntityID(paramsDotSignupItemIDVal)
+				params.SignUpItemID = EntityID(paramsDotSignUpItemIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.SignupItemID.Validate(); err != nil {
+				if err := params.SignUpItemID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -1919,7 +1919,7 @@ func decodeStaffSignupItemsUpdateParams(args [1]string, argsEscaped bool, r *htt
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "signupItemId",
+			Name: "signUpItemId",
 			In:   "path",
 			Err:  err,
 		}

@@ -328,7 +328,7 @@ export const getSiteWorkspacesSetLinkIdentityMockHandler = (overrideResponse?: S
   }, options)
 }
 
-export const getSiteWorkspacesLeaveMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+export const getSiteWorkspacesDeleteMembershipMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
   return http.delete<{ workspaceId: string }>('*/site/workspaces/:workspaceId/membership', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
@@ -464,7 +464,7 @@ export const getSiteWorkspacesMock = () => [
   getSiteWorkspacesSetEngagementTrackingDefaultMockHandler(),
   getSiteWorkspacesGetLinkIdentityMockHandler(),
   getSiteWorkspacesSetLinkIdentityMockHandler(),
-  getSiteWorkspacesLeaveMockHandler(),
+  getSiteWorkspacesDeleteMembershipMockHandler(),
   getSiteWorkspacesGetRevenueSettingsMockHandler(),
   getSiteWorkspacesUpdateRevenueSettingsMockHandler(),
   getSiteWorkspacesGetSecondFactorRequirementMockHandler(),

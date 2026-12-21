@@ -82,8 +82,8 @@ var (
 		"integrations_get", "integrations_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
-		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
-		"automations_preview_http_step", "contact_data_exports_create", "destination_lookups_create", "privacy_data_exports_create", "email_lint", "rules_preview_firing", "segments_preview",
+		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
+		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
 	}
 	createTools = []string{
 		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "confirmations_create", "contacts_create",

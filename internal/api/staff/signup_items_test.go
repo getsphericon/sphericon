@@ -31,7 +31,7 @@ func (h *harness) console(t *testing.T) *staffapi.Client {
 func addItem(t *testing.T, c *staffapi.Client, in staffapi.StaffSignupItemInput) *staffapi.StaffSignupItemResource {
 	t.Helper()
 	// test writes: adding the sign-up item is the operation under test: every caller asserts what the item asks and shows
-	item, err := c.StaffSignupItemsCreate(t.Context(), &in)
+	item, err := c.StaffSignUpItemsCreate(t.Context(), &in)
 	require.NoError(t, err)
 	return item
 }
@@ -40,7 +40,7 @@ func addItem(t *testing.T, c *staffapi.Client, in staffapi.StaffSignupItemInput)
 func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityID, markdown string) *staffapi.StaffSignupItemResource {
 	t.Helper()
 	// test writes: saving the draft is the operation under test: every caller asserts the document it holds or its refusal
-	item, err := c.StaffSignupItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignupItemsSaveDraftParams{SignupItemID: id})
+	item, err := c.StaffSignUpItemsSaveDraft(t.Context(), &staffapi.StaffLegalDocumentDraftInput{Draft: staffapi.LegalDocumentMarkdown(markdown)}, staffapi.StaffSignUpItemsSaveDraftParams{SignUpItemID: id})
 	require.NoError(t, err)
 	return item
 }
@@ -49,7 +49,7 @@ func saveDraft(t *testing.T, c *staffapi.Client, id staffapi.EntityID, markdown 
 func publish(t *testing.T, c *staffapi.Client, id staffapi.EntityID, label string) (*staffapi.StaffSignupItemResource, error) {
 	t.Helper()
 	// test writes: publishing the item version is the operation under test: every caller asserts what it publishes or its refusal
-	return c.StaffSignupItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignupItemsPublishParams{SignupItemID: id})
+	return c.StaffSignUpItemsPublish(t.Context(), &staffapi.StaffLegalDocumentPublishInput{Label: staffapi.LegalDocumentLabel(label)}, staffapi.StaffSignUpItemsPublishParams{SignUpItemID: id})
 }
 
 // published publishes the item's draft under label, which must succeed.
@@ -151,7 +151,7 @@ func TestAnAddedItemWithoutAPublishedVersionIsListedInTheConsoleButNotToVisitors
 
 	assert.EqualValues(t, "terms", item.Key)
 	assert.False(t, item.CurrentVersion.Set, "nothing is published yet")
-	list, err := c.StaffSignupItemsList(t.Context())
+	list, err := c.StaffSignUpItemsList(t.Context())
 	require.NoError(t, err)
 	listed := list
 	added, ok := lo.Find(listed.Items, func(it staffapi.StaffSignupItemResource) bool { return it.Key == "terms" })
@@ -291,7 +291,7 @@ func TestPublishingAnItemWithoutADraftIsRefused(t *testing.T) {
 func TestABlankDraftIsNoDraftToPublish(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
-	read, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemID: testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID)})
+	read, err := c.StaffSignUpItemsGet(t.Context(), staffapi.StaffSignUpItemsGetParams{SignUpItemID: testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID)})
 	require.NoError(t, err)
 	assert.Empty(t, read.Draft, "no draft is written yet")
 
@@ -307,7 +307,7 @@ func TestATakenKeyIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	_, err := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: fixtures.ServiceTermsKey, Title: "Other terms", Kind: staffapi.SignupItemKindNotice})
+	_, err := c.StaffSignUpItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: fixtures.ServiceTermsKey, Title: "Other terms", Kind: staffapi.SignupItemKindNotice})
 
 	conflicting := conflictFields(t, err)
 	assert.Equal(t, []string{"/key"}, conflicting)
@@ -340,7 +340,7 @@ func TestASecondMailingsConsentIsRefused(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	_, added := c.StaffSignupItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: "events", Title: "Events", Kind: staffapi.SignupItemKindOptionalConsent, MailingsConsent: staffapi.NewOptBool(true)})
+	_, added := c.StaffSignUpItemsCreate(t.Context(), &staffapi.StaffSignupItemInput{Key: "events", Title: "Events", Kind: staffapi.SignupItemKindOptionalConsent, MailingsConsent: staffapi.NewOptBool(true)})
 	_, marked := tryUpdate(t, c, testhelper.EID[staffapi.EntityID](fixtures.PartnerOffersID), staffapi.StaffSignupItemUpdate{MailingsConsent: staffapi.NewOptBool(true)})
 
 	conflictingCreate := conflictFields(t, added)
@@ -365,7 +365,7 @@ func TestAnUnknownItemIsNotFound(t *testing.T) {
 	h := newHarness(t)
 	c := h.console(t)
 
-	_, err := c.StaffSignupItemsGet(t.Context(), staffapi.StaffSignupItemsGetParams{SignupItemID: testhelper.EID[staffapi.EntityID](999999)})
+	_, err := c.StaffSignUpItemsGet(t.Context(), staffapi.StaffSignUpItemsGetParams{SignUpItemID: testhelper.EID[staffapi.EntityID](999999)})
 
 	testhelper.StaffRefusal(t, err, http.StatusNotFound)
 }
@@ -373,7 +373,7 @@ func TestAnUnknownItemIsNotFound(t *testing.T) {
 func TestTheSignupItemsNeedAStaffSession(t *testing.T) {
 	h := newHarness(t)
 
-	_, err := h.env.StaffAnonymous(t).StaffSignupItemsList(t.Context())
+	_, err := h.env.StaffAnonymous(t).StaffSignUpItemsList(t.Context())
 
 	requireProblem(t, err, http.StatusUnauthorized)
 }

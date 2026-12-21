@@ -7579,7 +7579,7 @@ func (s *Server) decodeSiteSendingWindowForecastsCreateRequest(r *http.Request) 
 	}
 }
 
-func (s *Server) decodeSiteSignupSurveyCreateRequest(r *http.Request) (
+func (s *Server) decodeSiteSignUpSurveyAnswersCreateRequest(r *http.Request) (
 	req *SiteSignupSurveyInput,
 	rawBody []byte,
 	close func() error,

@@ -972,6 +972,8 @@ type Converter interface {
 	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.SiteConnectionDependencies
 	// goverter:enum:transform value
 	OrderSubscriptionStateToResource(source ordersubscription.State) siteapi.OrderSubscriptionState
+	// goverter:map OrderSubscriptionState State
+	OrderSubscriptionToResource(source *ent.Connection) *siteapi.OrderSubscription
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported

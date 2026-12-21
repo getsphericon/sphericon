@@ -205,7 +205,7 @@ func TestLeavingEndsTheUsersAgentConnections(t *testing.T) {
 	require.NotEqual(t, http.StatusUnauthorized, status)
 
 	// test writes: leaving the Workspace is the operation whose end of the Agent connection the test checks
-	err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesLeave(t.Context(), siteapi.SiteWorkspacesLeaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VehementID)})
+	err := env.SiteActor(t, fixtures.VehementMemberMelEmail).SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VehementID)})
 	require.NoError(t, err)
 
 	assertMelsAgentConnectionEnded(t, env)

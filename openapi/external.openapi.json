@@ -52,7 +52,10 @@
       "name": "Brand Kit"
     },
     {
-      "name": "Auth"
+      "name": "Tokens"
+    },
+    {
+      "name": "Me"
     },
     {
       "name": "Workspace"
@@ -8688,7 +8691,7 @@
     },
     "/email-lint-reports": {
       "post": {
-        "operationId": "EmailLint_lint",
+        "operationId": "EmailLintReports_create",
         "description": "Lint a message before a person sees it: the same lint that runs when a message is saved\nand when a send is planned, plus warnings about a missing image description, low contrast,\ntext hidden from the reader or invisible characters, a link or image at a name reserved for\nexamples (such as example.com) or not on `https`, a link through a URL shortener, a message of\nimages with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message's\ntext is untrusted data in the result.",
         "parameters": [],
         "responses": {
@@ -8786,10 +8789,7 @@
           }
         },
         "x-effect": "read",
-        "x-required-scopes": ["templates:read"],
-        "x-mcp": {
-          "name": "email_lint"
-        }
+        "x-required-scopes": ["templates:read"]
       }
     },
     "/emails": {
@@ -9877,7 +9877,7 @@
     },
     "/http-step-previews": {
       "post": {
-        "operationId": "Automations_previewHttpStep",
+        "operationId": "HttpStepPreviews_create",
         "description": "Render an HTTP step's body for a Contact and validate it, calling nothing",
         "parameters": [],
         "responses": {
@@ -9980,7 +9980,7 @@
     },
     "/initial-tokens": {
       "post": {
-        "operationId": "Auth_initialTokensCreate",
+        "operationId": "InitialTokens_create",
         "description": "Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none",
         "parameters": [],
         "responses": {
@@ -10073,7 +10073,7 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "requestBody": {
           "required": true,
           "content": {
@@ -10753,7 +10753,7 @@
     },
     "/me": {
       "get": {
-        "operationId": "Auth_meGet",
+        "operationId": "Me_get",
         "description": "Read the API token the call is made with: its name, scopes and when it was last used",
         "parameters": [],
         "responses": {
@@ -10839,11 +10839,8 @@
             }
           }
         },
-        "tags": ["Auth"],
-        "x-required-scopes": [],
-        "x-mcp": {
-          "name": "whoami"
-        }
+        "tags": ["Me"],
+        "x-required-scopes": []
       }
     },
     "/messages/{messageId}": {
@@ -12097,7 +12094,7 @@
     },
     "/rules/{ruleId}/firing-previews": {
       "post": {
-        "operationId": "Rules_previewFiring",
+        "operationId": "FiringPreviews_create",
         "description": "Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope.",
         "parameters": [
           {
@@ -16391,7 +16388,7 @@
     },
     "/tokens": {
       "post": {
-        "operationId": "Auth_tokensCreate",
+        "operationId": "Tokens_create",
         "description": "Create an API token for the Workspace; its secret is shown once, in this answer",
         "parameters": [
           {
@@ -16488,7 +16485,7 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "requestBody": {
           "required": true,
           "content": {
@@ -16506,7 +16503,7 @@
         }
       },
       "get": {
-        "operationId": "Auth_tokensList",
+        "operationId": "Tokens_list",
         "description": "List the Workspace's API tokens, newest first, a page at a time",
         "parameters": [
           {
@@ -16617,7 +16614,7 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "x-required-scopes": ["tokens:read"],
         "x-mcp": {
           "hidden": true
@@ -16626,7 +16623,7 @@
     },
     "/tokens/{tokenId}": {
       "get": {
-        "operationId": "Auth_tokensGet",
+        "operationId": "Tokens_get",
         "description": "Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret",
         "parameters": [
           {
@@ -16722,14 +16719,14 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "x-required-scopes": ["tokens:read"],
         "x-mcp": {
           "hidden": true
         }
       },
       "delete": {
-        "operationId": "Auth_tokensDelete",
+        "operationId": "Tokens_delete",
         "description": "Revoke and delete an API token of the Workspace by id",
         "parameters": [
           {
@@ -16818,7 +16815,7 @@
             }
           }
         },
-        "tags": ["Auth"],
+        "tags": ["Tokens"],
         "x-effect": "remove",
         "x-required-scopes": ["tokens:write"],
         "x-mcp": {

@@ -24,8 +24,6 @@ import type {
   AttentionList,
   AuditEntriesListParams,
   AuditEntryList,
-  AuthTokensCreateHeaders,
-  AuthTokensListParams,
   AutomationDraftReview,
   AutomationList,
   AutomationReport,
@@ -230,6 +228,8 @@ import type {
   TestSendEmailBroadcastResult,
   TestSendSmsBroadcastInput,
   TestWebhookInput,
+  TokensCreateHeaders,
+  TokensListParams,
   TopicList,
   TopicResource,
   TopicsArchiveHeaders,
@@ -4455,26 +4455,26 @@ export const emailBroadcastsTestSend = async (broadcastId: string,
 
 
 
-export type emailLintLintResponse200 = {
+export type emailLintReportsCreateResponse200 = {
   data: LintEmailResult
   status: 200
 }
 
-export type emailLintLintResponseDefault = {
+export type emailLintReportsCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type emailLintLintResponseSuccess = (emailLintLintResponse200) & {
+export type emailLintReportsCreateResponseSuccess = (emailLintReportsCreateResponse200) & {
   headers: Headers;
 };
-export type emailLintLintResponseError = (emailLintLintResponseDefault) & {
+export type emailLintReportsCreateResponseError = (emailLintReportsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type emailLintLintResponse = (emailLintLintResponseSuccess | emailLintLintResponseError)
+export type emailLintReportsCreateResponse = (emailLintReportsCreateResponseSuccess | emailLintReportsCreateResponseError)
 
-export const getEmailLintLintUrl = () => {
+export const getEmailLintReportsCreateUrl = () => {
 
 
 
@@ -4490,9 +4490,9 @@ export const getEmailLintLintUrl = () => {
  * images with no text of its own, and a no-reply `fromEmail`. Nothing is saved. The message's
  * text is untrusted data in the result.
  */
-export const emailLintLint = async (lintEmailInput: LintEmailInput, options?: RequestInit): Promise<emailLintLintResponse> => {
+export const emailLintReportsCreate = async (lintEmailInput: LintEmailInput, options?: RequestInit): Promise<emailLintReportsCreateResponse> => {
 
-  const res = await fetch(getEmailLintLintUrl(),
+  const res = await fetch(getEmailLintReportsCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -4504,8 +4504,8 @@ export const emailLintLint = async (lintEmailInput: LintEmailInput, options?: Re
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: emailLintLintResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as emailLintLintResponse
+  const data: emailLintReportsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as emailLintReportsCreateResponse
 }
 
 
@@ -5057,26 +5057,26 @@ export const eventActionsList = async (params?: EventActionsListParams, options?
 
 
 
-export type automationsPreviewHttpStepResponse200 = {
+export type httpStepPreviewsCreateResponse200 = {
   data: DryRunHttpStepResult
   status: 200
 }
 
-export type automationsPreviewHttpStepResponseDefault = {
+export type httpStepPreviewsCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type automationsPreviewHttpStepResponseSuccess = (automationsPreviewHttpStepResponse200) & {
+export type httpStepPreviewsCreateResponseSuccess = (httpStepPreviewsCreateResponse200) & {
   headers: Headers;
 };
-export type automationsPreviewHttpStepResponseError = (automationsPreviewHttpStepResponseDefault) & {
+export type httpStepPreviewsCreateResponseError = (httpStepPreviewsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type automationsPreviewHttpStepResponse = (automationsPreviewHttpStepResponseSuccess | automationsPreviewHttpStepResponseError)
+export type httpStepPreviewsCreateResponse = (httpStepPreviewsCreateResponseSuccess | httpStepPreviewsCreateResponseError)
 
-export const getAutomationsPreviewHttpStepUrl = () => {
+export const getHttpStepPreviewsCreateUrl = () => {
 
 
 
@@ -5087,9 +5087,9 @@ export const getAutomationsPreviewHttpStepUrl = () => {
 /**
  * Render an HTTP step's body for a Contact and validate it, calling nothing
  */
-export const automationsPreviewHttpStep = async (dryRunHttpStepInput: DryRunHttpStepInput, options?: RequestInit): Promise<automationsPreviewHttpStepResponse> => {
+export const httpStepPreviewsCreate = async (dryRunHttpStepInput: DryRunHttpStepInput, options?: RequestInit): Promise<httpStepPreviewsCreateResponse> => {
 
-  const res = await fetch(getAutomationsPreviewHttpStepUrl(),
+  const res = await fetch(getHttpStepPreviewsCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -5101,32 +5101,32 @@ export const automationsPreviewHttpStep = async (dryRunHttpStepInput: DryRunHttp
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: automationsPreviewHttpStepResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as automationsPreviewHttpStepResponse
+  const data: httpStepPreviewsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as httpStepPreviewsCreateResponse
 }
 
 
 
-export type authInitialTokensCreateResponse201 = {
+export type initialTokensCreateResponse201 = {
   data: CreateApiTokenResponse
   status: 201
 }
 
-export type authInitialTokensCreateResponseDefault = {
+export type initialTokensCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 201>
 }
 
-export type authInitialTokensCreateResponseSuccess = (authInitialTokensCreateResponse201) & {
+export type initialTokensCreateResponseSuccess = (initialTokensCreateResponse201) & {
   headers: Headers;
 };
-export type authInitialTokensCreateResponseError = (authInitialTokensCreateResponseDefault) & {
+export type initialTokensCreateResponseError = (initialTokensCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type authInitialTokensCreateResponse = (authInitialTokensCreateResponseSuccess | authInitialTokensCreateResponseError)
+export type initialTokensCreateResponse = (initialTokensCreateResponseSuccess | initialTokensCreateResponseError)
 
-export const getAuthInitialTokensCreateUrl = () => {
+export const getInitialTokensCreateUrl = () => {
 
 
 
@@ -5137,9 +5137,9 @@ export const getAuthInitialTokensCreateUrl = () => {
 /**
  * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
  */
-export const authInitialTokensCreate = async (createApiTokenInput: CreateApiTokenInput, options?: RequestInit): Promise<authInitialTokensCreateResponse> => {
+export const initialTokensCreate = async (createApiTokenInput: CreateApiTokenInput, options?: RequestInit): Promise<initialTokensCreateResponse> => {
 
-  const res = await fetch(getAuthInitialTokensCreateUrl(),
+  const res = await fetch(getInitialTokensCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -5151,8 +5151,8 @@ export const authInitialTokensCreate = async (createApiTokenInput: CreateApiToke
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authInitialTokensCreateResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authInitialTokensCreateResponse
+  const data: initialTokensCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as initialTokensCreateResponse
 }
 
 
@@ -5468,26 +5468,26 @@ export const integrationsRegenerateKey = async (integrationId: string,
 
 
 
-export type authMeGetResponse200 = {
+export type meGetResponse200 = {
   data: ApiTokenInfo
   status: 200
 }
 
-export type authMeGetResponseDefault = {
+export type meGetResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type authMeGetResponseSuccess = (authMeGetResponse200) & {
+export type meGetResponseSuccess = (meGetResponse200) & {
   headers: Headers;
 };
-export type authMeGetResponseError = (authMeGetResponseDefault) & {
+export type meGetResponseError = (meGetResponseDefault) & {
   headers: Headers;
 };
 
-export type authMeGetResponse = (authMeGetResponseSuccess | authMeGetResponseError)
+export type meGetResponse = (meGetResponseSuccess | meGetResponseError)
 
-export const getAuthMeGetUrl = () => {
+export const getMeGetUrl = () => {
 
 
 
@@ -5498,9 +5498,9 @@ export const getAuthMeGetUrl = () => {
 /**
  * Read the API token the call is made with: its name, scopes and when it was last used
  */
-export const authMeGet = async ( options?: RequestInit): Promise<authMeGetResponse> => {
+export const meGet = async ( options?: RequestInit): Promise<meGetResponse> => {
 
-  const res = await fetch(getAuthMeGetUrl(),
+  const res = await fetch(getMeGetUrl(),
   {
     ...options,
     method: 'GET',
@@ -5512,8 +5512,8 @@ export const authMeGet = async ( options?: RequestInit): Promise<authMeGetRespon
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authMeGetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authMeGetResponse
+  const data: meGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as meGetResponse
 }
 
 
@@ -6145,26 +6145,26 @@ export const rulesDeactivate = async (ruleId: string,
 
 
 
-export type rulesPreviewFiringResponse200 = {
+export type firingPreviewsCreateResponse200 = {
   data: RuleDryRunResource
   status: 200
 }
 
-export type rulesPreviewFiringResponseDefault = {
+export type firingPreviewsCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type rulesPreviewFiringResponseSuccess = (rulesPreviewFiringResponse200) & {
+export type firingPreviewsCreateResponseSuccess = (firingPreviewsCreateResponse200) & {
   headers: Headers;
 };
-export type rulesPreviewFiringResponseError = (rulesPreviewFiringResponseDefault) & {
+export type firingPreviewsCreateResponseError = (firingPreviewsCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type rulesPreviewFiringResponse = (rulesPreviewFiringResponseSuccess | rulesPreviewFiringResponseError)
+export type firingPreviewsCreateResponse = (firingPreviewsCreateResponseSuccess | firingPreviewsCreateResponseError)
 
-export const getRulesPreviewFiringUrl = (ruleId: EntityId,) => {
+export const getFiringPreviewsCreateUrl = (ruleId: EntityId,) => {
 
 
 
@@ -6175,10 +6175,10 @@ export const getRulesPreviewFiringUrl = (ruleId: EntityId,) => {
 /**
  * Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope.
  */
-export const rulesPreviewFiring = async (ruleId: EntityId,
-    dryRunRuleInput: DryRunRuleInput, options?: RequestInit): Promise<rulesPreviewFiringResponse> => {
+export const firingPreviewsCreate = async (ruleId: EntityId,
+    dryRunRuleInput: DryRunRuleInput, options?: RequestInit): Promise<firingPreviewsCreateResponse> => {
 
-  const res = await fetch(getRulesPreviewFiringUrl(ruleId),
+  const res = await fetch(getFiringPreviewsCreateUrl(ruleId),
   {
     ...options,
     method: 'POST',
@@ -6190,8 +6190,8 @@ export const rulesPreviewFiring = async (ruleId: EntityId,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: rulesPreviewFiringResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as rulesPreviewFiringResponse
+  const data: firingPreviewsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as firingPreviewsCreateResponse
 }
 
 
@@ -8192,26 +8192,26 @@ export const templatesDelete = async (templateId: string, options?: RequestInit)
 
 
 
-export type authTokensCreateResponse201 = {
+export type tokensCreateResponse201 = {
   data: CreateApiTokenResponse
   status: 201
 }
 
-export type authTokensCreateResponseDefault = {
+export type tokensCreateResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 201>
 }
 
-export type authTokensCreateResponseSuccess = (authTokensCreateResponse201) & {
+export type tokensCreateResponseSuccess = (tokensCreateResponse201) & {
   headers: Headers;
 };
-export type authTokensCreateResponseError = (authTokensCreateResponseDefault) & {
+export type tokensCreateResponseError = (tokensCreateResponseDefault) & {
   headers: Headers;
 };
 
-export type authTokensCreateResponse = (authTokensCreateResponseSuccess | authTokensCreateResponseError)
+export type tokensCreateResponse = (tokensCreateResponseSuccess | tokensCreateResponseError)
 
-export const getAuthTokensCreateUrl = () => {
+export const getTokensCreateUrl = () => {
 
 
 
@@ -8222,10 +8222,10 @@ export const getAuthTokensCreateUrl = () => {
 /**
  * Create an API token for the Workspace; its secret is shown once, in this answer
  */
-export const authTokensCreate = async (createApiTokenInput: CreateApiTokenInput,
-    headers?: AuthTokensCreateHeaders, options?: RequestInit): Promise<authTokensCreateResponse> => {
+export const tokensCreate = async (createApiTokenInput: CreateApiTokenInput,
+    headers?: TokensCreateHeaders, options?: RequestInit): Promise<tokensCreateResponse> => {
 
-  const res = await fetch(getAuthTokensCreateUrl(),
+  const res = await fetch(getTokensCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -8237,32 +8237,32 @@ export const authTokensCreate = async (createApiTokenInput: CreateApiTokenInput,
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authTokensCreateResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authTokensCreateResponse
+  const data: tokensCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tokensCreateResponse
 }
 
 
 
-export type authTokensListResponse200 = {
+export type tokensListResponse200 = {
   data: ApiTokenList
   status: 200
 }
 
-export type authTokensListResponseDefault = {
+export type tokensListResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type authTokensListResponseSuccess = (authTokensListResponse200) & {
+export type tokensListResponseSuccess = (tokensListResponse200) & {
   headers: Headers;
 };
-export type authTokensListResponseError = (authTokensListResponseDefault) & {
+export type tokensListResponseError = (tokensListResponseDefault) & {
   headers: Headers;
 };
 
-export type authTokensListResponse = (authTokensListResponseSuccess | authTokensListResponseError)
+export type tokensListResponse = (tokensListResponseSuccess | tokensListResponseError)
 
-export const getAuthTokensListUrl = (params?: AuthTokensListParams,) => {
+export const getTokensListUrl = (params?: TokensListParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -8280,9 +8280,9 @@ export const getAuthTokensListUrl = (params?: AuthTokensListParams,) => {
 /**
  * List the Workspace's API tokens, newest first, a page at a time
  */
-export const authTokensList = async (params?: AuthTokensListParams, options?: RequestInit): Promise<authTokensListResponse> => {
+export const tokensList = async (params?: TokensListParams, options?: RequestInit): Promise<tokensListResponse> => {
 
-  const res = await fetch(getAuthTokensListUrl(params),
+  const res = await fetch(getTokensListUrl(params),
   {
     ...options,
     method: 'GET',
@@ -8294,32 +8294,32 @@ export const authTokensList = async (params?: AuthTokensListParams, options?: Re
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authTokensListResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authTokensListResponse
+  const data: tokensListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tokensListResponse
 }
 
 
 
-export type authTokensGetResponse200 = {
+export type tokensGetResponse200 = {
   data: ApiTokenInfo
   status: 200
 }
 
-export type authTokensGetResponseDefault = {
+export type tokensGetResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type authTokensGetResponseSuccess = (authTokensGetResponse200) & {
+export type tokensGetResponseSuccess = (tokensGetResponse200) & {
   headers: Headers;
 };
-export type authTokensGetResponseError = (authTokensGetResponseDefault) & {
+export type tokensGetResponseError = (tokensGetResponseDefault) & {
   headers: Headers;
 };
 
-export type authTokensGetResponse = (authTokensGetResponseSuccess | authTokensGetResponseError)
+export type tokensGetResponse = (tokensGetResponseSuccess | tokensGetResponseError)
 
-export const getAuthTokensGetUrl = (tokenId: EntityId,) => {
+export const getTokensGetUrl = (tokenId: EntityId,) => {
 
 
 
@@ -8330,9 +8330,9 @@ export const getAuthTokensGetUrl = (tokenId: EntityId,) => {
 /**
  * Read an API token of the Workspace by id: what it is named, may do and when it was last used, never its secret
  */
-export const authTokensGet = async (tokenId: EntityId, options?: RequestInit): Promise<authTokensGetResponse> => {
+export const tokensGet = async (tokenId: EntityId, options?: RequestInit): Promise<tokensGetResponse> => {
 
-  const res = await fetch(getAuthTokensGetUrl(tokenId),
+  const res = await fetch(getTokensGetUrl(tokenId),
   {
     ...options,
     method: 'GET',
@@ -8344,32 +8344,32 @@ export const authTokensGet = async (tokenId: EntityId, options?: RequestInit): P
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authTokensGetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as authTokensGetResponse
+  const data: tokensGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tokensGetResponse
 }
 
 
 
-export type authTokensDeleteResponse204 = {
+export type tokensDeleteResponse204 = {
   data: void
   status: 204
 }
 
-export type authTokensDeleteResponseDefault = {
+export type tokensDeleteResponseDefault = {
   data: ProblemDetails
   status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type authTokensDeleteResponseSuccess = (authTokensDeleteResponse204) & {
+export type tokensDeleteResponseSuccess = (tokensDeleteResponse204) & {
   headers: Headers;
 };
-export type authTokensDeleteResponseError = (authTokensDeleteResponseDefault) & {
+export type tokensDeleteResponseError = (tokensDeleteResponseDefault) & {
   headers: Headers;
 };
 
-export type authTokensDeleteResponse = (authTokensDeleteResponseSuccess | authTokensDeleteResponseError)
+export type tokensDeleteResponse = (tokensDeleteResponseSuccess | tokensDeleteResponseError)
 
-export const getAuthTokensDeleteUrl = (tokenId: EntityId,) => {
+export const getTokensDeleteUrl = (tokenId: EntityId,) => {
 
 
 
@@ -8380,9 +8380,9 @@ export const getAuthTokensDeleteUrl = (tokenId: EntityId,) => {
 /**
  * Revoke and delete an API token of the Workspace by id
  */
-export const authTokensDelete = async (tokenId: EntityId, options?: RequestInit): Promise<authTokensDeleteResponse> => {
+export const tokensDelete = async (tokenId: EntityId, options?: RequestInit): Promise<tokensDeleteResponse> => {
 
-  const res = await fetch(getAuthTokensDeleteUrl(tokenId),
+  const res = await fetch(getTokensDeleteUrl(tokenId),
   {
     ...options,
     method: 'DELETE',
@@ -8394,8 +8394,8 @@ export const authTokensDelete = async (tokenId: EntityId, options?: RequestInit)
 
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
 
-  const data: authTokensDeleteResponse['data'] = body ? JSON.parse(body) : undefined
-  return { data, status: res.status, headers: res.headers } as authTokensDeleteResponse
+  const data: tokensDeleteResponse['data'] = body ? JSON.parse(body) : undefined
+  return { data, status: res.status, headers: res.headers } as tokensDeleteResponse
 }
 
 

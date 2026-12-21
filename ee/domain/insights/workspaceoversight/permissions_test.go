@@ -54,9 +54,9 @@ func TestStaffWorkspaceViewingDoesNotAuthorizeChangesOrIndependentReads(t *testi
 		func() error {
 			return testhelper.ErrOf(c.StaffWorkspaceAuditList(t.Context(), staffeeapi.StaffWorkspaceAuditListParams{WorkspaceID: id}))
 		},
-		func() error { return testhelper.ErrOf(c.StaffSignupSurveyCounts(t.Context())) },
+		func() error { return testhelper.ErrOf(c.StaffSignUpSurveyCounts(t.Context())) },
 		func() error {
-			return testhelper.ErrOf(c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](fixtures.OwnerJohnID)}))
+			return testhelper.ErrOf(c.StaffSignUpSurveyGet(t.Context(), staffeeapi.StaffSignUpSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](fixtures.OwnerJohnID)}))
 		},
 		func() error {
 			// test writes: the hold set is the operation under test: the grants decide whether it is allowed
@@ -84,11 +84,16 @@ func TestStaffCanSetAndClearItsOwnHold(t *testing.T) {
 	})
 	require.True(t, found)
 	require.True(t, hold.SetByCurrentStaff.Value)
+	own, err := c.StaffWorkspacesGetHold(t.Context(), staffeeapi.StaffWorkspacesGetHoldParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](fixtures.AcmeID), HoldKey: key})
+	require.NoError(t, err)
+	require.Equal(t, hold, *own, "the hold has its own GET, which reads what the detail lists")
 	same := h.setStaffHold(t, c, key)
 	require.False(t, same.Changed)
 
 	cleared := clearStaffHold(t, c, key)
 	require.True(t, cleared.Changed)
+	_, gone := c.StaffWorkspacesGetHold(t.Context(), staffeeapi.StaffWorkspacesGetHoldParams{WorkspaceID: testhelper.EID[staffeeapi.EntityID](fixtures.AcmeID), HoldKey: key})
+	testhelper.StaffeeRefusal(t, gone, http.StatusNotFound)
 	again := clearStaffHold(t, c, key)
 	require.False(t, again.Changed)
 

@@ -88,18 +88,18 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
-	// StaffSignupSurveyCounts invokes StaffSignupSurvey_counts operation.
+	// StaffSignUpSurveyCounts invokes StaffSignUpSurvey_counts operation.
 	//
 	// The Sign-up survey answers, counted per question. Read only.
 	//
 	// GET /sign-up-survey
-	StaffSignupSurveyCounts(ctx context.Context, options ...RequestOption) (*StaffSignupSurveyCounts, error)
-	// StaffSignupSurveyGet invokes StaffSignupSurvey_get operation.
+	StaffSignUpSurveyCounts(ctx context.Context, options ...RequestOption) (*StaffSignupSurveyCounts, error)
+	// StaffSignUpSurveyGet invokes StaffSignUpSurvey_get operation.
 	//
 	// One User's answers. 404 when the User is unknown or has not answered the survey.
 	//
 	// GET /sign-up-survey/users/{userId}
-	StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams, options ...RequestOption) (*StaffSignupSurveyResponseResource, error)
+	StaffSignUpSurveyGet(ctx context.Context, params StaffSignUpSurveyGetParams, options ...RequestOption) (*StaffSignupSurveyResponseResource, error)
 	// StaffWorkspaceAuditList invokes StaffWorkspaceAudit_list operation.
 	//
 	// One Workspace's Audit log, newest first. Empty when the instance has no Audit license, since nothing
@@ -134,6 +134,20 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}
 	StaffWorkspacesGet(ctx context.Context, params StaffWorkspacesGetParams, options ...RequestOption) (*StaffWorkspaceDetailResource, error)
+	// StaffWorkspacesGetHold invokes StaffWorkspaces_getHold operation.
+	//
+	// Read the hold the signed-in Staff member set under this key; not found when there is none (or it
+	// lapsed).
+	//
+	// GET /workspaces/{workspaceId}/holds/{holdKey}
+	StaffWorkspacesGetHold(ctx context.Context, params StaffWorkspacesGetHoldParams, options ...RequestOption) (*StaffHold, error)
+	// StaffWorkspacesGetSendCap invokes StaffWorkspaces_getSendCap operation.
+	//
+	// Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null when
+	// it has none. Not found on an Instance that has no Send caps.
+	//
+	// GET /workspaces/{workspaceId}/send-cap
+	StaffWorkspacesGetSendCap(ctx context.Context, params StaffWorkspacesGetSendCapParams, options ...RequestOption) (*StaffSendCap, error)
 	// StaffWorkspacesList invokes StaffWorkspaces_list operation.
 	//
 	// List all Workspaces, newest first, optionally narrowed by an id or name search.
@@ -219,19 +233,19 @@ func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
 	return nil
 }
 
-// StaffSignupSurveyCounts invokes StaffSignupSurvey_counts operation.
+// StaffSignUpSurveyCounts invokes StaffSignUpSurvey_counts operation.
 //
 // The Sign-up survey answers, counted per question. Read only.
 //
 // GET /sign-up-survey
-func (c *Client) StaffSignupSurveyCounts(ctx context.Context, options ...RequestOption) (*StaffSignupSurveyCounts, error) {
-	res, err := c.sendStaffSignupSurveyCounts(ctx, options...)
+func (c *Client) StaffSignUpSurveyCounts(ctx context.Context, options ...RequestOption) (*StaffSignupSurveyCounts, error) {
+	res, err := c.sendStaffSignUpSurveyCounts(ctx, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context, requestOptions ...RequestOption) (res *StaffSignupSurveyCounts, err error) {
+func (c *Client) sendStaffSignUpSurveyCounts(ctx context.Context, requestOptions ...RequestOption) (res *StaffSignupSurveyCounts, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupSurvey_counts"),
+		otelogen.OperationID("StaffSignUpSurvey_counts"),
 		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.URLTemplateKey.String("/sign-up-survey"),
 	}
@@ -249,7 +263,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context, requestOptions
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupSurveyCountsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpSurveyCountsOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -291,7 +305,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context, requestOptions
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupSurveyCountsOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpSurveyCountsOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -350,7 +364,7 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context, requestOptions
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupSurveyCountsResponse(resp)
+	result, err := decodeStaffSignUpSurveyCountsResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -358,19 +372,19 @@ func (c *Client) sendStaffSignupSurveyCounts(ctx context.Context, requestOptions
 	return result, nil
 }
 
-// StaffSignupSurveyGet invokes StaffSignupSurvey_get operation.
+// StaffSignUpSurveyGet invokes StaffSignUpSurvey_get operation.
 //
 // One User's answers. 404 when the User is unknown or has not answered the survey.
 //
 // GET /sign-up-survey/users/{userId}
-func (c *Client) StaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams, options ...RequestOption) (*StaffSignupSurveyResponseResource, error) {
-	res, err := c.sendStaffSignupSurveyGet(ctx, params, options...)
+func (c *Client) StaffSignUpSurveyGet(ctx context.Context, params StaffSignUpSurveyGetParams, options ...RequestOption) (*StaffSignupSurveyResponseResource, error) {
+	res, err := c.sendStaffSignUpSurveyGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignupSurveyGetParams, requestOptions ...RequestOption) (res *StaffSignupSurveyResponseResource, err error) {
+func (c *Client) sendStaffSignUpSurveyGet(ctx context.Context, params StaffSignUpSurveyGetParams, requestOptions ...RequestOption) (res *StaffSignupSurveyResponseResource, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupSurvey_get"),
+		otelogen.OperationID("StaffSignUpSurvey_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.URLTemplateKey.String("/sign-up-survey/users/{userId}"),
 	}
@@ -388,7 +402,7 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignupSurveyGetOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffSignUpSurveyGetOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -451,7 +465,7 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, StaffSignupSurveyGetOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, StaffSignUpSurveyGetOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -510,7 +524,7 @@ func (c *Client) sendStaffSignupSurveyGet(ctx context.Context, params StaffSignu
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeStaffSignupSurveyGetResponse(resp)
+	result, err := decodeStaffSignUpSurveyGetResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -1392,6 +1406,348 @@ func (c *Client) sendStaffWorkspacesGet(ctx context.Context, params StaffWorkspa
 
 	stage = "DecodeResponse"
 	result, err := decodeStaffWorkspacesGetResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffWorkspacesGetHold invokes StaffWorkspaces_getHold operation.
+//
+// Read the hold the signed-in Staff member set under this key; not found when there is none (or it
+// lapsed).
+//
+// GET /workspaces/{workspaceId}/holds/{holdKey}
+func (c *Client) StaffWorkspacesGetHold(ctx context.Context, params StaffWorkspacesGetHoldParams, options ...RequestOption) (*StaffHold, error) {
+	res, err := c.sendStaffWorkspacesGetHold(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendStaffWorkspacesGetHold(ctx context.Context, params StaffWorkspacesGetHoldParams, requestOptions ...RequestOption) (res *StaffHold, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffWorkspaces_getHold"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/holds/{holdKey}"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffWorkspacesGetHoldOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [4]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/holds/"
+	{
+		// Encode "holdKey" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "holdKey",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			return e.EncodeValue(conv.StringToString(params.HoldKey))
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesGetHoldOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffWorkspacesGetHoldResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// StaffWorkspacesGetSendCap invokes StaffWorkspaces_getSendCap operation.
+//
+// Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null when
+// it has none. Not found on an Instance that has no Send caps.
+//
+// GET /workspaces/{workspaceId}/send-cap
+func (c *Client) StaffWorkspacesGetSendCap(ctx context.Context, params StaffWorkspacesGetSendCapParams, options ...RequestOption) (*StaffSendCap, error) {
+	res, err := c.sendStaffWorkspacesGetSendCap(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendStaffWorkspacesGetSendCap(ctx context.Context, params StaffWorkspacesGetSendCapParams, requestOptions ...RequestOption) (res *StaffSendCap, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffWorkspaces_getSendCap"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/send-cap"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, StaffWorkspacesGetSendCapOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/send-cap"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, StaffWorkspacesGetSendCapOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeStaffWorkspacesGetSendCapResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

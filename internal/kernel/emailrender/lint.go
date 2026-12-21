@@ -134,7 +134,7 @@ func (r Report) Errors() []Finding {
 const maxWarnings = 50
 
 // Lint is the one lint of a message (ADR 0040), over its rendered HTML: the save paths and
-// the send planner use its Error, the editor's responses and the MCP tool email_lint return its
+// the send planner use its Error, the editor's responses and the MCP tool email_lint_reports_create return its
 // Warnings too. Error is a Liquid syntax error or HTML that does not parse; the warnings are the
 // Content checks (ADR 0188): of the message itself (a no-reply sender), then of its HTML (a missing
 // image description, low contrast, text the reader cannot

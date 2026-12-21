@@ -119,7 +119,7 @@ func (h *Handlers) ConnectionsGetOrderSubscription(ctx context.Context, params e
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.OrderSubscription{State: mapper.OrderSubscriptionStateToResource(row.OrderSubscriptionState)}, nil
+	return mapper.OrderSubscriptionToResource(row), nil
 }
 
 func (h *Handlers) ConnectionsPutOrderSubscription(ctx context.Context, params externalapi.ConnectionsPutOrderSubscriptionParams) (*externalapi.OrderSubscription, error) {
@@ -127,7 +127,7 @@ func (h *Handlers) ConnectionsPutOrderSubscription(ctx context.Context, params e
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.OrderSubscription{State: mapper.OrderSubscriptionStateToResource(row.OrderSubscriptionState)}, nil
+	return mapper.OrderSubscriptionToResource(row), nil
 }
 
 func (h *Handlers) ConnectionsDeleteOrderSubscription(ctx context.Context, params externalapi.ConnectionsDeleteOrderSubscriptionParams) error {

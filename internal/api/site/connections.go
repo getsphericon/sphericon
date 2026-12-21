@@ -162,7 +162,7 @@ func (h *Handlers) SiteConnectionsGetOrderSubscription(ctx context.Context, para
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.OrderSubscription{State: mapper.OrderSubscriptionStateToResource(row.OrderSubscriptionState)}, nil
+	return mapper.OrderSubscriptionToResource(row), nil
 }
 
 func (h *Handlers) SiteConnectionsPutOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsPutOrderSubscriptionParams) (*siteapi.OrderSubscription, error) {
@@ -170,7 +170,7 @@ func (h *Handlers) SiteConnectionsPutOrderSubscription(ctx context.Context, para
 	if err != nil {
 		return nil, err
 	}
-	return &siteapi.OrderSubscription{State: mapper.OrderSubscriptionStateToResource(row.OrderSubscriptionState)}, nil
+	return mapper.OrderSubscriptionToResource(row), nil
 }
 
 func (h *Handlers) SiteConnectionsDeleteOrderSubscription(ctx context.Context, params siteapi.SiteConnectionsDeleteOrderSubscriptionParams) error {

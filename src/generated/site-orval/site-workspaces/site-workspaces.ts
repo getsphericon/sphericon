@@ -2624,7 +2624,7 @@ export const useSiteWorkspacesSetLinkIdentity = <TError = globalThis.Error & { i
       > => {
       return useMutation(getSiteWorkspacesSetLinkIdentityMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesLeaveUrl = (workspaceId: EntityId,) => {
+    export const getSiteWorkspacesDeleteMembershipUrl = (workspaceId: EntityId,) => {
 
 
 
@@ -2638,9 +2638,9 @@ export const useSiteWorkspacesSetLinkIdentity = <TError = globalThis.Error & { i
  * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
  * entry with the caller as actor.
  */
-export const siteWorkspacesLeave = async (workspaceId: EntityId, options?: RequestInit): Promise<void> => {
+export const siteWorkspacesDeleteMembership = async (workspaceId: EntityId, options?: RequestInit): Promise<void> => {
 
-  const res = await fetch(getSiteWorkspacesLeaveUrl(workspaceId),
+  const res = await fetch(getSiteWorkspacesDeleteMembershipUrl(workspaceId),
   {
     ...options,
     method: 'DELETE'
@@ -2670,13 +2670,13 @@ export const siteWorkspacesLeave = async (workspaceId: EntityId, options?: Reque
 
 
 
-export const getSiteWorkspacesLeaveMutationKey = () => ['siteWorkspacesLeave'] as const;
+export const getSiteWorkspacesDeleteMembershipMutationKey = () => ['siteWorkspacesDeleteMembership'] as const;
 
-export const getSiteWorkspacesLeaveMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesLeave>>, TError,SiteWorkspacesLeaveMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesLeave>>, TError,SiteWorkspacesLeaveMutationVariables, TContext> => {
+export const getSiteWorkspacesDeleteMembershipMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>, TError,SiteWorkspacesDeleteMembershipMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>, TError,SiteWorkspacesDeleteMembershipMutationVariables, TContext> => {
 
-const mutationKey = getSiteWorkspacesLeaveMutationKey();
+const mutationKey = getSiteWorkspacesDeleteMembershipMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -2686,10 +2686,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesLeave>>, SiteWorkspacesLeaveMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>, SiteWorkspacesDeleteMembershipMutationVariables> = (props) => {
           const {workspaceId} = props ?? {};
 
-          return  siteWorkspacesLeave(workspaceId,fetchOptions)
+          return  siteWorkspacesDeleteMembership(workspaceId,fetchOptions)
         }
 
 
@@ -2699,10 +2699,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWorkspacesLeaveMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesLeave>>>
+    export type SiteWorkspacesDeleteMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>>
 
-    export type SiteWorkspacesLeaveMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesLeaveMutationVariables = {workspaceId: EntityId}
+    export type SiteWorkspacesDeleteMembershipMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesDeleteMembershipMutationVariables = {workspaceId: EntityId}
 
     /**
  * Leave a Workspace (any Role): the caller's own Membership is removed at once, with no
@@ -2710,15 +2710,15 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * Member must become Owner, or the Workspace be deleted, first. Recorded as an Audit
  * entry with the caller as actor.
  */
-export const useSiteWorkspacesLeave = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesLeave>>, TError,SiteWorkspacesLeaveMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteWorkspacesDeleteMembership = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>, TError,SiteWorkspacesDeleteMembershipMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWorkspacesLeave>>,
+        Awaited<ReturnType<typeof siteWorkspacesDeleteMembership>>,
         TError,
-        SiteWorkspacesLeaveMutationVariables,
+        SiteWorkspacesDeleteMembershipMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWorkspacesLeaveMutationOptions(options), queryClient);
+      return useMutation(getSiteWorkspacesDeleteMembershipMutationOptions(options), queryClient);
     }
     export const getSiteWorkspacesGetRevenueSettingsUrl = (workspaceId: EntityId,) => {
 

@@ -603,6 +603,59 @@
       }
     },
     "/instance/default-send-cap": {
+      "get": {
+        "operationId": "StaffInstance_getDefaultSendCap",
+        "description": "The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no\nSend cap. Not found on an Instance that has no Send caps.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffDefaultSendCap"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["StaffMember Instance"],
+        "x-required-permissions": ["instance_settings.read"]
+      },
       "put": {
         "operationId": "StaffInstance_setDefaultSendCap",
         "description": "Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created\nfrom now on starts with it; existing Workspaces keep theirs. Recorded in the Instance audit\nlog. Idempotent. Not found on an Instance that has no Send caps.",
@@ -2700,7 +2753,7 @@
     },
     "/sign-up-item-order": {
       "put": {
-        "operationId": "StaffSignupItemOrdering_replace",
+        "operationId": "StaffSignUpItemOrder_replace",
         "description": "Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that\nis not the id of every item that is not deleted, exactly once, is refused (400).",
         "parameters": [],
         "responses": {
@@ -2765,7 +2818,7 @@
     },
     "/sign-up-items": {
       "get": {
-        "operationId": "StaffSignupItems_list",
+        "operationId": "StaffSignUpItems_list",
         "description": "The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form",
         "parameters": [],
         "responses": {
@@ -2818,7 +2871,7 @@
         "x-required-permissions": ["signup_items.read"]
       },
       "post": {
-        "operationId": "StaffSignupItems_create",
+        "operationId": "StaffSignUpItems_create",
         "description": "Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;\na taken key and a second mailings consent are refused (409).",
         "parameters": [],
         "responses": {
@@ -2881,13 +2934,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/sign-up-items/{signupItemId}": {
+    "/sign-up-items/{signUpItemId}": {
       "get": {
-        "operationId": "StaffSignupItems_get",
+        "operationId": "StaffSignUpItems_get",
         "description": "One Sign-up item, a deleted one too",
         "parameters": [
           {
-            "name": "signupItemId",
+            "name": "signUpItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2945,11 +2998,11 @@
         "x-required-permissions": ["signup_items.read"]
       },
       "patch": {
-        "operationId": "StaffSignupItems_update",
+        "operationId": "StaffSignUpItems_update",
         "description": "Change a Sign-up item. A blank title and a mailings consent on an item that is not an\noptional consent are refused (400), a second mailings consent (409); a deleted item is not\nfound.",
         "parameters": [
           {
-            "name": "signupItemId",
+            "name": "signUpItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3017,11 +3070,11 @@
         "x-required-permissions": ["signup_items.write"]
       },
       "delete": {
-        "operationId": "StaffSignupItems_delete",
+        "operationId": "StaffSignUpItems_delete",
         "description": "Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once,\nand is never restored; its published versions and Users' answers stay. Deleting a deleted item\nchanges nothing. The item that stands for consent to the operator's mailings is refused (400)\nuntil it is unmarked.",
         "parameters": [
           {
-            "name": "signupItemId",
+            "name": "signUpItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3072,13 +3125,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/sign-up-items/{signupItemId}/draft": {
+    "/sign-up-items/{signUpItemId}/draft": {
       "put": {
-        "operationId": "StaffSignupItems_saveDraft",
+        "operationId": "StaffSignUpItems_saveDraft",
         "description": "Save the draft of the item's Legal document. It is edited freely and changes nothing a\nvisitor sees until it is published. A deleted item is not found.",
         "parameters": [
           {
-            "name": "signupItemId",
+            "name": "signUpItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3146,13 +3199,13 @@
         "x-required-permissions": ["signup_items.write"]
       }
     },
-    "/sign-up-items/{signupItemId}/versions": {
+    "/sign-up-items/{signUpItemId}/versions": {
       "get": {
-        "operationId": "StaffSignupItems_listVersions",
+        "operationId": "StaffSignUpItems_listVersions",
         "description": "Every published version of the item's Legal document with who published it and when, the\nlatest first",
         "parameters": [
           {
-            "name": "signupItemId",
+            "name": "signUpItemId",
             "in": "path",
             "required": true,
             "schema": {
@@ -3210,11 +3263,11 @@
         "x-required-permissions": ["signup_items.read"]
       },
       "post": {
-        "operationId": "StaffSignupItems_publish",
+        "operationId": "StaffSignUpItems_publish",
         "description": "Publish the draft as a new version under a label: sign-up asks for it at once, Users who\nsigned up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item\nalready has (409); a deleted item is not found.",
         "parameters": [
           {
-            "name": "signupItemId",
+            "name": "signUpItemId",
             "in": "path",
             "required": true,
             "schema": {

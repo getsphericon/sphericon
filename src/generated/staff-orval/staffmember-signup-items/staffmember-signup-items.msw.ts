@@ -34,85 +34,85 @@ import type {
 } from '../models.ts';
 
 
-export const getStaffSignupItemOrderingReplaceResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemList, object>> = {}): StaffSignupItemList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), ...overrideResponse})
+export const getStaffSignUpItemOrderReplaceResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemList, object>> = {}): StaffSignupItemList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), ...overrideResponse})
 
-export const getStaffSignupItemsListResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemList, object>> = {}): StaffSignupItemList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), ...overrideResponse})
+export const getStaffSignUpItemsListResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemList, object>> = {}): StaffSignupItemList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), ...overrideResponse})
 
-export const getStaffSignupItemsCreateResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getStaffSignUpItemsCreateResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
-export const getStaffSignupItemsGetResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getStaffSignUpItemsGetResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
-export const getStaffSignupItemsUpdateResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getStaffSignUpItemsUpdateResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
-export const getStaffSignupItemsSaveDraftResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getStaffSignUpItemsSaveDraftResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
-export const getStaffSignupItemsListVersionsResponseMock = (overrideResponse: Partial<Extract<StaffLegalDocumentVersionList, object>> = {}): StaffLegalDocumentVersionList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}})), ...overrideResponse})
+export const getStaffSignUpItemsListVersionsResponseMock = (overrideResponse: Partial<Extract<StaffLegalDocumentVersionList, object>> = {}): StaffLegalDocumentVersionList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}})), ...overrideResponse})
 
-export const getStaffSignupItemsPublishResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getStaffSignUpItemsPublishResponseMock = (overrideResponse: Partial<Extract<StaffSignupItemResource, object>> = {}): StaffSignupItemResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), title: faker.string.alpha({length: {min: 1, max: 200}}), kind: faker.helpers.arrayElement(Object.values(SignupItemKind)), position: faker.number.int(), mailingsConsent: faker.datatype.boolean(), draft: faker.string.alpha({length: {min: 10, max: 100000}}), ...(faker.datatype.boolean() ? {currentVersion: {label: faker.string.alpha({length: {min: 1, max: 64}}), publishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', publishedBy: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")}}} : {}), ...(faker.datatype.boolean() ? {discardedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
 
 
-export const getStaffSignupItemOrderingReplaceMockHandler = (overrideResponse?: StaffSignupItemList | ((info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemOrder>>[0]) => Promise<StaffSignupItemList> | StaffSignupItemList), options?: RequestHandlerOptions) => {
+export const getStaffSignUpItemOrderReplaceMockHandler = (overrideResponse?: StaffSignupItemList | ((info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemOrder>>[0]) => Promise<StaffSignupItemList> | StaffSignupItemList), options?: RequestHandlerOptions) => {
   return http.put<PathParams, StaffSignupItemOrder>('*/staff/sign-up-item-order', async (info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemOrder>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupItemOrderingReplaceResponseMock(),
+    : getStaffSignUpItemOrderReplaceResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getStaffSignupItemsListMockHandler = (overrideResponse?: StaffSignupItemList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffSignupItemList> | StaffSignupItemList), options?: RequestHandlerOptions) => {
+export const getStaffSignUpItemsListMockHandler = (overrideResponse?: StaffSignupItemList | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffSignupItemList> | StaffSignupItemList), options?: RequestHandlerOptions) => {
   return http.get('*/staff/sign-up-items', async (info: Parameters<HttpResponseResolver>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupItemsListResponseMock(),
+    : getStaffSignUpItemsListResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getStaffSignupItemsCreateMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
+export const getStaffSignUpItemsCreateMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
   return http.post<PathParams, StaffSignupItemInput>('*/staff/sign-up-items', async (info: Parameters<HttpResponseResolver<PathParams, StaffSignupItemInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupItemsCreateResponseMock(),
+    : getStaffSignUpItemsCreateResponseMock(),
       { status: 201
       })
   }, options)
 }
 
-export const getStaffSignupItemsGetMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signupItemId: string }>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.get<{ signupItemId: string }>('*/staff/sign-up-items/:signupItemId', async (info: Parameters<HttpResponseResolver<{ signupItemId: string }>>[0]) => {
+export const getStaffSignUpItemsGetMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
+  return http.get<{ signUpItemId: string }>('*/staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupItemsGetResponseMock(),
+    : getStaffSignUpItemsGetResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getStaffSignupItemsUpdateMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signupItemId: string }, StaffSignupItemUpdate>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.patch<{ signupItemId: string }, StaffSignupItemUpdate>('*/staff/sign-up-items/:signupItemId', async (info: Parameters<HttpResponseResolver<{ signupItemId: string }, StaffSignupItemUpdate>>[0]) => {
+export const getStaffSignUpItemsUpdateMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffSignupItemUpdate>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
+  return http.patch<{ signUpItemId: string }, StaffSignupItemUpdate>('*/staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffSignupItemUpdate>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupItemsUpdateResponseMock(),
+    : getStaffSignUpItemsUpdateResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getStaffSignupItemsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ signupItemId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ signupItemId: string }>('*/staff/sign-up-items/:signupItemId', async (info: Parameters<HttpResponseResolver<{ signupItemId: string }>>[0]) => {
+export const getStaffSignUpItemsDeleteMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<{ signUpItemId: string }>('*/staff/sign-up-items/:signUpItemId', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,
@@ -121,49 +121,49 @@ export const getStaffSignupItemsDeleteMockHandler = (overrideResponse?: void | (
   }, options)
 }
 
-export const getStaffSignupItemsSaveDraftMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signupItemId: string }, StaffLegalDocumentDraftInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.put<{ signupItemId: string }, StaffLegalDocumentDraftInput>('*/staff/sign-up-items/:signupItemId/draft', async (info: Parameters<HttpResponseResolver<{ signupItemId: string }, StaffLegalDocumentDraftInput>>[0]) => {
+export const getStaffSignUpItemsSaveDraftMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentDraftInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
+  return http.put<{ signUpItemId: string }, StaffLegalDocumentDraftInput>('*/staff/sign-up-items/:signUpItemId/draft', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentDraftInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupItemsSaveDraftResponseMock(),
+    : getStaffSignUpItemsSaveDraftResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getStaffSignupItemsListVersionsMockHandler = (overrideResponse?: StaffLegalDocumentVersionList | ((info: Parameters<HttpResponseResolver<{ signupItemId: string }>>[0]) => Promise<StaffLegalDocumentVersionList> | StaffLegalDocumentVersionList), options?: RequestHandlerOptions) => {
-  return http.get<{ signupItemId: string }>('*/staff/sign-up-items/:signupItemId/versions', async (info: Parameters<HttpResponseResolver<{ signupItemId: string }>>[0]) => {
+export const getStaffSignUpItemsListVersionsMockHandler = (overrideResponse?: StaffLegalDocumentVersionList | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => Promise<StaffLegalDocumentVersionList> | StaffLegalDocumentVersionList), options?: RequestHandlerOptions) => {
+  return http.get<{ signUpItemId: string }>('*/staff/sign-up-items/:signUpItemId/versions', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupItemsListVersionsResponseMock(),
+    : getStaffSignUpItemsListVersionsResponseMock(),
       { status: 200
       })
   }, options)
 }
 
-export const getStaffSignupItemsPublishMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signupItemId: string }, StaffLegalDocumentPublishInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
-  return http.post<{ signupItemId: string }, StaffLegalDocumentPublishInput>('*/staff/sign-up-items/:signupItemId/versions', async (info: Parameters<HttpResponseResolver<{ signupItemId: string }, StaffLegalDocumentPublishInput>>[0]) => {
+export const getStaffSignUpItemsPublishMockHandler = (overrideResponse?: StaffSignupItemResource | ((info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentPublishInput>>[0]) => Promise<StaffSignupItemResource> | StaffSignupItemResource), options?: RequestHandlerOptions) => {
+  return http.post<{ signUpItemId: string }, StaffLegalDocumentPublishInput>('*/staff/sign-up-items/:signUpItemId/versions', async (info: Parameters<HttpResponseResolver<{ signUpItemId: string }, StaffLegalDocumentPublishInput>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getStaffSignupItemsPublishResponseMock(),
+    : getStaffSignUpItemsPublishResponseMock(),
       { status: 201
       })
   }, options)
 }
 export const getStaffmemberSignupItemsMock = () => [
-  getStaffSignupItemOrderingReplaceMockHandler(),
-  getStaffSignupItemsListMockHandler(),
-  getStaffSignupItemsCreateMockHandler(),
-  getStaffSignupItemsGetMockHandler(),
-  getStaffSignupItemsUpdateMockHandler(),
-  getStaffSignupItemsDeleteMockHandler(),
-  getStaffSignupItemsSaveDraftMockHandler(),
-  getStaffSignupItemsListVersionsMockHandler(),
-  getStaffSignupItemsPublishMockHandler()
+  getStaffSignUpItemOrderReplaceMockHandler(),
+  getStaffSignUpItemsListMockHandler(),
+  getStaffSignUpItemsCreateMockHandler(),
+  getStaffSignUpItemsGetMockHandler(),
+  getStaffSignUpItemsUpdateMockHandler(),
+  getStaffSignUpItemsDeleteMockHandler(),
+  getStaffSignUpItemsSaveDraftMockHandler(),
+  getStaffSignUpItemsListVersionsMockHandler(),
+  getStaffSignUpItemsPublishMockHandler()
 ]

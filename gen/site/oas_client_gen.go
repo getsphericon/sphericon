@@ -2156,7 +2156,7 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/setup-checklist
 	SiteSetupChecklistGet(ctx context.Context, params SiteSetupChecklistGetParams, options ...RequestOption) (*SiteSetupProgress, error)
-	// SiteSignupSurveyCreate invokes SiteSignupSurvey_create operation.
+	// SiteSignUpSurveyAnswersCreate invokes SiteSignUpSurveyAnswers_create operation.
 	//
 	// Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 	// and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
@@ -2165,7 +2165,7 @@ type Invoker interface {
 	// `…Other` text over its length. Nothing is stored for a refused request.
 	//
 	// POST /me/sign-up-survey-answers
-	SiteSignupSurveyCreate(ctx context.Context, request *SiteSignupSurveyInput, options ...RequestOption) error
+	SiteSignUpSurveyAnswersCreate(ctx context.Context, request *SiteSignupSurveyInput, options ...RequestOption) error
 	// SiteSkippedEntriesList invokes SiteSkippedEntries_list operation.
 	//
 	// List an automation's skipped entries, newest first: the entries its entry checks refused, each with
@@ -2548,6 +2548,14 @@ type Invoker interface {
 	//
 	// DELETE /workspaces/{workspaceId}
 	SiteWorkspacesDelete(ctx context.Context, params SiteWorkspacesDeleteParams, options ...RequestOption) (*SiteDeletedWorkspaceResource, error)
+	// SiteWorkspacesDeleteMembership invokes SiteWorkspaces_deleteMembership operation.
+	//
+	// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
+	// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
+	// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
+	//
+	// DELETE /workspaces/{workspaceId}/membership
+	SiteWorkspacesDeleteMembership(ctx context.Context, params SiteWorkspacesDeleteMembershipParams, options ...RequestOption) error
 	// SiteWorkspacesGet invokes SiteWorkspaces_get operation.
 	//
 	// Read one Workspace the caller is a member of, as the list shows it: what its settings pages edit,
@@ -2617,14 +2625,6 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/tracker-consent
 	SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams, options ...RequestOption) (*SiteTrackerConsentResource, error)
-	// SiteWorkspacesLeave invokes SiteWorkspaces_leave operation.
-	//
-	// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
-	// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
-	// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
-	//
-	// DELETE /workspaces/{workspaceId}/membership
-	SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams, options ...RequestOption) error
 	// SiteWorkspacesLiftSecondFactorRequirement invokes SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
 	// Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -53283,7 +53283,7 @@ func (c *Client) sendSiteSetupChecklistGet(ctx context.Context, params SiteSetup
 	return result, nil
 }
 
-// SiteSignupSurveyCreate invokes SiteSignupSurvey_create operation.
+// SiteSignUpSurveyAnswersCreate invokes SiteSignUpSurveyAnswers_create operation.
 //
 // Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
@@ -53292,14 +53292,14 @@ func (c *Client) sendSiteSetupChecklistGet(ctx context.Context, params SiteSetup
 // `…Other` text over its length. Nothing is stored for a refused request.
 //
 // POST /me/sign-up-survey-answers
-func (c *Client) SiteSignupSurveyCreate(ctx context.Context, request *SiteSignupSurveyInput, options ...RequestOption) error {
-	_, err := c.sendSiteSignupSurveyCreate(ctx, request, options...)
+func (c *Client) SiteSignUpSurveyAnswersCreate(ctx context.Context, request *SiteSignupSurveyInput, options ...RequestOption) error {
+	_, err := c.sendSiteSignUpSurveyAnswersCreate(ctx, request, options...)
 	return err
 }
 
-func (c *Client) sendSiteSignupSurveyCreate(ctx context.Context, request *SiteSignupSurveyInput, requestOptions ...RequestOption) (res *SiteSignupSurveyCreateNoContent, err error) {
+func (c *Client) sendSiteSignUpSurveyAnswersCreate(ctx context.Context, request *SiteSignupSurveyInput, requestOptions ...RequestOption) (res *SiteSignUpSurveyAnswersCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteSignupSurvey_create"),
+		otelogen.OperationID("SiteSignUpSurveyAnswers_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.URLTemplateKey.String("/me/sign-up-survey-answers"),
 	}
@@ -53317,7 +53317,7 @@ func (c *Client) sendSiteSignupSurveyCreate(ctx context.Context, request *SiteSi
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteSignupSurveyCreateOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteSignUpSurveyAnswersCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -53353,7 +53353,7 @@ func (c *Client) sendSiteSignupSurveyCreate(ctx context.Context, request *SiteSi
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteSignupSurveyCreateRequest(request, r); err != nil {
+	if err := encodeSiteSignUpSurveyAnswersCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -53362,7 +53362,7 @@ func (c *Client) sendSiteSignupSurveyCreate(ctx context.Context, request *SiteSi
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteSignupSurveyCreateOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteSignUpSurveyAnswersCreateOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -53421,7 +53421,7 @@ func (c *Client) sendSiteSignupSurveyCreate(ctx context.Context, request *SiteSi
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteSignupSurveyCreateResponse(resp)
+	result, err := decodeSiteSignUpSurveyAnswersCreateResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -63368,6 +63368,169 @@ func (c *Client) sendSiteWorkspacesDelete(ctx context.Context, params SiteWorksp
 	return result, nil
 }
 
+// SiteWorkspacesDeleteMembership invokes SiteWorkspaces_deleteMembership operation.
+//
+// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
+// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
+// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
+//
+// DELETE /workspaces/{workspaceId}/membership
+func (c *Client) SiteWorkspacesDeleteMembership(ctx context.Context, params SiteWorkspacesDeleteMembershipParams, options ...RequestOption) error {
+	_, err := c.sendSiteWorkspacesDeleteMembership(ctx, params, options...)
+	return err
+}
+
+func (c *Client) sendSiteWorkspacesDeleteMembership(ctx context.Context, params SiteWorkspacesDeleteMembershipParams, requestOptions ...RequestOption) (res *SiteWorkspacesDeleteMembershipNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_deleteMembership"),
+		semconv.HTTPRequestMethodKey.String("DELETE"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/membership"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesDeleteMembershipOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/membership"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "DELETE", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesDeleteMembershipOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesDeleteMembershipResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteWorkspacesGet invokes SiteWorkspaces_get operation.
 //
 // Read one Workspace the caller is a member of, as the list shows it: what its settings pages edit,
@@ -64979,169 +65142,6 @@ func (c *Client) sendSiteWorkspacesGetTrackerConsent(ctx context.Context, params
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesGetTrackerConsentResponse(resp)
-	if err != nil {
-		return res, errors.Wrap(err, "decode response")
-	}
-
-	return result, nil
-}
-
-// SiteWorkspacesLeave invokes SiteWorkspaces_leave operation.
-//
-// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
-// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
-// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
-//
-// DELETE /workspaces/{workspaceId}/membership
-func (c *Client) SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams, options ...RequestOption) error {
-	_, err := c.sendSiteWorkspacesLeave(ctx, params, options...)
-	return err
-}
-
-func (c *Client) sendSiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams, requestOptions ...RequestOption) (res *SiteWorkspacesLeaveNoContent, err error) {
-	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_leave"),
-		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/membership"),
-	}
-	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
-
-	// Run stopwatch.
-	startTime := time.Now()
-	defer func() {
-		// Use floating point division here for higher precision (instead of Millisecond method).
-		elapsedDuration := time.Since(startTime)
-		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
-	}()
-
-	// Increment request counter.
-	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-
-	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesLeaveOperation,
-		trace.WithAttributes(otelAttrs...),
-		clientSpanKind,
-	)
-	// Track stage for error reporting.
-	var stage string
-	defer func() {
-		if err != nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, stage)
-			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
-		}
-		span.End()
-	}()
-
-	var reqCfg requestConfig
-	reqCfg.setDefaults(c.baseClient)
-	for _, o := range requestOptions {
-		o(&reqCfg)
-	}
-
-	stage = "BuildURL"
-	u := c.serverURL
-	if override := reqCfg.ServerURL; override != nil {
-		u = override
-	}
-	u = uri.Clone(u)
-	var pathParts [3]string
-	pathParts[0] = "/workspaces/"
-	{
-		// Encode "workspaceId" parameter.
-		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "workspaceId",
-			Style:   uri.PathStyleSimple,
-			Explode: false,
-		})
-		if err := func() error {
-			if unwrapped := string(params.WorkspaceID); true {
-				return e.EncodeValue(conv.StringToString(unwrapped))
-			}
-			return nil
-		}(); err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		encoded, err := e.Result()
-		if err != nil {
-			return res, errors.Wrap(err, "encode path")
-		}
-		pathParts[1] = encoded
-	}
-	pathParts[2] = "/membership"
-	uri.AddPathParts(u, pathParts[:]...)
-
-	stage = "EncodeRequest"
-	r, err := ht.NewRequest(ctx, "DELETE", u)
-	if err != nil {
-		return res, errors.Wrap(err, "create request")
-	}
-
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesLeaveOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
-	if err := c.onRequest(ctx, r); err != nil {
-		return res, errors.Wrap(err, "client edit request")
-	}
-
-	if err := reqCfg.onRequest(r); err != nil {
-		return res, errors.Wrap(err, "edit request")
-	}
-
-	stage = "SendRequest"
-	resp, err := reqCfg.Client.Do(r)
-	if err != nil {
-		return res, errors.Wrap(err, "do request")
-	}
-	body := resp.Body
-	defer func() {
-		// Drain the body to EOF before closing, so the underlying
-		// connection can be reused by the Transport regardless of the
-		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
-		_, _ = io.Copy(io.Discard, body)
-		_ = body.Close()
-	}()
-
-	if err := c.onResponse(ctx, resp); err != nil {
-		return res, errors.Wrap(err, "client edit response")
-	}
-
-	if err := reqCfg.onResponse(resp); err != nil {
-		return res, errors.Wrap(err, "edit response")
-	}
-
-	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesLeaveResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

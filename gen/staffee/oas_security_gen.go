@@ -34,13 +34,15 @@ func findAuthorization(h http.Header, prefix string) (string, bool) {
 
 // operationRolesAPIKeyAuth is a private map storing roles per operation.
 var operationRolesAPIKeyAuth = map[string][]string{
-	StaffSignupSurveyCountsOperation:     []string{},
-	StaffSignupSurveyGetOperation:        []string{},
+	StaffSignUpSurveyCountsOperation:     []string{},
+	StaffSignUpSurveyGetOperation:        []string{},
 	StaffWorkspaceAuditListOperation:     []string{},
 	StaffWorkspacesClearHoldOperation:    []string{},
 	StaffWorkspacesClearSendCapOperation: []string{},
 	StaffWorkspacesExemptOperation:       []string{},
 	StaffWorkspacesGetOperation:          []string{},
+	StaffWorkspacesGetHoldOperation:      []string{},
+	StaffWorkspacesGetSendCapOperation:   []string{},
 	StaffWorkspacesListOperation:         []string{},
 	StaffWorkspacesSetHoldOperation:      []string{},
 	StaffWorkspacesSetSendCapOperation:   []string{},

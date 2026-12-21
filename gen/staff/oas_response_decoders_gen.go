@@ -1450,6 +1450,219 @@ func decodeStaffInstanceGetActivityDestinationResponse(resp *http.Response) (res
 	return res, errors.Wrap(defRes, "error")
 }
 
+func decodeStaffInstanceGetDefaultSendCapResponse(resp *http.Response) (res *StaffDefaultSendCap, _ error) {
+	switch resp.StatusCode {
+	case 200:
+		// Code 200.
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response StaffDefaultSendCap
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			return &response, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}
+	// Convenient error response.
+	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
+		ct, _, err := mime.ParseMediaType(resp.Header.Get("Content-Type"))
+		if err != nil {
+			return res, errors.Wrap(err, "parse media type")
+		}
+		switch {
+		case ct == "application/problem+json":
+			buf, err := io.ReadAll(resp.Body)
+			if err != nil {
+				return res, err
+			}
+			d := jx.DecodeBytes(buf)
+
+			var response ProblemDetails
+			if err := func() error {
+				if err := response.Decode(d); err != nil {
+					return err
+				}
+				if err := d.Skip(); err != io.EOF {
+					return errors.New("unexpected trailing data")
+				}
+				return nil
+			}(); err != nil {
+				err = &ogenerrors.DecodeBodyError{
+					ContentType: ct,
+					Body:        buf,
+					Err:         err,
+				}
+				return res, err
+			}
+			// Validate response.
+			if err := func() error {
+				if err := response.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return res, errors.Wrap(err, "validate")
+			}
+			var wrapper ProblemDetailsStatusCodeWithHeaders
+			wrapper.Response = response
+			wrapper.StatusCode = resp.StatusCode
+			h := uri.NewHeaderDecoder(resp.Header)
+			// Parse "RateLimit" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimit.SetTo(wrapperDotRateLimitVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit header")
+				}
+			}
+			// Parse "RateLimit-Policy" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "RateLimit-Policy",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRateLimitPolicyVal string
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToString(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRateLimitPolicyVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RateLimitPolicy.SetTo(wrapperDotRateLimitPolicyVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse RateLimit-Policy header")
+				}
+			}
+			// Parse "Retry-After" header.
+			{
+				cfg := uri.HeaderParameterDecodingConfig{
+					Name:    "Retry-After",
+					Explode: false,
+				}
+				if err := func() error {
+					if err := h.HasParam(cfg); err == nil {
+						if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+							var wrapperDotRetryAfterVal int32
+							if err := func() error {
+								val, err := d.DecodeValue()
+								if err != nil {
+									return err
+								}
+
+								c, err := conv.ToInt32(val)
+								if err != nil {
+									return err
+								}
+
+								wrapperDotRetryAfterVal = c
+								return nil
+							}(); err != nil {
+								return err
+							}
+							wrapper.RetryAfter.SetTo(wrapperDotRetryAfterVal)
+							return nil
+						}); err != nil {
+							return err
+						}
+					}
+					return nil
+				}(); err != nil {
+					return res, errors.Wrap(err, "parse Retry-After header")
+				}
+			}
+			return &wrapper, nil
+		default:
+			return res, validate.InvalidContentType(ct)
+		}
+	}()
+	if err != nil {
+		return res, errors.Wrapf(err, "default (code %d)", resp.StatusCode)
+	}
+	return res, errors.Wrap(defRes, "error")
+}
+
 func decodeStaffInstanceGetEmailFiguresResponse(resp *http.Response) (res *StaffInstanceEmailFigures, _ error) {
 	switch resp.StatusCode {
 	case 200:
@@ -8868,7 +9081,7 @@ func decodeStaffSessionTotpConfirmationCreateResponse(resp *http.Response) (res 
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemOrderingReplaceResponse(resp *http.Response) (res *StaffSignupItemList, _ error) {
+func decodeStaffSignUpItemOrderReplaceResponse(resp *http.Response) (res *StaffSignupItemList, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -9081,7 +9294,7 @@ func decodeStaffSignupItemOrderingReplaceResponse(resp *http.Response) (res *Sta
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemsCreateResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
+func decodeStaffSignUpItemsCreateResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
 	switch resp.StatusCode {
 	case 201:
 		// Code 201.
@@ -9294,11 +9507,11 @@ func decodeStaffSignupItemsCreateResponse(resp *http.Response) (res *StaffSignup
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemsDeleteResponse(resp *http.Response) (res *StaffSignupItemsDeleteNoContent, _ error) {
+func decodeStaffSignUpItemsDeleteResponse(resp *http.Response) (res *StaffSignUpItemsDeleteNoContent, _ error) {
 	switch resp.StatusCode {
 	case 204:
 		// Code 204.
-		return &StaffSignupItemsDeleteNoContent{}, nil
+		return &StaffSignUpItemsDeleteNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *ProblemDetailsStatusCodeWithHeaders, err error) {
@@ -9466,7 +9679,7 @@ func decodeStaffSignupItemsDeleteResponse(resp *http.Response) (res *StaffSignup
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemsGetResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
+func decodeStaffSignUpItemsGetResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -9679,7 +9892,7 @@ func decodeStaffSignupItemsGetResponse(resp *http.Response) (res *StaffSignupIte
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemsListResponse(resp *http.Response) (res *StaffSignupItemList, _ error) {
+func decodeStaffSignUpItemsListResponse(resp *http.Response) (res *StaffSignupItemList, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -9892,7 +10105,7 @@ func decodeStaffSignupItemsListResponse(resp *http.Response) (res *StaffSignupIt
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemsListVersionsResponse(resp *http.Response) (res *StaffLegalDocumentVersionList, _ error) {
+func decodeStaffSignUpItemsListVersionsResponse(resp *http.Response) (res *StaffLegalDocumentVersionList, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -10105,7 +10318,7 @@ func decodeStaffSignupItemsListVersionsResponse(resp *http.Response) (res *Staff
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemsPublishResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
+func decodeStaffSignUpItemsPublishResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
 	switch resp.StatusCode {
 	case 201:
 		// Code 201.
@@ -10318,7 +10531,7 @@ func decodeStaffSignupItemsPublishResponse(resp *http.Response) (res *StaffSignu
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemsSaveDraftResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
+func decodeStaffSignUpItemsSaveDraftResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -10531,7 +10744,7 @@ func decodeStaffSignupItemsSaveDraftResponse(resp *http.Response) (res *StaffSig
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeStaffSignupItemsUpdateResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
+func decodeStaffSignUpItemsUpdateResponse(resp *http.Response) (res *StaffSignupItemResource, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.

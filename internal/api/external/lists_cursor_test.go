@@ -155,7 +155,7 @@ func TestExternalListsPageByCursorWithNoRowSkippedOrRepeated(t *testing.T) {
 		// SxCursor's tokens are the thirteen of the scopes above, so the list pages over exactly them.
 		c := sxCursor(t, env, apitokens.ScopeTokensRead)
 		assertPagedByCursor(t, func(cursor externalapi.OptString, limit int32) (*externalapi.APITokenList, error) {
-			return c.AuthTokensList(t.Context(), externalapi.AuthTokensListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
+			return c.TokensList(t.Context(), externalapi.TokensListParams{Cursor: cursor, Limit: externalapi.NewOptInt32(limit)})
 		}, func(it externalapi.APITokenInfo) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorTokenAuditID, fixtures.SxCursorTokenTokensID, fixtures.SxCursorTokenWebhooksID, fixtures.SxCursorTokenTemplatesID,
 			fixtures.SxCursorTokenSendingDomainsID, fixtures.SxCursorTokenSegmentsID, fixtures.SxCursorTokenCustomFieldsID, fixtures.SxCursorTokenIntegrationsID,
@@ -186,7 +186,7 @@ func TestExternalListsRefuseALimitOverTheMaximumAndACursorNoPageHandedOut(t *tes
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	_, err = c.WebhooksList(ctx, externalapi.WebhooksListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	_, err = c.AuthTokensList(ctx, externalapi.AuthTokensListParams{Cursor: bad})
+	_, err = c.TokensList(ctx, externalapi.TokensListParams{Cursor: bad})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 

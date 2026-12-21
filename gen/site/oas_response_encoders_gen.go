@@ -5923,7 +5923,7 @@ func encodeSiteSetupChecklistGetResponse(response *SiteSetupProgress, w http.Res
 	return nil
 }
 
-func encodeSiteSignupSurveyCreateResponse(response *SiteSignupSurveyCreateNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteSignUpSurveyAnswersCreateResponse(response *SiteSignUpSurveyAnswersCreateNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -7000,6 +7000,12 @@ func encodeSiteWorkspacesDeleteResponse(response *SiteDeletedWorkspaceResource, 
 	return nil
 }
 
+func encodeSiteWorkspacesDeleteMembershipResponse(response *SiteWorkspacesDeleteMembershipNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteWorkspacesGetResponse(response *SiteWorkspaceResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
@@ -7206,12 +7212,6 @@ func encodeSiteWorkspacesGetTrackerConsentResponse(response *SiteTrackerConsentR
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
-
-	return nil
-}
-
-func encodeSiteWorkspacesLeaveResponse(response *SiteWorkspacesLeaveNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
 
 	return nil
 }

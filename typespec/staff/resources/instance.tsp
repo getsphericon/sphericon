@@ -298,6 +298,13 @@ namespace StaffInstance {
     | StaffInstanceSignUp
     | Problem;
 
+  /** The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no
+   * Send cap. Not found on an Instance that has no Send caps. */
+  @get
+  @route("/default-send-cap")
+  @requiresStaffPermissions(#[StaffPermission.instanceSettingsRead])
+  op getDefaultSendCap(): StaffDefaultSendCap | Problem;
+
   /** Set the default Send cap (ADR 0067) as the signed-in Staff member: every Workspace created
    * from now on starts with it; existing Workspaces keep theirs. Recorded in the Instance audit
    * log. Idempotent. Not found on an Instance that has no Send caps. */

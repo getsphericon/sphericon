@@ -16,7 +16,7 @@ func TestTheSignupSurveyCountsEveryAnswerIncludingOtherTexts(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	got, err := c.StaffSignupSurveyCounts(t.Context())
+	got, err := c.StaffSignUpSurveyCounts(t.Context())
 	require.NoError(t, err)
 
 	// Ann, Bob and Cara are the only Users who answered (signup_survey_responses.yml), so each
@@ -64,7 +64,7 @@ func TestAUsersSignupSurveyAnswersAreShownToAStaffMember(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	got, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](fixtures.SurveyAnsweredAnnID)})
+	got, err := c.StaffSignUpSurveyGet(t.Context(), staffeeapi.StaffSignUpSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](fixtures.SurveyAnsweredAnnID)})
 	require.NoError(t, err)
 
 	assert.Equal(t, testhelper.EID[staffeeapi.EntityID](fixtures.SurveyAnsweredAnnID), got.UserID)
@@ -80,7 +80,7 @@ func TestASkippedOptionalQuestionIsAbsentFromAUsersAnswers(t *testing.T) {
 	h := newHarness(t)
 	c, _ := h.staffSession(t)
 
-	got, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](fixtures.SurveyAnsweredBobID)})
+	got, err := c.StaffSignUpSurveyGet(t.Context(), staffeeapi.StaffSignUpSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](fixtures.SurveyAnsweredBobID)})
 	require.NoError(t, err)
 
 	assert.True(t, got.HeardFrom.IsNull())
@@ -91,7 +91,7 @@ func TestAUserWhoHasNotAnsweredTheSignupSurveyHasNoAnswers(t *testing.T) {
 	c, _ := h.staffSession(t)
 
 	for _, id := range []int64{fixtures.OwnerJohnID, fixtures.MemberMaryID} {
-		_, err := c.StaffSignupSurveyGet(t.Context(), staffeeapi.StaffSignupSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](id)})
+		_, err := c.StaffSignUpSurveyGet(t.Context(), staffeeapi.StaffSignUpSurveyGetParams{UserID: testhelper.EID[staffeeapi.EntityID](id)})
 		testhelper.StaffeeRefusal(t, err, http.StatusNotFound, "user %d", id)
 	}
 }

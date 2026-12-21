@@ -80,7 +80,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getStaffSignupItemOrderingReplaceUrl = () => {
+export const getStaffSignUpItemOrderReplaceUrl = () => {
 
 
 
@@ -92,9 +92,9 @@ export const getStaffSignupItemOrderingReplaceUrl = () => {
  * Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
  * is not the id of every item that is not deleted, exactly once, is refused (400).
  */
-export const staffSignupItemOrderingReplace = async (staffSignupItemOrder: StaffSignupItemOrder, options?: RequestInit): Promise<StaffSignupItemList> => {
+export const staffSignUpItemOrderReplace = async (staffSignupItemOrder: StaffSignupItemOrder, options?: RequestInit): Promise<StaffSignupItemList> => {
 
-  const res = await fetch(getStaffSignupItemOrderingReplaceUrl(),
+  const res = await fetch(getStaffSignUpItemOrderReplaceUrl(),
   {
     ...options,
     method: 'PUT',
@@ -124,13 +124,13 @@ export const staffSignupItemOrderingReplace = async (staffSignupItemOrder: Staff
 
 
 
-export const getStaffSignupItemOrderingReplaceMutationKey = () => ['staffSignupItemOrderingReplace'] as const;
+export const getStaffSignUpItemOrderReplaceMutationKey = () => ['staffSignUpItemOrderReplace'] as const;
 
-export const getStaffSignupItemOrderingReplaceMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemOrderingReplace>>, TError,StaffSignupItemOrderingReplaceMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemOrderingReplace>>, TError,StaffSignupItemOrderingReplaceMutationVariables, TContext> => {
+export const getStaffSignUpItemOrderReplaceMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemOrderReplace>>, TError,StaffSignUpItemOrderReplaceMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemOrderReplace>>, TError,StaffSignUpItemOrderReplaceMutationVariables, TContext> => {
 
-const mutationKey = getStaffSignupItemOrderingReplaceMutationKey();
+const mutationKey = getStaffSignUpItemOrderReplaceMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -140,10 +140,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignupItemOrderingReplace>>, StaffSignupItemOrderingReplaceMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignUpItemOrderReplace>>, StaffSignUpItemOrderReplaceMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  staffSignupItemOrderingReplace(data,fetchOptions)
+          return  staffSignUpItemOrderReplace(data,fetchOptions)
         }
 
 
@@ -153,26 +153,26 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type StaffSignupItemOrderingReplaceMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemOrderingReplace>>>
-    export type StaffSignupItemOrderingReplaceMutationBody = StaffSignupItemOrder
-    export type StaffSignupItemOrderingReplaceMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
-    export type StaffSignupItemOrderingReplaceMutationVariables = {data: StaffSignupItemOrder}
+    export type StaffSignUpItemOrderReplaceMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemOrderReplace>>>
+    export type StaffSignUpItemOrderReplaceMutationBody = StaffSignupItemOrder
+    export type StaffSignUpItemOrderReplaceMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
+    export type StaffSignUpItemOrderReplaceMutationVariables = {data: StaffSignupItemOrder}
 
     /**
  * Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
  * is not the id of every item that is not deleted, exactly once, is refused (400).
  */
-export const useStaffSignupItemOrderingReplace = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemOrderingReplace>>, TError,StaffSignupItemOrderingReplaceMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffSignUpItemOrderReplace = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemOrderReplace>>, TError,StaffSignUpItemOrderReplaceMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof staffSignupItemOrderingReplace>>,
+        Awaited<ReturnType<typeof staffSignUpItemOrderReplace>>,
         TError,
-        StaffSignupItemOrderingReplaceMutationVariables,
+        StaffSignUpItemOrderReplaceMutationVariables,
         TContext
       > => {
-      return useMutation(getStaffSignupItemOrderingReplaceMutationOptions(options), queryClient);
+      return useMutation(getStaffSignUpItemOrderReplaceMutationOptions(options), queryClient);
     }
-    export const getStaffSignupItemsListUrl = () => {
+    export const getStaffSignUpItemsListUrl = () => {
 
 
 
@@ -183,9 +183,9 @@ export const useStaffSignupItemOrderingReplace = <TError = globalThis.Error & { 
 /**
  * The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form
  */
-export const staffSignupItemsList = async ( options?: RequestInit): Promise<StaffSignupItemList> => {
+export const staffSignUpItemsList = async ( options?: RequestInit): Promise<StaffSignupItemList> => {
 
-  const res = await fetch(getStaffSignupItemsListUrl(),
+  const res = await fetch(getStaffSignUpItemsListUrl(),
   {
     ...options,
     method: 'GET'
@@ -215,72 +215,72 @@ export const staffSignupItemsList = async ( options?: RequestInit): Promise<Staf
 
 
 
-export const getStaffSignupItemsListQueryKey = () => {
+export const getStaffSignUpItemsListQueryKey = () => {
     const queryKey = [
     `/staff/sign-up-items`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
 
 
-export const getStaffSignupItemsListQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+export const getStaffSignUpItemsListQueryOptions = <TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsListQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignUpItemsListQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsList>>> = ({ signal }) => staffSignupItemsList({ ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignUpItemsList>>> = ({ signal }) => staffSignUpItemsList({ ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> }
 }
 
-export type StaffSignupItemsListQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsList>>>
-export type StaffSignupItemsListQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+export type StaffSignUpItemsListQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsList>>>
+export type StaffSignUpItemsListQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
 
 
 /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
-export function useStaffSignupItemsList<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>> & Pick<
+export function useStaffSignUpItemsList<TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffSignupItemsList>>,
+          Awaited<ReturnType<typeof staffSignUpItemsList>>,
           TError,
-          Awaited<ReturnType<typeof staffSignupItemsList>>
+          Awaited<ReturnType<typeof staffSignUpItemsList>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> }
 /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
-export function useStaffSignupItemsList<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>> & Pick<
+export function useStaffSignUpItemsList<TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffSignupItemsList>>,
+          Awaited<ReturnType<typeof staffSignUpItemsList>>,
           TError,
-          Awaited<ReturnType<typeof staffSignupItemsList>>
+          Awaited<ReturnType<typeof staffSignUpItemsList>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> }
 /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
-export function useStaffSignupItemsList<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsList<TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> }
 /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
-export function useStaffSignupItemsList<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsList<TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> } {
 
-  const queryOptions = getStaffSignupItemsListQueryOptions(options)
+  const queryOptions = getStaffSignUpItemsListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -290,52 +290,52 @@ export function useStaffSignupItemsList<TData = Awaited<ReturnType<typeof staffS
 
 
 
-export const getStaffSignupItemsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+export const getStaffSignUpItemsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsListQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignUpItemsListQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsList>>> = ({ signal }) => staffSignupItemsList({ ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignUpItemsList>>> = ({ signal }) => staffSignUpItemsList({ ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
-export type StaffSignupItemsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsList>>>
-export type StaffSignupItemsListSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+export type StaffSignUpItemsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsList>>>
+export type StaffSignUpItemsListSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
 
 
 /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
-export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
-  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> }
 /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
-export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
-  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> }
 /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
-export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
-  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> }
 /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
-export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
-  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsList>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsList>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsList>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> } {
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> } {
 
-  const queryOptions = getStaffSignupItemsListSuspenseQueryOptions(options)
+  const queryOptions = getStaffSignUpItemsListSuspenseQueryOptions(options)
 
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsList>>, TError> };
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -345,7 +345,7 @@ export function useStaffSignupItemsListSuspense<TData = Awaited<ReturnType<typeo
 
 
 
-export const getStaffSignupItemsCreateUrl = () => {
+export const getStaffSignUpItemsCreateUrl = () => {
 
 
 
@@ -357,9 +357,9 @@ export const getStaffSignupItemsCreateUrl = () => {
  * Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;
  * a taken key and a second mailings consent are refused (409).
  */
-export const staffSignupItemsCreate = async (staffSignupItemInput: StaffSignupItemInput, options?: RequestInit): Promise<StaffSignupItemResource> => {
+export const staffSignUpItemsCreate = async (staffSignupItemInput: StaffSignupItemInput, options?: RequestInit): Promise<StaffSignupItemResource> => {
 
-  const res = await fetch(getStaffSignupItemsCreateUrl(),
+  const res = await fetch(getStaffSignUpItemsCreateUrl(),
   {
     ...options,
     method: 'POST',
@@ -389,13 +389,13 @@ export const staffSignupItemsCreate = async (staffSignupItemInput: StaffSignupIt
 
 
 
-export const getStaffSignupItemsCreateMutationKey = () => ['staffSignupItemsCreate'] as const;
+export const getStaffSignUpItemsCreateMutationKey = () => ['staffSignUpItemsCreate'] as const;
 
-export const getStaffSignupItemsCreateMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsCreate>>, TError,StaffSignupItemsCreateMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsCreate>>, TError,StaffSignupItemsCreateMutationVariables, TContext> => {
+export const getStaffSignUpItemsCreateMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsCreate>>, TError,StaffSignUpItemsCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsCreate>>, TError,StaffSignUpItemsCreateMutationVariables, TContext> => {
 
-const mutationKey = getStaffSignupItemsCreateMutationKey();
+const mutationKey = getStaffSignUpItemsCreateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -405,10 +405,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignupItemsCreate>>, StaffSignupItemsCreateMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignUpItemsCreate>>, StaffSignUpItemsCreateMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  staffSignupItemsCreate(data,fetchOptions)
+          return  staffSignUpItemsCreate(data,fetchOptions)
         }
 
 
@@ -418,39 +418,39 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type StaffSignupItemsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsCreate>>>
-    export type StaffSignupItemsCreateMutationBody = StaffSignupItemInput
-    export type StaffSignupItemsCreateMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
-    export type StaffSignupItemsCreateMutationVariables = {data: StaffSignupItemInput}
+    export type StaffSignUpItemsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsCreate>>>
+    export type StaffSignUpItemsCreateMutationBody = StaffSignupItemInput
+    export type StaffSignUpItemsCreateMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
+    export type StaffSignUpItemsCreateMutationVariables = {data: StaffSignupItemInput}
 
     /**
  * Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored;
  * a taken key and a second mailings consent are refused (409).
  */
-export const useStaffSignupItemsCreate = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsCreate>>, TError,StaffSignupItemsCreateMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffSignUpItemsCreate = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsCreate>>, TError,StaffSignUpItemsCreateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof staffSignupItemsCreate>>,
+        Awaited<ReturnType<typeof staffSignUpItemsCreate>>,
         TError,
-        StaffSignupItemsCreateMutationVariables,
+        StaffSignUpItemsCreateMutationVariables,
         TContext
       > => {
-      return useMutation(getStaffSignupItemsCreateMutationOptions(options), queryClient);
+      return useMutation(getStaffSignUpItemsCreateMutationOptions(options), queryClient);
     }
-    export const getStaffSignupItemsGetUrl = (signupItemId: EntityId,) => {
+    export const getStaffSignUpItemsGetUrl = (signUpItemId: EntityId,) => {
 
 
 
 
-  return `/staff/sign-up-items/${signupItemId}`
+  return `/staff/sign-up-items/${signUpItemId}`
 }
 
 /**
  * One Sign-up item, a deleted one too
  */
-export const staffSignupItemsGet = async (signupItemId: EntityId, options?: RequestInit): Promise<StaffSignupItemResource> => {
+export const staffSignUpItemsGet = async (signUpItemId: EntityId, options?: RequestInit): Promise<StaffSignupItemResource> => {
 
-  const res = await fetch(getStaffSignupItemsGetUrl(signupItemId),
+  const res = await fetch(getStaffSignUpItemsGetUrl(signUpItemId),
   {
     ...options,
     method: 'GET'
@@ -480,72 +480,72 @@ export const staffSignupItemsGet = async (signupItemId: EntityId, options?: Requ
 
 
 
-export const getStaffSignupItemsGetQueryKey = (signupItemId: EntityId,) => {
+export const getStaffSignUpItemsGetQueryKey = (signUpItemId: EntityId,) => {
     const queryKey = [
-    `/staff/sign-up-items/${signupItemId}`
+    `/staff/sign-up-items/${signUpItemId}`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
 
 
-export const getStaffSignupItemsGetQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signupItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+export const getStaffSignUpItemsGetQueryOptions = <TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signUpItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsGetQueryKey(signupItemId);
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignUpItemsGetQueryKey(signUpItemId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsGet>>> = ({ signal }) => staffSignupItemsGet(signupItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignUpItemsGet>>> = ({ signal }) => staffSignUpItemsGet(signUpItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: signupItemId !== null && signupItemId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+   return  { queryKey, queryFn, enabled: signUpItemId !== null && signUpItemId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> }
 }
 
-export type StaffSignupItemsGetQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsGet>>>
-export type StaffSignupItemsGetQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+export type StaffSignUpItemsGetQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsGet>>>
+export type StaffSignUpItemsGetQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
 
 
 /** One Sign-up item, a deleted one too */
-export function useStaffSignupItemsGet<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>> & Pick<
+export function useStaffSignUpItemsGet<TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffSignupItemsGet>>,
+          Awaited<ReturnType<typeof staffSignUpItemsGet>>,
           TError,
-          Awaited<ReturnType<typeof staffSignupItemsGet>>
+          Awaited<ReturnType<typeof staffSignUpItemsGet>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> }
 /** One Sign-up item, a deleted one too */
-export function useStaffSignupItemsGet<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>> & Pick<
+export function useStaffSignUpItemsGet<TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffSignupItemsGet>>,
+          Awaited<ReturnType<typeof staffSignUpItemsGet>>,
           TError,
-          Awaited<ReturnType<typeof staffSignupItemsGet>>
+          Awaited<ReturnType<typeof staffSignUpItemsGet>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> }
 /** One Sign-up item, a deleted one too */
-export function useStaffSignupItemsGet<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsGet<TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> }
 /** One Sign-up item, a deleted one too */
-export function useStaffSignupItemsGet<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsGet<TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> } {
 
-  const queryOptions = getStaffSignupItemsGetQueryOptions(signupItemId,options)
+  const queryOptions = getStaffSignUpItemsGetQueryOptions(signUpItemId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -555,52 +555,52 @@ export function useStaffSignupItemsGet<TData = Awaited<ReturnType<typeof staffSi
 
 
 
-export const getStaffSignupItemsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+export const getStaffSignUpItemsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signUpItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsGetQueryKey(signupItemId);
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignUpItemsGetQueryKey(signUpItemId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsGet>>> = ({ signal }) => staffSignupItemsGet(signupItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignUpItemsGet>>> = ({ signal }) => staffSignUpItemsGet(signUpItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
-export type StaffSignupItemsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsGet>>>
-export type StaffSignupItemsGetSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+export type StaffSignUpItemsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsGet>>>
+export type StaffSignUpItemsGetSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
 
 
 /** One Sign-up item, a deleted one too */
-export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> }
 /** One Sign-up item, a deleted one too */
-export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> }
 /** One Sign-up item, a deleted one too */
-export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> }
 /** One Sign-up item, a deleted one too */
-export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsGet>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsGetSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> } {
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> } {
 
-  const queryOptions = getStaffSignupItemsGetSuspenseQueryOptions(signupItemId,options)
+  const queryOptions = getStaffSignUpItemsGetSuspenseQueryOptions(signUpItemId,options)
 
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsGet>>, TError> };
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -610,12 +610,12 @@ export function useStaffSignupItemsGetSuspense<TData = Awaited<ReturnType<typeof
 
 
 
-export const getStaffSignupItemsUpdateUrl = (signupItemId: EntityId,) => {
+export const getStaffSignUpItemsUpdateUrl = (signUpItemId: EntityId,) => {
 
 
 
 
-  return `/staff/sign-up-items/${signupItemId}`
+  return `/staff/sign-up-items/${signUpItemId}`
 }
 
 /**
@@ -623,10 +623,10 @@ export const getStaffSignupItemsUpdateUrl = (signupItemId: EntityId,) => {
  * optional consent are refused (400), a second mailings consent (409); a deleted item is not
  * found.
  */
-export const staffSignupItemsUpdate = async (signupItemId: EntityId,
+export const staffSignUpItemsUpdate = async (signUpItemId: EntityId,
     staffSignupItemUpdate: StaffSignupItemUpdate, options?: RequestInit): Promise<StaffSignupItemResource> => {
 
-  const res = await fetch(getStaffSignupItemsUpdateUrl(signupItemId),
+  const res = await fetch(getStaffSignUpItemsUpdateUrl(signUpItemId),
   {
     ...options,
     method: 'PATCH',
@@ -656,13 +656,13 @@ export const staffSignupItemsUpdate = async (signupItemId: EntityId,
 
 
 
-export const getStaffSignupItemsUpdateMutationKey = () => ['staffSignupItemsUpdate'] as const;
+export const getStaffSignUpItemsUpdateMutationKey = () => ['staffSignUpItemsUpdate'] as const;
 
-export const getStaffSignupItemsUpdateMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsUpdate>>, TError,StaffSignupItemsUpdateMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsUpdate>>, TError,StaffSignupItemsUpdateMutationVariables, TContext> => {
+export const getStaffSignUpItemsUpdateMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsUpdate>>, TError,StaffSignUpItemsUpdateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsUpdate>>, TError,StaffSignUpItemsUpdateMutationVariables, TContext> => {
 
-const mutationKey = getStaffSignupItemsUpdateMutationKey();
+const mutationKey = getStaffSignUpItemsUpdateMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -672,10 +672,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignupItemsUpdate>>, StaffSignupItemsUpdateMutationVariables> = (props) => {
-          const {signupItemId,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignUpItemsUpdate>>, StaffSignUpItemsUpdateMutationVariables> = (props) => {
+          const {signUpItemId,data} = props ?? {};
 
-          return  staffSignupItemsUpdate(signupItemId,data,fetchOptions)
+          return  staffSignUpItemsUpdate(signUpItemId,data,fetchOptions)
         }
 
 
@@ -685,32 +685,32 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type StaffSignupItemsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsUpdate>>>
-    export type StaffSignupItemsUpdateMutationBody = StaffSignupItemUpdate
-    export type StaffSignupItemsUpdateMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
-    export type StaffSignupItemsUpdateMutationVariables = {signupItemId: EntityId;data: StaffSignupItemUpdate}
+    export type StaffSignUpItemsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsUpdate>>>
+    export type StaffSignUpItemsUpdateMutationBody = StaffSignupItemUpdate
+    export type StaffSignUpItemsUpdateMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
+    export type StaffSignUpItemsUpdateMutationVariables = {signUpItemId: EntityId;data: StaffSignupItemUpdate}
 
     /**
  * Change a Sign-up item. A blank title and a mailings consent on an item that is not an
  * optional consent are refused (400), a second mailings consent (409); a deleted item is not
  * found.
  */
-export const useStaffSignupItemsUpdate = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsUpdate>>, TError,StaffSignupItemsUpdateMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffSignUpItemsUpdate = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsUpdate>>, TError,StaffSignUpItemsUpdateMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof staffSignupItemsUpdate>>,
+        Awaited<ReturnType<typeof staffSignUpItemsUpdate>>,
         TError,
-        StaffSignupItemsUpdateMutationVariables,
+        StaffSignUpItemsUpdateMutationVariables,
         TContext
       > => {
-      return useMutation(getStaffSignupItemsUpdateMutationOptions(options), queryClient);
+      return useMutation(getStaffSignUpItemsUpdateMutationOptions(options), queryClient);
     }
-    export const getStaffSignupItemsDeleteUrl = (signupItemId: EntityId,) => {
+    export const getStaffSignUpItemsDeleteUrl = (signUpItemId: EntityId,) => {
 
 
 
 
-  return `/staff/sign-up-items/${signupItemId}`
+  return `/staff/sign-up-items/${signUpItemId}`
 }
 
 /**
@@ -719,9 +719,9 @@ export const useStaffSignupItemsUpdate = <TError = globalThis.Error & { info?: P
  * changes nothing. The item that stands for consent to the operator's mailings is refused (400)
  * until it is unmarked.
  */
-export const staffSignupItemsDelete = async (signupItemId: EntityId, options?: RequestInit): Promise<void> => {
+export const staffSignUpItemsDelete = async (signUpItemId: EntityId, options?: RequestInit): Promise<void> => {
 
-  const res = await fetch(getStaffSignupItemsDeleteUrl(signupItemId),
+  const res = await fetch(getStaffSignUpItemsDeleteUrl(signUpItemId),
   {
     ...options,
     method: 'DELETE'
@@ -751,13 +751,13 @@ export const staffSignupItemsDelete = async (signupItemId: EntityId, options?: R
 
 
 
-export const getStaffSignupItemsDeleteMutationKey = () => ['staffSignupItemsDelete'] as const;
+export const getStaffSignUpItemsDeleteMutationKey = () => ['staffSignUpItemsDelete'] as const;
 
-export const getStaffSignupItemsDeleteMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsDelete>>, TError,StaffSignupItemsDeleteMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsDelete>>, TError,StaffSignupItemsDeleteMutationVariables, TContext> => {
+export const getStaffSignUpItemsDeleteMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsDelete>>, TError,StaffSignUpItemsDeleteMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsDelete>>, TError,StaffSignUpItemsDeleteMutationVariables, TContext> => {
 
-const mutationKey = getStaffSignupItemsDeleteMutationKey();
+const mutationKey = getStaffSignUpItemsDeleteMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -767,10 +767,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignupItemsDelete>>, StaffSignupItemsDeleteMutationVariables> = (props) => {
-          const {signupItemId} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignUpItemsDelete>>, StaffSignUpItemsDeleteMutationVariables> = (props) => {
+          const {signUpItemId} = props ?? {};
 
-          return  staffSignupItemsDelete(signupItemId,fetchOptions)
+          return  staffSignUpItemsDelete(signUpItemId,fetchOptions)
         }
 
 
@@ -780,10 +780,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type StaffSignupItemsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsDelete>>>
+    export type StaffSignUpItemsDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsDelete>>>
 
-    export type StaffSignupItemsDeleteMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
-    export type StaffSignupItemsDeleteMutationVariables = {signupItemId: EntityId}
+    export type StaffSignUpItemsDeleteMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
+    export type StaffSignUpItemsDeleteMutationVariables = {signUpItemId: EntityId}
 
     /**
  * Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once,
@@ -791,32 +791,32 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * changes nothing. The item that stands for consent to the operator's mailings is refused (400)
  * until it is unmarked.
  */
-export const useStaffSignupItemsDelete = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsDelete>>, TError,StaffSignupItemsDeleteMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffSignUpItemsDelete = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsDelete>>, TError,StaffSignUpItemsDeleteMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof staffSignupItemsDelete>>,
+        Awaited<ReturnType<typeof staffSignUpItemsDelete>>,
         TError,
-        StaffSignupItemsDeleteMutationVariables,
+        StaffSignUpItemsDeleteMutationVariables,
         TContext
       > => {
-      return useMutation(getStaffSignupItemsDeleteMutationOptions(options), queryClient);
+      return useMutation(getStaffSignUpItemsDeleteMutationOptions(options), queryClient);
     }
-    export const getStaffSignupItemsSaveDraftUrl = (signupItemId: EntityId,) => {
+    export const getStaffSignUpItemsSaveDraftUrl = (signUpItemId: EntityId,) => {
 
 
 
 
-  return `/staff/sign-up-items/${signupItemId}/draft`
+  return `/staff/sign-up-items/${signUpItemId}/draft`
 }
 
 /**
  * Save the draft of the item's Legal document. It is edited freely and changes nothing a
  * visitor sees until it is published. A deleted item is not found.
  */
-export const staffSignupItemsSaveDraft = async (signupItemId: EntityId,
+export const staffSignUpItemsSaveDraft = async (signUpItemId: EntityId,
     staffLegalDocumentDraftInput: StaffLegalDocumentDraftInput, options?: RequestInit): Promise<StaffSignupItemResource> => {
 
-  const res = await fetch(getStaffSignupItemsSaveDraftUrl(signupItemId),
+  const res = await fetch(getStaffSignUpItemsSaveDraftUrl(signUpItemId),
   {
     ...options,
     method: 'PUT',
@@ -846,13 +846,13 @@ export const staffSignupItemsSaveDraft = async (signupItemId: EntityId,
 
 
 
-export const getStaffSignupItemsSaveDraftMutationKey = () => ['staffSignupItemsSaveDraft'] as const;
+export const getStaffSignUpItemsSaveDraftMutationKey = () => ['staffSignUpItemsSaveDraft'] as const;
 
-export const getStaffSignupItemsSaveDraftMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsSaveDraft>>, TError,StaffSignupItemsSaveDraftMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsSaveDraft>>, TError,StaffSignupItemsSaveDraftMutationVariables, TContext> => {
+export const getStaffSignUpItemsSaveDraftMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsSaveDraft>>, TError,StaffSignUpItemsSaveDraftMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsSaveDraft>>, TError,StaffSignUpItemsSaveDraftMutationVariables, TContext> => {
 
-const mutationKey = getStaffSignupItemsSaveDraftMutationKey();
+const mutationKey = getStaffSignUpItemsSaveDraftMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -862,10 +862,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignupItemsSaveDraft>>, StaffSignupItemsSaveDraftMutationVariables> = (props) => {
-          const {signupItemId,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignUpItemsSaveDraft>>, StaffSignUpItemsSaveDraftMutationVariables> = (props) => {
+          const {signUpItemId,data} = props ?? {};
 
-          return  staffSignupItemsSaveDraft(signupItemId,data,fetchOptions)
+          return  staffSignUpItemsSaveDraft(signUpItemId,data,fetchOptions)
         }
 
 
@@ -875,40 +875,40 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type StaffSignupItemsSaveDraftMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsSaveDraft>>>
-    export type StaffSignupItemsSaveDraftMutationBody = StaffLegalDocumentDraftInput
-    export type StaffSignupItemsSaveDraftMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
-    export type StaffSignupItemsSaveDraftMutationVariables = {signupItemId: EntityId;data: StaffLegalDocumentDraftInput}
+    export type StaffSignUpItemsSaveDraftMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsSaveDraft>>>
+    export type StaffSignUpItemsSaveDraftMutationBody = StaffLegalDocumentDraftInput
+    export type StaffSignUpItemsSaveDraftMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
+    export type StaffSignUpItemsSaveDraftMutationVariables = {signUpItemId: EntityId;data: StaffLegalDocumentDraftInput}
 
     /**
  * Save the draft of the item's Legal document. It is edited freely and changes nothing a
  * visitor sees until it is published. A deleted item is not found.
  */
-export const useStaffSignupItemsSaveDraft = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsSaveDraft>>, TError,StaffSignupItemsSaveDraftMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffSignUpItemsSaveDraft = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsSaveDraft>>, TError,StaffSignUpItemsSaveDraftMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof staffSignupItemsSaveDraft>>,
+        Awaited<ReturnType<typeof staffSignUpItemsSaveDraft>>,
         TError,
-        StaffSignupItemsSaveDraftMutationVariables,
+        StaffSignUpItemsSaveDraftMutationVariables,
         TContext
       > => {
-      return useMutation(getStaffSignupItemsSaveDraftMutationOptions(options), queryClient);
+      return useMutation(getStaffSignUpItemsSaveDraftMutationOptions(options), queryClient);
     }
-    export const getStaffSignupItemsListVersionsUrl = (signupItemId: EntityId,) => {
+    export const getStaffSignUpItemsListVersionsUrl = (signUpItemId: EntityId,) => {
 
 
 
 
-  return `/staff/sign-up-items/${signupItemId}/versions`
+  return `/staff/sign-up-items/${signUpItemId}/versions`
 }
 
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export const staffSignupItemsListVersions = async (signupItemId: EntityId, options?: RequestInit): Promise<StaffLegalDocumentVersionList> => {
+export const staffSignUpItemsListVersions = async (signUpItemId: EntityId, options?: RequestInit): Promise<StaffLegalDocumentVersionList> => {
 
-  const res = await fetch(getStaffSignupItemsListVersionsUrl(signupItemId),
+  const res = await fetch(getStaffSignUpItemsListVersionsUrl(signUpItemId),
   {
     ...options,
     method: 'GET'
@@ -938,84 +938,84 @@ export const staffSignupItemsListVersions = async (signupItemId: EntityId, optio
 
 
 
-export const getStaffSignupItemsListVersionsQueryKey = (signupItemId: EntityId,) => {
+export const getStaffSignUpItemsListVersionsQueryKey = (signUpItemId: EntityId,) => {
     const queryKey = [
-    `/staff/sign-up-items/${signupItemId}/versions`
+    `/staff/sign-up-items/${signUpItemId}/versions`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, globalThis.Error & { info?: ProblemDetails; status?: number }>;
     }
 
 
-export const getStaffSignupItemsListVersionsQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signupItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+export const getStaffSignUpItemsListVersionsQueryOptions = <TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signUpItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsListVersionsQueryKey(signupItemId);
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignUpItemsListVersionsQueryKey(signUpItemId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsListVersions>>> = ({ signal }) => staffSignupItemsListVersions(signupItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>> = ({ signal }) => staffSignUpItemsListVersions(signUpItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: signupItemId !== null && signupItemId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+   return  { queryKey, queryFn, enabled: signUpItemId !== null && signUpItemId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> }
 }
 
-export type StaffSignupItemsListVersionsQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsListVersions>>>
-export type StaffSignupItemsListVersionsQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+export type StaffSignUpItemsListVersionsQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>>
+export type StaffSignUpItemsListVersionsQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
 
 
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export function useStaffSignupItemsListVersions<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>> & Pick<
+export function useStaffSignUpItemsListVersions<TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffSignupItemsListVersions>>,
+          Awaited<ReturnType<typeof staffSignUpItemsListVersions>>,
           TError,
-          Awaited<ReturnType<typeof staffSignupItemsListVersions>>
+          Awaited<ReturnType<typeof staffSignUpItemsListVersions>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> }
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export function useStaffSignupItemsListVersions<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>> & Pick<
+export function useStaffSignUpItemsListVersions<TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof staffSignupItemsListVersions>>,
+          Awaited<ReturnType<typeof staffSignUpItemsListVersions>>,
           TError,
-          Awaited<ReturnType<typeof staffSignupItemsListVersions>>
+          Awaited<ReturnType<typeof staffSignUpItemsListVersions>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> }
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export function useStaffSignupItemsListVersions<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListVersions<TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> }
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export function useStaffSignupItemsListVersions<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListVersions<TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> } {
 
-  const queryOptions = getStaffSignupItemsListVersionsQueryOptions(signupItemId,options)
+  const queryOptions = getStaffSignUpItemsListVersionsQueryOptions(signUpItemId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1025,64 +1025,64 @@ export function useStaffSignupItemsListVersions<TData = Awaited<ReturnType<typeo
 
 
 
-export const getStaffSignupItemsListVersionsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+export const getStaffSignUpItemsListVersionsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(signUpItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getStaffSignupItemsListVersionsQueryKey(signupItemId);
+  const queryKey =  queryOptions?.queryKey ?? getStaffSignUpItemsListVersionsQueryKey(signUpItemId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignupItemsListVersions>>> = ({ signal }) => staffSignupItemsListVersions(signupItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>> = ({ signal }) => staffSignUpItemsListVersions(signUpItemId, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
-export type StaffSignupItemsListVersionsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsListVersions>>>
-export type StaffSignupItemsListVersionsSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
+export type StaffSignUpItemsListVersionsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>>
+export type StaffSignUpItemsListVersionsSuspenseQueryError = globalThis.Error & { info?: ProblemDetails; status?: number }
 
 
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> }
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> }
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> }
 /**
  * Every published version of the item's Legal document with who published it and when, the
  * latest first
  */
-export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
- signupItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
+export function useStaffSignUpItemsListVersionsSuspense<TData = Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError = globalThis.Error & { info?: ProblemDetails; status?: number }>(
+ signUpItemId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> } {
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> } {
 
-  const queryOptions = getStaffSignupItemsListVersionsSuspenseQueryOptions(signupItemId,options)
+  const queryOptions = getStaffSignUpItemsListVersionsSuspenseQueryOptions(signUpItemId,options)
 
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignupItemsListVersions>>, TError> };
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffSignUpItemsListVersions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1092,12 +1092,12 @@ export function useStaffSignupItemsListVersionsSuspense<TData = Awaited<ReturnTy
 
 
 
-export const getStaffSignupItemsPublishUrl = (signupItemId: EntityId,) => {
+export const getStaffSignUpItemsPublishUrl = (signUpItemId: EntityId,) => {
 
 
 
 
-  return `/staff/sign-up-items/${signupItemId}/versions`
+  return `/staff/sign-up-items/${signUpItemId}/versions`
 }
 
 /**
@@ -1105,10 +1105,10 @@ export const getStaffSignupItemsPublishUrl = (signupItemId: EntityId,) => {
  * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
  * already has (409); a deleted item is not found.
  */
-export const staffSignupItemsPublish = async (signupItemId: EntityId,
+export const staffSignUpItemsPublish = async (signUpItemId: EntityId,
     staffLegalDocumentPublishInput: StaffLegalDocumentPublishInput, options?: RequestInit): Promise<StaffSignupItemResource> => {
 
-  const res = await fetch(getStaffSignupItemsPublishUrl(signupItemId),
+  const res = await fetch(getStaffSignUpItemsPublishUrl(signUpItemId),
   {
     ...options,
     method: 'POST',
@@ -1138,13 +1138,13 @@ export const staffSignupItemsPublish = async (signupItemId: EntityId,
 
 
 
-export const getStaffSignupItemsPublishMutationKey = () => ['staffSignupItemsPublish'] as const;
+export const getStaffSignUpItemsPublishMutationKey = () => ['staffSignUpItemsPublish'] as const;
 
-export const getStaffSignupItemsPublishMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsPublish>>, TError,StaffSignupItemsPublishMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsPublish>>, TError,StaffSignupItemsPublishMutationVariables, TContext> => {
+export const getStaffSignUpItemsPublishMutationOptions = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsPublish>>, TError,StaffSignUpItemsPublishMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsPublish>>, TError,StaffSignUpItemsPublishMutationVariables, TContext> => {
 
-const mutationKey = getStaffSignupItemsPublishMutationKey();
+const mutationKey = getStaffSignUpItemsPublishMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1154,10 +1154,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignupItemsPublish>>, StaffSignupItemsPublishMutationVariables> = (props) => {
-          const {signupItemId,data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof staffSignUpItemsPublish>>, StaffSignUpItemsPublishMutationVariables> = (props) => {
+          const {signUpItemId,data} = props ?? {};
 
-          return  staffSignupItemsPublish(signupItemId,data,fetchOptions)
+          return  staffSignUpItemsPublish(signUpItemId,data,fetchOptions)
         }
 
 
@@ -1167,23 +1167,23 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type StaffSignupItemsPublishMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignupItemsPublish>>>
-    export type StaffSignupItemsPublishMutationBody = StaffLegalDocumentPublishInput
-    export type StaffSignupItemsPublishMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
-    export type StaffSignupItemsPublishMutationVariables = {signupItemId: EntityId;data: StaffLegalDocumentPublishInput}
+    export type StaffSignUpItemsPublishMutationResult = NonNullable<Awaited<ReturnType<typeof staffSignUpItemsPublish>>>
+    export type StaffSignUpItemsPublishMutationBody = StaffLegalDocumentPublishInput
+    export type StaffSignUpItemsPublishMutationError = globalThis.Error & { info?: ProblemDetails; status?: number }
+    export type StaffSignUpItemsPublishMutationVariables = {signUpItemId: EntityId;data: StaffLegalDocumentPublishInput}
 
     /**
  * Publish the draft as a new version under a label: sign-up asks for it at once, Users who
  * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
  * already has (409); a deleted item is not found.
  */
-export const useStaffSignupItemsPublish = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignupItemsPublish>>, TError,StaffSignupItemsPublishMutationVariables, TContext>, fetch?: RequestInit}
+export const useStaffSignUpItemsPublish = <TError = globalThis.Error & { info?: ProblemDetails; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof staffSignUpItemsPublish>>, TError,StaffSignUpItemsPublishMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof staffSignupItemsPublish>>,
+        Awaited<ReturnType<typeof staffSignUpItemsPublish>>,
         TError,
-        StaffSignupItemsPublishMutationVariables,
+        StaffSignUpItemsPublishMutationVariables,
         TContext
       > => {
-      return useMutation(getStaffSignupItemsPublishMutationOptions(options), queryClient);
+      return useMutation(getStaffSignUpItemsPublishMutationOptions(options), queryClient);
     }

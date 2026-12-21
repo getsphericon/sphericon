@@ -89,7 +89,7 @@ model StaffSignupSurveyCounts {
 
 @tag("StaffMember Sign-up survey")
 @route("/sign-up-survey")
-namespace StaffSignupSurvey {
+namespace StaffSignUpSurvey {
   /** The Sign-up survey answers, counted per question. Read only. */
   @get
   @requiresStaffPermissions(#[StaffPermission.signupSurveyRead])

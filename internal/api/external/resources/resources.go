@@ -535,6 +535,8 @@ type Converter interface {
 	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
 	// goverter:enum:transform value
 	OrderSubscriptionStateToResource(source ordersubscription.State) externalapi.OrderSubscriptionState
+	// goverter:map OrderSubscriptionState State
+	OrderSubscriptionToResource(source *ent.Connection) *externalapi.OrderSubscription
 	// goverter:map EventSourceAvailable EventSourceAvailable | optTrue
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
@@ -942,8 +944,8 @@ type Converter interface {
 	AutomationResultsPointToResource(source automations.ResultsPoint) externalapi.AutomationResultsPoint
 	// The period is the one the request named: the handler attaches it.
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
-	ApiTokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
-	ApiTokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
+	APITokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
+	APITokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
 	// goverter:map Next NextCursor | omitEmpty
 	APITokenList(source pagination.NewestPage[*ent.APIToken]) *externalapi.APITokenList
 	// The Segment is read with its authors loaded (`WithAuthors`, ADR 0132).
@@ -2389,7 +2391,7 @@ func engagementTrackingLocation(id int64) string {
 
 // tokenLocation is where the API token is read.
 func tokenLocation(t *ent.APIToken) string {
-	return apilinks.AuthTokensGet(convert.ID[string](t.ID)).String()
+	return apilinks.TokensGet(convert.ID[string](t.ID)).String()
 }
 
 // webhookLocation is where the Webhook is read.

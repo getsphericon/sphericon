@@ -40,7 +40,7 @@ model SiteSignupSurveyInput {
 
 @route("/me/sign-up-survey-answers")
 @tag("Site User")
-namespace SiteSignupSurvey {
+namespace SiteSignUpSurveyAnswers {
   /** Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers
    * are stored and the User stops owing the survey in one transaction (204). 409 when the User
    * does not owe the survey: it was answered already, or the User was never asked (the

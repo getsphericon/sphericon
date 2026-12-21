@@ -106,7 +106,7 @@ model StaffLegalDocumentPublishInput {
 
 @route("/sign-up-items")
 @tag("StaffMember Signup Items")
-namespace StaffSignupItems {
+namespace StaffSignUpItems {
   /** The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form */
   @get
   @requiresStaffPermissions(#[StaffPermission.signupItemsRead])
@@ -125,17 +125,17 @@ namespace StaffSignupItems {
 
   /** One Sign-up item, a deleted one too */
   @get
-  @route("/{signupItemId}")
+  @route("/{signUpItemId}")
   @requiresStaffPermissions(#[StaffPermission.signupItemsRead])
-  op get(@path signupItemId: EntityId): StaffSignupItemResource | Problem;
+  op get(@path signUpItemId: EntityId): StaffSignupItemResource | Problem;
 
   /** Change a Sign-up item. A blank title and a mailings consent on an item that is not an
    * optional consent are refused (400), a second mailings consent (409); a deleted item is not
    * found. */
   @patch
-  @route("/{signupItemId}")
+  @route("/{signUpItemId}")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
-  op update(@path signupItemId: EntityId, @body body: StaffSignupItemUpdate):
+  op update(@path signUpItemId: EntityId, @body body: StaffSignupItemUpdate):
     | StaffSignupItemResource
     | Problem;
 
@@ -144,26 +144,26 @@ namespace StaffSignupItems {
    * changes nothing. The item that stands for consent to the operator's mailings is refused (400)
    * until it is unmarked. */
   @delete
-  @route("/{signupItemId}")
+  @route("/{signUpItemId}")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
-  op delete(@path signupItemId: EntityId): NoContentResponse | Problem;
+  op delete(@path signUpItemId: EntityId): NoContentResponse | Problem;
 
   /** Every published version of the item's Legal document with who published it and when, the
    * latest first */
   @get
-  @route("/{signupItemId}/versions")
+  @route("/{signUpItemId}/versions")
   @requiresStaffPermissions(#[StaffPermission.signupItemsRead])
-  op listVersions(@path signupItemId: EntityId):
+  op listVersions(@path signUpItemId: EntityId):
     | StaffLegalDocumentVersionList
     | Problem;
 
   /** Save the draft of the item's Legal document. It is edited freely and changes nothing a
    * visitor sees until it is published. A deleted item is not found. */
   @put
-  @route("/{signupItemId}/draft")
+  @route("/{signUpItemId}/draft")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
   op saveDraft(
-    @path signupItemId: EntityId,
+    @path signUpItemId: EntityId,
     @body body: StaffLegalDocumentDraftInput,
   ): StaffSignupItemResource | Problem;
 
@@ -171,10 +171,10 @@ namespace StaffSignupItems {
    * signed up before are asked nothing, and it is never changed or removed afterwards. An item whose draft is blank is refused (400), a label the item
    * already has (409); a deleted item is not found. */
   @post
-  @route("/{signupItemId}/versions")
+  @route("/{signUpItemId}/versions")
   @requiresStaffPermissions(#[StaffPermission.signupItemsWrite])
   op publish(
-    @path signupItemId: EntityId,
+    @path signUpItemId: EntityId,
     @body body: StaffLegalDocumentPublishInput,
   ):
     | {
@@ -188,7 +188,7 @@ namespace StaffSignupItems {
 // (ADR 0330).
 @route("/sign-up-item-order")
 @tag("StaffMember Signup Items")
-namespace StaffSignupItemOrdering {
+namespace StaffSignUpItemOrder {
   /** Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that
    * is not the id of every item that is not deleted, exactly once, is refused (400). */
   @put

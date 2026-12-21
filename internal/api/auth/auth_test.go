@@ -117,7 +117,7 @@ func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotNil(t, auth.GetTokenAuth(ctx))
 
-	_, err = security.HandleBearerAuth(t.Context(), externalapi.AuthMeGetOperation, reader)
+	_, err = security.HandleBearerAuth(t.Context(), externalapi.MeGetOperation, reader)
 	require.NoError(t, err, "an operation that declares no scope is open to any valid token")
 
 	_, err = security.HandleBearerAuth(t.Context(), externalapi.ContactsCreateOperation, reader)

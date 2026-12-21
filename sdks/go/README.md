@@ -26,7 +26,7 @@ client, err := sphericon.NewClient("https://example.com/api", os.Getenv("SPHERIC
 if err != nil {
     return err
 }
-token, err := client.AuthMeGet(ctx)
+token, err := client.MeGet(ctx)
 ```
 
 Operations accept a context. Request and response types live in the module's `generated` package;

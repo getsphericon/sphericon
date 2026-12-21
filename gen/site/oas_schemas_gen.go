@@ -91253,6 +91253,9 @@ func (s *SiteSignUpInput) SetJoinLink(val OptString) {
 	s.JoinLink = val
 }
 
+// SiteSignUpSurveyAnswersCreateNoContent is response for SiteSignUpSurveyAnswersCreate operation.
+type SiteSignUpSurveyAnswersCreateNoContent struct{}
+
 // The "this was not me" link of the notice mailed when a Sign-in provider was linked to an account.
 // Ref: #/components/schemas/SiteSigninNotMeInput
 type SiteSigninNotMeInput struct {
@@ -91497,9 +91500,6 @@ func (s *SiteSignupItemList) GetItems() []SiteSignupItem {
 func (s *SiteSignupItemList) SetItems(val []SiteSignupItem) {
 	s.Items = val
 }
-
-// SiteSignupSurveyCreateNoContent is response for SiteSignupSurveyCreate operation.
-type SiteSignupSurveyCreateNoContent struct{}
 
 // The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize` and
 // `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each `…Other`
@@ -98522,8 +98522,8 @@ func (s *SiteWorkspaceUpdateResultWarnings) init() SiteWorkspaceUpdateResultWarn
 	return m
 }
 
-// SiteWorkspacesLeaveNoContent is response for SiteWorkspacesLeave operation.
-type SiteWorkspacesLeaveNoContent struct{}
+// SiteWorkspacesDeleteMembershipNoContent is response for SiteWorkspacesDeleteMembership operation.
+type SiteWorkspacesDeleteMembershipNoContent struct{}
 
 // Why an entry into an automation was skipped, by the first entry check that refused it (ADR 0127, ADR
 // 0165), in their order: `no_enrollment_key` (the automation has an Enrollment key and the triggering

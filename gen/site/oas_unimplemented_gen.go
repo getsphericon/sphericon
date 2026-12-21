@@ -2936,7 +2936,7 @@ func (UnimplementedHandler) SiteSetupChecklistGet(ctx context.Context, params Si
 	return r, ht.ErrNotImplemented
 }
 
-// SiteSignupSurveyCreate implements SiteSignupSurvey_create operation.
+// SiteSignUpSurveyAnswersCreate implements SiteSignUpSurveyAnswers_create operation.
 //
 // Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers are stored
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
@@ -2945,7 +2945,7 @@ func (UnimplementedHandler) SiteSetupChecklistGet(ctx context.Context, params Si
 // `…Other` text over its length. Nothing is stored for a refused request.
 //
 // POST /me/sign-up-survey-answers
-func (UnimplementedHandler) SiteSignupSurveyCreate(ctx context.Context, req *SiteSignupSurveyInput) error {
+func (UnimplementedHandler) SiteSignUpSurveyAnswersCreate(ctx context.Context, req *SiteSignupSurveyInput) error {
 	return ht.ErrNotImplemented
 }
 
@@ -3496,6 +3496,17 @@ func (UnimplementedHandler) SiteWorkspacesDelete(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWorkspacesDeleteMembership implements SiteWorkspaces_deleteMembership operation.
+//
+// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
+// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
+// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
+//
+// DELETE /workspaces/{workspaceId}/membership
+func (UnimplementedHandler) SiteWorkspacesDeleteMembership(ctx context.Context, params SiteWorkspacesDeleteMembershipParams) error {
+	return ht.ErrNotImplemented
+}
+
 // SiteWorkspacesGet implements SiteWorkspaces_get operation.
 //
 // Read one Workspace the caller is a member of, as the list shows it: what its settings pages edit,
@@ -3593,17 +3604,6 @@ func (UnimplementedHandler) SiteWorkspacesGetSendingRules(ctx context.Context, p
 // GET /workspaces/{workspaceId}/tracker-consent
 func (UnimplementedHandler) SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams) (r *SiteTrackerConsentResource, _ error) {
 	return r, ht.ErrNotImplemented
-}
-
-// SiteWorkspacesLeave implements SiteWorkspaces_leave operation.
-//
-// Leave a Workspace (any Role): the caller's own Membership is removed at once, with no Owner involved
-// (Leaving, ADR 0050). 409 when the caller is the only Owner: another Member must become Owner, or the
-// Workspace be deleted, first. Recorded as an Audit entry with the caller as actor.
-//
-// DELETE /workspaces/{workspaceId}/membership
-func (UnimplementedHandler) SiteWorkspacesLeave(ctx context.Context, params SiteWorkspacesLeaveParams) error {
-	return ht.ErrNotImplemented
 }
 
 // SiteWorkspacesLiftSecondFactorRequirement implements SiteWorkspaces_liftSecondFactorRequirement operation.

@@ -49,7 +49,7 @@ func TestEveryRequestNamesTheVersionTheSDKWasGeneratedAgainst(t *testing.T) {
 	srv, seen := seenHeaders(t)
 	client := connect(t, srv.URL)
 
-	_, _ = client.AuthMeGet(context.Background())
+	_, _ = client.MeGet(context.Background())
 
 	expect(t, "Sphericon-Version", seen().Get("Sphericon-Version"), latest())
 	expect(t, "Authorization", seen().Get("Authorization"), "Bearer token")
@@ -63,7 +63,7 @@ func TestACallersOwnHTTPClientStillSendsTheVersion(t *testing.T) {
 	})}
 	client := connect(t, srv.URL, generated.WithClient(own))
 
-	_, _ = client.AuthMeGet(context.Background())
+	_, _ = client.MeGet(context.Background())
 
 	expect(t, "Sphericon-Version", seen().Get("Sphericon-Version"), latest())
 	expect(t, "X-Own", seen().Get("X-Own"), "yes")
@@ -76,7 +76,7 @@ func TestACallersEditorCannotReplaceTheVersion(t *testing.T) {
 		return nil
 	}))
 
-	_, _ = client.AuthMeGet(context.Background())
+	_, _ = client.MeGet(context.Background())
 
 	expect(t, "Sphericon-Version", seen().Get("Sphericon-Version"), latest())
 }

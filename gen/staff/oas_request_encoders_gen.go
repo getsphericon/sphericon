@@ -192,7 +192,7 @@ func encodeStaffSessionTotpConfirmationCreateRequest(
 	return nil
 }
 
-func encodeStaffSignupItemOrderingReplaceRequest(
+func encodeStaffSignUpItemOrderReplaceRequest(
 	req *StaffSignupItemOrder,
 	r *http.Request,
 ) error {
@@ -206,7 +206,7 @@ func encodeStaffSignupItemOrderingReplaceRequest(
 	return nil
 }
 
-func encodeStaffSignupItemsCreateRequest(
+func encodeStaffSignUpItemsCreateRequest(
 	req *StaffSignupItemInput,
 	r *http.Request,
 ) error {
@@ -220,7 +220,7 @@ func encodeStaffSignupItemsCreateRequest(
 	return nil
 }
 
-func encodeStaffSignupItemsPublishRequest(
+func encodeStaffSignUpItemsPublishRequest(
 	req *StaffLegalDocumentPublishInput,
 	r *http.Request,
 ) error {
@@ -234,7 +234,7 @@ func encodeStaffSignupItemsPublishRequest(
 	return nil
 }
 
-func encodeStaffSignupItemsSaveDraftRequest(
+func encodeStaffSignUpItemsSaveDraftRequest(
 	req *StaffLegalDocumentDraftInput,
 	r *http.Request,
 ) error {
@@ -248,7 +248,7 @@ func encodeStaffSignupItemsSaveDraftRequest(
 	return nil
 }
 
-func encodeStaffSignupItemsUpdateRequest(
+func encodeStaffSignUpItemsUpdateRequest(
 	req *StaffSignupItemUpdate,
 	r *http.Request,
 ) error {

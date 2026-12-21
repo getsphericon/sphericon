@@ -305,6 +305,15 @@ namespace StaffWorkspaces {
   @requiresStaffPermissions(#[StaffPermission.workspaceAbuseWrite])
   op unexempt(@path workspaceId: EntityId): StaffWorkspaceChange | Problem;
 
+  /** Read the hold the signed-in Staff member set under this key; not found when there is none
+   * (or it lapsed). */
+  @route("/{workspaceId}/holds/{holdKey}")
+  @get
+  @requiresStaffPermissions(#[StaffPermission.workspacesRead])
+  op getHold(@path workspaceId: EntityId, @path holdKey: string):
+    | StaffHold
+    | Problem;
+
   /** Set or renew a hold under a Workspace key owned by the signed-in Staff member. */
   @route("/{workspaceId}/holds/{holdKey}")
   @put
@@ -322,6 +331,13 @@ namespace StaffWorkspaces {
   op clearHold(@path workspaceId: EntityId, @path holdKey: string):
     | StaffWorkspaceChange
     | Problem;
+
+  /** Read a Workspace's Send cap (ADR 0067) and its sends over the last 24 hours: `perDay` is null
+   * when it has none. Not found on an Instance that has no Send caps. */
+  @route("/{workspaceId}/send-cap")
+  @get
+  @requiresStaffPermissions(#[StaffPermission.workspacesRead])
+  op getSendCap(@path workspaceId: EntityId): StaffSendCap | Problem;
 
   /** Set a Workspace's Send cap (ADR 0067) as the signed-in Staff member: its sends beyond it in a
    * rolling 24 hours are deferred, not refused. Audited. Idempotent. Not found on an Instance that

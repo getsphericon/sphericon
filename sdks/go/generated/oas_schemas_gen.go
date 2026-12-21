@@ -4228,54 +4228,6 @@ func (s *AuditTarget) SetName(val NilString) {
 	s.Name = val
 }
 
-// AuthTokensDeleteNoContent is response for AuthTokensDelete operation.
-type AuthTokensDeleteNoContent struct {
-	IdempotentReplayed OptBool
-	RateLimit          OptString
-	RateLimitPolicy    OptString
-	SphericonVersion   OptAPIVersion
-}
-
-// GetIdempotentReplayed returns the value of IdempotentReplayed.
-func (s *AuthTokensDeleteNoContent) GetIdempotentReplayed() OptBool {
-	return s.IdempotentReplayed
-}
-
-// GetRateLimit returns the value of RateLimit.
-func (s *AuthTokensDeleteNoContent) GetRateLimit() OptString {
-	return s.RateLimit
-}
-
-// GetRateLimitPolicy returns the value of RateLimitPolicy.
-func (s *AuthTokensDeleteNoContent) GetRateLimitPolicy() OptString {
-	return s.RateLimitPolicy
-}
-
-// GetSphericonVersion returns the value of SphericonVersion.
-func (s *AuthTokensDeleteNoContent) GetSphericonVersion() OptAPIVersion {
-	return s.SphericonVersion
-}
-
-// SetIdempotentReplayed sets the value of IdempotentReplayed.
-func (s *AuthTokensDeleteNoContent) SetIdempotentReplayed(val OptBool) {
-	s.IdempotentReplayed = val
-}
-
-// SetRateLimit sets the value of RateLimit.
-func (s *AuthTokensDeleteNoContent) SetRateLimit(val OptString) {
-	s.RateLimit = val
-}
-
-// SetRateLimitPolicy sets the value of RateLimitPolicy.
-func (s *AuthTokensDeleteNoContent) SetRateLimitPolicy(val OptString) {
-	s.RateLimitPolicy = val
-}
-
-// SetSphericonVersion sets the value of SphericonVersion.
-func (s *AuthTokensDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
-	s.SphericonVersion = val
-}
-
 // Who wrote a change to an authored object (ADR 0132).
 // Ref: #/components/schemas/Author
 type Author struct {
@@ -71435,6 +71387,54 @@ func (s *TextTestKind) UnmarshalText(data []byte) error {
 type TimeZoneName string
 
 type Timestamp time.Time
+
+// TokensDeleteNoContent is response for TokensDelete operation.
+type TokensDeleteNoContent struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *TokensDeleteNoContent) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *TokensDeleteNoContent) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *TokensDeleteNoContent) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *TokensDeleteNoContent) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *TokensDeleteNoContent) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *TokensDeleteNoContent) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *TokensDeleteNoContent) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *TokensDeleteNoContent) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
 
 // A page of the Workspace's Topics. Newest first with the id as the tiebreaker (ADR 0222); it counts
 // no total: follow `nextCursor` until it is null.

@@ -312,6 +312,7 @@ var (
 	ErrorsFrequencyCapPeriod                              = ID{key: "errors.frequency_cap_period"}
 	ErrorsHoldActionUrlInvalid                            = ID{key: "errors.hold_action_url_invalid"}
 	ErrorsHoldExpiryInPast                                = ID{key: "errors.hold_expiry_in_past"}
+	ErrorsHoldNotFound                                    = ID{key: "errors.hold_not_found"}
 	ErrorsHoldTooLong                                     = ID{key: "errors.hold_too_long"}
 	ErrorsIdempotencyKeyInUse                             = ID{key: "errors.idempotency_key_in_use"}
 	ErrorsIdempotencyKeyReused                            = ID{key: "errors.idempotency_key_reused"}

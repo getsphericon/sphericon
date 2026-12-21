@@ -80,7 +80,7 @@ model LintEmailResult {
 
 @route("/email-lint-reports")
 @tag("Emails")
-namespace EmailLint {
+namespace EmailLintReports {
   /**
    * Lint a message before a person sees it: the same lint that runs when a message is saved
    * and when a send is planned, plus warnings about a missing image description, low contrast,
@@ -92,7 +92,7 @@ namespace EmailLint {
   @post
   @requiresScopes(#[ApiTokenScope.templatesRead])
   @effect(Effect.read)
-  op lint(@body body: LintEmailInput):
+  op create(@body body: LintEmailInput):
     | RateLimited<LintEmailResult>
     | ApiProblem;
 }

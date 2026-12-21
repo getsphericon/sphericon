@@ -1270,6 +1270,196 @@ func (s *Server) handleStaffInstanceGetActivityDestinationRequest(args [0]string
 	}
 }
 
+// handleStaffInstanceGetDefaultSendCapRequest handles StaffInstance_getDefaultSendCap operation.
+//
+// The default Send cap (ADR 0067) as it stands: `perDay` is null when new Workspaces get no Send cap.
+// Not found on an Instance that has no Send caps.
+//
+// GET /instance/default-send-cap
+func (s *Server) handleStaffInstanceGetDefaultSendCapRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/instance/default-send-cap"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("StaffInstance_getDefaultSendCap"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/instance/default-send-cap"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffInstanceGetDefaultSendCapOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: StaffInstanceGetDefaultSendCapOperation,
+			ID:   "StaffInstance_getDefaultSendCap",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffInstanceGetDefaultSendCapOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "APIKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:APIKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+
+	var rawBody []byte
+
+	var response *StaffDefaultSendCap
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    StaffInstanceGetDefaultSendCapOperation,
+			OperationSummary: "",
+			OperationID:      "StaffInstance_getDefaultSendCap",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = struct{}
+			Response = *StaffDefaultSendCap
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			nil,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.StaffInstanceGetDefaultSendCap(ctx)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.StaffInstanceGetDefaultSendCap(ctx)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeStaffInstanceGetDefaultSendCapResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleStaffInstanceGetEmailFiguresRequest handles StaffInstance_getEmailFigures operation.
 //
 // How many email messages of the last 30 days a provider accepted and how many ended Unconfirmed:
@@ -8579,20 +8769,20 @@ func (s *Server) handleStaffSessionTotpConfirmationCreateRequest(args [0]string,
 	}
 }
 
-// handleStaffSignupItemOrderingReplaceRequest handles StaffSignupItemOrdering_replace operation.
+// handleStaffSignUpItemOrderReplaceRequest handles StaffSignUpItemOrder_replace operation.
 //
 // Put the Sign-up items in a new order, the order the sign-up form asks them in. A list that is not
 // the id of every item that is not deleted, exactly once, is refused (400).
 //
 // PUT /sign-up-item-order
-func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleStaffSignUpItemOrderReplaceRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/sign-up-item-order"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItemOrdering_replace"),
+		otelogen.OperationID("StaffSignUpItemOrder_replace"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
 		semconv.HTTPRouteKey.String("/sign-up-item-order"),
 	}
@@ -8600,7 +8790,7 @@ func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, arg
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemOrderingReplaceOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemOrderReplaceOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -8655,15 +8845,15 @@ func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, arg
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemOrderingReplaceOperation,
-			ID:   "StaffSignupItemOrdering_replace",
+			Name: StaffSignUpItemOrderReplaceOperation,
+			ID:   "StaffSignUpItemOrder_replace",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemOrderingReplaceOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemOrderReplaceOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -8707,7 +8897,7 @@ func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, arg
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeStaffSignupItemOrderingReplaceRequest(r)
+	request, rawBody, close, err := s.decodeStaffSignUpItemOrderReplaceRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -8728,9 +8918,9 @@ func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, arg
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemOrderingReplaceOperation,
+			OperationName:    StaffSignUpItemOrderReplaceOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItemOrdering_replace",
+			OperationID:      "StaffSignUpItemOrder_replace",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -8752,12 +8942,12 @@ func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, arg
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.StaffSignupItemOrderingReplace(ctx, request)
+				response, err = s.h.StaffSignUpItemOrderReplace(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.StaffSignupItemOrderingReplace(ctx, request)
+		response, err = s.h.StaffSignUpItemOrderReplace(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -8776,7 +8966,7 @@ func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, arg
 		return
 	}
 
-	if err := encodeStaffSignupItemOrderingReplaceResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemOrderReplaceResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -8785,20 +8975,20 @@ func (s *Server) handleStaffSignupItemOrderingReplaceRequest(args [0]string, arg
 	}
 }
 
-// handleStaffSignupItemsCreateRequest handles StaffSignupItems_create operation.
+// handleStaffSignUpItemsCreateRequest handles StaffSignUpItems_create operation.
 //
 // Add a Sign-up item. A mailings consent on an item that is not an optional consent is ignored; a
 // taken key and a second mailings consent are refused (409).
 //
 // POST /sign-up-items
-func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleStaffSignUpItemsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/sign-up-items"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_create"),
+		otelogen.OperationID("StaffSignUpItems_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
 		semconv.HTTPRouteKey.String("/sign-up-items"),
 	}
@@ -8806,7 +8996,7 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemsCreateOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemsCreateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -8861,15 +9051,15 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemsCreateOperation,
-			ID:   "StaffSignupItems_create",
+			Name: StaffSignUpItemsCreateOperation,
+			ID:   "StaffSignUpItems_create",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsCreateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemsCreateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -8913,7 +9103,7 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeStaffSignupItemsCreateRequest(r)
+	request, rawBody, close, err := s.decodeStaffSignUpItemsCreateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -8934,9 +9124,9 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemsCreateOperation,
+			OperationName:    StaffSignUpItemsCreateOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItems_create",
+			OperationID:      "StaffSignUpItems_create",
 			Body:             request,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -8958,12 +9148,12 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.StaffSignupItemsCreate(ctx, request)
+				response, err = s.h.StaffSignUpItemsCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.StaffSignupItemsCreate(ctx, request)
+		response, err = s.h.StaffSignUpItemsCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -8982,7 +9172,7 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 		return
 	}
 
-	if err := encodeStaffSignupItemsCreateResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemsCreateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -8991,30 +9181,30 @@ func (s *Server) handleStaffSignupItemsCreateRequest(args [0]string, argsEscaped
 	}
 }
 
-// handleStaffSignupItemsDeleteRequest handles StaffSignupItems_delete operation.
+// handleStaffSignUpItemsDeleteRequest handles StaffSignUpItems_delete operation.
 //
 // Delete the Sign-up item: it leaves the sign-up form, its public page and this list at once, and is
 // never restored; its published versions and Users' answers stay. Deleting a deleted item changes
 // nothing. The item that stands for consent to the operator's mailings is refused (400) until it is
 // unmarked.
 //
-// DELETE /sign-up-items/{signupItemId}
-func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// DELETE /sign-up-items/{signUpItemId}
+func (s *Server) handleStaffSignUpItemsDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sign-up-items/{signupItemId}"
+	r.Pattern = "/sign-up-items/{signUpItemId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_delete"),
+		otelogen.OperationID("StaffSignUpItems_delete"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
-		semconv.HTTPRouteKey.String("/sign-up-items/{signupItemId}"),
+		semconv.HTTPRouteKey.String("/sign-up-items/{signUpItemId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemsDeleteOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemsDeleteOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -9069,15 +9259,15 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemsDeleteOperation,
-			ID:   "StaffSignupItems_delete",
+			Name: StaffSignUpItemsDeleteOperation,
+			ID:   "StaffSignUpItems_delete",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsDeleteOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemsDeleteOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -9119,7 +9309,7 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 			return
 		}
 	}
-	params, err := decodeStaffSignupItemsDeleteParams(args, argsEscaped, r)
+	params, err := decodeStaffSignUpItemsDeleteParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -9133,20 +9323,20 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 
 	var rawBody []byte
 
-	var response *StaffSignupItemsDeleteNoContent
+	var response *StaffSignUpItemsDeleteNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemsDeleteOperation,
+			OperationName:    StaffSignUpItemsDeleteOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItems_delete",
+			OperationID:      "StaffSignUpItems_delete",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "signupItemId",
+					Name: "signUpItemId",
 					In:   "path",
-				}: params.SignupItemID,
+				}: params.SignUpItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9154,8 +9344,8 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 
 		type (
 			Request  = struct{}
-			Params   = StaffSignupItemsDeleteParams
-			Response = *StaffSignupItemsDeleteNoContent
+			Params   = StaffSignUpItemsDeleteParams
+			Response = *StaffSignUpItemsDeleteNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -9164,14 +9354,14 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 		](
 			m,
 			mreq,
-			unpackStaffSignupItemsDeleteParams,
+			unpackStaffSignUpItemsDeleteParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.StaffSignupItemsDelete(ctx, params)
+				err = s.h.StaffSignUpItemsDelete(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.StaffSignupItemsDelete(ctx, params)
+		err = s.h.StaffSignUpItemsDelete(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -9190,7 +9380,7 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 		return
 	}
 
-	if err := encodeStaffSignupItemsDeleteResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemsDeleteResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -9199,27 +9389,27 @@ func (s *Server) handleStaffSignupItemsDeleteRequest(args [1]string, argsEscaped
 	}
 }
 
-// handleStaffSignupItemsGetRequest handles StaffSignupItems_get operation.
+// handleStaffSignUpItemsGetRequest handles StaffSignUpItems_get operation.
 //
 // One Sign-up item, a deleted one too.
 //
-// GET /sign-up-items/{signupItemId}
-func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /sign-up-items/{signUpItemId}
+func (s *Server) handleStaffSignUpItemsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sign-up-items/{signupItemId}"
+	r.Pattern = "/sign-up-items/{signUpItemId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_get"),
+		otelogen.OperationID("StaffSignUpItems_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/sign-up-items/{signupItemId}"),
+		semconv.HTTPRouteKey.String("/sign-up-items/{signUpItemId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemsGetOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemsGetOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -9274,15 +9464,15 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemsGetOperation,
-			ID:   "StaffSignupItems_get",
+			Name: StaffSignUpItemsGetOperation,
+			ID:   "StaffSignUpItems_get",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsGetOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemsGetOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -9324,7 +9514,7 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 			return
 		}
 	}
-	params, err := decodeStaffSignupItemsGetParams(args, argsEscaped, r)
+	params, err := decodeStaffSignUpItemsGetParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -9342,16 +9532,16 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemsGetOperation,
+			OperationName:    StaffSignUpItemsGetOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItems_get",
+			OperationID:      "StaffSignUpItems_get",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "signupItemId",
+					Name: "signUpItemId",
 					In:   "path",
-				}: params.SignupItemID,
+				}: params.SignUpItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9359,7 +9549,7 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 
 		type (
 			Request  = struct{}
-			Params   = StaffSignupItemsGetParams
+			Params   = StaffSignUpItemsGetParams
 			Response = *StaffSignupItemResource
 		)
 		response, err = middleware.HookMiddleware[
@@ -9369,14 +9559,14 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 		](
 			m,
 			mreq,
-			unpackStaffSignupItemsGetParams,
+			unpackStaffSignUpItemsGetParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.StaffSignupItemsGet(ctx, params)
+				response, err = s.h.StaffSignUpItemsGet(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.StaffSignupItemsGet(ctx, params)
+		response, err = s.h.StaffSignUpItemsGet(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -9395,7 +9585,7 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 		return
 	}
 
-	if err := encodeStaffSignupItemsGetResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemsGetResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -9404,19 +9594,19 @@ func (s *Server) handleStaffSignupItemsGetRequest(args [1]string, argsEscaped bo
 	}
 }
 
-// handleStaffSignupItemsListRequest handles StaffSignupItems_list operation.
+// handleStaffSignUpItemsListRequest handles StaffSignUpItems_list operation.
 //
 // The Instance's Sign-up items, deleted ones left out, in the order of the sign-up form.
 //
 // GET /sign-up-items
-func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleStaffSignUpItemsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
 	r.Pattern = "/sign-up-items"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_list"),
+		otelogen.OperationID("StaffSignUpItems_list"),
 		semconv.HTTPRequestMethodKey.String("GET"),
 		semconv.HTTPRouteKey.String("/sign-up-items"),
 	}
@@ -9424,7 +9614,7 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemsListOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemsListOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -9479,15 +9669,15 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemsListOperation,
-			ID:   "StaffSignupItems_list",
+			Name: StaffSignUpItemsListOperation,
+			ID:   "StaffSignUpItems_list",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsListOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemsListOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -9536,9 +9726,9 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemsListOperation,
+			OperationName:    StaffSignUpItemsListOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItems_list",
+			OperationID:      "StaffSignUpItems_list",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params:           middleware.Parameters{},
@@ -9560,12 +9750,12 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.StaffSignupItemsList(ctx)
+				response, err = s.h.StaffSignUpItemsList(ctx)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.StaffSignupItemsList(ctx)
+		response, err = s.h.StaffSignUpItemsList(ctx)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -9584,7 +9774,7 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 		return
 	}
 
-	if err := encodeStaffSignupItemsListResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemsListResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -9593,28 +9783,28 @@ func (s *Server) handleStaffSignupItemsListRequest(args [0]string, argsEscaped b
 	}
 }
 
-// handleStaffSignupItemsListVersionsRequest handles StaffSignupItems_listVersions operation.
+// handleStaffSignUpItemsListVersionsRequest handles StaffSignUpItems_listVersions operation.
 //
 // Every published version of the item's Legal document with who published it and when, the latest
 // first.
 //
-// GET /sign-up-items/{signupItemId}/versions
-func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /sign-up-items/{signUpItemId}/versions
+func (s *Server) handleStaffSignUpItemsListVersionsRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sign-up-items/{signupItemId}/versions"
+	r.Pattern = "/sign-up-items/{signUpItemId}/versions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_listVersions"),
+		otelogen.OperationID("StaffSignUpItems_listVersions"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/sign-up-items/{signupItemId}/versions"),
+		semconv.HTTPRouteKey.String("/sign-up-items/{signUpItemId}/versions"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemsListVersionsOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemsListVersionsOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -9669,15 +9859,15 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemsListVersionsOperation,
-			ID:   "StaffSignupItems_listVersions",
+			Name: StaffSignUpItemsListVersionsOperation,
+			ID:   "StaffSignUpItems_listVersions",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsListVersionsOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemsListVersionsOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -9719,7 +9909,7 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 			return
 		}
 	}
-	params, err := decodeStaffSignupItemsListVersionsParams(args, argsEscaped, r)
+	params, err := decodeStaffSignUpItemsListVersionsParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -9737,16 +9927,16 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemsListVersionsOperation,
+			OperationName:    StaffSignUpItemsListVersionsOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItems_listVersions",
+			OperationID:      "StaffSignUpItems_listVersions",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "signupItemId",
+					Name: "signUpItemId",
 					In:   "path",
-				}: params.SignupItemID,
+				}: params.SignUpItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9754,7 +9944,7 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 
 		type (
 			Request  = struct{}
-			Params   = StaffSignupItemsListVersionsParams
+			Params   = StaffSignUpItemsListVersionsParams
 			Response = *StaffLegalDocumentVersionList
 		)
 		response, err = middleware.HookMiddleware[
@@ -9764,14 +9954,14 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 		](
 			m,
 			mreq,
-			unpackStaffSignupItemsListVersionsParams,
+			unpackStaffSignUpItemsListVersionsParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.StaffSignupItemsListVersions(ctx, params)
+				response, err = s.h.StaffSignUpItemsListVersions(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.StaffSignupItemsListVersions(ctx, params)
+		response, err = s.h.StaffSignUpItemsListVersions(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -9790,7 +9980,7 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 		return
 	}
 
-	if err := encodeStaffSignupItemsListVersionsResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemsListVersionsResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -9799,29 +9989,29 @@ func (s *Server) handleStaffSignupItemsListVersionsRequest(args [1]string, argsE
 	}
 }
 
-// handleStaffSignupItemsPublishRequest handles StaffSignupItems_publish operation.
+// handleStaffSignUpItemsPublishRequest handles StaffSignUpItems_publish operation.
 //
 // Publish the draft as a new version under a label: sign-up asks for it at once, Users who signed up
 // before are asked nothing, and it is never changed or removed afterwards. An item whose draft is
 // blank is refused (400), a label the item already has (409); a deleted item is not found.
 //
-// POST /sign-up-items/{signupItemId}/versions
-func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /sign-up-items/{signUpItemId}/versions
+func (s *Server) handleStaffSignUpItemsPublishRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sign-up-items/{signupItemId}/versions"
+	r.Pattern = "/sign-up-items/{signUpItemId}/versions"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_publish"),
+		otelogen.OperationID("StaffSignUpItems_publish"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/sign-up-items/{signupItemId}/versions"),
+		semconv.HTTPRouteKey.String("/sign-up-items/{signUpItemId}/versions"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemsPublishOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemsPublishOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -9876,15 +10066,15 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemsPublishOperation,
-			ID:   "StaffSignupItems_publish",
+			Name: StaffSignUpItemsPublishOperation,
+			ID:   "StaffSignUpItems_publish",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsPublishOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemsPublishOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -9926,7 +10116,7 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 			return
 		}
 	}
-	params, err := decodeStaffSignupItemsPublishParams(args, argsEscaped, r)
+	params, err := decodeStaffSignUpItemsPublishParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -9939,7 +10129,7 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeStaffSignupItemsPublishRequest(r)
+	request, rawBody, close, err := s.decodeStaffSignUpItemsPublishRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -9960,16 +10150,16 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemsPublishOperation,
+			OperationName:    StaffSignUpItemsPublishOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItems_publish",
+			OperationID:      "StaffSignUpItems_publish",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "signupItemId",
+					Name: "signUpItemId",
 					In:   "path",
-				}: params.SignupItemID,
+				}: params.SignUpItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -9977,7 +10167,7 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 
 		type (
 			Request  = *StaffLegalDocumentPublishInput
-			Params   = StaffSignupItemsPublishParams
+			Params   = StaffSignUpItemsPublishParams
 			Response = *StaffSignupItemResource
 		)
 		response, err = middleware.HookMiddleware[
@@ -9987,14 +10177,14 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 		](
 			m,
 			mreq,
-			unpackStaffSignupItemsPublishParams,
+			unpackStaffSignUpItemsPublishParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.StaffSignupItemsPublish(ctx, request, params)
+				response, err = s.h.StaffSignUpItemsPublish(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.StaffSignupItemsPublish(ctx, request, params)
+		response, err = s.h.StaffSignUpItemsPublish(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -10013,7 +10203,7 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 		return
 	}
 
-	if err := encodeStaffSignupItemsPublishResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemsPublishResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -10022,28 +10212,28 @@ func (s *Server) handleStaffSignupItemsPublishRequest(args [1]string, argsEscape
 	}
 }
 
-// handleStaffSignupItemsSaveDraftRequest handles StaffSignupItems_saveDraft operation.
+// handleStaffSignUpItemsSaveDraftRequest handles StaffSignUpItems_saveDraft operation.
 //
 // Save the draft of the item's Legal document. It is edited freely and changes nothing a visitor sees
 // until it is published. A deleted item is not found.
 //
-// PUT /sign-up-items/{signupItemId}/draft
-func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PUT /sign-up-items/{signUpItemId}/draft
+func (s *Server) handleStaffSignUpItemsSaveDraftRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sign-up-items/{signupItemId}/draft"
+	r.Pattern = "/sign-up-items/{signUpItemId}/draft"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_saveDraft"),
+		otelogen.OperationID("StaffSignUpItems_saveDraft"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/sign-up-items/{signupItemId}/draft"),
+		semconv.HTTPRouteKey.String("/sign-up-items/{signUpItemId}/draft"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemsSaveDraftOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemsSaveDraftOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -10098,15 +10288,15 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemsSaveDraftOperation,
-			ID:   "StaffSignupItems_saveDraft",
+			Name: StaffSignUpItemsSaveDraftOperation,
+			ID:   "StaffSignUpItems_saveDraft",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsSaveDraftOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemsSaveDraftOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -10148,7 +10338,7 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 			return
 		}
 	}
-	params, err := decodeStaffSignupItemsSaveDraftParams(args, argsEscaped, r)
+	params, err := decodeStaffSignUpItemsSaveDraftParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -10161,7 +10351,7 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeStaffSignupItemsSaveDraftRequest(r)
+	request, rawBody, close, err := s.decodeStaffSignUpItemsSaveDraftRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -10182,16 +10372,16 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemsSaveDraftOperation,
+			OperationName:    StaffSignUpItemsSaveDraftOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItems_saveDraft",
+			OperationID:      "StaffSignUpItems_saveDraft",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "signupItemId",
+					Name: "signUpItemId",
 					In:   "path",
-				}: params.SignupItemID,
+				}: params.SignUpItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10199,7 +10389,7 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 
 		type (
 			Request  = *StaffLegalDocumentDraftInput
-			Params   = StaffSignupItemsSaveDraftParams
+			Params   = StaffSignUpItemsSaveDraftParams
 			Response = *StaffSignupItemResource
 		)
 		response, err = middleware.HookMiddleware[
@@ -10209,14 +10399,14 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 		](
 			m,
 			mreq,
-			unpackStaffSignupItemsSaveDraftParams,
+			unpackStaffSignUpItemsSaveDraftParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.StaffSignupItemsSaveDraft(ctx, request, params)
+				response, err = s.h.StaffSignUpItemsSaveDraft(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.StaffSignupItemsSaveDraft(ctx, request, params)
+		response, err = s.h.StaffSignUpItemsSaveDraft(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -10235,7 +10425,7 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 		return
 	}
 
-	if err := encodeStaffSignupItemsSaveDraftResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemsSaveDraftResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -10244,28 +10434,28 @@ func (s *Server) handleStaffSignupItemsSaveDraftRequest(args [1]string, argsEsca
 	}
 }
 
-// handleStaffSignupItemsUpdateRequest handles StaffSignupItems_update operation.
+// handleStaffSignUpItemsUpdateRequest handles StaffSignUpItems_update operation.
 //
 // Change a Sign-up item. A blank title and a mailings consent on an item that is not an optional
 // consent are refused (400), a second mailings consent (409); a deleted item is not found.
 //
-// PATCH /sign-up-items/{signupItemId}
-func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PATCH /sign-up-items/{signUpItemId}
+func (s *Server) handleStaffSignUpItemsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/sign-up-items/{signupItemId}"
+	r.Pattern = "/sign-up-items/{signUpItemId}"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("StaffSignupItems_update"),
+		otelogen.OperationID("StaffSignUpItems_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),
-		semconv.HTTPRouteKey.String("/sign-up-items/{signupItemId}"),
+		semconv.HTTPRouteKey.String("/sign-up-items/{signUpItemId}"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignupItemsUpdateOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), StaffSignUpItemsUpdateOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -10320,15 +10510,15 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: StaffSignupItemsUpdateOperation,
-			ID:   "StaffSignupItems_update",
+			Name: StaffSignUpItemsUpdateOperation,
+			ID:   "StaffSignUpItems_update",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignupItemsUpdateOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, StaffSignUpItemsUpdateOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -10370,7 +10560,7 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 			return
 		}
 	}
-	params, err := decodeStaffSignupItemsUpdateParams(args, argsEscaped, r)
+	params, err := decodeStaffSignUpItemsUpdateParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -10383,7 +10573,7 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeStaffSignupItemsUpdateRequest(r)
+	request, rawBody, close, err := s.decodeStaffSignUpItemsUpdateRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -10404,16 +10594,16 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    StaffSignupItemsUpdateOperation,
+			OperationName:    StaffSignUpItemsUpdateOperation,
 			OperationSummary: "",
-			OperationID:      "StaffSignupItems_update",
+			OperationID:      "StaffSignUpItems_update",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
-					Name: "signupItemId",
+					Name: "signUpItemId",
 					In:   "path",
-				}: params.SignupItemID,
+				}: params.SignUpItemID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -10421,7 +10611,7 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 
 		type (
 			Request  = *StaffSignupItemUpdate
-			Params   = StaffSignupItemsUpdateParams
+			Params   = StaffSignUpItemsUpdateParams
 			Response = *StaffSignupItemResource
 		)
 		response, err = middleware.HookMiddleware[
@@ -10431,14 +10621,14 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 		](
 			m,
 			mreq,
-			unpackStaffSignupItemsUpdateParams,
+			unpackStaffSignUpItemsUpdateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.StaffSignupItemsUpdate(ctx, request, params)
+				response, err = s.h.StaffSignUpItemsUpdate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.StaffSignupItemsUpdate(ctx, request, params)
+		response, err = s.h.StaffSignUpItemsUpdate(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -10457,7 +10647,7 @@ func (s *Server) handleStaffSignupItemsUpdateRequest(args [1]string, argsEscaped
 		return
 	}
 
-	if err := encodeStaffSignupItemsUpdateResponse(response, w, span); err != nil {
+	if err := encodeStaffSignUpItemsUpdateResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

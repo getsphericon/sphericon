@@ -10,8 +10,8 @@ import (
 
 const externalSpec = `{"paths":{
  "/contacts":{"get":{"operationId":"Contacts_list","x-required-scopes":["contacts:read"]}},
- "/http-step-previews":{"post":{"operationId":"Automations_previewHttpStep","x-required-scopes":["automations:write","contacts:read"]}},
- "/auth/me":{"get":{"operationId":"Auth_meGet","x-required-scopes":[]}}},
+ "/http-step-previews":{"post":{"operationId":"HttpStepPreviews_create","x-required-scopes":["automations:write","contacts:read"]}},
+ "/auth/me":{"get":{"operationId":"Me_get","x-required-scopes":[]}}},
  "components":{"schemas":{"ApiTokenScope":{"type":"string","enum":["contacts:read","automations:write"]},
   "Status":{"type":"integer","enum":[1,2]}}}}`
 
@@ -23,8 +23,8 @@ func TestGenerateExternalEmitsOneRowPerOperationWithItsScopes(t *testing.T) {
 	require.Contains(t, out, "Code generated")
 	require.Contains(t, out, "package external")
 	require.Regexp(t, `ContactsListOperation:\s+\{apitokens.ScopeContactsRead\},`, out)
-	require.Regexp(t, `AutomationsPreviewHTTPStepOperation:\s+\{apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead\},`, out)
-	require.Regexp(t, `AuthMeGetOperation:\s+nil,`, out)
+	require.Regexp(t, `HTTPStepPreviewsCreateOperation:\s+\{apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead\},`, out)
+	require.Regexp(t, `MeGetOperation:\s+nil,`, out)
 }
 
 func TestGenerateExternalRefusesAnOperationThatDeclaresNoScopes(t *testing.T) {
