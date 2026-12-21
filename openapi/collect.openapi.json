@@ -315,11 +315,6 @@
   ],
   "components": {
     "schemas": {
-      "ApiVersion": {
-        "type": "string",
-        "enum": ["2026-12-10"],
-        "description": "The versions of the external API (ADR 0222), each the date it was released on, oldest first. The\nlast is the current one. A client names the version it speaks in the `Sphericon-Version` request\nheader, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the\ncurrent one when they are created. A version is added here and nowhere else: the server and its\nSDKs read it from this enum. It lives in the common contract because the `unknown_api_version`\nrefusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it."
-      },
       "BrowserLocale": {
         "type": "string",
         "maxLength": 35
@@ -347,7 +342,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "The customer's own action; one in the namespace of a System event (`SystemEventAction`) is\nrefused"
+            "description": "The customer's own action; one in the namespace of a System event is\nrefused"
           },
           "clientEventId": {
             "anyOf": [
@@ -566,11 +561,6 @@
           }
         }
       },
-      "CountryCode": {
-        "type": "string",
-        "pattern": "^[A-Z]{2}$",
-        "description": "An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)"
-      },
       "EmailAddress": {
         "type": "string",
         "maxLength": 320,
@@ -637,15 +627,6 @@
           }
         }
       },
-      "FormVisitKind": {
-        "type": "string",
-        "enum": ["new", "returning"],
-        "description": "Whether this is the Visitor's first visit to this site and Workspace."
-      },
-      "IdempotentReplayHeader": {
-        "type": "object",
-        "description": "The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`\nthe server has already answered gets the stored answer again, success or refusal, and this\nheader says so. Only the operations that take the key can answer it; no other answer carries it."
-      },
       "IdentifyPhone": {
         "type": "string",
         "maxLength": 32
@@ -659,27 +640,10 @@
         "maxLength": 4096,
         "description": "An identity token, a JWT the site's server signs; its length caps only what the server reads"
       },
-      "ImageUrl": {
-        "type": "string",
-        "maxLength": 2048,
-        "pattern": "^https://\\S+$",
-        "description": "The https URL of an image"
-      },
       "JsonObject": {
         "type": "object",
         "additionalProperties": {},
         "description": "A JSON object whose members the contract leaves open: custom field values, event properties,\nintegration params, an audit diff. One named model, so every surface's Go code has one type for\nit rather than one per field."
-      },
-      "LocaleTag": {
-        "type": "string",
-        "maxLength": 35,
-        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
-        "description": "A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)"
-      },
-      "Name": {
-        "type": "string",
-        "maxLength": 100,
-        "description": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
       },
       "OnsiteFormObservationDevice": {
         "type": "string",
@@ -737,12 +701,8 @@
           "forbidden",
           "not_found",
           "invalid_state",
-          "already_exists",
-          "archived",
-          "in_use",
           "gone",
           "payload_too_large",
-          "input_required",
           "rate_limited",
           "internal_error",
           "unavailable",
@@ -750,28 +710,7 @@
           "invalid_type",
           "invalid_value",
           "unknown_property",
-          "second_factor_required",
-          "email_verification_required",
-          "staff_totp_reconfirmation_required",
-          "permission_required",
-          "signup_closed",
-          "bot_check_failed",
-          "bot_check_unavailable",
-          "migrations_pending",
-          "revision_changed",
-          "precondition_required",
-          "idempotency_key_reused",
-          "idempotency_key_in_use",
-          "unknown_api_version",
-          "postal_address_required",
-          "consent_statement_required",
-          "local_time_passed",
-          "unverified_from",
-          "confirmation_email_required",
-          "unsubscribe_not_liftable",
-          "image_storage_not_configured",
-          "topic_fixed",
-          "topic_archived"
+          "migrations_pending"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
@@ -810,18 +749,6 @@
             "generic": true
           },
           {
-            "code": "already_exists",
-            "status": 409
-          },
-          {
-            "code": "archived",
-            "status": 409
-          },
-          {
-            "code": "in_use",
-            "status": 409
-          },
-          {
             "code": "gone",
             "status": 410,
             "generic": true
@@ -829,11 +756,6 @@
           {
             "code": "payload_too_large",
             "status": 413,
-            "generic": true
-          },
-          {
-            "code": "input_required",
-            "status": 428,
             "generic": true
           },
           {
@@ -850,55 +772,6 @@
             "code": "unavailable",
             "status": 503,
             "generic": true
-          },
-          {
-            "code": "signup_closed",
-            "status": 403
-          },
-          {
-            "code": "bot_check_failed",
-            "status": 400
-          },
-          {
-            "code": "bot_check_unavailable",
-            "status": 503
-          },
-          {
-            "code": "revision_changed",
-            "status": 412,
-            "generic": true
-          },
-          {
-            "code": "precondition_required",
-            "status": 428
-          },
-          {
-            "code": "idempotency_key_reused",
-            "status": 422
-          },
-          {
-            "code": "idempotency_key_in_use",
-            "status": 409
-          },
-          {
-            "code": "unknown_api_version",
-            "status": 400
-          },
-          {
-            "code": "local_time_passed",
-            "status": 409
-          },
-          {
-            "code": "unsubscribe_not_liftable",
-            "status": 409
-          },
-          {
-            "code": "topic_fixed",
-            "status": 409
-          },
-          {
-            "code": "topic_archived",
-            "status": 409
           }
         ]
       },
@@ -970,235 +843,20 @@
             "format": "int32",
             "description": "Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait"
           },
-          "nextRequestAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up\naddress wait of a verification mail request (ADR 0223)"
-          },
-          "via": {
-            "type": "string",
-            "description": "How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts"
-          },
           "debug": {
             "$ref": "#/components/schemas/ProblemDebug",
             "description": "Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`)"
-          },
-          "usedBy": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UsedBy"
-            },
-            "description": "A removal refused because live work still uses the row (a 409, ADR 0049): the rows that\nuse it, never empty"
-          },
-          "workspaces": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SoleOwnedWorkspace"
-            },
-            "description": "A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each\nhanded over or deleted first; empty when the refusal is another rule's"
-          },
-          "servedVersions": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ApiVersion"
-            },
-            "description": "The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`\n(ADR 0222): what the client can name in `Sphericon-Version` instead"
           }
         },
         "description": "RFC 9457 Problem Details"
       },
       "RateLimitHeaders": {
         "type": "object",
-        "description": "The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every\nsuccess response of /api spreads them. The rate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
-      },
-      "RegionalFormat": {
-        "type": "string",
-        "maxLength": 35,
-        "description": "A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and\nnumbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400)."
-      },
-      "ReservedActionPrefix": {
-        "type": "string",
-        "enum": [
-          "email.",
-          "marketing.",
-          "contact.",
-          "automation.",
-          "telegram.",
-          "sms.",
-          "message.",
-          "onsite_form.",
-          "audit.",
-          "needs_attention.",
-          "suppression.",
-          "instance_activity."
-        ],
-        "description": "The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and\n/api refuse a customer's action that starts with one, however it is cased or padded. It reserves\nthe whole namespace, not only the actions declared today, so a customer cannot impersonate a\nSystem event added later; it is therefore declared here, not derived from `SystemEventAction`."
-      },
-      "Revision": {
-        "type": "integer",
-        "minimum": 1,
-        "description": "The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it\nshows moves it, a background job's record of its own (a delivery failure, a provider's reading)\ndoes not.\nThe resource carries the one of the state it shows, and an update names the one it was made on:\na stale one is a 409 with code `revision_changed`, and nothing is written."
-      },
-      "RevisionInput": {
-        "type": "object",
-        "required": ["revision"],
-        "properties": {
-          "revision": {
-            "$ref": "#/components/schemas/Revision",
-            "description": "The resource's `revision` the operation was made on: the one it was read with"
-          }
-        },
-        "description": "The body of an editor's operation on stored content (Publish, Revert): the revision of what the\neditor shows (ADR 0119)"
-      },
-      "SiteOnsiteFormCloseFrequency": {
-        "type": "string",
-        "enum": ["never", "afterDays", "nextVisit"],
-        "description": "When the form can return after a visitor closes it. Defaults to afterDays."
-      },
-      "SiteOnsiteFormDevice": {
-        "type": "string",
-        "enum": ["desktop", "mobile"],
-        "description": "The device type determined by the browser's primary pointer."
-      },
-      "SiteOnsiteFormFormat": {
-        "type": "string",
-        "enum": ["popup", "slide-in", "bar", "embedded"],
-        "description": "How the On-site form occupies the page, fixed at creation."
-      },
-      "SiteOnsiteFormPriority": {
-        "type": "string",
-        "enum": ["high", "normal", "low"],
-        "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
-      },
-      "SiteOnsiteFormURLMatch": {
-        "type": "string",
-        "enum": ["equals", "contains", "startsWith", "wildcard"],
-        "description": "How a page URL is compared with a rule value."
-      },
-      "SiteOnsiteFormURLRule": {
-        "type": "object",
-        "required": ["operator", "value"],
-        "properties": {
-          "operator": {
-            "$ref": "#/components/schemas/SiteOnsiteFormURLMatch"
-          },
-          "value": {
-            "type": "string"
-          }
-        }
-      },
-      "SoleOwnedWorkspace": {
-        "type": "object",
-        "required": ["id", "name"],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The Workspace id"
-          },
-          "name": {
-            "type": "string",
-            "description": "Display name"
-          }
-        },
-        "description": "A Workspace the User is the only Owner of, which blocks User deletion"
-      },
-      "SystemEventAction": {
-        "type": "string",
-        "enum": [
-          "onsite_form.shown",
-          "onsite_form.closed",
-          "onsite_form.clicked",
-          "onsite_form.submitted",
-          "contact.created",
-          "message.clicked",
-          "message.sent",
-          "message.skipped",
-          "message.failed",
-          "message.unconfirmed",
-          "message.delivered",
-          "message.undelivered",
-          "email.delayed",
-          "email.dropped",
-          "email.opened",
-          "email.unsubscribed",
-          "email.bounced",
-          "email.complained",
-          "email.confirmed",
-          "contact.tagged",
-          "contact.untagged",
-          "contact.field_changed",
-          "automation.enrolled",
-          "automation.completed",
-          "automation.goal_reached",
-          "automation.exited",
-          "automation.failed",
-          "telegram.bound",
-          "telegram.unbound",
-          "telegram.received",
-          "telegram.unsubscribed",
-          "telegram.resubscribed",
-          "sms.received",
-          "sms.confirmed",
-          "sms.unsubscribed",
-          "email.engagement_tracking_granted",
-          "email.engagement_tracking_denied",
-          "sms.engagement_tracking_granted",
-          "sms.engagement_tracking_denied",
-          "telegram.engagement_tracking_granted",
-          "telegram.engagement_tracking_denied",
-          "email.resubscribed",
-          "contact.erased",
-          "contact.consent_superseded",
-          "contact.opt_outs_carried"
-        ],
-        "description": "The action of an Event that Sphericon records."
-      },
-      "TimeZoneName": {
-        "type": "string"
+        "description": "The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): the\nrate-limit middleware writes them before the handler\nruns, so they are optional here and no handler sets them: the server is their one writer\n(ADR 0025)."
       },
       "Timestamp": {
         "type": "string",
         "format": "date-time"
-      },
-      "UsedBy": {
-        "type": "object",
-        "required": ["kind", "id", "name"],
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/UsedByKind",
-            "description": "What kind of row it is"
-          },
-          "id": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "Its id"
-          },
-          "name": {
-            "type": "string",
-            "description": "Its name"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int32",
-            "description": "How many rows the entry stands for; absent means one. An `enrollment` entry names the\nAutomation (id, name) and counts its active Enrollments."
-          }
-        },
-        "description": "A row that uses the one a removal was refused for: what a client shows to say what to\nchange first"
-      },
-      "UsedByKind": {
-        "type": "string",
-        "enum": [
-          "broadcast",
-          "automation",
-          "segment",
-          "segmentErasure",
-          "rule",
-          "enrollment",
-          "onsiteForm"
-        ],
-        "description": "What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text."
-      },
-      "VersionNumber": {
-        "type": "integer",
-        "description": "The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.\nSeparate from a resource's revision, which every write moves."
       }
     },
     "securitySchemes": {

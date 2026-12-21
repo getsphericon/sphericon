@@ -39,47 +39,6 @@ func (s *APIKeyAuth) SetRoles(val []string) {
 	s.Roles = val
 }
 
-// The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
-// last is the current one. A client names the version it speaks in the `Sphericon-Version` request
-// header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the current
-// one when they are created. A version is added here and nowhere else: the server and its SDKs read it
-// from this enum. It lives in the common contract because the `unknown_api_version` refusal lists the
-// served ones in `ProblemDetails.servedVersions`; only /api sends it.
-// Ref: #/components/schemas/ApiVersion
-type APIVersion string
-
-const (
-	APIVersion20261210 APIVersion = "2026-12-10"
-)
-
-// AllValues returns all APIVersion values.
-func (APIVersion) AllValues() []APIVersion {
-	return []APIVersion{
-		APIVersion20261210,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s APIVersion) MarshalText() ([]byte, error) {
-	switch s {
-	case APIVersion20261210:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *APIVersion) UnmarshalText(data []byte) error {
-	switch APIVersion(data) {
-	case APIVersion20261210:
-		*s = APIVersion20261210
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 type BrowserLocale string
 
 type BrowserTimeZone string
@@ -89,7 +48,7 @@ type ClientEventID string
 // Ref: #/components/schemas/CollectEventInput
 type CollectEventInput struct {
 	VisitorID string `json:"visitorId"`
-	// The customer's own action; one in the namespace of a System event (`SystemEventAction`) is refused.
+	// The customer's own action; one in the namespace of a System event is refused.
 	Action string `json:"action"`
 	// Generate one ID per Event and reuse it on retries to this intake in the same Workspace. A repeat of
 	// an Order Completed also matches by order_id, and an Order Refunded with a refund_id matches by
@@ -2063,71 +2022,6 @@ func (o OptString) Ptr() *string {
 	return &v
 }
 
-// NewOptTimestamp returns new OptTimestamp with value set to v.
-func NewOptTimestamp(v Timestamp) OptTimestamp {
-	return OptTimestamp{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptTimestamp is optional Timestamp.
-type OptTimestamp struct {
-	Value Timestamp
-	Set   bool
-}
-
-// IsSet returns true if OptTimestamp was set.
-func (o OptTimestamp) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptTimestamp) Reset() {
-	var v Timestamp
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptTimestamp) SetTo(v Timestamp) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptTimestamp) Get() (v Timestamp, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptTimestamp) Or(d Timestamp) Timestamp {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptTimestampFromPtr returns new OptTimestamp with value set to *v.
-//
-// A nil v is not set.
-func NewOptTimestampFromPtr(v *Timestamp) OptTimestamp {
-	if v == nil {
-		return OptTimestamp{}
-	}
-	return NewOptTimestamp(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptTimestamp) Ptr() *Timestamp {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the HTTP
 // status. Every problem carries one `code`, and so does each of its field errors. Within an API
 // version the catalog only grows: a client treats a value it does not know as the generic code of the
@@ -2136,48 +2030,23 @@ func (o OptTimestamp) Ptr() *Timestamp {
 type ProblemCode string
 
 const (
-	ProblemCodeInvalidRequest                  ProblemCode = "invalid_request"
-	ProblemCodeInvalidReference                ProblemCode = "invalid_reference"
-	ProblemCodeUnauthorized                    ProblemCode = "unauthorized"
-	ProblemCodeLicenseRequired                 ProblemCode = "license_required"
-	ProblemCodeForbidden                       ProblemCode = "forbidden"
-	ProblemCodeNotFound                        ProblemCode = "not_found"
-	ProblemCodeInvalidState                    ProblemCode = "invalid_state"
-	ProblemCodeAlreadyExists                   ProblemCode = "already_exists"
-	ProblemCodeArchived                        ProblemCode = "archived"
-	ProblemCodeInUse                           ProblemCode = "in_use"
-	ProblemCodeGone                            ProblemCode = "gone"
-	ProblemCodePayloadTooLarge                 ProblemCode = "payload_too_large"
-	ProblemCodeInputRequired                   ProblemCode = "input_required"
-	ProblemCodeRateLimited                     ProblemCode = "rate_limited"
-	ProblemCodeInternalError                   ProblemCode = "internal_error"
-	ProblemCodeUnavailable                     ProblemCode = "unavailable"
-	ProblemCodeRequired                        ProblemCode = "required"
-	ProblemCodeInvalidType                     ProblemCode = "invalid_type"
-	ProblemCodeInvalidValue                    ProblemCode = "invalid_value"
-	ProblemCodeUnknownProperty                 ProblemCode = "unknown_property"
-	ProblemCodeSecondFactorRequired            ProblemCode = "second_factor_required"
-	ProblemCodeEmailVerificationRequired       ProblemCode = "email_verification_required"
-	ProblemCodeStaffTotpReconfirmationRequired ProblemCode = "staff_totp_reconfirmation_required"
-	ProblemCodePermissionRequired              ProblemCode = "permission_required"
-	ProblemCodeSignupClosed                    ProblemCode = "signup_closed"
-	ProblemCodeBotCheckFailed                  ProblemCode = "bot_check_failed"
-	ProblemCodeBotCheckUnavailable             ProblemCode = "bot_check_unavailable"
-	ProblemCodeMigrationsPending               ProblemCode = "migrations_pending"
-	ProblemCodeRevisionChanged                 ProblemCode = "revision_changed"
-	ProblemCodePreconditionRequired            ProblemCode = "precondition_required"
-	ProblemCodeIdempotencyKeyReused            ProblemCode = "idempotency_key_reused"
-	ProblemCodeIdempotencyKeyInUse             ProblemCode = "idempotency_key_in_use"
-	ProblemCodeUnknownAPIVersion               ProblemCode = "unknown_api_version"
-	ProblemCodePostalAddressRequired           ProblemCode = "postal_address_required"
-	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
-	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
-	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
-	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
-	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
-	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
-	ProblemCodeTopicFixed                      ProblemCode = "topic_fixed"
-	ProblemCodeTopicArchived                   ProblemCode = "topic_archived"
+	ProblemCodeInvalidRequest    ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference  ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized      ProblemCode = "unauthorized"
+	ProblemCodeLicenseRequired   ProblemCode = "license_required"
+	ProblemCodeForbidden         ProblemCode = "forbidden"
+	ProblemCodeNotFound          ProblemCode = "not_found"
+	ProblemCodeInvalidState      ProblemCode = "invalid_state"
+	ProblemCodeGone              ProblemCode = "gone"
+	ProblemCodePayloadTooLarge   ProblemCode = "payload_too_large"
+	ProblemCodeRateLimited       ProblemCode = "rate_limited"
+	ProblemCodeInternalError     ProblemCode = "internal_error"
+	ProblemCodeUnavailable       ProblemCode = "unavailable"
+	ProblemCodeRequired          ProblemCode = "required"
+	ProblemCodeInvalidType       ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue      ProblemCode = "invalid_value"
+	ProblemCodeUnknownProperty   ProblemCode = "unknown_property"
+	ProblemCodeMigrationsPending ProblemCode = "migrations_pending"
 )
 
 // AllValues returns all ProblemCode values.
@@ -2190,12 +2059,8 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeForbidden,
 		ProblemCodeNotFound,
 		ProblemCodeInvalidState,
-		ProblemCodeAlreadyExists,
-		ProblemCodeArchived,
-		ProblemCodeInUse,
 		ProblemCodeGone,
 		ProblemCodePayloadTooLarge,
-		ProblemCodeInputRequired,
 		ProblemCodeRateLimited,
 		ProblemCodeInternalError,
 		ProblemCodeUnavailable,
@@ -2203,28 +2068,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeInvalidType,
 		ProblemCodeInvalidValue,
 		ProblemCodeUnknownProperty,
-		ProblemCodeSecondFactorRequired,
-		ProblemCodeEmailVerificationRequired,
-		ProblemCodeStaffTotpReconfirmationRequired,
-		ProblemCodePermissionRequired,
-		ProblemCodeSignupClosed,
-		ProblemCodeBotCheckFailed,
-		ProblemCodeBotCheckUnavailable,
 		ProblemCodeMigrationsPending,
-		ProblemCodeRevisionChanged,
-		ProblemCodePreconditionRequired,
-		ProblemCodeIdempotencyKeyReused,
-		ProblemCodeIdempotencyKeyInUse,
-		ProblemCodeUnknownAPIVersion,
-		ProblemCodePostalAddressRequired,
-		ProblemCodeConsentStatementRequired,
-		ProblemCodeLocalTimePassed,
-		ProblemCodeUnverifiedFrom,
-		ProblemCodeConfirmationEmailRequired,
-		ProblemCodeUnsubscribeNotLiftable,
-		ProblemCodeImageStorageNotConfigured,
-		ProblemCodeTopicFixed,
-		ProblemCodeTopicArchived,
 	}
 }
 
@@ -2245,17 +2089,9 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProblemCodeInvalidState:
 		return []byte(s), nil
-	case ProblemCodeAlreadyExists:
-		return []byte(s), nil
-	case ProblemCodeArchived:
-		return []byte(s), nil
-	case ProblemCodeInUse:
-		return []byte(s), nil
 	case ProblemCodeGone:
 		return []byte(s), nil
 	case ProblemCodePayloadTooLarge:
-		return []byte(s), nil
-	case ProblemCodeInputRequired:
 		return []byte(s), nil
 	case ProblemCodeRateLimited:
 		return []byte(s), nil
@@ -2271,49 +2107,7 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProblemCodeUnknownProperty:
 		return []byte(s), nil
-	case ProblemCodeSecondFactorRequired:
-		return []byte(s), nil
-	case ProblemCodeEmailVerificationRequired:
-		return []byte(s), nil
-	case ProblemCodeStaffTotpReconfirmationRequired:
-		return []byte(s), nil
-	case ProblemCodePermissionRequired:
-		return []byte(s), nil
-	case ProblemCodeSignupClosed:
-		return []byte(s), nil
-	case ProblemCodeBotCheckFailed:
-		return []byte(s), nil
-	case ProblemCodeBotCheckUnavailable:
-		return []byte(s), nil
 	case ProblemCodeMigrationsPending:
-		return []byte(s), nil
-	case ProblemCodeRevisionChanged:
-		return []byte(s), nil
-	case ProblemCodePreconditionRequired:
-		return []byte(s), nil
-	case ProblemCodeIdempotencyKeyReused:
-		return []byte(s), nil
-	case ProblemCodeIdempotencyKeyInUse:
-		return []byte(s), nil
-	case ProblemCodeUnknownAPIVersion:
-		return []byte(s), nil
-	case ProblemCodePostalAddressRequired:
-		return []byte(s), nil
-	case ProblemCodeConsentStatementRequired:
-		return []byte(s), nil
-	case ProblemCodeLocalTimePassed:
-		return []byte(s), nil
-	case ProblemCodeUnverifiedFrom:
-		return []byte(s), nil
-	case ProblemCodeConfirmationEmailRequired:
-		return []byte(s), nil
-	case ProblemCodeUnsubscribeNotLiftable:
-		return []byte(s), nil
-	case ProblemCodeImageStorageNotConfigured:
-		return []byte(s), nil
-	case ProblemCodeTopicFixed:
-		return []byte(s), nil
-	case ProblemCodeTopicArchived:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2344,23 +2138,11 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	case ProblemCodeInvalidState:
 		*s = ProblemCodeInvalidState
 		return nil
-	case ProblemCodeAlreadyExists:
-		*s = ProblemCodeAlreadyExists
-		return nil
-	case ProblemCodeArchived:
-		*s = ProblemCodeArchived
-		return nil
-	case ProblemCodeInUse:
-		*s = ProblemCodeInUse
-		return nil
 	case ProblemCodeGone:
 		*s = ProblemCodeGone
 		return nil
 	case ProblemCodePayloadTooLarge:
 		*s = ProblemCodePayloadTooLarge
-		return nil
-	case ProblemCodeInputRequired:
-		*s = ProblemCodeInputRequired
 		return nil
 	case ProblemCodeRateLimited:
 		*s = ProblemCodeRateLimited
@@ -2383,71 +2165,8 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	case ProblemCodeUnknownProperty:
 		*s = ProblemCodeUnknownProperty
 		return nil
-	case ProblemCodeSecondFactorRequired:
-		*s = ProblemCodeSecondFactorRequired
-		return nil
-	case ProblemCodeEmailVerificationRequired:
-		*s = ProblemCodeEmailVerificationRequired
-		return nil
-	case ProblemCodeStaffTotpReconfirmationRequired:
-		*s = ProblemCodeStaffTotpReconfirmationRequired
-		return nil
-	case ProblemCodePermissionRequired:
-		*s = ProblemCodePermissionRequired
-		return nil
-	case ProblemCodeSignupClosed:
-		*s = ProblemCodeSignupClosed
-		return nil
-	case ProblemCodeBotCheckFailed:
-		*s = ProblemCodeBotCheckFailed
-		return nil
-	case ProblemCodeBotCheckUnavailable:
-		*s = ProblemCodeBotCheckUnavailable
-		return nil
 	case ProblemCodeMigrationsPending:
 		*s = ProblemCodeMigrationsPending
-		return nil
-	case ProblemCodeRevisionChanged:
-		*s = ProblemCodeRevisionChanged
-		return nil
-	case ProblemCodePreconditionRequired:
-		*s = ProblemCodePreconditionRequired
-		return nil
-	case ProblemCodeIdempotencyKeyReused:
-		*s = ProblemCodeIdempotencyKeyReused
-		return nil
-	case ProblemCodeIdempotencyKeyInUse:
-		*s = ProblemCodeIdempotencyKeyInUse
-		return nil
-	case ProblemCodeUnknownAPIVersion:
-		*s = ProblemCodeUnknownAPIVersion
-		return nil
-	case ProblemCodePostalAddressRequired:
-		*s = ProblemCodePostalAddressRequired
-		return nil
-	case ProblemCodeConsentStatementRequired:
-		*s = ProblemCodeConsentStatementRequired
-		return nil
-	case ProblemCodeLocalTimePassed:
-		*s = ProblemCodeLocalTimePassed
-		return nil
-	case ProblemCodeUnverifiedFrom:
-		*s = ProblemCodeUnverifiedFrom
-		return nil
-	case ProblemCodeConfirmationEmailRequired:
-		*s = ProblemCodeConfirmationEmailRequired
-		return nil
-	case ProblemCodeUnsubscribeNotLiftable:
-		*s = ProblemCodeUnsubscribeNotLiftable
-		return nil
-	case ProblemCodeImageStorageNotConfigured:
-		*s = ProblemCodeImageStorageNotConfigured
-		return nil
-	case ProblemCodeTopicFixed:
-		*s = ProblemCodeTopicFixed
-		return nil
-	case ProblemCodeTopicArchived:
-		*s = ProblemCodeTopicArchived
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -2540,23 +2259,8 @@ type ProblemDetails struct {
 	Errors []FieldProblem `json:"errors"`
 	// Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait.
 	RetryAfter OptInt32 `json:"retryAfter"`
-	// When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up address
-	// wait of a verification mail request (ADR 0223).
-	NextRequestAt OptTimestamp `json:"nextRequestAt"`
-	// How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a
-	// value of `OptOutVia` of the consent contracts.
-	Via OptString `json:"via"`
 	// Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`).
 	Debug OptProblemDebug `json:"debug"`
-	// A removal refused because live work still uses the row (a 409, ADR 0049): the rows that use it,
-	// never empty.
-	UsedBy []UsedBy `json:"usedBy"`
-	// A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each handed
-	// over or deleted first; empty when the refusal is another rule's.
-	Workspaces []SoleOwnedWorkspace `json:"workspaces"`
-	// The versions of the API this instance serves, oldest first, sent only by `unknown_api_version` (ADR
-	// 0222): what the client can name in `Sphericon-Version` instead.
-	ServedVersions []APIVersion `json:"servedVersions"`
 }
 
 // GetCode returns the value of Code.
@@ -2599,34 +2303,9 @@ func (s *ProblemDetails) GetRetryAfter() OptInt32 {
 	return s.RetryAfter
 }
 
-// GetNextRequestAt returns the value of NextRequestAt.
-func (s *ProblemDetails) GetNextRequestAt() OptTimestamp {
-	return s.NextRequestAt
-}
-
-// GetVia returns the value of Via.
-func (s *ProblemDetails) GetVia() OptString {
-	return s.Via
-}
-
 // GetDebug returns the value of Debug.
 func (s *ProblemDetails) GetDebug() OptProblemDebug {
 	return s.Debug
-}
-
-// GetUsedBy returns the value of UsedBy.
-func (s *ProblemDetails) GetUsedBy() []UsedBy {
-	return s.UsedBy
-}
-
-// GetWorkspaces returns the value of Workspaces.
-func (s *ProblemDetails) GetWorkspaces() []SoleOwnedWorkspace {
-	return s.Workspaces
-}
-
-// GetServedVersions returns the value of ServedVersions.
-func (s *ProblemDetails) GetServedVersions() []APIVersion {
-	return s.ServedVersions
 }
 
 // SetCode sets the value of Code.
@@ -2669,34 +2348,9 @@ func (s *ProblemDetails) SetRetryAfter(val OptInt32) {
 	s.RetryAfter = val
 }
 
-// SetNextRequestAt sets the value of NextRequestAt.
-func (s *ProblemDetails) SetNextRequestAt(val OptTimestamp) {
-	s.NextRequestAt = val
-}
-
-// SetVia sets the value of Via.
-func (s *ProblemDetails) SetVia(val OptString) {
-	s.Via = val
-}
-
 // SetDebug sets the value of Debug.
 func (s *ProblemDetails) SetDebug(val OptProblemDebug) {
 	s.Debug = val
-}
-
-// SetUsedBy sets the value of UsedBy.
-func (s *ProblemDetails) SetUsedBy(val []UsedBy) {
-	s.UsedBy = val
-}
-
-// SetWorkspaces sets the value of Workspaces.
-func (s *ProblemDetails) SetWorkspaces(val []SoleOwnedWorkspace) {
-	s.Workspaces = val
-}
-
-// SetServedVersions sets the value of ServedVersions.
-func (s *ProblemDetails) SetServedVersions(val []APIVersion) {
-	s.ServedVersions = val
 }
 
 // ProblemDetailsStatusCodeWithHeaders wraps ProblemDetails with status code and response headers.
@@ -2758,166 +2412,4 @@ func (s *ProblemDetailsStatusCodeWithHeaders) SetResponse(val ProblemDetails) {
 	s.Response = val
 }
 
-// A Workspace the User is the only Owner of, which blocks User deletion.
-// Ref: #/components/schemas/SoleOwnedWorkspace
-type SoleOwnedWorkspace struct {
-	// The Workspace id.
-	ID EntityID `json:"id"`
-	// Display name.
-	Name string `json:"name"`
-}
-
-// GetID returns the value of ID.
-func (s *SoleOwnedWorkspace) GetID() EntityID {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *SoleOwnedWorkspace) GetName() string {
-	return s.Name
-}
-
-// SetID sets the value of ID.
-func (s *SoleOwnedWorkspace) SetID(val EntityID) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *SoleOwnedWorkspace) SetName(val string) {
-	s.Name = val
-}
-
 type Timestamp time.Time
-
-// A row that uses the one a removal was refused for: what a client shows to say what to change first.
-// Ref: #/components/schemas/UsedBy
-type UsedBy struct {
-	// What kind of row it is.
-	Kind UsedByKind `json:"kind"`
-	// Its id.
-	ID EntityID `json:"id"`
-	// Its name.
-	Name string `json:"name"`
-	// How many rows the entry stands for; absent means one. An `enrollment` entry names the Automation
-	// (id, name) and counts its active Enrollments.
-	Count OptInt32 `json:"count"`
-}
-
-// GetKind returns the value of Kind.
-func (s *UsedBy) GetKind() UsedByKind {
-	return s.Kind
-}
-
-// GetID returns the value of ID.
-func (s *UsedBy) GetID() EntityID {
-	return s.ID
-}
-
-// GetName returns the value of Name.
-func (s *UsedBy) GetName() string {
-	return s.Name
-}
-
-// GetCount returns the value of Count.
-func (s *UsedBy) GetCount() OptInt32 {
-	return s.Count
-}
-
-// SetKind sets the value of Kind.
-func (s *UsedBy) SetKind(val UsedByKind) {
-	s.Kind = val
-}
-
-// SetID sets the value of ID.
-func (s *UsedBy) SetID(val EntityID) {
-	s.ID = val
-}
-
-// SetName sets the value of Name.
-func (s *UsedBy) SetName(val string) {
-	s.Name = val
-}
-
-// SetCount sets the value of Count.
-func (s *UsedBy) SetCount(val OptInt32) {
-	s.Count = val
-}
-
-// What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind of live
-// user a removal can find, so a client branches on it without parsing text.
-// Ref: #/components/schemas/UsedByKind
-type UsedByKind string
-
-const (
-	UsedByKindBroadcast      UsedByKind = "broadcast"
-	UsedByKindAutomation     UsedByKind = "automation"
-	UsedByKindSegment        UsedByKind = "segment"
-	UsedByKindSegmentErasure UsedByKind = "segmentErasure"
-	UsedByKindRule           UsedByKind = "rule"
-	UsedByKindEnrollment     UsedByKind = "enrollment"
-	UsedByKindOnsiteForm     UsedByKind = "onsiteForm"
-)
-
-// AllValues returns all UsedByKind values.
-func (UsedByKind) AllValues() []UsedByKind {
-	return []UsedByKind{
-		UsedByKindBroadcast,
-		UsedByKindAutomation,
-		UsedByKindSegment,
-		UsedByKindSegmentErasure,
-		UsedByKindRule,
-		UsedByKindEnrollment,
-		UsedByKindOnsiteForm,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s UsedByKind) MarshalText() ([]byte, error) {
-	switch s {
-	case UsedByKindBroadcast:
-		return []byte(s), nil
-	case UsedByKindAutomation:
-		return []byte(s), nil
-	case UsedByKindSegment:
-		return []byte(s), nil
-	case UsedByKindSegmentErasure:
-		return []byte(s), nil
-	case UsedByKindRule:
-		return []byte(s), nil
-	case UsedByKindEnrollment:
-		return []byte(s), nil
-	case UsedByKindOnsiteForm:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *UsedByKind) UnmarshalText(data []byte) error {
-	switch UsedByKind(data) {
-	case UsedByKindBroadcast:
-		*s = UsedByKindBroadcast
-		return nil
-	case UsedByKindAutomation:
-		*s = UsedByKindAutomation
-		return nil
-	case UsedByKindSegment:
-		*s = UsedByKindSegment
-		return nil
-	case UsedByKindSegmentErasure:
-		*s = UsedByKindSegmentErasure
-		return nil
-	case UsedByKindRule:
-		*s = UsedByKindRule
-		return nil
-	case UsedByKindEnrollment:
-		*s = UsedByKindEnrollment
-		return nil
-	case UsedByKindOnsiteForm:
-		*s = UsedByKindOnsiteForm
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}

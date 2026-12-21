@@ -739,7 +739,7 @@ env = { GOEXPERIMENT = "nojsonv2" }
 usage = 'arg "[packages]" var=#true help="the packages whose converters to generate (every Converter package by default)"'
 run = '''
 eval "set -- ${usage_packages:-}"
-[ $# -gt 0 ] || set -- ./internal/api/collect/resources ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./ee/api/service/resources ./internal/api/collect/collecterror/mapping ./internal/server/formresources/formerror/mapping ./internal/api/staff/stafferror/mapping ./ee/api/staff/staffeeerror/mapping ./ee/api/service/serviceerror/mapping ./internal/api/problem/external/mapping ./internal/server/formresources
+[ $# -gt 0 ] || set -- ./internal/api/collect/resources ./internal/api/site/resources ./internal/api/external/resources ./internal/api/staff/resources ./ee/api/staff/resources ./ee/api/service/resources ./internal/server/formresources/formerror/mapping ./internal/api/staff/stafferror/mapping ./ee/api/staff/staffeeerror/mapping ./ee/api/service/serviceerror/mapping ./internal/api/problem/external/mapping ./internal/server/formresources
 heavy -- go run ./tools/goverter gen "$@"
 '''
 

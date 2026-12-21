@@ -51,3 +51,20 @@ func TestCollectKeepsTheRetryDelayForANewLimit(t *testing.T) {
 	require.Equal(t, "7", w.Header().Get("Retry-After"))
 	require.JSONEq(t, `{"code":"rate_limited","detail":"try later","title":"Too Many Requests","status":429,"retryAfter":7}`, w.Body.String())
 }
+
+func TestCollectRetainsFieldDetailsWhenTheReasonIsPrivate(t *testing.T) {
+	failure := response.Body(http.StatusBadRequest, "invalid body")
+	failure.Fields = []response.FieldFailure{
+		{Code: "future_rule", Detail: "invalid event"},
+		{Code: validation.CodeRequired, Detail: "missing action"},
+	}
+	w := httptest.NewRecorder()
+	collecterror.Write(t.Context(), w, failure)
+	require.JSONEq(t, `{
+        "code":"invalid_request","status":400,"title":"Bad Request","detail":"invalid body",
+        "errors":[
+            {"pointer":"","code":"invalid_value","detail":"invalid event"},
+            {"pointer":"","code":"required","detail":"missing action"}
+        ]
+    }`, w.Body.String())
+}

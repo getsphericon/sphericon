@@ -6,21 +6,6 @@
  * OpenAPI spec version: 1.0.0
  */
 /**
- * The versions of the external API (ADR 0222), each the date it was released on, oldest first. The
- * last is the current one. A client names the version it speaks in the `Sphericon-Version` request
- * header, and a credential (an API token, an Agent connection) and a Webhook endpoint pin the
- * current one when they are created. A version is added here and nowhere else: the server and its
- * SDKs read it from this enum. It lives in the common contract because the `unknown_api_version`
- * refusal lists the served ones in `ProblemDetails.servedVersions`; only /api sends it.
- */
-export type ApiVersion = typeof ApiVersion[keyof typeof ApiVersion];
-
-
-export const ApiVersion = {
-  '2026-12-10': '2026-12-10',
-} as const;
-
-/**
  * @maxLength 35
  */
 export type BrowserLocale = string;
@@ -53,7 +38,7 @@ export interface CollectEventInput {
      */
   visitorId: string;
   /**
-     * The customer's own action; one in the namespace of a System event (`SystemEventAction`) is
+     * The customer's own action; one in the namespace of a System event is
      * refused
      * @minLength 1
      * @maxLength 255
@@ -205,12 +190,6 @@ export interface CollectTelegramStartLinkInput {
 }
 
 /**
- * An ISO 3166-1 alpha-2 country code, upper case (`US`, `DE`)
- * @pattern ^[A-Z]{2}$
- */
-export type CountryCode = string;
-
-/**
  * A primary key, written as a decimal string so JavaScript never rounds it. The pattern
  * says what a key is: positive and written without leading zeros, and eighteen digits is the
  * most it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is
@@ -237,12 +216,8 @@ export const ProblemCode = {
   forbidden: 'forbidden',
   not_found: 'not_found',
   invalid_state: 'invalid_state',
-  already_exists: 'already_exists',
-  archived: 'archived',
-  in_use: 'in_use',
   gone: 'gone',
   payload_too_large: 'payload_too_large',
-  input_required: 'input_required',
   rate_limited: 'rate_limited',
   internal_error: 'internal_error',
   unavailable: 'unavailable',
@@ -250,28 +225,7 @@ export const ProblemCode = {
   invalid_type: 'invalid_type',
   invalid_value: 'invalid_value',
   unknown_property: 'unknown_property',
-  second_factor_required: 'second_factor_required',
-  email_verification_required: 'email_verification_required',
-  staff_totp_reconfirmation_required: 'staff_totp_reconfirmation_required',
-  permission_required: 'permission_required',
-  signup_closed: 'signup_closed',
-  bot_check_failed: 'bot_check_failed',
-  bot_check_unavailable: 'bot_check_unavailable',
   migrations_pending: 'migrations_pending',
-  revision_changed: 'revision_changed',
-  precondition_required: 'precondition_required',
-  idempotency_key_reused: 'idempotency_key_reused',
-  idempotency_key_in_use: 'idempotency_key_in_use',
-  unknown_api_version: 'unknown_api_version',
-  postal_address_required: 'postal_address_required',
-  consent_statement_required: 'consent_statement_required',
-  local_time_passed: 'local_time_passed',
-  unverified_from: 'unverified_from',
-  confirmation_email_required: 'confirmation_email_required',
-  unsubscribe_not_liftable: 'unsubscribe_not_liftable',
-  image_storage_not_configured: 'image_storage_not_configured',
-  topic_fixed: 'topic_fixed',
-  topic_archived: 'topic_archived',
 } as const;
 
 /**
@@ -307,46 +261,6 @@ export interface FormResponseContext {
   entryReferrer?: string;
   entryCampaign?: FormEntryCampaign;
 }
-
-/**
- * Whether this is the Visitor's first visit to this site and Workspace.
- */
-export type FormVisitKind = typeof FormVisitKind[keyof typeof FormVisitKind];
-
-
-export const FormVisitKind = {
-  new: 'new',
-  returning: 'returning',
-} as const;
-
-/**
- * The header of an answer that is a repeat (ADR 0222): a request that carried an `Idempotency-Key`
- * the server has already answered gets the stored answer again, success or refusal, and this
- * header says so. Only the operations that take the key can answer it; no other answer carries it.
- */
-export interface IdempotentReplayHeader { [key: string]: unknown }
-
-/**
- * The https URL of an image
- * @maxLength 2048
- * @pattern ^https://\S+$
- */
-export type ImageUrl = string;
-
-/**
- * A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)
- * @maxLength 35
- * @pattern ^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$
- */
-export type LocaleTag = string;
-
-/**
- * What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
- * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (400).
- * @maxLength 100
- */
-export type Name = string;
 
 export type OnsiteFormObservationDevice = typeof OnsiteFormObservationDevice[keyof typeof OnsiteFormObservationDevice];
 
@@ -411,51 +325,6 @@ export interface ProblemDebug {
 }
 
 /**
- * What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind
- * of live user a removal can find, so a client branches on it without parsing text.
- */
-export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
-
-
-export const UsedByKind = {
-  broadcast: 'broadcast',
-  automation: 'automation',
-  segment: 'segment',
-  segmentErasure: 'segmentErasure',
-  rule: 'rule',
-  enrollment: 'enrollment',
-  onsiteForm: 'onsiteForm',
-} as const;
-
-/**
- * A row that uses the one a removal was refused for: what a client shows to say what to
- * change first
- */
-export interface UsedBy {
-  /** What kind of row it is */
-  kind: UsedByKind;
-  /** Its id */
-  id: EntityId;
-  /** Its name */
-  name: string;
-  /**
-     * How many rows the entry stands for; absent means one. An `enrollment` entry names the
-     * Automation (id, name) and counts its active Enrollments.
-     */
-  count?: number;
-}
-
-/**
- * A Workspace the User is the only Owner of, which blocks User deletion
- */
-export interface SoleOwnedWorkspace {
-  /** The Workspace id */
-  id: EntityId;
-  /** Display name */
-  name: string;
-}
-
-/**
  * RFC 9457 Problem Details
  */
 export interface ProblemDetails {
@@ -475,215 +344,15 @@ export interface ProblemDetails {
   errors?: FieldProblem[];
   /** Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait */
   retryAfter?: number;
-  /**
-     * When the next request of the kind a 429 refused will be accepted; sent only by the Sign-up
-     * address wait of a verification mail request (ADR 0223)
-     */
-  nextRequestAt?: Timestamp;
-  /** How the person stopped, sent by `unsubscribe_not_liftable`: the `via` of the opt-out that stands, a value of `OptOutVia` of the consent contracts */
-  via?: string;
   /** Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`) */
   debug?: ProblemDebug;
-  /**
-     * A removal refused because live work still uses the row (a 409, ADR 0049): the rows that
-     * use it, never empty
-     */
-  usedBy?: UsedBy[];
-  /**
-     * A refused User deletion (ADR 0050): the live Workspaces the User is the only Owner of, each
-     * handed over or deleted first; empty when the refusal is another rule's
-     */
-  workspaces?: SoleOwnedWorkspace[];
-  /**
-     * The versions of the API this instance serves, oldest first, sent only by `unknown_api_version`
-     * (ADR 0222): what the client can name in `Sphericon-Version` instead
-     */
-  servedVersions?: ApiVersion[];
 }
 
 /**
- * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): every
- * success response of /api spreads them. The rate-limit middleware writes them before the handler
+ * The rate limit of the token a response answers, in the headers of the IETF draft (ADR 0222): the
+ * rate-limit middleware writes them before the handler
  * runs, so they are optional here and no handler sets them: the server is their one writer
  * (ADR 0025).
  */
 export interface RateLimitHeaders { [key: string]: unknown }
-
-/**
- * A BCP 47 tag, with its region, that a User picks for how the app shows dates, times and
- * numbers (`en-GB`, `de-DE`). A malformed tag is refused by the handler (400).
- * @maxLength 35
- */
-export type RegionalFormat = string;
-
-/**
- * The namespaces of an Event's action that belong to Sphericon, each with its dot: /collect and
- * /api refuse a customer's action that starts with one, however it is cased or padded. It reserves
- * the whole namespace, not only the actions declared today, so a customer cannot impersonate a
- * System event added later; it is therefore declared here, not derived from `SystemEventAction`.
- */
-export type ReservedActionPrefix = typeof ReservedActionPrefix[keyof typeof ReservedActionPrefix];
-
-
-export const ReservedActionPrefix = {
-  email: 'email.',
-  marketing: 'marketing.',
-  contact: 'contact.',
-  automation: 'automation.',
-  telegram: 'telegram.',
-  sms: 'sms.',
-  message: 'message.',
-  onsite_form: 'onsite_form.',
-  audit: 'audit.',
-  needs_attention: 'needs_attention.',
-  suppression: 'suppression.',
-  instance_activity: 'instance_activity.',
-} as const;
-
-/**
- * The revision of a resource a person edits (ADR 0119), starting at 1: every write of what it
- * shows moves it, a background job's record of its own (a delivery failure, a provider's reading)
- * does not.
- * The resource carries the one of the state it shows, and an update names the one it was made on:
- * a stale one is a 409 with code `revision_changed`, and nothing is written.
- * @minimum 1
- */
-export type Revision = number;
-
-/**
- * The body of an editor's operation on stored content (Publish, Revert): the revision of what the
- * editor shows (ADR 0119)
- */
-export interface RevisionInput {
-  /** The resource's `revision` the operation was made on: the one it was read with */
-  revision: Revision;
-}
-
-/**
- * When the form can return after a visitor closes it. Defaults to afterDays.
- */
-export type SiteOnsiteFormCloseFrequency = typeof SiteOnsiteFormCloseFrequency[keyof typeof SiteOnsiteFormCloseFrequency];
-
-
-export const SiteOnsiteFormCloseFrequency = {
-  never: 'never',
-  afterDays: 'afterDays',
-  nextVisit: 'nextVisit',
-} as const;
-
-/**
- * The device type determined by the browser's primary pointer.
- */
-export type SiteOnsiteFormDevice = typeof SiteOnsiteFormDevice[keyof typeof SiteOnsiteFormDevice];
-
-
-export const SiteOnsiteFormDevice = {
-  desktop: 'desktop',
-  mobile: 'mobile',
-} as const;
-
-/**
- * How the On-site form occupies the page, fixed at creation.
- */
-export type SiteOnsiteFormFormat = typeof SiteOnsiteFormFormat[keyof typeof SiteOnsiteFormFormat];
-
-
-export const SiteOnsiteFormFormat = {
-  popup: 'popup',
-  'slide-in': 'slide-in',
-  bar: 'bar',
-  embedded: 'embedded',
-} as const;
-
-/**
- * Which of the qualifying On-site forms takes precedence. Defaults to normal.
- */
-export type SiteOnsiteFormPriority = typeof SiteOnsiteFormPriority[keyof typeof SiteOnsiteFormPriority];
-
-
-export const SiteOnsiteFormPriority = {
-  high: 'high',
-  normal: 'normal',
-  low: 'low',
-} as const;
-
-/**
- * How a page URL is compared with a rule value.
- */
-export type SiteOnsiteFormURLMatch = typeof SiteOnsiteFormURLMatch[keyof typeof SiteOnsiteFormURLMatch];
-
-
-export const SiteOnsiteFormURLMatch = {
-  equals: 'equals',
-  contains: 'contains',
-  startsWith: 'startsWith',
-  wildcard: 'wildcard',
-} as const;
-
-export interface SiteOnsiteFormURLRule {
-  operator: SiteOnsiteFormURLMatch;
-  value: string;
-}
-
-/**
- * The action of an Event that Sphericon records.
- */
-export type SystemEventAction = typeof SystemEventAction[keyof typeof SystemEventAction];
-
-
-export const SystemEventAction = {
-  onsite_formshown: 'onsite_form.shown',
-  onsite_formclosed: 'onsite_form.closed',
-  onsite_formclicked: 'onsite_form.clicked',
-  onsite_formsubmitted: 'onsite_form.submitted',
-  contactcreated: 'contact.created',
-  messageclicked: 'message.clicked',
-  messagesent: 'message.sent',
-  messageskipped: 'message.skipped',
-  messagefailed: 'message.failed',
-  messageunconfirmed: 'message.unconfirmed',
-  messagedelivered: 'message.delivered',
-  messageundelivered: 'message.undelivered',
-  emaildelayed: 'email.delayed',
-  emaildropped: 'email.dropped',
-  emailopened: 'email.opened',
-  emailunsubscribed: 'email.unsubscribed',
-  emailbounced: 'email.bounced',
-  emailcomplained: 'email.complained',
-  emailconfirmed: 'email.confirmed',
-  contacttagged: 'contact.tagged',
-  contactuntagged: 'contact.untagged',
-  contactfield_changed: 'contact.field_changed',
-  automationenrolled: 'automation.enrolled',
-  automationcompleted: 'automation.completed',
-  automationgoal_reached: 'automation.goal_reached',
-  automationexited: 'automation.exited',
-  automationfailed: 'automation.failed',
-  telegrambound: 'telegram.bound',
-  telegramunbound: 'telegram.unbound',
-  telegramreceived: 'telegram.received',
-  telegramunsubscribed: 'telegram.unsubscribed',
-  telegramresubscribed: 'telegram.resubscribed',
-  smsreceived: 'sms.received',
-  smsconfirmed: 'sms.confirmed',
-  smsunsubscribed: 'sms.unsubscribed',
-  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
-  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
-  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
-  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
-  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
-  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
-  emailresubscribed: 'email.resubscribed',
-  contacterased: 'contact.erased',
-  contactconsent_superseded: 'contact.consent_superseded',
-  contactopt_outs_carried: 'contact.opt_outs_carried',
-} as const;
-
-export type TimeZoneName = string;
-
-/**
- * The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.
- * Separate from a resource's revision, which every write moves.
- */
-export type VersionNumber = number;
 
