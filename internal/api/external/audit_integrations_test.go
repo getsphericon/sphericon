@@ -27,12 +27,15 @@ func tokenActor(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Scope
 	}
 }
 
-// assertTokenAudited checks the queued events hold exactly the wanted actions, in order, for one
-// target: every entry is attributed to the token, and no secret (nor any sealed value the
-// row held) reaches an entry; a sensitive field appears in a diff only as "changed".
+// assertTokenAudited checks the queued events of one target hold exactly the wanted actions, in
+// order: every entry is attributed to the token, and no secret (nor any sealed value the row
+// held) reaches an entry; a sensitive field appears in a diff only as "changed". The entries of
+// another target (the first sender an account is saved with) are checked by the caller.
 func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope, targetID externalapi.EntityID, targetName string, wantActions, sensitiveFields, secrets []string) {
 	t.Helper()
-	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	got := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
+		return e.TargetID == string(targetID)
+	})
 	actions := lo.Map(got, func(e *events.AuditEntry, _ int) string { return e.Action })
 	require.Equal(t, wantActions, actions)
 	actor := tokenActor(t, env, scopes...)
@@ -80,6 +83,12 @@ func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
 	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: created.ID})
 	require.NoError(t, err)
 
+	// The account the Integration sends through is saved with its first sender (#3410): one more
+	// Integration, created by the token, that the entries below are not about.
+	others := lo.FilterMap(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) (string, bool) {
+		return e.Action, e.TargetID != string(created.ID)
+	})
+	require.Equal(t, []string{"integration.create"}, others)
 	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, created.ID, "Audited mailer",
 		[]string{"integration.create", "integration.update", "integration.discard"},
 		[]string{"config_encrypted"},

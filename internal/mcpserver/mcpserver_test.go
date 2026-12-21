@@ -84,7 +84,7 @@ var (
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "whoami", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
-		"automations_preview_http_step", "contact_exports_create", "destinations_lookup", "email_lint", "rules_preview_firing", "segments_preview",
+		"automations_preview_http_step", "contact_data_exports_create", "destination_lookups_create", "privacy_data_exports_create", "email_lint", "rules_preview_firing", "segments_preview",
 	}
 	createTools = []string{
 		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "confirmations_create", "contacts_create",
@@ -107,7 +107,7 @@ var (
 	changeViaPut = []string{"broadcasts_set_segment", "connections_put_order_subscription"}
 	removeTools  = []string{
 		"captured_messages_delete", "connections_delete", "connections_delete_authorization", "connections_delete_order_subscription", "contacts_delete", "integrations_delete", "rules_delete",
-		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "webhooks_delete",
+		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
 	sendTools      = []string{"emails_send", "contacts_confirmation_request", "broadcasts_schedule", "broadcasts_unschedule", "automations_publish", "rules_publish"}
@@ -771,6 +771,13 @@ func senderConnection(t *testing.T, s *mcp.ClientSession, provider string, autho
 	t.Helper()
 	res := call(t, s, "connections_create", map[string]any{
 		"name": provider, "providerId": provider, "authorization": authorization,
+		// An account of a sending Provider is saved with its first sender (#3410).
+		"sender": map[string]any{
+			"name": "First sender",
+			"config": map[string]any{
+				"kind": "generic", "providerId": provider, "channel": "email", "values": map[string]any{"from": "first@acme.test"},
+			},
+		},
 	})
 	require.False(t, res.IsError, res.Text)
 	var account struct {
