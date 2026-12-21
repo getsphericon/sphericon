@@ -169,7 +169,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 		},
 		"POST /engagement-tracking-refusals": func(t *testing.T) created {
 			t.Helper()
-			res, err := testhelper.RecordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf("located@example.com", trackingAt))
+			res, err := recordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf("located@example.com", trackingAt))
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},

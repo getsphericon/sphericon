@@ -3,9 +3,6 @@ package external
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 
@@ -117,7 +114,7 @@ func (h *Handlers) ConnectionsGetOrderSubscription(ctx context.Context, params e
 }
 
 func (h *Handlers) ConnectionsPutOrderSubscription(ctx context.Context, params externalapi.ConnectionsPutOrderSubscriptionParams) (*externalapi.OrderSubscription, error) {
-	row, err := h.setOrderSubscription(ctx, params.ConnectionId, true)
+	row, err := h.Connections.SubscribeOrders(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), h.AppURL)
 	if err != nil {
 		return nil, err
 	}
@@ -125,12 +122,8 @@ func (h *Handlers) ConnectionsPutOrderSubscription(ctx context.Context, params e
 }
 
 func (h *Handlers) ConnectionsDeleteOrderSubscription(ctx context.Context, params externalapi.ConnectionsDeleteOrderSubscriptionParams) error {
-	_, err := h.setOrderSubscription(ctx, params.ConnectionId, false)
+	_, err := h.Connections.UnsubscribeOrders(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), h.AppURL)
 	return err
-}
-
-func (h *Handlers) setOrderSubscription(ctx context.Context, connectionID externalapi.EntityId, active bool) (*ent.Connection, error) {
-	return h.Connections.SetOrderSubscription(ctx, auth.TokenScoped(ctx), resources.EntityKey(connectionID), connections.OrderSubscriptionInput{Active: active, Origin: h.AppURL})
 }
 
 func (h *Handlers) ConnectionsCreateCustomerImportPreview(ctx context.Context, req *externalapi.CustomerImportPageInput, params externalapi.ConnectionsCreateCustomerImportPreviewParams) (*externalapi.CustomerImportPreview, error) {
@@ -150,11 +143,7 @@ func (h *Handlers) ConnectionsGetCustomerImport(ctx context.Context, params exte
 }
 
 func (h *Handlers) ConnectionsUpdateCustomerImport(ctx context.Context, req *externalapi.SetCustomerImportInput, params externalapi.ConnectionsUpdateCustomerImportParams) (*externalapi.CustomerImportSettings, error) {
-	id := resources.EntityKey(params.ConnectionId)
-	if err := h.CustomerImport.Save(ctx, auth.TokenScoped(ctx), id, inputs.CustomerImportSettings(req)); err != nil {
-		return nil, err
-	}
-	settings, err := h.Connections.CustomerImportSettings(ctx, auth.TokenScoped(ctx), id)
+	settings, err := h.CustomerImport.Save(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionId), inputs.CustomerImportSettings(req))
 	if err != nil {
 		return nil, err
 	}

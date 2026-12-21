@@ -31,7 +31,7 @@ func TestExternalConsentRecordsAreReadBackByTheIDTheirCreateAnswered(t *testing.
 	require.NoError(t, err)
 	confirmed, err := c.ConfirmationsCreate(ctx, smsConsent("+1 415 555 0901"), externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
-	tracked, err := testhelper.RecordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf("read-back@example.com", trackingAt))
+	tracked, err := recordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf("read-back@example.com", trackingAt))
 	require.NoError(t, err)
 
 	t.Run("Suppression", func(t *testing.T) {
@@ -128,7 +128,7 @@ func TestExternalDestinationLookupAnswersTheStateOfAnAddressWithAndWithoutAConta
 		require.NoError(t, err)
 		_, err = c.UnsubscribesCreate(ctx, &externalapi.CreateUnsubscribeInput{Destination: fixtures.ContactAliceEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts())}, externalapi.UnsubscribesCreateParams{})
 		require.NoError(t, err)
-		_, err = testhelper.RecordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf(fixtures.ContactAliceEmail, trackingAt))
+		_, err = recordTracking(ctx, c, externalapi.EngagementTrackingStateDenied, trackingOf(fixtures.ContactAliceEmail, trackingAt))
 		require.NoError(t, err)
 
 		after := lookup(externalapi.ConsentChannelEmail, fixtures.ContactAliceEmail)

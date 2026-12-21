@@ -24,11 +24,7 @@ func (h *Handlers) SiteConnectionsGetCustomerImport(ctx context.Context, params 
 }
 
 func (h *Handlers) SiteConnectionsUpdateCustomerImport(ctx context.Context, req *siteapi.SetCustomerImportInput, params siteapi.SiteConnectionsUpdateCustomerImportParams) (*siteapi.CustomerImportSettings, error) {
-	id := resources.EntityKey(params.ConnectionId)
-	if err := h.CustomerImport.Save(ctx, workspaceScope(ctx), id, inputs.CustomerImportSettings(req)); err != nil {
-		return nil, err
-	}
-	settings, err := h.Connections.CustomerImportSettings(ctx, workspaceScope(ctx), id)
+	settings, err := h.CustomerImport.Save(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionId), inputs.CustomerImportSettings(req))
 	if err != nil {
 		return nil, err
 	}

@@ -816,7 +816,7 @@ set -eu
 # Bundler and RubyGems must run with this Ruby even when the host has a system Ruby.
 export PATH="{{ tools.ruby.path }}/bin:$PATH"
 bundle install
-bundle exec ruby -Ilib -rsphericon -e 'Sphericon.connect("https://example.test/api", "example").auth.me'
+bundle exec ruby -Ilib -rsphericon -e 'Sphericon.connect("https://example.test/api", "example").me'
 gem build sphericon.gemspec --output ../../.cache/sphericon.gem
 '''
 
