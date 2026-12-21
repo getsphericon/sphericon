@@ -15,7 +15,7 @@ import (
 func (u *UseCase) verifyPreference(ctx context.Context, scope *ent.Scoped, link messagetoken.UnsubLink) (linktarget.Unsubscribe, destinationproof.Proof, error) {
 	target := link.Target()
 	if target.WorkspaceID != scope.WorkspaceID() {
-		return linktarget.Unsubscribe{}, destinationproof.Proof{}, errPreferenceLinkInvalid
+		return linktarget.Unsubscribe{}, destinationproof.Proof{}, destinationproof.ErrPreferenceLinkInvalid
 	}
 	destination, err := unsubscribes.Destination(target.Channel, target.Destination)
 	if err != nil {

@@ -6,28 +6,18 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"unicode/utf8"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
-)
-
-var (
-	errPreferenceLinkInvalid       = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
-	errPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
 )
 
 // MaskedDestination is the public label of a Destination. Its construction never retains the
@@ -157,13 +147,14 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 	}
 	target.Destination = consent.Destination
 	page.Channel = &target.Channel
-	label, held, err := u.describe(ctx, s, target, link)
+	description, err := u.actions.Describe(ctx, s, target, link)
 	if err != nil {
 		return PreferenceView{}, err
 	}
-	page.Destination = &MaskedDestination{Label: label}
-	page.HasContact = held
-	if held && unsubscribes.SupportsSourceReturn(target.Channel) && proof.Matches(s.WorkspaceID(), target.Channel, target.Destination) {
+	page.Destination = &MaskedDestination{Label: description.Label}
+	page.HasContact = description.Held
+	proven := proof.Matches(s.WorkspaceID(), target.Channel, target.Destination)
+	if page.HasContact && unsubscribes.SupportsSourceReturn(target.Channel) && proven {
 		page.Grant = GrantDirect
 	}
 	if consent.Suppression != nil {
@@ -182,7 +173,7 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 			page.ChannelStop = channelStop(target.Channel)
 		}
 	}
-	if held && page.Grant != GrantDirect {
+	if page.HasContact && page.Grant != GrantDirect {
 		page.Grant, page.WideningReason, err = u.freshLinkOption(ctx, s, target, link)
 		if err != nil {
 			return PreferenceView{}, err
@@ -198,8 +189,8 @@ func (u *UseCase) ReadPreferences(ctx context.Context, s *ent.Scoped, link messa
 		}
 	case channels.SMS, channels.Telegram:
 	}
-	page.Tracking, err = u.preferenceTracking(ctx, s, target, proof, held, page.Grant, page.WideningReason)
-	return page, err
+	page.Tracking = preferenceTracking(consent.Tracking, page, proven)
+	return page, nil
 }
 
 // optOutPreference validates a selection against this Destination's sources and records the choice with its
@@ -220,7 +211,7 @@ func (u *UseCase) optOutPreference(ctx context.Context, s *ent.Scoped, link mess
 			return err
 		}
 		if !slices.ContainsFunc(sources, func(c PreferenceSource) bool { return c.Source == selection }) {
-			return errPreferenceSourceUnavailable
+			return unsubscribes.ErrPreferenceSourceUnavailable
 		}
 	}
 	originSource := target.Source
@@ -232,7 +223,7 @@ func (u *UseCase) optOutPreference(ctx context.Context, s *ent.Scoped, link mess
 func liveWorkspace(ctx context.Context, s *ent.Scoped) error {
 	erased, err := workspaces.NewErasures().Erased(ctx, s)
 	if ent.IsNotFound(err) || erased {
-		return errPreferenceLinkInvalid
+		return destinationproof.ErrPreferenceLinkInvalid
 	}
 	if err != nil {
 		return fmt.Errorf("read the preference link's workspace: %w", err)
@@ -387,49 +378,4 @@ func nest(list []PreferenceSource) ([]PreferenceSource, []PreferenceTopic) {
 		}
 	}
 	return sources, groups
-}
-
-func (u *UseCase) describe(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (label string, hasContact bool, err error) {
-	switch target.Channel {
-	case channels.Email:
-		address := emailaddress.Address(target.Destination)
-		local := address.Local()
-		_, size := utf8.DecodeRuneInString(local)
-		held, err := u.contacts.HoldsEmail(ctx, s, address)
-		return local[:size] + "***@" + address.Domain(), held, err
-	case channels.SMS:
-		digits := target.Destination[len(target.Destination)-2:]
-		held, err := u.contacts.HoldsPhone(ctx, s, target.Destination)
-		return digits, held, err
-	case channels.Telegram:
-		ids, err := bindings.NewReads().TelegramUserContacts(ctx, s, target.Destination)
-		if err != nil {
-			return "", false, err
-		}
-		integrationID, err := u.preferenceBot(ctx, s, target, link)
-		if err != nil {
-			return "", false, err
-		}
-		name, err := u.botName(ctx, s, integrationID)
-		return name, len(ids) > 0, err
-	}
-	return "", false, errPreferenceLinkInvalid
-}
-
-func (u *UseCase) botName(ctx context.Context, s *ent.Scoped, integrationID int64) (string, error) {
-	if integrationID == 0 {
-		return "", nil
-	}
-	bot, err := u.integrations.Get(ctx, s, integrationID)
-	if errors.Is(err, integrations.ErrNotFound) {
-		return "", nil
-	}
-	if err != nil {
-		return "", err
-	}
-	cfg, err := u.integrations.Redact(bot)
-	if err != nil || cfg.Generic == nil || cfg.Generic.Address == "" {
-		return "", err
-	}
-	return "@" + cfg.Generic.Address, nil
 }

@@ -6,6 +6,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
+// ErrPreferenceLinkInvalid refuses a Preference link with no live Workspace in its scope.
+var ErrPreferenceLinkInvalid = validation.InvalidReference("preference page: invalid link", i18n.ErrorsTrackingLinkInvalid)
+
 // errFreshLinkRequired refuses a change that needs verified possession of its Destination.
 var errFreshLinkRequired = validation.Denied("consent: a fresh link is required", i18n.ErrorsPreferenceFreshLinkRequired)
 
