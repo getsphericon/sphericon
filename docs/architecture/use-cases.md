@@ -43,11 +43,11 @@ resolves its signed reference through `users.Links`, checks the answers and reco
 being its `SignInWithProvider` whole (ADR 0111: the provider's answer, the Invitation, the Sign-up
 items, the decision, the link of a link flow, the Second factor and `user.login`; it returns what
 happened, signed in, a Second factor due, a Pending sign-up or an identity linked, and the callback
-turns that into a cookie or a redirect). The use
-case is a `UseCase` type built by `New` from what it needs (the bus, the Instance clock: ADR 0104
-states the call contract every use case follows, which the `callshape` analyzer checks), registered in
-`internal/app/container.go` and handed to the drivers through their `Deps` (the job runner's
-included: the Workspace erase job calls `workspacedeletion`). It takes the
+turns that into a cookie or a redirect).
+A use case package can expose [several role types](modules.md#shapes-under-the-call-contract),
+each with its own constructor. The wiring in `internal/app/container.go` builds each type from
+what it needs (the bus, the Instance clock) and hands it to drivers through their `Deps`
+(the job runner's included: the Workspace erase job calls `workspacedeletion`). A use case takes the
 `*ent.Scoped` its driver built, opens the transaction the domain modules it calls join (taking the
 Workspace lock where ADR 0099 requires it, so a removal that runs the Removal check opens it with
 `WithinWorkspaceLockTx`, as `tagdeletion` and `customfieldretyping` do; `contacterasure` opens `WithinScopedPurgeTx`, takes no Workspace lock and locks the Contact through `contactlock` (it deletes the Contact's queued jobs, and a job already running finishes, ADR 0021); `unsubscriberecording` opens one `WithinScopedTx` for the opt-out, any Telegram link exit and anonymous attribution work), reads them, and changes their rows only through their functions
