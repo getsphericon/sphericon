@@ -57,7 +57,7 @@ await eventsCreate({
   ],
 })
 
-const { data, status, headers } = await contactsList({ limit: 50 })
+const { data, status, headers } = await contactsList({ page: 2, pageSize: 50 })
 if (status !== 200) {
   console.error(data.detail, headers.get('Retry-After'))
 }
