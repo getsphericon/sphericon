@@ -16,11 +16,18 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -102,7 +109,14 @@ func (e *realEnv) queueThrough(t *testing.T, wrap func(events.JobQueue) events.J
 func (e *realEnv) stepper(t *testing.T, sender messaging.EmailSender) *automations.StepExecution {
 	t.Helper()
 	bus := e.bus(t)
-	mod := outboundmessages.New(bus, holds.New(nil, func() bool { return true }, 0, time.Now), resolvingTo(sender), messagetoken.New(e.env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](e.env), outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	mod := outboundmessages.New(
+		outboundmessages.NewRouting(resolvingTo(sender), nil, nil, testhelper.Module[*integrations.Module](e.env), testhelper.Module[*sendingdomains.Module](e.env), testhelper.Module[*integrations.Standing](e.env)),
+		outboundmessages.NewLinks(messagetoken.New(e.env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](e.env)),
+		outboundmessages.NewClaims(bus, testhelper.Module[*frequencycap.Module](e.env), testhelper.Module[*providerlimit.Module](e.env), outboundmessages.Config{}, time.Now),
+		testhelper.Module[*outboundmessages.Recipients](e.env),
+		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](e.env), time.Now),
+		outboundmessages.NewWorkspacePolicy(holds.New(nil, func() bool { return true }, 0, time.Now), testhelper.Module[*workspaces.Module](e.env), false, false),
+	)
 	return automations.NewStepExecution(bus, mod, testhelper.Module[*contacts.Module](e.env), testhelper.Module[*notifies.Module](e.env), nil, e.fence, nil, nil, time.Now)
 }
 

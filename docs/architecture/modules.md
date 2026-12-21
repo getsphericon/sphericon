@@ -324,6 +324,13 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   scheduler takes the scheduler in its constructor, and what the adapter knew of one job (its
   Workspace, the queue's client of the job) reaches it through the arguments and the context of
   its method.
+- **State of one call** (ADR 0338). A long operation can give its steps an unexported receiver
+  holding the module and the facts they share. Outbound `Send` builds one after the gate with
+  the request, Workspace, Channel, gate result, Destination and any existing claim. Steps pass
+  the context and scope as arguments, including the transaction's own scope when one is open.
+  Each step passes its result, such as a claim or rendered message, to the next step. The receiver
+  holds no clock reading. Each step reads the clock when it needs it, keeping lease fences,
+  hand-over and observations at the point of the write.
 - **Who builds it.** The wiring (`internal/app/container.go`), except a package easement fences to
   its importers (`<module>unchecked`, `<module>use`, ADR 0110): each importer builds its own in its
   constructor from what the wiring gave it, so the fence stays as it is. `tagdeletion.New` takes the

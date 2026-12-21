@@ -12,14 +12,19 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -55,11 +60,17 @@ func (f fromByIntegration) EmailSender(_ context.Context, _ *ent.Scoped, integ *
 func TestViewsWarnOnAnEmailStepWhoseIntegrationSendsFromANoReplyAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	noReply := "no-reply@" + fixtures.SendingDomainVerifiedDomain
-	out := outboundmessages.New(env.Bus, testhelper.Module[*holds.Holds](env), fromByIntegration{
-		fixtures.IntegrationAcmeMailgunID: noReply,
-		fixtures.IntegrationAcmeDefaultID: "news@" + fixtures.SendingDomainVerifiedDomain,
-	}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{}, outboundmessages.Config{}, time.Now)
+	out := outboundmessages.New(
+		outboundmessages.NewRouting(fromByIntegration{
+			fixtures.IntegrationAcmeMailgunID: noReply,
+			fixtures.IntegrationAcmeDefaultID: "news@" + fixtures.SendingDomainVerifiedDomain,
+		}, nil, nil, testhelper.Module[*integrations.Module](env), testhelper.Module[*sendingdomains.Module](env), testhelper.Module[*integrations.Standing](env)),
+		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env)),
+		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
+		testhelper.Module[*outboundmessages.Recipients](env),
+		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), time.Now),
+		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
+	)
 	m := automations.New(testhelper.Module[*secrets.Cipher](env), env.Bus, out,
 		testhelper.Module[*linkclick.Module](env), testhelper.Module[*rules.Module](env), testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*orders.Revenues](env), time.Now)
 	v := automations.NewViews(m)

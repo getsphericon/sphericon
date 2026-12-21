@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -34,15 +33,7 @@ func (k *keepingSender) Send(_ context.Context, msg messaging.EmailMessage) (mes
 func (*keepingSender) DeliversOutside() bool { return false }
 
 func moduleThrough(env *testhelper.TestEnv, sender messaging.EmailSender) *outboundmessages.Module {
-	return outboundmessages.New(
-		env.Bus,
-		testhelper.Module[*holds.Holds](env),
-		senders{sender: sender},
-		messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[outboundmessages.Modules](env),
-		outboundmessages.Deps{},
-		outboundmessages.Config{},
-		time.Now,
-	)
+	return emailModule(env, senders{sender: sender}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 }
 
 func TestSenderThatDeliversNowhereIsSentThroughWithoutAVerifiedSendingDomain(t *testing.T) {

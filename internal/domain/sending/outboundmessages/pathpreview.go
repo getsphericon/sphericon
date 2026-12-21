@@ -61,7 +61,7 @@ type PreviewAutomationStepInput struct {
 // It never claims a message, issues a live token, shortens a link or hands off to a provider.
 func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in PreviewAutomationStepInput) (PreviewSend, error) {
 	req := in.Request
-	ws, err := m.workspace(ctx, s)
+	ws, err := workspace(ctx, s)
 	if err != nil {
 		return PreviewSend{}, err
 	}
@@ -75,7 +75,7 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 		return out, err
 	}
 	req.inert = true
-	rendered, err := ch.render(ctx, s, req, 0, dest, ws, false)
+	rendered, err := ch.render(ctx, s, rendering{req: req, dest: dest, ws: ws}, false)
 	switch {
 	case isContentError(err):
 		if out.Verdict != PreviewSkipped {
@@ -120,7 +120,7 @@ func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, 
 	if g.hold != "" {
 		return PreviewSend{Verdict: PreviewSkipped, HoldReason: &g.hold, StopsPath: true}, nil
 	}
-	targets, skip, err := m.recipients(ctx, s, req, ch, g, dest)
+	targets, skip, err := m.recipients(ctx, s, req, ch, g.route, dest)
 	switch {
 	case err != nil:
 		return PreviewSend{}, err

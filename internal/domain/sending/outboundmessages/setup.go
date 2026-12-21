@@ -40,7 +40,7 @@ func (m *Module) SetupSenders(ctx context.Context, s *ent.Scoped) ([]SetupSender
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
-	ws, err := m.workspace(ctx, s)
+	ws, err := workspace(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -67,7 +67,7 @@ func (m *Module) MarkSetupAttention(ctx context.Context, s *ent.Scoped, views []
 		}
 		if ws == nil {
 			var err error
-			if ws, err = m.workspace(ctx, s); err != nil {
+			if ws, err = workspace(ctx, s); err != nil {
 				return err
 			}
 		}
