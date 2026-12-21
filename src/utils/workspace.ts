@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 
+import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 import { getSiteWorkspacesListQueryOptions } from '../generated/site-orval/site-workspaces/site-workspaces.ts'
-import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
 
 // workspaceOptions reads one Workspace of the signed-in User from the Workspace list the console
 // already holds: the list's query, whose select picks the row, so a mutation that refreshes the

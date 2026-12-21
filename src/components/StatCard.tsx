@@ -2,7 +2,7 @@ import { Card, Text } from '@mantine/core'
 import { useId } from 'react'
 import type { ReactNode } from 'react'
 
-import type { OpenCount, OpenRate } from '../generated/site/types.gen.ts'
+import type { OpenCount, OpenRate } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { OpenFigure } from './openFigure/OpenFigure.tsx'
 

@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
+import type { SiteCapturedMessageSummary } from '../../generated/site-orval/models.ts'
 import {
   useSiteCapturedMessagesDeleteAll,
   getSiteCapturedMessagesListQueryOptions,
 } from '../../generated/site-orval/site-captured-messages/site-captured-messages.ts'
-import type { SiteCapturedMessageSummary } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

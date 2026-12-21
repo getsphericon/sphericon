@@ -1,7 +1,10 @@
 import { queryOptions } from '@tanstack/react-query'
 
+import type {
+  IntegrationChannel,
+  SiteIntegrationResource,
+} from '../../generated/site-orval/models.ts'
 import { getSiteSendingDomainsListQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
-import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { splitEmail } from '../../utils/emailAddress.ts'
 
 const requiresSendingDomain: Record<IntegrationChannel, boolean> = {

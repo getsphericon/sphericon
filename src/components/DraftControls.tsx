@@ -3,7 +3,7 @@ import { IconArrowBackUp, IconUpload } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SitePublicationDecision } from '../generated/site/types.gen.ts'
+import type { SitePublicationDecision } from '../generated/site-orval/models.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import {
   offersPublication,

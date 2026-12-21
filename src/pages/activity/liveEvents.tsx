@@ -9,11 +9,14 @@ import { EventActionCell } from '../../components/EventActionName.tsx'
 import { FilterTextInput } from '../../components/FilterInputs.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
+import {
+  SiteTrackingCall as zSiteTrackingCall,
+  SiteTrackingOutcome as zSiteTrackingOutcome,
+} from '../../generated/site-orval/forms.ts'
 import { getSiteLiveEventsListQueryOptions } from '../../generated/site-orval/live-events/live-events.ts'
+import type { SiteTrackingAttempt } from '../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogQueryOptions } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteEventSourcesListQueryOptions } from '../../generated/site-orval/site-event-sources/site-event-sources.ts'
-import type { SiteTrackingAttempt } from '../../generated/site/types.gen.ts'
-import { zSiteTrackingCall, zSiteTrackingOutcome } from '../../generated/site/zod.gen.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/live-events.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { liveEventsListParams } from '../../utils/listParams.ts'

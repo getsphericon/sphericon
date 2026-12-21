@@ -27,6 +27,12 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteAddJoinDomainInput as zSiteAddJoinDomainInput } from '../../generated/site-orval/forms.ts'
+import type {
+  DnsProof,
+  SiteAddJoinDomainInput,
+  SiteJoinDomainResource,
+} from '../../generated/site-orval/models.ts'
 import {
   getSiteJoinDomainsListQueryOptions,
   getSiteDomainJoinGetQueryOptions,
@@ -35,12 +41,6 @@ import {
   useSiteJoinDomainsRemove,
   useSiteJoinDomainsAdd,
 } from '../../generated/site-orval/site-join-domains/site-join-domains.ts'
-import type {
-  DnsProof,
-  SiteAddJoinDomainInput,
-  SiteJoinDomainResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteAddJoinDomainInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

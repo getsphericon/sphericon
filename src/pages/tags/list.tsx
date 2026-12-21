@@ -8,11 +8,11 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import type { SiteTagResource } from '../../generated/site-orval/models.ts'
 import {
   useSiteTagsDelete,
   getSiteTagsListQueryOptions,
 } from '../../generated/site-orval/site-tags/site-tags.ts'
-import type { SiteTagResource } from '../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

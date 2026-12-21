@@ -14,12 +14,12 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteSaveIntegrationCredentialsInput as zSiteSaveIntegrationCredentialsInput } from '../../generated/site-orval/forms.ts'
+import type { SiteIntegrationResource } from '../../generated/site-orval/models.ts'
 import {
   useSiteIntegrationsSaveCredentials,
   useSiteIntegrationsRegenerateKey,
 } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import type { SiteIntegrationResource } from '../../generated/site/types.gen.ts'
-import { zSiteSaveIntegrationCredentialsInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

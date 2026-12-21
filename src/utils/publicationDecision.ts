@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { SitePublicationDecision } from '../generated/site/types.gen.ts'
+import type { SitePublicationDecision } from '../generated/site-orval/models.ts'
 
 export function offersPublication(decision: SitePublicationDecision): boolean {
   return decision === 'publish' || decision === 'resume'

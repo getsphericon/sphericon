@@ -1,10 +1,10 @@
 import { Accordion, Alert, Box, Button, Group, SegmentedControl, Stack, Text } from '@mantine/core'
 import { Puck, migrate } from '@puckeditor/core'
 import type { Viewports } from '@puckeditor/core'
-
-import '@puckeditor/core/puck.css'
 import type { FormDocument } from '@sphericon/analytics/form-blocks'
 import { FormStep, isFormDocument } from '@sphericon/analytics/form-document'
+
+import '@puckeditor/core/puck.css'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -24,18 +24,18 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
-  getSiteOnsiteFormsGetQueryOptions,
-  useSiteOnsiteFormsUpdate,
-} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+  FormScheduleInput as zFormScheduleInput,
+  SiteOnsiteFormDefinition as zSiteOnsiteFormDefinition,
+  SiteOnsiteFormURLRule as zSiteOnsiteFormUrlRule,
+} from '../../generated/site-orval/forms.ts'
 import type {
   SiteOnsiteFormDetail,
   SiteOnsiteFormEditableDefinition,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
-  zFormScheduleInput,
-  zSiteOnsiteFormDefinition,
-  zSiteOnsiteFormUrlRule,
-} from '../../generated/site/zod.gen.ts'
+  getSiteOnsiteFormsGetQueryOptions,
+  useSiteOnsiteFormsUpdate,
+} from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms/$onsiteFormId/edit.tsx'

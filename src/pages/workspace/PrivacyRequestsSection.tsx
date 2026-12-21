@@ -11,12 +11,12 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SitePrivacyLookupsCreateBody as zSitePrivacyLookupsCreateBody } from '../../generated/site-orval/forms.ts'
+import type { SiteContactHoldings } from '../../generated/site-orval/models.ts'
 import {
   sitePrivacyLookupsCreate,
   useSitePrivacyErasuresCreate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
-import type { SiteContactHoldings } from '../../generated/site/types.gen.ts'
-import { zSitePrivacyLookupsCreateBody } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { exportRefused, useContactExport } from '../../hooks/useContactExport.ts'

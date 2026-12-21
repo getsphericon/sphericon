@@ -16,14 +16,14 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { TemplatePurpose as zTemplatePurpose } from '../../generated/site-orval/forms.ts'
+import type { TemplatePurpose } from '../../generated/site-orval/models.ts'
 import { getSiteBrandKitGetQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import {
   getSiteTemplatesGetQueryOptions,
   useSiteTemplatesCreate,
   useSiteTemplatesUpdate,
 } from '../../generated/site-orval/site-templates/site-templates.ts'
-import type { TemplatePurpose } from '../../generated/site/types.gen.ts'
-import { zTemplatePurpose } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'

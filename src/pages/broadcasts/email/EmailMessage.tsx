@@ -2,7 +2,7 @@ import { Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { MessageFrame } from '../../../components/MessageFrame.tsx'
-import type { SiteEmailBroadcastContent } from '../../../generated/site/types.gen.ts'
+import type { SiteEmailBroadcastContent } from '../../../generated/site-orval/models.ts'
 
 // What an email Broadcast says: its sender, its subject and its body in its frame. Merge tags stay
 // as written: each Recipient got their own values.

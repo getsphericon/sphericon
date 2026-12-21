@@ -14,15 +14,15 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { SiteUpdateConfirmationEmailInput as zSiteUpdateConfirmationEmailInput } from '../../../generated/site-orval/forms.ts'
+import type {
+  SiteConfirmationEmail,
+  SiteWorkspaceResource,
+} from '../../../generated/site-orval/models.ts'
 import {
   getSiteWorkspacesGetConfirmedOptInQueryOptions,
   useSiteWorkspacesSetConfirmedOptIn,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import type {
-  SiteConfirmationEmail,
-  SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateConfirmationEmailInput } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'

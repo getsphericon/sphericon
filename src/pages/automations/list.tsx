@@ -18,15 +18,15 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { SiteAutomationState as zSiteAutomationState } from '../../generated/site-orval/forms.ts'
+import { SiteAutomationsSort } from '../../generated/site-orval/models.ts'
+import type { SiteAutomationResource, SortDirection } from '../../generated/site-orval/models.ts'
 import {
   useSiteAutomationsPublish,
   useSiteAutomationsArchive,
   useSiteAutomationsUnarchive,
   getSiteAutomationsListQueryOptions,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { SiteAutomationsSort } from '../../generated/site/types.gen.ts'
-import type { SiteAutomationResource, SortDirection } from '../../generated/site/types.gen.ts'
-import { zSiteAutomationState } from '../../generated/site/zod.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'
@@ -45,7 +45,7 @@ import { usePublishReview } from './usePublishReview.tsx'
 // The direction a column sorts in until the person turns it: by name A to Z, by the last change
 // the newest first.
 const defaultDirection = (column: SiteAutomationsSort) =>
-  column === SiteAutomationsSort.NAME ? 'asc' : 'desc'
+  column === SiteAutomationsSort.name ? 'asc' : 'desc'
 
 export function AutomationsListPage() {
   const actionFeedback = useMutationFeedback()
@@ -119,12 +119,12 @@ export function AutomationsListPage() {
   // A column picked anew starts in its own direction; the column already sorted by turns round.
   const changeSort = (nextColumn: string, nextDirection: SortDirection) => {
     const nextSort =
-      nextColumn === SiteAutomationsSort.NAME
-        ? SiteAutomationsSort.NAME
-        : SiteAutomationsSort.UPDATED_AT
+      nextColumn === SiteAutomationsSort.name
+        ? SiteAutomationsSort.name
+        : SiteAutomationsSort.updatedAt
     const turned = nextSort === column ? nextDirection : defaultDirection(nextSort)
     changeSearch({
-      sort: nextSort === SiteAutomationsSort.UPDATED_AT ? undefined : nextSort,
+      sort: nextSort === SiteAutomationsSort.updatedAt ? undefined : nextSort,
       direction: turned === defaultDirection(nextSort) ? undefined : turned,
     })
   }
@@ -259,7 +259,7 @@ export function AutomationsListPage() {
         rowClick={{ link: automationReport }}
         columns={[
           {
-            accessorKey: SiteAutomationsSort.NAME,
+            accessorKey: SiteAutomationsSort.name,
             header: t(($) => $.automations.nameLabel),
             enableSorting: true,
             cell: ({ row: { original: record } }) => (
@@ -318,7 +318,7 @@ export function AutomationsListPage() {
             },
           },
           {
-            accessorKey: SiteAutomationsSort.UPDATED_AT,
+            accessorKey: SiteAutomationsSort.updatedAt,
             header: t(($) => $.automations.updatedLabel),
             enableSorting: true,
             cell: ({ row: { original: record } }) => <RelativeTime value={record.updatedAt} />,

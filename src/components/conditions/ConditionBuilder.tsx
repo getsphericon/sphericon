@@ -30,14 +30,10 @@ import type {
 
 import { NO_REFUSALS } from '../../forms/refusals.ts'
 import type { Refusal } from '../../forms/refusals.ts'
-import { getSiteAutomationsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { getSiteBroadcastsListQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import {
-  getSiteEventsActionsQueryOptions,
-  getSiteEventsPropertyKeysQueryOptions,
-} from '../../generated/site-orval/site-events/site-events.ts'
-import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
+  siteAutomationsListQueryPageSizeMax,
+  siteBroadcastsListQueryPageSizeMax,
+} from '../../generated/site-orval/forms.ts'
 import {
   ChannelState,
   ChannelStateChannel,
@@ -53,14 +49,17 @@ import {
   LineKey,
   MessageSender,
   SystemEventAction,
-} from '../../generated/site/types.gen.ts'
-import type { SegmentRef } from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import type { SegmentRef } from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteBroadcastsListQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import {
-  zSiteAutomationsListQuery,
-  zSiteBroadcastsListQuery,
-} from '../../generated/site/zod.gen.ts'
+  getSiteEventsActionsQueryOptions,
+  getSiteEventsPropertyKeysQueryOptions,
+} from '../../generated/site-orval/site-events/site-events.ts'
+import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
-import { maxPageSize } from '../../utils/bounds.ts'
 import { tagSuggestionsParams } from '../../utils/listParams.ts'
 import { countableEventActions, systemEventFilterKinds } from '../../utils/systemEvents.ts'
 import {
@@ -117,8 +116,8 @@ function eventOperators(t: TFunction): Operator[] {
   return [
     { name: eventPresets.performed, label: t(($) => $.conditions.eventOperators.performed) },
     { name: eventPresets.notPerformed, label: t(($) => $.conditions.eventOperators.notPerformed) },
-    { name: EventCountOperator.AT_LEAST, label: t(($) => $.conditions.eventOperators.atLeast) },
-    { name: EventCountOperator.AT_MOST, label: t(($) => $.conditions.eventOperators.atMost) },
+    { name: EventCountOperator.atLeast, label: t(($) => $.conditions.eventOperators.atLeast) },
+    { name: EventCountOperator.atMost, label: t(($) => $.conditions.eventOperators.atMost) },
   ]
 }
 
@@ -144,7 +143,7 @@ function contactFields(t: TFunction): Field[] {
         atLeast: t(($) => $.conditions.eventOperators.atLeast),
         atMost: t(($) => $.conditions.eventOperators.atMost),
       }),
-      defaultOperator: EventCountOperator.AT_LEAST,
+      defaultOperator: EventCountOperator.atLeast,
     },
     {
       name: orderFields.revenue,
@@ -153,7 +152,7 @@ function contactFields(t: TFunction): Field[] {
         atLeast: t(($) => $.conditions.revenueOperators.atLeast),
         atMost: t(($) => $.conditions.revenueOperators.atMost),
       }),
-      defaultOperator: EventCountOperator.AT_LEAST,
+      defaultOperator: EventCountOperator.atLeast,
     },
     {
       name: orderFields.last,
@@ -172,7 +171,7 @@ function contactFields(t: TFunction): Field[] {
       name: channelStateFieldId(channel),
       label: t(($) => $.conditions.channelStateFields[channel]),
       operators: channelStateOperators(t),
-      defaultOperator: ChannelStateOperator.IS,
+      defaultOperator: ChannelStateOperator.is,
       valueEditorType: 'multiselect' as const,
       values: Object.values(ChannelState).map((state) => ({
         name: state,
@@ -590,13 +589,13 @@ export function ConditionBuilder({
 
 // How many Broadcasts and Automations an Event filter offers: the first page of each list,
 // the most a page of the contract holds, as a suggestion.
-const BROADCAST_SUGGESTIONS = maxPageSize(zSiteBroadcastsListQuery)
-const AUTOMATION_SUGGESTIONS = maxPageSize(zSiteAutomationsListQuery)
+const BROADCAST_SUGGESTIONS = siteBroadcastsListQueryPageSizeMax
+const AUTOMATION_SUGGESTIONS = siteAutomationsListQueryPageSizeMax
 
 // The actions whose `tag` names a Tag of the catalogue.
 const TAG_ACTIONS = new Set<string>([
-  SystemEventAction.CONTACT_TAGGED,
-  SystemEventAction.CONTACT_UNTAGGED,
+  SystemEventAction.contacttagged,
+  SystemEventAction.contactuntagged,
 ])
 
 // A Broadcast or an Automation as a sent-by test offers it: its id and its name, marked when it is
@@ -607,8 +606,8 @@ type Sender = Pick<SegmentRef, 'id' | 'name'> & { archivedAt?: string | null }
 // senders given.
 function senderField(t: TFunction, sender: MessageSender, senders: Sender[]): Field {
   const labels: Record<MessageSender, string> = {
-    [MessageSender.BROADCAST]: t(($) => $.conditions.sentBy.broadcast),
-    [MessageSender.AUTOMATION]: t(($) => $.conditions.sentBy.automation),
+    [MessageSender.broadcast]: t(($) => $.conditions.sentBy.broadcast),
+    [MessageSender.automation]: t(($) => $.conditions.sentBy.automation),
   }
   return {
     name: sentByFieldId(sender),
@@ -667,7 +666,7 @@ export function EventFilterBuilder({
   })
   const fields = useQuery({
     ...getSiteCustomFieldsListQueryOptions(workspaceId),
-    enabled: action === SystemEventAction.CONTACT_FIELD_CHANGED,
+    enabled: action === SystemEventAction.contactfield_changed,
   })
   const broadcasts = useQuery({
     ...getSiteBroadcastsListQueryOptions(
@@ -699,13 +698,13 @@ export function EventFilterBuilder({
     if (TAG_ACTIONS.has(action)) {
       values.tag = (tags.data?.items ?? []).map((tag) => tag.name)
     }
-    if (action === SystemEventAction.CONTACT_FIELD_CHANGED) {
+    if (action === SystemEventAction.contactfield_changed) {
       values.fieldKind = Object.values(ContactEventFieldKind)
       values.coreField = Object.values(ContactCoreField)
       values.customFieldKey = (fields.data?.items ?? []).map((field) => field.key)
       values.operation = Object.values(ContactFieldOperation)
     }
-    if (action === SystemEventAction.CONTACT_CREATED) {
+    if (action === SystemEventAction.contactcreated) {
       values.source = Object.values(ContactExportSource)
     }
     return values
@@ -716,11 +715,11 @@ export function EventFilterBuilder({
     }
     const old = (rows: Sender[] = []) => (archived ? rows : [])
     return [
-      senderField(t, MessageSender.BROADCAST, [
+      senderField(t, MessageSender.broadcast, [
         ...(broadcasts.data?.items ?? []),
         ...old(oldBroadcasts.data?.items),
       ]),
-      senderField(t, MessageSender.AUTOMATION, [
+      senderField(t, MessageSender.automation, [
         ...(automations.data?.items ?? []),
         ...old(oldAutomations.data?.items),
       ]),

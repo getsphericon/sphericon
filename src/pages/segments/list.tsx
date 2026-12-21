@@ -11,12 +11,12 @@ import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { conditionSubjects } from '../../components/segments/conditionSubjects.ts'
+import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
 import {
   useSiteSegmentsArchive,
   useSiteSegmentsUnarchive,
   getSiteSegmentsListQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'

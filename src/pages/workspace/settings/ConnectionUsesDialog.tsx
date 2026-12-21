@@ -3,6 +3,11 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { ProviderCapability } from '../../../generated/site-orval/models.ts'
+import type {
+  SiteConnectionDependencies,
+  ConnectionResource,
+} from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsDependenciesQueryOptions,
   useSiteConnectionsDelete,
@@ -10,11 +15,6 @@ import {
   useSiteConnectionsResume,
   useSiteConnectionsDeleteAuthorization,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { ProviderCapability } from '../../../generated/site/types.gen.ts'
-import type {
-  SiteConnectionDependencies,
-  ConnectionResource,
-} from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../../hooks/useProviderEntry.ts'
@@ -184,7 +184,7 @@ function AffectedUses({
     senders: t(($) => $.settings.connections.deleteBlockedSenders),
   }
   const entry = useProviderEntry(workspaceId, connection.providerId)
-  const storeSync = entry?.capabilities.includes(ProviderCapability.COMMERCE_SYNC) === true
+  const storeSync = entry?.capabilities.includes(ProviderCapability.commerceSync) === true
   const hasDependencies = data.senders.length > 0 || data.orderSubscription
   const noUses = t(($) => $.settings.connections.unused)
   return (

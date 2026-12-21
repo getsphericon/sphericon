@@ -4,11 +4,11 @@ import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { EnrollmentTargetUnavailableReason } from '../generated/site-orval/models.ts'
 import {
   getSiteAutomationEnrollmentTargetsGetQueryOptions,
   getSiteAutomationEnrollmentTargetsListInfiniteQueryOptions,
 } from '../generated/site-orval/site-automations/site-automations.ts'
-import type { EnrollmentTargetUnavailableReason } from '../generated/site/types.gen.ts'
 import { hasErrorStatus } from '../utils/apiErrors.ts'
 
 interface EnrollmentTargetSelectProps {

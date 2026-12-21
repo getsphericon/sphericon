@@ -12,12 +12,11 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSiteContactImportsUpload } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
-import { zSiteContactImportsUploadBody } from '../../generated/site/zod.gen.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'
 import { Route as importRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
 
 // The upload's form (ADR 0203): its body is the file whole, which the form holds as its one field.
-const uploadSchema = z.object({ file: chosen(zSiteContactImportsUploadBody) })
+const uploadSchema = z.object({ file: chosen(z.file()) })
 type UploadValues = z.input<typeof uploadSchema>
 
 // The first step of a CSV import (ADR 0138): the Member picks a file, which is uploaded whole and

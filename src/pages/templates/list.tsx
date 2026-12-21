@@ -9,12 +9,12 @@ import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { TemplatePurpose as zTemplatePurpose } from '../../generated/site-orval/forms.ts'
+import type { SiteEmailTemplateResource } from '../../generated/site-orval/models.ts'
 import {
   useSiteTemplatesDelete,
   getSiteTemplatesListQueryOptions,
 } from '../../generated/site-orval/site-templates/site-templates.ts'
-import type { SiteEmailTemplateResource } from '../../generated/site/types.gen.ts'
-import { zTemplatePurpose } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'

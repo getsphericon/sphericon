@@ -1,11 +1,11 @@
 import { useQueries } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 
-import { getSiteAutomationsCheckUnknownPathQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import type {
   BranchConditionInput,
-  SiteAutomationsCheckUnknownPathResponse,
-} from '../../generated/site/types.gen.ts'
+  BranchUnknownPathResult as SiteAutomationsCheckUnknownPathResponse,
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsCheckUnknownPathQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { allSteps, branchConditionOf } from './definition.ts'
 import type { BranchStep, Flow } from './definition.ts'
 

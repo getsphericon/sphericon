@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import { getSiteTrackingDomainsListQueryOptions } from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 
 // Run the sample through the same /collect endpoint as the installed tracker.
 export function collectEventCommand(trackerUrl: string, collectKey: string, action: string) {

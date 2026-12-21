@@ -8,17 +8,17 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { CustomerImportSettings as zCustomerImportSettings } from '../../../generated/site-orval/forms.ts'
+import type {
+  CustomerImportField,
+  CustomerImportSettings,
+} from '../../../generated/site-orval/models.ts'
 import {
   siteConnectionsRunCustomerImport,
   useSiteConnectionsCreateCustomerImportPreview,
   useSiteConnectionsUpdateCustomerImport,
   useSiteConnectionsRunCustomerImport,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import type {
-  CustomerImportField,
-  CustomerImportSettings,
-} from '../../../generated/site/types.gen.ts'
-import { zCustomerImportSettings } from '../../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 export function CustomerImport({

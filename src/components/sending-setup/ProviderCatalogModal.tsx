@@ -2,13 +2,13 @@ import { Badge, Modal, SimpleGrid, Stack, Title } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { IntegrationChannel as zIntegrationChannel } from '../../generated/site-orval/forms.ts'
+import type { IntegrationChannel } from '../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogQueryOptions,
   getSiteConnectionsListQueryOptions,
 } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
-import { zIntegrationChannel } from '../../generated/site/zod.gen.ts'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as newAccountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { ChoiceLink } from '../ChoiceTile.tsx'

@@ -2,7 +2,11 @@ import { sumBy } from 'es-toolkit'
 import * as z from 'zod'
 
 import { refuseDraft } from '../../components/conditions/condition.ts'
-import { zBranchStepInput, zSplitPathInput, zSplitStepInput } from '../../generated/site/zod.gen.ts'
+import {
+  BranchStepInput as zBranchStepInput,
+  SplitPathInput as zSplitPathInput,
+  SplitStepInput as zSplitStepInput,
+} from '../../generated/site-orval/forms.ts'
 import { boundsOf, maxItemsOf, minItemsOf } from '../../utils/bounds.ts'
 import { branchConditionOf } from './definition.ts'
 import type { BranchConditionDraft, ListedFork, SplitPathDraft } from './definition.ts'

@@ -10,8 +10,8 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { refusalsUnder } from '../../forms/refusals.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
 import { useRefusals } from '../../forms/useRefusals.ts'
+import { RuleTriggerAction } from '../../generated/site-orval/models.ts'
 import { getSiteEventsActionsQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
-import { RuleTriggerAction } from '../../generated/site/types.gen.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import {
   codeGroups,

@@ -9,15 +9,15 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { useSiteEventSourcesUpdate } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
+import {
+  EventSourceInputLabel as zEventSourceInputLabel,
+  SiteEventSourceInputName as zSiteEventSourceInputName,
+} from '../../../generated/site-orval/forms.ts'
 import type {
   SiteEventSourceInputName,
   SiteEventSourceResource,
-} from '../../../generated/site/types.gen.ts'
-import {
-  zEventSourceInputLabel,
-  zSiteEventSourceInputName,
-} from '../../../generated/site/zod.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import { useSiteEventSourcesUpdate } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
 

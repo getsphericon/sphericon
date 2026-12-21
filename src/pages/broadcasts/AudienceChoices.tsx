@@ -6,8 +6,8 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import type { SiteSegmentsList200 as SiteSegmentsListResponse } from '../../generated/site-orval/models.ts'
 import { getSiteSegmentsListInfiniteQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
-import type { SiteSegmentsListResponse } from '../../generated/site/types.gen.ts'
 
 interface SelectedSegment {
   id: string

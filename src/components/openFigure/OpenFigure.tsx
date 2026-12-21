@@ -2,7 +2,7 @@ import { Badge, Box, Tooltip, VisuallyHidden } from '@mantine/core'
 import { IconInfoCircle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
-import type { OpenCount, OpenRate } from '../../generated/site/types.gen.ts'
+import type { OpenCount, OpenRate } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useOpenFigureConfidence } from './useOpenFigureConfidence.ts'
 

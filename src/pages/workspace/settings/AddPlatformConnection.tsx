@@ -11,12 +11,12 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { useSiteEventSourcesAddInput } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
-import type { SiteCreateEventSourceInput } from '../../../generated/site/types.gen.ts'
 import {
-  zEventSourceInputLabel,
-  zSiteCreateEventSourceInput,
-} from '../../../generated/site/zod.gen.ts'
+  EventSourceInputLabel as zEventSourceInputLabel,
+  SiteCreateEventSourceInput as zSiteCreateEventSourceInput,
+} from '../../../generated/site-orval/forms.ts'
+import type { SiteCreateEventSourceInput } from '../../../generated/site-orval/models.ts'
+import { useSiteEventSourcesAddInput } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { OneTimeSecret } from '../OneTimeSecret.tsx'
 

@@ -18,6 +18,8 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
+import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
+import type { SiteRuleDraftReview } from '../../generated/site-orval/models.ts'
 import {
   getSiteRulesGetQueryOptions,
   getSiteRulesReviewQueryOptions,
@@ -26,8 +28,6 @@ import {
   useSiteRulesPublish,
   useSiteRulesRevert,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
-import type { SiteRuleDraftReview } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'

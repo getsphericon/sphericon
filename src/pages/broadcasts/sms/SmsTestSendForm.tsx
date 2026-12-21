@@ -6,8 +6,8 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { SiteTestSendSmsBroadcastInput as zSiteTestSendSmsBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import { useSiteSmsBroadcastsTestSend } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { zSiteTestSendSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 type SmsTestSendValues = z.input<typeof zSiteTestSendSmsBroadcastInput>

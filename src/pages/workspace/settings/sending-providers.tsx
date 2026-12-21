@@ -17,12 +17,12 @@ import { providerGroups } from '../../../components/sending-setup/providerGroups
 import type { ProviderGroup } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsListQueryOptions,
   getSiteConnectionsCatalogQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'

@@ -10,7 +10,7 @@ import {
 } from '@tabler/icons-react'
 
 import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
-import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
+import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 
 const providerIcons = { platform: IconDatabase, store: IconShoppingBag, guide: IconRoute }
 

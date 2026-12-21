@@ -19,11 +19,6 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
-import {
-  getSiteBroadcastsReviewQueryOptions,
-  useSiteBroadcastsSend,
-  useSiteBroadcastsSchedule,
-} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import type {
   BroadcastChannel,
   SiteReviewRefusal,
@@ -32,7 +27,12 @@ import type {
   SiteBroadcastScheduleInput,
   SiteBroadcastState,
   SiteScheduleBroadcastInput,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteBroadcastsReviewQueryOptions,
+  useSiteBroadcastsSend,
+  useSiteBroadcastsSchedule,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'

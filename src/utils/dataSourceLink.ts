@@ -1,5 +1,5 @@
-import { ProviderCapability } from '../generated/site/types.gen.ts'
-import type { SiteProviderCatalogEntry } from '../generated/site/types.gen.ts'
+import { ProviderCapability } from '../generated/site-orval/models.ts'
+import type { SiteProviderCatalogEntry } from '../generated/site-orval/models.ts'
 import { Route as guideRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/guides/$providerId.tsx'
 import { Route as platformRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/platforms/$platform.tsx'
 import { Route as connectStoreRoute } from '../routes/workspaces/$workspaceId/settings/data-sources/stores/new.tsx'
@@ -7,13 +7,13 @@ import { Route as connectStoreRoute } from '../routes/workspaces/$workspaceId/se
 type DataSourceKind = 'platform' | 'store' | 'guide'
 
 export function dataSourceKind(entry: SiteProviderCatalogEntry): DataSourceKind | undefined {
-  if (entry.capabilities.includes(ProviderCapability.EVENT_SOURCE)) {
+  if (entry.capabilities.includes(ProviderCapability.eventSource)) {
     return 'platform'
   }
   if (entry.storeProvider) {
     return 'store'
   }
-  return entry.capabilities.includes(ProviderCapability.HTTP_API_GUIDE) ? 'guide' : undefined
+  return entry.capabilities.includes(ProviderCapability.httpApiGuide) ? 'guide' : undefined
 }
 
 export function dataSourceLink(workspaceId: string, providerId: string, kind: DataSourceKind) {

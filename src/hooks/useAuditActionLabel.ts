@@ -2,7 +2,7 @@ import { camelCase } from 'es-toolkit'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { AuditAction } from '../generated/site/types.gen.ts'
+import type { AuditAction } from '../generated/site-orval/models.ts'
 import type { InstanceAuditAction } from '../generated/staff-orval/models.ts'
 import type { AuditAction as StaffAuditAction } from '../generated/staffee-orval/models.ts'
 import type { CodeKey } from '../utils/codeKey.ts'

@@ -20,13 +20,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteSaveBrandKitInput as zSiteSaveBrandKitInput } from '../../generated/site-orval/forms.ts'
+import type { BrandKitResource } from '../../generated/site-orval/models.ts'
 import {
   getSiteBrandKitGetQueryOptions,
   useSiteBrandKitRecreateStarterTemplates,
   useSiteBrandKitSave,
 } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
-import type { BrandKitResource } from '../../generated/site/types.gen.ts'
-import { zSiteSaveBrandKitInput } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as brandKitRoute } from '../../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'

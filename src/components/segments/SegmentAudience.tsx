@@ -2,11 +2,11 @@ import { Badge, Group, Text } from '@mantine/core'
 import { skipToken, useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 
+import type { EntityId } from '../../generated/site-orval/models.ts'
 import {
   getSiteSegmentsGetQueryOptions,
   getSiteSegmentVersionsGetQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import type { EntityId } from '../../generated/site/types.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'

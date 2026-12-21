@@ -15,17 +15,20 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  SiteCreateInvitationInput as zSiteCreateInvitationInput,
+  SiteInvitableRole as zSiteInvitableRole,
+} from '../../generated/site-orval/forms.ts'
+import type {
+  SiteCreateInvitationsResponse,
+  SiteIssuedInvitation,
+  SiteWorkspaceResource,
+} from '../../generated/site-orval/models.ts'
+import {
   getSiteInvitationsListQueryOptions,
   useSiteInvitationsCreate,
   useSiteInvitationsDelete,
   useSiteInvitationsResend,
 } from '../../generated/site-orval/site-invitations/site-invitations.ts'
-import type {
-  SiteCreateInvitationsResponse,
-  SiteIssuedInvitation,
-  SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreateInvitationInput, zSiteInvitableRole } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

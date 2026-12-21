@@ -2,7 +2,7 @@ import { Card, Text } from '@mantine/core'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { RevenuePerRecipient } from '../generated/site/types.gen.ts'
+import type { RevenuePerRecipient } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { minutesUntil } from '../utils/datetime.ts'
 

@@ -1,5 +1,5 @@
-import { SiteAnalyticsRange } from '../generated/site/types.gen.ts'
-import { zSiteAnalyticsRange } from '../generated/site/zod.gen.ts'
+import { SiteAnalyticsRange as zSiteAnalyticsRange } from '../generated/site-orval/forms.ts'
+import { SiteAnalyticsRange } from '../generated/site-orval/models.ts'
 
 // The window of the analytics section when its URL names none.
 export const DEFAULT_ANALYTICS_RANGE = SiteAnalyticsRange['7D']

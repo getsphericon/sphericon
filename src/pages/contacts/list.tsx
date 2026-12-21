@@ -28,17 +28,20 @@ import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
 import {
+  ChannelState as zChannelState,
+  ChannelStateChannel as zChannelStateChannel,
+} from '../../generated/site-orval/forms.ts'
+import type {
+  ChannelState,
+  ChannelStateChannel,
+  SiteContactListItem,
+} from '../../generated/site-orval/models.ts'
+import {
   getSiteContactsListQueryKey,
   getSiteContactsListQueryOptions,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
-import type {
-  ChannelState,
-  ChannelStateChannel,
-  SiteContactListItem,
-} from '../../generated/site/types.gen.ts'
-import { zChannelState, zChannelStateChannel } from '../../generated/site/zod.gen.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'

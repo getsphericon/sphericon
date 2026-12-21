@@ -9,15 +9,14 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import {
+  SiteAutomationsPreviewHttpStepBody as zSiteAutomationsPreviewHttpStepBody,
+  siteContactsListQueryPageSizeMax,
+} from '../../generated/site-orval/forms.ts'
 import { useSiteAutomationsPreviewHttpStep } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
-import {
-  zSiteAutomationsPreviewHttpStepBody,
-  zSiteContactsListQuery,
-} from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { maxPageSize } from '../../utils/bounds.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 
 // The dry run's own small form (ADR 0203): the Contact, none chosen until the person picks one.
@@ -49,7 +48,7 @@ export function HttpDryRun({ body }: { body: string }) {
   const contacts = useQuery(
     getSiteContactsListQueryOptions(workspaceId, {
       page: 1,
-      pageSize: maxPageSize(zSiteContactsListQuery),
+      pageSize: siteContactsListQueryPageSizeMax,
     }),
   )
   const dryRun = useSiteAutomationsPreviewHttpStep({

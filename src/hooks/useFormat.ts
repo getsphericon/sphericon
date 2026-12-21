@@ -1,8 +1,8 @@
 import { hashKey, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useSyncExternalStore } from 'react'
 
+import type { SiteUserResource } from '../generated/site-orval/models.ts'
 import { getSiteUserGetMeQueryKey } from '../generated/site-orval/site-user/site-user.ts'
-import type { SiteUserResource } from '../generated/site/types.gen.ts'
 import { resolveLocale } from '../i18n.ts'
 import { formatChange, formatPointChange } from '../utils/change.ts'
 import {

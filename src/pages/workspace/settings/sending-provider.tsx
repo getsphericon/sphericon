@@ -25,6 +25,11 @@ import { senderUseSchema } from '../../../components/sending-setup/providerSetup
 import { SetupGuideLink } from '../../../components/sending-setup/SetupGuideLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { schemaDefaults } from '../../../forms/schemaForm.ts'
+import { IntegrationChannel as zIntegrationChannel } from '../../../generated/site-orval/forms.ts'
+import type {
+  SiteIntegrationResource,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogQueryOptions,
   getSiteConnectionsListQueryOptions,
@@ -33,11 +38,6 @@ import {
   getSiteIntegrationsListQueryOptions,
   useSiteIntegrationsCreate,
 } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
-import type {
-  SiteIntegrationResource,
-  SiteProviderCatalogEntry,
-} from '../../../generated/site/types.gen.ts'
-import { zIntegrationChannel } from '../../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'

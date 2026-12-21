@@ -16,17 +16,20 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  ApiTokenScope as zApiTokenScope,
+  SiteCreateTokenInput as zSiteCreateTokenInput,
+  SiteUpdateTokenInput as zSiteUpdateTokenInput,
+} from '../../generated/site-orval/forms.ts'
+import type {
+  SiteCreateTokenInput,
+  SiteUpdateTokenInput,
+} from '../../generated/site-orval/models.ts'
+import {
   getSiteTokensListQueryOptions,
   useSiteTokensUpdate,
   useSiteTokensCreate,
   useSiteTokensDelete,
 } from '../../generated/site-orval/site-tokens/site-tokens.ts'
-import type { SiteCreateTokenInput, SiteUpdateTokenInput } from '../../generated/site/types.gen.ts'
-import {
-  zApiTokenScope,
-  zSiteCreateTokenInput,
-  zSiteUpdateTokenInput,
-} from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

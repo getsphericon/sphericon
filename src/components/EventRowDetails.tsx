@@ -2,7 +2,7 @@ import { JsonViewer } from '@mantine/code-highlight'
 import { DataList, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteEventResource } from '../generated/site/types.gen.ts'
+import type { SiteEventResource } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 
 // Expanded-row body for tracking-event tables. `detailed` adds the heading and the

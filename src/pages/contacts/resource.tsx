@@ -15,13 +15,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteUpdateContactInput as zSiteUpdateContactInput } from '../../generated/site-orval/forms.ts'
 import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
 import {
   getSiteContactsGetQueryOptions,
   useSiteContactsCreate,
   useSiteContactsUpdate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
-import { zSiteUpdateContactInput } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts/$contactId/index.tsx'

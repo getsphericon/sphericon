@@ -1,4 +1,4 @@
-import type { SiteWorkspaceResource } from '../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
 
 // Where the signed-in User stands under a Workspace's Two-factor requirement (ADR
 // 0020), as the server says: no deadline applies (no requirement, or they have a Second

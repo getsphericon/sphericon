@@ -4,12 +4,12 @@ import { ScrollArea, Stack, Text } from '@mantine/core'
 import { IconChartBar } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Weekday as zWeekday } from '../../generated/site-orval/forms.ts'
 import type {
   FigureConfidence,
   SiteAnalyticsEmailPoint,
   SiteAnalyticsOpensByHour,
-} from '../../generated/site/types.gen.ts'
-import { zWeekday } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { weekdayName } from '../../utils/datetime.ts'
 import { CenteredEmptyState } from '../CenteredEmptyState.tsx'

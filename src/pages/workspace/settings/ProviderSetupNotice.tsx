@@ -2,7 +2,7 @@ import { Alert } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useUnsupportedMessage } from '../../../components/sending-setup/UnsupportedMessage.tsx'
-import type { SiteProviderCatalogEntry } from '../../../generated/site/types.gen.ts'
+import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 
 export function ProviderSetupNotice({
   entry,

@@ -12,13 +12,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import type { SitePendingSignup } from '../../generated/site-orval/models.ts'
 import {
   getSiteAuthPendingSignUpGetQueryOptions,
   useSiteAuthPendingSignUpAccept,
   useSiteAuthPendingSignUpDecline,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { getSiteLegalDocumentsSignUpItemsListQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
-import type { SitePendingSignup } from '../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'

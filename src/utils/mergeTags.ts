@@ -1,6 +1,6 @@
 import { mergeTag } from '@sphericon/liquid'
 
-import type { IntegrationChannel } from '../generated/site/types.gen.ts'
+import type { IntegrationChannel } from '../generated/site-orval/models.ts'
 
 // The merge tags every send binds from the Contact's core fields (outboundmessages.Bindings, whose
 // contactTag is the server's side of this vocabulary). A merge tag is no Condition attribute: the

@@ -7,15 +7,6 @@ import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { PublicBrand, PublicBrandButton } from '../components/PublicBrand.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import {
-  getSitePublicPreferencesReadQueryOptions,
-  useSitePublicPreferencesOptOut,
-  useSitePublicPreferencesReturnToSource,
-  useSitePublicPreferencesRefuseTracking,
-  useSitePublicPreferencesGrantTracking,
-  useSitePublicPreferencesRequestFreshLink,
-  useSitePublicPreferencesRequestConfirmation,
-} from '../generated/site-orval/site-consent/site-consent.ts'
 import type {
   SendingSource,
   SitePreferenceChannel,
@@ -25,7 +16,16 @@ import type {
   SitePreferenceTracking,
   SitePreferenceGrant,
   SitePublicBrand,
-} from '../generated/site/types.gen.ts'
+} from '../generated/site-orval/models.ts'
+import {
+  getSitePublicPreferencesReadQueryOptions,
+  useSitePublicPreferencesOptOut,
+  useSitePublicPreferencesReturnToSource,
+  useSitePublicPreferencesRefuseTracking,
+  useSitePublicPreferencesGrantTracking,
+  useSitePublicPreferencesRequestFreshLink,
+  useSitePublicPreferencesRequestConfirmation,
+} from '../generated/site-orval/site-consent/site-consent.ts'
 import { Route } from '../routes/preferences.tsx'
 import {
   hasErrorStatus,

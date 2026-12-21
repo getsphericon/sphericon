@@ -15,6 +15,7 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { RuleActionStatus } from '../../generated/site-orval/models.ts'
 import { getSiteEventsActionsQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import {
   useSiteRulesPublish,
@@ -24,7 +25,6 @@ import {
   useSiteRulesDelete,
   getSiteRuleFiringsListQueryOptions,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
-import { RuleActionStatus } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useSortedEventActions } from '../../hooks/useEventActionLabel.ts'
@@ -39,10 +39,10 @@ import { RuleStatusLine } from './RuleStatusLine.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 const resultColor = {
-  [RuleActionStatus.SUCCEEDED]: 'teal',
-  [RuleActionStatus.FAILED]: 'red',
-  [RuleActionStatus.SKIPPED]: 'gray',
-  [RuleActionStatus.PENDING]: 'blue',
+  [RuleActionStatus.succeeded]: 'teal',
+  [RuleActionStatus.failed]: 'red',
+  [RuleActionStatus.skipped]: 'gray',
+  [RuleActionStatus.pending]: 'blue',
 }
 
 // The Rule with its live version and its Firings: each Event that fired it, the Contact and what

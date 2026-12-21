@@ -5,12 +5,12 @@ import type * as z from 'zod'
 import { EmailContentFields, PreviewTextField } from '../../components/EmailContentFields.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
+import { SiteUpdateTemplateInput as zSiteUpdateTemplateInput } from '../../generated/site-orval/forms.ts'
 import type {
   BrandKitResource,
   EmailBlock,
   TemplatePurpose,
-} from '../../generated/site/types.gen.ts'
-import { zSiteUpdateTemplateInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { NOTHING_BOUND, usesFooterTag } from '../../utils/mergeTags.ts'
 import { BLANK_STYLE, brandStyle } from '../../utils/messageStyle.ts'
 

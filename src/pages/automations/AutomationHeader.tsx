@@ -7,7 +7,10 @@ import { PageHeader } from '../../components/PageHeader.tsx'
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { SegmentName } from '../../components/segments/SegmentName.tsx'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
-import type { AutomationVersion, SiteAutomationResource } from '../../generated/site/types.gen.ts'
+import type {
+  AutomationVersion,
+  SiteAutomationResource,
+} from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { AutomationStateBadge } from './AutomationStateBadge.tsx'
 

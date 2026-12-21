@@ -1,11 +1,10 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 
+import { siteSendingDomainsListQueryPageSizeMax } from '../../../generated/site-orval/forms.ts'
 import {
   getSiteSendingDomainsListQueryOptions,
   getSiteSendingDomainsListInfiniteQueryOptions,
 } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
-import { zSiteSendingDomainsListQuery } from '../../../generated/site/zod.gen.ts'
-import { maxPageSize } from '../../../utils/bounds.ts'
 import { splitEmail } from '../../../utils/emailAddress.ts'
 
 export function useEmailSendingDomains(
@@ -23,7 +22,7 @@ export function useEmailSendingDomains(
   const domains = useInfiniteQuery({
     ...getSiteSendingDomainsListInfiniteQueryOptions(workspaceId, {
       verified: true,
-      pageSize: maxPageSize(zSiteSendingDomainsListQuery),
+      pageSize: siteSendingDomainsListQueryPageSizeMax,
     }),
     initialPageParam: 1,
     getNextPageParam: (page) => (page.page < page.totalPages ? page.page + 1 : undefined),

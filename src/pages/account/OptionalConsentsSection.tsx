@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { SiteOptionalConsentDecision } from '../../generated/site-orval/models.ts'
 import {
   getSiteOptionalConsentsListQueryOptions,
   useSiteOptionalConsentsAccept,
   useSiteOptionalConsentsWithdraw,
 } from '../../generated/site-orval/site-user/site-user.ts'
-import { SiteOptionalConsentDecision } from '../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as legalDocumentRoute } from '../../routes/legal.$key.tsx'
 
@@ -58,7 +58,7 @@ export function OptionalConsentsSection() {
         <Checkbox
           key={consent.key}
           label={consent.title}
-          checked={consent.decision === SiteOptionalConsentDecision.ACCEPTED}
+          checked={consent.decision === SiteOptionalConsentDecision.accepted}
           disabled={accept.isPending || withdraw.isPending}
           onChange={(event) => {
             const change = { path: { key: consent.key }, body: { version: consent.version } }

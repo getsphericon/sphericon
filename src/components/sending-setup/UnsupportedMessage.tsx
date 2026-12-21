@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { SiteProviderCatalogEntry } from '../../generated/site/types.gen.ts'
+import type { SiteProviderCatalogEntry } from '../../generated/site-orval/models.ts'
 
 // What a Member reads of a Provider whose setup the app cannot take (ADR 0307): the reason the
 // server found in its schema, worded here, or the general text when the entry names none. `short` is

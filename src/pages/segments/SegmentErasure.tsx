@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { TypedConfirmation } from '../../components/TypedConfirmation.tsx'
+import type { SiteSegmentErasureJob } from '../../generated/site-orval/models.ts'
 import {
   getSiteSegmentErasurePreviewsGetQueryOptions,
   getSiteSegmentContactsListInfiniteQueryKey,
   useSiteSegmentErasureJobsStop,
   useSiteSegmentErasuresStart,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import type { SiteSegmentErasureJob } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 

@@ -15,17 +15,17 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteCreateSuppressionInput as zSiteCreateSuppressionInput } from '../../generated/site-orval/forms.ts'
+import type {
+  SiteCreateSuppressionInput,
+  SuppressionChannel,
+  SuppressionReason,
+} from '../../generated/site-orval/models.ts'
 import {
   useSiteSuppressionsDelete,
   useSiteSuppressionsCreate,
   getSiteSuppressionsListQueryOptions,
 } from '../../generated/site-orval/site-suppressions/site-suppressions.ts'
-import type {
-  SiteCreateSuppressionInput,
-  SuppressionChannel,
-  SuppressionReason,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreateSuppressionInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions/index.tsx'

@@ -10,15 +10,15 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { SiteRuleState as zSiteRuleState } from '../../generated/site-orval/forms.ts'
+import { SiteRulesSort } from '../../generated/site-orval/models.ts'
+import type { SiteRuleResource, SortDirection } from '../../generated/site-orval/models.ts'
 import {
   useSiteRulesPublish,
   useSiteRulesDeactivate,
   useSiteRulesDelete,
   getSiteRulesListQueryOptions,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
-import { SiteRulesSort } from '../../generated/site/types.gen.ts'
-import type { SiteRuleResource, SortDirection } from '../../generated/site/types.gen.ts'
-import { zSiteRuleState } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -35,7 +35,7 @@ import { usePublishReview } from './usePublishReview.tsx'
 
 // The direction a column sorts in until the person turns it: by name A to Z, by the last change
 // the newest first.
-const defaultDirection = (column: SiteRulesSort) => (column === SiteRulesSort.NAME ? 'asc' : 'desc')
+const defaultDirection = (column: SiteRulesSort) => (column === SiteRulesSort.name ? 'asc' : 'desc')
 
 export function RulesListPage() {
   const actionFeedback = useMutationFeedback()
@@ -91,12 +91,12 @@ export function RulesListPage() {
   // from the first page.
   const changeSort = (nextColumn: string, nextDirection: SortDirection) => {
     const nextSort =
-      nextColumn === SiteRulesSort.NAME ? SiteRulesSort.NAME : SiteRulesSort.UPDATED_AT
+      nextColumn === SiteRulesSort.name ? SiteRulesSort.name : SiteRulesSort.updatedAt
     const turned = nextSort === column ? nextDirection : defaultDirection(nextSort)
     void routeNavigate({
       search: (prev) => ({
         ...prev,
-        sort: nextSort === SiteRulesSort.UPDATED_AT ? undefined : nextSort,
+        sort: nextSort === SiteRulesSort.updatedAt ? undefined : nextSort,
         direction: turned === defaultDirection(nextSort) ? undefined : turned,
         page: 1,
       }),
@@ -144,7 +144,7 @@ export function RulesListPage() {
         rowClick={{ link: ruleDetail }}
         columns={[
           {
-            accessorKey: SiteRulesSort.NAME,
+            accessorKey: SiteRulesSort.name,
             header: t(($) => $.rules.nameLabel),
             enableSorting: true,
             cell: ({ row: { original: record } }) => (
@@ -178,7 +178,7 @@ export function RulesListPage() {
               record.lastFiredAt ? <RelativeTime value={record.lastFiredAt} /> : '-',
           },
           {
-            accessorKey: SiteRulesSort.UPDATED_AT,
+            accessorKey: SiteRulesSort.updatedAt,
             header: t(($) => $.rules.updatedLabel),
             enableSorting: true,
             cell: ({ row: { original: record } }) => <RelativeTime value={record.updatedAt} />,

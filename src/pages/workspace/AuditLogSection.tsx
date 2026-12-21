@@ -40,6 +40,18 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  AuditActorKind as zAuditActorKind,
+  RetentionDays as zRetentionDays,
+  SiteAuditRetentionInput as zSiteAuditRetentionInput,
+} from '../../generated/site-orval/forms.ts'
+import type {
+  AuditActor,
+  AuditActorKind,
+  AuditEntryResource,
+  SiteAuditFacets,
+  SiteAuditRetention,
+} from '../../generated/site-orval/models.ts'
+import {
   getSiteAuditListInfiniteQueryOptions,
   getSiteAuditFacetsQueryOptions,
   getSiteAuditExportQueryOptions,
@@ -47,18 +59,6 @@ import {
   getSiteAuditListQueryOptions,
   useSiteAuditSetRetention,
 } from '../../generated/site-orval/site-audit/site-audit.ts'
-import type {
-  AuditActor,
-  AuditActorKind,
-  AuditEntryResource,
-  SiteAuditFacets,
-  SiteAuditRetention,
-} from '../../generated/site/types.gen.ts'
-import {
-  zAuditActorKind,
-  zRetentionDays,
-  zSiteAuditRetentionInput,
-} from '../../generated/site/zod.gen.ts'
 import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'

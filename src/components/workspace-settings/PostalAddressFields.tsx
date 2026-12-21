@@ -6,15 +6,15 @@ import type * as z from 'zod'
 
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
+import { SiteUpdateWorkspaceInput as zSiteUpdateWorkspaceInput } from '../../generated/site-orval/forms.ts'
+import type {
+  SitePostalAddress,
+  SiteWorkspaceUpdateResult,
+} from '../../generated/site-orval/models.ts'
 import {
   getSitePostalAddressFormatsGetQueryOptions,
   getSitePostalAddressFormatsListCountriesQueryOptions,
 } from '../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
-import type {
-  SitePostalAddress,
-  SiteWorkspaceUpdateResult,
-} from '../../generated/site/types.gen.ts'
-import { zSiteUpdateWorkspaceInput } from '../../generated/site/zod.gen.ts'
 import { PostalFormatPrefetch } from './PostalFormatPrefetch.tsx'
 
 // The Workspace's name and postal address as the General section edits them: its update's input,

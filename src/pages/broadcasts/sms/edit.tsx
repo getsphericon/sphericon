@@ -8,12 +8,12 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
+import { SiteUpdateSmsBroadcastInput as zSiteUpdateSmsBroadcastInput } from '../../../generated/site-orval/forms.ts'
+import type { SiteSmsBroadcastResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteSmsBroadcastsGetQueryOptions,
   useSiteSmsBroadcastsUpdate,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import type { SiteSmsBroadcastResource } from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateSmsBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as smsEditRoute } from '../../../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'

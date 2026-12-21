@@ -12,12 +12,15 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  CustomFieldType as zCustomFieldType,
+  SiteUpdateCustomFieldInput as zSiteUpdateCustomFieldInput,
+} from '../../generated/site-orval/forms.ts'
+import type { CustomFieldType } from '../../generated/site-orval/models.ts'
+import {
   getSiteCustomFieldsGetQueryOptions,
   getSiteCustomFieldsUnreadCountQueryOptions,
   useSiteCustomFieldsUpdate,
 } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
-import type { CustomFieldType } from '../../generated/site/types.gen.ts'
-import { zCustomFieldType, zSiteUpdateCustomFieldInput } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 

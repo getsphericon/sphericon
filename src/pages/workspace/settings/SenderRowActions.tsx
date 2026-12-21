@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next'
 
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { hasTestSend } from '../../../components/sending-setup/senderSetup.ts'
+import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import {
   useSiteIntegrationsUpdate,
   useSiteIntegrationsTestSend,
 } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
-import type { SiteIntegrationResource } from '../../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../../hooks/useNotify.ts'
 import { AUDIT_TARGET_INTEGRATION } from '../../../utils/auditFilter.ts'

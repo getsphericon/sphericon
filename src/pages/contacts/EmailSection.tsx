@@ -9,15 +9,15 @@ import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import {
-  getSiteContactConsentsGetQueryOptions,
-  useSiteConfirmationRequestsCreate,
-} from '../../generated/site-orval/site-consent/site-consent.ts'
 import type {
   ChannelConsent,
   ChannelState,
   StandingOptOut,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteContactConsentsGetQueryOptions,
+  useSiteConfirmationRequestsCreate,
+} from '../../generated/site-orval/site-consent/site-consent.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'

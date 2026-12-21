@@ -7,18 +7,18 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import type {
+  SiteLinkedIdentities,
+  SiteLinkedIdentity,
+  SiteSigninError,
+  SiteSigninProvider,
+} from '../../generated/site-orval/models.ts'
 import { getSiteAuthSignInProvidersListQueryOptions } from '../../generated/site-orval/site-auth/site-auth.ts'
 import {
   getSiteIdentitiesListQueryOptions,
   useSiteIdentitiesUnlink,
   useSiteIdentitiesLinksCreate,
 } from '../../generated/site-orval/site-linked-identities/site-linked-identities.ts'
-import type {
-  SiteLinkedIdentities,
-  SiteLinkedIdentity,
-  SiteSigninError,
-  SiteSigninProvider,
-} from '../../generated/site/types.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

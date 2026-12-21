@@ -1,5 +1,5 @@
 import type { MessageStep } from '../../components/conditions/branchFields.ts'
-import type { IntegrationChannel } from '../../generated/site/types.gen.ts'
+import type { IntegrationChannel } from '../../generated/site-orval/models.ts'
 import { allSteps, sendsMessage, stepsBefore } from './definition.ts'
 import type { FlowPath, FlowStep } from './definition.ts'
 

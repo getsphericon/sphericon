@@ -12,14 +12,14 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteEmailChangeInput as zSiteEmailChangeInput } from '../../generated/site-orval/forms.ts'
+import type { SiteUserResource } from '../../generated/site-orval/models.ts'
 import {
   getSiteUserGetMeQueryOptions,
   useSiteUserUpdateMe,
   useSiteUserEmailChangesCreate,
   useSiteUserSessionsDelete,
 } from '../../generated/site-orval/site-user/site-user.ts'
-import type { SiteUserResource } from '../../generated/site/types.gen.ts'
-import { zSiteEmailChangeInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { resolveLocale } from '../../i18n.ts'

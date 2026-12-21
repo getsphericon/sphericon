@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { RecordOptOutFields } from '../../components/RecordOptOutFields.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
 import { blankRule } from './ruleValues.ts'
 
 // The Action of the form these fields are for, by its place in the form's Actions.

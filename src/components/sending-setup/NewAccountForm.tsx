@@ -9,13 +9,13 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { useSiteConnectionsCreate } from '../../generated/site-orval/site-connections/site-connections.ts'
+import { SiteCreateConnectionInput as zSiteCreateConnectionInput } from '../../generated/site-orval/forms.ts'
 import type {
   IntegrationChannel,
   SiteCreateConnectionInput,
   SiteProviderCatalogEntry,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreateConnectionInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { useSiteConnectionsCreate } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { AdvancedSettings } from './AdvancedSettings.tsx'

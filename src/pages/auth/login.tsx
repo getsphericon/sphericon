@@ -19,13 +19,13 @@ import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteLoginInput as zSiteLoginInput } from '../../generated/site-orval/forms.ts'
+import type { SiteLoginInput, SiteLoginResult } from '../../generated/site-orval/models.ts'
 import {
   siteAuthSessionPasskeyChallengeCreate,
   siteAuthSessionPasskeyCreate,
   useSiteAuthSessionCreate,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
-import type { SiteLoginInput, SiteLoginResult } from '../../generated/site/types.gen.ts'
-import { zSiteLoginInput } from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'

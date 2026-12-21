@@ -21,13 +21,13 @@ import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupL
 import { ProviderCatalogModal } from '../../components/sending-setup/ProviderCatalogModal.tsx'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { hasSetupAfterReady } from '../../components/sending-setup/senderSetup.ts'
-import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import { useSiteSetupChecklistDismiss } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import type {
   SiteIntegrationResource,
   SiteSetupProgress,
   SiteSetupSender,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useSiteSetupChecklistDismiss } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations/index.tsx'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
-import { SignupItemKind } from '../generated/site/types.gen.ts'
-import type { SiteSignupItemList } from '../generated/site/types.gen.ts'
+import { SignupItemKind } from '../generated/site-orval/models.ts'
+import type { SiteSignupItemList } from '../generated/site-orval/models.ts'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
 import { blankAnswers } from '../utils/signupItems.ts'
 import { AnchorLink } from './RouterLink.tsx'
@@ -20,7 +20,7 @@ export const SignupItemFields = withFieldGroup({
   render: function Render({ group, items }) {
     const { t } = useTranslation()
     return items.map((item, index) =>
-      item.kind === SignupItemKind.NOTICE ? (
+      item.kind === SignupItemKind.notice ? (
         <AnchorLink
           key={item.key}
           to={legalDocumentRoute.to}

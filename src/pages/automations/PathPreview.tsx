@@ -13,18 +13,18 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { useSiteAutomationPathPreviewsPreview } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import {
+  JsonObject as zJsonObject,
+  SiteAutomationPathPreviewsPreviewBody as zSiteAutomationPathPreviewsPreviewBody,
+} from '../../generated/site-orval/forms.ts'
+import { PathPreviewVersion, PreviewWaitOutcome } from '../../generated/site-orval/models.ts'
 import type {
   JsonObject,
   PathPreviewResult,
   SiteAutomationResource,
-} from '../../generated/site/types.gen.ts'
-import { PathPreviewVersion, PreviewWaitOutcome } from '../../generated/site/types.gen.ts'
-import {
-  zJsonObject,
-  zSiteAutomationPathPreviewsPreviewBody,
-} from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { useSiteAutomationPathPreviewsPreview } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
@@ -235,22 +235,22 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
                         })}
                         data={[
                           {
-                            value: PreviewWaitOutcome.ARRIVED,
+                            value: PreviewWaitOutcome.arrived,
                             label: t(($) => $.automations.pathArrived),
                           },
                           {
-                            value: PreviewWaitOutcome.TIMED_OUT,
+                            value: PreviewWaitOutcome.timed_out,
                             label: t(($) => $.automations.pathTimedOut),
                           },
                         ]}
                         allowDeselect={false}
                         disabled={preview.isPending}
-                        value={field.state.value ?? PreviewWaitOutcome.TIMED_OUT}
+                        value={field.state.value ?? PreviewWaitOutcome.timed_out}
                         onChange={(value) =>
                           field.handleChange(
-                            value === PreviewWaitOutcome.ARRIVED
-                              ? PreviewWaitOutcome.ARRIVED
-                              : PreviewWaitOutcome.TIMED_OUT,
+                            value === PreviewWaitOutcome.arrived
+                              ? PreviewWaitOutcome.arrived
+                              : PreviewWaitOutcome.timed_out,
                           )
                         }
                       />

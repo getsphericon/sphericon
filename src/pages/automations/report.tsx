@@ -12,6 +12,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { SegmentName } from '../../components/segments/SegmentName.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import type { AutomationVersion } from '../../generated/site-orval/models.ts'
 import {
   useSiteAutomationsPublish,
   useSiteAutomationsRevert,
@@ -19,7 +20,6 @@ import {
   getSiteEnrollmentsListQueryOptions,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteIntegrationsGetQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import type { AutomationVersion } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations/$automationId/edit.tsx'

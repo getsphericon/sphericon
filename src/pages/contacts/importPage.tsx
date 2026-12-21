@@ -25,14 +25,11 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm, withForm } from '../../forms/useAppForm.ts'
 import {
-  getSiteContactImportsGetQueryOptions,
-  getSiteContactImportsPreviewQueryOptions,
-  useSiteContactImportsSaveMapping,
-  useSiteContactImportsRun,
-  useSiteContactImportsReportLink,
-  useSiteContactImportsCancel,
-} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
-import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
+  ContactImportDateFormat as zContactImportDateFormat,
+  ContactImportDecimalSeparator as zContactImportDecimalSeparator,
+  ContactImportMappingInput as zContactImportMappingInput,
+  CustomFieldType as zCustomFieldType,
+} from '../../generated/site-orval/forms.ts'
 import type {
   ContactImportAttribute,
   ContactImportDateFormat,
@@ -43,13 +40,16 @@ import type {
   CustomFieldType,
   SiteContactImport,
   SiteContactImportPreview,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import {
-  zContactImportDateFormat,
-  zContactImportDecimalSeparator,
-  zContactImportMappingInput,
-  zCustomFieldType,
-} from '../../generated/site/zod.gen.ts'
+  getSiteContactImportsGetQueryOptions,
+  getSiteContactImportsPreviewQueryOptions,
+  useSiteContactImportsSaveMapping,
+  useSiteContactImportsRun,
+  useSiteContactImportsReportLink,
+  useSiteContactImportsCancel,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/$importId.tsx'

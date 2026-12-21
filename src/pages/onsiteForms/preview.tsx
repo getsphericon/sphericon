@@ -11,11 +11,11 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSiteOnsiteFormsPreview } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
-import type { SiteOnsiteFormsPreviewData } from '../../generated/site/types.gen.ts'
+import type { SiteOnsiteFormsPreviewMutationVariables } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 
 interface PreviewProps {
-  path: SiteOnsiteFormsPreviewData['path']
-  revision: SiteOnsiteFormsPreviewData['body']['revision']
+  path: Omit<SiteOnsiteFormsPreviewMutationVariables, 'data'>
+  revision: SiteOnsiteFormsPreviewMutationVariables['data']['revision']
 }
 
 export function PreviewSavedDraft(props: PreviewProps) {

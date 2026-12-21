@@ -4,14 +4,18 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { useBoundField } from '../../forms/useBoundField.ts'
-import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import {
+  DateFieldInput as zDateFieldInput,
+  DateRecurrence as zDateRecurrence,
+  Weekday as zWeekday,
+} from '../../generated/site-orval/forms.ts'
 import type {
   DateFieldInput,
   DateRecurrence,
   SiteCustomFieldResource,
   Weekday,
-} from '../../generated/site/types.gen.ts'
-import { zDateFieldInput, zDateRecurrence, zWeekday } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { weekdayName } from '../../utils/datetime.ts'
 import { jsonText } from '../../utils/jsonText.ts'

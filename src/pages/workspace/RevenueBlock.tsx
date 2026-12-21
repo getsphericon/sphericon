@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
-import { getSiteAnalyticsRevenueQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import type {
   SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteAnalyticsRevenueQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { usePeriodComparison } from './analytics/periodChange.ts'

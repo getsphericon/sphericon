@@ -1,4 +1,4 @@
-import type { BroadcastChannel } from '../generated/site/types.gen.ts'
+import type { BroadcastChannel } from '../generated/site-orval/models.ts'
 import { Route as emailEditRoute } from '../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as emailReportRoute } from '../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { Route as smsEditRoute } from '../routes/workspaces/$workspaceId/sms-broadcasts/$broadcastId/edit.tsx'

@@ -1,8 +1,8 @@
 import { Button, Group, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import type { SegmentConditionInput } from '../../generated/site-orval/models.ts'
 import { useSiteSegmentsPreview } from '../../generated/site-orval/site-segments/site-segments.ts'
-import type { SegmentConditionInput } from '../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 export function ConditionPreview({

@@ -1,6 +1,9 @@
+import type {
+  IntegrationChannel,
+  SiteIntegrationResource,
+} from '../../generated/site-orval/models.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { getSiteSetupChecklistGetQueryOptions } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
-import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 
 export function senderSetupOptions(
   workspaceId: string,

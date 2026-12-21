@@ -7,12 +7,12 @@ import { useTranslation } from 'react-i18next'
 import { PathComparisonFigure } from '../../components/PathComparisonFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { getSiteAutomationReportsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import type {
   AbsentFigure,
   AutomationReport,
   AutomationSplitFigures,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationReportsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
 // The line that says why a figure is absent, by its reason.

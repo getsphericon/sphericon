@@ -8,11 +8,11 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { parseSchema, schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import { useSiteConnectionsCreateOAuthAttempt } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
-  zConnectionSettings,
-  zSiteStartConnectionOAuthInput,
-} from '../../../generated/site/zod.gen.ts'
+  ConnectionSettings as zConnectionSettings,
+  SiteStartConnectionOAuthInput as zSiteStartConnectionOAuthInput,
+} from '../../../generated/site-orval/forms.ts'
+import { useSiteConnectionsCreateOAuthAttempt } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { getSiteError } from '../../../utils/apiErrors.ts'
 

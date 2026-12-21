@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next'
 
 import { SigninProviders } from '../../components/SigninProviders.tsx'
 import { ErrorText, PasswordField } from '../../forms/fields.tsx'
+import type { SiteSecondFactorStatus } from '../../generated/site-orval/models.ts'
 import {
   sitePasskeysCheckChallengeCreate,
   sitePasskeysChecksCreate,
   getSitePasskeysListQueryOptions,
 } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
-import type { SiteSecondFactorStatus } from '../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 

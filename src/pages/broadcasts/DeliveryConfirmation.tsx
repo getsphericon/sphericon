@@ -8,11 +8,7 @@ import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
-import {
-  getSiteBroadcastsReviewQueryOptions,
-  getSiteSendingWindowForecastsCreateQueryOptions,
-} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import { SiteErrorCode } from '../../generated/site/types.gen.ts'
+import { SiteErrorCode } from '../../generated/site-orval/models.ts'
 import type {
   BroadcastChannel,
   SiteReviewRefusal,
@@ -21,7 +17,11 @@ import type {
   SiteSendingWindowForecastInput,
   SiteBroadcastScheduleInput,
   SiteBroadcastState,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteBroadcastsReviewQueryOptions,
+  getSiteSendingWindowForecastsCreateQueryOptions,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
@@ -118,7 +118,7 @@ export function DeliveryConfirmation({
             {refusals.map((r) => (
               <List.Item key={`${r.code}${r.field ?? ''}${r.message}`}>
                 {r.message}
-                {r.code === SiteErrorCode.CONSENT_STATEMENT_REQUIRED && (
+                {r.code === SiteErrorCode.consent_statement_required && (
                   <>
                     {' '}
                     <AnchorLink to={settingsRoute.to} params={{ workspaceId }}>

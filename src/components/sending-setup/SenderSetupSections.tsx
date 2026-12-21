@@ -3,13 +3,13 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { uniq } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
-import { useSiteIntegrationsTestSend } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import type {
   ProviderSetupStep,
   SiteIntegrationResource,
   SiteSetupSender,
   SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { useSiteIntegrationsTestSend } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { can } from '../../utils/permissions.ts'

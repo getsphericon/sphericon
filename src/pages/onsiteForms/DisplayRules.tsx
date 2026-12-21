@@ -6,22 +6,22 @@ import { useTranslation } from 'react-i18next'
 
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import type { Refusal } from '../../forms/refusals.ts'
-import { getSiteSegmentsGetQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
+import { SiteOnsiteFormDefinition as zSiteOnsiteFormDefinition } from '../../generated/site-orval/forms.ts'
 import {
   FormVisitKind,
   SiteOnsiteFormAudience,
   SiteOnsiteFormCloseFrequency,
   SiteOnsiteFormDevice,
   SiteOnsiteFormPriority,
-  SiteOnsiteFormUrlMatch,
-} from '../../generated/site/types.gen.ts'
+  SiteOnsiteFormURLMatch as SiteOnsiteFormUrlMatch,
+} from '../../generated/site-orval/models.ts'
 import type {
   FormEntryCampaign,
   SiteOnsiteFormDetail,
   SiteOnsiteFormEditableDefinition,
-  SiteOnsiteFormReadUrlRule,
-} from '../../generated/site/types.gen.ts'
-import { zSiteOnsiteFormDefinition } from '../../generated/site/zod.gen.ts'
+  SiteOnsiteFormReadURLRule as SiteOnsiteFormReadUrlRule,
+} from '../../generated/site-orval/models.ts'
+import { getSiteSegmentsGetQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
 import { boundsOf } from '../../utils/bounds.ts'
 
 type Definition = SiteOnsiteFormEditableDefinition
@@ -227,9 +227,9 @@ export function DisplayRules({
   }
   const originalAudience = savedDefinition.audience
   const audiences: Choice<Definition['audience']>[] = [
-    { value: SiteOnsiteFormAudience.ANONYMOUS, label: t(($) => $.onsiteForms.display.anonymous) },
-    { value: SiteOnsiteFormAudience.EVERYONE, label: t(($) => $.onsiteForms.display.everyone) },
-    { value: SiteOnsiteFormAudience.KNOWN, label: t(($) => $.onsiteForms.display.known) },
+    { value: SiteOnsiteFormAudience.anonymous, label: t(($) => $.onsiteForms.display.anonymous) },
+    { value: SiteOnsiteFormAudience.everyone, label: t(($) => $.onsiteForms.display.everyone) },
+    { value: SiteOnsiteFormAudience.known, label: t(($) => $.onsiteForms.display.known) },
   ]
   if (originalAudience === 'inSegment' || originalAudience === 'notInSegment') {
     audiences.push({

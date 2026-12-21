@@ -7,13 +7,13 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { useSiteIntegrationsCreate } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { SiteCreateIntegrationInput as zSiteCreateIntegrationInput } from '../../generated/site-orval/forms.ts'
 import type {
   ConnectionResource,
   IntegrationChannel,
   SiteProviderCatalogEntry,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreateIntegrationInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { useSiteIntegrationsCreate } from '../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { senderUseSchema } from './providerSetup.ts'

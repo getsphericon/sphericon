@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next'
 
 import { EditorSenderSetup } from '../../components/sending-setup/EditorSenderSetup.tsx'
 import { useBoundField } from '../../forms/useBoundField.ts'
-import type { IntegrationChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type {
+  IntegrationChannel,
+  SiteIntegrationResource,
+} from '../../generated/site-orval/models.ts'
 import { DEFAULT_SENDER } from './useBroadcastSender.ts'
 
 // Keep a retired route selected while allowing the author to move to another sender or default.

@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { AuditCredential } from '../generated/site/types.gen.ts'
+import type { AuditCredential } from '../generated/site-orval/models.ts'
 import type { AuditCredential as StaffAuditCredential } from '../generated/staffee-orval/models.ts'
 
 // CredentialNote names what an Audit entry's actor acted with when it was not their own session

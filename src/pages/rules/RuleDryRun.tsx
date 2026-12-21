@@ -8,14 +8,16 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import {
+  siteEventsListQueryPageSizeMax,
+  SiteRulesPreviewFiringBody as zSiteRulesPreviewFiringBody,
+} from '../../generated/site-orval/forms.ts'
+import { RuleDryRunOutcome } from '../../generated/site-orval/models.ts'
 import { getSiteEventsListQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { useSiteRulesPreviewFiring } from '../../generated/site-orval/site-rules/site-rules.ts'
-import { RuleDryRunOutcome } from '../../generated/site/types.gen.ts'
-import { zSiteEventsListQuery, zSiteRulesPreviewFiringBody } from '../../generated/site/zod.gen.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { maxPageSize } from '../../utils/bounds.ts'
 
 // The try's own small form (ADR 0203): the Event, none picked until the person picks one.
 const dryRunSchema = zSiteRulesPreviewFiringBody.extend({
@@ -57,7 +59,7 @@ export function RuleDryRun({
   const events = useQuery(
     getSiteEventsListQueryOptions(workspaceId, {
       page: 1,
-      pageSize: maxPageSize(zSiteEventsListQuery),
+      pageSize: siteEventsListQueryPageSizeMax,
     }),
   )
   const dryRun = useSiteRulesPreviewFiring({
@@ -114,7 +116,7 @@ export function RuleDryRun({
           </Button>
           {dryRun.data ? (
             <Alert
-              color={dryRun.data.outcome === RuleDryRunOutcome.WOULD_FIRE ? 'teal' : 'gray'}
+              color={dryRun.data.outcome === RuleDryRunOutcome.would_fire ? 'teal' : 'gray'}
               title={t(($) => $.rules.dryRunOutcome[dryRun.data.outcome])}
             >
               {dryRun.data.actions.length > 0 ? (

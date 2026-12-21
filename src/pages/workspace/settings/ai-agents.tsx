@@ -10,11 +10,11 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteAgentConnectionsListQueryOptions,
   useSiteAgentConnectionsDelete,
 } from '../../../generated/site-orval/site-agent-connections/site-agent-connections.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'

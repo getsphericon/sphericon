@@ -14,19 +14,19 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { EntityId as zEntityId, Name as zName } from '../../generated/site-orval/forms.ts'
+import type {
+  AutomationStructuralWarning,
+  EmailBlock,
+  MessageStyle,
+  SiteAutomationResource,
+} from '../../generated/site-orval/models.ts'
 import {
   getSiteAutomationReportsGetQueryOptions,
   useSiteAutomationsUpdate,
   useSiteAutomationsPublish,
   useSiteAutomationsRevert,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
-import type {
-  AutomationStructuralWarning,
-  EmailBlock,
-  MessageStyle,
-  SiteAutomationResource,
-} from '../../generated/site/types.gen.ts'
-import { zEntityId, zName } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'

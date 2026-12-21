@@ -3,13 +3,13 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { getSiteSendingDomainsGetQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import type {
   MailFromStatus,
   MxFailureBehavior,
   SendingDomainEnvelope,
   SendingDomainResource,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteSendingDomainsGetQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { docsLink } from '../../utils/docs.ts'
 import { HighlightedCode } from '../HighlightedCode.tsx'

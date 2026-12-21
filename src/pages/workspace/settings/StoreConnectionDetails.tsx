@@ -5,18 +5,18 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { ProviderCapability, ProviderSetup } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionDetails,
+  SiteWorkspaceResource,
+  SiteProviderCatalogEntry,
+} from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsGetQueryOptions,
   useSiteConnectionsPutOrderSubscription,
   useSiteConnectionsDeleteOrderSubscription,
   useSiteConnectionsCreateOAuthAttempt,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { ProviderCapability, ProviderSetup } from '../../../generated/site/types.gen.ts'
-import type {
-  ConnectionDetails,
-  SiteWorkspaceResource,
-  SiteProviderCatalogEntry,
-} from '../../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 import { rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
@@ -59,7 +59,7 @@ function StoreDetails({
   if (store.providerId !== provider.providerId) {
     return <Alert>{t(($) => $.settings.store.connectionNotFound)}</Alert>
   }
-  const oauth = provider.setup === ProviderSetup.OAUTH
+  const oauth = provider.setup === ProviderSetup.oauth
   const canManage = can(workspace, 'integrations:manage')
   return (
     <Stack gap="xl">
@@ -82,7 +82,7 @@ function StoreDetails({
       )}
       {canManage && (
         <>
-          {provider.capabilities.includes(ProviderCapability.COMMERCE_SYNC) && (
+          {provider.capabilities.includes(ProviderCapability.commerceSync) && (
             <StoreSync
               workspaceId={workspaceId}
               store={store}
@@ -90,7 +90,7 @@ function StoreDetails({
               available={oauth}
             />
           )}
-          {provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS) && (
+          {provider.capabilities.includes(ProviderCapability.businessEvents) && (
             <StoreEvents workspaceId={workspaceId} store={store} available={oauth} />
           )}
         </>
@@ -151,7 +151,7 @@ function StoreAuthentication({
       ) : (
         <Text>{t(($) => $.settings.store.accountCredentials)}</Text>
       )}
-      {provider.capabilities.includes(ProviderCapability.BUSINESS_EVENTS) && (
+      {provider.capabilities.includes(ProviderCapability.businessEvents) && (
         <Text>
           {t(($) => $.settings.store.orderCallbackVerification, { provider: provider.displayName })}
         </Text>

@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
-import { getSiteAutomationsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { useSiteTopicsGet } from '../../generated/site-orval/site-topics/site-topics.ts'
 import type {
   AutomationStepWarnings,
   SiteAutomationDraftReview,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { useSiteTopicsGet } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import {
   offersPublication,

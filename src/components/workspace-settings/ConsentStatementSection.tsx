@@ -1,8 +1,8 @@
 import { Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import type { SiteWorkspaceResource } from '../../generated/site-orval/models.ts'
 import { useSiteWorkspacesStateConsent } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

@@ -1,9 +1,12 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import {
+  BroadcastChannel as zBroadcastChannel,
+  BroadcastSendState as zBroadcastSendState,
+} from '../../../../generated/site-orval/forms.ts'
 import { getSiteBroadcastsListQueryOptions } from '../../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../../../generated/site-orval/site-integrations/site-integrations.ts'
-import { zBroadcastChannel, zBroadcastSendState } from '../../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../../i18n.ts'
 import { archivableSearch, PAGED_DEFAULTS, listTextSearch } from '../../../../searchSchemas.ts'
 import { broadcastsListParams } from '../../../../utils/listParams.ts'

@@ -5,15 +5,15 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
-import {
-  useSiteEventSourcesRotateKey,
-  useSiteEventSourcesRetireKey,
-} from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import type {
   SiteEventSourceKeyResponse,
   SiteEventSourcePreviousKey,
   SiteEventSourceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  useSiteEventSourcesRotateKey,
+  useSiteEventSourcesRetireKey,
+} from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'

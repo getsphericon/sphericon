@@ -8,12 +8,12 @@ import { useTranslation } from 'react-i18next'
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { ReviewBlock } from '../../components/ReviewBlock.tsx'
 import { ReviewConfirmation } from '../../components/ReviewConfirmation.tsx'
+import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
 import {
   getSiteOnsiteFormsReviewQueryOptions,
   useSiteOnsiteFormsPublish,
   useSiteOnsiteFormsRevert,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
-import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'

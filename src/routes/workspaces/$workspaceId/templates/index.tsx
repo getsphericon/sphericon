@@ -1,8 +1,8 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { TemplatePurpose as zTemplatePurpose } from '../../../../generated/site-orval/forms.ts'
 import { getSiteTemplatesListQueryOptions } from '../../../../generated/site-orval/site-templates/site-templates.ts'
-import { zTemplatePurpose } from '../../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { templatesListParams } from '../../../../utils/listParams.ts'

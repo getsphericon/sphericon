@@ -1,7 +1,7 @@
 import { Box, Stack, Switch, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { SiteWorkspaceResource } from '../../generated/site/types.gen.ts'
+import type { SiteWorkspaceResource } from '../../generated/site-orval/models.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import {

@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next'
 
-import type { OrderLeaf, SegmentCondition } from '../../generated/site/types.gen.ts'
+import type { OrderLeaf, SegmentCondition } from '../../generated/site-orval/models.ts'
 
 // conditionSubjects is what a Segment's Condition tests, each once and in the order the tree names
 // them: the Contact's attributes, birthday, Tags, Channel states, tracking consents, Custom fields and

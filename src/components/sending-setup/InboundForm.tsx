@@ -12,17 +12,17 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteUpdateIntegrationInput as zSiteUpdateIntegrationInput } from '../../generated/site-orval/forms.ts'
+import type {
+  IntegrationChannel,
+  SiteInboundInput,
+  SiteIntegrationResource,
+} from '../../generated/site-orval/models.ts'
 import {
   getSiteIntegrationsGetQueryOptions,
   useSiteIntegrationsUpdate,
   useSiteIntegrationsRegenerateKey,
 } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import type {
-  IntegrationChannel,
-  SiteInboundInput,
-  SiteIntegrationResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteUpdateIntegrationInput } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'

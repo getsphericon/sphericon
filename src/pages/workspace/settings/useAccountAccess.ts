@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import {
-  getSiteConnectionsCheckQueryKey,
-  getSiteConnectionsCheckQueryOptions,
-} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import type {
   ConnectionCheck,
   ConnectionResource,
   SiteIntegrationResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteConnectionsCheckQueryKey,
+  getSiteConnectionsCheckQueryOptions,
+} from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useNotify } from '../../../hooks/useNotify.ts'
 
 function stateOf(value: ConnectionCheck | undefined) {

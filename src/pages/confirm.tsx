@@ -6,12 +6,12 @@ import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { PublicBrand, PublicBrandButton } from '../components/PublicBrand.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
+import type { SitePublicBrand } from '../generated/site-orval/models.ts'
 import {
   getSitePublicConfirmationsReadQueryOptions,
   useSitePublicConfirmationsPerform,
   useSitePublicConfirmationsRenew,
 } from '../generated/site-orval/site-consent/site-consent.ts'
-import type { SitePublicBrand } from '../generated/site/types.gen.ts'
 import { Route as confirmRoute } from '../routes/confirm.tsx'
 import { hasErrorStatus, isInvalidReferenceError, isRateLimitedError } from '../utils/apiErrors.ts'
 

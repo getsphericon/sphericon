@@ -14,13 +14,13 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteAcceptInvitationInput as zSiteAcceptInvitationInput } from '../../generated/site-orval/forms.ts'
 import {
   getSitePublicInvitationsLookupQueryOptions,
   useSitePublicInvitationsAccept,
 } from '../../generated/site-orval/site-invitations/site-invitations.ts'
 import { getSiteLegalDocumentsSignUpItemsListQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
 import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { zSiteAcceptInvitationInput } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'

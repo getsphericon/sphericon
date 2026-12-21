@@ -1,7 +1,7 @@
 import { Alert, Stack } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
+import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
 
 // What the account's provider says of it (ADR 0327): a stopped account or refused credentials hold
 // every sender through the Connection, the rest are warnings. It is the Connection's, shown once

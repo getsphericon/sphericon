@@ -14,14 +14,14 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
+import { SiteOAuthDecideBody as zSiteOAuthDecideBody } from '../../generated/site-orval/forms.ts'
+import { GrantableScope } from '../../generated/site-orval/models.ts'
+import type { SiteOAuthDecisionInput } from '../../generated/site-orval/models.ts'
 import {
   getSiteOAuthDescribeQueryOptions,
   useSiteOAuthDecide,
 } from '../../generated/site-orval/site-oauth/site-oauth.ts'
 import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { GrantableScope } from '../../generated/site/types.gen.ts'
-import type { SiteOAuthDecisionInput } from '../../generated/site/types.gen.ts'
-import { zSiteOAuthDecideBody } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
 import { isForbiddenError } from '../../utils/apiErrors.ts'
@@ -216,7 +216,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
                 ))}
               </Group>
               {/* Reading Contacts hands their personal data to the agent and its provider (ADR 0132). */}
-              {scopes.includes(GrantableScope.CONTACTS_READ) ? (
+              {scopes.includes(GrantableScope['contacts:read']) ? (
                 <Group gap="xs" wrap="nowrap" align="flex-start">
                   <ThemeIcon variant="light" color="yellow" size="sm">
                     <IconAlertTriangle size={14} />

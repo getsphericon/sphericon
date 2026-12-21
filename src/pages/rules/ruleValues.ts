@@ -1,12 +1,12 @@
 import type * as z from 'zod'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
-import { RuleActionType } from '../../generated/site/types.gen.ts'
 import {
-  zSiteCreateRuleInput,
-  zSiteRuleActionInput,
-  zSiteUpdateRuleInput,
-} from '../../generated/site/zod.gen.ts'
+  SiteCreateRuleInput as zSiteCreateRuleInput,
+  SiteRuleActionInput as zSiteRuleActionInput,
+  SiteUpdateRuleInput as zSiteUpdateRuleInput,
+} from '../../generated/site-orval/forms.ts'
+import { RuleActionType } from '../../generated/site-orval/models.ts'
 
 // The Rule the form edits is the /site Rule as it is (ADR 0203, ADR 0206): an edit starts from the
 // read Rule, whose Trigger events, Condition and Actions are the version an edit starts from, and a
@@ -26,4 +26,4 @@ export type RuleValues = z.input<typeof zSiteUpdateRuleInput>
 // default Condition (its server generator implements none for an object) and reads a new Rule's
 // left out as the empty group, which matches every Contact: the builder starts from that group.
 export const blankRule: RuleValues = { ...zSiteCreateRuleInput.parse({}), condition: emptyGroup }
-export const newAction = () => zSiteRuleActionInput.parse({ type: RuleActionType.APPLY_TAG })
+export const newAction = () => zSiteRuleActionInput.parse({ type: RuleActionType.apply_tag })

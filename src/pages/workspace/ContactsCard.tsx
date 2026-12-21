@@ -6,8 +6,11 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import type {
+  SiteAnalyticsOverview,
+  SiteAnalyticsRange,
+} from '../../generated/site-orval/models.ts'
 import { getSiteAnalyticsNewPeopleQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
-import type { SiteAnalyticsOverview, SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts/index.tsx'

@@ -12,12 +12,12 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { SiteSetLinkIdentityInput as zSiteSetLinkIdentityInput } from '../../../generated/site-orval/forms.ts'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteWorkspacesGetLinkIdentityQueryOptions,
   useSiteWorkspacesSetLinkIdentity,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
-import { zSiteSetLinkIdentityInput } from '../../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { maxItemsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'

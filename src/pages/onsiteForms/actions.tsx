@@ -2,12 +2,12 @@ import { Menu } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconPlayerPause } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
 import {
   useSiteOnsiteFormsDeactivate,
   useSiteOnsiteFormsArchive,
   useSiteOnsiteFormsUnarchive,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
-import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 

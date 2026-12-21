@@ -13,20 +13,20 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  SiteSecondFactorConfirmInput as zSiteSecondFactorConfirmInput,
+  SiteSecondFactorDisableInput as zSiteSecondFactorDisableInput,
+} from '../../generated/site-orval/forms.ts'
+import type {
+  SiteSecondFactorEnrollment,
+  SiteSecondFactorStartInput,
+} from '../../generated/site-orval/models.ts'
+import {
   getSiteSecondFactorGetStatusQueryOptions,
   useSiteSecondFactorConfirmEnrollment,
   useSiteSecondFactorRegenerateRecoveryCodes,
   useSiteSecondFactorStartEnrollment,
   useSiteSecondFactorDisable,
 } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
-import type {
-  SiteSecondFactorEnrollment,
-  SiteSecondFactorStartInput,
-} from '../../generated/site/types.gen.ts'
-import {
-  zSiteSecondFactorConfirmInput,
-  zSiteSecondFactorDisableInput,
-} from '../../generated/site/zod.gen.ts'
 import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'

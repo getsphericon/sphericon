@@ -7,9 +7,12 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { UpdateConnectionInput as zUpdateConnectionInput } from '../../generated/site-orval/forms.ts'
+import type {
+  ConnectionResource,
+  UpdateConnectionInput,
+} from '../../generated/site-orval/models.ts'
 import { useSiteConnectionsUpdate } from '../../generated/site-orval/site-connections/site-connections.ts'
-import type { ConnectionResource, UpdateConnectionInput } from '../../generated/site/types.gen.ts'
-import { zUpdateConnectionInput } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { ProviderHeader } from './ProviderHeader.tsx'

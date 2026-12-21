@@ -3,8 +3,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { editorSendersOptions } from '../../components/sending-setup/senderSetup.ts'
+import type {
+  BroadcastChannel,
+  SiteIntegrationResource,
+} from '../../generated/site-orval/models.ts'
 import { getSiteConnectionsListQueryOptions } from '../../generated/site-orval/site-connections/site-connections.ts'
-import type { BroadcastChannel, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 
 // An actual integration ID pins the route. The default option is stored as null.

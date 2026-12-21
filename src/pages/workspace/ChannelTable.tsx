@@ -7,7 +7,6 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/DataTable.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import { getSiteAnalyticsRevenueQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import type {
   SiteAnalyticsChannel,
   SiteAnalyticsChannelFigures,
@@ -16,7 +15,8 @@ import type {
   SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
   RevenuePerRecipient,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteAnalyticsRevenueQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { analyticsReportRoutes } from '../../utils/analyticsReports.ts'

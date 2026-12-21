@@ -48,13 +48,3 @@ export function maxLengthOf(schema: { maxLength: number | null }): number {
   }
   return schema.maxLength
 }
-
-// The most rows one page of a list holds: the bound of its query's pageSize (optional, with a
-// default), for a picker that reads a short list whole.
-export function maxPageSize(query: {
-  shape: {
-    pageSize: { unwrap(): { unwrap(): { minValue: number | null; maxValue: number | null } } }
-  }
-}): number {
-  return boundsOf(query.shape.pageSize.unwrap().unwrap()).max
-}

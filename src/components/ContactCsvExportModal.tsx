@@ -7,12 +7,12 @@ import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
 import { useAppForm } from '../forms/useAppForm.ts'
 import { useBoundField } from '../forms/useBoundField.ts'
-import { useSiteContactCsvExportsCreate } from '../generated/site-orval/site-contacts/site-contacts.ts'
+import { SiteContactCsvExportInput as zSiteContactCsvExportInput } from '../generated/site-orval/forms.ts'
 import type {
   ContactCsvColumn,
-  SiteContactCsvExportsCreateData,
-} from '../generated/site/types.gen.ts'
-import { zSiteContactCsvExportInput } from '../generated/site/zod.gen.ts'
+  SiteContactCsvExportsCreateParams,
+} from '../generated/site-orval/models.ts'
+import { useSiteContactCsvExportsCreate } from '../generated/site-orval/site-contacts/site-contacts.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { csvExportGroups, everyCsvColumn } from '../utils/contactCsvExport.ts'
 
@@ -34,7 +34,7 @@ export function ContactCsvExportModal({
   // The Segment whose Contacts are exported; every Contact of the Workspace without one.
   segmentId?: string
   // The Contacts list's filter, the list's own query: the file holds the Contacts the list shows.
-  filter?: SiteContactCsvExportsCreateData['query']
+  filter?: SiteContactCsvExportsCreateParams
   opened: boolean
   onClose: () => void
 }) {

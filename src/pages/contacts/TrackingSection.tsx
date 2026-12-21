@@ -6,15 +6,15 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import type {
+  EngagementTrackingChannel,
+  EngagementTrackingConsent,
+} from '../../generated/site-orval/models.ts'
 import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
 import {
   useSiteEngagementTrackingGrantsCreate,
   useSiteEngagementTrackingRefusalsCreate,
 } from '../../generated/site-orval/site-engagement-tracking/site-engagement-tracking.ts'
-import type {
-  EngagementTrackingChannel,
-  EngagementTrackingConsent,
-} from '../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useTrackingProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'

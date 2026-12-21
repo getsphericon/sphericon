@@ -2,6 +2,15 @@ import { omit } from 'es-toolkit'
 import type * as z from 'zod'
 
 import { emptyGroup, testsNothing } from '../../components/conditions/condition.ts'
+import {
+  BranchConditionInput as zBranchConditionInput,
+  DateOccurrenceInput as zDateOccurrenceInput,
+  EntryPolicy as zEntryPolicy,
+  EventFilterInput as zEventFilterInput,
+  WaitForEventAwaitsInput as zWaitForEventAwaitsInput,
+  WaitForEventConditionInput as zWaitForEventConditionInput,
+  WaitUntilTimeOfDayInput as zWaitUntilTimeOfDayInput,
+} from '../../generated/site-orval/forms.ts'
 import type {
   AutomationHttpHeader,
   AutomationPath,
@@ -39,16 +48,7 @@ import type {
   WaitUntilMoment,
   WaitUntilMomentInput,
   Weekday,
-} from '../../generated/site/types.gen.ts'
-import {
-  zBranchConditionInput,
-  zDateOccurrenceInput,
-  zEntryPolicy,
-  zEventFilterInput,
-  zWaitForEventAwaitsInput,
-  zWaitForEventConditionInput,
-  zWaitUntilTimeOfDayInput,
-} from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
 import { fieldNameOfPath } from '../../utils/apiErrors.ts'
 import { automationEventSelection, automationStartSelection } from './eventSelection.ts'
 

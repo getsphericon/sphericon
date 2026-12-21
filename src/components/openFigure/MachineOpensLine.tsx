@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { OpenCount } from '../../generated/site/types.gen.ts'
+import type { OpenCount } from '../../generated/site-orval/models.ts'
 import { OpenFigure } from './OpenFigure.tsx'
 
 export function MachineOpensLine({ figure }: { figure: OpenCount }) {

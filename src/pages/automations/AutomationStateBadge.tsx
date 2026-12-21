@@ -4,7 +4,7 @@ import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import type {
   SiteAutomationResource,
   SiteAutomationState as AutomationState,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
 
 const STATE_COLORS: Record<AutomationState, string> = {
   draft: 'gray',

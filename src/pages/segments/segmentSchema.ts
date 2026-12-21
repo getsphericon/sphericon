@@ -1,7 +1,7 @@
 import type * as z from 'zod'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
-import { zSiteUpdateSegmentInput } from '../../generated/site/zod.gen.ts'
+import { SiteUpdateSegmentInput as zSiteUpdateSegmentInput } from '../../generated/site-orval/forms.ts'
 
 // The Segment the form edits is the /site Segment as it is (ADR 0203, ADR 0206): an edit starts
 // from the read Segment and a create from a blank one, and Save sends the values as they are. The

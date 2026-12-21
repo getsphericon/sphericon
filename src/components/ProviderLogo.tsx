@@ -1,8 +1,8 @@
 import { Avatar } from '@mantine/core'
 import type { Icon } from '@tabler/icons-react'
 
+import type { SiteProviderCatalogEntry } from '../generated/site-orval/models.ts'
 import { getSiteConnectionsLogoUrl } from '../generated/site-orval/site-connections/site-connections.ts'
-import type { SiteProviderCatalogEntry } from '../generated/site/types.gen.ts'
 import { RemoteAvatar } from './RemoteAvatar.tsx'
 
 export function ProviderLogo({

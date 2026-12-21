@@ -2,20 +2,18 @@ import { Button, Menu } from '@mantine/core'
 import { IconArchive, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import type { SiteEventSourceResource } from '../../../generated/site-orval/models.ts'
+import type { SiteEventSourcesEnableMutationVariables as EventSourceInputPath } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import {
   useSiteEventSourcesUnarchive,
   useSiteEventSourcesDisable,
   useSiteEventSourcesEnable,
   useSiteEventSourcesArchive,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
-import type {
-  SiteEventSourcesEnableData,
-  SiteEventSourceResource,
-} from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
-export type EventSourceInputPath = SiteEventSourcesEnableData['path']
+export type { SiteEventSourcesEnableMutationVariables as EventSourceInputPath } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 
 interface LifecycleProps {
   path: EventSourceInputPath

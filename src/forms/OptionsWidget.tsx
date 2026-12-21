@@ -8,12 +8,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { ConnectionOptionsInput as zConnectionOptionsInput } from '../generated/site-orval/forms.ts'
+import type { ConnectionOptionsPage } from '../generated/site-orval/models.ts'
 import {
   siteConnectionsPreviewSenderOptions,
   siteConnectionsSenderOptions,
 } from '../generated/site-orval/site-connections/site-connections.ts'
-import type { ConnectionOptionsPage } from '../generated/site/types.gen.ts'
-import { zConnectionOptionsInput } from '../generated/site/zod.gen.ts'
 import { optionsOf } from './schemaForm.ts'
 import type { Values } from './schemaForm.ts'
 

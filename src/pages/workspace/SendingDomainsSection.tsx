@@ -18,20 +18,20 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
+  CreateSendingDomainInput as zCreateSendingDomainInput,
+  UpdateSiteSendingDomainInput as zUpdateSiteSendingDomainInput,
+} from '../../generated/site-orval/forms.ts'
+import type {
+  CreateSendingDomainInput,
+  SendingDomainResource,
+  UpdateSiteSendingDomainInput,
+} from '../../generated/site-orval/models.ts'
+import {
   useSiteSendingDomainsDelete,
   useSiteSendingDomainsCreate,
   useSiteSendingDomainsUpdate,
   getSiteSendingDomainsListQueryOptions,
 } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
-import type {
-  CreateSendingDomainInput,
-  SendingDomainResource,
-  UpdateSiteSendingDomainInput,
-} from '../../generated/site/types.gen.ts'
-import {
-  zCreateSendingDomainInput,
-  zUpdateSiteSendingDomainInput,
-} from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'

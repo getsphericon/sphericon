@@ -30,6 +30,13 @@ import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
+import type {
+  SiteEventSourceKeyResponse,
+  SiteEventSourcePaths,
+  SiteEventSourceResource,
+  SiteProviderCatalogEntry,
+  SiteWorkspaceResource,
+} from '../../../generated/site-orval/models.ts'
 import { getSiteAttentionGetQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
 import { getSiteConnectionsCatalogQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
@@ -38,13 +45,6 @@ import {
   useSiteEventSourcesRevokeKeys,
   useSiteEventSourcesUpdate,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
-import type {
-  SiteEventSourceKeyResponse,
-  SiteEventSourcePaths,
-  SiteEventSourceResource,
-  SiteProviderCatalogEntry,
-  SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'

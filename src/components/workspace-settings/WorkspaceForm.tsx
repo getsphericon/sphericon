@@ -8,12 +8,12 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteUpdateWorkspaceInput as zSiteUpdateWorkspaceInput } from '../../generated/site-orval/forms.ts'
+import type { SiteWorkspaceUpdateResult } from '../../generated/site-orval/models.ts'
 import {
   getSiteWorkspacesGetQueryOptions,
   useSiteWorkspacesUpdate,
 } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import type { SiteWorkspaceUpdateResult } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateWorkspaceInput } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { LeaveDialog } from '../LeaveDialog.tsx'
 import { PostalAddressFields } from './PostalAddressFields.tsx'

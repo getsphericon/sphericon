@@ -5,20 +5,19 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
+import { siteAutomationsListQueryPageSizeMax } from '../generated/site-orval/forms.ts'
+import { ChannelStateChannel, SendingSourceKind } from '../generated/site-orval/models.ts'
+import type { SiteRuleAction } from '../generated/site-orval/models.ts'
 import { getSiteAutomationsListQueryOptions } from '../generated/site-orval/site-automations/site-automations.ts'
-import type { SiteRuleAction } from '../generated/site/types.gen.ts'
-import { ChannelStateChannel, SendingSourceKind } from '../generated/site/types.gen.ts'
-import { zSiteAutomationsListQuery } from '../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
-import { maxPageSize } from '../utils/bounds.ts'
 import { takesNarrowSource } from '../utils/optOutChannels.ts'
 
 const everythingOnEmail: Pick<
   SiteRuleAction,
   'optOutChannel' | 'optOutSourceKind' | 'optOutAutomationId' | 'optOutTopicId'
 > = {
-  optOutChannel: ChannelStateChannel.EMAIL,
-  optOutSourceKind: SendingSourceKind.EVERYTHING,
+  optOutChannel: ChannelStateChannel.email,
+  optOutSourceKind: SendingSourceKind.everything,
   optOutAutomationId: null,
   optOutTopicId: null,
 }
@@ -46,10 +45,10 @@ export const RecordOptOutFields = withFieldGroup({
     const kind = useSelector(group.store, (state) => state.values.optOutSourceKind)
     const automationQuery = (archived: boolean) => ({
       ...getSiteAutomationsListQueryOptions(workspaceId, {
-        pageSize: maxPageSize(zSiteAutomationsListQuery),
+        pageSize: siteAutomationsListQueryPageSizeMax,
         archived,
       }),
-      enabled: kind === SendingSourceKind.AUTOMATION,
+      enabled: kind === SendingSourceKind.automation,
     })
     const automations = useQuery(automationQuery(false))
     const oldAutomations = useQuery(automationQuery(true))
@@ -86,7 +85,7 @@ export const RecordOptOutFields = withFieldGroup({
               // Only email takes a source narrower than everything.
               onChange: ({ value }) => {
                 if (!takesNarrowSource[value]) {
-                  group.setFieldValue('optOutSourceKind', SendingSourceKind.EVERYTHING)
+                  group.setFieldValue('optOutSourceKind', SendingSourceKind.everything)
                   group.setFieldValue('optOutAutomationId', blankId)
                   group.setFieldValue('optOutTopicId', blankId)
                 }
@@ -112,14 +111,14 @@ export const RecordOptOutFields = withFieldGroup({
                 allowDeselect={false}
                 data={Object.values(SendingSourceKind)
                   .filter(
-                    (value) => takesNarrowSource[channel] || value === SendingSourceKind.EVERYTHING,
+                    (value) => takesNarrowSource[channel] || value === SendingSourceKind.everything,
                   )
                   .map((value) => ({ value, label: sourceNames[value] }))}
               />
             )}
           </group.AppField>
         </SimpleGrid>
-        {kind === SendingSourceKind.AUTOMATION ? (
+        {kind === SendingSourceKind.automation ? (
           <group.AppField name="optOutAutomationId">
             {(field) => (
               <field.SelectField
@@ -131,7 +130,7 @@ export const RecordOptOutFields = withFieldGroup({
             )}
           </group.AppField>
         ) : null}
-        {kind === SendingSourceKind.TOPIC ? (
+        {kind === SendingSourceKind.topic ? (
           <group.AppField name="optOutTopicId">
             {(field) => (
               <field.TopicSelectField

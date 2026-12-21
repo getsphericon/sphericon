@@ -8,12 +8,12 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../../components/RouterLink.tsx'
 import { GenericSenderForm } from '../../../components/sending-setup/GenericSenderForm.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import type { IntegrationChannel } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsGetQueryOptions,
   getSiteConnectionsCatalogQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
-import type { IntegrationChannel } from '../../../generated/site/types.gen.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'

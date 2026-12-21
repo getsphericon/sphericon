@@ -3,7 +3,7 @@ import { isValidElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { OpenCount, OpenRate } from '../../generated/site/types.gen.ts'
+import type { OpenCount, OpenRate } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { OpenFigure } from '../openFigure/OpenFigure.tsx'
 import { OpenFigureBar } from '../openFigure/OpenFigureBar.tsx'

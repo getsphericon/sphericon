@@ -7,10 +7,10 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { SiteTestSendEmailBroadcastInput as zSiteTestSendEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
+import type { TestSendSender } from '../../../generated/site-orval/models.ts'
 import { useSiteEmailBroadcastsTestSend } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteUserGetMeQueryOptions } from '../../../generated/site-orval/site-user/site-user.ts'
-import type { TestSendSender } from '../../../generated/site/types.gen.ts'
-import { zSiteTestSendEmailBroadcastInput } from '../../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
 type EmailTestSendValues = z.input<typeof zSiteTestSendEmailBroadcastInput>

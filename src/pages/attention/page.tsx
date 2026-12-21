@@ -12,13 +12,13 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { connectionPageLink, senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { HoldReason } from '../../generated/site-orval/models.ts'
+import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogQueryOptions,
   getSiteConnectionsListQueryOptions,
 } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import { HoldReason } from '../../generated/site/types.gen.ts'
-import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site/types.gen.ts'
 import { useAttentionRows } from '../../hooks/useAttentionRows.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
@@ -153,7 +153,7 @@ function ActionLink({
 function actionOf(item: SiteAttentionItem): Action | null {
   if (
     (item.kind === 'broadcastHeld' || item.kind === 'automationCannotSend') &&
-    item.holdReason === HoldReason.UNVERIFIED_DOMAIN
+    item.holdReason === HoldReason.unverified_domain
   ) {
     return 'domains'
   }

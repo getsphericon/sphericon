@@ -11,17 +11,17 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
 import { StatusLine } from '../../components/StatusLine.tsx'
-import {
-  getSiteBroadcastLinksListQueryOptions,
-  useSiteBroadcastsArchive,
-  useSiteBroadcastsUnarchive,
-} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import type {
   BroadcastChannel,
   SiteBroadcastFields,
   SiteBroadcastFigures,
   SiteBroadcastState,
-} from '../../generated/site/types.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteBroadcastLinksListQueryOptions,
+  useSiteBroadcastsArchive,
+  useSiteBroadcastsUnarchive,
+} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'

@@ -19,12 +19,15 @@ import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import {
+  BroadcastChannel as zBroadcastChannel,
+  BroadcastSendState as zBroadcastSendState,
+} from '../../generated/site-orval/forms.ts'
+import type { SiteBroadcastSummary } from '../../generated/site-orval/models.ts'
+import {
   useSiteBroadcastsArchive,
   useSiteBroadcastsUnarchive,
   getSiteBroadcastsListQueryOptions,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import type { SiteBroadcastSummary } from '../../generated/site/types.gen.ts'
-import { zBroadcastChannel, zBroadcastSendState } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts/index.tsx'
 import { withPage } from '../../searchSchemas.ts'

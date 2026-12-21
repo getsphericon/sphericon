@@ -1,8 +1,8 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import { SiteTransactionalEmailDeliveryState as zSiteTransactionalEmailDeliveryState } from '../../../../generated/site-orval/forms.ts'
 import { getSiteTransactionalEmailsListQueryOptions } from '../../../../generated/site-orval/site-transactional-emails/site-transactional-emails.ts'
-import { zSiteTransactionalEmailDeliveryState } from '../../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../../i18n.ts'
 import { listTextSearch, pagedSearch, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { transactionalEmailsListParams } from '../../../../utils/listParams.ts'

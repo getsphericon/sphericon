@@ -7,6 +7,12 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { SiteMembershipRole as zSiteMembershipRole } from '../../generated/site-orval/forms.ts'
+import type {
+  SiteMembershipResource,
+  SiteMembershipRole,
+  SiteWorkspaceResource,
+} from '../../generated/site-orval/models.ts'
 import {
   getSiteMembershipsListQueryOptions,
   useSiteMembershipsUpdate,
@@ -16,12 +22,6 @@ import {
   useSiteMembershipsResetSecondFactor,
 } from '../../generated/site-orval/site-memberships/site-memberships.ts'
 import { getSiteUserGetMeQueryOptions } from '../../generated/site-orval/site-user/site-user.ts'
-import type {
-  SiteMembershipResource,
-  SiteMembershipRole,
-  SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteMembershipRole } from '../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { can } from '../../utils/permissions.ts'

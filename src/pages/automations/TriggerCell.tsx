@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { EventActionCell } from '../../components/EventActionName.tsx'
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import { SegmentName } from '../../components/segments/SegmentName.tsx'
+import type { AutomationTrigger } from '../../generated/site-orval/models.ts'
 import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
-import type { AutomationTrigger } from '../../generated/site/types.gen.ts'
 
 // TriggerKindIcon is the kind of a Trigger as a dimmed icon with its name in a
 // tooltip and, hidden, in the text.

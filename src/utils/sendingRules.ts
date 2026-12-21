@@ -1,5 +1,5 @@
-import type { SendingWindowChannel } from '../generated/site/types.gen.ts'
-import { zSendingWindowChannel } from '../generated/site/zod.gen.ts'
+import { SendingWindowChannel as zSendingWindowChannel } from '../generated/site-orval/forms.ts'
+import type { SendingWindowChannel } from '../generated/site-orval/models.ts'
 
 // Whether a Sending window holds marketing messages on the Channel (ADR 0134), as the contract names
 // the Channels it holds (SendingWindowChannel): a phone Channel's, whose number says which zones its

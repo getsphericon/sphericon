@@ -9,6 +9,7 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SitePasswordProofInput as zSitePasswordProofInput } from '../../generated/site-orval/forms.ts'
 import { getSiteSecondFactorGetStatusQueryOptions } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
 import {
   getSiteUserGetMeQueryOptions,
@@ -18,7 +19,6 @@ import {
   useSiteUserDeletionLinksCreate,
 } from '../../generated/site-orval/site-user/site-user.ts'
 import { getSiteWorkspaceDeletionsListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { zSitePasswordProofInput } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'

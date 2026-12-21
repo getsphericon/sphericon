@@ -2,8 +2,11 @@ import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 import { z } from 'zod'
 
+import {
+  ChannelState as zChannelState,
+  CountryCode as zCountryCode,
+} from '../../../../generated/site-orval/forms.ts'
 import { getSiteContactsListQueryOptions } from '../../../../generated/site-orval/site-contacts/site-contacts.ts'
-import { zChannelState, zCountryCode } from '../../../../generated/site/zod.gen.ts'
 import { i18n } from '../../../../i18n.ts'
 import { pageParam, PAGED_DEFAULTS } from '../../../../searchSchemas.ts'
 import { contactsListParams } from '../../../../utils/listParams.ts'

@@ -40,6 +40,24 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useBoundField } from '../../forms/useBoundField.ts'
+import {
+  CreateWebhookInput as zCreateWebhookInput,
+  TestWebhookInput as zTestWebhookInput,
+} from '../../generated/site-orval/forms.ts'
+import {
+  ChannelStateChannel,
+  InstanceActivityAction,
+  SystemEventAction,
+  WebhookOperationalAction,
+} from '../../generated/site-orval/models.ts'
+import type {
+  SiteWebhookEndpointResource,
+  WebhookErrorKind,
+  WebhookFailure,
+  WebhookEventSelection,
+  WebhookEventSelectionInput,
+  WebhookTestResult,
+} from '../../generated/site-orval/models.ts'
 import { getSiteEventsActionsQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import {
   useSiteWebhooksTest,
@@ -49,21 +67,6 @@ import {
   useSiteWebhooksCreate,
   getSiteWebhooksListQueryOptions,
 } from '../../generated/site-orval/site-webhooks/site-webhooks.ts'
-import {
-  ChannelStateChannel,
-  InstanceActivityAction,
-  SystemEventAction,
-  WebhookOperationalAction,
-} from '../../generated/site/types.gen.ts'
-import type {
-  SiteWebhookEndpointResource,
-  WebhookErrorKind,
-  WebhookFailure,
-  WebhookEventSelection,
-  WebhookEventSelectionInput,
-  WebhookTestResult,
-} from '../../generated/site/types.gen.ts'
-import { zCreateWebhookInput, zTestWebhookInput } from '../../generated/site/zod.gen.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
@@ -100,12 +103,12 @@ function useWebhookOptions(workspaceId: string) {
       ...customerActions,
       ...Object.values(InstanceActivityAction),
       ...Object.values(WebhookOperationalAction).filter((action) => {
-        if (action === WebhookOperationalAction.AUDIT_ENTRY) {
+        if (action === WebhookOperationalAction.auditentry) {
           return auditOffered
         }
         if (
-          action === WebhookOperationalAction.SUPPRESSION_ADDED ||
-          action === WebhookOperationalAction.SUPPRESSION_LIFTED
+          action === WebhookOperationalAction.suppressionadded ||
+          action === WebhookOperationalAction.suppressionlifted
         ) {
           return suppressionsOffered
         }
@@ -271,7 +274,7 @@ function TestResultAlert({ result }: { result: WebhookTestResult }) {
 // the receiver answered is the result under the form. Send waits only for an endpoint to test.
 function sampleSelection(selection: WebhookEventSelection | undefined): WebhookEventSelectionInput {
   if (!selection) {
-    return { kind: 'system', action: SystemEventAction.CONTACT_CREATED }
+    return { kind: 'system', action: SystemEventAction.contactcreated }
   }
   const channel = selection.kind === 'system' ? selection.channels?.[0] : undefined
   return selection.kind === 'system' && channel !== undefined

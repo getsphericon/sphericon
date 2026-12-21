@@ -9,8 +9,8 @@ import { EnrollmentTargetSelect } from '../../components/EnrollmentTargetSelect.
 import { shownError } from '../../forms/fieldState.ts'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
-import { RuleActionType } from '../../generated/site/types.gen.ts'
-import { zSiteUpdateRuleInput } from '../../generated/site/zod.gen.ts'
+import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
+import { RuleActionType } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { ruleActionKinds } from './actions.ts'
 import { HttpActionFields } from './HttpActionFields.tsx'
@@ -49,9 +49,9 @@ export const RuleFields = withForm({
       </form.AppField>
     )
     const actionFields: Record<RuleActionType, (index: number) => ActionFields> = {
-      [RuleActionType.APPLY_TAG]: (index) => ({ beside: tagField(index), below: null }),
-      [RuleActionType.REMOVE_TAG]: (index) => ({ beside: tagField(index), below: null }),
-      [RuleActionType.ENROLL]: (index) => ({
+      [RuleActionType.apply_tag]: (index) => ({ beside: tagField(index), below: null }),
+      [RuleActionType.remove_tag]: (index) => ({ beside: tagField(index), below: null }),
+      [RuleActionType.enroll]: (index) => ({
         beside: (
           <form.AppField name={`actions[${index}].automationId`}>
             {(field) => (
@@ -67,19 +67,19 @@ export const RuleFields = withForm({
         ),
         below: null,
       }),
-      [RuleActionType.HTTP]: (index) => ({
+      [RuleActionType.http]: (index) => ({
         beside: null,
         below: <HttpActionFields form={form} index={index} />,
       }),
-      [RuleActionType.NOTIFY]: (index) => ({
+      [RuleActionType.notify]: (index) => ({
         beside: null,
         below: <NotifyActionFields form={form} index={index} />,
       }),
-      [RuleActionType.RECORD_OPT_OUT]: (index) => ({
+      [RuleActionType.record_opt_out]: (index) => ({
         beside: null,
         below: <RecordOptOutActionFields form={form} index={index} />,
       }),
-      [RuleActionType.SET_FIELD]: (index) => ({
+      [RuleActionType.set_field]: (index) => ({
         beside: null,
         below: <SetFieldActionFields form={form} index={index} />,
       }),

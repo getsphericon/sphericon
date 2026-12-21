@@ -10,14 +10,14 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { useSiteSignupSurveyCreate } from '../../generated/site-orval/site-user/site-user.ts'
+import { SiteSignupSurveyInput as zSiteSignupSurveyInput } from '../../generated/site-orval/forms.ts'
 import {
   SignupCompanySize,
   SignupGoal,
   SignupRole,
   SignupSource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteSignupSurveyInput } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { useSiteSignupSurveyCreate } from '../../generated/site-orval/site-user/site-user.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'

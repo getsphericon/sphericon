@@ -10,12 +10,12 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { SiteUpdateConnectionInput as zSiteUpdateConnectionInput } from '../../../generated/site-orval/forms.ts'
+import type { ConnectionResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsGetQueryOptions,
   useSiteConnectionsUpdate,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import type { ConnectionResource } from '../../../generated/site/types.gen.ts'
-import { zSiteUpdateConnectionInput } from '../../../generated/site/zod.gen.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { ProviderLimitStatus } from '../ProviderLimitStatus.tsx'

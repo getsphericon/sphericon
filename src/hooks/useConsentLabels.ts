@@ -4,7 +4,7 @@ import type {
   ConfirmationProvenance,
   EngagementTrackingProvenance,
   OptOutVia,
-} from '../generated/site/types.gen.ts'
+} from '../generated/site-orval/models.ts'
 
 // The names of a consent fact's ways, one per value of the contract: a value it gains fails the type
 // until it is named here. The Contact's page, its Consent history and a Contact's standing refusals

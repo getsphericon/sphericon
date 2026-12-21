@@ -11,7 +11,7 @@ import { pick } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { SortDirection } from '../generated/site/types.gen.ts'
+import type { SortDirection } from '../generated/site-orval/models.ts'
 import { columnFilters as columnFiltersOf, filterValues } from '../utils/columnFilters.ts'
 import { serverPage } from '../utils/serverPage.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'

@@ -11,7 +11,7 @@ import type {
   LintFinding,
   SiteEmailTemplateResource,
   SitePreviewEmailInput,
-} from '../generated/site/types.gen.ts'
+} from '../generated/site-orval/models.ts'
 import { NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../utils/messageStyle.ts'

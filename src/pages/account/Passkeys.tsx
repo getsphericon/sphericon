@@ -10,6 +10,8 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { Name as zName } from '../../generated/site-orval/forms.ts'
+import type { SitePasskey, SitePasskeyList } from '../../generated/site-orval/models.ts'
 import {
   sitePasskeysChallengeCreate,
   sitePasskeysCreate,
@@ -17,8 +19,6 @@ import {
   useSitePasskeysRename,
   useSitePasskeysRemove,
 } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
-import type { SitePasskey, SitePasskeyList } from '../../generated/site/types.gen.ts'
-import { zName } from '../../generated/site/zod.gen.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

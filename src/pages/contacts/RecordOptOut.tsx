@@ -7,18 +7,17 @@ import { useTranslation } from 'react-i18next'
 
 import { headerControl } from '../../components/headerControl.ts'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
-import { getSiteAutomationsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { useSiteContactOptOutsCreate } from '../../generated/site-orval/site-consent/site-consent.ts'
+import { siteAutomationsListQueryPageSizeMax } from '../../generated/site-orval/forms.ts'
 import type {
   ChannelConsent,
   ChannelStateChannel,
   SendingSourceInput,
   StandingOptOut,
-} from '../../generated/site/types.gen.ts'
-import { zSiteAutomationsListQuery } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { useSiteContactOptOutsCreate } from '../../generated/site-orval/site-consent/site-consent.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { maxPageSize } from '../../utils/bounds.ts'
 
 interface Props {
   workspaceId: string
@@ -116,7 +115,7 @@ function EmailScopes({
   const automations = useQuery({
     ...getSiteAutomationsListQueryOptions(workspaceId, {
       sendsEmail: true,
-      pageSize: maxPageSize(zSiteAutomationsListQuery),
+      pageSize: siteAutomationsListQueryPageSizeMax,
     }),
     enabled: opened,
   })

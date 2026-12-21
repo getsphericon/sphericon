@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next'
 
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
+import type { SiteAutomationResource } from '../../generated/site-orval/models.ts'
 import {
   useSiteAutomationsArchive,
   useSiteAutomationsUnarchive,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
-import type { SiteAutomationResource } from '../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useDeactivateAutomation } from './deactivateAutomation.tsx'
 

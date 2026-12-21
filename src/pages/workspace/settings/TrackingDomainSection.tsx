@@ -15,19 +15,19 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { SetTrackingDomainInput as zSetTrackingDomainInput } from '../../../generated/site-orval/forms.ts'
+import type {
+  SetTrackingDomainInput,
+  TrackingDomainResource,
+  TrackingDomainServingState,
+  SiteWorkspaceResource,
+} from '../../../generated/site-orval/models.ts'
 import {
   getSiteTrackingDomainsListQueryOptions,
   useSiteTrackingDomainsSet,
   useSiteTrackingDomainsVerify,
   useSiteTrackingDomainsRemove,
 } from '../../../generated/site-orval/site-tracking-domains/site-tracking-domains.ts'
-import type {
-  SetTrackingDomainInput,
-  TrackingDomainResource,
-  TrackingDomainServingState,
-  SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
-import { zSetTrackingDomainInput } from '../../../generated/site/zod.gen.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'

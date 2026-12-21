@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
+import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
 import { getSiteOnsiteFormReportsGetQueryOptions } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
-import type { SiteOnsiteFormStatus } from '../../generated/site/types.gen.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 
 export function OnsiteFormReportModal({

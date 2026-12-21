@@ -6,11 +6,11 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import type { SiteAnalyticsRange } from '../../generated/site-orval/models.ts'
 import {
   getSiteAnalyticsNewPeopleQueryOptions,
   getSiteAnalyticsOverviewQueryOptions,
 } from '../../generated/site-orval/site-analytics/site-analytics.ts'
-import type { SiteAnalyticsRange } from '../../generated/site/types.gen.ts'
 import { ChannelTable } from './ChannelTable.tsx'
 import { ContactsCard } from './ContactsCard.tsx'
 import { SECTION_GAP } from './sectionGap.ts'

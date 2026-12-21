@@ -11,12 +11,12 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteCreateWorkspaceInput as zSiteCreateWorkspaceInput } from '../../generated/site-orval/forms.ts'
+import type { SiteCreateWorkspaceInput } from '../../generated/site-orval/models.ts'
 import {
   getSiteWorkspacesListQueryOptions,
   useSiteWorkspacesCreate,
 } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import type { SiteCreateWorkspaceInput } from '../../generated/site/types.gen.ts'
-import { zSiteCreateWorkspaceInput } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'

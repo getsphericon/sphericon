@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import * as z from 'zod'
 
 import { MaxPerSecond as zMaxPerSecond } from '../generated/site-orval/forms.ts'
-import { boundsOf, maxItemsOf, maxLengthOf, maxPageSize, minItemsOf } from './bounds.ts'
+import { boundsOf, maxItemsOf, maxLengthOf, minItemsOf } from './bounds.ts'
 
 test("a contract number's range is its declared bounds", () => {
   expect(boundsOf(z.number().min(3).max(11))).toEqual({ min: 3, max: 11 })
@@ -30,9 +30,4 @@ test("a contract list's fewest items is its declared bound, and a list without o
 test("a contract string's longest length is its declared bound, and one without is refused", () => {
   expect(maxLengthOf(z.string().max(64))).toBe(64)
   expect(() => maxLengthOf(z.string())).toThrow('the contract declares no longest length')
-})
-
-test("a list query's largest page is the bound its pageSize declares", () => {
-  const query = z.object({ pageSize: z.int().gte(1).lte(100).optional().default(25) })
-  expect(maxPageSize(query)).toBe(100)
 })

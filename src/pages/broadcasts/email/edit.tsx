@@ -8,11 +8,11 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
+import type { SiteEmailBroadcastResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteEmailBroadcastsGetQueryOptions,
   useSiteEmailBroadcastsUpdate,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import type { SiteEmailBroadcastResource } from '../../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { broadcastRoutes } from '../../../utils/broadcastRoutes.ts'

@@ -23,20 +23,20 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import {
-  getSiteWorkspacesGetSendingRulesQueryOptions,
-  useSiteWorkspacesReplaceSendingRules,
-} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+  FrequencyCapMaxMessages as zFrequencyCapMaxMessages,
+  FrequencyCapPeriodMinutes as zFrequencyCapPeriodMinutes,
+  SiteReplaceSendingRulesInput as zSiteReplaceSendingRulesInput,
+} from '../../../generated/site-orval/forms.ts'
 import type {
   FrequencyCap,
   FrequencyCapChannel,
   SiteSendingWindow,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
 import {
-  zFrequencyCapMaxMessages,
-  zFrequencyCapPeriodMinutes,
-  zSiteReplaceSendingRulesInput,
-} from '../../../generated/site/zod.gen.ts'
+  getSiteWorkspacesGetSendingRulesQueryOptions,
+  useSiteWorkspacesReplaceSendingRules,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { boundsOf } from '../../../utils/bounds.ts'

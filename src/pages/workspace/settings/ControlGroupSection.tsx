@@ -13,19 +13,19 @@ import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
-import {
-  getSiteWorkspacesGetControlGroupQueryOptions,
-  getSiteWorkspacesGetControlGroupReportQueryOptions,
-  useSiteWorkspacesUpdateControlGroup,
-} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { ControlGroupShare as zControlGroupShare } from '../../../generated/site-orval/forms.ts'
 import type {
   ControlGroupComparison,
   ControlGroupPeriodReport,
   SiteControlGroupResource,
   SiteUpdateControlGroupInput,
   SiteWorkspaceResource,
-} from '../../../generated/site/types.gen.ts'
-import { zControlGroupShare } from '../../../generated/site/zod.gen.ts'
+} from '../../../generated/site-orval/models.ts'
+import {
+  getSiteWorkspacesGetControlGroupQueryOptions,
+  getSiteWorkspacesGetControlGroupReportQueryOptions,
+  useSiteWorkspacesUpdateControlGroup,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'

@@ -2,16 +2,15 @@ import { Button, Menu } from '@mantine/core'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { siteTemplatesListQueryPageSizeMax } from '../generated/site-orval/forms.ts'
+import type { SiteEmailTemplateResource } from '../generated/site-orval/models.ts'
 import {
   getSiteTemplatesListQueryOptions,
   getSiteTemplatesGetQueryOptions,
 } from '../generated/site-orval/site-templates/site-templates.ts'
-import type { SiteEmailTemplateResource } from '../generated/site/types.gen.ts'
-import { zSiteTemplatesListQuery } from '../generated/site/zod.gen.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
-import { maxPageSize } from '../utils/bounds.ts'
 
 interface TemplatePickerProps {
   // Whether the message has content, which a copy replaces.
@@ -37,7 +36,7 @@ export function TemplatePicker({ written, onCopied }: TemplatePickerProps) {
   const templates =
     useQuery(
       getSiteTemplatesListQueryOptions(workspaceId, {
-        pageSize: maxPageSize(zSiteTemplatesListQuery),
+        pageSize: siteTemplatesListQueryPageSizeMax,
         purpose: ['marketing'],
       }),
     ).data?.items ?? []

@@ -13,17 +13,17 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteCreatePersonalTokenInput as zSiteCreatePersonalTokenInput } from '../../generated/site-orval/forms.ts'
+import type {
+  SiteCreatePersonalTokenInput,
+  SiteWorkspaceResource,
+} from '../../generated/site-orval/models.ts'
 import {
   getSitePersonalTokensListQueryOptions,
   getSitePersonalTokensGrantableScopesQueryOptions,
   useSitePersonalTokensCreate,
   useSitePersonalTokensDelete,
 } from '../../generated/site-orval/site-personal-tokens/site-personal-tokens.ts'
-import type {
-  SiteCreatePersonalTokenInput,
-  SiteWorkspaceResource,
-} from '../../generated/site/types.gen.ts'
-import { zSiteCreatePersonalTokenInput } from '../../generated/site/zod.gen.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'

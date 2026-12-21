@@ -1,6 +1,9 @@
 import { linkOptions } from '@tanstack/react-router'
 
-import type { ConnectionResource, SiteIntegrationResource } from '../../generated/site/types.gen.ts'
+import type {
+  ConnectionResource,
+  SiteIntegrationResource,
+} from '../../generated/site-orval/models.ts'
 import { Route as providerRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { connectionIdOf } from './providerGroups.ts'

@@ -5,7 +5,7 @@ import type {
   OpenRate,
   SiteAnalyticsChannelFigures,
   SiteAnalyticsRange,
-} from '../../../generated/site/types.gen.ts'
+} from '../../../generated/site-orval/models.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 
 // OpenValue is an open figure (ADR 0189): only its own component (OpenFigure) reads its value and

@@ -2,7 +2,7 @@ import { EmptyState, Stack, Text, Title } from '@mantine/core'
 import type { QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import type { LinkClicks } from '../generated/site/types.gen.ts'
+import type { LinkClicks } from '../generated/site-orval/models.ts'
 import { useFormat } from '../hooks/useFormat.ts'
 import { DataTable } from './DataTable.tsx'
 

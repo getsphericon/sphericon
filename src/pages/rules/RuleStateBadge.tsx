@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 
 import { DetailsBadge } from '../../components/DetailsBadge.tsx'
-import type { SiteRuleResource, SiteRuleState } from '../../generated/site/types.gen.ts'
+import type { SiteRuleResource, SiteRuleState } from '../../generated/site-orval/models.ts'
 
 const STATE_COLORS: Record<SiteRuleState, string> = {
   draft: 'gray',

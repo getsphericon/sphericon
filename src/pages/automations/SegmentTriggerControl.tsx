@@ -8,15 +8,14 @@ import { ConditionPreview } from '../../components/conditions/ConditionPreview.t
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { isBehind } from '../../components/segments/pinnedVersion.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { siteSegmentsListQueryPageSizeMax } from '../../generated/site-orval/forms.ts'
+import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
 import {
   getSiteSegmentsListQueryOptions,
   getSiteSegmentsGetQueryOptions,
   getSiteSegmentVersionsGetQueryOptions,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
-import { zSiteSegmentsListQuery } from '../../generated/site/zod.gen.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { maxPageSize } from '../../utils/bounds.ts'
 import type { TriggerDraft } from './definition.ts'
 import { PanelNode } from './stepValidator.ts'
 import { useControlError } from './useFilterErrors.ts'
@@ -57,7 +56,7 @@ function LoadedSegmentTriggerControl({
   const panel = useContext(PanelNode)
   const segments = useSuspenseQuery(
     getSiteSegmentsListQueryOptions(workspaceId, {
-      pageSize: maxPageSize(zSiteSegmentsListQuery),
+      pageSize: siteSegmentsListQueryPageSizeMax,
       ...(query && { search: query }),
     }),
   )

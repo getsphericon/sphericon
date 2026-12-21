@@ -11,6 +11,11 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import {
+  BroadcastChannel as zBroadcastChannel,
+  SiteCreateBroadcastFields as zSiteCreateBroadcastFields,
+} from '../../generated/site-orval/forms.ts'
+import type { BroadcastChannel } from '../../generated/site-orval/models.ts'
 import { getSiteBrandKitGetQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import {
   useSiteEmailBroadcastsCreate,
@@ -18,8 +23,6 @@ import {
   useSiteTelegramBroadcastsCreate,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import type { BroadcastChannel } from '../../generated/site/types.gen.ts'
-import { zBroadcastChannel, zSiteCreateBroadcastFields } from '../../generated/site/zod.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import type { SiteSmsBroadcastFigures } from '../../../generated/site/types.gen.ts'
+import type { SiteSmsBroadcastFigures } from '../../../generated/site-orval/models.ts'
 import { shareOf } from '../../../utils/shareOf.ts'
 import type { ChannelFigures } from '../BroadcastFigures.tsx'
 

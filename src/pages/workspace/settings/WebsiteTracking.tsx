@@ -19,11 +19,11 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteWorkspacesGetTrackerConsentQueryOptions,
   useSiteWorkspacesSetTrackerConsent,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import type { SiteWorkspaceResource } from '../../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { useWebsiteActivity } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'

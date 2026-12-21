@@ -16,12 +16,12 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
 import {
   getSiteSegmentsGetQueryOptions,
   useSiteSegmentsCreate,
   useSiteSegmentsUpdate,
 } from '../../generated/site-orval/site-segments/site-segments.ts'
-import type { SiteSegmentResource } from '../../generated/site/types.gen.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as segmentsEditRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/edit.tsx'

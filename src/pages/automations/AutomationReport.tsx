@@ -20,7 +20,7 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
-import { getSiteAutomationReportsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { AutomationReportPeriod as zAutomationReportPeriod } from '../../generated/site-orval/forms.ts'
 import type {
   AutomationChannelFigures,
   AutomationReport,
@@ -28,8 +28,8 @@ import type {
   AutomationStep,
   DeferralCauseCount,
   OpenCount,
-} from '../../generated/site/types.gen.ts'
-import { zAutomationReportPeriod } from '../../generated/site/zod.gen.ts'
+} from '../../generated/site-orval/models.ts'
+import { getSiteAutomationReportsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { isOneOf } from '../../utils/oneOf.ts'

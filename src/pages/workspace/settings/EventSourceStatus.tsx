@@ -2,8 +2,8 @@ import { Badge } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import type { SiteEventSourceResource } from '../../../generated/site-orval/models.ts'
 import { getSiteAttentionGetQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
-import type { SiteEventSourceResource } from '../../../generated/site/types.gen.ts'
 
 // The status of an Event source input. Adapter availability takes precedence over silence.
 export function EventSourceStatus({
