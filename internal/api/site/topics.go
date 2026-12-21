@@ -18,12 +18,12 @@ func (h *Handlers) SiteTopicsList(ctx context.Context, params siteapi.SiteTopics
 	return mapper.TopicsListPage(page), nil
 }
 
-func (h *Handlers) SiteTopicsCreate(ctx context.Context, req *siteapi.CreateTopicInput, _ siteapi.SiteTopicsCreateParams) (*siteapi.SiteTopicResource, error) {
+func (h *Handlers) SiteTopicsCreate(ctx context.Context, req *siteapi.SiteCreateTopicInput, _ siteapi.SiteTopicsCreateParams) (*siteapi.SiteCreatedTopic, error) {
 	t, err := h.Topics.Create(ctx, workspaceScope(ctx), inputs.TopicCreate(req))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.TopicToResource(topicreading.Listed{Topic: t})), nil
+	return new(mapper.TopicCreated(t)), nil
 }
 
 func (h *Handlers) SiteTopicsGet(ctx context.Context, params siteapi.SiteTopicsGetParams) (*siteapi.SiteTopicResource, error) {
@@ -34,12 +34,9 @@ func (h *Handlers) SiteTopicsGet(ctx context.Context, params siteapi.SiteTopicsG
 	return new(mapper.TopicToResource(t)), nil
 }
 
-func (h *Handlers) SiteTopicsUpdate(ctx context.Context, req *siteapi.SiteUpdateTopicInput, params siteapi.SiteTopicsUpdateParams) (*siteapi.SiteTopicResource, error) {
-	t, err := h.Topics.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicID), inputs.TopicUpdate(req))
-	if err != nil {
-		return nil, err
-	}
-	return new(mapper.TopicToResource(topicreading.Listed{Topic: t})), nil
+func (h *Handlers) SiteTopicsUpdate(ctx context.Context, req *siteapi.SiteUpdateTopicInput, params siteapi.SiteTopicsUpdateParams) error {
+	_, err := h.Topics.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.TopicID), inputs.TopicUpdate(req))
+	return err
 }
 
 // SiteTopicsArchive archives a topic (ADR 0276): it takes no new sender and leaves the Preference

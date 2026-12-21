@@ -1578,9 +1578,6 @@ TypeSpec site/resources/templates.tsp#SiteEmailTemplateResource.style -> common/
 TypeSpec site/resources/templates.tsp#SiteEmailTemplateResource.warnings -> common/lint.tsp#LintFinding
 TypeSpec site/resources/templates.tsp#SiteUpdateTemplateInput.doc -> common/email-content.tsp#EmailBlock
 TypeSpec site/resources/templates.tsp#SiteUpdateTemplateInput.style -> common/message-style.tsp#MessageStyleInput
-TypeSpec site/resources/topics.tsp#SiteTopics -> common/archived-filter.tsp#ArchivedFilter
-TypeSpec site/resources/topics.tsp#SiteTopics -> common/topics.tsp#CreateTopicInput
-TypeSpec site/resources/topics.tsp#SiteUpdateTopicInput -> common/topics.tsp#UpdateTopicInput
 TypeSpec site/resources/tracking-domains.tsp#SiteTrackingDomains.list -> common/tracking-domains.tsp#TrackingDomainResource
 TypeSpec site/resources/tracking-domains.tsp#SiteTrackingDomains.set -> common/tracking-domains.tsp#TrackingDomainResource
 TypeSpec site/resources/tracking-domains.tsp#SiteTrackingDomains.set.body -> common/tracking-domains.tsp#SetTrackingDomainInput

@@ -374,6 +374,7 @@ type Converter interface {
 	// A Topic with the Automations and Broadcasts that belong to it; a write's answer lists none.
 	// goverter:autoMap Topic
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
+	TopicCreated(source *ent.Topic) siteapi.SiteCreatedTopic
 	TokenToResource(source *ent.APIToken) siteapi.SiteAPITokenResource
 	TokensToResources(source []*ent.APIToken) []siteapi.SiteAPITokenResource
 	// An Agent connection is an API token read with its Membership and that Membership's User loaded

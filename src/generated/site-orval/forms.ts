@@ -118,6 +118,37 @@ export const SiteError = zod.object({
 export type SiteError = zod.input<typeof SiteError>;
 export type SiteErrorOutput = zod.output<typeof SiteError>;
 
+export const SiteCreatedTopic = zod.object({
+  "id": EntityId
+}).describe('The ID of the Topic created in the console.');
+
+export type SiteCreatedTopic = zod.input<typeof SiteCreatedTopic>;
+export type SiteCreatedTopicOutput = zod.output<typeof SiteCreatedTopic>;
+
+export const siteCreateTopicInputNameMin = 1;
+export const siteCreateTopicInputNameMax = 100;
+
+
+
+export const SiteCreateTopicInput = zod.object({
+  "name": zod.string().min(siteCreateTopicInputNameMin).max(siteCreateTopicInputNameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).')
+}).describe('Editable values for creating a Topic in the console.');
+
+export type SiteCreateTopicInput = zod.input<typeof SiteCreateTopicInput>;
+export type SiteCreateTopicInputOutput = zod.output<typeof SiteCreateTopicInput>;
+
+export const siteUpdateTopicInputNameMin = 1;
+export const siteUpdateTopicInputNameMax = 100;
+
+
+
+export const SiteUpdateTopicInput = zod.object({
+  "name": zod.string().min(siteUpdateTopicInputNameMin).max(siteUpdateTopicInputNameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).')
+}).describe('Replacement editable values for renaming a Topic in the console.');
+
+export type SiteUpdateTopicInput = zod.input<typeof SiteUpdateTopicInput>;
+export type SiteUpdateTopicInputOutput = zod.output<typeof SiteUpdateTopicInput>;
+
 export const NameMax = 100;
 
 
@@ -126,29 +157,8 @@ export const Name = zod.string().max(NameMax).describe('What a person calls a na
 
 export type Name = zod.input<typeof Name>;
 export type NameOutput = zod.output<typeof Name>;
-
-export const CreateTopicInput = zod.object({
-  "name": Name.describe('The name a person reads when they leave the topic; unique among the workspace\'s topics that are not archived')
-}).describe('Request body for creating a topic');
-
-export type CreateTopicInput = zod.input<typeof CreateTopicInput>;
-export type CreateTopicInputOutput = zod.output<typeof CreateTopicInput>;
-
-export const SiteUpdateTopicInput = zod.object({
-  "name": Name.exactOptional().describe('The name a person reads when they leave the topic; unique among the workspace\'s topics that are not archived'),
-  "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
-  "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
-  "automations": zod.unknown().exactOptional().describe('The resource\'s `automations` as read: taken and ignored'),
-  "broadcasts": zod.unknown().exactOptional().describe('The resource\'s `broadcasts` as read: taken and ignored'),
-  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
-  "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
-  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
-}).describe('Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205)');
-
-export type SiteUpdateTopicInput = zod.input<typeof SiteUpdateTopicInput>;
-export type SiteUpdateTopicInputOutput = zod.output<typeof SiteUpdateTopicInput>;
 /**
- * List resources for the site UI
+ * List Topics in the Workspace.
  */
 export const SiteTopicsListParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
@@ -164,35 +174,35 @@ export const siteTopicsListQueryPageSizeMax = 100;
 
 
 export const SiteTopicsListQueryParams = zod.object({
-  "page": zod.int().min(siteTopicsListQueryPageMin).default(siteTopicsListQueryPageDefault).describe('Page number (1-based)'),
-  "pageSize": zod.int().min(siteTopicsListQueryPageSizeMin).max(siteTopicsListQueryPageSizeMax).default(siteTopicsListQueryPageSizeDefault).describe('Page size'),
-  "archived": zod.boolean().exactOptional().describe('true lists the archived resources instead of the kept ones; the default hides them'),
+  "page": zod.int().min(siteTopicsListQueryPageMin).default(siteTopicsListQueryPageDefault).describe('Page number (1-based).'),
+  "pageSize": zod.int().min(siteTopicsListQueryPageSizeMin).max(siteTopicsListQueryPageSizeMax).default(siteTopicsListQueryPageSizeDefault).describe('Page size.'),
+  "archived": zod.boolean().exactOptional().describe('Lists archived Topics instead of kept Topics when true.'),
   "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record')
 })
 
 export const SiteTopicsListResponse = zod.object({
-  "items": zod.array(SiteTopicResource).describe('List of items'),
-  "page": zod.int().describe('Page number (1-based)'),
-  "pageSize": zod.int().describe('Page size'),
-  "totalItems": zod.int().describe('Total number of elements'),
-  "totalPages": zod.int().describe('Total number of pages')
-}).describe('Paginated response')
+  "items": zod.array(SiteTopicResource).describe('Topic rows for this page.'),
+  "page": zod.int().describe('Page number (1-based).'),
+  "pageSize": zod.int().describe('Page size.'),
+  "totalItems": zod.int().describe('Total number of matching Topics.'),
+  "totalPages": zod.int().describe('Total number of pages.')
+})
 
 
 /**
- * Create a resource from the site UI
+ * Create a Topic from its name.
  */
 export const SiteTopicsCreateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteTopicsCreateBody = CreateTopicInput
+export const SiteTopicsCreateBody = SiteCreateTopicInput
 
-export const SiteTopicsCreateResponse = SiteTopicResource
+export const SiteTopicsCreateResponse = SiteCreatedTopic
 
 
 /**
- * Get a resource by ID for the site UI
+ * Get a Topic by ID.
  */
 export const SiteTopicsGetParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -203,7 +213,7 @@ export const SiteTopicsGetResponse = SiteTopicResource
 
 
 /**
- * Update a resource from the site UI
+ * Replace a kept Topic's editable values.
  */
 export const SiteTopicsUpdateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -212,11 +222,11 @@ export const SiteTopicsUpdateParams = zod.object({
 
 export const SiteTopicsUpdateBody = SiteUpdateTopicInput
 
-export const SiteTopicsUpdateResponse = SiteTopicResource
+export const SiteTopicsUpdateResponse = zod.void()
 
 
 /**
- * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+ * Archive a Topic. Refused while live work uses it.
  */
 export const SiteTopicsArchiveParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -227,7 +237,7 @@ export const SiteTopicsArchiveResponse = SiteTopicResource
 
 
 /**
- * Restore an archived resource
+ * Restore an archived Topic.
  */
 export const SiteTopicsUnarchiveParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

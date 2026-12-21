@@ -15260,6 +15260,13 @@ export type SiteCreateTokenResponse = {
 };
 
 /**
+ * Editable values for creating a Topic in the console.
+ */
+export type SiteCreateTopicInput = {
+  name: Name;
+};
+
+/**
  * Create a Workspace (ADR 0043)
  */
 export type SiteCreateWorkspaceInput = {
@@ -15267,6 +15274,13 @@ export type SiteCreateWorkspaceInput = {
    * Display name: free text, not unique
    */
   name: Name;
+};
+
+/**
+ * The ID of the Topic created in the console.
+ */
+export type SiteCreatedTopic = {
+  id: EntityId;
 };
 
 /**
@@ -21667,41 +21681,10 @@ export type SiteUpdateTokenInput = {
 };
 
 /**
- * Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205)
+ * Replacement editable values for renaming a Topic in the console.
  */
 export type SiteUpdateTopicInput = {
-  /**
-   * The name a person reads when they leave the topic; unique among the workspace's topics that are not archived
-   */
-  name?: Name;
-  /**
-   * The resource's `id` as read: taken and ignored
-   */
-  id?: unknown;
-  /**
-   * The resource's `archivedAt` as read: taken and ignored
-   */
-  archivedAt?: unknown;
-  /**
-   * The resource's `automations` as read: taken and ignored
-   */
-  automations?: unknown;
-  /**
-   * The resource's `broadcasts` as read: taken and ignored
-   */
-  broadcasts?: unknown;
-  /**
-   * The resource's `revision` as read: taken and ignored
-   */
-  revision?: unknown;
-  /**
-   * The resource's `createdAt` as read: taken and ignored
-   */
-  createdAt?: unknown;
-  /**
-   * The resource's `updatedAt` as read: taken and ignored
-   */
-  updatedAt?: unknown;
+  name: Name;
 };
 
 /**

@@ -22826,24 +22826,6 @@ func (s *CreateSendingDomainInput) SetDefaultReplyTo(val OptNilEmailAddress) {
 	s.DefaultReplyTo = val
 }
 
-// Request body for creating a topic.
-// Ref: #/components/schemas/CreateTopicInput
-type CreateTopicInput struct {
-	// The name a person reads when they leave the topic; unique among the workspace's topics that are not
-	// archived.
-	Name Name `json:"name"`
-}
-
-// GetName returns the value of Name.
-func (s *CreateTopicInput) GetName() Name {
-	return s.Name
-}
-
-// SetName sets the value of Name.
-func (s *CreateTopicInput) SetName(val Name) {
-	s.Name = val
-}
-
 // Request body for creating a webhook endpoint.
 // Ref: #/components/schemas/CreateWebhookInput
 type CreateWebhookInput struct {
@@ -76116,6 +76098,22 @@ func (s *SiteCreateTokenResponse) SetResource(val SiteAPITokenResource) {
 	s.Resource = val
 }
 
+// Editable values for creating a Topic in the console.
+// Ref: #/components/schemas/SiteCreateTopicInput
+type SiteCreateTopicInput struct {
+	Name Name `json:"name"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteCreateTopicInput) GetName() Name {
+	return s.Name
+}
+
+// SetName sets the value of Name.
+func (s *SiteCreateTopicInput) SetName(val Name) {
+	s.Name = val
+}
+
 // Create a Workspace (ADR 0043).
 // Ref: #/components/schemas/SiteCreateWorkspaceInput
 type SiteCreateWorkspaceInput struct {
@@ -76131,6 +76129,22 @@ func (s *SiteCreateWorkspaceInput) GetName() Name {
 // SetName sets the value of Name.
 func (s *SiteCreateWorkspaceInput) SetName(val Name) {
 	s.Name = val
+}
+
+// The ID of the Topic created in the console.
+// Ref: #/components/schemas/SiteCreatedTopic
+type SiteCreatedTopic struct {
+	ID EntityID `json:"id"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteCreatedTopic) GetID() EntityID {
+	return s.ID
+}
+
+// SetID sets the value of ID.
+func (s *SiteCreatedTopic) SetID(val EntityID) {
+	s.ID = val
 }
 
 // Custom field definition — a typed, named Contact attribute (ADR 0006). Auto-created on first sight
@@ -92935,15 +92949,14 @@ func (s *SiteTopicResource) SetUpdatedAt(val Timestamp) {
 	s.UpdatedAt = val
 }
 
-// Paginated response.
 type SiteTopicsListOK struct {
-	// List of items.
+	// Topic rows for this page.
 	Items []SiteTopicResource `json:"items"`
 	// Page number (1-based).
 	Page int32 `json:"page"`
 	// Page size.
 	PageSize int32 `json:"pageSize"`
-	// Total number of elements.
+	// Total number of matching Topics.
 	TotalItems int32 `json:"totalItems"`
 	// Total number of pages.
 	TotalPages int32 `json:"totalPages"`
@@ -92998,6 +93011,9 @@ func (s *SiteTopicsListOK) SetTotalItems(val int32) {
 func (s *SiteTopicsListOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
+
+// SiteTopicsUpdateNoContent is response for SiteTopicsUpdate operation.
+type SiteTopicsUpdateNoContent struct{}
 
 // Whether the browser tracker requires consent (ADR 0296).
 // Ref: #/components/schemas/SiteTrackerConsentResource
@@ -96415,107 +96431,20 @@ func (s *SiteUpdateTokenInput) SetCreatedAt(val jx.Raw) {
 	s.CreatedAt = val
 }
 
-// Request body for renaming a topic from the console: the /api body, which a console write never gives
-// a `revision` (ADR 0205).
+// Replacement editable values for renaming a Topic in the console.
 // Ref: #/components/schemas/SiteUpdateTopicInput
 type SiteUpdateTopicInput struct {
-	// The name a person reads when they leave the topic; unique among the workspace's topics that are not
-	// archived.
-	Name OptName `json:"name"`
-	// The resource's `id` as read: taken and ignored.
-	ID jx.Raw `json:"id"`
-	// The resource's `archivedAt` as read: taken and ignored.
-	ArchivedAt jx.Raw `json:"archivedAt"`
-	// The resource's `automations` as read: taken and ignored.
-	Automations jx.Raw `json:"automations"`
-	// The resource's `broadcasts` as read: taken and ignored.
-	Broadcasts jx.Raw `json:"broadcasts"`
-	// The resource's `revision` as read: taken and ignored.
-	Revision jx.Raw `json:"revision"`
-	// The resource's `createdAt` as read: taken and ignored.
-	CreatedAt jx.Raw `json:"createdAt"`
-	// The resource's `updatedAt` as read: taken and ignored.
-	UpdatedAt jx.Raw `json:"updatedAt"`
+	Name Name `json:"name"`
 }
 
 // GetName returns the value of Name.
-func (s *SiteUpdateTopicInput) GetName() OptName {
+func (s *SiteUpdateTopicInput) GetName() Name {
 	return s.Name
 }
 
-// GetID returns the value of ID.
-func (s *SiteUpdateTopicInput) GetID() jx.Raw {
-	return s.ID
-}
-
-// GetArchivedAt returns the value of ArchivedAt.
-func (s *SiteUpdateTopicInput) GetArchivedAt() jx.Raw {
-	return s.ArchivedAt
-}
-
-// GetAutomations returns the value of Automations.
-func (s *SiteUpdateTopicInput) GetAutomations() jx.Raw {
-	return s.Automations
-}
-
-// GetBroadcasts returns the value of Broadcasts.
-func (s *SiteUpdateTopicInput) GetBroadcasts() jx.Raw {
-	return s.Broadcasts
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteUpdateTopicInput) GetRevision() jx.Raw {
-	return s.Revision
-}
-
-// GetCreatedAt returns the value of CreatedAt.
-func (s *SiteUpdateTopicInput) GetCreatedAt() jx.Raw {
-	return s.CreatedAt
-}
-
-// GetUpdatedAt returns the value of UpdatedAt.
-func (s *SiteUpdateTopicInput) GetUpdatedAt() jx.Raw {
-	return s.UpdatedAt
-}
-
 // SetName sets the value of Name.
-func (s *SiteUpdateTopicInput) SetName(val OptName) {
+func (s *SiteUpdateTopicInput) SetName(val Name) {
 	s.Name = val
-}
-
-// SetID sets the value of ID.
-func (s *SiteUpdateTopicInput) SetID(val jx.Raw) {
-	s.ID = val
-}
-
-// SetArchivedAt sets the value of ArchivedAt.
-func (s *SiteUpdateTopicInput) SetArchivedAt(val jx.Raw) {
-	s.ArchivedAt = val
-}
-
-// SetAutomations sets the value of Automations.
-func (s *SiteUpdateTopicInput) SetAutomations(val jx.Raw) {
-	s.Automations = val
-}
-
-// SetBroadcasts sets the value of Broadcasts.
-func (s *SiteUpdateTopicInput) SetBroadcasts(val jx.Raw) {
-	s.Broadcasts = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteUpdateTopicInput) SetRevision(val jx.Raw) {
-	s.Revision = val
-}
-
-// SetCreatedAt sets the value of CreatedAt.
-func (s *SiteUpdateTopicInput) SetCreatedAt(val jx.Raw) {
-	s.CreatedAt = val
-}
-
-// SetUpdatedAt sets the value of UpdatedAt.
-func (s *SiteUpdateTopicInput) SetUpdatedAt(val jx.Raw) {
-	s.UpdatedAt = val
 }
 
 // Request body for updating a webhook from the console: the /api body without its `revision`, which a

@@ -2935,9 +2935,7 @@ export default interface Resources {
       "testSent": "Test email sent",
       "testTextSent": "Test text sent",
       "topicArchived": "Topic archived",
-      "topicCreated": "Topic created",
       "topicRestored": "Topic restored",
-      "topicUpdated": "Topic updated",
       "usedByEnrollments": "{{count, number}} enrollment of \"{{name}}\"" | "{{count, number}} enrollments of \"{{name}}\""
     },
     "oauthConsent": {

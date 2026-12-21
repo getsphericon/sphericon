@@ -293,7 +293,7 @@ func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityID) {
 func (w *Workspace) CreateTopic() externalapi.EntityID {
 	w.t.Helper()
 	// The Workspace's API token carries no topics scope: a person makes the Topic in the console.
-	res, err := w.site.SiteTopicsCreate(w.t.Context(), &siteapi.CreateTopicInput{Name: siteapi.Name("e2e topic " + uniq())},
+	res, err := w.site.SiteTopicsCreate(w.t.Context(), &siteapi.SiteCreateTopicInput{Name: siteapi.Name("e2e topic " + uniq())},
 		siteapi.SiteTopicsCreateParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "create topic")
 	return externalapi.EntityID(res.ID)

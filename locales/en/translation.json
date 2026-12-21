@@ -2994,9 +2994,7 @@
     "testSent": "Test email sent",
     "testTextSent": "Test text sent",
     "topicArchived": "Topic archived",
-    "topicCreated": "Topic created",
     "topicRestored": "Topic restored",
-    "topicUpdated": "Topic updated",
     "usedByEnrollments_one": "{{count, number}} enrollment of \"{{name}}\"",
     "usedByEnrollments_other": "{{count, number}} enrollments of \"{{name}}\""
   },

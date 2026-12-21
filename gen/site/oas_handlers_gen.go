@@ -64274,8 +64274,7 @@ func (s *Server) handleSiteTokensUpdateRequest(args [2]string, argsEscaped bool,
 
 // handleSiteTopicsArchiveRequest handles SiteTopics_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
-// with 409 while live work uses it.
+// Archive a Topic. Refused while live work uses it.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/archive
 func (s *Server) handleSiteTopicsArchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -64484,7 +64483,7 @@ func (s *Server) handleSiteTopicsArchiveRequest(args [2]string, argsEscaped bool
 
 // handleSiteTopicsCreateRequest handles SiteTopics_create operation.
 //
-// Create a resource from the site UI.
+// Create a Topic from its name.
 //
 // POST /workspaces/{workspaceId}/topics
 func (s *Server) handleSiteTopicsCreateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -64637,7 +64636,7 @@ func (s *Server) handleSiteTopicsCreateRequest(args [1]string, argsEscaped bool,
 		}
 	}()
 
-	var response *SiteTopicResource
+	var response *SiteCreatedTopic
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -64657,9 +64656,9 @@ func (s *Server) handleSiteTopicsCreateRequest(args [1]string, argsEscaped bool,
 		}
 
 		type (
-			Request  = *CreateTopicInput
+			Request  = *SiteCreateTopicInput
 			Params   = SiteTopicsCreateParams
-			Response = *SiteTopicResource
+			Response = *SiteCreatedTopic
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -64705,7 +64704,7 @@ func (s *Server) handleSiteTopicsCreateRequest(args [1]string, argsEscaped bool,
 
 // handleSiteTopicsGetRequest handles SiteTopics_get operation.
 //
-// Get a resource by ID for the site UI.
+// Get a Topic by ID.
 //
 // GET /workspaces/{workspaceId}/topics/{topicId}
 func (s *Server) handleSiteTopicsGetRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -64914,7 +64913,7 @@ func (s *Server) handleSiteTopicsGetRequest(args [2]string, argsEscaped bool, w 
 
 // handleSiteTopicsListRequest handles SiteTopics_list operation.
 //
-// List resources for the site UI.
+// List Topics in the Workspace.
 //
 // GET /workspaces/{workspaceId}/topics
 func (s *Server) handleSiteTopicsListRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -65135,7 +65134,7 @@ func (s *Server) handleSiteTopicsListRequest(args [1]string, argsEscaped bool, w
 
 // handleSiteTopicsUnarchiveRequest handles SiteTopics_unarchive operation.
 //
-// Restore an archived resource.
+// Restore an archived Topic.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -65344,7 +65343,7 @@ func (s *Server) handleSiteTopicsUnarchiveRequest(args [2]string, argsEscaped bo
 
 // handleSiteTopicsUpdateRequest handles SiteTopics_update operation.
 //
-// Update a resource from the site UI.
+// Replace a kept Topic's editable values.
 //
 // PUT /workspaces/{workspaceId}/topics/{topicId}
 func (s *Server) handleSiteTopicsUpdateRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -65497,7 +65496,7 @@ func (s *Server) handleSiteTopicsUpdateRequest(args [2]string, argsEscaped bool,
 		}
 	}()
 
-	var response *SiteTopicResource
+	var response *SiteTopicsUpdateNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -65523,7 +65522,7 @@ func (s *Server) handleSiteTopicsUpdateRequest(args [2]string, argsEscaped bool,
 		type (
 			Request  = *SiteUpdateTopicInput
 			Params   = SiteTopicsUpdateParams
-			Response = *SiteTopicResource
+			Response = *SiteTopicsUpdateNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -65534,12 +65533,12 @@ func (s *Server) handleSiteTopicsUpdateRequest(args [2]string, argsEscaped bool,
 			mreq,
 			unpackSiteTopicsUpdateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteTopicsUpdate(ctx, request, params)
+				err = s.h.SiteTopicsUpdate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteTopicsUpdate(ctx, request, params)
+		err = s.h.SiteTopicsUpdate(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {

@@ -2435,7 +2435,7 @@ func (c *InputsImpl) TokenCreate(source *site.SiteCreateTokenInput) apitokens.In
 	}
 	return apitokensInput
 }
-func (c *InputsImpl) TopicCreate(source *site.CreateTopicInput) topics.CreateInput {
+func (c *InputsImpl) TopicCreate(source *site.SiteCreateTopicInput) topics.CreateInput {
 	var topicsCreateInput topics.CreateInput
 	if source != nil {
 		topicsCreateInput.Name = nameIn((*source).Name)
@@ -2445,8 +2445,8 @@ func (c *InputsImpl) TopicCreate(source *site.CreateTopicInput) topics.CreateInp
 func (c *InputsImpl) TopicUpdate(source *site.SiteUpdateTopicInput) topics.UpdateInput {
 	var topicsUpdateInput topics.UpdateInput
 	if source != nil {
-		topicsUpdateInput.Revision = noRevision((*source).Revision)
-		topicsUpdateInput.Name = namePatch((*source).Name)
+		// topicsUpdateInput.Revision: ignore
+		topicsUpdateInput.Name = nameSet((*source).Name)
 	}
 	return topicsUpdateInput
 }

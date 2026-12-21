@@ -3145,8 +3145,7 @@ func (UnimplementedHandler) SiteTokensUpdate(ctx context.Context, req *SiteUpdat
 
 // SiteTopicsArchive implements SiteTopics_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
-// with 409 while live work uses it.
+// Archive a Topic. Refused while live work uses it.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/archive
 func (UnimplementedHandler) SiteTopicsArchive(ctx context.Context, params SiteTopicsArchiveParams) (r *SiteTopicResource, _ error) {
@@ -3155,16 +3154,16 @@ func (UnimplementedHandler) SiteTopicsArchive(ctx context.Context, params SiteTo
 
 // SiteTopicsCreate implements SiteTopics_create operation.
 //
-// Create a resource from the site UI.
+// Create a Topic from its name.
 //
 // POST /workspaces/{workspaceId}/topics
-func (UnimplementedHandler) SiteTopicsCreate(ctx context.Context, req *CreateTopicInput, params SiteTopicsCreateParams) (r *SiteTopicResource, _ error) {
+func (UnimplementedHandler) SiteTopicsCreate(ctx context.Context, req *SiteCreateTopicInput, params SiteTopicsCreateParams) (r *SiteCreatedTopic, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
 // SiteTopicsGet implements SiteTopics_get operation.
 //
-// Get a resource by ID for the site UI.
+// Get a Topic by ID.
 //
 // GET /workspaces/{workspaceId}/topics/{topicId}
 func (UnimplementedHandler) SiteTopicsGet(ctx context.Context, params SiteTopicsGetParams) (r *SiteTopicResource, _ error) {
@@ -3173,7 +3172,7 @@ func (UnimplementedHandler) SiteTopicsGet(ctx context.Context, params SiteTopics
 
 // SiteTopicsList implements SiteTopics_list operation.
 //
-// List resources for the site UI.
+// List Topics in the Workspace.
 //
 // GET /workspaces/{workspaceId}/topics
 func (UnimplementedHandler) SiteTopicsList(ctx context.Context, params SiteTopicsListParams) (r *SiteTopicsListOK, _ error) {
@@ -3182,7 +3181,7 @@ func (UnimplementedHandler) SiteTopicsList(ctx context.Context, params SiteTopic
 
 // SiteTopicsUnarchive implements SiteTopics_unarchive operation.
 //
-// Restore an archived resource.
+// Restore an archived Topic.
 //
 // POST /workspaces/{workspaceId}/topics/{topicId}/unarchive
 func (UnimplementedHandler) SiteTopicsUnarchive(ctx context.Context, params SiteTopicsUnarchiveParams) (r *SiteTopicResource, _ error) {
@@ -3191,11 +3190,11 @@ func (UnimplementedHandler) SiteTopicsUnarchive(ctx context.Context, params Site
 
 // SiteTopicsUpdate implements SiteTopics_update operation.
 //
-// Update a resource from the site UI.
+// Replace a kept Topic's editable values.
 //
 // PUT /workspaces/{workspaceId}/topics/{topicId}
-func (UnimplementedHandler) SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) (r *SiteTopicResource, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) SiteTopicsUpdate(ctx context.Context, req *SiteUpdateTopicInput, params SiteTopicsUpdateParams) error {
+	return ht.ErrNotImplemented
 }
 
 // SiteTrackingDomainsList implements SiteTrackingDomains_list operation.

@@ -8040,6 +8040,13 @@ func (c *ConverterImpl) TopicBroadcasts(source []*ent.Broadcast) []site.SiteTopi
 	}
 	return siteapiSiteTopicBroadcastList
 }
+func (c *ConverterImpl) TopicCreated(source *ent.Topic) site.SiteCreatedTopic {
+	var siteapiSiteCreatedTopic site.SiteCreatedTopic
+	if source != nil {
+		siteapiSiteCreatedTopic.ID = EntityID((*source).ID)
+	}
+	return siteapiSiteCreatedTopic
+}
 func (c *ConverterImpl) TopicToResource(source topicreading.Listed) site.SiteTopicResource {
 	var siteapiSiteTopicResource site.SiteTopicResource
 	var pInt64 *int64

@@ -3313,7 +3313,7 @@ export const zContactImportMappingInput = z.strictObject({
 /**
  * Request body for creating a topic
  */
-export const zCreateTopicInput = z.strictObject({
+export const zCreateTopicInput = z.object({
   name: zName
 });
 
@@ -5292,10 +5292,24 @@ export const zSiteCreatePersonalTokenInput = z.strictObject({
 });
 
 /**
+ * Editable values for creating a Topic in the console.
+ */
+export const zSiteCreateTopicInput = z.strictObject({
+  name: zName
+});
+
+/**
  * Create a Workspace (ADR 0043)
  */
 export const zSiteCreateWorkspaceInput = z.strictObject({
   name: zName
+});
+
+/**
+ * The ID of the Topic created in the console.
+ */
+export const zSiteCreatedTopic = z.object({
+  id: zEntityId
 });
 
 /**
@@ -7374,17 +7388,10 @@ export const zSiteUpdateTokenInput = z.strictObject({
 });
 
 /**
- * Request body for renaming a topic from the console: the /api body, which a console write never gives a `revision` (ADR 0205)
+ * Replacement editable values for renaming a Topic in the console.
  */
 export const zSiteUpdateTopicInput = z.strictObject({
-  name: zName.exactOptional(),
-  id: z.unknown().exactOptional(),
-  archivedAt: z.unknown().exactOptional(),
-  automations: z.unknown().exactOptional(),
-  broadcasts: z.unknown().exactOptional(),
-  revision: z.unknown().exactOptional(),
-  createdAt: z.unknown().exactOptional(),
-  updatedAt: z.unknown().exactOptional()
+  name: zName
 });
 
 /**
