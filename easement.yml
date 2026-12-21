@@ -733,6 +733,7 @@ components:
         internal/goverterenum,
         internal/pagegen,
         internal/scopegen,
+        internal/surfacecheck,
         internal/ticketcheck,
         internal/upgradecheck,
       ]
