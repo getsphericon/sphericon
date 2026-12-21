@@ -132,6 +132,20 @@ func TestAnExpiredPasskeyCheckIsRefusedAndAsksForANewOne(t *testing.T) {
 	assert.False(t, after.IdentityProofFresh)
 }
 
+// The check names the User's own Passkeys with the transports each was registered over, so the
+// browser offers the right authenticator.
+func TestThePasskeyCheckOptionsAllowOnlyTheUsersPasskeys(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	options, _ := beginCheck(t, env, pegSession(t, env))
+
+	var parsed struct {
+		AllowCredentials []descriptor `json:"allowCredentials"`
+	}
+	require.NoError(t, json.Unmarshal(options, &parsed))
+	assert.Equal(t, []descriptor{{Type: "public-key", ID: fixtures.PasskeyPegKeyCredentialID, Transports: []string{"usb", "nfc"}}}, parsed.AllowCredentials)
+}
+
 func TestAnotherUsersPasskeyIsNoCheckOfTheSessionUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	session := pegSession(t, env)

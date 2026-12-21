@@ -97,10 +97,7 @@ func (p *Module) BeginCheck(ctx context.Context, u *ent.User) (Begun, error) {
 	if err != nil {
 		return Begun{}, err
 	}
-	for _, r := range rows {
-		assertion.Response.AllowedCredentials = append(assertion.Response.AllowedCredentials,
-			protocol.CredentialDescriptor{Type: protocol.PublicKeyCredentialType, CredentialID: r.CredentialID})
-	}
+	assertion.Response.AllowedCredentials = webauthn.Credentials(credentialsOf(rows)).CredentialDescriptors()
 	return p.begun(PurposeCheck, u, assertion.Response, session)
 }
 
