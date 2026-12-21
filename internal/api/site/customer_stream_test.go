@@ -127,7 +127,7 @@ func TestSiteCustomerStreamResumes(t *testing.T) {
 					return channel.Destination.Value == email
 				})
 				require.True(t, found)
-				assert.Equal(t, provenance != "", emailConsent.Confirmation.Set)
+				assert.Equal(t, provenance == "", emailConsent.Confirmation.Null)
 				assert.Equal(t, provenance, emailConsent.Confirmation.Value.Provenance)
 			}
 		})
