@@ -119,7 +119,7 @@ namespace Sphericon.Generated.Automations.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AutomationResource>(requestInfo, global::Sphericon.Generated.Models.AutomationResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+        /// Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationResource"/></returns>
         /// <param name="body">Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.</param>
@@ -169,7 +169,7 @@ namespace Sphericon.Generated.Automations.Item
             return requestInfo;
         }
         /// <summary>
-        /// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+        /// Update an automation: its name, and its definition written to the draft. 409 when the automation is archived. Needs the automations:write scope.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for updating an automation. The name changes at once; the trigger, exit andgoal events and the steps write the draft (ADR 0065): omitted fields keep the draft&apos;s, else the liveversion&apos;s, and only publishing makes the draft live.</param>

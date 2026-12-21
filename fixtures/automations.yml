@@ -3388,7 +3388,7 @@
   workspace_id: 940000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 940002 # fixture: EnrollmentTargetDraftSegmentWithLive
+- id: 940002 # fixture: EnrollmentTargetLiveEvent
   revision: 1
   name: Target Z
   activity_state: inactive
@@ -3398,13 +3398,6 @@
 - id: 940003 # fixture: EnrollmentTargetLiveDateWithDraft
   revision: 1
   name: Target Z date
-  activity_state: inactive
-  workspace_id: 940000
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-- id: 940004 # fixture: EnrollmentTargetDraftSegment
-  revision: 1
-  name: Target Z segment
   activity_state: inactive
   workspace_id: 940000
   created_at: '2026-01-01 00:00:00'

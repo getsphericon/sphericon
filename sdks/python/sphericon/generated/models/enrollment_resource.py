@@ -16,7 +16,6 @@ if TYPE_CHECKING:
     from .enrollment_timeline_step import EnrollmentTimelineStep
     from .kept_event import KeptEvent
     from .kept_response import KeptResponse
-    from .segment_enrollment_entry import SegmentEnrollmentEntry
 
 @dataclass
 class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
@@ -64,8 +63,6 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
     progress_state: Optional[EnrollmentProgressState] = None
     # When the wait the Enrollment stands on is due: a wait Step's, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)
     resume_at: Optional[datetime.datetime] = None
-    # The Segment version and observation that started this Enrollment (ADR 0316).
-    segment_entry: Optional[SegmentEnrollmentEntry] = None
     # The Steps the Enrollment reached, in order.
     timeline: Optional[list[EnrollmentTimelineStep]] = None
     # Last update timestamp
@@ -95,7 +92,6 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         from .enrollment_timeline_step import EnrollmentTimelineStep
         from .kept_event import KeptEvent
         from .kept_response import KeptResponse
-        from .segment_enrollment_entry import SegmentEnrollmentEntry
 
         from .deferral_cause import DeferralCause
         from .enrollment_exit_reason import EnrollmentExitReason
@@ -105,7 +101,6 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         from .enrollment_timeline_step import EnrollmentTimelineStep
         from .kept_event import KeptEvent
         from .kept_response import KeptResponse
-        from .segment_enrollment_entry import SegmentEnrollmentEntry
 
         fields: dict[str, Callable[[Any], None]] = {
             "automationId": lambda n : setattr(self, 'automation_id', n.get_str_value()),
@@ -126,7 +121,6 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
             "ordinal": lambda n : setattr(self, 'ordinal', n.get_int_value()),
             "progressState": lambda n : setattr(self, 'progress_state', n.get_enum_value(EnrollmentProgressState)),
             "resumeAt": lambda n : setattr(self, 'resume_at', n.get_datetime_value()),
-            "segmentEntry": lambda n : setattr(self, 'segment_entry', n.get_object_value(SegmentEnrollmentEntry)),
             "timeline": lambda n : setattr(self, 'timeline', n.get_collection_of_object_values(EnrollmentTimelineStep)),
             "updatedAt": lambda n : setattr(self, 'updated_at', n.get_datetime_value()),
         }
@@ -158,7 +152,6 @@ class EnrollmentResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_int_value("ordinal", self.ordinal)
         writer.write_enum_value("progressState", self.progress_state)
         writer.write_datetime_value("resumeAt", self.resume_at)
-        writer.write_object_value("segmentEntry", self.segment_entry)
         writer.write_collection_of_object_values("timeline", self.timeline)
         writer.write_datetime_value("updatedAt", self.updated_at)
         writer.write_additional_data_value(self.additional_data)

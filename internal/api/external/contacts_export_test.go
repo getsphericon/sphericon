@@ -155,7 +155,7 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		// The input identifies the Workspace's delivery route. Visitor identity belongs to the platform.
 		event.FieldEventSourceInputID, event.FieldEmailInComplaintRate,
 		// Internal reaction eligibility and cycle protection are not personal attributes.
-		event.FieldAutomationChain, event.FieldLinkedOnRecording, event.FieldRuleCaused, event.FieldReactionSuppressed,
+		event.FieldLinkedOnRecording, event.FieldRuleCaused, event.FieldReactionSuppressed,
 		event.FieldMachine, event.FieldCaptured, event.FieldBroadcastID, event.FieldAutomationID,
 		event.FieldAutomationVersionID, event.FieldAutomationStepID, event.FieldURL, event.FieldSendLocked, event.FieldEmailRunAt,
 		// An anonymized Event has no Contact, so a Contact's export never holds one.

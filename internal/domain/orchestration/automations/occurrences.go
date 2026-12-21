@@ -41,18 +41,15 @@ const changeOverlap = 10 * time.Minute
 // candidatePage is how many candidates a band read loads at once: a page of Contacts, by id.
 const candidatePage = 500
 
-// DateDue returns the active, kept Automations with a live date or Segment Trigger, across
-// Workspaces, each with its id and its Workspace: the scheduler's tick queues one job per
-// Automation (ADRs 0126 and 0303). It reads with the raw client, as no Workspace scope covers every Workspace
+// DateDue returns the active, kept Automations with a live date Trigger, across Workspaces, each
+// with its id and its Workspace: the scheduler's tick queues one job per Automation (ADR 0126). It reads with the raw client, as no Workspace scope covers every Workspace
 // (docs/architecture/workspace-scoping.md).
 func (m *Module) DateDue(ctx context.Context, client *ent.Unscoped) ([]*ent.Automation, error) {
 	return client.Automation.Query().
 		Where(
 			automation.ActivityStateEQ(definitionstate.ActivityStateActive),
 			automation.ArchivedAtIsNil(),
-			automation.HasLiveVersionWith(automationversion.Or(
-				automationversion.TriggerDateNotNil(), automationversion.TriggerSegmentIDNotNil(),
-			)),
+			automation.HasLiveVersionWith(automationversion.TriggerDateNotNil()),
 		).
 		Select(automation.FieldID, automation.FieldWorkspaceID).
 		Order(ent.Asc(automation.FieldID)).
@@ -111,9 +108,6 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 		return err
 	}
 	live := a.LiveVersion()
-	if active(a) && live != nil && live.TriggerSegmentID != nil {
-		return m.observeSegment(ctx, s, a, now.UTC().Truncate(time.Microsecond))
-	}
 	if !active(a) || live == nil || live.TriggerDate == nil {
 		return nil
 	}

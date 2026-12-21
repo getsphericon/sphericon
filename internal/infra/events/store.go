@@ -58,7 +58,6 @@ func eventCreate(unscoped *ent.Unscoped, env Envelope, p Projection) *ent.EventC
 		SetBackfill(IsHistory(env)).
 		SetSendLocked(env.SendLocked).
 		SetLinkedOnRecording(p.ContactID != 0).
-		SetAutomationChain(env.Automations).
 		SetRuleCaused(env.CausedBy != "").
 		SetReactionSuppressed(p.ReactionSuppressed).
 		SetMachine(p.Machine).

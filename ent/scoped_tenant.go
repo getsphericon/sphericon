@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationauthor"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
 	"github.com/getsphericon/sphericon/ent/automationrun"
-	"github.com/getsphericon/sphericon/ent/automationsegmentobservation"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
@@ -877,19 +876,6 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 		if len(ids) > 0 {
 			if n, countErr := s.c.AutomationOccurrenceCursor.Query().Where(automationoccurrencecursor.IDIn(ids...), automationoccurrencecursor.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
 				return fmt.Errorf("automation_occurrence_cursors: AutomationOccurrenceCursor: %w", ErrNotInWorkspace)
-			}
-		}
-	}
-	{
-		var ids []int64
-		for _, m := range ms {
-			ids = append(ids, m.AutomationSegmentObservationsIDs()...)
-		}
-		slices.Sort(ids)
-		ids = slices.Compact(ids)
-		if len(ids) > 0 {
-			if n, countErr := s.c.AutomationSegmentObservation.Query().Where(automationsegmentobservation.IDIn(ids...), automationsegmentobservation.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("automation_segment_observations: AutomationSegmentObservation: %w", ErrNotInWorkspace)
 			}
 		}
 	}

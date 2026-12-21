@@ -70,7 +70,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateAutomationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[AutomationResource]:
         """
-        Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+        Create a resource
         param body: Request body for creating an automation (always created inactive)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[AutomationResource]
@@ -105,7 +105,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateAutomationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+        Create a resource
         param body: Request body for creating an automation (always created inactive)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

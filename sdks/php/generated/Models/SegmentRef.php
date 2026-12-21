@@ -11,7 +11,7 @@ use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
 /**
- * A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
+ * A segment as a use of it names it (ADR 0316): a broadcast's audience or an on-site form's. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it
 */
 class SegmentRef implements AdditionalDataHolder, BackedModel, Parsable 
 {

@@ -1139,34 +1139,11 @@ model DateTriggerInput {
   ...DateOccurrenceInput;
 }
 
-/** A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version. */
-model SegmentTrigger {
-  kind: "segment";
-
-  /** The segment the trigger observes, by its live reference */
-  segment: SegmentRef;
-
-  /** The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft */
-  segmentVersion: VersionNumber | null;
-
-  entryPolicy: EntryPolicy;
-  cooldownHours: EntryCooldownHours;
-}
-
-/** Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326). */
-model SegmentTriggerInput {
-  kind: "segment";
-  segmentId: EntityId;
-  entryPolicy?: EntryPolicy = EntryPolicy.once;
-  cooldownHours?: EntryCooldownHours = 1;
-}
-
 /** What enrolls a Contact in an automation. */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union AutomationTrigger {
   event: EventTrigger,
   date: DateTrigger,
-  segment: SegmentTrigger,
 }
 
 /** What enrolls a Contact in an automation, as a request writes it. */
@@ -1174,7 +1151,6 @@ union AutomationTrigger {
 union AutomationTriggerInput {
   event: EventTriggerInput,
   date: DateTriggerInput,
-  segment: SegmentTriggerInput,
 }
 
 /** System Event actions eligible for Automation exit on at least one Channel. */
@@ -1325,18 +1301,6 @@ model AutomationStructuralWarning {
 
   /** The Step to review, when the warning refers to a Step */
   stepId?: StepId;
-}
-
-/** Observation of the current Segment Trigger. Present while that Trigger is active. */
-model SegmentObservation {
-  /** When this active observation started. */
-  startedAt: Timestamp;
-
-  /** Last completed observation. Unset while the initial baseline is being established. */
-  observedAt?: Timestamp;
-
-  /** The most recent reset after an observation gap longer than 24 hours. */
-  gapAt?: Timestamp;
 }
 
 /** One version of an automation's definition: what publishing makes it do (ADR 0065) */

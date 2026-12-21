@@ -16,8 +16,7 @@ type EnrollmentTargetFilter struct {
 }
 
 // EnrollmentTargets applies the Enroll trigger rules to the kept Automations before counting
-// and paging. A Segment Trigger on a draft counts only until a live version exists, and a
-// date Trigger counts only on a live version.
+// and paging. A date Trigger counts only on a live version.
 func (m *Module) EnrollmentTargets(ctx context.Context, s *ent.Scoped, p pagination.Params, filter EnrollmentTargetFilter) (pagination.Page[*ent.Automation], error) {
 	q := s.Automation().Query().Where(enrollmenttarget.EligibleTrigger())
 	if filter.SourceAutomationID != 0 {

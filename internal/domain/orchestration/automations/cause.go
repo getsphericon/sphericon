@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
-	"github.com/getsphericon/sphericon/internal/vocabulary/segmenttrigger"
 )
 
 // cause is what caused an entry, which enrolls a Contact in an Automation once (ADR 0127): the
@@ -168,18 +167,4 @@ func occurrenceSkipIndexOf(reason automationstep.SkipReason) *sql.Predicate {
 	// predicate implies the index's, which a bound argument never does once the statement runs on a
 	// generic plan; the predicate is the index's own, from the schema.
 	return sql.P(func(b *sql.Builder) { b.WriteString(where) })
-}
-
-// bySegment consumes the last verdict and writes the resulting entry in the same Contact
-// transaction. The observation itself deduplicates retries and concurrent worker attempts.
-type bySegment struct{ observation segmenttrigger.Entry }
-
-func (bySegment) made(*ent.AutomationRun) bool { return false }
-
-func (c bySegment) insertRun(ctx context.Context, create *ent.AutomationRunScopedCreate) (int64, error) {
-	return noCause{}.insertRun(ctx, create.SetSegmentEntry(&c.observation))
-}
-
-func (c bySegment) insertSkip(ctx context.Context, create *ent.AutomationSkippedEntryScopedCreate, _ automationstep.SkipReason) error {
-	return create.SetSegmentEntry(&c.observation).Exec(ctx)
 }

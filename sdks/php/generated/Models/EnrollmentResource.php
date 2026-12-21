@@ -219,7 +219,6 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
             'ordinal' => fn(ParseNode $n) => $o->setOrdinal($n->getIntegerValue()),
             'progressState' => fn(ParseNode $n) => $o->setProgressState($n->getEnumValue(EnrollmentProgressState::class)),
             'resumeAt' => fn(ParseNode $n) => $o->setResumeAt($n->getDateTimeValue()),
-            'segmentEntry' => fn(ParseNode $n) => $o->setSegmentEntry($n->getObjectValue([SegmentEnrollmentEntry::class, 'createFromDiscriminatorValue'])),
             'timeline' => fn(ParseNode $n) => $o->setTimeline($n->getCollectionOfObjectValues([EnrollmentTimelineStep::class, 'createFromDiscriminatorValue'])),
             'updatedAt' => fn(ParseNode $n) => $o->setUpdatedAt($n->getDateTimeValue()),
         ];
@@ -312,18 +311,6 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the segmentEntry property value. The Segment version and observation that started this Enrollment (ADR 0316).
-     * @return SegmentEnrollmentEntry|null
-    */
-    public function getSegmentEntry(): ?SegmentEnrollmentEntry {
-        $val = $this->getBackingStore()->get('segmentEntry');
-        if (is_null($val) || $val instanceof SegmentEnrollmentEntry) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'segmentEntry'");
-    }
-
-    /**
      * Gets the timeline property value. The Steps the Enrollment reached, in order.
      * @return array<EnrollmentTimelineStep>|null
     */
@@ -372,7 +359,6 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeIntegerValue('ordinal', $this->getOrdinal());
         $writer->writeEnumValue('progressState', $this->getProgressState());
         $writer->writeDateTimeValue('resumeAt', $this->getResumeAt());
-        $writer->writeObjectValue('segmentEntry', $this->getSegmentEntry());
         $writer->writeCollectionOfObjectValues('timeline', $this->getTimeline());
         $writer->writeDateTimeValue('updatedAt', $this->getUpdatedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -536,14 +522,6 @@ class EnrollmentResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setResumeAt(?DateTime $value): void {
         $this->getBackingStore()->set('resumeAt', $value);
-    }
-
-    /**
-     * Sets the segmentEntry property value. The Segment version and observation that started this Enrollment (ADR 0316).
-     * @param SegmentEnrollmentEntry|null $value Value to set for the segmentEntry property.
-    */
-    public function setSegmentEntry(?SegmentEnrollmentEntry $value): void {
-        $this->getBackingStore()->set('segmentEntry', $value);
     }
 
     /**

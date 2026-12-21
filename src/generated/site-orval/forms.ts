@@ -3340,33 +3340,7 @@ export const DateTrigger = zod.object({
 export type DateTrigger = zod.input<typeof DateTrigger>;
 export type DateTriggerOutput = zod.output<typeof DateTrigger>;
 
-export const VersionNumber = zod.int().describe('The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.\nSeparate from a resource\'s revision, which every write moves.');
-
-export type VersionNumber = zod.input<typeof VersionNumber>;
-export type VersionNumberOutput = zod.output<typeof VersionNumber>;
-
-export const SegmentRef = zod.object({
-  "id": EntityId.describe('Unique identifier of the segment'),
-  "name": Name.describe('The segment\'s current name'),
-  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it'),
-  "version": VersionNumber.describe('The number of the segment\'s latest version: a use that pinned an older one is behind it')
-}).describe('A segment as a use of it names it (ADR 0316): a broadcast\'s audience or an automation\'s Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it');
-
-export type SegmentRef = zod.input<typeof SegmentRef>;
-export type SegmentRefOutput = zod.output<typeof SegmentRef>;
-
-export const SegmentTrigger = zod.object({
-  "kind": zod.enum(['segment']),
-  "segment": SegmentRef.describe('The segment the trigger observes, by its live reference'),
-  "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft'),
-  "entryPolicy": EntryPolicy,
-  "cooldownHours": EntryCooldownHours
-}).describe('A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment\'s latest version.');
-
-export type SegmentTrigger = zod.input<typeof SegmentTrigger>;
-export type SegmentTriggerOutput = zod.output<typeof SegmentTrigger>;
-
-export const AutomationTrigger = zod.discriminatedUnion('kind', [EventTrigger,DateTrigger,SegmentTrigger]).describe('What enrolls a Contact in an automation.');
+export const AutomationTrigger = zod.discriminatedUnion('kind', [EventTrigger,DateTrigger]).describe('What enrolls a Contact in an automation.');
 
 export type AutomationTrigger = zod.input<typeof AutomationTrigger>;
 export type AutomationTriggerOutput = zod.output<typeof AutomationTrigger>;
@@ -3397,20 +3371,7 @@ export const DateTriggerInput = zod.object({
 export type DateTriggerInput = zod.input<typeof DateTriggerInput>;
 export type DateTriggerInputOutput = zod.output<typeof DateTriggerInput>;
 
-export const segmentTriggerInputEntryPolicyDefault = 'once';
-export const segmentTriggerInputCooldownHoursDefault = 1;
-
-export const SegmentTriggerInput = zod.object({
-  "kind": zod.enum(['segment']),
-  "segmentId": EntityId,
-  "entryPolicy": EntryPolicy.default(segmentTriggerInputEntryPolicyDefault),
-  "cooldownHours": EntryCooldownHours.default(segmentTriggerInputCooldownHoursDefault)
-}).describe('Select a saved Segment. The draft follows the segment\'s latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).');
-
-export type SegmentTriggerInput = zod.input<typeof SegmentTriggerInput>;
-export type SegmentTriggerInputOutput = zod.output<typeof SegmentTriggerInput>;
-
-export const AutomationTriggerInput = zod.discriminatedUnion('kind', [EventTriggerInput,DateTriggerInput,SegmentTriggerInput]).describe('What enrolls a Contact in an automation, as a request writes it.');
+export const AutomationTriggerInput = zod.discriminatedUnion('kind', [EventTriggerInput,DateTriggerInput]).describe('What enrolls a Contact in an automation, as a request writes it.');
 
 export type AutomationTriggerInput = zod.input<typeof AutomationTriggerInput>;
 export type AutomationTriggerInputOutput = zod.output<typeof AutomationTriggerInput>;
@@ -5817,14 +5778,6 @@ export const EnrollmentProgressState = zod.enum(['active', 'completed', 'failed'
 export type EnrollmentProgressState = zod.input<typeof EnrollmentProgressState>;
 export type EnrollmentProgressStateOutput = zod.output<typeof EnrollmentProgressState>;
 
-export const SegmentEnrollmentEntry = zod.object({
-  "version": VersionNumber.describe('The number of the Segment version the Trigger had pinned when the entry was observed'),
-  "observedAt": Timestamp
-}).describe('The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316).');
-
-export type SegmentEnrollmentEntry = zod.input<typeof SegmentEnrollmentEntry>;
-export type SegmentEnrollmentEntryOutput = zod.output<typeof SegmentEnrollmentEntry>;
-
 export const KeptEvent = zod.object({
   "name": zod.string().describe('The name of the Wait for event that arrived on it'),
   "action": zod.string().describe('The Event\'s action'),
@@ -5913,7 +5866,6 @@ export const EnrollmentResource = zod.object({
   "ordinal": zod.int().describe('Which of the contact\'s enrollments in the automation it is: 1 for the first, plus one for each\nafter it, an enrollment that ended as it was made included'),
   "keyValue": zod.string().exactOptional().describe('The value of the automation\'s Enrollment key the triggering Event carried, the property\'s\nstring form (ADR 0165); absent for an automation with no key'),
   "occurrence": EnrollmentOccurrence.exactOptional().describe('The occurrence of the automation\'s date Trigger the Enrollment was made for (ADR 0126): which\nyear\'s anniversary, or the once date\'s one occurrence; absent for an Enrollment an Event or a\nrule\'s enroll action began'),
-  "segmentEntry": SegmentEnrollmentEntry.exactOptional().describe('The Segment version and observation that started this Enrollment (ADR 0316).'),
   "currentStepId": StepId.exactOptional().describe('Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps'),
   "resumeAt": Timestamp.exactOptional().describe('When the wait the Enrollment stands on is due: a wait Step\'s, computed once when it reached the wait (ADR 0124), or, while the send of its Step is deferred, when the send is tried again (ADR 0178)'),
   "deferredSince": Timestamp.exactOptional().describe('Since when the send of the Step the Enrollment stands on waits: the first Deferral at the Step (ADR 0178); absent once it moves on, and while its send is not deferred'),
@@ -5938,7 +5890,7 @@ export const EnrollmentTarget = zod.object({
 export type EnrollmentTarget = zod.input<typeof EnrollmentTarget>;
 export type EnrollmentTargetOutput = zod.output<typeof EnrollmentTarget>;
 
-export const EnrollmentTargetUnavailableReason = zod.enum(['self', 'archived', 'segmentEntry', 'dateTrigger']).describe('Why a saved target cannot be newly selected.');
+export const EnrollmentTargetUnavailableReason = zod.enum(['self', 'archived', 'dateTrigger']).describe('Why a saved target cannot be newly selected.');
 
 export type EnrollmentTargetUnavailableReason = zod.input<typeof EnrollmentTargetUnavailableReason>;
 export type EnrollmentTargetUnavailableReasonOutput = zod.output<typeof EnrollmentTargetUnavailableReason>;
@@ -7199,14 +7151,20 @@ export const SegmentCondition: zod.ZodType<SegmentCondition> = zod.object({
 
 export type SegmentConditionOutput = zod.output<typeof SegmentCondition>;
 
-export const SegmentObservation = zod.object({
-  "startedAt": Timestamp.describe('When this active observation started.'),
-  "observedAt": Timestamp.exactOptional().describe('Last completed observation. Unset while the initial baseline is being established.'),
-  "gapAt": Timestamp.exactOptional().describe('The most recent reset after an observation gap longer than 24 hours.')
-}).describe('Observation of the current Segment Trigger. Present while that Trigger is active.');
+export const VersionNumber = zod.int().describe('The number of a Segment version (ADR 0316): 1 for the first state of its condition, then 2, 3.\nSeparate from a resource\'s revision, which every write moves.');
 
-export type SegmentObservation = zod.input<typeof SegmentObservation>;
-export type SegmentObservationOutput = zod.output<typeof SegmentObservation>;
+export type VersionNumber = zod.input<typeof VersionNumber>;
+export type VersionNumberOutput = zod.output<typeof VersionNumber>;
+
+export const SegmentRef = zod.object({
+  "id": EntityId.describe('Unique identifier of the segment'),
+  "name": Name.describe('The segment\'s current name'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the segment was archived; null while it is not. An archived segment cannot be chosen anew, and a use that pinned one of its versions goes on reading it'),
+  "version": VersionNumber.describe('The number of the segment\'s latest version: a use that pinned an older one is behind it')
+}).describe('A segment as a use of it names it (ADR 0316): a broadcast\'s audience or an on-site form\'s. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it');
+
+export type SegmentRef = zod.input<typeof SegmentRef>;
+export type SegmentRefOutput = zod.output<typeof SegmentRef>;
 
 export const UsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
 
@@ -7214,10 +7172,10 @@ export type UsedByKind = zod.input<typeof UsedByKind>;
 export type UsedByKindOutput = zod.output<typeof UsedByKind>;
 
 export const SegmentUse = zod.object({
-  "id": EntityId.describe('The id of the broadcast, automation or on-site form, by its kind'),
-  "kind": UsedByKind.describe('What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use'),
-  "name": Name.describe('The name of the broadcast, automation or on-site form'),
-  "channel": zod.union([BroadcastChannel,zod.null()]).describe('The channel of a broadcast; null for an automation and an on-site form'),
+  "id": EntityId.describe('The id of the broadcast or on-site form, by its kind'),
+  "kind": UsedByKind.describe('What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use'),
+  "name": Name.describe('The name of the broadcast or on-site form'),
+  "channel": zod.union([BroadcastChannel,zod.null()]).describe('The channel of a broadcast; null for an on-site form'),
   "segmentVersion": VersionNumber.describe('The number of the segment version the use pinned')
 }).describe('One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is disarmed or adopts a newer one');
 
@@ -7226,7 +7184,7 @@ export type SegmentUseOutput = zod.output<typeof SegmentUse>;
 
 export const SegmentUseList = zod.object({
   "items": zod.array(SegmentUse)
-}).describe('Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.');
+}).describe('Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.');
 
 export type SegmentUseList = zod.input<typeof SegmentUseList>;
 export type SegmentUseListOutput = zod.output<typeof SegmentUseList>;
@@ -8122,7 +8080,6 @@ export const SiteAutomationResource = zod.object({
   "activityState": AutomationActivityState.describe('Whether it acts: active enrolls Contacts, inactive enrolls nobody'),
   "publicationDecision": SitePublicationDecision.describe('The publication action available for this saved version.'),
   "live": zod.union([AutomationVersion,zod.null()]).describe('What it does now: the version new enrollments begin on; null until first published'),
-  "segmentObservation": SegmentObservation.exactOptional().describe('Observation progress and the most recent gap for a live Segment Trigger.'),
   "draft": zod.union([AutomationVersion,zod.null()]).describe('Unpublished changes, the one version above live; null when there are none'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the automation was archived; null while it is kept'),
   "warnings": zod.array(AutomationStepWarnings).exactOptional().describe('Warnings of the lint over each email step of the draft, else the live version (ADR 0040): the\nsteps that have any, in no particular order. Set on the single read and on the response of a\nsave; they never block a save or Publish'),
@@ -11930,7 +11887,6 @@ export const SiteUpdateAutomationInput = zod.object({
   "activityState": zod.unknown().exactOptional().describe('The resource\'s `activityState` as read: taken and ignored'),
   "publicationDecision": zod.unknown().exactOptional().describe('The resource\'s `publicationDecision` as read: taken and ignored'),
   "live": zod.unknown().exactOptional().describe('The resource\'s `live` as read: taken and ignored'),
-  "segmentObservation": zod.unknown().exactOptional().describe('The resource\'s `segmentObservation` as read: taken and ignored'),
   "draft": zod.unknown().exactOptional().describe('The resource\'s `draft` as read: taken and ignored'),
   "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
   "warnings": zod.unknown().exactOptional().describe('The resource\'s `warnings` as read: taken and ignored'),

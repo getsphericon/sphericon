@@ -536,7 +536,6 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		return externalapiAutomationResource, err
 	}
 	externalapiAutomationResource.Live = externalapiNilAutomationVersion
-	externalapiAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -849,7 +848,6 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 			return externalapiAutomationResource, err
 		}
 		externalapiAutomationResource.Live = externalapiNilAutomationVersion
-		externalapiAutomationResource.SegmentObservation = segmentObservation(source)
 		externalapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return externalapiAutomationResource, err
@@ -2573,7 +2571,6 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) external
 		externalapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		externalapiEnrollmentResource.KeyValue = external.NewOptStringFromPtr((*source).KeyValue)
 		externalapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
-		externalapiEnrollmentResource.SegmentEntry = segmentEnrollmentEntry((*source).SegmentEntry)
 		externalapiEnrollmentResource.CurrentStepID = optStepID((*source).CurrentStepID)
 		externalapiEnrollmentResource.ResumeAt = optTimestamp((*source).ResumeAt)
 		externalapiEnrollmentResource.DeferredSince = optTimestamp((*source).DeferredSince)

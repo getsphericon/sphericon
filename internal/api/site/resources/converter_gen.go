@@ -834,7 +834,6 @@ func (c *ConverterImpl) AutomationDeactivatedToResource(source automations.Deact
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -973,7 +972,6 @@ func (c *ConverterImpl) AutomationListedToResource(source automations.Listed) (s
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -1221,7 +1219,6 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (site.SiteA
 			return siteapiSiteAutomationResource, err
 		}
 		siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-		siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source)
 		siteapiNilAutomationVersion2, err := automationVersionOrNull(c, (*source).DraftVersion())
 		if err != nil {
 			return siteapiSiteAutomationResource, err
@@ -3236,7 +3233,6 @@ func (c *ConverterImpl) EditedAutomationToResource(source automations.EditorView
 		return siteapiSiteAutomationResource, err
 	}
 	siteapiSiteAutomationResource.Live = siteapiNilAutomationVersion
-	siteapiSiteAutomationResource.SegmentObservation = segmentObservation(source.Automation)
 	var pEntAutomationVersion2 *ent.AutomationVersion
 	if source.Automation != nil {
 		pEntAutomationVersion2 = source.Automation.DraftVersion()
@@ -3680,8 +3676,6 @@ func (c *ConverterImpl) EnrollmentTargetReasonToResource(source enrollmenttarget
 		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonArchived
 	case enrollmenttarget.DateTrigger:
 		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonDateTrigger
-	case enrollmenttarget.SegmentEntry:
-		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonSegmentEntry
 	case enrollmenttarget.Self:
 		siteapiEnrollmentTargetUnavailableReason = site.EnrollmentTargetUnavailableReasonSelf
 	default:
@@ -3713,7 +3707,6 @@ func (c *ConverterImpl) EnrollmentToResource(source *ent.AutomationRun) site.Enr
 		siteapiEnrollmentResource.Ordinal = count((*source).Ordinal)
 		siteapiEnrollmentResource.KeyValue = site.NewOptStringFromPtr((*source).KeyValue)
 		siteapiEnrollmentResource.Occurrence = enrollmentOccurrence((*source).Occurrence)
-		siteapiEnrollmentResource.SegmentEntry = segmentEnrollmentEntry((*source).SegmentEntry)
 		siteapiEnrollmentResource.CurrentStepID = optStepID((*source).CurrentStepID)
 		siteapiEnrollmentResource.ResumeAt = optTimestamp((*source).ResumeAt)
 		siteapiEnrollmentResource.DeferredSince = optTimestamp((*source).DeferredSince)

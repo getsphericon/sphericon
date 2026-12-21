@@ -53,7 +53,7 @@ func (UnimplementedHandler) AutomationsArchive(ctx context.Context, params Autom
 
 // AutomationsCreate implements Automations_create operation.
 //
-// Create an inactive Automation. Selecting a Segment Trigger also requires segments:read.
+// Create a resource.
 //
 // POST /automations
 func (UnimplementedHandler) AutomationsCreate(ctx context.Context, req *CreateAutomationInput, params AutomationsCreateParams) (r *AutomationResourceHeaders, _ error) {
@@ -159,7 +159,8 @@ func (UnimplementedHandler) AutomationsUnarchive(ctx context.Context, params Aut
 
 // AutomationsUpdate implements Automations_update operation.
 //
-// Update an Automation draft. Sending a Segment Trigger also requires segments:read.
+// Update an automation: its name, and its definition written to the draft. 409 when the automation is
+// archived. Needs the automations:write scope.
 //
 // PATCH /automations/{automationId}
 func (UnimplementedHandler) AutomationsUpdate(ctx context.Context, req *UpdateAutomationInput, params AutomationsUpdateParams) (r *AutomationsGetOKHeaders, _ error) {

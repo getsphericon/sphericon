@@ -28851,17 +28851,13 @@
           },
           {
             "$ref": "#/components/schemas/DateTrigger"
-          },
-          {
-            "$ref": "#/components/schemas/SegmentTrigger"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
             "event": "#/components/schemas/EventTrigger",
-            "date": "#/components/schemas/DateTrigger",
-            "segment": "#/components/schemas/SegmentTrigger"
+            "date": "#/components/schemas/DateTrigger"
           }
         },
         "description": "What enrolls a Contact in an automation."
@@ -28874,17 +28870,13 @@
           },
           {
             "$ref": "#/components/schemas/DateTriggerInput"
-          },
-          {
-            "$ref": "#/components/schemas/SegmentTriggerInput"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
             "event": "#/components/schemas/EventTriggerInput",
-            "date": "#/components/schemas/DateTriggerInput",
-            "segment": "#/components/schemas/SegmentTriggerInput"
+            "date": "#/components/schemas/DateTriggerInput"
           }
         },
         "description": "What enrolls a Contact in an automation, as a request writes it."
@@ -37318,10 +37310,6 @@
             "$ref": "#/components/schemas/EnrollmentOccurrence",
             "description": "The occurrence of the automation's date Trigger the Enrollment was made for (ADR 0126): which\nyear's anniversary, or the once date's one occurrence; absent for an Enrollment an Event or a\nrule's enroll action began"
           },
-          "segmentEntry": {
-            "$ref": "#/components/schemas/SegmentEnrollmentEntry",
-            "description": "The Segment version and observation that started this Enrollment (ADR 0316)."
-          },
           "currentStepId": {
             "$ref": "#/components/schemas/StepId",
             "description": "Id of the Step of its version the Enrollment stands on (ADR 0122): a wait while it waits, the Step it ended on once it ended; absent only for a version of no Steps"
@@ -37407,7 +37395,7 @@
       },
       "EnrollmentTargetUnavailableReason": {
         "type": "string",
-        "enum": ["self", "archived", "segmentEntry", "dateTrigger"],
+        "enum": ["self", "archived", "dateTrigger"],
         "description": "Why a saved target cannot be newly selected."
       },
       "EnrollmentTerminalProperties": {
@@ -43572,39 +43560,6 @@
         },
         "description": "An entry of a Segment's Condition, by `kind`: a test of the Contact, an event count or a nested\ngroup"
       },
-      "SegmentEnrollmentEntry": {
-        "type": "object",
-        "required": ["version", "observedAt"],
-        "properties": {
-          "version": {
-            "$ref": "#/components/schemas/VersionNumber",
-            "description": "The number of the Segment version the Trigger had pinned when the entry was observed"
-          },
-          "observedAt": {
-            "$ref": "#/components/schemas/Timestamp"
-          }
-        },
-        "description": "The observation that started an Enrollment or produced a recorded skip, with the version of the Segment it was observed on (ADR 0316)."
-      },
-      "SegmentObservation": {
-        "type": "object",
-        "required": ["startedAt"],
-        "properties": {
-          "startedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When this active observation started."
-          },
-          "observedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "Last completed observation. Unset while the initial baseline is being established."
-          },
-          "gapAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "The most recent reset after an observation gap longer than 24 hours."
-          }
-        },
-        "description": "Observation of the current Segment Trigger. Present while that Trigger is active."
-      },
       "SegmentRef": {
         "type": "object",
         "required": ["id", "name", "archivedAt", "version"],
@@ -43633,62 +43588,7 @@
             "description": "The number of the segment's latest version: a use that pinned an older one is behind it"
           }
         },
-        "description": "A segment as a use of it names it (ADR 0316): a broadcast's audience or an automation's Segment entry trigger. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it"
-      },
-      "SegmentTrigger": {
-        "type": "object",
-        "required": ["kind", "segment", "segmentVersion", "entryPolicy", "cooldownHours"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["segment"]
-          },
-          "segment": {
-            "$ref": "#/components/schemas/SegmentRef",
-            "description": "The segment the trigger observes, by its live reference"
-          },
-          "segmentVersion": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/VersionNumber"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The number of the segment version the live version pinned at Publish, the one whose condition decides who enters; null in a draft, which follows the latest version. A newer version of the segment than this one is adopted by publishing the draft"
-          },
-          "entryPolicy": {
-            "$ref": "#/components/schemas/EntryPolicy"
-          },
-          "cooldownHours": {
-            "$ref": "#/components/schemas/EntryCooldownHours"
-          }
-        },
-        "description": "A Trigger that enrolls a Contact when it enters a saved Segment (ADR 0303, ADR 0316). It keeps no copy of the segment: the live version observes the segment version it pinned at Publish, and a draft follows the segment's latest version."
-      },
-      "SegmentTriggerInput": {
-        "type": "object",
-        "required": ["kind", "segmentId"],
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": ["segment"]
-          },
-          "segmentId": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "entryPolicy": {
-            "$ref": "#/components/schemas/EntryPolicy",
-            "default": "once"
-          },
-          "cooldownHours": {
-            "$ref": "#/components/schemas/EntryCooldownHours",
-            "default": 1
-          }
-        },
-        "description": "Select a saved Segment. The draft follows the segment's latest version, and Publish pins it and refuses an archived segment unless the live version already pins its version (ADR 0326).",
-        "additionalProperties": false
+        "description": "A segment as a use of it names it (ADR 0316): a broadcast's audience or an on-site form's. Read live from the segment, so a rename or a new version shows at once; the use keeps no copy of it"
       },
       "SegmentUse": {
         "type": "object",
@@ -43696,15 +43596,15 @@
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
-            "description": "The id of the broadcast, automation or on-site form, by its kind"
+            "description": "The id of the broadcast or on-site form, by its kind"
           },
           "kind": {
             "$ref": "#/components/schemas/UsedByKind",
-            "description": "What kind of use this is: a scheduled or sending `broadcast`, an active `automation` whose live version starts when a contact enters the segment, or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use"
+            "description": "What kind of use this is: a scheduled or sending `broadcast` or a published `onsiteForm` whose audience is in or outside the segment. No other kind is a use"
           },
           "name": {
             "$ref": "#/components/schemas/Name",
-            "description": "The name of the broadcast, automation or on-site form"
+            "description": "The name of the broadcast or on-site form"
           },
           "channel": {
             "anyOf": [
@@ -43715,7 +43615,7 @@
                 "type": "null"
               }
             ],
-            "description": "The channel of a broadcast; null for an automation and an on-site form"
+            "description": "The channel of a broadcast; null for an on-site form"
           },
           "segmentVersion": {
             "$ref": "#/components/schemas/VersionNumber",
@@ -43744,7 +43644,7 @@
             }
           }
         },
-        "description": "Where a segment is used (ADR 0316): the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned. A sent broadcast, an inactive automation and an unpublished form are not listed. Ordered by kind, then id.",
+        "description": "Where a segment is used (ADR 0316): the scheduled and sending broadcasts and the published on-site forms, each with the version it pinned. A sent broadcast and an unpublished form are not listed. Ordered by kind, then id.",
         "examples": [
           {
             "items": []
@@ -46674,10 +46574,6 @@
               }
             ],
             "description": "What it does now: the version new enrollments begin on; null until first published"
-          },
-          "segmentObservation": {
-            "$ref": "#/components/schemas/SegmentObservation",
-            "description": "Observation progress and the most recent gap for a live Segment Trigger."
           },
           "draft": {
             "anyOf": [
@@ -57395,9 +57291,6 @@
           },
           "live": {
             "description": "The resource's `live` as read: taken and ignored"
-          },
-          "segmentObservation": {
-            "description": "The resource's `segmentObservation` as read: taken and ignored"
           },
           "draft": {
             "description": "The resource's `draft` as read: taken and ignored"

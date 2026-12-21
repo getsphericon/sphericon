@@ -244,9 +244,6 @@ type Mutation struct {
 	automation_occurrence_cursors            map[int64]struct{}
 	removedautomation_occurrence_cursors     map[int64]struct{}
 	clearedautomation_occurrence_cursors     bool
-	automation_segment_observations          map[int64]struct{}
-	removedautomation_segment_observations   map[int64]struct{}
-	clearedautomation_segment_observations   bool
 	email_templates                          map[int64]struct{}
 	removedemail_templates                   map[int64]struct{}
 	clearedemail_templates                   bool
@@ -4848,60 +4845,6 @@ func (m *Mutation) ResetAutomationOccurrenceCursors() {
 	m.removedautomation_occurrence_cursors = nil
 }
 
-// AddAutomationSegmentObservationIDs adds the "automation_segment_observations" edge to the AutomationSegmentObservation entity by ids.
-func (m *Mutation) AddAutomationSegmentObservationIDs(ids ...int64) {
-	if m.automation_segment_observations == nil {
-		m.automation_segment_observations = make(map[int64]struct{})
-	}
-	for i := range ids {
-		m.automation_segment_observations[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAutomationSegmentObservations clears the "automation_segment_observations" edge to the AutomationSegmentObservation entity.
-func (m *Mutation) ClearAutomationSegmentObservations() {
-	m.clearedautomation_segment_observations = true
-}
-
-// AutomationSegmentObservationsCleared reports if the "automation_segment_observations" edge to the AutomationSegmentObservation entity was cleared.
-func (m *Mutation) AutomationSegmentObservationsCleared() bool {
-	return m.clearedautomation_segment_observations
-}
-
-// RemoveAutomationSegmentObservationIDs removes the "automation_segment_observations" edge to the AutomationSegmentObservation entity by IDs.
-func (m *Mutation) RemoveAutomationSegmentObservationIDs(ids ...int64) {
-	if m.removedautomation_segment_observations == nil {
-		m.removedautomation_segment_observations = make(map[int64]struct{})
-	}
-	for i := range ids {
-		delete(m.automation_segment_observations, ids[i])
-		m.removedautomation_segment_observations[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAutomationSegmentObservations returns the removed IDs of the "automation_segment_observations" edge to the AutomationSegmentObservation entity.
-func (m *Mutation) RemovedAutomationSegmentObservationsIDs() (ids []int64) {
-	for id := range m.removedautomation_segment_observations {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AutomationSegmentObservationsIDs returns the "automation_segment_observations" edge IDs in the mutation.
-func (m *Mutation) AutomationSegmentObservationsIDs() (ids []int64) {
-	for id := range m.automation_segment_observations {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAutomationSegmentObservations resets all changes to the "automation_segment_observations" edge.
-func (m *Mutation) ResetAutomationSegmentObservations() {
-	m.automation_segment_observations = nil
-	m.clearedautomation_segment_observations = false
-	m.removedautomation_segment_observations = nil
-}
-
 // AddEmailTemplateIDs adds the "email_templates" edge to the EmailTemplate entity by ids.
 func (m *Mutation) AddEmailTemplateIDs(ids ...int64) {
 	if m.email_templates == nil {
@@ -8020,7 +7963,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 100)
+	edges := make([]string, 0, 99)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8197,9 +8140,6 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.automation_occurrence_cursors != nil {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
-	}
-	if m.automation_segment_observations != nil {
-		edges = append(edges, EdgeAutomationSegmentObservations)
 	}
 	if m.email_templates != nil {
 		edges = append(edges, EdgeEmailTemplates)
@@ -8680,12 +8620,6 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeAutomationSegmentObservations:
-		ids := make([]ent.Value, 0, len(m.automation_segment_observations))
-		for id := range m.automation_segment_observations {
-			ids = append(ids, id)
-		}
-		return ids
 	case EdgeEmailTemplates:
 		ids := make([]ent.Value, 0, len(m.email_templates))
 		for id := range m.email_templates {
@@ -8928,7 +8862,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 100)
+	edges := make([]string, 0, 99)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9102,9 +9036,6 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedautomation_occurrence_cursors != nil {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
-	}
-	if m.removedautomation_segment_observations != nil {
-		edges = append(edges, EdgeAutomationSegmentObservations)
 	}
 	if m.removedemail_templates != nil {
 		edges = append(edges, EdgeEmailTemplates)
@@ -9575,12 +9506,6 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case EdgeAutomationSegmentObservations:
-		ids := make([]ent.Value, 0, len(m.removedautomation_segment_observations))
-		for id := range m.removedautomation_segment_observations {
-			ids = append(ids, id)
-		}
-		return ids
 	case EdgeEmailTemplates:
 		ids := make([]ent.Value, 0, len(m.removedemail_templates))
 		for id := range m.removedemail_templates {
@@ -9815,7 +9740,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 100)
+	edges := make([]string, 0, 99)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9992,9 +9917,6 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedautomation_occurrence_cursors {
 		edges = append(edges, EdgeAutomationOccurrenceCursors)
-	}
-	if m.clearedautomation_segment_observations {
-		edges = append(edges, EdgeAutomationSegmentObservations)
 	}
 	if m.clearedemail_templates {
 		edges = append(edges, EdgeEmailTemplates)
@@ -10241,8 +10163,6 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearednotifies
 	case EdgeAutomationOccurrenceCursors:
 		return m.clearedautomation_occurrence_cursors
-	case EdgeAutomationSegmentObservations:
-		return m.clearedautomation_segment_observations
 	case EdgeEmailTemplates:
 		return m.clearedemail_templates
 	case EdgeEmailTemplateAuthors:
@@ -10524,9 +10444,6 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAutomationOccurrenceCursors:
 		m.ResetAutomationOccurrenceCursors()
-		return nil
-	case EdgeAutomationSegmentObservations:
-		m.ResetAutomationSegmentObservations()
 		return nil
 	case EdgeEmailTemplates:
 		m.ResetEmailTemplates()
