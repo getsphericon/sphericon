@@ -58,9 +58,11 @@ or `AGENTS.md`.
    cases that run it). A domain module calls only the modules of its own context and of the contexts below it
    (`internal/domain/<context>`, and the Enterprise Edition's `ee/domain/<context>` in the same
    contexts, ADR 0102); an operation that needs a module above is a use case. A use case is called
-   one way (ADR 0104): its `New` takes every dependency and the clock, and each method takes the
-   context, the scope and at most two required arguments (the rest in a typed input, the actor
-   among them) and returns one value or a named result, with errors of the shared taxonomy. A domain
+   one way (ADR 0104). A package can export several role types (ADR 0338). Each role's
+   `New<Role>` takes every dependency and the clock and returns its pointer alone.
+   `New` returning `*UseCase` is also valid. Each operation takes the context, the scope and at most
+   two required arguments (the rest in a typed input, the actor among them). It returns one value
+   or a named result, with errors of the shared taxonomy. A domain
    operation is called the same way (ADR 0167): a method of an exported type that a constructor `New…`
    builds from every dependency, its clients and the clock included.
    Every exported write of a domain module normalises and checks all of its input itself (ADR 0107):

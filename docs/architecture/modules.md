@@ -324,6 +324,10 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   scheduler takes the scheduler in its constructor, and what the adapter knew of one job (its
   Workspace, the queue's client of the job) reaches it through the arguments and the context of
   its method.
+- **Use case roles.** A use case package may have several exported role types (ADR 0338). Each
+  role has its own `New<Role>`, which takes the dependencies its methods use and returns the
+  role as a pointer by itself. A package can still use `New` returning `*UseCase`.
+  Every exported method of a role follows the use case call contract (ADR 0104).
 - **Who builds it.** The wiring (`internal/app/container.go`), except a package easement fences to
   its importers (`<module>unchecked`, `<module>use`, ADR 0110): each importer builds its own in its
   constructor from what the wiring gave it, so the fence stays as it is. `tagdeletion.New` takes the
